@@ -20,7 +20,7 @@ from collections import Counter
 from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
-from functools import cache
+from functools import cache, partial
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -41,6 +41,7 @@ from locator.config import Volcano, from_volcano  # noqa: E402
 from locator.geometry import Station  # noqa: E402
 from locator.locate import Pick, locate  # noqa: E402
 from locator.nonlinloc import Locator, find_tools, network, travel_times  # noqa: E402
+from magnitude.measure import clipped as flat_topped  # noqa: E402
 from magnitude.measure import measure  # noqa: E402
 from rsam.compute import minute_values  # noqa: E402
 
@@ -51,6 +52,8 @@ START_S = 3.0  # a detection this close to an event's first P is the event's own
 PICK_S = 1.0  # a trigger this close to an analyst's P on the same station is the same arrival
 SHIFTS = (-47.0, -31.0, 31.0, 47.0)  # the catalogue moved in time: what would match by chance
 ML_WINDOW = 10.0  # seconds measured from the origin time; the swarm's events follow each other closely
+WITH_DISTANCE = "ML, distance corrected"
+ML_DISTANCE = {"a": 1.11, "b": 0.00189}  # Hutton and Boore (1987)
 RAIL, RAIL_SHARE = 0.9, 0.02  # a minute is clipped when this share of its samples is this near the largest excursion
 
 
@@ -298,7 +301,7 @@ def bisect_nearest(sorted_times: Sequence[float], t: float) -> int:
 # Magnitude
 
 
-def magnitude_one(q: Quake) -> Json:
+def magnitude_one(q: Quake, distance: Json | None = None) -> Json:
     """The service's measurement of one published event, at its published location."""
     ev = {
         "time": str(UTCDateTime(q.time)),
@@ -310,11 +313,14 @@ def magnitude_one(q: Quake) -> Json:
             for p in q.phases
             if p.phase == "P"
         ],
-        "origin": {"latitude": q.latitude, "longitude": q.longitude},
+        "origin": {"latitude": q.latitude, "longitude": q.longitude, "depth_km": q.depth_km},
     }
     try:
         # The files answer the only two calls measure makes.
-        m = measure(Files(), ev, ds.volcano(), {})
+        volcano = ds.volcano()
+        if distance:
+            volcano["magnitude"]["ml_distance"] = distance
+        m = measure(Files(), ev, volcano, {})
     except Exception as e:  # a failure is a result here
         return {"error": f"{type(e).__name__}: {e}"[:160]}
     by_type = {x["type"]: x["value"] for x in m.get("magnitudes") or []}
@@ -326,8 +332,10 @@ def step_magnitude(quakes: list[Quake], pool: ProcessPoolExecutor, workers: int)
     tested is the scatter and the slope; the offset gives the constant this network would need."""
     known = [q for q in quakes if q.ml is not None]
     got = list(pool.map(magnitude_one, known, chunksize=8))
+    corrected = pool.map(partial(magnitude_one, distance=ML_DISTANCE), known, chunksize=8)
+    got = [{**g, WITH_DISTANCE: c.get("ML")} for g, c in zip(got, corrected, strict=True)]
     out: Json = {"events": len(known), "errors": Counter(g["error"] for g in got if "error" in g)}
-    for kind in ("ML", "Md"):
+    for kind in ("ML", WITH_DISTANCE, "Md"):
         pairs = [
             (q.ml, g[kind]) for q, g in zip(known, got, strict=True) if g.get(kind) is not None and q.ml is not None
         ]
@@ -348,7 +356,7 @@ def step_magnitude(quakes: list[Quake], pool: ProcessPoolExecutor, workers: int)
 
 
 def rsam_one(station: str) -> Json:
-    """RSAM per minute, and the minutes in which the channel is clipped."""
+    """RSAM per minute, the minutes in which the channel is near its largest excursion, and those cut off flat."""
     st = waveforms(station, ds.START, ds.END)
     steady(st).merge(method=-1)
     minutes = int((ds.END - ds.START) // 60)
@@ -361,7 +369,11 @@ def rsam_one(station: str) -> Json:
         offset = tr.stats.starttime - ds.START
         n = Counter(((at / tr.stats.sampling_rate + offset) // 60).astype(int).tolist())
         clipped |= {m for m, k in n.items() if k >= RAIL_SHARE * 60 * tr.stats.sampling_rate}
-    return {"values": values, "minutes": minutes, "clipped": sorted(clipped)}
+    marked = 0
+    for m in range(minutes):  # the quality control service's rule, which the console's RSAM graph marks
+        t0 = ds.START + m * 60
+        marked += any(flat_topped(tr.slice(t0, t0 + 60).data) for tr in st if tr.stats.endtime > t0)
+    return {"values": values, "minutes": minutes, "clipped": sorted(clipped), "marked": marked}
 
 
 def step_rsam(quakes: list[Quake], pool: ProcessPoolExecutor, workers: int) -> Json:
@@ -378,6 +390,7 @@ def step_rsam(quakes: list[Quake], pool: ProcessPoolExecutor, workers: int) -> J
             "minutes": len(v),
             "of": r["minutes"],
             "clipped_minutes": len(r["clipped"]),
+            "marked_minutes": r["marked"],
             "hourly": [
                 round(float(np.median(h))) if (h := [v[m] for m in range(i * 60, i * 60 + 60) if m in v]) else None
                 for i in range(r["minutes"] // 60)
@@ -439,18 +452,35 @@ def report(results: Json) -> str:
         out += ["", "## Magnitude", "", f"{g['events']} events with a published ML."]
         out += [f"Failed ({n} events): {e}" for e, n in g["errors"].items()]
         out += ["", cells("Type", "Events", "Median difference", "Spread", "Slope", "Correlation"), "|---" * 6 + "|"]
-        for k in ("ML", "Md"):
+        for k in ("ML", WITH_DISTANCE, "Md"):
             r = g[k]
             f = r.get("difference") or {"n": r.get("n", 0)}
             out.append(cells(k, f["n"], f.get("median"), f.get("spread"), r.get("slope"), r.get("correlation")))
     if a := results.get("rsam"):
         out += ["", "## RSAM", "", "Counts. The rise is the first minute over three times the half hour before.", ""]
-        columns = ("Station", "Minutes", "Clipped", "Before", "Peak", "Ratio", "Rise (min after 06:38)")
+        columns = (
+            "Station",
+            "Minutes",
+            "Near its limit",
+            "Marked clipped",
+            "Before",
+            "Peak",
+            "Ratio",
+            "Rise (min after 06:38)",
+        )
         out += [cells(*columns), "|---" * len(columns) + "|"]
         for s in ds.STATIONS:
             r = a[s]
             shown = ("before", "peak", "peak_ratio", "rise_minutes_after")
-            out.append(cells(s, f"{r['minutes']} of {r['of']}", r["clipped_minutes"], *(r.get(k) for k in shown)))
+            out.append(
+                cells(
+                    s,
+                    f"{r['minutes']} of {r['of']}",
+                    r["clipped_minutes"],
+                    r["marked_minutes"],
+                    *(r.get(k) for k in shown),
+                )
+            )
     return "\n".join(out) + "\n"
 
 

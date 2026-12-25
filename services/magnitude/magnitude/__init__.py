@@ -5,8 +5,13 @@ corrects to ground displacement, measures Amax (half the peak-to-peak, in microm
 amplitudes, plus ML, Md and energy for the volcano's magnitude types, with PUT /v1/events/{id}/measurements:
 
     ML = mean over streams of (log10(Amax_um) + c)              c per volcano (Volcano 1 1.4)      method ML-amax-v1
+         with ml_distance: + a·log10(R) + b·R per stream        a, b per volcano              method ML-amax-distance-v1
     Md = median over streams of (a + b·log10(τ) + c·Δ)          a, b, c per volcano (md)         method Md-coda-v1
     log10 E[erg] = 11.8 + 1.5 M,  E[J] = E[erg] * 1e-7          Gutenberg and Richter (1956)    method GR-1956
+
+R is the hypocentral distance in km, from the event's origin to the station at its elevation. An event without an
+origin is taken to lie under the summit (at sea level, or 1 km below a lower summit); without a summit in the
+settings it gets no such ML. Turning ml_distance on or changing it changes what c must be, so determine c again.
 
 τ is the coda duration in seconds: from the stream's first P pick (else the event's, else the event time) until the
 1 s RMS envelope of the 1-20 Hz band-passed counts, after its peak within the event, falls below k (2) times the
@@ -49,13 +54,23 @@ Environment:
 from .coda import MdSettings, coda_duration, md_settings
 from .displacement import METHOD_RESPONSE, METHOD_SENSITIVITY, amax_um, displacement, has_stages
 from .follower import App, unmeasured_origin, wanted
-from .formulas import METHOD_ENERGY, METHOD_MD, METHOD_ML, duration_magnitude, energy_joules, station_magnitude
+from .formulas import (
+    METHOD_ENERGY,
+    METHOD_MD,
+    METHOD_ML,
+    METHOD_ML_DISTANCE,
+    distance_term,
+    duration_magnitude,
+    energy_joules,
+    station_magnitude,
+)
 from .measure import clipped, has_gap, measure, onset, preferred, spread
 
 __all__ = [
     "METHOD_ENERGY",
     "METHOD_MD",
     "METHOD_ML",
+    "METHOD_ML_DISTANCE",
     "METHOD_RESPONSE",
     "METHOD_SENSITIVITY",
     "App",
@@ -64,6 +79,7 @@ __all__ = [
     "clipped",
     "coda_duration",
     "displacement",
+    "distance_term",
     "duration_magnitude",
     "energy_joules",
     "has_gap",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 METHOD_ML = "ML-amax-v1"
+METHOD_ML_DISTANCE = "ML-amax-distance-v1"
 METHOD_ENERGY = "GR-1956"
 METHOD_MD = "Md-coda-v1"
 
@@ -12,6 +13,11 @@ METHOD_MD = "Md-coda-v1"
 def station_magnitude(amax_um: float, constant: float) -> float:
     """ML at one station from its Amax in micrometres."""
     return math.log10(amax_um) + constant
+
+
+def distance_term(r_km: float, a: float, b: float) -> float:
+    """What a station's ML gains for its hypocentral distance: a·log10(R) + b·R."""
+    return a * math.log10(r_km) + b * r_km
 
 
 def energy_joules(ml: float) -> float:

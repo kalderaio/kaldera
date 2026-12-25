@@ -1,7 +1,7 @@
 // Package qc measures the quality of each waveform stream per UTC minute.
 //
 // Per minute it keeps samples received against expected, gaps, min, max, mean, RMS (about the mean), clipped
-// samples, flatness, and a histogram of latency from each record's last sample to its arrival. A minute is final
+// samples (at full scale, or at a lower limit that cuts several peaks off flat), flatness, and a histogram of latency from each record's last sample to its arrival. A minute is final
 // Grace after it ends; later records still reach the archive but not that minute's QC, so QC measures realtime
 // completeness.
 //
@@ -183,9 +183,60 @@ type acc struct {
 	sumsq    float64
 	min, max int32
 	clipped  int
+	top      extreme
+	bottom   extreme
 	segs     []segment
 	hist     []uint32
 	latMax   float64
+}
+
+// extreme follows a minute's largest (or smallest) value: how many samples have it, and on how many peaks it is held
+// for two samples or more. near counts the samples one count short of it: a limit gathers samples on one value, a
+// rounded peak spreads them over neighbouring ones.
+type extreme struct {
+	v                   int32
+	n, near, run, peaks int
+}
+
+func (x *extreme) add(v int32, beyond bool) {
+	next := v-x.v == 1 || x.v-v == 1
+	switch {
+	case x.n == 0 || beyond:
+		near := 0
+		if next {
+			near = x.n
+		}
+		*x = extreme{v: v, n: 1, near: near, run: 1}
+	case v == x.v:
+		x.n++
+		if x.run++; x.run == 2 {
+			x.peaks++
+		}
+	default:
+		x.run = 0
+		if next {
+			x.near++
+		}
+	}
+}
+
+const (
+	flatPeaks    = 3   // peaks cut off at one value before it counts as the digitiser's limit
+	minFlatRange = 200 // counts from peak to peak; in a smaller signal equal samples are only its resolution
+)
+
+// flatTopped is how many samples sit at a limit that cuts the peaks off, wherever the digitiser's limit is.
+func (a *acc) flatTopped() int {
+	n := 0
+	if int64(a.max)-int64(a.min) < minFlatRange {
+		return 0
+	}
+	for _, x := range []extreme{a.top, a.bottom} {
+		if x.peaks >= flatPeaks && x.n > 3*x.near {
+			n += x.n
+		}
+	}
+	return n
 }
 
 type stream struct {
@@ -312,6 +363,8 @@ func (e *Engine) Add(rec *mseed3.Record, arrived time.Time) {
 			a.n++
 			a.sum += f
 			a.sumsq += f * f
+			a.top.add(v, v > a.top.v)
+			a.bottom.add(v, v < a.bottom.v)
 			a.min = min(a.min, v)
 			a.max = max(a.max, v)
 			if v >= e.cfg.ClipLevel || v <= -e.cfg.ClipLevel {
@@ -414,7 +467,7 @@ func (e *Engine) Finalize(now time.Time) []Minute {
 
 func finish(sid string, a *acc) Minute {
 	m := Minute{SID: sid, Minute: a.minute, SampleRate: a.rate, Expected: int(math.Round(60 * a.rate)), Samples: a.n,
-		Clipped: a.clipped, LatencyHist: a.hist, LatencyMax: math.Round(a.latMax*1000) / 1000}
+		Clipped: max(a.clipped, a.flatTopped()), LatencyHist: a.hist, LatencyMax: math.Round(a.latMax*1000) / 1000}
 	if a.n > 0 {
 		m.Min, m.Max = a.min, a.max
 		m.Mean = a.sum / float64(a.n)
@@ -466,7 +519,7 @@ func (e *Engine) judge(s *stream, m Minute) {
 	if !s.clip.IsZero() && m.Minute.Sub(s.clip) >= 10*time.Minute {
 		clipSev = Fault
 	}
-	keep(FlagClipping, &s.clip, m.Clipped > 0, clipSev, itoa(int64(m.Clipped))+" samples at full scale")
+	keep(FlagClipping, &s.clip, m.Clipped > 0, clipSev, itoa(int64(m.Clipped))+" samples at the limit")
 
 	normal := !m.Flat && m.Availability() >= 0.9
 	judged := len(st.history) >= e.cfg.BaselineMinutes && s.baseline > 0

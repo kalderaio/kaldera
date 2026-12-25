@@ -509,17 +509,31 @@ func (r *Rule) check(volcano string) error {
 
 // Magnitude holds the volcano's local magnitude and energy settings.
 type Magnitude struct {
-	Streams    []string   `json:"streams"`     // the streams averaged for ML
-	Types      []string   `json:"types"`       // event types given a magnitude and energy (others get amplitudes only)
-	MLConstant float64    `json:"ml_constant"` // ML = log10(Amax_µm) + c
-	PreFilter  [4]float64 `json:"pre_filter"`  // response removal pre-filter corners, Hz
-	WaterLevel float64    `json:"water_level"` // dB
+	Streams    []string `json:"streams"`     // the streams averaged for ML
+	Types      []string `json:"types"`       // event types given a magnitude and energy (others get amplitudes only)
+	MLConstant float64  `json:"ml_constant"` // ML = log10(Amax_µm) + c
+	// MLDistance adds a·log10(R) + b·R to each station's ML, R the hypocentral distance in km. Nil: no correction.
+	MLDistance *MLDistance `json:"ml_distance,omitempty"`
+	PreFilter  [4]float64  `json:"pre_filter"`  // response removal pre-filter corners, Hz
+	WaterLevel float64     `json:"water_level"` // dB
 	// Order is which magnitude type is preferred when an event has several.
 	Order []string `json:"order,omitempty"`
 	// MD is the duration magnitude's settings, served as configured.
 	MD json.RawMessage `json:"md,omitempty"`
 	// WA is the analyst's local magnitude from Wood-Anderson amplitudes.
 	WA *WoodAnderson `json:"wa,omitempty"`
+}
+
+type MLDistance struct {
+	A float64 `json:"a"`
+	B float64 `json:"b"`
+}
+
+func (d MLDistance) check() error {
+	if !(d.A >= 0 && d.A <= 5 && d.B >= 0 && d.B <= 0.1) {
+		return fmt.Errorf("magnitude ml_distance: a 0 to 5, b 0 to 0.1")
+	}
+	return nil
 }
 
 // WoodAnderson is ML = log10(A) + a·log10(R) + b·R + c, with A the Wood-Anderson amplitude in mm (zero-to-peak or
@@ -584,6 +598,14 @@ func (c *Config) resolveVolcanoes() error {
 		for _, t := range v.Magnitude.Order {
 			if !magTypeRe.MatchString(t) {
 				return fmt.Errorf("events config: volcano %s: magnitude order: %q is not a magnitude type", v.ID, t)
+			}
+		}
+		if d := v.Magnitude.MLDistance; d != nil {
+			if err := d.check(); err != nil {
+				return fmt.Errorf("events config: volcano %s: %w", v.ID, err)
+			}
+			if *d == (MLDistance{}) {
+				v.Magnitude.MLDistance = nil
 			}
 		}
 		if v.Magnitude.WA == nil {

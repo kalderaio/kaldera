@@ -17,7 +17,7 @@ export type VolcanoDoc = {
   display_name?: string;
   timezone?: string;
   stations?: string[];
-  magnitude?: { streams?: string[]; types?: string[]; ml_constant?: number; wa?: WoodAnderson; [k: string]: unknown };
+  magnitude?: { streams?: string[]; types?: string[]; ml_constant?: number; ml_distance?: { a?: number; b?: number }; wa?: WoodAnderson; [k: string]: unknown };
   location?: {
     summit?: { lat?: number; lon?: number; elevation_m?: number };
     vp_km_s?: number;

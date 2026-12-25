@@ -260,7 +260,15 @@ components:
           properties:
             streams: { type: array, items: { type: string }, description: Streams averaged for ML. }
             types: { type: array, items: { type: string }, description: Event types given a magnitude and energy. }
-            ml_constant: { type: number }
+            ml_constant: { type: number, description: "c in the automatic ML, log10(Amax in µm) + c." }
+            ml_distance:
+              type: object
+              description: |
+                Adds a·log10(R) + b·R to each station's automatic ML, R the hypocentral distance in km. Absent: no
+                correction. ml_constant must be determined again when this changes.
+              properties:
+                a: { type: number, minimum: 0, maximum: 5 }
+                b: { type: number, minimum: 0, maximum: 0.1 }
             pre_filter: { type: array, items: { type: number }, minItems: 4, maxItems: 4, description: Hz }
             water_level: { type: number, description: dB }
             order:

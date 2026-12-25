@@ -85,11 +85,15 @@ func (s *Store) History(ctx context.Context, from time.Time) (map[string][]float
 }
 
 // Minutes returns one stream's minutes in [from, to), as JSON lines, for charts.
-func (s *Store) Minutes(ctx context.Context, sid string, from, to time.Time) ([]byte, error) {
+func (s *Store) Minutes(ctx context.Context, sid string, from, to time.Time, clippedOnly bool) ([]byte, error) {
+	only := ""
+	if clippedOnly {
+		only = "AND clipped > 0 "
+	}
 	// Times leave as RFC 3339 UTC, the form every client parses, not ClickHouse's "YYYY-MM-DD hh:mm:ss".
 	return s.DB.Query(ctx, `SELECT sid, formatDateTime(minute, '%Y-%m-%dT%H:%i:%SZ') AS minute, sample_rate, expected, samples, gaps, min, max, mean, rms, clipped, toBool(flat) AS flat,
 		latency_hist, latency_max FROM qc_minute FINAL
-		WHERE sid = {sid:String} AND minute >= {from:DateTime} AND minute < {to:DateTime} ORDER BY minute
+		WHERE sid = {sid:String} AND minute >= {from:DateTime} AND minute < {to:DateTime} `+only+`ORDER BY minute
 		SETTINGS prefer_column_name_to_alias = 1`,
 		map[string]string{"sid": sid, "from": from.UTC().Format(chTime), "to": to.UTC().Format(chTime)})
 }

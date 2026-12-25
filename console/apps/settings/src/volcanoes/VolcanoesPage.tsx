@@ -398,6 +398,11 @@ function Detection({ d, set, disabled }: Edit) {
   const setDet = (p: Partial<NonNullable<VolcanoDoc["detector"]>>) => set((x) => ({ ...x, detector: { enabled: false, ...x.detector, ...p } }));
   const setMl = (p: Partial<NonNullable<VolcanoDoc["mlpicker"]>>) => set((x) => ({ ...x, mlpicker: { enabled: false, ...x.mlpicker, ...p } }));
   const setWa = (p: Partial<WoodAnderson>) => set((x) => ({ ...x, magnitude: { ...x.magnitude, wa: { ...x.magnitude?.wa, ...p } } }));
+  const setMlDistance = (p: { a?: number; b?: number }) =>
+    set((x) => {
+      const next = { ...x.magnitude?.ml_distance, ...p };
+      return { ...x, magnitude: { ...x.magnitude, ml_distance: next.a === undefined && next.b === undefined ? undefined : next } };
+    });
   const n = d.stations?.length ?? 0;
   return (
     <Container title={t("detectionTitle")} description={t("detectionDescription")}>
@@ -457,6 +462,11 @@ function Detection({ d, set, disabled }: Edit) {
                 onChange={(e) => set((x) => ({ ...x, magnitude: { ...x.magnitude, streams: e.target.value.split(/[\s,]+/).filter(Boolean) } }))}
               />
             </Field>
+          </div>
+          <div className="col-span-2 grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
+            <Num label={t("mlConstant")} hint={t("mlHint")} value={d.magnitude?.ml_constant} onChange={(v) => set((x) => ({ ...x, magnitude: { ...x.magnitude, ml_constant: v } }))} disabled={disabled} />
+            <Num label={t("mlDistanceA")} hint={t("mlDistanceHint")} value={d.magnitude?.ml_distance?.a} onChange={(v) => setMlDistance({ a: v })} disabled={disabled} />
+            <Num label={t("mlDistanceB")} value={d.magnitude?.ml_distance?.b} onChange={(v) => setMlDistance({ b: v })} disabled={disabled} />
           </div>
           <div className="col-span-2 grid grid-cols-2 items-start gap-3 sm:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
             <Field label={t("waAmplitude")} hint={t("waHint")}>

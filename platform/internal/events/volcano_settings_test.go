@@ -40,6 +40,23 @@ func TestValidateVolcanoSettings(t *testing.T) {
 	} else if v = (Volcano{}); json.Unmarshal(out, &v) != nil || v.Waveforms == nil || v.Waveforms.MainsHz != 50 {
 		t.Fatalf("waveforms: %s", out)
 	}
+	ml := func(d string) (*MLDistance, error) {
+		out, err := ValidateVolcanoSettings("v1", json.RawMessage(`{"timezone":"UTC","magnitude":{"ml_distance":`+d+`}}`))
+		v := Volcano{}
+		if err == nil {
+			err = json.Unmarshal(out, &v)
+		}
+		return v.Magnitude.MLDistance, err
+	}
+	if d, err := ml(`{"a":1.6}`); err != nil || d == nil || *d != (MLDistance{A: 1.6}) {
+		t.Fatalf("ml_distance: %v %v", d, err)
+	}
+	if d, err := ml(`{}`); err != nil || d != nil {
+		t.Fatalf("an empty ml_distance is no correction: %v %v", d, err)
+	}
+	if _, err := ml(`{"a":-1}`); err == nil {
+		t.Fatal("a negative ml_distance was accepted")
+	}
 	sim := `{"timezone":"UTC","stations":["XX.A","XX.B","XX.C"],"similarity":{"enabled":true,"stations":["XX.A","XX.B"]}}`
 	out, err = ValidateVolcanoSettings("v1", json.RawMessage(sim))
 	if err != nil {

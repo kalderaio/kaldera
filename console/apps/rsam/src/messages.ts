@@ -3,7 +3,7 @@ import { defineMessages } from "@openkaldera/app-sdk";
 export const rsamMessages = defineMessages("app.rsam", {
   en: {
     explainRsamTitle: "RSAM",
-    explainRsamBody: "The mean absolute amplitude of each minute, in counts. It rises with tremor, swarms and rockfalls, but also with wind, rain and traffic near the station. A rise at several stations at once is more likely to come from the volcano.",
+    explainRsamBody: "The mean absolute amplitude of each minute, in counts. It rises with tremor, swarms and rockfalls, but also with wind, rain and traffic near the station. A rise at several stations at once is more likely to come from the volcano. Marks along the top are minutes in which the channel was clipped: the ground moved more than it could record, so the true value is higher.",
     explainDrTitle: "Reduced displacement (DR)",
     explainDrBody: "Ground displacement corrected for the distance to the source, in cm². The correction lets stations at different distances be compared, which RSAM does not.",
     explainSourceTitle: "How is a tremor source located?",
@@ -73,6 +73,9 @@ export const rsamMessages = defineMessages("app.rsam", {
     legendAmplitude: "Amplitude (counts, log scale)",
     legendRange: "From {lo} to {hi} counts",
     legendValue: "Value",
+    legendClipped: "Clipped",
+    clippedHint: "The channel was clipped in these minutes, so the true value is higher.",
+    clippedMinutes: "Clipped minutes: {n}.",
     ratiosTitle: "Frequency Index and DSAR",
     ratiosDescription: "Same time axis as the spectrogram. Each value is a ratio, independent of the sensor's gain.",
     fiChart: "Frequency Index at {station}",
@@ -122,7 +125,7 @@ export const rsamMessages = defineMessages("app.rsam", {
   },
   id: {
     explainRsamTitle: "RSAM",
-    explainRsamBody: "Rata-rata amplitudo absolut setiap menit, dalam hitungan. Nilainya naik karena tremor, swarm, dan guguran, tetapi juga karena angin, hujan, dan lalu lintas di dekat stasiun. Kenaikan di beberapa stasiun sekaligus lebih mungkin berasal dari gunung api.",
+    explainRsamBody: "Rata-rata amplitudo absolut setiap menit, dalam hitungan. Nilainya naik karena tremor, swarm, dan guguran, tetapi juga karena angin, hujan, dan lalu lintas di dekat stasiun. Kenaikan di beberapa stasiun sekaligus lebih mungkin berasal dari gunung api. Tanda di tepi atas adalah menit ketika kanalnya terpotong: tanah bergerak lebih besar daripada yang dapat direkam, jadi nilai sebenarnya lebih tinggi.",
     explainDrTitle: "Perpindahan tereduksi (DR)",
     explainDrBody: "Perpindahan tanah yang dikoreksi terhadap jarak ke sumber, dalam cm². Dengan koreksi itu stasiun pada jarak berbeda dapat dibandingkan, berbeda dengan RSAM.",
     explainSourceTitle: "Bagaimana sumber tremor dilokasikan?",
@@ -192,6 +195,9 @@ export const rsamMessages = defineMessages("app.rsam", {
     legendAmplitude: "Amplitudo (hitungan, skala log)",
     legendRange: "Dari {lo} sampai {hi} hitungan",
     legendValue: "Nilai",
+    legendClipped: "Terpotong",
+    clippedHint: "Kanalnya terpotong pada menit-menit ini, jadi nilai sebenarnya lebih tinggi.",
+    clippedMinutes: "Menit terpotong: {n}.",
     ratiosTitle: "Frequency Index dan DSAR",
     ratiosDescription: "Sumbu waktu sama dengan spektrogram. Setiap nilai adalah rasio, tidak bergantung pada penguatan sensor.",
     fiChart: "Frequency Index di {station}",

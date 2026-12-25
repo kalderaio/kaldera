@@ -50,7 +50,10 @@ export function stationStreams(streams: StreamInfo[]): StationStreams[] {
       if (i !== null && i < BAND_COUNT) get(s).bands[i] = s;
     }
   }
-  for (const v of by.values()) v.raw = streams.find((s) => s.network === v.network && s.station === v.station && s.channel === "HHZ" && s.kind === "waveform") ?? null;
+  for (const v of by.values()) {
+    const vertical = streams.filter((s) => s.network === v.network && s.station === v.station && s.kind === "waveform" && /^[A-Z]HZ$/.test(s.channel));
+    v.raw = vertical.find((s) => s.channel === "HHZ") ?? vertical[0] ?? null;
+  }
   return [...by.values()].sort((a, b) => a.station.localeCompare(b.station) || a.network.localeCompare(b.network));
 }
 

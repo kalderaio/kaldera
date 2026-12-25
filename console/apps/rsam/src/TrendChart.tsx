@@ -8,6 +8,8 @@ import { timeTicks, type Trend } from "./spectral";
 
 export const SYNC_KEY = "rsam-spectral";
 const CAPTION_H = 20;
+const MARK_H = 6;
+const NONE: number[] = [];
 
 /**
  * One derived stream as a line on the shared time axis, with its min–max envelope when the server decimated, and
@@ -23,6 +25,7 @@ export function TrendChart({
   onRangeChange,
   height: total = 160,
   digits = 2,
+  clipped = NONE,
 }: {
   label: string;
   trend: Trend;
@@ -34,6 +37,8 @@ export function TrendChart({
   /** The whole figure: its one-line summary and the plot. */
   height?: number;
   digits?: number;
+  /** Starts (s) of the minutes whose input was clipped, so their value is too low. */
+  clipped?: number[];
 }) {
   const t = useT(rsamMessages);
   const id = useId();
@@ -50,6 +55,8 @@ export function TrendChart({
   const dataRef = useRef(data);
   dataRef.current = data;
   const withMedian = median !== null;
+  const clippedRef = useRef(clipped);
+  clippedRef.current = clipped;
 
   useEffect(() => {
     const el = host.current;
@@ -58,6 +65,7 @@ export function TrendChart({
     const strong = token("--c-fg", "#121735");
     const muted = token("--c-fg-muted", "#4f5772");
     const grid = token("--c-line", "#dfe3ee");
+    const warn = token("--c-warn", "#b45309");
     const axis = { stroke: muted, grid: { stroke: grid, width: 1 }, ticks: { stroke: grid, width: 1 }, font: "12px Inter Variable, system-ui, sans-serif" };
     const opts: uPlot.Options = {
       width,
@@ -93,6 +101,25 @@ export function TrendChart({
         },
       ],
       hooks: {
+        draw: [
+          (u) => {
+            const { left, top, width: w, height: h } = u.bbox;
+            const px = devicePixelRatio || 1;
+            u.ctx.save();
+            u.ctx.fillStyle = warn;
+            for (const at of clippedRef.current) {
+              const a = Math.max(left, u.valToPos(at, "x", true));
+              const b = Math.min(left + w, u.valToPos(at + 60, "x", true));
+              if (b < left || a > left + w) continue;
+              const wide = Math.max(px, b - a);
+              u.ctx.fillRect(a, top, wide, MARK_H * px);
+              u.ctx.globalAlpha = 0.12;
+              u.ctx.fillRect(a, top, wide, h);
+              u.ctx.globalAlpha = 1;
+            }
+            u.ctx.restore();
+          },
+        ],
         setSelect: [
           (u) => {
             if (u.select.width < 4) return;
@@ -130,7 +157,7 @@ export function TrendChart({
     if (!u) return;
     u.setData(data, false);
     u.setScale("x", { min: start, max: end });
-  }, [data, start, end]);
+  }, [data, start, end, clipped]);
 
   const summary = useMemo(() => {
     const vals = trend.v.filter((x): x is number => x != null);
@@ -138,8 +165,9 @@ export function TrendChart({
     const fmt = (v: number) => formatNumber(v, { maximumFractionDigits: digits });
     let last = trend.v.length - 1;
     while (last > 0 && trend.v[last] == null) last--;
-    return t("trendSummary", { min: fmt(Math.min(...vals)), max: fmt(Math.max(...vals)), latest: fmt(trend.v[last]!), time: fmtTime(trend.t[last]!) });
-  }, [trend, digits, t]);
+    const text = t("trendSummary", { min: fmt(Math.min(...vals)), max: fmt(Math.max(...vals)), latest: fmt(trend.v[last]!), time: fmtTime(trend.t[last]!) });
+    return clipped.length ? `${text} ${t("clippedMinutes", { n: clipped.length })}` : text;
+  }, [trend, digits, clipped, t]);
 
   return (
     <figure aria-labelledby={`${id}-label`} className="m-0">
@@ -153,6 +181,12 @@ export function TrendChart({
             <span aria-hidden className="inline-block h-0.5 w-4 bg-accent" />
             {t("legendValue")}
           </span>
+          {clipped.length > 0 && (
+            <span className="inline-flex items-center gap-1.5" title={t("clippedHint")}>
+              <span aria-hidden className="inline-block h-1.5 w-2 bg-warn" />
+              {t("legendClipped")}
+            </span>
+          )}
           {withMedian && medianLabel && (
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="inline-block h-0.5 w-4 bg-fg" />

@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/seismic.md version 2240627370f8 -->
+<!-- Translated from ../../seismology/seismic.md version 95d83a84e580 -->
 
 # Rantai seismik: penerimaan data, pemilihan fase, lokasi, magnitudo, klasifikasi
 
@@ -143,7 +143,7 @@ stasiun, diterapkan setelah `corrections.enabled`).
 
 **Magnitudo.** Untuk setiap peristiwa yang dibuat atau diubah: penghilangan respons instrumen menjadi perpindahan, Amax
 per aliran (aliran yang memiliki celah di dalam peristiwa, atau yang terpotong rata, tidak disertakan), ML
-(`log10(Amax_µm) + c`), Md dari durasi koda (`a + b·log10(τ) + c·Δ`), dan energi (Gutenberg–Richter 1956). Magnitudo
+(`log10(Amax_µm) + c`, dan dengan `ml_distance` juga `a·log10(R) + b·R`, R jarak hiposenter dalam km), Md dari durasi koda (`a + b·log10(τ) + c·Δ`), dan energi (Gutenberg–Richter 1956). Magnitudo
 utama adalah yang pertama dalam `magnitude.order` gunung api tersebut (bawaan ML, lalu Md). Saat start,
 `MAGNITUDE_BACKFILL` (24 jam) ke belakang dikejar terlebih dahulu.
 
@@ -155,7 +155,8 @@ sudah diarsipkan. `app.py evaluate` melaporkan kesesuaiannya dengan analis.
 
 **RSAM dan spektral.** Satu nilai per menit dan stasiun, diterbitkan hanya jika 95 % dari menit itu tersedia. Nilainya
 sepenuhnya ditentukan oleh masukan, sehingga perhitungan ulang menerbitkan rekaman yang identik. Sebuah stasiun baru
-diproses jika aliran keluarannya ada di registri aliran. State disimpan di `RSAM_STATE` dan `SPECTRAL_STATE`. Ukuran
+diproses jika aliran keluarannya ada di registri aliran. Grafik RSAM di konsol menandai menit ketika kendali mutu
+menemukan kanalnya terpotong ([noise-qc.md](noise-qc.md)); menit yang tidak dilihat QC secara langsung tidak bertanda. State disimpan di `RSAM_STATE` dan `SPECTRAL_STATE`. Ukuran
 spektral, dari kanal vertikal:
 - **SSAM:** rata-rata amplitudo mutlak dalam pita berjarak logaritmik (bawaan 16 pita dari 0,25 sampai 25 Hz), dalam
   cacah, pita terendah lebih dulu di `UX0`. Jika dibaca bersama, pita-pita itu adalah spektrogram jangka panjang yang
@@ -330,7 +331,8 @@ Pengaturan → Gunung api dan dibaca setiap aplikasi dari `GET /v1/volcanoes`. L
 - `mlpicker`: `enabled`, `channels` (HH?), `min_stations` (3);
 - `location`: `summit`, `radius_km`, `max_depth_km`, `vp_km_s`, `vp_vs`, `method`, `model` (lapisan bernama dan
   berversi; ubah `version` jika lapisannya berubah), `models`, `search`, `corrections`, `relocation`, `preference`;
-- `magnitude`: `streams`, `types`, `ml_constant`, `pre_filter`, `water_level`, `order`, `md`, `wa`;
+- `magnitude`: `streams`, `types`, `ml_constant`, `ml_distance` (`a` dan `b`; jika tidak ada, tanpa koreksi jarak; tentukan kembali
+  `ml_constant` setelah mengubahnya, dan peristiwa tanpa origin dianggap berada di bawah puncak), `pre_filter`, `water_level`, `order`, `md`, `wa`;
 - `classification`: `mode`, `model`, `streams`, `mapping`, `thresholds`, `lag_s`, dan pengaturan pengukuran;
 - `rsam`: `enabled`, `input_channel` (HHZ, atau daftar seperti di atas: kode pertama yang dimiliki setiap stasiun),
   `lag_s` (120); `spectral`: sama, ditambah pita `ssam`, `fi`, dan `dsar`;

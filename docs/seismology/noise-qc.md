@@ -18,7 +18,7 @@ app (`console/apps/stations`) shows state of health and the noise PSDs. The API 
 ## Minutes and flags
 
 For each stream and UTC minute, QC keeps the samples received against those expected, gaps, min, max, mean, RMS,
-clipped samples (at 99.5 % of 24-bit full scale), flatness, and a histogram of latency from each record's last sample to its arrival. A minute is final
+clipped samples (at 99.5 % of 24-bit full scale, or at any lower limit that cuts three or more peaks off flat), flatness, and a histogram of latency from each record's last sample to its arrival. A minute is final
 `grace` after it ends (2 min by default). Later records still reach the archive but not that minute, so QC measures
 realtime completeness. Every 10 s the service closes the finished minutes and updates the flags.
 

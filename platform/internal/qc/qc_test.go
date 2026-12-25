@@ -106,6 +106,33 @@ func TestFlatlineAndClipping(t *testing.T) {
 	}
 }
 
+func TestFlatTopsBelowFullScale(t *testing.T) {
+	clipped := func(amp float64, limit int32) int {
+		e := New(Config{})
+		for s := 0; s < 60; s++ {
+			x := sine(s*100, 100, amp)
+			for i, v := range x {
+				x[i] = max(-limit-1, min(limit, v))
+			}
+			e.Add(rec(t0.Add(time.Duration(s)*time.Second), x), t0.Add(time.Duration(s+1)*time.Second))
+		}
+		return e.Finalize(t0.Add(3 * time.Minute))[0].Clipped
+	}
+	if n := clipped(3000, 2047); n < 1000 {
+		t.Errorf("a 12-bit channel cut off at its limit: %d clipped samples", n)
+	}
+	if n := clipped(3000, 5000); n != 0 {
+		t.Errorf("a whole signal: %d clipped samples", n)
+	}
+	if n := clipped(150, 5000); n != 0 {
+		t.Errorf("a small smooth signal, its peaks rounded to whole counts: %d clipped samples", n)
+	}
+	a := acc{min: -5, max: 5, top: extreme{v: 5, n: 90, peaks: 30}}
+	if n := a.flatTopped(); n != 0 {
+		t.Errorf("a signal of a few counts: %d clipped samples", n)
+	}
+}
+
 func TestBaselineDeadAndHighNoise(t *testing.T) {
 	e := New(Config{})
 	hist := make([]float64, 60)

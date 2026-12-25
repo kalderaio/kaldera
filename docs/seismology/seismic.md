@@ -131,7 +131,7 @@ Other commands: `--event <id>`, `locate`, `corrections` (station delays, applied
 
 **Magnitude.** For each created or changed event: response removal to displacement, Amax per stream (a stream with a gap in the
 event, or clipped flat, is left out), ML
-(`log10(Amax_µm) + c`), Md from coda duration (`a + b·log10(τ) + c·Δ`), and energy (Gutenberg–Richter 1956). The
+(`log10(Amax_µm) + c`, and with `ml_distance` also `a·log10(R) + b·R`, R the hypocentral distance in km), Md from coda duration (`a + b·log10(τ) + c·Δ`), and energy (Gutenberg–Richter 1956). The
 preferred magnitude is the first of the volcano's `magnitude.order` (default ML, then Md). `MAGNITUDE_BACKFILL`
 (24 h) is caught up at start.
 
@@ -142,7 +142,8 @@ the event so the data is archived. `app.py evaluate` reports agreement with anal
 
 **RSAM and spectral.** One value per minute and station, published only when 95 % of the minute is present.
 Values are a pure function of the input, so recomputing republishes identical records. A station is processed only
-when its output streams are in the stream registry. State is in `RSAM_STATE` and `SPECTRAL_STATE`. Spectral measures,
+when its output streams are in the stream registry. The console's RSAM graph marks the minutes in which quality control
+found the channel clipped ([noise-qc.md](noise-qc.md)); minutes QC did not see live have no mark. State is in `RSAM_STATE` and `SPECTRAL_STATE`. Spectral measures,
 from the vertical channel:
 - **SSAM:** mean absolute amplitude in log-spaced bands (default 16 from 0.25 to 25 Hz), in counts, lowest band
   first in `UX0`. Read together, the bands are the long-term spectrogram the console draws.
@@ -303,7 +304,8 @@ Volcanoes and read by every application from `GET /v1/volcanoes`. See
 - `mlpicker`: `enabled`, `channels` (HH?), `min_stations` (3);
 - `location`: `summit`, `radius_km`, `max_depth_km`, `vp_km_s`, `vp_vs`, `method`, `model` (named, versioned
   layers; change `version` when layers change), `models`, `search`, `corrections`, `relocation`, `preference`;
-- `magnitude`: `streams`, `types`, `ml_constant`, `pre_filter`, `water_level`, `order`, `md`, `wa`;
+- `magnitude`: `streams`, `types`, `ml_constant`, `ml_distance` (`a` and `b`; absent, no distance correction; determine `ml_constant`
+  again after changing it, and note that an event without an origin is taken to lie under the summit), `pre_filter`, `water_level`, `order`, `md`, `wa`;
 - `classification`: `mode`, `model`, `streams`, `mapping`, `thresholds`, `lag_s` and the measure settings;
 - `rsam`: `enabled`, `input_channel` (HHZ, or a list as above: the first code each station has), `lag_s` (120); `spectral`: the same plus `ssam`, `fi` and `dsar` bands;
 - `alerts.rules`; `waveforms.mains_hz` for the notch filter.

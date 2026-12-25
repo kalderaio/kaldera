@@ -56,8 +56,8 @@ Results stored before these fixes keep their old values. Measure events again wi
   Butterworth filter's, more with a gentler filter.
 - **Rectilinearity** is Jurkevics' (1988) 1 - (λ2 + λ3) / 2λ1. ObsPy's `flinn` uses 1 - √(λ2 / λ1), so the numbers are not
   interchangeable.
-- **The service's ML** is log10(Amax in µm) plus a constant per volcano, with no distance term. It suits a network close
-  to its vent. The analyst's Wood-Anderson ML in the Picker has the distance terms.
+- **The service's ML** is log10(Amax in µm) plus a constant per volcano. By default it has no distance term, which suits a
+  network close to its vent; `ml_distance` adds one. The analyst's Wood-Anderson ML in the Picker always has distance terms.
 
 ## Replay of a real eruption
 
@@ -77,11 +77,15 @@ Default settings, except the velocity model, which is the published catalogue's 
 | Detection | 982 of 1130 events have a detection of their own (about 202 would by chance), 81 fall inside a longer one, 67 have none; 2200 detections in all |
 | Trigger time against the analysts' P, where within 1 s | median 0.03 to 0.07 s late on eight stations, 0.37 s on RSO |
 | ML | all 1129 events; median difference 0.12, spread 0.24, slope 0.73, correlation 0.70 |
+| ML with `ml_distance` (a 1.11, b 0.00189) | all 1129 events; median difference 0.87, spread 0.17, slope 0.76, correlation 0.81 |
 | Md, uncalibrated default formula | median difference 0.77, spread 0.75, correlation 0.23 |
 | RSAM at the first explosion (06:38 UTC) | over three times the level before it in the same minute on 6 of 10 stations, a minute later on a seventh |
 
 RED and RDJH rose by less than three times at 06:38 and passed it 24 minutes later, at a stronger signal at 07:02. RSO was
 already clipped by the swarm and never did.
+
+The median differences of ML are at the default constant of 1.4. They only say what constant this network needs: about 1.3
+without the distance term and 0.5 with it.
 
 ### Problems it found, now fixed
 
@@ -99,18 +103,23 @@ already clipped by the swarm and never did.
 - **One channel code per volcano.** This network mixes `EHZ` and `BHZ`. The detector, RSAM and spectral settings now take a
   list in order of preference, and use one channel per station.
 - **Clipped amplitudes counted in ML.** A stream whose counts are cut off flat in the event is now left out of ML; Md keeps it.
+- **RSAM did not show clipped minutes.** Quality control only knew a 24-bit digitizer's full scale, so a 12-bit channel cut
+  off at 2048 counts looked sound. It now finds peaks cut off flat at any level, and the RSAM graph marks those minutes:
+  here 448 of RSO's 1500, 26 of DFR's and 3 of NCT's.
 
 ### Still open
 
-- Analogue telemetry that saturates softly (REF, RDN) has no flat tops and is not recognised as clipped. RSAM does not mark
-  clipped minutes at all.
+- Analogue telemetry that saturates softly (REF, RDN) has no flat tops and is not recognised as clipped,
+  in ML or in RSAM.
 - `split_ratio` cuts signals that swell quickly into pieces: synthetic rockfalls and tremor of 70 s came out as several
   events. A stricter test that left the rockfalls whole lost much of the gain, so it is a setting, off by default.
 - More than half of the detections match no published event. Many are visibly small events the analysts did not publish, but
   the share that is false is not known. Shifting the stations in time against each other gives about 530 chance groups,
   which is an upper limit; the detector gave about 1560 before.
-- ML's slope below 1 is not explained. Neither a band of 2 to 20 Hz nor leaving out clipped streams changed it. The published
-  ML has distance terms and the service's has none.
+- ML's slope stays below 1 with the distance term. Our amplitudes are not the cause: at the four stations they agree with
+  the analysts' own (slope 1.00 to 1.06), and the analysts' amplitudes in Hutton and Boore's formula give a slope of 0.66.
+  The published ML also depends on the period of the wave and falls off faster with distance, at about 1.6 to 1.9 times
+  log10(R). A narrower band and leaving out noisy or clipped streams did not change it.
 
 ### Telling when a swarm starts
 

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { Activity, AudioWaveform, Download, RefreshCw } from "lucide-react";
 import { useAssistantContext, useT } from "@openkaldera/app-sdk";
-import { downloadExport, SeriesChart, useStreams, waveformExportUrl, type StreamInfo, type WaveformExportFormat } from "@openkaldera/sdk";
+import { downloadExport, SeriesChart, useQcMinutes, useStreams, waveformExportUrl, type StreamInfo, type WaveformExportFormat } from "@openkaldera/sdk";
 import { Button, ChartStack, EmptyState, ErrorState, IconButton, Input, Loading, Select, Workspace, type StackedChart } from "@openkaldera/ui";
 import { BAND_POINTS, TREND_POINTS, useDerivedSeries } from "./data";
 import { linkedStation } from "./deepLink";
@@ -295,7 +295,7 @@ function StationView({ station, drawn, enlarged, onEnlarge, range, now, onRange 
           id,
           title,
           actions: station.rsam && <ExportButtons sid={station.rsam.sid} what={title} start={new Date(start * 1000)} end={new Date(end * 1000)} />,
-          render: (h) => <StreamTrend label={title} stream={station.rsam} scale={1} digits={0} {...shared} height={h} />,
+          render: (h) => <RsamTrend label={title} station={station} {...shared} height={h} />,
         };
       }
       case "fi":
@@ -401,8 +401,16 @@ function SsamChart({ station, start, end, height, onZoom }: Shared & { station: 
   return <Spectrogram label={t("spectroChart", { station: `${station.network}.${station.station}` })} bands={bands} data={ssam.items} start={start} end={end} height={height} onRangeChange={onZoom} />;
 }
 
+/** RSAM, with the minutes in which its channel was clipped marked. Without quality control nothing is marked. */
+function RsamTrend({ station, ...rest }: Shared & { label: string; station: StationStreams }) {
+  const { start, end } = rest;
+  const { data } = useQcMinutes(station.raw?.sid ?? null, new Date(start * 1000).toISOString(), new Date(end * 1000).toISOString(), true);
+  const clipped = useMemo(() => (data ?? []).filter((m) => m.clipped > 0).map((m) => Date.parse(m.minute) / 1000), [data]);
+  return <StreamTrend stream={station.rsam} scale={1} digits={0} clipped={clipped} {...rest} />;
+}
+
 /** One derived stream over the page's range, divided by the scale it is stored with. */
-function StreamTrend({ label, stream, scale, median = "off", digits, start, end, height, onZoom }: Shared & { label: string; stream: StreamInfo | null; scale: number; median?: MedianId; digits?: number }) {
+function StreamTrend({ label, stream, scale, median = "off", digits, clipped, start, end, height, onZoom }: Shared & { label: string; stream: StreamInfo | null; scale: number; median?: MedianId; digits?: number; clipped?: number[] }) {
   const t = useT(rsamMessages);
   const { items, refetch } = useDerivedSeries([stream], start, end, TREND_POINTS);
   const item = items[0]!;
@@ -411,7 +419,7 @@ function StreamTrend({ label, stream, scale, median = "off", digits, start, end,
   const smoothed = useMemo(() => (win.seconds ? rollingMedian(trend.t, trend.v, win.seconds) : null), [trend, win.seconds]);
   if (item.error) return <ErrorState error={item.error} onRetry={refetch} />;
   if (item.pending) return <Loading label={t("loadingTrend", { what: label })} />;
-  return <TrendChart label={label} trend={trend} median={smoothed} medianLabel={win.id === "off" ? undefined : t(`medianLegend_${win.id}`)} start={start} end={end} onRangeChange={onZoom} height={height} digits={digits} />;
+  return <TrendChart label={label} trend={trend} median={smoothed} medianLabel={win.id === "off" ? undefined : t(`medianLegend_${win.id}`)} start={start} end={end} onRangeChange={onZoom} height={height} digits={digits} clipped={clipped} />;
 }
 
 function MedianPicker({ what, value, onChange }: { what: string; value: MedianId; onChange: (m: MedianId) => void }) {

@@ -8,7 +8,7 @@
 // qc.reports.read on the platform):
 //
 //	GET /v1/qc/streams                          latest minute, baseline and flags per stream, GPS per station
-//	GET /v1/qc/minutes?sid=&from=&to=           one stream's minutes (RFC 3339 times), for charts
+//	GET /v1/qc/minutes?sid=&from=&to=           one stream's minutes (RFC 3339 times), for charts; clipped=true: only those with clipped samples
 //	GET /v1/qc/report?from=&to=                 acceptance figures per stream for the period: realtime share,
 //	                                            completeness within 1 hour (object-store archive), latency p95 and p99
 //
@@ -212,7 +212,7 @@ func main() {
 		if !ok {
 			return
 		}
-		out, err := store.Minutes(r.Context(), sid, from, to)
+		out, err := store.Minutes(r.Context(), sid, from, to, r.URL.Query().Get("clipped") == "true")
 		if err != nil {
 			http.Error(w, "QC store unavailable", http.StatusServiceUnavailable)
 			return

@@ -245,7 +245,7 @@ func (w *qmlWriter) event(e Event, types map[string]Type, v Volcano) {
 			if unit == "um" || unit == "µm" {
 				value, unit = a.Value*1e-6, "m"
 			}
-			if staMag == nil && e.Magnitude != nil && e.MagnitudeType == "ML" && unit == "m" && a.Value > 0 {
+			if staMag == nil && v.Magnitude.MLDistance == nil && e.Magnitude != nil && e.MagnitudeType == "ML" && unit == "m" && a.Value > 0 {
 				ml := math.Round((math.Log10(a.Value)+v.Magnitude.MLConstant)*1000) / 1000
 				magType, staMag = "ML", &ml
 			}

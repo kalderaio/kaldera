@@ -14,17 +14,20 @@ const spectral = (station: string): StreamInfo[] => [
   { ...rs(station), sid: `FDSN:XX_${station}_DS_U_X_Z`, location: "DS" },
 ];
 
+const POINTS = [{ t: "2026-11-01T00:05:00Z", min: 900, max: 900 }, { t: "2026-11-01T00:06:00Z", min: 400, max: 400 }];
+
 let series: URLSearchParams[] = [];
 
-function mount(path: string, streams = [rs("S01"), rs("S02")]) {
+function mount(path: string, streams = [rs("S01"), rs("S02")], points: unknown[] = [], minutes = "") {
   series = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string) => {
       const u = new URL(input, "http://x");
       if (u.pathname === "/api/fdsnws/v1/streams") return json({ streams });
+      if (u.pathname === "/api/qc/v1/qc/minutes") return new Response(u.searchParams.get("clipped") === "true" ? minutes : "", { status: 200 });
       series.push(u.searchParams);
-      return json({ sid: u.searchParams.get("sid"), kind: "scalar", sample_rate: 1 / 60, start: u.searchParams.get("start"), end: u.searchParams.get("end"), decimated: false, points: [] });
+      return json({ sid: u.searchParams.get("sid"), kind: "scalar", sample_rate: 1 / 60, start: u.searchParams.get("start"), end: u.searchParams.get("end"), decimated: false, points });
     }),
   );
   render(
@@ -79,6 +82,14 @@ describe("rsam page charts", () => {
     cleanup();
     mount("/rsam?station=S01", [rs("S01"), ...spectral("S01")]);
     expect(await screen.findByRole("region", { name: "DSAR at XX.S01" })).toBeTruthy();
+  });
+
+  it("says how many RSAM minutes were clipped", async () => {
+    const raw = { ...rs("S01"), sid: "FDSN:XX_S01__E_H_Z", location: "", channel: "EHZ", kind: "waveform", sample_rate: 100 } as StreamInfo;
+    const minute = { sid: raw.sid, minute: "2026-11-01T00:05:00Z", sample_rate: 100, expected: 6000, samples: 6000, gaps: 0, min: -2048, max: 2047, mean: 0, rms: 900, clipped: 1200, flat: false, latency_hist: [], latency_max: 1 };
+    mount("/rsam?station=S01&start=2026-11-01T00:00:00Z&end=2026-11-01T01:00:00Z", [rs("S01"), raw], POINTS, JSON.stringify(minute));
+    expect(await screen.findByText(/Clipped minutes: 1\./)).toBeTruthy();
+    expect(screen.getByText("Clipped")).toBeTruthy();
   });
 
   it("says why a chart cannot be turned on, and keeps the last one", async () => {

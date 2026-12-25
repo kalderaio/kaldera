@@ -80,7 +80,7 @@ components:
         max: { type: integer }
         mean: { type: number }
         rms: { type: number }
-        clipped: { type: integer }
+        clipped: { type: integer, description: "Samples at full scale, or at a lower limit that cuts at least three of the minute's peaks off flat." }
         flat: { type: boolean }
         latency_hist: { type: array, items: { type: integer }, description: Arrival latency histogram buckets }
         latency_max: { type: number, description: Seconds }
@@ -415,6 +415,10 @@ paths:
           schema: { type: string }
         - $ref: "#/components/parameters/From"
         - $ref: "#/components/parameters/To"
+        - name: clipped
+          in: query
+          description: "true: only minutes with clipped samples."
+          schema: { type: boolean, default: false }
       responses:
         "200":
           description: One Minute per line.

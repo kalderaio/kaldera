@@ -105,16 +105,17 @@ export function parseMinutes(text: string): (QcMinute & { sid?: string })[] {
   return out.sort((a, b) => a.minute.localeCompare(b.minute));
 }
 
-/** A stream's minutes over a window (station quality trend: availability, RMS against its baseline). */
-export function useQcMinutes(sid: string | null, from: string, to: string) {
+/** A stream's minutes over a window (station quality trend: availability, RMS against its baseline), or only those
+ * with clipped samples. */
+export function useQcMinutes(sid: string | null, from: string, to: string, clippedOnly = false) {
   return useQuery({
-    queryKey: ["qc", "minutes", sid, from, to],
+    queryKey: ["qc", "minutes", sid, from, to, clippedOnly],
     enabled: !!sid,
     staleTime: 60_000,
     retry: false,
     queryFn: async () => {
       const token = getToken();
-      const res = await fetch(`/api/qc/v1/qc/minutes?${new URLSearchParams({ sid: sid ?? "", from, to })}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      const res = await fetch(`/api/qc/v1/qc/minutes?${new URLSearchParams({ sid: sid ?? "", from, to, ...(clippedOnly ? { clipped: "true" } : {}) })}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
       return parseMinutes(await res.text());
     },

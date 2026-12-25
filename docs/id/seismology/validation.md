@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/validation.md version 74f73e679d5b -->
+<!-- Translated from ../../seismology/validation.md version 03f630bb00b3 -->
 
 # Memeriksa perhitungan ilmiah terhadap ObsPy
 
@@ -62,9 +62,9 @@ kecepatan.
   persen dari hasil filter Butterworth, dan lebih besar lagi jika filternya lebih landai.
 - **Rektilinearitas** memakai rumus Jurkevics (1988), 1 - (λ2 + λ3) / 2λ1. `flinn` di ObsPy memakai 1 - √(λ2 / λ1),
   sehingga kedua angka itu tidak dapat saling dipertukarkan.
-- **ML dari layanan** adalah log10(Amax dalam µm) ditambah konstanta per gunung api, tanpa suku jarak. Ini cocok untuk
-  jaringan yang dekat dengan lubang letusannya. ML Wood-Anderson dari analis di aplikasi Peristiwa seismik memiliki suku
-  jarak.
+- **ML dari layanan** adalah log10(Amax dalam µm) ditambah konstanta per gunung api. Bawaannya tanpa suku jarak, yang cocok
+  untuk jaringan yang dekat dengan lubang letusannya; `ml_distance` menambahkannya. ML Wood-Anderson dari analis di
+  aplikasi Peristiwa seismik selalu memiliki suku jarak.
 
 ## Pemutaran ulang erupsi nyata
 
@@ -85,11 +85,15 @@ sebesar 5 (bawaannya mati):
 | Deteksi | 982 dari 1130 peristiwa memiliki deteksinya sendiri (sekitar 202 akan terjadi secara kebetulan), 81 berada di dalam deteksi yang lebih panjang, 67 tidak terdeteksi; seluruhnya ada 2200 deteksi |
 | Waktu pemicuan terhadap P dari analis, jika selisihnya dalam 1 s | median terlambat 0,03 sampai 0,07 s di delapan stasiun, 0,37 s di RSO |
 | ML | seluruh 1129 peristiwa; median selisih 0,12, sebaran 0,24, kemiringan 0,73, korelasi 0,70 |
+| ML dengan `ml_distance` (a 1,11, b 0,00189) | seluruh 1129 peristiwa; median selisih 0,87, sebaran 0,17, kemiringan 0,76, korelasi 0,81 |
 | Md, rumus bawaan yang belum dikalibrasi | median selisih 0,77, sebaran 0,75, korelasi 0,23 |
 | RSAM pada letusan pertama (06:38 UTC) | lebih dari tiga kali tingkat sebelumnya pada menit yang sama di 6 dari 10 stasiun, semenit kemudian di stasiun ketujuh |
 
 RED dan RDJH naik kurang dari tiga kali pada 06:38 dan baru melampauinya 24 menit kemudian, pada sinyal yang lebih kuat
 pukul 07:02. RSO sudah terpotong oleh swarm dan tidak pernah mencapainya.
+
+Median selisih ML dihitung pada konstanta bawaan 1,4. Angka itu hanya menunjukkan konstanta yang dibutuhkan jaringan ini:
+sekitar 1,3 tanpa suku jarak dan 0,5 dengan suku jarak.
 
 ### Masalah yang ditemukan dan sudah diperbaiki
 
@@ -112,19 +116,25 @@ pukul 07:02. RSO sudah terpotong oleh swarm dan tidak pernah mencapainya.
   kini menerima daftar menurut urutan prioritas, dan memakai satu kanal per stasiun.
 - **Amplitudo terpotong ikut dihitung dalam ML.** Aliran yang cacahnya terpotong rata di dalam peristiwa kini tidak
   disertakan dalam ML; Md tetap memakainya.
+- **RSAM tidak menunjukkan menit yang terpotong.** Kendali mutu hanya mengenal skala penuh digitizer 24 bit, sehingga kanal
+  12 bit yang terpotong pada 2048 cacah tampak baik. Kini puncak yang terpotong rata dikenali pada tingkat berapa pun, dan
+  grafik RSAM menandai menit-menit itu: di sini 448 dari 1500 menit RSO, 26 menit DFR, dan 3 menit NCT.
 
 ### Yang belum terselesaikan
 
-- Telemetri analog yang jenuh secara halus (REF, RDN) tidak memiliki puncak rata dan tidak dikenali sebagai terpotong.
-  RSAM sama sekali tidak menandai menit yang terpotong.
+- Telemetri analog yang jenuh secara halus (REF, RDN) tidak memiliki puncak rata dan tidak dikenali sebagai terpotong,
+  baik dalam ML maupun RSAM.
 - `split_ratio` memotong sinyal yang menguat dengan cepat: guguran dan tremor sintetis sepanjang 70 s menjadi beberapa
   peristiwa. Uji yang lebih ketat, yang membiarkan guguran tetap utuh, menghilangkan sebagian besar manfaatnya. Karena itu
   fungsi ini berupa pengaturan, yang bawaannya mati.
 - Lebih dari setengah deteksi tidak cocok dengan peristiwa terbitan mana pun. Banyak di antaranya jelas terlihat sebagai
   peristiwa kecil yang tidak diterbitkan analis, tetapi bagian yang keliru tidak diketahui. Jika waktu antarstasiun
   digeser, terbentuk sekitar 530 kelompok secara kebetulan, yang merupakan batas atas; sebelumnya sekitar 1560.
-- Kemiringan ML di bawah 1 belum dapat dijelaskan. Pita 2 sampai 20 Hz maupun membuang aliran yang terpotong tidak
-  mengubahnya. ML terbitan memiliki suku jarak, sedangkan ML dari layanan tidak.
+- Kemiringan ML tetap di bawah 1 dengan suku jarak. Penyebabnya bukan amplitudo kami: di keempat stasiun amplitudo itu
+  sesuai dengan amplitudo dari analis (kemiringan 1,00 sampai 1,06), dan amplitudo analis dalam rumus Hutton dan Boore pun
+  menghasilkan kemiringan 0,66. ML terbitan juga bergantung pada periode gelombang dan meluruh lebih cepat terhadap jarak,
+  sekitar 1,6 sampai 1,9 kali log10(R). Pita yang lebih sempit serta membuang aliran yang berderau atau terpotong tidak
+  mengubahnya.
 
 ### Mengenali awal sebuah swarm
 

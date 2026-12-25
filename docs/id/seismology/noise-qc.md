@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/noise-qc.md version 047bbd4e0c2c -->
+<!-- Translated from ../../seismology/noise-qc.md version aaa8b820f1f7 -->
 
 # Mutu aliran dan derau
 
@@ -22,7 +22,8 @@ Aplikasi Stasiun (`console/apps/stations`) menampilkan kondisi stasiun dan PSD d
 ## Menit dan tanda mutu
 
 Untuk setiap aliran dan menit UTC, QC menyimpan jumlah cuplikan yang diterima terhadap yang diharapkan, celah, min,
-maks, rata-rata, RMS, cuplikan terpotong (pada 99,5 % skala penuh 24 bit), kedataran sinyal, dan histogram latensi dari
+maks, rata-rata, RMS, cuplikan terpotong (pada 99,5 % skala penuh 24 bit, atau pada batas lebih rendah yang memotong rata tiga
+puncak atau lebih), kedataran sinyal, dan histogram latensi dari
 cuplikan terakhir setiap rekaman sampai rekaman itu tiba. Sebuah menit menjadi final `grace` setelah menit itu berakhir
 (bawaan 2 menit). Rekaman yang datang kemudian tetap masuk arsip tetapi tidak masuk hitungan menit itu, sehingga QC
 mengukur kelengkapan waktu nyata. Setiap 10 detik layanan menutup menit yang sudah selesai dan memperbarui tanda mutu.

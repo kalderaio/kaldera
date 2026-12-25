@@ -303,3 +303,33 @@ def test_alerts_and_levels_on_the_stream_are_not_events() -> None:
     assert not magnitude.follower.wanted("alert", {"id": "a1", "state": "open"})
     assert not magnitude.follower.wanted("level", {"volcano": "volcano1", "level": 2})
     assert magnitude.follower.wanted("create", event("VTA"))
+
+
+def test_distance_correction() -> None:
+    settings = {**VOLCANO["magnitude"], "ml_distance": {"a": 1.11, "b": 0.00189}}
+    volcano = {**VOLCANO, "magnitude": settings, "location": {"summit": {"lat": -7.5, "lon": 100.4}}}
+    client = FakeClient(sensitivity_only(), Stream([velocity_trace(1e-5, 5.0, 70, 20)]))
+
+    def ml(ev: dict[str, Any], v: dict[str, Any]) -> dict[str, Any]:
+        return magnitude.measure(client, ev, v, {})  # type: ignore[arg-type]
+
+    plain = ml(event("VTB"), VOLCANO)
+    assert plain["amplitudes"][0]["station_magnitude"] == plain["magnitude"]
+    # Under the station, which is at 1500 m.
+    located = {**event("VTB"), "origin": {"latitude": -7.5, "longitude": 100.4, "depth_km": 8.5}}
+    m = ml(located, volcano)
+    assert m["magnitude_method"] == magnitude.METHOD_ML_DISTANCE
+    assert m["magnitude"] == pytest.approx(plain["magnitude"] + 1.11 + 0.0189, abs=0.002)
+    assert m["amplitudes"][0]["value"] == plain["amplitudes"][0]["value"]
+    # Without an origin: under the summit, 1 km deep as its elevation is not set.
+    m = ml(event("VTB"), volcano)
+    assert m["magnitude"] == pytest.approx(plain["magnitude"] + magnitude.distance_term(2.5, 1.11, 0.00189), abs=0.002)
+    m = ml(event("VTB"), {**volcano, "location": {}})
+    assert m["magnitude_type"] == "Md" and [x["type"] for x in m["magnitudes"]] == ["Md"]
+    assert m["amplitudes"] and "station_magnitude" not in m["amplitudes"][0]
+
+
+def test_smooth_rounded_peaks_are_not_clipped() -> None:
+    t = np.arange(2000) / 100
+    assert not magnitude.clipped(np.round(150 * np.sin(2 * np.pi * 1.3 * t)))
+    assert magnitude.clipped(np.clip(np.round(3000 * np.sin(2 * np.pi * 1.3 * t)), -2048, 2047))
