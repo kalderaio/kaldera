@@ -14,13 +14,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
 
 from deformation.api import Api
-from deformation.authz import Authorizer
 from deformation.compute import Engine
 from deformation.network import Network, load
 from deformation.pipeline import Pipeline
-from deformation.server import Readiness, serve
 from deformation.store import MemoryStore
 
 NETWORK = Path(__file__).resolve().parents[3] / "deploy/local/config/deformation.json"

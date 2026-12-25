@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import secrets
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timezone
 from typing import Any, Protocol
+
+from kaldera.service.postgres import PgPool
 
 from .settings import Conflict, Entry
 
@@ -405,24 +405,11 @@ def _f(v: Any) -> float | None:  # noqa: ANN401
     return None if v is None else float(v)
 
 
-class PgStore:
+class PgStore(PgPool):
     """The service's Postgres."""
 
     def __init__(self, url: str) -> None:
-        import psycopg
-
-        self._psycopg = psycopg
-        self.url = url
-
-    @contextmanager
-    def _conn(self) -> Iterator[Any]:
-        with self._psycopg.connect(self.url, connect_timeout=5, autocommit=True) as conn, conn.transaction():
-            yield conn
-
-    def ping(self) -> None:
-        """Raise when unreachable."""
-        with self._conn() as c:
-            c.execute("SELECT 1")
+        super().__init__(url, size=0)
 
     @staticmethod
     def _entry(r: Any) -> Entry:  # noqa: ANN401

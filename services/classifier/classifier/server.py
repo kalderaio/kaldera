@@ -6,7 +6,6 @@ from __future__ import annotations
 import contextlib
 import json
 import logging
-import math
 import os
 import threading
 import time
@@ -17,8 +16,9 @@ from typing import Any
 
 from kaldera import Client, PlatformError, version
 from kaldera.runtime import report_to_health
+from kaldera.service.authz import Authorizer, Denied
+from kaldera.service.http import finite
 
-from .authz import Authorizer, Denied
 from .follower import App
 from .measures import Invalid, measure, parse
 from .settings import Settings
@@ -34,17 +34,6 @@ Reader = Callable[[str], Client]
 def reader_for(service: Client) -> Reader:
     """A client reading waveforms with the caller's token, from the service's own FDSN and events services."""
     return lambda token: Client(fdsn_url=service.fdsn_url, events_url=service.events_url, token=token, timeout=30.0)
-
-
-def plain(v: Any) -> Any:  # noqa: ANN401
-    """JSON-ready: NaN and infinities as null."""
-    if isinstance(v, float):
-        return v if math.isfinite(v) else None
-    if isinstance(v, dict):
-        return {k: plain(x) for k, x in v.items()}
-    if isinstance(v, (list, tuple)):
-        return [plain(x) for x in v]
-    return v
 
 
 def make_handler(
@@ -126,7 +115,7 @@ def make_handler(
                 return e.status, {"error": e.message}
 
         def _json(self, status: int, body: Any) -> None:  # noqa: ANN401
-            self._send(status, json.dumps(plain(body), allow_nan=False).encode(), True, True)
+            self._send(status, json.dumps(finite(body), allow_nan=False).encode(), True, True)
 
         def do_PUT(self) -> None:
             self._not_allowed()

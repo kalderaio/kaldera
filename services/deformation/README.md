@@ -16,7 +16,7 @@ app.py mirror --days 30                           # sync a local product mirror 
 | Module | What it does |
 |---|---|
 | `settings.py`, `network.py`, `fleet.py` | Each volcano's geodetic network and its engine, rebuilt when settings change |
-| `api.py`, `server.py`, `authz.py` | Routes and rules, the HTTP server, permissions decided by IAM |
+| `api.py` | Routes and rules; the server, permissions and database access are the SDK's `kaldera.service` |
 | `compute.py`, `fit.py`, `mogi.py`, `geodesy.py` | Derived products and the science |
 | `pipeline.py`, `simulate.py` | The daily jobs and the simulated network |
 | `rinex.py`, `products.py`, `pride.py`, `mirror.py` | RINEX days, products, PRIDE PPP-AR, the product mirror |

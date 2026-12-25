@@ -38,36 +38,16 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
+from kaldera.service.process import env, refuse_dev_credentials, setup_logging
+
 from .objstore import MemoryObjects, Objects, S3Objects
-from .server import JsonFormatter, Readiness, serve
 from .settings import CAMERA, KINDS, VOLCANO, Invalid, validate
 from .store import MemoryStore, PgStore, Store
 
 LOG = logging.getLogger("thermal")
 SEED_KIND = "thermal.settings"
-
-
-def env(key: str, default: str = "") -> str:
-    """An environment value."""
-    return os.environ.get(key, default).strip()
-
-
-def setup_logging() -> None:
-    """LOG_FORMAT=json for one JSON object per line; LOG_LEVEL."""
-    h = logging.StreamHandler(sys.stderr)
-    if env("LOG_FORMAT") == "json":
-        h.setFormatter(JsonFormatter())
-    else:
-        h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
-    logging.basicConfig(level=env("LOG_LEVEL", "INFO").upper(), handlers=[h], force=True)
-
-
-def refuse_dev_credentials() -> None:
-    """In production, refuse the development token and database passwords."""
-    if env("KALDERA_ENV") != "production":
-        return
-    if env("KALDERA_TOKEN").startswith("dev-") or "-dev@" in env("THERMAL_DATABASE_URL"):
-        sys.exit("thermal: development credentials refused in production")
 
 
 def open_store() -> Store:
@@ -77,25 +57,9 @@ def open_store() -> Store:
     url = env("THERMAL_DATABASE_URL")
     if not url:
         sys.exit("thermal: THERMAL_DATABASE_URL is required (or THERMAL_STORE=memory)")
-    import psycopg
+    from .migrate import MIGRATIONS
 
-    from . import migrate
-
-    for attempt in range(30):
-        try:
-            with psycopg.connect(url, autocommit=True, connect_timeout=5) as conn:
-                if env("THERMAL_MIGRATE", "auto") == "auto":
-                    done = migrate.up(conn)
-                    if done:
-                        LOG.info("migrations applied", extra={"versions": done})
-                else:
-                    migrate.check(conn)
-            break
-        except psycopg.OperationalError as e:
-            if attempt == 29:
-                raise
-            LOG.warning("database not reachable yet", extra={"error": str(e)})
-            time.sleep(2)
+    MIGRATIONS.prepare(url, auto=env("THERMAL_MIGRATE", "auto") == "auto")
     return PgStore(url)
 
 
@@ -151,11 +115,10 @@ def cmd_serve(_: argparse.Namespace) -> None:
 
     from . import alarms
     from .api import Api
-    from .authz import Authorizer
     from .cameras import Collector, World
     from .hotspots import SOURCES, Fetcher
 
-    refuse_dev_credentials()
+    refuse_dev_credentials("thermal")
     store = open_store()
     objects = open_objects()
     c = client()

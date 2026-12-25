@@ -9,7 +9,9 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from .compute import ApiError, Engine
+from kaldera.service.http import ApiError
+
+from .compute import Engine
 from .network import Network, complete, network_of, with_registry
 from .pipeline import Pipeline
 from .settings import SettingsStore

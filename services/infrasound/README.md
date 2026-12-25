@@ -21,7 +21,7 @@ app.py seed       # write the arrays and cameras from INFRASOUND_SEED, then exit
 | `cameras.py`, `dome.py` | Per-camera settings, dome profile and rockfall on stills |
 | `pipeline.py`, `source.py` | The processing loops (leader only), data from the platform or the simulation |
 | `alarms.py`, `settings.py` | The explosion alarm, the arrays per volcano |
-| `api.py`, `server.py`, `authz.py` | Routes and rules, the HTTP server, permissions decided by IAM |
+| `api.py` | Routes and rules; the server, permissions and database access are the SDK's `kaldera.service` |
 | `store.py`, `migrate.py`, `migrations/` | Postgres (and an in-memory store for tests) |
 
 Needs ObsPy, NumPy, SciPy, Pillow and psycopg. Tests: `pytest tests` (Postgres with `TEST_POSTGRES_URL`).

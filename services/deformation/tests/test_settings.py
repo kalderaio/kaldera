@@ -10,8 +10,9 @@ from typing import Any
 
 import pytest
 from conftest import NETWORK, REGISTRY
+from kaldera.service.http import ApiError
 
-from deformation.compute import ApiError, Engine
+from deformation.compute import Engine
 from deformation.fleet import Fleet
 from deformation.settings import Conflict, Invalid, MemorySettings, check_unique, seed, validate
 from deformation.store import MemoryStore, ModelRow
@@ -88,8 +89,10 @@ def test_fleet_follows_settings() -> None:
 
 
 def test_settings_api_put_import_and_rollback() -> None:
-    from deformation.api import Api, Request
-    from deformation.authz import Caller
+    from kaldera.service.authz import Caller
+    from kaldera.service.http import Request
+
+    from deformation.api import Api
 
     s = MemorySettings()
     seed(s, NETWORK)
@@ -125,8 +128,10 @@ def test_settings_api_put_import_and_rollback() -> None:
 
 
 def test_events_and_models_belong_to_their_volcano() -> None:
-    from deformation.api import Api, Request
-    from deformation.authz import Caller
+    from kaldera.service.authz import Caller
+    from kaldera.service.http import Request
+
+    from deformation.api import Api
 
     s = MemorySettings()
     seed(s, NETWORK)

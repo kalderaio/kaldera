@@ -18,12 +18,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
 from synth import STATIONS, FakeSource, build
 
 from similarity.api import Api
-from similarity.authz import Authorizer
 from similarity.multiplets import Multiplets
-from similarity.server import Readiness, serve
 from similarity.settings import Tuning
 from similarity.store import MemoryStore
 

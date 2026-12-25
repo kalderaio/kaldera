@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import secrets
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any, Protocol
+
+from kaldera.service.postgres import PgPool
 
 
 def new_id(prefix: str) -> str:
@@ -206,49 +206,11 @@ def _f(v: Any) -> float:  # noqa: ANN401
     return float(v)
 
 
-class PgStore:
+class PgStore(PgPool):
     """Everything in the service's Postgres (psycopg 3, a small pool of connections)."""
 
-    def __init__(self, url: str, size: int = 6) -> None:
-        import psycopg
-
-        self._psycopg = psycopg
-        self.url = url
-        self._pool: list[Any] = []
-        self._lock = threading.Lock()
-        self._size = size
-
-    @contextmanager
-    def _conn(self) -> Iterator[Any]:
-        with self._lock:
-            conn = self._pool.pop() if self._pool else None
-        if conn is None or conn.closed:
-            conn = self._psycopg.connect(self.url, connect_timeout=5, autocommit=True)
-        try:
-            with conn.transaction():
-                yield conn
-        except self._psycopg.OperationalError:
-            conn.close()
-            raise
-        finally:
-            if not conn.closed:
-                with self._lock:
-                    if len(self._pool) < self._size:
-                        self._pool.append(conn)
-                        conn = None
-                if conn is not None:
-                    conn.close()
-
-    @staticmethod
-    def _json(v: Any) -> Any:  # noqa: ANN401
-        from psycopg.types.json import Jsonb
-
-        return Jsonb(v)
-
-    def ping(self) -> None:
-        """Raise when Postgres does not answer."""
-        with self._conn() as c:
-            c.execute("SELECT 1")
+    def __init__(self, url: str) -> None:
+        super().__init__(url, size=6)
 
     _LOC = (
         "volcano, time, window_s, lat, lon, e_m, n_m, elevation_m, a0, misfit, stations, semi_major_m, semi_minor_m,"

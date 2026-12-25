@@ -19,11 +19,11 @@ T = datetime(2026, 11, 1, tzinfo=timezone.utc)
 def store() -> PgStore:
     import psycopg
 
-    from similarity import migrate
+    from similarity.migrate import MIGRATIONS
 
     with psycopg.connect(URL, autocommit=True) as c:
         c.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
-        migrate.up(c)
+        MIGRATIONS.up(c)
     return PgStore(URL)
 
 

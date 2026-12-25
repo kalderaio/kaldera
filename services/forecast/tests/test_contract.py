@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from forecast import migrate
 from forecast.api import Api
+from forecast.migrate import MIGRATIONS
 from forecast.store import MemoryStore
 
 yaml = pytest.importorskip("yaml")
@@ -46,4 +46,4 @@ def test_permissions_are_catalogued() -> None:
 
 
 def test_migrations_pass_lint() -> None:
-    assert [m.version for m in migrate.load()] == [1]
+    assert [m.version for m in MIGRATIONS.load()] == [1]

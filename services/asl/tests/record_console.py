@@ -11,13 +11,13 @@ from datetime import timedelta
 from pathlib import Path
 
 from conftest import SITES, T0, TUNE, FakeIam, FakeSource, token
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
 from test_calibrate import world
 
 from asl.api import Api
-from asl.authz import Authorizer
 from asl.calibrate import CodaParams, process_queue
 from asl.pipeline import Pipeline
-from asl.server import Readiness, serve
 from asl.settings import Grid, Tuning
 from asl.store import Calibration, MemoryStore
 

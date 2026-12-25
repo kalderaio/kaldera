@@ -16,13 +16,13 @@ from typing import Any
 
 import numpy as np
 import pytest
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
 
 from asl.amplitude import Motion
 from asl.api import Api
-from asl.authz import Authorizer
 from asl.geo import StationPos, Terrain
 from asl.pipeline import Pipeline
-from asl.server import Readiness, serve
 from asl.settings import Dr, Grid, Tuning
 from asl.store import MemoryStore
 from asl.synth import SUMMIT, amplitudes, ring

@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from momenttensor import migrate
+from momenttensor.migrate import MIGRATIONS
 from momenttensor.store import Fit, PgStore, Run
 
 URL = os.environ.get("TEST_POSTGRES_URL", "")
@@ -15,7 +15,7 @@ T = datetime(2026, 11, 20, tzinfo=timezone.utc)
 
 
 def test_migrations_load_and_pass_lint() -> None:
-    ms = migrate.load()
+    ms = MIGRATIONS.load()
     assert [m.version for m in ms] == list(range(1, len(ms) + 1))
 
 
@@ -27,7 +27,7 @@ def store() -> PgStore:
 
     with psycopg.connect(URL, autocommit=True) as c:
         c.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
-        migrate.up(c)
+        MIGRATIONS.up(c)
     return PgStore(URL)
 
 

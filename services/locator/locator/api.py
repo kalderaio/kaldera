@@ -9,7 +9,6 @@ short cache per token, event and permission; anything but a clear yes is a refus
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import json
 import logging
 import re
@@ -23,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 from kaldera import Event, PlatformError, version
+from kaldera.service.authz import Authorizer, Denied
 
 from .follower import picks_of
 from .locate import Pick
@@ -34,77 +34,6 @@ PERMISSION = "events.events.update"
 MAX_BODY = 256 << 10
 MAX_PICKS = 500
 LOCATE_PATH = re.compile(r"^/v1/events/([0-9a-fA-F-]{36})/locate$")
-Fetch = Callable[[str, str], tuple[int, bytes]]
-
-
-class DeniedError(Exception):
-    """A refusal with its status."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.message = message
-
-
-def _fetch(url: str, token: str) -> tuple[int, bytes]:
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "Accept": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            return int(resp.status), resp.read()
-    except urllib.error.HTTPError as e:
-        return int(e.code), e.read()
-
-
-class Authorizer:
-    """Asks IAM whether the caller holds a permission on a resource."""
-
-    def __init__(self, iam_url: str, ttl_s: float = 10.0, fetch: Fetch | None = None) -> None:
-        self.iam_url = iam_url.rstrip("/")
-        self.ttl_s = ttl_s
-        self.fetch = fetch or _fetch
-        self._cache: dict[tuple[str, str, str], tuple[float, bool]] = {}
-        self._lock = threading.Lock()
-
-    def require(self, authorization: str | None, permission: str, resource: str) -> str:
-        """The caller's token when allowed; DeniedError otherwise."""
-        h = (authorization or "").strip()
-        if not h.lower().startswith("bearer ") or not h[7:].strip():
-            raise DeniedError(401, "missing bearer token")
-        token = h[7:].strip()
-        key = (hashlib.sha256(token.encode()).hexdigest(), permission, resource)
-        now = time.monotonic()
-        with self._lock:
-            hit = self._cache.get(key)
-        if hit is not None and hit[0] > now:
-            allowed = hit[1]
-        else:
-            allowed = self._ask(token, permission, resource)
-            with self._lock:
-                if len(self._cache) > 10_000:
-                    self._cache.clear()
-                self._cache[key] = (now + self.ttl_s, allowed)
-        if not allowed:
-            raise DeniedError(403, f"not allowed: needs {permission}")
-        return token
-
-    def _ask(self, token: str, permission: str, resource: str) -> bool:
-        q = urllib.parse.urlencode({"resource": resource, "permission": permission})
-        try:
-            status, body = self.fetch(f"{self.iam_url}/v1/me/permissions?{q}", token)
-        except (OSError, ValueError) as e:
-            raise DeniedError(503, "authorization unavailable") from e
-        if status == 401:
-            raise DeniedError(401, "invalid or expired token")
-        if status != 200:
-            raise DeniedError(503, "authorization unavailable")
-        try:
-            results = json.loads(body).get("results") or []
-        except (ValueError, AttributeError) as e:
-            raise DeniedError(503, "authorization unavailable") from e
-        return any(
-            r.get("permission") == permission and r.get("resource") == resource and r.get("allowed") is True
-            for r in results
-        )
 
 
 def event_name(ev: Event) -> str:
@@ -115,14 +44,14 @@ def event_name(ev: Event) -> str:
 def parse_request(body: Any, ev: Event) -> tuple[list[Pick], dict[tuple[str, str], float], Options]:  # noqa: ANN401
     """The picks (the event's own when none are given), their weights and the options; 400 when malformed."""
     if not isinstance(body, dict):
-        raise DeniedError(400, "the body is a JSON object")
+        raise Denied(400, "the body is a JSON object")
     raw = body.get("picks")
     weight: dict[tuple[str, str], float] = {}
     if raw is None:
         picks = picks_of(ev)
     else:
         if not isinstance(raw, list) or len(raw) > MAX_PICKS:
-            raise DeniedError(400, f"picks is a list of at most {MAX_PICKS}")
+            raise Denied(400, f"picks is a list of at most {MAX_PICKS}")
         try:
             picks = picks_of({"picks": raw})
             for r in raw:
@@ -131,13 +60,13 @@ def parse_request(body: Any, ev: Event) -> tuple[list[Pick], dict[tuple[str, str
                 if w is not None:
                     weight[(f"{parts[0]}_{parts[1]}", str(r["phase"]))] = float(w)
         except (KeyError, TypeError, ValueError, IndexError) as e:
-            raise DeniedError(400, "each pick needs sid, phase, an RFC 3339 time and a numeric weight") from e
+            raise Denied(400, "each pick needs sid, phase, an RFC 3339 time and a numeric weight") from e
     depth = body.get("depth_km")
     model = body.get("model")
     if depth is not None and not isinstance(depth, (int, float)):
-        raise DeniedError(400, "depth_km is a number or null")
+        raise Denied(400, "depth_km is a number or null")
     if model is not None and not isinstance(model, str):
-        raise DeniedError(400, "model is a model's name or null")
+        raise Denied(400, "model is a model's name or null")
     return picks, weight, Options(model=model or None, depth_km=None if depth is None else float(depth))
 
 
@@ -171,11 +100,11 @@ class Api:
                 return 404, {"error": "no such event"}
             return 503, {"error": "the catalogue is unavailable"}
         try:
-            self.authz.require(authorization, PERMISSION, event_name(ev))
+            self.authz.allow(authorization, PERMISSION, event_name(ev))
             if ev.get("deleted_at"):
-                raise DeniedError(404, "no such event")
+                raise Denied(404, "no such event")
             picks, weight, options = parse_request(body, ev)
-        except DeniedError as d:
+        except Denied as d:
             return d.status, {"error": d.message}
         if not self.slots.acquire(timeout=30):
             return 503, {"error": "the locator is busy; try again"}

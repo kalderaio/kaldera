@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
-import json
 import math
-import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
-from urllib.parse import unquote
+
+from kaldera.service.http import ApiError, Reply, Request, Routes, json_object, parse_time
 
 from . import alarms
-from .authz import Caller
 from .cameras import Camera
 from .cameras import Invalid as CameraInvalid
 from .cameras import parse as parse_camera
@@ -31,78 +28,6 @@ BASE = "//infrasound.kaldera.io/"
 MAX_WINDOW_DAYS = 7
 MAX_SPAN_DAYS = 92
 UTC = timezone.utc
-
-
-class ApiError(Exception):
-    """An error with its HTTP status."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.message = message
-
-
-@dataclass
-class Request:
-    """What a handler sees."""
-
-    query: dict[str, list[str]]
-    params: dict[str, str]
-    body: Any
-    caller: Caller
-    status: int = 200
-    extra: dict[str, Any] = field(default_factory=dict)
-
-    def q(self, key: str) -> str | None:
-        """The first value of a query parameter, or None."""
-        v = self.query.get(key)
-        return v[0] if v else None
-
-
-@dataclass
-class Reply:
-    """A status and a JSON body (None for no content)."""
-
-    status: int
-    body: Any = None
-
-
-Handler = Callable[[Request], Any]
-
-
-def _finite(v: Any) -> Any:  # noqa: ANN401
-    if isinstance(v, float):
-        return v if math.isfinite(v) else None
-    if isinstance(v, dict):
-        return {k: _finite(x) for k, x in v.items()}
-    if isinstance(v, list):
-        return [_finite(x) for x in v]
-    return v
-
-
-def encode(body: Any) -> bytes:  # noqa: ANN401
-    """JSON, with NaN and infinities as null."""
-    try:
-        return json.dumps(body, separators=(",", ":"), allow_nan=False, default=str).encode()
-    except ValueError:
-        return json.dumps(_finite(body), separators=(",", ":"), default=str).encode()
-
-
-def parse_time(s: str | None, name: str, default: datetime) -> datetime:
-    """An RFC 3339 query time; 400 when malformed."""
-    if not s:
-        return default
-    try:
-        t = datetime.fromisoformat(s.replace("Z", "+00:00"))
-    except ValueError as e:
-        raise ApiError(400, f"{name} must be an RFC 3339 time") from e
-    return t if t.tzinfo else t.replace(tzinfo=UTC)
-
-
-def _obj(b: Any) -> dict[str, Any]:  # noqa: ANN401
-    if not isinstance(b, dict):
-        raise ApiError(400, "the body must be a JSON object")
-    return b
 
 
 def _ms(t: datetime) -> int:
@@ -150,8 +75,10 @@ def camera_detection_out(d: CameraDetection) -> dict[str, Any]:
     }
 
 
-class Api:
+class Api(Routes):
     """Route table and handlers."""
+
+    service = "infrasound"
 
     def __init__(
         self,
@@ -164,12 +91,12 @@ class Api:
         seismic: Callable[[str, str, datetime, datetime], list[datetime] | None] | None = None,
         now: Callable[[], datetime] | None = None,
     ) -> None:
+        super().__init__()
         self.store, self.settings, self.arrays, self.cams = store, settings, arrays, cameras
         self.volcanoes = volcanoes or (lambda: {})
         self.streams = streams or (lambda: None)
         self.seismic = seismic or (lambda *_: None)
         self.now = now or (lambda: datetime.now(UTC))
-        self.routes: list[tuple[str, re.Pattern[str], str, Handler]] = []
         r = self.route
         r("GET", "/v1/arrays", READ, self.list_arrays)
         r("GET", "/v1/arrays/{id}/windows", READ, self.windows)
@@ -189,25 +116,6 @@ class Api:
         r("GET", "/v1/settings/{scope}/history", SETTINGS_READ, self.settings_history)
         r("PUT", "/v1/settings/{scope}", SETTINGS_UPDATE, self.settings_put)
         r("POST", "/v1/settings/{scope}/rollback", SETTINGS_UPDATE, self.settings_rollback)
-
-    def route(self, method: str, pattern: str, permission: str, handler: Handler) -> None:
-        """Add a route; {name} matches one path segment."""
-        rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
-        self.routes.append((method, rx, permission, handler))
-
-    def match(self, method: str, path: str) -> tuple[str, Handler, dict[str, str]] | str | None:
-        """The permission, handler and path parameters; "method" when only the method is wrong; None for 404."""
-        seen = False
-        for m, rx, perm, h in self.routes:
-            g = rx.match(path)
-            if g:
-                if m == method:
-                    return perm, h, {k: unquote(v) for k, v in g.groupdict().items()}
-                seen = True
-        return "method" if seen else None
-
-    def refresh(self) -> None:
-        """Nothing is cached between requests."""
 
     def confs(self) -> dict[str, VolcanoConf]:
         """Every volcano's arrays as configured now."""
@@ -386,7 +294,7 @@ class Api:
 
     def put_camera(self, req: Request) -> Any:  # noqa: ANN401
         """Create (version 0) or change a camera's settings."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         sid = req.params["sid"]
         if not isinstance(b.get("version"), int) or isinstance(b.get("version"), bool):
             raise ApiError(400, "version (the version edited, 0 for a new camera) is required")
@@ -562,7 +470,7 @@ class Api:
 
     def settings_put(self, req: Request) -> Any:  # noqa: ANN401
         """Write a volcano's next version: {version, doc, note}; a null doc removes the volcano."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         scope = req.params["scope"]
         doc = None if b.get("doc") is None else self._checked(scope, b.get("doc"))
         if not isinstance(b.get("version"), int) or isinstance(b.get("version"), bool):
@@ -571,7 +479,7 @@ class Api:
 
     def settings_rollback(self, req: Request) -> Any:  # noqa: ANN401
         """Write an earlier version again: {to, version}."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         scope = req.params["scope"]
         old = next((e for e in self.settings.history(scope) if e.version == b.get("to")), None)
         if old is None or not isinstance(b.get("version"), int):
@@ -589,7 +497,7 @@ class Api:
 
     def settings_import(self, req: Request) -> Any:  # noqa: ANN401
         """Read an export: every scope it holds becomes a new version (dry_run=true only reports the diff)."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         if b.get("kind") != KIND:
             raise ApiError(400, f"not a {KIND} export")
         cur = self.settings.current()

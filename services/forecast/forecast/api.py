@@ -2,18 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import math
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Protocol
-from urllib.parse import unquote
 
 import numpy as np
+from kaldera.service.http import ApiError, Reply, Request, Routes, json_object
 
-from .authz import Caller
 from .dvv import decode, lags
 from .forecasts import Options, run
 from .inputs import KINDS, Series, rfc, ts
@@ -33,72 +30,11 @@ _CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$")
 _VOLCANO = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 
 
-class ApiError(Exception):
-    """An error with its HTTP status."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.message = message
-
-
-@dataclass
-class Request:
-    """What a handler sees."""
-
-    query: dict[str, list[str]]
-    params: dict[str, str]
-    body: Any
-    caller: Caller
-    status: int = 200
-    extra: dict[str, Any] = field(default_factory=dict)
-
-    def q(self, key: str) -> str | None:
-        """The first value of a query parameter, or None."""
-        v = self.query.get(key)
-        return v[0] if v else None
-
-
-@dataclass
-class Reply:
-    """A status and a JSON body (None for no content)."""
-
-    status: int
-    body: Any = None
-
-
-Handler = Callable[[Request], Any]
-
-
 class Inputs(Protocol):
     """Reads an input series."""
 
     def fetch(self, volcano: str, inp: dict[str, Any], start: datetime, end: datetime) -> Series:
         """One input over [start, end)."""
-
-
-def _finite(v: Any) -> Any:  # noqa: ANN401
-    if isinstance(v, float):
-        return v if math.isfinite(v) else None
-    if isinstance(v, dict):
-        return {k: _finite(x) for k, x in v.items()}
-    if isinstance(v, list):
-        return [_finite(x) for x in v]
-    return v
-
-
-def encode(body: Any) -> bytes:  # noqa: ANN401
-    """JSON, with NaN and infinities as null."""
-    try:
-        return json.dumps(body, separators=(",", ":"), allow_nan=False, default=str).encode()
-    except ValueError:
-        return json.dumps(_finite(body), separators=(",", ":"), default=str).encode()
-
-
-def _obj(b: Any) -> dict[str, Any]:  # noqa: ANN401
-    if not isinstance(b, dict):
-        raise ApiError(400, "the body must be a JSON object")
-    return b
 
 
 def _time(v: Any, name: str) -> datetime | None:  # noqa: ANN401
@@ -130,8 +66,10 @@ def _num(b: dict[str, Any], key: str, lo: float, hi: float, default: float | Non
     return float(v)
 
 
-class Api:
+class Api(Routes):
     """Route table and handlers."""
+
+    service = "forecast"
 
     def __init__(
         self,
@@ -143,6 +81,7 @@ class Api:
         now: Callable[[], datetime] | None = None,
         wake: Callable[[], None] | None = None,
     ) -> None:
+        super().__init__()
         self.store = store
         self.inputs = inputs
         self.noise = noise
@@ -150,7 +89,6 @@ class Api:
         self.names = names or (lambda: {})
         self.now = now or (lambda: datetime.now(timezone.utc))
         self.wake = wake or (lambda: None)
-        self.routes: list[tuple[str, re.Pattern[str], str, Handler]] = []
         r = self.route
         r("GET", "/v1/volcanoes", READ, self.volcanoes)
         r("GET", "/v1/inputs", READ, self.input_kinds)
@@ -163,25 +101,6 @@ class Api:
         r("GET", "/v1/dvv/series", READ, self.series)
         r("GET", "/v1/dvv/ccf", READ, self.ccf)
         r("POST", "/v1/dvv/recompute", SETTINGS, self.recompute)
-
-    def route(self, method: str, pattern: str, permission: str, handler: Handler) -> None:
-        """Add a route; {name} matches one path segment."""
-        rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
-        self.routes.append((method, rx, permission, handler))
-
-    def match(self, method: str, path: str) -> tuple[str, Handler, dict[str, str]] | str | None:
-        """The permission, handler and path parameters; "method" when only the method is wrong; None for 404."""
-        seen = False
-        for m, rx, perm, h in self.routes:
-            g = rx.match(path)
-            if g:
-                if m == method:
-                    return perm, h, {k: unquote(v) for k, v in g.groupdict().items()}
-                seen = True
-        return "method" if seen else None
-
-    def refresh(self) -> None:
-        """Nothing is cached between requests."""
 
     def tune(self, volcano: str | None) -> Noise:
         """The volcano the request names; 400 or 404 otherwise."""
@@ -308,7 +227,7 @@ class Api:
 
     def preview(self, req: Request) -> Any:  # noqa: ANN401
         """A forecast computed and returned, not stored."""
-        volcano, inp, params, result = self._compute(_obj(req.body))
+        volcano, inp, params, result = self._compute(json_object(req.body))
         return {"volcano": volcano, "input": inp, "params": params, "result": result}
 
     @staticmethod
@@ -341,7 +260,7 @@ class Api:
 
     def create_fit(self, req: Request) -> Any:  # noqa: ANN401
         """Compute a forecast and keep it, with a label and a note."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         label = b.get("label") or ""
         note = b.get("note") or ""
         if not isinstance(label, str) or not label.strip() or len(label) > 120:
@@ -458,7 +377,7 @@ class Api:
 
     def recompute(self, req: Request) -> Any:  # noqa: ANN401
         """Make a volcano's correlations again from a day (default the lookback start); the job does it next pass."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         t = self.tune(b.get("volcano"))
         today = self.now().date()
         raw = b.get("from")

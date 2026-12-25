@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from asl import migrate
+from asl.migrate import MIGRATIONS
 from asl.store import Calibration, DrRow, Location, PgStore
 
 URL = os.environ.get("TEST_POSTGRES_URL", "")
@@ -16,7 +16,7 @@ T = datetime(2026, 11, 1, tzinfo=timezone.utc)
 
 
 def test_migrations_lint() -> None:
-    assert [m.version for m in migrate.load()] == [1]
+    assert [m.version for m in MIGRATIONS.load()] == [1]
 
 
 @pytest.mark.skipif(not URL, reason="TEST_POSTGRES_URL not set")
@@ -25,7 +25,7 @@ def test_round_trip() -> None:
 
     with psycopg.connect(URL, autocommit=True) as c:
         c.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
-        migrate.up(c)
+        MIGRATIONS.up(c)
     store = PgStore(URL)
     loc = Location("v", T, 60, -7.5, 100.4, 10, 20, 2500, 12.5, 0.02, 6, 150, 90, 30, False, "sig", {"XX.A": 1.5})
     store.put_locations([loc, Location(**{**vars(loc), "time": T + timedelta(minutes=1), "a0": 13.0})])

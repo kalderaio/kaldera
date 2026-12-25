@@ -3,18 +3,15 @@ catalogue, and the rules."""
 
 from __future__ import annotations
 
-import json
-import math
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
-from urllib.parse import unquote
 
 from kaldera import PlatformError
+from kaldera.service.authz import Denied
+from kaldera.service.http import ApiError, Request, Routes
 
-from .authz import Caller, Denied, catalogue
 from .invert import KINDS
 from .runner import rfc3339
 from .settings import Tuning
@@ -24,55 +21,6 @@ READ = "momenttensor.runs.read"
 CREATE = "momenttensor.runs.create"
 MAX_BAND_HZ = 4.0
 _STATION = re.compile(r"^[A-Z0-9]{1,8}\.[A-Z0-9]{1,8}$")
-
-
-class ApiError(Exception):
-    """An error with its HTTP status."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.message = message
-
-
-Auth = Callable[[str, str], Caller]
-
-
-@dataclass
-class Request:
-    """What a handler sees; auth(permission, resource) returns the caller or raises Denied."""
-
-    query: dict[str, list[str]]
-    params: dict[str, str]
-    body: Any
-    auth: Auth
-    status: int = 200
-
-    def q(self, key: str) -> str | None:
-        """The first value of a query parameter, or None."""
-        v = self.query.get(key)
-        return v[0] if v else None
-
-
-Handler = Callable[[Request], Any]
-
-
-def _finite(v: Any) -> Any:  # noqa: ANN401
-    if isinstance(v, float):
-        return v if math.isfinite(v) else None
-    if isinstance(v, dict):
-        return {k: _finite(x) for k, x in v.items()}
-    if isinstance(v, list):
-        return [_finite(x) for x in v]
-    return v
-
-
-def encode(body: Any) -> bytes:  # noqa: ANN401
-    """JSON, with NaN and infinities as null."""
-    try:
-        return json.dumps(body, separators=(",", ":"), allow_nan=False, default=str).encode()
-    except ValueError:
-        return json.dumps(_finite(body), separators=(",", ":"), default=str).encode()
 
 
 def fit_out(f: Fit) -> dict[str, Any]:
@@ -150,8 +98,16 @@ def options(b: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-class Api:
+def catalogue(catalogue_id: str) -> str:
+    """A catalogue's resource name."""
+    return f"//events.kaldera.io/catalogues/{catalogue_id or 'main'}"
+
+
+class Api(Routes):
     """Route table and handlers."""
+
+    service = "momenttensor"
+    authorizes = False  # What a run needs depends on its event's catalogue.
 
     def __init__(
         self,
@@ -161,32 +117,16 @@ class Api:
         wake: Callable[[], None] | None = None,
         now: Callable[[], datetime] | None = None,
     ) -> None:
+        super().__init__()
         self.store = store
         self.events = events
         self.tunings = tunings
         self.wake = wake or (lambda: None)
         self.now = now or (lambda: datetime.now(timezone.utc))
-        self.routes: list[tuple[str, re.Pattern[str], str, Handler]] = []
         r = self.route
         r("POST", "/v1/runs", CREATE, self.create_run)
         r("GET", "/v1/runs", READ, self.runs)
         r("GET", "/v1/runs/{id}", READ, self.run)
-
-    def route(self, method: str, pattern: str, permission: str, handler: Handler) -> None:
-        """Add a route; {name} matches one path segment."""
-        rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
-        self.routes.append((method, rx, permission, handler))
-
-    def match(self, method: str, path: str) -> tuple[str, Handler, dict[str, str]] | str | None:
-        """The permission, handler and path parameters; "method" when only the method is wrong; None for 404."""
-        seen = False
-        for m, rx, perm, h in self.routes:
-            g = rx.match(path)
-            if g:
-                if m == method:
-                    return perm, h, {k: unquote(v) for k, v in g.groupdict().items()}
-                seen = True
-        return "method" if seen else None
 
     def event(self, event_id: str) -> dict[str, Any]:
         """The event as the service sees it; 404 when unknown."""

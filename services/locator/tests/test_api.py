@@ -8,8 +8,9 @@ from typing import Any
 
 import pytest
 from kaldera import PlatformError
+from kaldera.service.authz import Authorizer
 
-from locator.api import Api, Authorizer, parse_request
+from locator.api import Api, parse_request
 from locator.locate import Pick
 from locator.trial import Options, TrialError
 

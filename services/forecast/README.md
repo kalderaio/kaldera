@@ -18,7 +18,7 @@ app.py bench      # one station-pair-day prepared, correlated and stored on this
 | `ffm.py`, `forecasts.py`, `inputs.py` | The failure forecast method, a forecast from a series, the series read from the platform |
 | `dvv.py`, `noise.py` | Correlations and dv/v by stretching, the daily noise job |
 | `settings.py` | The volcanoes' `noise` settings |
-| `api.py`, `server.py`, `authz.py` | Routes and rules, the HTTP server, permissions decided by IAM |
+| `api.py` | Routes and rules; the server, permissions and database access are the SDK's `kaldera.service` |
 | `store.py`, `migrate.py`, `migrations/` | Postgres (and an in-memory store for tests) |
 
 Needs NumPy, SciPy, ObsPy and psycopg. Tests: `pytest tests` (Postgres with `TEST_POSTGRES_URL`).

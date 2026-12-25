@@ -34,40 +34,19 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .authz import Authorizer
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
+from kaldera.service.process import env, refuse_dev_credentials, setup_logging
+
 from .compute import Engine
 from .fleet import Fleet
 from .network import Network
 from .pipeline import Pipeline
-from .server import JsonFormatter, Readiness, serve
 from .settings import MemorySettings, PgSettings, SettingsStore, seed
 from .store import MemoryStore, PgStore, Store
 
 LOG = logging.getLogger("deformation")
 PIPELINE_LOCK = 0x0DEF0114
-
-
-def env(key: str, default: str = "") -> str:
-    """An environment value."""
-    return os.environ.get(key, default).strip()
-
-
-def setup_logging() -> None:
-    """LOG_FORMAT=json for one JSON object per line; LOG_LEVEL."""
-    h = logging.StreamHandler(sys.stderr)
-    if env("LOG_FORMAT") == "json":
-        h.setFormatter(JsonFormatter())
-    else:
-        h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
-    logging.basicConfig(level=env("LOG_LEVEL", "INFO").upper(), handlers=[h], force=True)
-
-
-def refuse_dev_credentials() -> None:
-    """In production, refuse the development token and database passwords."""
-    if env("KALDERA_ENV") != "production":
-        return
-    if env("KALDERA_TOKEN").startswith("dev-") or "-dev@" in env("DEFORMATION_DATABASE_URL"):
-        sys.exit("deformation: development credentials refused in production")
 
 
 def open_store() -> Store:
@@ -77,25 +56,9 @@ def open_store() -> Store:
     url = env("DEFORMATION_DATABASE_URL")
     if not url:
         sys.exit("deformation: DEFORMATION_DATABASE_URL is required (or DEFORMATION_STORE=memory)")
-    import psycopg
+    from .migrate import MIGRATIONS
 
-    from . import migrate
-
-    for attempt in range(30):
-        try:
-            with psycopg.connect(url, autocommit=True, connect_timeout=5) as conn:
-                if env("DEFORMATION_MIGRATE", "auto") == "auto":
-                    done = migrate.up(conn)
-                    if done:
-                        LOG.info("migrations applied", extra={"versions": done})
-                else:
-                    migrate.check(conn)
-            break
-        except psycopg.OperationalError as e:
-            if attempt == 29:
-                raise
-            LOG.warning("database not reachable yet", extra={"error": str(e)})
-            time.sleep(2)
+    MIGRATIONS.prepare(url, auto=env("DEFORMATION_MIGRATE", "auto") == "auto")
     return PgStore(url)
 
 
@@ -187,7 +150,7 @@ class Exclusive:
 
 def cmd_serve(_: argparse.Namespace) -> None:
     """Serve the API and run the daily jobs until SIGTERM."""
-    refuse_dev_credentials()
+    refuse_dev_credentials("deformation")
     store = open_store()
     client = platform_client()
     fleet = fleet_for(store, client)

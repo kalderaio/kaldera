@@ -18,13 +18,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
 from synth import SID_T, SID_V, T0, VENT, FakeImages, ScriptedWaves, doc, explosion, frame, minutes, scene, tremor
 
 from infrasound.api import Api
-from infrasound.authz import Authorizer
 from infrasound.cameras import parse as parse_camera
 from infrasound.pipeline import ArrayProcessor, CameraProcessor
-from infrasound.server import Readiness, serve
 from infrasound.settings import MemorySettings, parse
 from infrasound.store import MemoryStore
 

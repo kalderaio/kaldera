@@ -21,11 +21,11 @@ pytestmark = pytest.mark.skipif(not URL, reason="TEST_POSTGRES_URL not set")
 def store() -> PgStore:
     import psycopg
 
-    from infrasound import migrate
+    from infrasound.migrate import MIGRATIONS
 
     with psycopg.connect(URL, autocommit=True) as c:
         c.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
-        migrate.up(c)
+        MIGRATIONS.up(c)
     return PgStore(URL)
 
 

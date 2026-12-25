@@ -18,13 +18,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
 from synth import T0, FakePlatform
 
 from thermal.api import Api
-from thermal.authz import Authorizer
 from thermal.cameras import Collector, World
 from thermal.objstore import MemoryObjects
-from thermal.server import Readiness, serve
 from thermal.store import MemoryStore
 
 READ = ["thermal.data.read"]

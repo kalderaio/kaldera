@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import json
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timezone
 from typing import Any, Protocol
+
+from kaldera.service.postgres import PgPool
 
 
 @dataclass
@@ -438,38 +438,8 @@ class MemoryStore:
         self.audit_log.append((actor, via, action, "//deformation.kaldera.io/" + resource, detail))
 
 
-class PgStore:
+class PgStore(PgPool):
     """The store in Postgres (psycopg 3, a small connection pool of its own)."""
-
-    def __init__(self, url: str, size: int = 4) -> None:
-        import psycopg
-
-        self._psycopg = psycopg
-        self.url = url
-        self._pool: list[Any] = []
-        self._lock = threading.Lock()
-        self._size = size
-
-    @contextmanager
-    def _conn(self) -> Iterator[Any]:
-        with self._lock:
-            conn = self._pool.pop() if self._pool else None
-        if conn is None or conn.closed:
-            conn = self._psycopg.connect(self.url, connect_timeout=5, autocommit=True)
-        try:
-            with conn.transaction():
-                yield conn
-        except self._psycopg.OperationalError:
-            conn.close()
-            raise
-        finally:
-            if not conn.closed:
-                with self._lock:
-                    if len(self._pool) < self._size:
-                        self._pool.append(conn)
-                        conn = None
-                if conn is not None:
-                    conn.close()
 
     def _bump(self, c: Any) -> None:  # noqa: ANN401
         c.execute("UPDATE meta SET value = (value::bigint + 1)::text WHERE key = 'version'")
@@ -479,11 +449,6 @@ class PgStore:
             "INSERT INTO audit (actor, via, action, resource, detail) VALUES (%s, %s, %s, %s, %s)",
             (actor, via, action, "//deformation.kaldera.io/" + resource, detail),
         )
-
-    def ping(self) -> None:
-        """Raise when Postgres does not answer."""
-        with self._conn() as c:
-            c.execute("SELECT 1")
 
     def version(self) -> int:
         """The change counter."""

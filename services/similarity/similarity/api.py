@@ -5,18 +5,15 @@ from __future__ import annotations
 import json
 import logging
 import math
-import re
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
-from urllib.parse import unquote
 
 import numpy as np
+from kaldera.service.http import ApiError, Reply, Request, Routes, json_object
 
 from . import alarms
-from .authz import Caller
 from .matcher import aligned, family_stack, iso, make_template, run_out, shifted
 from .multiplets import Multiplets, ts
 from .settings import Tuning
@@ -31,61 +28,6 @@ MAX_RUN_DAYS = 31
 BINS = {"hour": 3600, "day": 86400, "week": 7 * 86400}
 RETRACT_STALE = timedelta(minutes=10)
 LOG = logging.getLogger("similarity.api")
-
-
-class ApiError(Exception):
-    """An error with its HTTP status."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.message = message
-
-
-@dataclass
-class Request:
-    """What a handler sees."""
-
-    query: dict[str, list[str]]
-    params: dict[str, str]
-    body: Any
-    caller: Caller
-    status: int = 200
-    extra: dict[str, Any] = field(default_factory=dict)
-
-    def q(self, key: str) -> str | None:
-        """The first value of a query parameter, or None."""
-        v = self.query.get(key)
-        return v[0] if v else None
-
-
-@dataclass
-class Reply:
-    """A status and a JSON body (None for no content)."""
-
-    status: int
-    body: Any = None
-
-
-Handler = Callable[[Request], Any]
-
-
-def _finite(v: Any) -> Any:  # noqa: ANN401
-    if isinstance(v, float):
-        return v if math.isfinite(v) else None
-    if isinstance(v, dict):
-        return {k: _finite(x) for k, x in v.items()}
-    if isinstance(v, list):
-        return [_finite(x) for x in v]
-    return v
-
-
-def encode(body: Any) -> bytes:  # noqa: ANN401
-    """JSON, with NaN and infinities as null."""
-    try:
-        return json.dumps(body, separators=(",", ":"), allow_nan=False, default=str).encode()
-    except ValueError:
-        return json.dumps(_finite(body), separators=(",", ":"), default=str).encode()
 
 
 def clean(x: float | None, digits: int = 4) -> float | None:
@@ -103,14 +45,10 @@ def parse_time(s: str | None, name: str, default: datetime) -> datetime:
         raise ApiError(400, f"{name} must be an RFC 3339 time") from e
 
 
-def _obj(b: Any) -> dict[str, Any]:  # noqa: ANN401
-    if not isinstance(b, dict):
-        raise ApiError(400, "the body must be a JSON object")
-    return b
-
-
-class Api:
+class Api(Routes):
     """Route table and handlers."""
+
+    service = "similarity"
 
     def __init__(
         self,
@@ -123,6 +61,7 @@ class Api:
         retract: Callable[[str], str] | None = None,
         spawn: Callable[[Callable[[], None]], None] | None = None,
     ) -> None:
+        super().__init__()
         self.store = store
         self.multiplets = multiplets
         self.tunings = tunings
@@ -131,7 +70,6 @@ class Api:
         self.wake = wake or (lambda: None)
         self.retract = retract
         self.spawn = spawn or (lambda f: threading.Thread(target=f, name="retract", daemon=True).start())
-        self.routes: list[tuple[str, re.Pattern[str], str, Handler]] = []
         r = self.route
         r("GET", "/v1/volcanoes", READ, self.volcanoes)
         r("GET", "/v1/summary", READ, self.summary)
@@ -156,25 +94,6 @@ class Api:
         r("GET", "/v1/runs/{id}/trace", READ, self.trace)
         r("GET", "/v1/detections", READ, self.detections)
         r("GET", "/v1/alarms", READ, self.alarms)
-
-    def route(self, method: str, pattern: str, permission: str, handler: Handler) -> None:
-        """Add a route; {name} matches one path segment."""
-        rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
-        self.routes.append((method, rx, permission, handler))
-
-    def match(self, method: str, path: str) -> tuple[str, Handler, dict[str, str]] | str | None:
-        """The permission, handler and path parameters; "method" when only the method is wrong; None for 404."""
-        seen = False
-        for m, rx, perm, h in self.routes:
-            g = rx.match(path)
-            if g:
-                if m == method:
-                    return perm, h, {k: unquote(v) for k, v in g.groupdict().items()}
-                seen = True
-        return "method" if seen else None
-
-    def refresh(self) -> None:
-        """Nothing is cached between requests."""
 
     # --- helpers -------------------------------------------------------------------------------
 
@@ -372,7 +291,7 @@ class Api:
     def patch_family(self, req: Request) -> Any:  # noqa: ANN401
         """Label or annotate a family."""
         f = self.fam(req.params["id"])
-        b = _obj(req.body)
+        b = json_object(req.body)
         unknown = set(b) - {"label", "note"}
         if unknown:
             raise ApiError(400, f"unknown fields: {', '.join(sorted(unknown))}")
@@ -530,7 +449,7 @@ class Api:
 
     def recluster(self, req: Request) -> Any:  # noqa: ANN401
         """Rebuild the volcano's families from the stored pairs at its current threshold."""
-        b = _obj(req.body) if req.body else {}
+        b = json_object(req.body) if req.body else {}
         t = self.tune(b.get("volcano") or req.q("volcano"))
         with self.multiplets.lock(t.volcano):
             fams = self.multiplets.recluster(t)
@@ -576,7 +495,7 @@ class Api:
 
     def create_template(self, req: Request) -> Any:  # noqa: ANN401
         """A template from a family's stack or from one event."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         unknown = set(b) - {"volcano", "family_id", "event_id", "name"}
         if unknown:
             raise ApiError(400, f"unknown fields: {', '.join(sorted(unknown))}")
@@ -610,7 +529,7 @@ class Api:
     def patch_template(self, req: Request) -> Any:  # noqa: ANN401
         """Rename, activate or deactivate a template."""
         t = self.tpl(req.params["id"])
-        b = _obj(req.body)
+        b = json_object(req.body)
         unknown = set(b) - {"name", "active"}
         if unknown:
             raise ApiError(400, f"unknown fields: {', '.join(sorted(unknown))}")
@@ -645,7 +564,7 @@ class Api:
 
     def create_run(self, req: Request) -> Any:  # noqa: ANN401
         """Queue a batch run of templates over a range (at most 31 days, ending by now)."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         unknown = set(b) - {"volcano", "templates", "start", "end", "post"}
         if unknown:
             raise ApiError(400, f"unknown fields: {', '.join(sorted(unknown))}")
@@ -714,7 +633,7 @@ class Api:
             raise ApiError(409, "only a batch run's detections can be retracted")
         if r.status in ("queued", "running"):
             raise ApiError(409, "cancel the run first")
-        b = _obj(req.body) if req.body else {}
+        b = json_object(req.body) if req.body else {}
         unknown = set(b) - {"below_cc"}
         if unknown:
             raise ApiError(400, f"unknown fields: {', '.join(sorted(unknown))}")

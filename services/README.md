@@ -33,5 +33,9 @@ other catalogue that turns them on in its settings.
 |---|---|
 | `_template/` | Starting point for a new service. Not deployed. |
 
+What services share lives in the Python SDK (`platform/sdk/python/kaldera`), which every image already includes, not in
+each service: `kaldera.runtime` for the ones that follow data, `kaldera.service` for the ones with an HTTP API. Such a
+service subclasses `Routes` for its API and `PgPool` for its store, and gives `Migrations` its SQL files.
+
 To add a service, copy `_template/` and follow its README. `scripts/local/demo.sh up` runs the analysis applications
 locally against the demo stack.

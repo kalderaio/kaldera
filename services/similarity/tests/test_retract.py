@@ -7,9 +7,10 @@ from typing import Any
 
 import pytest
 from kaldera import PlatformError
+from kaldera.service.authz import Caller
+from kaldera.service.http import ApiError, Request
 
-from similarity.api import Api, ApiError, Request
-from similarity.authz import Caller
+from similarity.api import Api
 from similarity.catalogue import CatalogueRetractor
 from similarity.multiplets import Multiplets
 from similarity.store import Detection, MemoryStore, Run

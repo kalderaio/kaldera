@@ -10,8 +10,9 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+from kaldera.service.migrate import MigrationError, Migrations
 
-from deformation import migrate
+from deformation.migrate import MIGRATIONS
 from deformation.store import Conflict, Event, Measurement, ModelRow, PgStore, Solution, TiltDay
 
 URL = os.environ.get("TEST_POSTGRES_URL", "")
@@ -30,9 +31,9 @@ def pg() -> Iterator[tuple[PgStore, str]]:
     url = f"{URL}{sep}options=-csearch_path%3D{schema}"
     try:
         with psycopg.connect(url, autocommit=True) as c:
-            assert migrate.up(c) == [1]
-            assert migrate.up(c) == []
-            migrate.check(c)
+            assert MIGRATIONS.up(c) == [1]
+            assert MIGRATIONS.up(c) == []
+            MIGRATIONS.check(c)
         yield PgStore(url), url
     finally:
         with psycopg.connect(URL, autocommit=True) as c:
@@ -125,17 +126,16 @@ def test_drift_is_refused(pg: tuple[PgStore, str], tmp_path: Path, monkeypatch: 
 
     _, url = pg
     changed = tmp_path / "0001_deformation.sql"
-    changed.write_text((migrate.DIR / "0001_deformation.sql").read_text() + "\n-- edited\n")
-    monkeypatch.setattr(migrate, "DIR", tmp_path)
-    monkeypatch.setattr(migrate.load, "__defaults__", (tmp_path,))
-    with psycopg.connect(url, autocommit=True) as c, pytest.raises(migrate.MigrationError, match="was changed"):
-        migrate.up(c)
+    changed.write_text((MIGRATIONS.directory / "0001_deformation.sql").read_text() + "\n-- edited\n")
+    monkeypatch.setattr(MIGRATIONS, "directory", tmp_path)
+    with psycopg.connect(url, autocommit=True) as c, pytest.raises(MigrationError, match="was changed"):
+        MIGRATIONS.up(c)
 
 
 def test_lint_refuses_unsafe_migrations(tmp_path: Path) -> None:
     (tmp_path / "0001_x.sql").write_text("DROP TABLE solutions;")
-    with pytest.raises(migrate.MigrationError, match="destructive"):
-        migrate.load(tmp_path)
+    with pytest.raises(MigrationError, match="destructive"):
+        Migrations("test", tmp_path, 1).load()
 
 
 def test_network_settings_in_postgres(pg: tuple[PgStore, str]) -> None:

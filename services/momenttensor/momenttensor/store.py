@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import secrets
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any, Protocol
+
+from kaldera.service.postgres import PgPool
 
 STALE = timedelta(minutes=15)  # a running run not touched for this long has lost its worker
 
@@ -154,38 +154,8 @@ _RUN = (
 _FINISH = {"status", "error", "moment_tensor_id", "result", "benchmark", "origin_id"}
 
 
-class PgStore:
+class PgStore(PgPool):
     """Runs and fits in the service's Postgres (psycopg 3, a small pool of connections)."""
-
-    def __init__(self, url: str, size: int = 4) -> None:
-        import psycopg
-
-        self._psycopg = psycopg
-        self.url = url
-        self._pool: list[Any] = []
-        self._lock = threading.Lock()
-        self._size = size
-
-    @contextmanager
-    def _conn(self) -> Iterator[Any]:
-        with self._lock:
-            conn = self._pool.pop() if self._pool else None
-        if conn is None or conn.closed:
-            conn = self._psycopg.connect(self.url, connect_timeout=5, autocommit=True)
-        try:
-            with conn.transaction():
-                yield conn
-        except self._psycopg.OperationalError:
-            conn.close()
-            raise
-        finally:
-            if not conn.closed:
-                with self._lock:
-                    if len(self._pool) < self._size:
-                        self._pool.append(conn)
-                        conn = None
-                if conn is not None:
-                    conn.close()
 
     @staticmethod
     def _json(v: Any) -> Any:  # noqa: ANN401
@@ -214,11 +184,6 @@ class PgStore:
             result=row[15],
             benchmark=row[16],
         )
-
-    def ping(self) -> None:
-        """Raise when Postgres does not answer."""
-        with self._conn() as c:
-            c.execute("SELECT 1")
 
     def put_run(self, r: Run) -> None:
         """Store a new run."""

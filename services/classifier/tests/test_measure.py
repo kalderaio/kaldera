@@ -14,11 +14,11 @@ from typing import Any
 import pytest
 import yaml
 from kaldera import NoDataError, PlatformError
+from kaldera.service.authz import Authorizer
 from obspy import Stream
 from test_classifier import SIDS, T0, FakeClient, volcano
 
 import classifier
-from classifier.authz import Authorizer
 from classifier.features import measure as event_measure
 from classifier.server import ROUTES, serve
 

@@ -1,10 +1,10 @@
 """Who may call what: the caller's token and the platform's permission table, decided by IAM.
 
-The service does not hold the signing key. For each request it asks IAM (GET /v1/me/permissions, with the
-caller's own token) whether the caller holds the route's permission on a resource, here the event's catalogue;
+A service does not hold the signing key. For each request it asks IAM (GET /v1/me/permissions, with the caller's own
+token) whether the caller holds the route's permission on a resource, the platform unless the route names another;
 IAM verifies the token, applies an app token's declared permissions and asks the authorization model. Answers are
-cached for a few seconds per token, permission and resource. Anything but a clear yes is a refusal: an IAM that
-does not answer means 503.
+cached for a few seconds per token, permission and resource. Anything but a clear yes is a refusal: an IAM that does
+not answer means 503.
 """
 
 from __future__ import annotations
@@ -20,12 +20,9 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 
+__all__ = ["PLATFORM", "Authorizer", "Caller", "Denied", "Fetch", "claims"]
+
 PLATFORM = "//iam.kaldera.io/platform"
-
-
-def catalogue(catalogue_id: str) -> str:
-    """A catalogue's resource name."""
-    return f"//events.kaldera.io/catalogues/{catalogue_id or 'main'}"
 
 
 @dataclass(frozen=True)
@@ -42,7 +39,7 @@ class Caller:
         return self.subject if self.kind in ("user", "exchange", "delegated") else f"{self.kind}:{self.subject}"
 
 
-class Denied(Exception):
+class Denied(Exception):  # noqa: N818
     """A refusal: 401, 403 or 503."""
 
     def __init__(self, status: int, message: str) -> None:
@@ -83,8 +80,8 @@ class Authorizer:
         self._cache: dict[tuple[str, str, str], tuple[float, bool]] = {}
         self._lock = threading.Lock()
 
-    def require(self, authorization: str | None, permission: str, resource: str = PLATFORM) -> Caller:
-        """The caller when allowed on the resource; Denied otherwise."""
+    def allow(self, authorization: str | None, permission: str, resource: str = PLATFORM) -> str:
+        """The caller's token when allowed on the resource; Denied otherwise."""
         h = (authorization or "").strip()
         if not h.lower().startswith("bearer ") or not h[7:].strip():
             raise Denied(401, "missing bearer token")
@@ -103,7 +100,11 @@ class Authorizer:
                 self._cache[key] = (now + self.ttl_s, allowed)
         if not allowed:
             raise Denied(403, f"not allowed: needs {permission}")
-        c = claims(token)
+        return token
+
+    def require(self, authorization: str | None, permission: str, resource: str = PLATFORM) -> Caller:
+        """The caller when allowed on the resource; Denied otherwise."""
+        c = claims(self.allow(authorization, permission, resource))
         kind, sub = str(c.get("kind", "")), str(c.get("sub", ""))
         if not kind or not sub:
             raise Denied(401, "invalid or expired token")

@@ -13,6 +13,7 @@ from datetime import date, datetime, timezone
 from typing import Any, TypeVar
 
 import numpy as np
+from kaldera.service.http import ApiError
 from numpy.typing import NDArray
 
 from . import __version__
@@ -40,15 +41,6 @@ MAX_WINDOW_DAYS = 1100
 RAPID_DAYS = 13
 Array = NDArray[np.float64]
 T = TypeVar("T")
-
-
-class ApiError(Exception):
-    """An answer other than 200: the status and the message clients see."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.message = message
 
 
 def iso(t: float | datetime) -> str:

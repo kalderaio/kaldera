@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import json
-import re
 import secrets
-from collections.abc import Callable
-from dataclasses import dataclass, field, replace
+from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any
 
-from .authz import Caller
-from .compute import REMOVABLE, ApiError, Engine, iso, parse_time
+from kaldera.service.authz import Caller
+from kaldera.service.http import ApiError, Reply, Request, Routes
+
+from .compute import REMOVABLE, Engine, iso, parse_time
 from .fit import DAY
 from .fleet import Fleet, Single
 from .settings import KIND, Invalid, SettingsStore, audit, check_unique, diff, validate
@@ -28,46 +27,20 @@ SETTINGS_READ = "deformation.settings.read"
 SETTINGS_UPDATE = "deformation.settings.update"
 
 
-@dataclass
-class Request:
-    """What a handler sees."""
-
-    query: dict[str, list[str]]
-    params: dict[str, str]
-    body: Any
-    caller: Caller
-    status: int = 200
-    extra: dict[str, Any] = field(default_factory=dict)
-
-    def q(self, key: str) -> str | None:
-        """The first value of a query parameter, or None."""
-        v = self.query.get(key)
-        return v[0] if v else None
-
-
-@dataclass
-class Reply:
-    """A status and a JSON body (None for no content)."""
-
-    status: int
-    body: Any = None
-
-
-Handler = Callable[[Request], Any]
-
-
 def _obj(b: Any) -> dict[str, Any]:  # noqa: ANN401
     return b if isinstance(b, dict) else {}
 
 
-class Api:
+class Api(Routes):
     """Route table and handlers."""
 
+    service = "deformation"
+
     def __init__(self, engines: Engine | Fleet | Single, store: Store, settings: SettingsStore | None = None) -> None:
+        super().__init__()
         self.fleet: Fleet | Single = Single(engines) if isinstance(engines, Engine) else engines
         self.store = store
         self.settings = settings
-        self.routes: list[tuple[str, re.Pattern[str], str, Handler]] = []
         r = self.route
         r("GET", "/v1/stations", READ, self.stations)
         r("GET", "/v1/solutions", READ, self.solutions)
@@ -108,24 +81,6 @@ class Api:
         """Bring every engine's cache to the store's data version."""
         for e in self.fleet.all():
             e.refresh()
-
-    def route(self, method: str, pattern: str, permission: str, handler: Handler) -> None:
-        """Add a route; {name} matches one path segment."""
-        rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
-        self.routes.append((method, rx, permission, handler))
-
-    def match(self, method: str, path: str) -> tuple[str, Handler, dict[str, str]] | str | None:
-        """The permission, handler and path parameters; "method" when only the method is wrong; None for 404."""
-        seen = False
-        for m, rx, perm, h in self.routes:
-            g = rx.match(path)
-            if g:
-                if m == method:
-                    from urllib.parse import unquote
-
-                    return perm, h, {k: unquote(v) for k, v in g.groupdict().items()}
-                seen = True
-        return "method" if seen else None
 
     # --- network and series ----------------------------------------------------------------------
 
@@ -583,8 +538,3 @@ class Api:
         if changes and not dry:
             self._write(changes, req, "import", "import")
         return {"applied": bool(changes) and not dry, "scopes": scopes}
-
-
-def encode(v: Any) -> bytes:  # noqa: ANN401
-    """Compact JSON."""
-    return json.dumps(v, separators=(",", ":"), allow_nan=False).encode()

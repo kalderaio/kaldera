@@ -13,13 +13,13 @@ import logging
 import math
 import re
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
+
+from kaldera.service.postgres import PgPool
 
 from .network import network_of
 
@@ -177,19 +177,11 @@ class MemorySettings:
             return str(len(self._rows))
 
 
-class PgSettings:
+class PgSettings(PgPool):
     """The documents in the service's Postgres (table network_settings)."""
 
     def __init__(self, url: str) -> None:
-        import psycopg
-
-        self._psycopg = psycopg
-        self.url = url
-
-    @contextmanager
-    def _conn(self) -> Iterator[Any]:
-        with self._psycopg.connect(self.url, connect_timeout=5, autocommit=True) as conn, conn.transaction():
-            yield conn
+        super().__init__(url, size=0)
 
     @staticmethod
     def _entry(row: Any) -> Entry:  # noqa: ANN401

@@ -11,10 +11,10 @@ from typing import Any
 
 from kaldera import Client
 from kaldera.lease import from_env
+from kaldera.service.authz import Authorizer
 
 from . import __doc__ as package_doc
 from . import model as models
-from .authz import Authorizer
 from .classify import suggest
 from .features import measure
 from .follower import App

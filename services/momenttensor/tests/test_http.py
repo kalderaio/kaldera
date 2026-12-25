@@ -12,10 +12,10 @@ from typing import Any
 
 import pytest
 from conftest import FakeClient, FakeIam, event, token, tune
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
 
 from momenttensor.api import Api
-from momenttensor.authz import Authorizer
-from momenttensor.server import Readiness, serve
 from momenttensor.store import Fit, MemoryStore, Run
 
 

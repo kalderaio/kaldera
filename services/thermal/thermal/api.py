@@ -2,17 +2,13 @@
 
 from __future__ import annotations
 
-import json
-import math
-import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
-from urllib.parse import unquote
+
+from kaldera.service.http import ApiError, Reply, Request, Routes, json_object, parse_time
 
 from . import alarms, firms, insar
-from .authz import Caller
 from .cameras import Camera, World
 from .hotspots import Fetcher, import_csv, import_out
 from .insar import Grids, InsarError
@@ -30,76 +26,9 @@ MAX_POINTS = 1500
 SPARK_POINTS = 96
 
 
-class ApiError(Exception):
-    """An error with its HTTP status."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.message = message
-
-
-@dataclass
-class Request:
-    """What a handler sees: raw holds the bytes of an upload route's body."""
-
-    query: dict[str, list[str]]
-    params: dict[str, str]
-    body: Any
-    caller: Caller
-    raw: bytes = b""
-    status: int = 200
-    extra: dict[str, Any] = field(default_factory=dict)
-
-    def q(self, key: str) -> str | None:
-        """The first value of a query parameter, or None."""
-        v = self.query.get(key)
-        return v[0] if v else None
-
-
-@dataclass
-class Reply:
-    """A status and a JSON body (None for no content)."""
-
-    status: int
-    body: Any = None
-
-
-Handler = Callable[[Request], Any]
-
-
-def _finite(v: Any) -> Any:  # noqa: ANN401
-    if isinstance(v, float):
-        return v if math.isfinite(v) else None
-    if isinstance(v, dict):
-        return {k: _finite(x) for k, x in v.items()}
-    if isinstance(v, list):
-        return [_finite(x) for x in v]
-    return v
-
-
-def encode(body: Any) -> bytes:  # noqa: ANN401
-    """JSON, with NaN and infinities as null."""
-    try:
-        return json.dumps(body, separators=(",", ":"), allow_nan=False, default=str).encode()
-    except ValueError:
-        return json.dumps(_finite(body), separators=(",", ":"), default=str).encode()
-
-
 def iso(t: datetime | None) -> str | None:
     """RFC 3339 in UTC with Z."""
     return t.astimezone(timezone.utc).isoformat().replace("+00:00", "Z") if t else None
-
-
-def parse_time(s: str | None, name: str, default: datetime) -> datetime:
-    """An RFC 3339 time; 400 when malformed."""
-    if not s:
-        return default
-    try:
-        t = datetime.fromisoformat(s.replace("Z", "+00:00"))
-    except ValueError as e:
-        raise ApiError(400, f"{name} must be an RFC 3339 time") from e
-    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
 def _float(s: str | None, name: str, lo: float, hi: float) -> float | None:
@@ -122,12 +51,6 @@ def _lonlat(s: str | None, name: str) -> tuple[float, float]:
     if not (-180 <= lon <= 360 and -90 <= lat <= 90):
         raise ApiError(400, f"{name} is out of range")
     return lon, lat
-
-
-def _obj(b: Any) -> dict[str, Any]:  # noqa: ANN401
-    if not isinstance(b, dict):
-        raise ApiError(400, "the body must be a JSON object")
-    return b
 
 
 def sample_out(s: Sample) -> dict[str, Any]:
@@ -201,8 +124,11 @@ def dataset_out(d: Dataset, epochs: list[Epoch]) -> dict[str, Any]:
     }
 
 
-class Api:
+class Api(Routes):
     """Route table and handlers."""
+
+    service = "thermal"
+    max_body = 1 << 20
 
     def __init__(
         self,
@@ -212,10 +138,10 @@ class Api:
         fetcher: Fetcher | None = None,
         now: Callable[[], datetime] | None = None,
     ) -> None:
+        super().__init__()
         self.store, self.world, self.objects, self.fetcher = store, world, objects, fetcher
         self.grids = Grids(objects)
         self.now = now or (lambda: datetime.now(timezone.utc))
-        self.routes: list[tuple[str, re.Pattern[str], str, Handler, bool]] = []
         r = self.route
         r("GET", "/v1/overview", READ, self.overview)
         r("GET", "/v1/volcanoes", READ, self.volcanoes)
@@ -241,25 +167,6 @@ class Api:
         r("GET", "/v1/insar/datasets/{id}/profile", READ, self.profile)
         r("GET", "/v1/insar/datasets/{id}/point", READ, self.point)
         r("GET", "/v1/alarms", READ, self.alarms)
-
-    def route(self, method: str, pattern: str, permission: str, handler: Handler, raw: bool = False) -> None:
-        """Add a route; {name} matches one path segment."""
-        rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
-        self.routes.append((method, rx, permission, handler, raw))
-
-    def match(self, method: str, path: str) -> tuple[str, Handler, dict[str, str], bool] | str | None:
-        """Permission, handler, path parameters and whether the body is raw; "method" for 405; None for 404."""
-        seen = False
-        for m, rx, perm, h, raw in self.routes:
-            g = rx.match(path)
-            if g:
-                if m == method:
-                    return perm, h, {k: unquote(v) for k, v in g.groupdict().items()}, raw
-                seen = True
-        return "method" if seen else None
-
-    def refresh(self) -> None:
-        """Nothing to bring up to date per request."""
 
     # --- helpers ---------------------------------------------------------------------------------
 
@@ -357,7 +264,7 @@ class Api:
         return e.out()
 
     def _settings_put(self, kind: str, scope: str, req: Request) -> dict[str, Any]:
-        b = _obj(req.body)
+        b = json_object(req.body)
         version = b.get("version")
         if not isinstance(version, int) or isinstance(version, bool) or version < 0:
             raise ApiError(400, "version is the version this change is made on (0 for the first)")

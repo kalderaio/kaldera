@@ -14,6 +14,7 @@ from kaldera import Client, Event, PlatformError
 from kaldera.client import parse_sid
 from kaldera.lease import from_env
 from kaldera.runtime import follow_catalogue
+from kaldera.service.authz import Authorizer
 
 from . import __doc__ as package_doc
 from . import api
@@ -218,7 +219,7 @@ def main() -> None:
         {"locate": cmd_locate, "relocate": cmd_relocate, "corrections": cmd_corrections}[a.command](app, a)
         return
     leader = from_env().start()
-    authz = api.Authorizer(os.environ.get("LOCATOR_IAM_URL", "http://localhost:8091"))
+    authz = Authorizer(os.environ.get("LOCATOR_IAM_URL", "http://localhost:8091"))
     api.serve(
         os.environ.get("LOCATOR_HTTP", ":8102"), api.Api(authz, app.client.get_event, trial_locator(app)), app.ready
     )

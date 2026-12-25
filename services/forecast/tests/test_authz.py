@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import json
 
-from forecast.authz import Authorizer
+from kaldera.service.authz import Authorizer
 
 
 def _token(claims: dict[str, object]) -> str:

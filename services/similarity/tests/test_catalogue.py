@@ -7,8 +7,8 @@ from typing import Any
 
 import numpy as np
 
-from similarity import migrate
 from similarity.catalogue import CatalogueReporter
+from similarity.migrate import MIGRATIONS
 from similarity.settings import Tuning
 from similarity.store import Channel, Detection, Template
 
@@ -72,5 +72,5 @@ def test_an_automatic_event_is_merged_into() -> None:
 
 
 def test_migrations_load_and_pass_lint() -> None:
-    ms = migrate.load()
+    ms = MIGRATIONS.load()
     assert [m.version for m in ms] == [1]

@@ -6,11 +6,11 @@ from __future__ import annotations
 import json
 import secrets
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Any
+
+from kaldera.service.postgres import PgPool
 
 
 def new_id(prefix: str) -> str:
@@ -217,47 +217,16 @@ class MemoryStore(Store):
                 del self._recompute[volcano]
 
 
-class PgStore(Store):
+class PgStore(PgPool, Store):
     """Postgres (psycopg 3), a small pool of connections, one transaction per call."""
 
-    def __init__(self, url: str, size: int = 6) -> None:
-        import psycopg
-
-        self._psycopg = psycopg
-        self.url = url
-        self._pool: list[Any] = []
-        self._lock = threading.Lock()
-        self._size = size
-
-    @contextmanager
-    def _conn(self) -> Iterator[Any]:
-        with self._lock:
-            conn = self._pool.pop() if self._pool else None
-        if conn is None or conn.closed:
-            conn = self._psycopg.connect(self.url, connect_timeout=5, autocommit=True)
-        try:
-            with conn.transaction():
-                yield conn
-        except self._psycopg.OperationalError:
-            conn.close()
-            raise
-        finally:
-            if not conn.closed:
-                with self._lock:
-                    if len(self._pool) < self._size:
-                        self._pool.append(conn)
-                        conn = None
-                if conn is not None:
-                    conn.close()
+    def __init__(self, url: str) -> None:
+        super().__init__(url, size=6)
 
     def _q(self, sql: str, args: tuple[Any, ...] = ()) -> list[tuple[Any, ...]]:
         with self._conn() as conn:
             cur = conn.execute(sql, args)
             return list(cur.fetchall()) if cur.description else []
-
-    def ping(self) -> None:
-        """Raise when the database is unreachable."""
-        self._q("SELECT 1")
 
     @staticmethod
     def _fit(r: tuple[Any, ...]) -> FitRow:

@@ -2,19 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import math
-import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
-from urllib.parse import unquote
 
 import numpy as np
+from kaldera.service.http import ApiError, Reply, Request, Routes, json_object, parse_time
 
 from . import alarms
-from .authz import Caller
 from .calibrate import MAX_EVENTS, MIN_EVENTS, CodaParams
 from .locate import surface
 from .pipeline import Pipeline
@@ -28,61 +24,6 @@ MAX_RANGE = timedelta(days=31)
 MAX_POINTS = 5000
 
 
-class ApiError(Exception):
-    """An error with its HTTP status."""
-
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.message = message
-
-
-@dataclass
-class Request:
-    """What a handler sees."""
-
-    query: dict[str, list[str]]
-    params: dict[str, str]
-    body: Any
-    caller: Caller
-    status: int = 200
-    extra: dict[str, Any] = field(default_factory=dict)
-
-    def q(self, key: str) -> str | None:
-        """The first value of a query parameter, or None."""
-        v = self.query.get(key)
-        return v[0] if v else None
-
-
-@dataclass
-class Reply:
-    """A status and a JSON body (None for no content)."""
-
-    status: int
-    body: Any = None
-
-
-Handler = Callable[[Request], Any]
-
-
-def _finite(v: Any) -> Any:  # noqa: ANN401
-    if isinstance(v, float):
-        return v if math.isfinite(v) else None
-    if isinstance(v, dict):
-        return {k: _finite(x) for k, x in v.items()}
-    if isinstance(v, list):
-        return [_finite(x) for x in v]
-    return v
-
-
-def encode(body: Any) -> bytes:  # noqa: ANN401
-    """JSON, with NaN and infinities as null."""
-    try:
-        return json.dumps(body, separators=(",", ":"), allow_nan=False, default=str).encode()
-    except ValueError:
-        return json.dumps(_finite(body), separators=(",", ":"), default=str).encode()
-
-
 def iso(t: datetime | None) -> str | None:
     """RFC 3339 in UTC."""
     return None if t is None else t.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
@@ -91,23 +32,6 @@ def iso(t: datetime | None) -> str | None:
 def rnd(x: float | None, digits: int = 4) -> float | None:
     """A finite number rounded, or None."""
     return None if x is None or not math.isfinite(x) else round(float(x), digits)
-
-
-def parse_time(s: str | None, name: str, default: datetime) -> datetime:
-    """An RFC 3339 time; 400 when malformed."""
-    if not s:
-        return default
-    try:
-        t = datetime.fromisoformat(s.replace("Z", "+00:00"))
-    except ValueError as e:
-        raise ApiError(400, f"{name} must be an RFC 3339 time") from e
-    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
-
-
-def _obj(b: Any) -> dict[str, Any]:  # noqa: ANN401
-    if not isinstance(b, dict):
-        raise ApiError(400, "the body must be a JSON object")
-    return b
 
 
 def location_out(r: Location, amplitudes: bool = False) -> dict[str, Any]:
@@ -159,8 +83,10 @@ def calibration_out(c: Calibration, full: bool = True) -> dict[str, Any]:
     return out
 
 
-class Api:
+class Api(Routes):
     """Route table and handlers."""
+
+    service = "asl"
 
     def __init__(
         self,
@@ -171,13 +97,13 @@ class Api:
         now: Callable[[], datetime] | None = None,
         wake: Callable[[], None] | None = None,
     ) -> None:
+        super().__init__()
         self.store = store
         self.pipeline = pipeline
         self.tunings = tunings
         self.names = names or (lambda: {})
         self.now = now or (lambda: datetime.now(timezone.utc))
         self.wake = wake or (lambda: None)
-        self.routes: list[tuple[str, re.Pattern[str], str, Handler]] = []
         r = self.route
         r("GET", "/v1/volcanoes", READ, self.volcanoes)
         r("GET", "/v1/volcanoes/{id}/grid", READ, self.grid)
@@ -190,25 +116,6 @@ class Api:
         r("GET", "/v1/calibrations/{id}", READ, self.calibration)
         r("POST", "/v1/calibrations/{id}/review", CALIBRATE, self.review)
         r("GET", "/v1/alarms", READ, self.alarms)
-
-    def route(self, method: str, pattern: str, permission: str, handler: Handler) -> None:
-        """Add a route; {name} matches one path segment."""
-        rx = re.compile("^" + re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", pattern) + "$")
-        self.routes.append((method, rx, permission, handler))
-
-    def match(self, method: str, path: str) -> tuple[str, Handler, dict[str, str]] | str | None:
-        """The permission, handler and path parameters; "method" when only the method is wrong; None for 404."""
-        seen = False
-        for m, rx, perm, h in self.routes:
-            g = rx.match(path)
-            if g:
-                if m == method:
-                    return perm, h, {k: unquote(v) for k, v in g.groupdict().items()}
-                seen = True
-        return "method" if seen else None
-
-    def refresh(self) -> None:
-        """Nothing is cached between requests."""
 
     # --- helpers -------------------------------------------------------------------------------
 
@@ -437,7 +344,7 @@ class Api:
 
     def create_calibration(self, req: Request) -> Any:  # noqa: ANN401
         """Queue a coda-normalisation calibration of the volcano's site factors from chosen located events."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         unknown = set(b) - {"volcano", "events", "lapse_factor", "min_lapse_s", "window_s"}
         if unknown:
             raise ApiError(400, f"unknown fields: {', '.join(sorted(unknown))}")
@@ -478,7 +385,7 @@ class Api:
     def review(self, req: Request) -> Any:  # noqa: ANN401
         """Accept or reject a finished calibration. Accepting records the decision; the factors go into the volcano's
         settings (asl.site_factors) through the events service."""
-        b = _obj(req.body)
+        b = json_object(req.body)
         c = self.cal(req.params["id"])
         decision = b.get("decision")
         if decision not in ("accepted", "rejected"):

@@ -15,11 +15,11 @@ from typing import Any
 
 import numpy as np
 import pytest
+from kaldera.service.authz import Authorizer
+from kaldera.service.http import Readiness, serve
 
 from forecast.api import Api
-from forecast.authz import Authorizer
 from forecast.inputs import Series
-from forecast.server import Readiness, serve
 from forecast.settings import Noise
 from forecast.store import MemoryStore
 
