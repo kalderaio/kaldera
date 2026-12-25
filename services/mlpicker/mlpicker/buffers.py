@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from kaldera import steady
 from obspy import Stream, Trace, UTCDateTime
 
 WINDOW_S = 60.0
@@ -28,7 +29,7 @@ class Buffers:
         if cur is None or tr.stats.starttime > cur.stats.endtime + 1.5 * cur.stats.delta:
             comps[comp] = tr.copy()  # first, or after a gap: start again
         elif tr.stats.endtime > cur.stats.endtime:
-            merged = Stream([cur, tr]).merge(method=1)
+            merged = steady(Stream([cur, tr.copy()])).merge(method=1)
             comps[comp] = merged[0]
         keep_from = comps[comp].stats.endtime - (WINDOW_S + 2 * STEP_S)
         if comps[comp].stats.starttime < keep_from:

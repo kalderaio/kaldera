@@ -19,7 +19,8 @@ import { BandAxis, VelocityProfile } from "./visuals";
 
 const UPDATE = "events.settings.update";
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
-const CHANNEL_RE = /^[A-Z0-9]{3}$/;
+/** One channel code, or up to four in order of preference (HHZ,EHZ). */
+const CHANNELS_RE = /^[A-Z0-9]{3}(,[A-Z0-9]{3}){0,3}$/;
 const NEAR_KM = 60;
 
 function countChanges(a: unknown, b: unknown): number {
@@ -211,7 +212,7 @@ function VolcanoEditor({ entry, can, reason }: { entry: SettingsEntry; can: bool
 
 function invalidFields(d: VolcanoDoc): string[] {
   const out: string[] = [];
-  const ch = (k: string, v: string | undefined) => v !== undefined && v !== "" && !CHANNEL_RE.test(v) && out.push(k);
+  const ch = (k: string, v: string | undefined) => v !== undefined && v !== "" && !CHANNELS_RE.test(v) && out.push(k);
   ch("detector.channel", d.detector?.channel);
   ch("rsam.input_channel", d.rsam?.input_channel);
   ch("spectral.input_channel", d.spectral?.input_channel);
@@ -226,6 +227,8 @@ function invalidFields(d: VolcanoDoc): string[] {
   const mains = d.waveforms?.mains_hz;
   if (mains !== undefined && mains !== 0 && !(mains >= 40 && mains <= 70)) out.push("waveforms.mains_hz");
   if (d.detector && d.detector.trigger_on !== undefined && d.detector.trigger_off !== undefined && d.detector.trigger_off >= d.detector.trigger_on) out.push("detector.trigger");
+  const merge = d.detector?.merge_s;
+  if (merge !== undefined && merge !== 0 && !(merge >= 0.5 && merge <= 60)) out.push("detector.merge_s");
   out.push(...similarityInvalid(d.similarity));
   out.push(...aslInvalid(d.asl as Asl | undefined));
   out.push(...noiseInvalid(d.noise as Noise | undefined, d.stations ?? []));
@@ -404,13 +407,13 @@ function Detection({ d, set, disabled }: Edit) {
           {det?.enabled && (
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <div className="grid grid-cols-2 gap-3">
-                <Field label={t("channel")}>
+                <Field label={t("channel")} hint={t("channelListHint")}>
                   <Input
                     value={det.channel ?? ""}
                     placeholder={t("serverDefault")}
                     disabled={disabled}
-                    invalid={!!det.channel && !CHANNEL_RE.test(det.channel)}
-                    onChange={(e) => setDet({ channel: e.target.value.toUpperCase() })}
+                    invalid={!!det.channel && !CHANNELS_RE.test(det.channel)}
+                    onChange={(e) => setDet({ channel: e.target.value.toUpperCase().replace(/\s/g, "") })}
                   />
                 </Field>
                 <Num label={t("minStations")} value={det.min_stations} onChange={(v) => setDet({ min_stations: v })} disabled={disabled} step="1" />
@@ -418,6 +421,7 @@ function Detection({ d, set, disabled }: Edit) {
                 <Num label={t("ltaS")} value={det.lta_s} onChange={(v) => setDet({ lta_s: v })} disabled={disabled} />
                 <Num label={t("triggerOn")} value={det.trigger_on} onChange={(v) => setDet({ trigger_on: v })} disabled={disabled} />
                 <Num label={t("triggerOff")} value={det.trigger_off} onChange={(v) => setDet({ trigger_off: v })} disabled={disabled} />
+                <Num label={t("mergeS")} hint={t("mergeHint")} value={det.merge_s} onChange={(v) => setDet({ merge_s: v })} disabled={disabled} />
               </div>
               <div className="flex min-w-0 flex-col gap-3">
                 {det.trigger_on !== undefined && det.trigger_off !== undefined && <TriggerSketch on={det.trigger_on} off={det.trigger_off} label={t("triggerSketch", { on: det.trigger_on, off: det.trigger_off })} />}
@@ -608,13 +612,13 @@ function Spectral({ d, set, disabled }: Edit) {
           <AppHead title={t("appRsam")} on={!!rs?.enabled} onChange={(v) => setRs({ enabled: v })} disabled={disabled} hint={t("onStations", { n })} />
           {rs?.enabled && (
             <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-3 min-[112.5rem]:grid-cols-5">
-              <Field label={t("inputChannel")}>
+              <Field label={t("inputChannel")} hint={t("channelListHint")}>
                 <Input
                   value={rs.input_channel ?? ""}
                   placeholder={t("serverDefault")}
                   disabled={disabled}
-                  invalid={!!rs.input_channel && !CHANNEL_RE.test(rs.input_channel)}
-                  onChange={(e) => setRs({ input_channel: e.target.value.toUpperCase() })}
+                  invalid={!!rs.input_channel && !CHANNELS_RE.test(rs.input_channel)}
+                  onChange={(e) => setRs({ input_channel: e.target.value.toUpperCase().replace(/\s/g, "") })}
                 />
               </Field>
               <Num label={t("lagS")} hint={t("lagHint")} value={rs.lag_s} onChange={(v) => setRs({ lag_s: v })} disabled={disabled} step="1" />
@@ -627,13 +631,13 @@ function Spectral({ d, set, disabled }: Edit) {
             <>
               {rows.length > 0 ? <BandAxis rows={rows} label={t("bandsAxis")} /> : <p className="text-sm text-fg-muted">{t("bandsAfterSave")}</p>}
               <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-3 min-[112.5rem]:grid-cols-5">
-                <Field label={t("inputChannel")}>
+                <Field label={t("inputChannel")} hint={t("channelListHint")}>
                   <Input
                     value={sp.input_channel ?? ""}
                     placeholder={t("serverDefault")}
                     disabled={disabled}
-                    invalid={!!sp.input_channel && !CHANNEL_RE.test(sp.input_channel)}
-                    onChange={(e) => setSp({ input_channel: e.target.value.toUpperCase() })}
+                    invalid={!!sp.input_channel && !CHANNELS_RE.test(sp.input_channel)}
+                    onChange={(e) => setSp({ input_channel: e.target.value.toUpperCase().replace(/\s/g, "") })}
                   />
                 </Field>
                 <Num label={t("lagS")} hint={t("lagHint")} value={sp.lag_s} onChange={(v) => setSp({ lag_s: v })} disabled={disabled} step="1" />

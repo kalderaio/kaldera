@@ -20,7 +20,6 @@ export const id: Record<keyof typeof en, string> = {
   overviewTitle: "Larik infrasonik",
   noArrays: "Belum ada larik",
   noArraysHint: "Tambahkan larik gunung dan elemennya di Pengaturan.",
-  volcano: "Gunung",
   volcanoes: "Gunung",
   array: "Larik",
   range: "Rentang waktu",

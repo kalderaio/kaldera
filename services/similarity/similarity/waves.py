@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from typing import Any, Protocol
 
 import numpy as np
+from kaldera import same_rate
 
 from .xcorr import Array
 
@@ -115,7 +116,7 @@ def to_segment(r: Request, traces: Any) -> Segment | None:  # noqa: ANN401 (an O
     have = np.zeros(n, dtype=bool)
     sid = ""
     for tr in traces:
-        if abs(float(tr.stats.sampling_rate) - rate) > 1e-6:
+        if not same_rate(float(tr.stats.sampling_rate), rate):
             continue
         s = tr.stats
         sid = sid or sid_of(s.network, s.station, s.location, s.channel)

@@ -36,6 +36,7 @@ export const app = defineApp({
     ],
   },
   density: "compact",
+  volcano: true,
   routes: [
     { path: "", element: <OverviewPage /> },
     { path: "doas", element: <DoasPage />, layout: "workspace" },

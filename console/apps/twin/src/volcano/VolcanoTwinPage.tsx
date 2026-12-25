@@ -3,7 +3,7 @@
  * source model, deformation vectors), its state fused on one time axis below, and a replay slider that moves all of it.
  */
 import { useEffect, useId, useMemo, useState } from "react";
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { Activity, ArrowUpRight, Gauge, Mountain, Pause, Play, Radio, ShieldAlert, Sigma, Waves } from "lucide-react";
 import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
 import { Button, Card, CardHeader, EmptyState, ErrorState, IconButton, Loading, Select, StatTile } from "@kalderaio/ui";
@@ -63,18 +63,17 @@ export function VolcanoIndex() {
   const t = useTT();
   const base = useBase();
   const vs = useVolcanoes();
+  const [params] = useSearchParams();
   if (vs.isPending) return <TwinPage title={t("vTitle")}><Loading label={t("loading")} /></TwinPage>;
   if (vs.isError) return <TwinPage title={t("vTitle")}><ErrorState error={vs.error} onRetry={() => vs.refetch()} /></TwinPage>;
   if (vs.data.length === 0) return <TwinPage title={t("vTitle")}><EmptyState title={t("vNone")} description={t("vNoneHint")} /></TwinPage>;
-  return <Navigate to={`${base}/volcano/${encodeURIComponent(vs.data[0]!.id)}`} replace />;
+  return <Navigate to={`${base}/volcano/${encodeURIComponent(params.get("volcano") ?? vs.data[0]!.id)}`} replace />;
 }
 
 export function VolcanoTwinPage() {
   const t = useTT();
   const base = useBase();
-  const nav = useNavigate();
   const { id = "" } = useParams();
-  const [params] = useSearchParams();
   const { at, setAt, days, setDays, view, setView } = useVolcanoTime();
   const vs = useVolcanoes();
   const state = useVolcanoState(id, days);
@@ -105,7 +104,6 @@ export function VolcanoTwinPage() {
   if (state.isError && !st) return <TwinPage title={title}><ErrorState error={state.error} onRetry={() => state.refetch()} /></TwinPage>;
   if (!st) return <TwinPage title={title}><Loading label={t("loading")} /></TwinPage>;
   const live = at === null;
-  const query = params.toString() ? `?${params}` : "";
 
   return (
     <TwinPage
@@ -113,9 +111,6 @@ export function VolcanoTwinPage() {
       description={t("vDescription")}
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          {(vs.data?.length ?? 0) > 1 && (
-            <Select aria-label={t("vPickVolcano")} value={id} onChange={(e) => nav(`${base}/volcano/${encodeURIComponent(e.target.value)}${query}`)} options={(vs.data ?? []).map((v) => ({ value: v.id, label: v.display_name }))} />
-          )}
           <Link to={`${base}/volcano/${encodeURIComponent(id)}/models`} className="inline-flex items-center gap-1 text-sm text-link hover:underline">
             {t("vOpenModels")}
             <ArrowUpRight aria-hidden className="size-3.5" />

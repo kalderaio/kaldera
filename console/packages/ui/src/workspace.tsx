@@ -2,6 +2,7 @@ import { clsx } from "clsx";
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, SlidersHorizontal } from "lucide-react";
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { format } from "@kalderaio/i18n";
+import { AboutButton, type PageAbout } from "./about";
 import { FigureButton } from "./figure/FigureButton";
 import { GuideButton, GuideContext } from "./guide";
 import { uiMessages } from "./messages";
@@ -11,16 +12,25 @@ import { storedFold, storeFold } from "./primitives/panels";
 
 const LARGE = "(min-width: 1024px)";
 
-function subscribeLarge(onChange: () => void) {
+const subscribeTo = (query: string) => (onChange: () => void) => {
   if (typeof window.matchMedia !== "function") return () => undefined;
-  const m = window.matchMedia(LARGE);
+  const m = window.matchMedia(query);
   m.addEventListener?.("change", onChange);
   return () => m.removeEventListener?.("change", onChange);
-}
+};
+const subscribeLarge = subscribeTo(LARGE);
 
 /** Whether the window is wide enough for a workspace to fill it; below that, pages stack and scroll. */
 export function useLargeScreen(): boolean {
   return useSyncExternalStore(subscribeLarge, () => typeof window.matchMedia === "function" && window.matchMedia(LARGE).matches);
+}
+
+const SMALL = "(max-width: 767px)";
+const subscribeSmall = subscribeTo(SMALL);
+
+/** Whether the window is too narrow for the side navigation, which is then a drawer. */
+export function useSmallScreen(): boolean {
+  return useSyncExternalStore(subscribeSmall, () => typeof window.matchMedia === "function" && window.matchMedia(SMALL).matches);
 }
 
 export type WorkspacePane = {
@@ -41,13 +51,17 @@ export type WorkspacePane = {
  */
 export function Workspace({
   title,
+  about,
   controls,
   actions,
   side,
   bottom,
   children,
 }: {
+  /** A name of a word or two, as in the side navigation: the bar holds the controls too. */
   title: string;
+  /** What the page answers, behind an info button beside the title. */
+  about?: PageAbout;
   /** What the page shows: station or volcano, time range. */
   controls?: ReactNode;
   actions?: ReactNode;
@@ -63,7 +77,10 @@ export function Workspace({
   return (
     <div className="flex flex-col gap-[var(--d-gap-s)] lg:h-[calc(100dvh-3rem)] lg:gap-0">
       <header className="flex shrink-0 flex-wrap items-center gap-x-[var(--d-gap-l)] gap-y-2 lg:border-b lg:border-line lg:bg-surface lg:px-[min(1rem,var(--d-pad))] lg:py-1.5">
-        <h1 className="text-lg font-semibold text-fg">{title}</h1>
+        <div className="flex items-center gap-1">
+          <h1 className="text-lg font-semibold text-fg">{title}</h1>
+          {about && <AboutButton {...about} />}
+        </div>
         {controls && <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--d-gap)] gap-y-2">{controls}</div>}
         {(actions || side || guide) && (
           <div className="ms-auto flex flex-wrap items-center gap-2">

@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+from kaldera import same_rate
 from obspy import Trace
 
 from .onset import refine
@@ -14,7 +15,6 @@ from .stalta import Channel, Tuning
 
 COINCIDENCE_S = 10.0
 MAX_EVENT_S = 300.0
-MERGE_S = 15.0  # a network trigger starting this soon after an event ends is the same event (rockfalls swell and fade)
 
 
 @dataclass
@@ -26,6 +26,11 @@ class Trigger:
     off: float | None = None
     peak: float = 0.0
 
+    @property
+    def station(self) -> str:
+        """The station (FDSN:NET_STA): its channels count once."""
+        return "_".join(self.sid.split("_")[:2])
+
 
 @dataclass
 class Network:
@@ -35,7 +40,7 @@ class Network:
     tuning: Tuning = field(default_factory=Tuning)
     open: dict[str, Trigger] = field(default_factory=dict)  # by sid, still on
     recent: list[Trigger] = field(default_factory=list)  # ended, or on, within the coincidence window of a group
-    held: dict[str, Any] | None = None  # the last event, kept MERGE_S after its end in case it continues
+    held: dict[str, Any] | None = None  # the last event, kept merge_s after its end in case it continues
     lone: list[Trigger] = field(default_factory=list)  # triggers no network event took, still written as picks
 
     def channel(self, sid: str, start: float, rate: float, ratio: np.ndarray) -> None:
@@ -63,9 +68,9 @@ class Network:
             group: list[Trigger] = []
             seen: set[str] = set()
             for t in self.recent:
-                if t.on - first.on <= COINCIDENCE_S and t.sid not in seen:
+                if t.on - first.on <= COINCIDENCE_S and t.station not in seen:
                     group.append(t)
-                    seen.add(t.sid)
+                    seen.add(t.station)
             if now - first.on < COINCIDENCE_S:
                 break  # more stations may still trigger
             if len(group) < self.min_stations:
@@ -81,22 +86,22 @@ class Network:
         return self._merge(out, now)
 
     def _merge(self, evs: list[dict[str, Any]], now: float) -> list[dict[str, Any]]:
-        """Join events separated by less than MERGE_S; release an event once nothing joined it for MERGE_S."""
+        """Join events separated by less than merge_s; release an event once nothing joined it for merge_s."""
         ready: list[dict[str, Any]] = []
         for ev in evs:
             h = self.held
             if h is not None:
                 h_end = h["time"] + h["duration"]
                 end = max(h_end, ev["time"] + ev["duration"])
-                if ev["time"] - h_end <= MERGE_S and end - h["time"] <= MAX_EVENT_S:
+                if ev["time"] - h_end <= self.tuning.merge_s and end - h["time"] <= MAX_EVENT_S:
                     h["duration"] = end - h["time"]
-                    have = {t.sid for t in h["triggers"]}
-                    h["triggers"] += [t for t in ev["triggers"] if t.sid not in have]  # keep each station's first
+                    have = {t.station for t in h["triggers"]}
+                    h["triggers"] += [t for t in ev["triggers"] if t.station not in have]  # keep each station's first
                     continue
                 ready.append(h)
             self.held = ev
         h = self.held
-        if h is not None and now - (h["time"] + h["duration"]) > MERGE_S and not self._continuing(h):
+        if h is not None and now - (h["time"] + h["duration"]) > self.tuning.merge_s and not self._continuing(h):
             ready.append(h)
             self.held = None
         return ready
@@ -104,7 +109,7 @@ class Network:
     def _continuing(self, h: dict[str, Any]) -> bool:
         """Whether a trigger that could join the held event is still forming."""
         h_end = h["time"] + h["duration"]
-        return any(t.on - h_end <= MERGE_S for t in self.recent)
+        return any(t.on - h_end <= self.tuning.merge_s for t in self.recent)
 
 
 class Detector:
@@ -130,7 +135,7 @@ class Detector:
         s = tr.stats
         sid = f"FDSN:{s.network}_{s.station}_{s.location}_{'_'.join(s.channel)}"
         ch = self.channels.get(sid)
-        if ch is None or ch.rate != s.sampling_rate:
+        if ch is None or not same_rate(ch.rate, s.sampling_rate):  # a drifting clock is not a new channel
             ch = self.channels[sid] = Channel(s.sampling_rate, self.tuning)
         start = float(s.starttime.timestamp)
         ratio = ch.feed(start, np.asarray(tr.data))

@@ -24,6 +24,7 @@ from .client import (
     rfc3339,
 )
 from .data import Reading, SegmentFile, SegmentStream, SegmentUsage
+from .traces import channel_codes, first_channel, same_rate, steady
 
 __all__ = [
     "AppendResult",
@@ -37,9 +38,13 @@ __all__ = [
     "SegmentStream",
     "SegmentUsage",
     "TimeLike",
+    "channel_codes",
     "fdsn_time",
+    "first_channel",
     "merge_automatic",
     "parse_sid",
     "rfc3339",
+    "same_rate",
+    "steady",
 ]
 __version__ = "0.2.0"

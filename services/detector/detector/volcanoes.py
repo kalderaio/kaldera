@@ -6,11 +6,14 @@ import threading
 from dataclasses import dataclass
 from typing import Any
 
+from kaldera import channel_codes
 from kaldera.settings import enabled_volcanoes
 from obspy import Trace
 
 from .network import Detector, Trigger
 from .stalta import Tuning
+
+FALLBACK_S = 60.0  # a station's preferred channel silent this long gives way to its next one
 
 
 @dataclass(frozen=True)
@@ -18,7 +21,7 @@ class Plan:
     """What a volcano's detector runs on."""
 
     stations: frozenset[str]  # NET.STA
-    channel: str
+    channels: tuple[str, ...]  # in order of preference; a station is heard on one of them
     min_stations: int
     tuning: Tuning
 
@@ -30,7 +33,7 @@ def plans(volcanoes: dict[str, dict[str, Any]]) -> dict[str, Plan]:
         d = v["detector"]
         out[vid] = Plan(
             frozenset(v.get("stations") or []),
-            d.get("channel", "HHZ"),
+            channel_codes(d.get("channel") or "HHZ"),
             int(d.get("min_stations", 3)),
             Tuning.from_settings(d),
         )
@@ -45,6 +48,7 @@ class VolcanoDetectors:
         self.lock = threading.Lock()
         self.plans: dict[str, Plan] = {}
         self.detectors: dict[str, Detector] = {}
+        self.heard: dict[tuple[str, str], tuple[int, float]] = {}  # (volcano, station): channel rank, last data
         self.last_data = 0.0
 
     def apply(self, volcanoes: dict[str, dict[str, Any]]) -> None:
@@ -61,13 +65,21 @@ class VolcanoDetectors:
     def select(self) -> str:
         """The SeedLink selection (NET_STA:CHA,...) every volcano's detector needs, sorted; empty for none."""
         with self.lock:
-            pairs = {(s.replace(".", "_"), p.channel) for p in self.plans.values() for s in p.stations}
+            pairs = {(s.replace(".", "_"), c) for p in self.plans.values() for s in p.stations for c in p.channels}
         return ",".join(f"{s}:{c}" for s, c in sorted(pairs))
 
     def take_lone(self) -> list[tuple[str, list[Trigger]]]:
         """(volcano, triggers) that made no network event since the last call."""
         with self.lock:
             return [(vid, lone) for vid, d in self.detectors.items() if (lone := d.take_lone())]
+
+    def _chosen(self, vid: str, station: str, rank: int, at: float) -> bool:
+        """Whether a station's channel of this rank is the one to use: the most preferred one heard lately."""
+        best, last = self.heard.get((vid, station), (rank, at))
+        if rank > best and at - last <= FALLBACK_S:
+            return False
+        self.heard[(vid, station)] = (rank, max(at, last) if rank == best else at)
+        return True
 
     def feed(self, tr: Trace) -> list[tuple[str, dict[str, Any]]]:
         """Process one record; returns (volcano, event) for the network events that ended."""
@@ -76,7 +88,11 @@ class VolcanoDetectors:
         out: list[tuple[str, dict[str, Any]]] = []
         with self.lock:
             for vid, p in self.plans.items():
-                if key in p.stations and s.channel == p.channel:
+                if (
+                    key in p.stations
+                    and s.channel in p.channels
+                    and self._chosen(vid, key, p.channels.index(s.channel), float(s.endtime.timestamp))
+                ):
                     det = self.detectors[vid]
                     out += [(vid, ev) for ev in det.feed(tr)]
                     self.last_data = max(self.last_data, det.last_data)

@@ -22,11 +22,12 @@ export const app = defineApp({
   ],
   icon: ClipboardCheck,
   keywords: ["assessment", "report", "daily report", "weekly report", "alert level", "level", "normal", "waspada", "siaga", "awas", "penilaian", "laporan", "laporan harian", "tingkat aktivitas", "status gunung"],
+  volcano: true,
   routes: [
     { path: "", element: <OverviewPage /> },
     { path: "reports", element: <ReportsPage /> },
     { path: "reports/:id", element: <EditorPage /> },
-    { path: "reports/:id/print", element: <PrintPage /> },
+    { path: "reports/:id/print", element: <PrintPage />, volcano: false },
     { path: "new", element: <NewPage /> },
   ],
   navigation: [

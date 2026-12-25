@@ -31,10 +31,10 @@ def main() -> None:
     settings.on_change = lambda _change: dets.apply(settings.all())
     if a.replay:
         settings.refresh()
-        for ch in sorted({p.channel for p in dets.plans.values()}):
-            for tr in replay_records(client, a.replay[0], a.replay[1], ch):
-                for vid, ev in dets.feed(tr):
-                    print(json.dumps(to_event(vid, ev)))
+        channels = ",".join(sorted({c for p in dets.plans.values() for c in p.channels}))
+        for tr in replay_records(client, a.replay[0], a.replay[1], channels) if channels else ():
+            for vid, ev in dets.feed(tr):
+                print(json.dumps(to_event(vid, ev)))
         return
     leader = from_env().start()
     settings.start()

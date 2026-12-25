@@ -6,6 +6,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, CheckCircle2, FilePenLine, Printer, RefreshCw, Send, Trash2, Undo2 } from "lucide-react";
 import { useNotify, useShell } from "@kalderaio/app-sdk";
+import { useRecordVolcano } from "@kalderaio/registry";
 import { AssistantDraftNotice, useAssistantDraft } from "@kalderaio/sdk";
 import { Alert, Badge, Button, buttonClass, Card, CardHeader, ConfirmDialog, ErrorState, FormField, Loading, PageHeader, Textarea, useNow } from "@kalderaio/ui";
 import { useCorrectReport, useDeleteReport, useDeliveries, usePosts, useReport, useReportStep, useUpdateReport, type ReportStep } from "../api/hooks";
@@ -24,6 +25,7 @@ export function ReportPage() {
   const t = useOT();
   const { id = "" } = useParams();
   const q = useReport(id);
+  useRecordVolcano(q.data?.volcano);
   const assistant = useAssistantDraft("obslog_report");
   // The draft fills only the first view of a draft report on its volcano, not one that comes back to draft later.
   const filledKey = useRef<string | null>(null);

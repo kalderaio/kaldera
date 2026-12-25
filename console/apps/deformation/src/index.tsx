@@ -1,11 +1,12 @@
-import { Fragment, lazy, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { lazy, type ReactNode } from "react";
 import { Mountain } from "lucide-react";
 import { defineApp } from "@kalderaio/app-sdk";
+import { PerVolcano as PerVolcanoState } from "@kalderaio/registry/volcanoes";
 import { deformationMessages } from "./messages";
 import "./deformation.css";
 
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })));
+const HasNetwork = lazy(() => import("./shared/HasNetwork").then((m) => ({ default: m.HasNetwork })));
 const OverviewPage = page(() => import("./overview/OverviewPage"), "OverviewPage");
 const GnssPage = page(() => import("./gnss/GnssPage"), "GnssPage");
 const BaselinesPage = page(() => import("./baselines/BaselinesPage"), "BaselinesPage");
@@ -16,9 +17,13 @@ const SourcePage = page(() => import("./source/SourcePage"), "SourcePage");
 const EventsPage = page(() => import("./events/EventsPage"), "EventsPage");
 const NetworkSettingsPage = page(() => import("./settings/NetworkSettingsPage"), "NetworkSettingsPage");
 
-/** A page starts afresh on another volcano: its chosen stations and lines belong to the last one. */
+/** A page starts afresh on another volcano (its chosen stations and lines belong to the last one), and says when the volcano has no network. */
 function PerVolcano({ children }: { children: ReactNode }) {
-  return <Fragment key={useSearchParams()[0].get("volcano") ?? ""}>{children}</Fragment>;
+  return (
+    <PerVolcanoState>
+      <HasNetwork>{children}</HasNetwork>
+    </PerVolcanoState>
+  );
 }
 
 export const app = defineApp({
@@ -53,6 +58,7 @@ export const app = defineApp({
     ],
   },
   density: "compact",
+  volcano: true,
   routes: [
     { path: "", element: <PerVolcano><OverviewPage /></PerVolcano> },
     { path: "gnss", element: <PerVolcano><GnssPage /></PerVolcano>, layout: "workspace" },
@@ -62,7 +68,7 @@ export const app = defineApp({
     { path: "insar", element: <PerVolcano><InsarPage /></PerVolcano>, layout: "workspace" },
     { path: "model", element: <PerVolcano><SourcePage /></PerVolcano>, layout: "workspace" },
     { path: "events", element: <PerVolcano><EventsPage /></PerVolcano> },
-    { path: "network", element: <NetworkSettingsPage />, density: "comfortable" },
+    { path: "network", element: <NetworkSettingsPage />, density: "comfortable", volcano: false },
   ],
   navigation: [
     { text: "navOverview", path: "", end: true },

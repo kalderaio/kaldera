@@ -2,12 +2,13 @@
  * Where is the ground moving, between the GNSS stations? An InSAR dataset as a map over the stations with a time
  * slider, a profile drawn across it, and the series at a point or station beside GNSS on the line of sight.
  */
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from "react";
 import { Lock, Pause, Play, Trash2, Upload } from "lucide-react";
-import { formatNumber, useNotify } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber, useNotify } from "@kalderaio/app-sdk";
 import { Button, ConfirmDialog, EmptyState, ErrorState, Loading, Select } from "@kalderaio/ui";
 import { useSolutions, useStations } from "../api/client";
 import type { Station } from "../api/schemas";
+import { timeTicks } from "../model/ticks";
 import { DfmWorkspace, Segmented } from "../shared/frame";
 import { useWorkspace } from "../shared/useWorkspace";
 import { losVector, toMm, useDatasets, useDeleteDataset, useGrids, useInsarPermissions, usePoint, useProfile, type Dataset, type Grid, type LonLat, type Profile } from "./api";
@@ -150,7 +151,7 @@ export function InsarPage() {
       }} />
   );
   return (
-    <DfmWorkspace title={t("insarTitle")} actions={actions} toolbar={toolbar} busy={sets.isFetching && !!sets.data}>
+    <DfmWorkspace title={t("insarTitle")} about={{ question: t("insarQuestion"), body: t("insarDescription") }} actions={actions} toolbar={toolbar} busy={sets.isFetching && !!sets.data}>
       {body}
       {importing && <ImportDialog volcano={ws.volcano} onClose={(id) => { setImporting(false); if (id) ws.set({ dataset: id, epoch: "" }); }} />}
       {d && (
@@ -181,9 +182,9 @@ function InsarBody({ d, epoch, tool, a, b, at, station, stations, summit, onMapC
           {t("meta", { kind: t(`kind_${d.kind}`), direction: t(`dir_${d.direction as "ascending"}`), epochs: d.epochs.length, w: d.width, h: d.height })}
         </p>
         {failed ? <ErrorState error={failed.error} onRetry={() => failed.refetch()} /> : (
-          <InsarMap d={d} epoch={epoch} raster={raster} loading={!g} stations={stations} summit={summit} a={a} b={b} at={at} tool={tool} onClick={onMapClick} />
+          <><Legend d={d} s={s} />
+          <InsarMap d={d} epoch={epoch} raster={raster} loading={!g} stations={stations} summit={summit} a={a} b={b} at={at} tool={tool} onClick={onMapClick} /></>
         )}
-        <Legend d={d} s={s} />
       </section>
       <aside aria-label={t("profileTitle")} className="flex min-w-0 flex-col gap-[var(--d-gap)] lg:min-h-0 lg:overflow-y-auto lg:border-s lg:border-line lg:bg-canvas lg:p-[min(0.75rem,var(--d-pad))]">
         <div className="rounded-xl border border-line bg-surface p-[min(0.75rem,var(--d-pad))]">
@@ -226,8 +227,13 @@ function InsarMap({ d, epoch, raster, loading, stations, summit, a, b, at, tool,
     onClick([w + fx * (e - w), nn - fy * (nn - s)]);
   };
   const u = MW / 640;
+  // A profile often runs edge to edge: its end letters stay inside the map.
+  const end = (p: LonLat, letter: string) => (
+    <text x={Math.min(MW - 10 * u, Math.max(10 * u, x(p[0])))} y={Math.max(16 * u, y(p[1]) - 8 * u)} textAnchor="middle" fontSize={13 * u} fontWeight={700} fill="var(--c-fg)" stroke="var(--c-surface)" strokeWidth={3 * u} paintOrder="stroke">{letter}</text>
+  );
   return (
-    <div className="relative">
+    // On a wide screen the whole map fits the window's height, so the summit and every station show without scrolling.
+    <div className="relative lg:max-w-(--fit)" style={{ "--fit": `max(20rem, calc((100dvh - 15.5rem) * ${(MW / H).toFixed(4)}))` } as CSSProperties}>
       <svg role="img" aria-label={label} viewBox={`0 0 ${MW} ${H}`} width="100%" className={`block rounded-lg bg-surface-2 ${tool === "profile" ? "cursor-crosshair" : "cursor-pointer"}`} onClick={click}>
         {raster && <image href={raster} x={0} y={0} width={MW} height={H} preserveAspectRatio="none" style={{ imageRendering: "pixelated" }} />}
         {loading && <text x={MW / 2} y={H / 2} textAnchor="middle" fontSize={14 * u} fill="var(--c-fg-muted)">{t("mapLoading")}</text>}
@@ -237,8 +243,8 @@ function InsarMap({ d, epoch, raster, loading, stations, summit, a, b, at, tool,
         {a && b && (
           <g>
             <line x1={x(a[0])} y1={y(a[1])} x2={x(b[0])} y2={y(b[1])} stroke="var(--c-fg)" strokeWidth={2.5 * u} strokeDasharray={`${8 * u} ${4 * u}`} />
-            <text x={x(a[0])} y={y(a[1]) - 8 * u} textAnchor="middle" fontSize={13 * u} fontWeight={700} fill="var(--c-fg)" stroke="var(--c-surface)" strokeWidth={3 * u} paintOrder="stroke">A</text>
-            <text x={x(b[0])} y={y(b[1]) - 8 * u} textAnchor="middle" fontSize={13 * u} fontWeight={700} fill="var(--c-fg)" stroke="var(--c-surface)" strokeWidth={3 * u} paintOrder="stroke">B</text>
+            {end(a, "A")}
+            {end(b, "B")}
           </g>
         )}
         {a && !b && <circle cx={x(a[0])} cy={y(a[1])} r={5 * u} fill="var(--c-fg)" />}
@@ -258,7 +264,7 @@ function Legend({ d, s }: { d: Dataset; s: ReturnType<typeof scaleOf> }) {
   const t = useIT();
   const stops = Array.from({ length: 11 }, (_, i) => css(colour(s.lo + ((s.hi - s.lo) * i) / 10, s)));
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-[var(--d-gap-s)] gap-y-1 text-xs text-fg-muted">
+    <div className="mb-2 flex flex-wrap items-center gap-x-[var(--d-gap-s)] gap-y-1 text-xs text-fg-muted">
       <span className="tabular-nums">{s.kind === "cyclic" ? "−π" : `${fmt(s.lo)} ${d.unit}`}</span>
       <span aria-hidden className="h-2.5 w-40 rounded-full" style={{ background: `linear-gradient(90deg, ${stops.join(", ")})` }} />
       <span className="tabular-nums">{s.kind === "cyclic" ? "π" : `${fmt(s.hi)} ${d.unit}`}</span>
@@ -352,14 +358,18 @@ function PointChart({ d, pts, station, where, epoch }: { d: Dataset; pts: { date
   const lo = Math.min(lo0, yt[0] ?? lo0), hi = Math.max(hi0, yt[yt.length - 1] ?? hi0, lo + 1e-6);
   const x = (v: number) => L + ((v - t0) / (t1 - t0)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const months = Array.from({ length: 6 }, (_, i) => t0 + ((t1 - t0) * (i + 0.5)) / 6).map((v) => ({ v, label: new Date(v).toISOString().slice(2, 7) }));
+  const days = t1 - t0 <= 75 * 86_400_000;
+  const dates = timeTicks(t0, t1, 5).map(({ t: v }, i, all) => {
+    const year = !days && (i === 0 || new Date(v).getUTCFullYear() !== new Date(all[i - 1]!.t).getUTCFullYear());
+    return { v, label: formatDateTime(v, { timeZone: "UTC", month: "short", ...(days ? { day: "numeric" } : {}), ...(year ? { year: "numeric" } : {}) }) };
+  });
   const line = (q: { t: number; v: number | null }[]) => q.filter((z) => z.v !== null).map((z, i) => `${i ? "L" : "M"}${x(z.t).toFixed(1)},${y(z.v!).toFixed(1)}`).join("");
   const unit = mm !== null ? "mm" : d.unit;
   const label = t("pointLabel", { where, n: insar.filter((q) => q.v !== null).length, gnss: gnss.length ? t("pointGnss", { station: station!.code }) : "" });
   return (
     <div>
       <svg role="img" aria-label={label} viewBox={`0 0 ${W} ${H}`} width="100%">
-        <Axes W={W} H={H} L={L} B={B} T={T} R={R} yt={yt} y={y} xt={months} x={x} xl={unit} />
+        <Axes W={W} H={H} L={L} B={B} T={T} R={R} yt={yt} y={y} xt={dates} x={x} xl={unit} />
         {gnss.length > 0 && <path d={line(gnss)} fill="none" stroke="var(--c-fg-muted)" strokeWidth={1.2} />}
         <path d={line(insar)} fill="none" stroke="var(--c-accent)" strokeWidth={2} />
         {insar.map((q, i) => q.v !== null && <circle key={q.t} cx={x(q.t)} cy={y(q.v)} r={i === epoch ? 5 : 3} fill={i === epoch ? "var(--c-accent)" : "var(--c-surface)"} stroke="var(--c-accent)" strokeWidth={1.5} />)}

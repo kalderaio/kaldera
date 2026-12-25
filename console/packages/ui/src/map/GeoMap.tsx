@@ -115,6 +115,7 @@ export function GeoMap({
   overlay,
   underlay,
   extent,
+  reach = 0,
 }: {
   label: string;
   points: MapPoint[];
@@ -128,6 +129,8 @@ export function GeoMap({
   underlay?: MapOverlay;
   /** More positions the view fits, such as overlay marks; the caller then names what they are. */
   extent?: LonLat[];
+  /** How far overlay marks reach from their point, in CSS pixels: the fitted view leaves that much room at its edges. */
+  reach?: number;
 }) {
   const helpId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -154,7 +157,7 @@ export function GeoMap({
     if (points.length === 0 && extra.length === 0) return null;
     const { core, distant } = splitDistant(points);
     const fit = [...core, ...extra];
-    const proj = fitProjection(fit, { width: W, height: H, padding: 64 });
+    const proj = fitProjection(fit, { width: W, height: H, padding: Math.min(H / 3, Math.max(64, (reach + 8) * u)) });
     const centre = { lon: fit.reduce((s, p) => s + p.lon, 0) / fit.length, lat: fit.reduce((s, p) => s + p.lat, 0) / fit.length };
     const distantIds = new Set(distant.map((p) => p.id));
     const pts = points.map((p) => {
@@ -166,7 +169,7 @@ export function GeoMap({
       };
     });
     return { proj, pts, centreLat: centre.lat, fitKey: core.map((p) => p.id).sort().join(",") + `+${extra.length}` };
-  }, [points, extent, H]);
+  }, [points, extent, H, reach, u]);
 
   // A different network (another site, another filter) starts from the fitted view again.
   const fitKey = base?.fitKey ?? "";

@@ -14,7 +14,6 @@ export const id: Record<keyof typeof en, string> = {
   helpAlarmTitle: "Kapan sebuah keluarga memicu alarm?",
   helpAlarmBody: "Ketika sebuah keluarga punya sedikitnya jumlah minimum peristiwa dalam jendela alarm dan lebih dari faktor yang diatur kali laju rata-ratanya sendiri selama hari-hari sebelumnya. Papan alarm mengambil alarm ini dan meneruskannya seperti alarm lain.",
   loading: "Memuat…",
-  volcano: "Gunung api",
   span: "Rentang waktu",
   spanLookback: "Rentang ke belakang",
   spanFamily: "Seluruh keluarga",

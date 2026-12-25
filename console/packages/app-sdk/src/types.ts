@@ -29,6 +29,12 @@ export function categoryLabel(id: AppCategory): string {
 
 export type AppIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
+/**
+ * Whether a page is about one volcano: true reads it from ?volcano=, "path" from the route's first :param, false is
+ * about none or all. The console's top bar shows the volcano, changes it, and adds ?volcano= when a link lacks it.
+ */
+export type VolcanoScope = boolean | "path";
+
 /** A route inside an app, relative to the app's base path. "" is the app's landing page. */
 export type AppRoute = {
   path: string;
@@ -40,6 +46,8 @@ export type AppRoute = {
   contentWidth?: ContentWidth;
   /** Overrides the app's density for this page: "comfortable" for a form or settings page in a compact app. */
   density?: Density;
+  /** Overrides the app's `volcano` for this page. */
+  volcano?: VolcanoScope;
 };
 
 /** "compact" for analysis and monitoring pages (dense controls, rows and panels); "comfortable" is the default. */
@@ -100,6 +108,8 @@ export type AppDefinition = {
   /** "full" lifts the page width limit, for analysis workspaces that use every pixel (charts side by side). */
   contentWidth?: ContentWidth;
   density?: Density;
+  /** Whether the app's pages are each about one volcano; false when left out. A route can say otherwise. */
+  volcano?: VolcanoScope;
   help?: AppHelp;
   /** Absolute old paths this app answers for ("/facilities/posts" → "/network/places?kind=post"), for bookmarks. */
   redirects?: { from: string; to: string }[];

@@ -4,6 +4,8 @@ export * from "./schema";
 export * from "./sites";
 export { registryMessages } from "./messages";
 export * from "./useNetwork";
+export * from "./volcanoes";
+export { VolcanoMissing } from "./VolcanoMissing";
 export * from "./api";
 export * from "./forms";
 export { LinkDialog } from "./LinkDialog";

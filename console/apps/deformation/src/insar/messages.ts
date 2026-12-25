@@ -3,6 +3,8 @@ import { defineMessages, useT } from "@kalderaio/app-sdk";
 /** InSAR's own words, beside the app's (text/en.ts holds only its menu entry). Indonesian has the same keys. */
 const en = {
   insarTitle: "InSAR",
+  insarQuestion: "Where is the ground moving between the stations?",
+  insarDescription: "Radar images from satellites, date by date. Read the change at a point or station, or along a line you draw.",
   loading: "Loading InSAR",
   noAccessTitle: "You can't see InSAR",
   noAccessBody: "Ask an administrator for access to thermal and InSAR data.",
@@ -72,6 +74,8 @@ const en = {
 
 const id: Record<keyof typeof en, string> = {
   insarTitle: "InSAR",
+  insarQuestion: "Di mana tanah bergerak di antara stasiun?",
+  insarDescription: "Citra radar satelit, tanggal demi tanggal. Baca perubahan di satu titik atau stasiun, atau di sepanjang garis yang Anda gambar.",
   loading: "Memuat InSAR",
   noAccessTitle: "Anda tidak dapat melihat InSAR",
   noAccessBody: "Minta akses data termal dan InSAR kepada administrator.",

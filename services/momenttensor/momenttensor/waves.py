@@ -110,9 +110,10 @@ def prepare(
 ) -> tuple[np.ndarray, str]:
     """(3, nw) Z, R, T displacement in metres from the origin time, and the instrument's sid suffix
     (LOC_B_S). ValueError when the station cannot be used."""
+    from kaldera import steady
     from obspy import UTCDateTime
 
-    st, inst = _group(st.copy())
+    st, inst = _group(steady(st.copy()))
     t0 = UTCDateTime(origin_time)
     if any(g[6] > 0 and g[4] < t0 + window_s and g[5] > t0 for g in st.get_gaps()):
         raise ValueError("a gap in the window")

@@ -66,6 +66,28 @@ Inside pages:
   `group`) feeds the help drawer and the Help centre. A topic with `pages` (route paths) also gets those pages a book icon, "How to read", that opens it beside the charts. `useShell().openHelp()` opens help from the app's own
   controls.
 
+### Pages about one volcano
+
+The console's top bar chooses the volcano, so an app has no picker of its own. Set `volcano` in `defineApp`, or on a
+route to differ from the app:
+
+| Value | The page |
+| --- | --- |
+| `true` | is about one volcano, which the shell keeps in `?volcano=`: read it from there |
+| `"path"` | carries the volcano's id in its path (`volcanoes/:id`) |
+| `false` (default) | is not about one volcano; the bar says "All volcanoes" |
+
+The shell adds `?volcano=` when a link has none, from the last volcano used, before it draws the page. Switching keeps
+the time window and drops the rest of the query; from a record's page it goes up to the list the record was opened from.
+Helpers in `@kalderaio/registry`:
+
+- `useChosenVolcano(list, preferred)` finds the address's volcano in the app's own list. When it is not there, show
+  `VolcanoMissing`; never fall back to another volcano without saying so.
+- `useRecordVolcano(id)` on a record's page makes the bar follow the record's volcano.
+- `PerVolcano` restarts a page that keeps state (a draft, a selection) when the volcano changes.
+
+Pages that compare volcanoes, and forms where the volcano is a field of the record, keep their own control.
+
 ### Permissions an app declares
 
 Every app lists the permissions its pages call, by name from `contracts/authz/permissions.yaml`

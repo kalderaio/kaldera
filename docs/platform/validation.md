@@ -59,6 +59,49 @@ Results stored before these fixes keep their old values. Measure events again wi
 - **The service's ML** is log10(Amax in µm) plus a constant per volcano, with no distance term. It suits a network close
   to its vent. The analyst's Wood-Anderson ML in the Picker has the distance terms.
 
+## Replay of a real eruption
+
+`scripts/replay` runs the detector, locator, magnitude and RSAM code on 25 hours of the 2009 eruption of Redoubt Volcano,
+Alaska, and compares the results with the Alaska Volcano Observatory's published catalogue (USGS Data Series 531). The
+window has 1130 published events on 10 stations, a shallow swarm and the first explosion. The scripts and the sources are
+described in `scripts/replay/README.md`. This does not run with the unit tests; run it after a change to these services.
+
+Default settings, except the velocity model, which is the published catalogue's own, and the detector's `merge_s` of 2 s:
+
+| What | Result |
+|---|---|
+| Location, analysts' picks, layered model | 1129 of 1130 located; median epicentre difference 0.4 km; median depth difference -0.2 km, spread 1.4 km |
+| Location, analysts' picks, default half-space | median epicentre difference 0.7 km; depths 2.1 km shallower |
+| Location, the detector's own picks | 540 events; median epicentre difference 2.6 km |
+| Detection | 593 of 1130 events have a detection of their own (about 166 would by chance), 498 fall inside a longer one, 39 have none |
+| Trigger time against the analysts' P, where within 1 s | median 0.02 to 0.06 s late on eight stations, 0.30 s on RSO |
+| ML | all 1129 events; median difference 0.12, spread 0.24, slope 0.73, correlation 0.70 |
+| Md, uncalibrated default formula | median difference 0.77, spread 0.75, correlation 0.23 |
+| RSAM at the first explosion (06:38 UTC) | over three times the level before it in the same minute on 6 of 10 stations, a minute later on a seventh |
+
+RED and RDJH rose by less than three times at 06:38 and passed it 24 minutes later, at a stronger signal at 07:02. RSO was
+already clipped by the swarm and never did.
+
+### Problems it found, now fixed
+
+- **Drifting sampling rates stopped a magnitude.** Older digitizers report rates such as 99.9995 Hz that change slightly
+  between records. ObsPy refuses to merge such records, so 16 events got no magnitude. The classifier, relocation, moment
+  tensor, dv/v and ML picker code merged the same way; similarity, infrasound and spectral left the odd records out; and the
+  detector started the channel afresh. All now treat rates within 0.05 % as one (`kaldera.steady`, `kaldera.same_rate`).
+- **A dense swarm was counted as fewer, longer events.** The detector joins events less than 15 s apart, which suits
+  rockfalls. This is now the setting `merge_s`. At 15 s, 306 events had a detection of their own instead of 593.
+- **One channel code per volcano.** This network mixes `EHZ` and `BHZ`. The detector, RSAM and spectral settings now take a
+  list in order of preference, and use one channel per station.
+- **Clipped amplitudes counted in ML.** A stream whose counts are cut off flat in the event is now left out of ML; Md keeps it.
+
+### Still open
+
+- Analogue telemetry that saturates softly (REF, RDN) has no flat tops and is not recognised as clipped. RSAM does not mark
+  clipped minutes at all.
+- In a dense swarm the detector still gives fewer than half of the events a detection of their own beyond chance.
+- ML's slope below 1 is not explained. Neither a band of 2 to 20 Hz nor leaving out clipped streams changed it. The published
+  ML has distance terms and the service's has none.
+
 ## Not compared
 
 NonLinLoc and PRIDE PPP-AR are run as released. The moment tensor Green's functions are checked against analytical

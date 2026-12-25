@@ -12,7 +12,6 @@ export const en = {
   helpAlarmTitle: "When does a family raise an alarm?",
   helpAlarmBody: "When a family has at least the minimum number of events in the alarm window and more than the set factor times its own mean rate over the days before. The alarm board picks these alarms up and routes them like any other.",
   loading: "Loading…",
-  volcano: "Volcano",
   span: "Time span",
   spanLookback: "Look-back window",
   spanFamily: "Whole family",

@@ -2,9 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { Download } from "lucide-react";
 import { useShell, useT } from "@kalderaio/app-sdk";
-import { useNetwork } from "@kalderaio/registry";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Button, fieldClass, FigureButton, GuideButton, PageHeader, SegmentedControl, Select } from "@kalderaio/ui";
+import { AboutButton, Button, fieldClass, FigureButton, GuideButton, PageHeader, SegmentedControl, Select, useSideNavigationShown, type PageAbout } from "@kalderaio/ui";
 import { REFERENCE_GLOBAL, type Station } from "../api/schemas";
 import { PRESETS, type Preset } from "../model/range";
 import { deformationMessages } from "../messages";
@@ -20,7 +19,7 @@ export function DfmPage({ title, description, actions, toolbar, children }: { ti
   const t = useDT();
   return (
     <>
-      <PageHeader title={title} description={description} actions={<><VolcanoPicker />{actions}</>} />
+      <PageHeader title={title} description={description} actions={actions} />
       {toolbar && (
         <div role="group" aria-label={t("viewControls")} className="mb-[min(1.25rem,var(--d-gap-l))] flex flex-wrap items-end gap-x-[var(--d-gap)] gap-y-[var(--d-gap-s)] rounded-xl border border-line bg-surface px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))]">
           {toolbar}
@@ -44,10 +43,11 @@ export const VIEWS = [
 
 const SHARED_QUERY = ["volcano", "range", "from", "to", "ref"];
 
-/** The app's views, one click apart, carrying the shared window and reference. */
+/** The app's views, one click apart, carrying the shared window and reference. Hidden while the menu beside the page lists them. */
 export function ViewSwitcher() {
   const t = useDT();
   const base = useShell().app?.basePath ?? "/deformation";
+  const menuShown = useSideNavigationShown();
   const { pathname, search } = useLocation();
   const here = pathname.replace(base, "").replace(/^\/|\/$/g, "").split("/")[0] ?? "";
   const params = new URLSearchParams(search);
@@ -55,7 +55,7 @@ export function ViewSwitcher() {
   for (const k of SHARED_QUERY) if (params.get(k)) keep.set(k, params.get(k)!);
   const q = keep.size ? `?${keep}` : "";
   return (
-    <nav aria-label={t("views")} className="-mx-1 min-w-0 overflow-x-auto px-1">
+    <nav aria-label={t("views")} className={`-mx-1 min-w-0 overflow-x-auto px-1 ${menuShown ? "md:hidden" : ""}`}>
       <ul className="flex w-max items-center gap-0.5 rounded-lg bg-surface-2 p-0.5">
         {VIEWS.map((v) => {
           const on = here === v.path;
@@ -80,14 +80,16 @@ export function ViewSwitcher() {
  * A full-viewport analysis view: a compact bar with the title, the views and the actions, the controls under it, and
  * the body taking the rest of the height on large screens (stacked and scrolling on small ones).
  */
-export function DfmWorkspace({ title, actions, toolbar, busy, children }: { title: string; actions?: ReactNode; toolbar?: ReactNode; busy?: boolean; children: ReactNode }) {
+export function DfmWorkspace({ title, about, actions, toolbar, busy, children }: { title: string; about?: PageAbout; actions?: ReactNode; toolbar?: ReactNode; busy?: boolean; children: ReactNode }) {
   const t = useDT();
   const body = useRef<HTMLDivElement>(null);
   return (
     <div className="flex flex-col gap-[var(--d-gap-s)] lg:h-[calc(100dvh-3rem)] lg:gap-0">
       <header className="flex flex-wrap items-center gap-x-[var(--d-gap)] gap-y-2 lg:border-b lg:border-line lg:bg-surface lg:px-[min(1rem,var(--d-pad))] lg:py-2">
-        <h1 className="text-lg font-semibold text-fg">{title}</h1>
-        <VolcanoPicker />
+        <div className="flex items-center gap-1">
+          <h1 className="text-lg font-semibold text-fg">{title}</h1>
+          {about && <AboutButton {...about} />}
+        </div>
         <ViewSwitcher />
         <div className="ms-auto flex flex-wrap items-center gap-2">
           {actions}
@@ -109,24 +111,6 @@ export function DfmWorkspace({ title, actions, toolbar, busy, children }: { titl
         {children}
       </div>
     </div>
-  );
-}
-
-/** Which volcano every view shows; hidden when the service has one network. */
-export function VolcanoPicker() {
-  const t = useDT();
-  const ws = useWorkspace();
-  const net = useNetwork();
-  if (ws.volcanoes.length < 2) return null;
-  const name = (id: string) => net.data?.volcanoes.find((v) => v.id === id)?.display_name || id;
-  return (
-    <Select
-      aria-label={t("volcano")}
-      width="auto"
-      value={ws.volcano}
-      onChange={(e) => ws.setVolcano(e.target.value)}
-      options={ws.volcanoes.map((id) => ({ value: id, label: name(id) }))}
-    />
   );
 }
 

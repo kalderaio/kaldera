@@ -2,6 +2,7 @@
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Plus } from "lucide-react";
 import { useLocale, useT } from "@kalderaio/app-sdk";
+import { VolcanoMissing } from "@kalderaio/registry";
 import { buttonClass, Card, EmptyState, ErrorState, fieldClass, Loading, PageHeader, Pagination, Select, Table, Td, Th } from "@kalderaio/ui";
 import { usePlatformPermissions } from "@kalderaio/sdk";
 import { useAssessments } from "../api/assessments";
@@ -21,7 +22,7 @@ export function ReportsPage() {
   const locale = useLocale();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { query, volcano, tz } = useVolcano();
+  const { query, volcano, missing, tz } = useVolcano();
   const rights = useRights();
   const path = useAppPath();
   const canPeriodic = usePlatformPermissions(["obslog.reports.read"]).can("obslog.reports.read");
@@ -45,6 +46,7 @@ export function ReportsPage() {
 
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} headingLevel={1} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   const total = list.data?.total ?? 0;

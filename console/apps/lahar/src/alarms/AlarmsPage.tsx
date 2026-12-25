@@ -5,7 +5,7 @@ import { formatDateTime, formatRelative } from "@kalderaio/app-sdk";
 import { EmptyState, ErrorState, Loading, Timeline, useNow, type TimelineLane } from "@kalderaio/ui";
 import { useBroadcastRef } from "../api/broadcast";
 import { SEVERITY, type Alarm, type AlarmState, type River, type WarningRecord } from "../api/schemas";
-import { LaharPage, useLaharPermissions, useLT, VolcanoPicker } from "../shared/frame";
+import { LaharPage, useLaharPermissions, useLT } from "../shared/frame";
 import { reasonText } from "../shared/reasons";
 import { AlarmBadge, alarmLabel, alarmStyle } from "../shared/ui";
 import { useLaharData, type LaharData } from "../shared/useLaharData";
@@ -29,7 +29,7 @@ export function AlarmsPage() {
     <AlarmsBody d={q.data} />
   );
   return (
-    <LaharPage title={t("alarmsTitle")} description={t("alarmsDescription")} actions={<VolcanoPicker />}>
+    <LaharPage title={t("alarmsTitle")} description={t("alarmsDescription")}>
       {body}
     </LaharPage>
   );

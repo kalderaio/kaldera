@@ -73,7 +73,6 @@ export const en = {
   noData: "No data in this window",
   viewControls: "View",
   views: "Deformation views",
-  volcano: "Volcano",
   showMore: "Show {count} more",
   cancel: "Cancel",
   save: "Save",
@@ -144,8 +143,8 @@ export const en = {
   volumeValue: "{value} × 10⁶ m³/yr",
   ofTotal: "{n} of {total}",
 
-  overviewTitle: "Is the volcano inflating?",
-  overviewDescription: "The state of the volcano from the velocities of every station over the window, the numbers behind it and what changed.",
+  overviewTitle: "Overview",
+  overviewDescription: "Is the volcano inflating? The state of the volcano from the velocities of every station over the window, the numbers behind it and what changed.",
   stateLabel: "Deformation state",
   stateInflating: "Inflating",
   stateDeflating: "Deflating",
@@ -209,7 +208,7 @@ export const en = {
   simulatedNote: "Simulated solutions: no RINEX was processed.",
   unitsNote: "Relative to {reference}. Positions from {engine}; rates estimated by the deformation service.",
 
-  gnssTitle: "How has each station moved?",
+  gnssQuestion: "How has each station moved?",
   gnssDescription: "Daily positions north, east and up, with the fitted trajectory, outliers and events. Compare up to four stations.",
   gnssChartTitle: "{stations}, relative to {reference}",
   gnssChartHint: "Zeroed at the first epoch of the window. Drag across a chart to zoom.",
@@ -229,7 +228,7 @@ export const en = {
   stepValue: "E {e}, N {n}, U {u} mm",
   provenance: "{engine} {version}, static {hours}-hour sessions, {frame}; newest day on {orbits} orbits and clocks; processed {at} UTC.",
 
-  baselinesTitle: "Are the stations moving apart?",
+  baselinesQuestion: "Are the stations moving apart?",
   baselinesDescription: "The change in length of every station pair. Lines across the summit lengthen when it inflates.",
   matrixTitle: "Rate per pair, mm/yr",
   matrixDescription: "Pick a pair to see its length through time.",
@@ -248,7 +247,8 @@ export const en = {
   colChange: "Change, mm",
   colEpochs: "Days",
 
-  tiltTitle: "Is the ground tilting away from the summit?",
+  tiltQuestion: "Is the ground tilting away from the summit?",
+  tiltDescription: "Daily tilt with the effect of temperature removed. Radial tilt that grows away from the summit fits inflation; toward it, deflation.",
   tiltStation: "Tiltmeter",
   tiltAxes: "Components",
   axesRadial: "Radial / tangential",
@@ -280,8 +280,8 @@ export const en = {
   noTilt: "No tiltmeters",
   noTiltHint: "The service processes no tilt station yet.",
 
-  surveysTitle: "Are the EDM lines shortening?",
-  surveysDescription: "Slope distances from benchmarks at the posts to reflectors on the summit, by campaign.",
+  surveysTitle: "EDM surveys",
+  surveysDescription: "Are the EDM lines shortening? Slope distances from benchmarks at the posts to reflectors on the summit, by campaign.",
   linesMapTitle: "EDM lines",
   linesTitle: "Lines",
   linesHint: "Rate over the window; a line shortens as the summit swells towards its benchmark.",
@@ -323,7 +323,7 @@ export const en = {
   deleteMeasurementBody: "The measurement of {date} ({distance} m) leaves the line and its rate.",
   measurementDeleted: "Measurement deleted",
 
-  modelTitle: "Where is the source and how fast is it growing?",
+  modelQuestion: "Where is the source and how fast is it growing?",
   modelDescription: "Point-source (Mogi) fits to the station velocities: position, depth and volume change, with how well they explain the motion.",
   runModel: "Run model",
   modelMapTitle: "Observed and modelled: {title}",

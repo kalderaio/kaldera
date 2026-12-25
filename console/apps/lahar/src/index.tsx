@@ -38,6 +38,7 @@ export const app = defineApp({
       { title: "helpWarnTitle", body: "helpWarnBody" },
     ],
   },
+  volcano: true,
   routes: [
     { path: "", element: <OverviewPage /> },
     { path: "rain", element: <RainPage />, layout: "workspace", density: "compact" },

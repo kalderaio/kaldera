@@ -15,7 +15,6 @@ export const en = {
   helpDvvBody: "Daily correlations of ambient noise between station pairs (or of one station with itself) are compared with a reference by stretching. The relative velocity change dv/v (in percent) and its coherence follow the medium: pressurisation, damage or water. The pairs, band and windows are set per volcano in Settings → Volcanoes.",
   loading: "Loading…",
   computing: "Computing the forecast…",
-  volcano: "Volcano",
   span: "Time span",
   lastDays: "Last {n} days",
   noAccessTitle: "You can't see forecasts",

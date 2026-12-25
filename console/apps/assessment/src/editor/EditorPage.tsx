@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { useLocale, useT } from "@kalderaio/app-sdk";
+import { useRecordVolcano } from "@kalderaio/registry";
 import { AssistantDraftNotice, useAssistantDraft } from "@kalderaio/sdk";
 import { Card, CardHeader, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
 import { zoneLabel } from "@kalderaio/wavecharts";
@@ -34,6 +35,7 @@ export function EditorPage() {
   const q = useAssessment(id);
   const a = q.data;
   const { volcano } = useVolcano();
+  useRecordVolcano(a?.volcano);
   const levels = useLevels(a?.volcano ?? null);
   const types = useEventTypes();
   const rights = useRights();

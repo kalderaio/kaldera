@@ -4,12 +4,12 @@
  */
 import { Link } from "react-router";
 import { Lock } from "lucide-react";
+import { VolcanoMissing } from "@kalderaio/registry";
 import { Badge, Card, EmptyState, ErrorState, Loading, PageHeader, useNow } from "@kalderaio/ui";
 import { usePosts, useShifts } from "../api/hooks";
 import type { Shift } from "../api/schemas";
 import { op } from "../shared/paths";
 import { useVolcano } from "../shared/volcano";
-import { VolcanoPicker } from "../shared/VolcanoPicker";
 import { fmt, useOT } from "../text";
 
 const DAY = 86_400_000;
@@ -18,13 +18,14 @@ const DAYS = 7;
 export function LogPage() {
   const t = useOT();
   const now = useNow(60_000);
-  const { query, volcano, tz } = useVolcano();
+  const { query, volcano, missing, tz } = useVolcano();
   const posts = usePosts(volcano?.id ?? "");
   const from = new Date(Math.floor((now - DAYS * DAY) / 3_600_000) * 3_600_000).toISOString();
   const shifts = useShifts({ volcano: volcano?.id, from, limit: 500 });
 
   if (query.isPending) return <Loading label={t("loading")} />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} headingLevel={1} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   const list = (shifts.data ?? []).filter((s) => s.volcano === volcano.id || !s.volcano);
@@ -33,7 +34,7 @@ export function LogPage() {
 
   return (
     <>
-      <PageHeader title={t("shiftsTitle")} description={t("shiftsDescription", { volcano: volcano.display_name })} actions={<VolcanoPicker />} />
+      <PageHeader title={t("shiftsTitle")} description={t("shiftsDescription", { volcano: volcano.display_name })} />
       {shifts.isError ? (
         <ErrorState error={shifts.error} onRetry={() => shifts.refetch()} />
       ) : shifts.isPending ? (

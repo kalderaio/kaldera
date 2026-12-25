@@ -57,7 +57,7 @@ export function SourcePage() {
   );
 
   return (
-    <DfmWorkspace title={t("modelTitle")} actions={actions} toolbar={toolbar} busy={models.isFetching}>
+    <DfmWorkspace title={t("navModel")} about={{ question: t("modelQuestion"), body: t("modelDescription") }} actions={actions} toolbar={toolbar} busy={models.isFetching}>
       {models.isPending || net.isPending ? (
         <Loading label={t("loading")} />
       ) : models.isError ? (

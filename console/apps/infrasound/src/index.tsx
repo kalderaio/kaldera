@@ -27,9 +27,10 @@ export const app = defineApp({
       { title: "helpAsrTitle", body: "helpAsrBody", pages: [""] },
     ],
   },
+  volcano: true,
   routes: [
     { path: "", element: <OverviewPage />, density: "compact", layout: "workspace", contentWidth: "full" },
-    { path: "settings", element: <SettingsPage /> },
+    { path: "settings", element: <SettingsPage />, volcano: false },
   ],
   navigation: [
     { text: "navOverview", path: "", end: true },

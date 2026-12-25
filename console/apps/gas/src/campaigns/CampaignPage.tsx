@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { formatDateTime, useNotify, useShell } from "@kalderaio/app-sdk";
+import { useRecordVolcano } from "@kalderaio/registry";
 import { Button, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@kalderaio/ui";
 import { useCampaign, useCustody, useDeleteCampaign, useDeleteSample, useEnterResults, useFumaroles, useSaveSample } from "../api/client";
 import { SAMPLE_METHODS, SPECIES, type Fumarole, type Sample } from "../api/schemas";
@@ -17,6 +18,7 @@ export function CampaignPage() {
   const { id = "" } = useParams();
   const { volcano } = useVolcano();
   const q = useCampaign(id);
+  useRecordVolcano(q.data?.campaign.volcano_id);
   const fum = useFumaroles(volcano?.id ?? null);
   const perms = useGasPermissions();
   const can = perms.can("gas.samples.update");

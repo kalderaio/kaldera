@@ -75,7 +75,6 @@ export const id: Record<Key, string> = {
   noData: "Tidak ada data di jendela ini",
   viewControls: "Tampilan",
   views: "Tampilan deformasi",
-  volcano: "Gunung api",
   showMore: "Tampilkan {count} lagi",
   cancel: "Batal",
   save: "Simpan",
@@ -146,8 +145,8 @@ export const id: Record<Key, string> = {
   volumeValue: "{value} × 10⁶ m³/tahun",
   ofTotal: "{n} dari {total}",
 
-  overviewTitle: "Apakah gunung api mengembang?",
-  overviewDescription: "Keadaan gunung api dari kecepatan semua stasiun dalam jendela, angka di baliknya dan apa yang berubah.",
+  overviewTitle: "Ringkasan",
+  overviewDescription: "Apakah gunung api mengembang? Keadaan gunung api dari kecepatan semua stasiun dalam jendela, angka di baliknya dan apa yang berubah.",
   stateLabel: "Keadaan deformasi",
   stateInflating: "Mengembang",
   stateDeflating: "Mengempis",
@@ -211,7 +210,7 @@ export const id: Record<Key, string> = {
   simulatedNote: "Solusi simulasi: tidak ada RINEX yang diolah.",
   unitsNote: "Relatif terhadap {reference}. Posisi dari {engine}; laju diperkirakan oleh layanan deformasi.",
 
-  gnssTitle: "Bagaimana tiap stasiun bergerak?",
+  gnssQuestion: "Bagaimana tiap stasiun bergerak?",
   gnssDescription: "Posisi harian utara, timur dan vertikal, dengan lintasan hasil pencocokan, pencilan dan kejadian. Bandingkan hingga empat stasiun.",
   gnssChartTitle: "{stations}, relatif terhadap {reference}",
   gnssChartHint: "Dinolkan pada epok pertama jendela. Seret melintasi grafik untuk memperbesar.",
@@ -231,7 +230,7 @@ export const id: Record<Key, string> = {
   stepValue: "T {e}, U {n}, V {u} mm",
   provenance: "{engine} {version}, sesi statis {hours} jam, {frame}; hari terbaru dengan orbit dan jam {orbits}; diolah {at} UTC.",
 
-  baselinesTitle: "Apakah stasiun saling menjauh?",
+  baselinesQuestion: "Apakah stasiun saling menjauh?",
   baselinesDescription: "Perubahan panjang setiap pasangan stasiun. Garis yang melintasi puncak memanjang saat puncak mengembang.",
   matrixTitle: "Laju per pasangan, mm/tahun",
   matrixDescription: "Pilih pasangan untuk melihat panjangnya dari waktu ke waktu.",
@@ -250,7 +249,8 @@ export const id: Record<Key, string> = {
   colChange: "Perubahan, mm",
   colEpochs: "Hari",
 
-  tiltTitle: "Apakah tanah miring menjauhi puncak?",
+  tiltQuestion: "Apakah tanah miring menjauhi puncak?",
+  tiltDescription: "Tilt harian dengan pengaruh suhu dihilangkan. Tilt radial yang membesar menjauhi puncak sesuai dengan inflasi; ke arah puncak, deflasi.",
   tiltStation: "Tiltmeter",
   tiltAxes: "Komponen",
   axesRadial: "Radial / tangensial",
@@ -282,8 +282,8 @@ export const id: Record<Key, string> = {
   noTilt: "Tidak ada tiltmeter",
   noTiltHint: "Layanan belum mengolah stasiun tilt.",
 
-  surveysTitle: "Apakah jalur EDM memendek?",
-  surveysDescription: "Jarak miring dari titik ikat di pos ke reflektor di puncak, per kampanye.",
+  surveysTitle: "Survei EDM",
+  surveysDescription: "Apakah jalur EDM memendek? Jarak miring dari titik ikat di pos ke reflektor di puncak, per kampanye.",
   linesMapTitle: "Jalur EDM",
   linesTitle: "Jalur",
   linesHint: "Laju sepanjang jendela; jalur memendek saat puncak menggembung ke arah titik ikatnya.",
@@ -325,7 +325,7 @@ export const id: Record<Key, string> = {
   deleteMeasurementBody: "Pengukuran {date} ({distance} m) keluar dari jalur dan lajunya.",
   measurementDeleted: "Pengukuran dihapus",
 
-  modelTitle: "Di mana sumbernya dan seberapa cepat tumbuh?",
+  modelQuestion: "Di mana sumbernya dan seberapa cepat tumbuh?",
   modelDescription: "Pencocokan sumber titik (Mogi) terhadap kecepatan stasiun: posisi, kedalaman dan perubahan volume, serta seberapa baik menjelaskan gerak.",
   runModel: "Jalankan model",
   modelMapTitle: "Teramati dan model: {title}",

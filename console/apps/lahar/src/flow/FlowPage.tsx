@@ -4,7 +4,7 @@ import { formatDateTime, formatRelative } from "@kalderaio/app-sdk";
 import { Button, Container, EmptyState, ErrorState, Field, Loading, Select, useNow } from "@kalderaio/ui";
 import type { FlowEvent } from "../api/schemas";
 import { kmh } from "../model/flow";
-import { LaharPage, useLaharPermissions, useLT, VolcanoPicker } from "../shared/frame";
+import { LaharPage, useLaharPermissions, useLT } from "../shared/frame";
 import { riverGauges, useLaharData, type LaharData } from "../shared/useLaharData";
 import { DetectorPanel } from "./DetectorPanel";
 import { RiverSchematic } from "../shared/RiverSchematic";
@@ -29,7 +29,7 @@ export function FlowPage() {
     <FlowBody d={q.data} />
   );
   return (
-    <LaharPage title={t("flowTitle")} description={t("flowDescription")} actions={<VolcanoPicker />}>
+    <LaharPage title={t("flowTitle")} description={t("flowDescription")}>
       {body}
     </LaharPage>
   );

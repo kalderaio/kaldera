@@ -50,7 +50,7 @@ from .coda import MdSettings, coda_duration, md_settings
 from .displacement import METHOD_RESPONSE, METHOD_SENSITIVITY, amax_um, displacement, has_stages
 from .follower import App, unmeasured_origin, wanted
 from .formulas import METHOD_ENERGY, METHOD_MD, METHOD_ML, duration_magnitude, energy_joules, station_magnitude
-from .measure import has_gap, measure, onset, preferred, spread
+from .measure import clipped, has_gap, measure, onset, preferred, spread
 
 __all__ = [
     "METHOD_ENERGY",
@@ -61,6 +61,7 @@ __all__ = [
     "App",
     "MdSettings",
     "amax_um",
+    "clipped",
     "coda_duration",
     "displacement",
     "duration_magnitude",

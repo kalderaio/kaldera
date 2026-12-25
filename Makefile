@@ -243,6 +243,9 @@ python-check:
 	$(PYTHON) -m ruff check --line-length 120 --select E,W,F,I,N,UP,B,SIM,ANN,RUF scripts/test/acceptance
 	$(PYTHON) -m ruff format --check --line-length 120 scripts/test/acceptance
 	$(PYTHON) -m mypy --strict --ignore-missing-imports scripts/test/acceptance
+	$(PYTHON) -m ruff check --line-length 120 --select E,W,F,I,N,UP,B,SIM,ANN,RUF scripts/replay
+	$(PYTHON) -m ruff format --check --line-length 120 scripts/replay
+	cd scripts/replay && $(PYTHON) -m mypy --strict --ignore-missing-imports . && $(PYTHON) -m pytest -q .
 
 e2e-capture:
 	scripts/e2e/capture.sh

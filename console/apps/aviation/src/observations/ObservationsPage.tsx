@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useNotify } from "@kalderaio/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { Button, ConfirmDialog, Container, DataTable, ErrorState, IconButton, Loading, PageHeader, Select, useNow, type Column } from "@kalderaio/ui";
 import { useDeleteObservation, useNotices, useObservations } from "../api/hooks";
 import { useRegistryVolcanoes, useRsam, useSeismicRate } from "../api/platform";
@@ -21,7 +22,8 @@ export function ObservationsPage() {
   const now = useNow(60_000);
   const [params, setParams] = useSearchParams();
   const vols = useRegistryVolcanoes();
-  const volcano = params.get("volcano") ?? vols.data?.[0]?.id ?? "";
+  const { volcano: v, missing } = useChosenVolcano(vols.data);
+  const volcano = v?.id ?? "";
   const range = RANGES.find((r) => r.id === params.get("range")) ?? RANGES[2];
   const end = Math.ceil(now / H) * H;
   const start = end - range.ms;
@@ -34,7 +36,6 @@ export function ObservationsPage() {
   const [dialog, setDialog] = useState<{ editing: Observation | null } | null>(null);
   const [deleting, setDeleting] = useState<Observation | null>(null);
   const canEdit = perms.can("aviation.observations.update");
-  const v = vols.data?.find((x) => x.id === volcano);
 
   const setParam = (k: string, val: string) => {
     const next = new URLSearchParams(params);
@@ -68,6 +69,7 @@ export function ObservationsPage() {
 
   if (vols.isPending) return <Loading label={t("loading")} />;
   if (vols.isError) return <ErrorState error={vols.error} onRetry={() => vols.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} headingLevel={1} />;
 
   return (
     <>
@@ -84,7 +86,6 @@ export function ObservationsPage() {
         }
       />
       <div className="mb-4 flex flex-wrap gap-3">
-        <Select width="auto" aria-label={t("filterVolcano")} value={volcano} onChange={(e) => setParam("volcano", e.target.value)} options={(vols.data ?? []).map((x) => ({ value: x.id, label: x.display_name }))} />
         <Select width="auto" aria-label={t("chartRange")} value={range.id} onChange={(e) => setParam("range", e.target.value)} options={RANGES.map((r) => ({ value: r.id, label: t(`range_${r.id}`) }))} />
       </div>
       <Container title={t("chartTitle")} description={t("chartDescription")} className="mb-4">

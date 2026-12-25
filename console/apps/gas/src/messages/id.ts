@@ -26,7 +26,6 @@ export const id: Record<keyof typeof en, string> = {
   noAccessBody: "Minta akses data gas kepada administrator.",
   noVolcano: "Tidak ada gunung api untuk ditampilkan",
   noVolcanoBody: "Tambahkan gunung api beserta posisinya di registri terlebih dahulu.",
-  volcano: "Gunung api",
   sampleData: "Data contoh",
   cancel: "Batal",
   save: "Simpan",

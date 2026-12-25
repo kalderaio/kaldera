@@ -117,7 +117,7 @@ export function GnssPage() {
   const chartTitle = t("gnssChartTitle", { stations: selected.join(", "), reference: ws.reference });
 
   return (
-    <DfmWorkspace title={t("gnssTitle")} actions={actions} toolbar={toolbar} busy={busy}>
+    <DfmWorkspace title={t("navGnss")} about={{ question: t("gnssQuestion"), body: t("gnssDescription") }} actions={actions} toolbar={toolbar} busy={busy}>
       {net.isPending ? (
         <Loading label={t("loading")} />
       ) : net.error ? (

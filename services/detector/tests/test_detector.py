@@ -211,3 +211,63 @@ def test_volcanoes_route_records_and_follow_settings() -> None:
     assert dets.select() == "XX_ST01:HHZ,XX_ST02:HHZ,XX_ST09:HHZ"
     dets.apply({})
     assert dets.select() == "" and not dets.detectors
+
+
+def test_a_drifting_rate_does_not_restart_the_channel() -> None:
+    """Older digitizers report 99.9995 Hz in one record and 100 Hz in the next."""
+    det = detector.Detector(min_stations=1)
+    for k, tr in enumerate(records("ST01", noise(6000, 4))):
+        tr.stats.sampling_rate = 100.0 if k % 2 else 99.9995
+        det.feed(tr)
+    (channel,) = det.channels.values()
+    assert channel.seen == 6000
+
+
+def two_bursts(merge_s: float) -> int:
+    det = detector.Detector(3, detector.Tuning(merge_s=merge_s))
+    streams = []
+    for k, sta in enumerate(("ST01", "ST02", "ST03")):
+        x = noise(18000, k + 20)
+        burst(x, 80, 8, 20000, k)
+        burst(x, 95, 8, 20000, k)
+        streams.append(records(sta, x))
+    return len([ev for i in range(len(streams[0])) for recs in streams for ev in det.feed(recs[i])])
+
+
+def test_merge_s_separates_a_swarms_events() -> None:
+    assert two_bursts(15.0) == 1
+    assert two_bursts(2.0) == 2
+
+
+def mixed(channel: str) -> detector.VolcanoDetectors:
+    dets = detector.VolcanoDetectors()
+    dets.apply({"v1": {"stations": ["XX.ST01", "XX.ST02"], "detector": {"enabled": True, "channel": channel}}})
+    return dets
+
+
+def record(sta: str, cha: str, at: float) -> Trace:
+    tr = Trace(np.zeros(100, dtype=np.int32))
+    tr.stats.network, tr.stats.station, tr.stats.channel = "XX", sta, cha
+    tr.stats.sampling_rate, tr.stats.starttime = RATE, T0 + at
+    return tr
+
+
+def test_mixed_sensors_use_one_channel_per_station() -> None:
+    dets = mixed("HHZ,EHZ")
+    assert dets.select() == "XX_ST01:EHZ,XX_ST01:HHZ,XX_ST02:EHZ,XX_ST02:HHZ"
+    for t in range(10):
+        dets.feed(record("ST01", "HHZ", t))
+        dets.feed(record("ST01", "EHZ", t))
+        dets.feed(record("ST02", "EHZ", t))
+    seen = {sid: ch.seen for sid, ch in dets.detectors["v1"].channels.items()}
+    assert seen == {"FDSN:XX_ST01__H_H_Z": 1000, "FDSN:XX_ST02__E_H_Z": 1000}
+    for t in range(10, 100):  # the broadband falls silent: the short-period takes over
+        dets.feed(record("ST01", "EHZ", t))
+    assert "FDSN:XX_ST01__E_H_Z" in dets.detectors["v1"].channels
+
+
+def test_a_stations_channels_count_once() -> None:
+    net = detector.Network(min_stations=2)
+    for sid in ("FDSN:XX_ST01__H_H_Z", "FDSN:XX_ST01__E_H_Z"):
+        net.recent.append(detector.Trigger(sid, 100.0, 105.0))
+    assert net.collect(200.0) == []

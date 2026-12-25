@@ -33,11 +33,12 @@ export const app = defineApp({
     ],
   },
   density: "compact",
+  volcano: true,
   routes: [
     { path: "", element: <OverviewPage /> },
     { path: "cameras/:sid", element: <CameraPage /> },
     { path: "hotspots", element: <HotspotsPage /> },
-    { path: "import", element: <ImportPage />, contentWidth: "form", density: "comfortable" },
+    { path: "import", element: <ImportPage />, contentWidth: "form", density: "comfortable", volcano: false },
     { path: "settings", element: <SettingsPage />, density: "comfortable" },
   ],
   navigation: [

@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatDateTime, snapshotCanvases, useAssistantContext, useAssistantSnapshot, useLocale, useT } from "@kalderaio/app-sdk";
+import { useChosenVolcano, useRecordVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { ApiError, useStreams } from "@kalderaio/sdk";
 import { EmptyState, ErrorState, Loading } from "@kalderaio/ui";
 import type { Helicorder, PickWindow, Seismogram } from "@kalderaio/wavecharts";
@@ -57,14 +58,14 @@ export function PickerPage() {
   const current = useCurrentCatalogue();
   const rights = { write: current.rights.pick, review: current.rights.review };
   const covered = volcanoesOf(volcanoes.data, current.catalogue);
-  const volcano = covered.find((x) => x.id === params.get("volcano")) ?? covered[0] ?? null;
+  const { volcano, missing } = useChosenVolcano(covered);
   const client = waveClient();
 
   const { settings, setSettings, settingsRef } = usePickerSettings();
   const zones = zoneOptions(volcano?.timezone ?? null);
   const zone = resolveZone(settings.zone, volcano?.timezone ?? null);
   const tz = zone.zone;
-  const { channels, heliChannel, seisSids, tracks } = useChannels(streams.data, settings);
+  const { channels, heliChannel, seisSids, tracks } = useChannels(streams.data, settings, volcano, setSettings);
 
   const [heli, setHeli] = useState<Helicorder | null>(null);
   const [seis, setSeis] = useState<Seismogram | null>(null);
@@ -87,6 +88,8 @@ export function PickerPage() {
   const select = useRef<(id: string) => void>(() => {});
 
   const ds = useDraft({ volcano, catalogue: current.id, tracks, seisRef, setSettings, typeMissing: t("eventType") });
+  // A linked event can be another volcano's: the page follows it, so that a correction is saved where it belongs.
+  useRecordVolcano(ds.draft?.server?.volcano);
   const { live, viewEnd } = useHelicorder(heli, heliChannel, settings, {
     rows: setHeliRange,
     select: (w) => {
@@ -133,11 +136,11 @@ export function PickerPage() {
   // A deep link's channels replace the seismogram's tracks once; its type is preselected, never saved.
   const linkedChannels = useRef(false);
   useEffect(() => {
-    if (linkedChannels.current || !link.channels || !streams.data) return;
+    if (linkedChannels.current || !link.channels || !streams.data || volcanoes.isPending) return;
     linkedChannels.current = true;
     const known = link.channels.filter((sid) => channels.some((c) => c.sid === sid));
     if (known.length) setSettings({ seisSids: known });
-  }, [link.channels, streams.data, channels, setSettings]);
+  }, [link.channels, streams.data, volcanoes.isPending, channels, setSettings]);
   const [linkedType, setLinkedType] = useState<{ type: string; draft: string | null } | null>(null);
   const toPreselect = linkedTypeFor(link, ds.draft, types.data, ds.draft ? draftReadOnly(ds.draft, rights) : true);
   useEffect(() => {
@@ -221,6 +224,7 @@ export function PickerPage() {
 
   if (streams.isPending || volcanoes.isPending) return <Loading label={t("loading")} />;
   if (streams.isError) return <ErrorState error={streams.error} onRetry={() => streams.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} reason={(name) => t("notCovered", { catalogue: current.catalogue?.display_name || current.id, volcano: name })} headingLevel={1} action={<CatalogueSwitcher current={current} />} />;
   if (!heliChannel) return <EmptyState headingLevel={1} title={t("noStreams")} description={t("noStreamsBody")} />;
 
   const eventsDown = volcanoes.isError || sync.eventsQuery.isError;

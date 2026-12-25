@@ -7,13 +7,13 @@ from datetime import timezone
 from typing import Any
 
 import numpy as np
-from kaldera import Client, NoDataError
+from kaldera import Client, NoDataError, first_channel, steady
 from obspy import UTCDateTime
 
 from .measures import Config, measure
 
 Output = tuple[str, str]
-Target = tuple[str, str, str, frozenset[Output]]
+Target = tuple[str, str, str, str, frozenset[Output]]
 
 LOG = logging.getLogger("spectral")
 MINUTE = 60
@@ -43,7 +43,8 @@ def outputs(cfg: Config) -> list[Output]:
 
 
 def targets(client: Client, input_channel: str, cfg: Config) -> list[Target]:
-    """(net, sta, loc, registered outputs) of each station with an input channel and registered outputs."""
+    """(net, sta, loc, cha, registered outputs) of each station with an input channel and registered outputs; cha is the
+    first of input_channel (HHZ, or HHZ,EHZ for mixed sensors) that the station has."""
     wanted = set(outputs(cfg))
     registered = client.get_stations(level="channel", location=f"{SSAM_LOC},{FI_LOC},{DSAR_LOC}", channel="UX?")
     have: dict[tuple[str, str], set[Output]] = {}
@@ -55,10 +56,11 @@ def targets(client: Client, input_channel: str, cfg: Config) -> list[Target]:
     out: dict[tuple[str, str], Target] = {}
     for n in client.get_stations(level="channel", channel=input_channel):
         for s in n:
+            cha = first_channel(input_channel, {c.code for c in s})
             for c in sorted(s, key=lambda c: c.location_code):
                 key = (n.code, s.code)
-                if key in have and key not in out:
-                    out[key] = (n.code, s.code, c.location_code, frozenset(have[key]))
+                if c.code == cha and key in have and key not in out:
+                    out[key] = (n.code, s.code, c.location_code, c.code, frozenset(have[key]))
     return sorted(out.values())
 
 
@@ -144,17 +146,17 @@ def compute(
     if end <= start:
         return 0
     published = 0
-    for net, sta, loc, registered in targets(client, input_channel, cfg):
+    for net, sta, loc, cha, registered in targets(client, input_channel, cfg):
         if stations is not None and f"{net}.{sta}" not in stations:
             continue
         for c0 in range(int(start.timestamp), int(end.timestamp), CHUNK):
             t0 = UTCDateTime(c0)
             minutes = int((min(t0 + CHUNK, end) - t0) // MINUTE)
             try:
-                st = client.get_waveforms(net, sta, loc, input_channel, t0 - PAD, t0 + minutes * MINUTE + PAD)
+                st = client.get_waveforms(net, sta, loc, cha, t0 - PAD, t0 + minutes * MINUTE + PAD)
             except NoDataError:
                 continue
-            st = st.select(network=net, station=sta, location=loc, channel=input_channel)
+            st = steady(st.select(network=net, station=sta, location=loc, channel=cha))
             if not st:
                 continue
             rate = st[0].stats.sampling_rate
@@ -164,7 +166,7 @@ def compute(
             skipped = [o for o in above_nyquist(cfg, rate) if o in registered]
             if skipped and (rate, net, sta) not in _warned:
                 _warned.add((rate, net, sta))
-                names = ", ".join(f"{loc_}.{cha}" for loc_, cha in skipped)
+                names = ", ".join(f"{o[0]}.{o[1]}" for o in skipped)
                 LOG.warning("spectral %s.%s: %s not published, bands above Nyquist at %g Hz", net, sta, names, rate)
             n = 0
             for o in sorted(registered):

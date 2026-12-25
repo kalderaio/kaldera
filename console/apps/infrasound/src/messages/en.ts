@@ -18,7 +18,6 @@ export const en = {
   overviewTitle: "Infrasound arrays",
   noArrays: "No arrays configured",
   noArraysHint: "Add a volcano's arrays and their elements under Settings.",
-  volcano: "Volcano",
   volcanoes: "Volcanoes",
   array: "Array",
   range: "Time range",

@@ -74,6 +74,8 @@ export function VectorMap({
   const kU = 44 / maxU;
   const refH = nice(maxH / 2);
   const refU = nice(maxU / 2);
+  // An arrow ends in its ellipse: together they stay on the map, clear of the coordinates along its edges.
+  const reach = Math.max(0, ...all.map((v) => Math.hypot(v.ve, v.vn) * kH + (ellipses ? errorEllipse(v.se, v.sn, v.corr ?? 0).major * kH : 0)));
   const pos = new Map(stations.map((s) => [s.code, s]));
 
   return (
@@ -84,6 +86,7 @@ export function VectorMap({
           points={points}
           links={[]}
           hiddenCount={0}
+          reach={Math.min(110, reach)}
           selectedId={selected}
           onSelect={onSelect ? (id) => id !== "volcano" && onSelect(id) : undefined}
           underlay={({ project, unit }) =>

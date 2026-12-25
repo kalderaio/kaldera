@@ -34,8 +34,8 @@ Environment:
 """
 
 from .events import METHOD, post, post_all, post_picks, to_event, to_pick
-from .network import COINCIDENCE_S, MAX_EVENT_S, MERGE_S, Detector, Network, Trigger
-from .stalta import BAND, LTA_S, STA_S, TRIGGER_OFF, TRIGGER_ON, Channel, Tuning
+from .network import COINCIDENCE_S, MAX_EVENT_S, Detector, Network, Trigger
+from .stalta import BAND, LTA_S, MERGE_S, STA_S, TRIGGER_OFF, TRIGGER_ON, Channel, Tuning
 from .volcanoes import VolcanoDetectors, plans
 
 __all__ = [

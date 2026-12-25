@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Lock, PenLine, Plus } from "lucide-react";
 import { useNotify } from "@kalderaio/app-sdk";
+import { useRecordVolcano } from "@kalderaio/registry";
 import { Alert, Badge, Button, buttonClass, Card, ConfirmDialog, EmptyState, ErrorState, FormField, Loading, PageHeader, Textarea, useNow } from "@kalderaio/ui";
 import { usePosts, useShift, useSignShift, useVolcanoes } from "../api/hooks";
 import { op } from "../shared/paths";
@@ -17,6 +18,7 @@ export function ShiftPage() {
   const now = useNow(60_000);
   const { id = "" } = useParams();
   const q = useShift(id);
+  useRecordVolcano(q.data?.volcano);
   const posts = usePosts(q.data?.volcano || undefined);
   const volcanoes = useVolcanoes();
   const sign = useSignShift();

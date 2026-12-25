@@ -8,6 +8,7 @@ import { WhoHasAccess } from "@kalderaio/registry";
 import { Button, Card, CardHeader, EmptyState, ErrorState, linkButtonClass, Loading, PageHeader, StatTile, Table, Td, Th } from "@kalderaio/ui";
 import { SeismogramView, zoneLabel, type Seismogram, type SeismoTrack } from "@kalderaio/wavecharts";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRecordVolcano } from "@kalderaio/registry";
 import { applyChange, MAIN, MAIN_FALLBACK, useCatalogueRights, restoreEvent, typeInfo, useEvent, useEventStream, useEventTypes, useRevisions, useVolcanoes, waveClient, eventQuakemlUrl } from "../api";
 import { StatusPill, TypePill } from "./pills";
 import { pickerMessages } from "../messages";
@@ -42,6 +43,7 @@ export function EventPage() {
   const eventName = e ? e.name || resourceName("event", e.catalogue || MAIN, e.id) : undefined;
   const perms = usePermissions(eventName, ["events.events.review", "events.events.propose"]);
   useEventStream(e?.volcano ?? null, undefined, e?.catalogue ?? MAIN);
+  useRecordVolcano(e?.volcano);
   const [copyOpen, setCopyOpen] = useState(false);
   const volcano = volcanoes.data?.find((v) => v.id === e?.volcano);
   const tz = volcano?.timezone ?? "UTC";

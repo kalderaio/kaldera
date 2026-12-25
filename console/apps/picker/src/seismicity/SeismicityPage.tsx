@@ -5,6 +5,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { ChartStack, EmptyState, ErrorState, Loading, SegmentedControl, Table, Td, Th, Workspace, type StackedChart } from "@kalderaio/ui";
 import { readChartThemeColors } from "../shared/theme";
 import { zoneLabel } from "@kalderaio/wavecharts";
@@ -50,7 +51,7 @@ export function SeismicityPage() {
   const current = useCurrentCatalogue();
   const catalogue = current.id;
   const covered = volcanoesOf(volcanoes.data, current.catalogue);
-  const volcano = covered.find((x) => x.id === params.get("volcano")) ?? covered[0] ?? null;
+  const { volcano, missing } = useChosenVolcano(covered);
   const bin = params.get("bin") === "hour" ? "hour" : "day";
   const view = params.get("view") === "size" ? "size" : "activity";
   const [enlarged, setEnlarged] = useState<string | null>(null);
@@ -83,6 +84,7 @@ export function SeismicityPage() {
 
   if (volcanoes.isPending) return <Loading label={t("loading")} />;
   if (volcanoes.isError) return <ErrorState error={volcanoes.error} onRetry={() => volcanoes.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} reason={(name) => t("notCovered", { catalogue: current.catalogue?.display_name || catalogue, volcano: name })} headingLevel={1} action={<CatalogueSwitcher current={current} />} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   const binWord = bin === "day" ? t("binWordDay") : t("binWordHour");

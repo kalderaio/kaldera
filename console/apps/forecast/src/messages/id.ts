@@ -17,7 +17,6 @@ export const id: Record<keyof typeof en, string> = {
   helpDvvBody: "Korelasi harian derau ambien antarpasangan stasiun (atau satu stasiun dengan dirinya) dibandingkan dengan acuan melalui peregangan. Perubahan kecepatan relatif dv/v (persen) dan koherensinya mengikuti medium: tekanan, kerusakan atau air. Pasangan, pita dan jendela diatur per gunung api di Pengaturan → Gunung api.",
   loading: "Memuat…",
   computing: "Menghitung prakiraan…",
-  volcano: "Gunung api",
   span: "Rentang waktu",
   lastDays: "{n} hari terakhir",
   noAccessTitle: "Anda tidak dapat melihat prakiraan",

@@ -4,13 +4,13 @@
  */
 import { Link } from "react-router";
 import { Clock, Lock, Plus } from "lucide-react";
+import { VolcanoMissing } from "@kalderaio/registry";
 import { Badge, buttonClass, Card, EmptyState, ErrorState, Loading, PageHeader, useNow } from "@kalderaio/ui";
 import { useEntries, usePosts } from "../api/hooks";
 import type { Entry, Post } from "../api/schemas";
 import { op } from "../shared/paths";
 import { usePerms } from "../shared/perms";
 import { useVolcano } from "../shared/volcano";
-import { VolcanoPicker } from "../shared/VolcanoPicker";
 import { fmt, useOT } from "../text";
 import { bearingName } from "../visual/geometry";
 import { VolcanoView } from "../visual/VolcanoView";
@@ -22,7 +22,7 @@ export function OverviewPage() {
   const t = useOT();
   const perms = usePerms();
   const now = useNow(60_000);
-  const { query, volcano, tz } = useVolcano();
+  const { query, volcano, missing, tz } = useVolcano();
   const posts = usePosts(volcano?.id ?? "");
   const from = new Date(Math.floor((now - 24 * H) / 60_000) * 60_000).toISOString();
   const entries = useEntries({ volcano: volcano?.id, from, limit: 300 }, !!volcano);
@@ -30,6 +30,7 @@ export function OverviewPage() {
 
   if (query.isPending) return <Loading label={t("loading")} />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} headingLevel={1} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   const latest = new Map<string, Entry>();
@@ -40,7 +41,7 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title={t("logTitle")} description={t("logDescription", { volcano: volcano.display_name })} actions={<VolcanoPicker />} />
+      <PageHeader title={t("logTitle")} description={t("logDescription", { volcano: volcano.display_name })} />
       {posts.isError ? (
         <ErrorState error={posts.error} onRetry={() => posts.refetch()} />
       ) : posts.isPending ? (

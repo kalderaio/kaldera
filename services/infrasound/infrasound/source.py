@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Protocol
 
 import numpy as np
+from kaldera import same_rate
 
 from .array import Array, Geometry, ricker
 from .dome import Frame, decode
@@ -69,7 +70,7 @@ def on_grid(tr: Any, start: datetime, end: datetime) -> Trace | None:  # noqa: A
     out = np.zeros(n)
     have = np.zeros(n, dtype=bool)
     for x in tr:
-        if abs(float(x.stats.sampling_rate) - rate) > 1e-6:
+        if not same_rate(float(x.stats.sampling_rate), rate):
             continue
         first = round((x.stats.starttime.timestamp - t0) * rate)
         data = np.asarray(x.data, dtype=np.float64)

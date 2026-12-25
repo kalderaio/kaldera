@@ -30,7 +30,6 @@ export const id: Record<keyof typeof en, string> = {
   noData: "Tidak ada data",
   noVolcano: "Belum ada gunung api untuk diamati",
   noVolcanoBody: "Tambahkan gunung api di registri jaringan, atau sebuah pos pengamatan, untuk memulai log.",
-  volcanoLabel: "Gunung api",
   sampleBadge: "Contoh",
   signedShort: "Ditandatangani",
   today: "Hari ini",

@@ -24,7 +24,6 @@ export const en = {
   noAccessBody: "Ask an administrator for access to gas data.",
   noVolcano: "No volcano to show",
   noVolcanoBody: "Add a volcano with a position in the registry first.",
-  volcano: "Volcano",
   sampleData: "Sample data",
   cancel: "Cancel",
   save: "Save",

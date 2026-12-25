@@ -53,7 +53,6 @@ export const id: Record<keyof typeof en, string> = {
   notes: "Catatan",
   rivers: "Sungai",
   river: "Sungai",
-  volcano: "Gunung api",
   summit: "Puncak",
   station: "Stasiun",
   channel: "Kanal",

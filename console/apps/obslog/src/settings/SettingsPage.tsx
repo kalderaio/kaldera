@@ -13,7 +13,6 @@ import { useDeletePost, usePosts, useSavePost, useSaveSettings, useSettings, typ
 import type { Post, Settings } from "../api/schemas";
 import { usePerms } from "../shared/perms";
 import { useVolcano } from "../shared/volcano";
-import { VolcanoPicker } from "../shared/VolcanoPicker";
 import { fmt, useOT } from "../text";
 import { bearingName } from "../visual/geometry";
 
@@ -43,7 +42,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title={t("settingsTitle")} description={t("settingsDescription")} actions={<VolcanoPicker />} />
+      <PageHeader title={t("settingsTitle")} description={t("settingsDescription")} />
       <div className="flex flex-col gap-4">
         <Card>
           <CardHeader

@@ -1,38 +1,33 @@
 import type { ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import { Lock } from "lucide-react";
 import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Select } from "@kalderaio/ui";
+import { EmptyState, ErrorState, FigureButton, Loading, PageHeader } from "@kalderaio/ui";
 import { CALIBRATE, READ, SETTINGS_UPDATE, useVolcanoes, type Volcano } from "./api";
 import { useAT } from "./messages";
 
 export const useAslPermissions = () => usePlatformPermissions([READ, CALIBRATE, SETTINGS_UPDATE]);
 
 /** The volcano in the address, else the first with ASL or DR on, else the first. */
-export function useVolcano(): { volcano: Volcano | null; all: Volcano[]; set: (id: string) => void; pending: boolean; error: unknown } {
+export function useVolcano(): { volcano: Volcano | null; missing: string | null; pending: boolean; error: unknown } {
   const q = useVolcanoes();
-  const [params, setParams] = useSearchParams();
-  const all = q.data ?? [];
-  const volcano = all.find((v) => v.id === params.get("volcano")) ?? all.find((v) => v.active) ?? all[0] ?? null;
-  const set = (id: string) => {
-    const p = new URLSearchParams(params);
-    p.set("volcano", id);
-    setParams(p, { replace: true });
-  };
-  return { volcano, all, set, pending: q.isPending, error: q.error };
+  return { ...useChosenVolcano(q.data, (v) => v.active), pending: q.isPending, error: q.error };
 }
 
-/** Every source page: the permission gate, the volcano picker, and the volcano's settings when it is off. */
+/** Every source page: the permission gate, and the volcano's settings when it is off. */
 export function AslPage({ title, description, actions, children }: { title: string; description: string; actions?: ReactNode; children: (v: Volcano) => ReactNode }) {
   const t = useAT();
   const perms = useAslPermissions();
-  const { volcano, all, set, pending, error } = useVolcano();
+  const { volcano, missing, pending, error } = useVolcano();
   const allowed = perms.can(READ);
   const body = !allowed ? (
     perms.pending ? <Loading label={t("loading")} /> : <EmptyState icon={Lock} title={t("noAccessTitle")} description={t("noAccessBody")} headingLevel={2} />
   ) : error ? (
     <ErrorState error={error} />
+  ) : missing ? (
+    <VolcanoMissing volcano={missing} app={t("sourcesTitle")} />
   ) : !volcano ? (
     pending ? <Loading label={t("loading")} /> : <EmptyState title={t("noVolcano")} description={t("noVolcanoBody")} headingLevel={2} />
   ) : !volcano.active ? (
@@ -54,14 +49,7 @@ export function AslPage({ title, description, actions, children }: { title: stri
       <PageHeader
         title={title}
         description={allowed ? description : undefined}
-        actions={
-          allowed ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {all.length > 1 && volcano && <Select aria-label={t("volcano")} width="auto" value={volcano.id} onChange={(e) => set(e.target.value)} options={all.map((v) => ({ value: v.id, label: v.display_name }))} />}
-              {actions}
-            </div>
-          ) : undefined
-        }
+        actions={allowed ? actions : undefined}
       />
       {body}
     </>

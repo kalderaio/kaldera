@@ -10,6 +10,7 @@ import { Button, ChartStack, EmptyState, ErrorState, Loading, Select, type Stack
 import { useEvents, useTilt, useTiltStations } from "../api/client";
 import type { TiltSeries, TiltStation } from "../api/schemas";
 import { marksFor } from "../gnss/GnssPage";
+import { clearSpot } from "../model/clearSpot";
 import { extent, valueTicks } from "../model/ticks";
 import { day, pm, plain, signed } from "../shared/format";
 import { DfmWorkspace, ExportMenu, RangeControl, Segmented, useDT } from "../shared/frame";
@@ -82,7 +83,7 @@ export function TiltPage() {
   };
 
   return (
-    <DfmWorkspace title={t("tiltTitle")} actions={exports} toolbar={toolbar} busy={q.isFetching}>
+    <DfmWorkspace title={t("navTilt")} about={{ question: t("tiltQuestion"), body: t("tiltDescription") }} actions={exports} toolbar={toolbar} busy={q.isFetching}>
       {st.isPending ? (
         <Loading label={t("loading")} />
       ) : st.isError ? (
@@ -133,7 +134,14 @@ function Hodogram({ d, station }: { d: TiltSeries; station: TiltStation }) {
   const az = (station.radial_azimuth_deg * Math.PI) / 180;
   const cx = s(0);
   const cy = sy(0);
-  const r = (size - 2 * m) / 2.4;
+  // The line away from the summit stays inside the plot; its label goes near its end, where it hides the least.
+  const [ux, uy] = [Math.sin(az), -Math.cos(az)];
+  const room = (at: number, dir: number) => (Math.abs(dir) < 1e-6 ? Infinity : ((dir > 0 ? size - m : m) - at) / dir);
+  const r = Math.min((size - 2 * m) / 2.4, room(cx, ux), room(cy, uy));
+  const [tipX, tipY] = [cx + r * ux, cy + r * uy];
+  const away = t("awayFromSummit");
+  const line = Array.from({ length: 21 }, (_, i) => ({ x: cx + (r * ux * i) / 20, y: cy + (r * uy * i) / 20 }));
+  const at = clearSpot({ x: tipX, y: tipY }, away.length * 5.4, 11, [...line, ...d.east.map((e, i) => ({ x: s(e), y: sy(d.north[i]!) }))], [m + 3, m + 3, size - m - 3, size - m - 3]);
   return (
     <figure>
       <svg data-figure="hodogram" role="img" aria-label={t("hodogramLabel", { station: station.station, from: day(d.t[0]!), to: day(d.t[n - 1]!), e: signed(d.east[n - 1]! - d.east[0]!, 2), n: signed(d.north[n - 1]! - d.north[0]!, 2) })} viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-sm font-sans">
@@ -146,13 +154,13 @@ function Hodogram({ d, station }: { d: TiltSeries; station: TiltStation }) {
             <text x={m - 4} y={sy(v) + 3} textAnchor="end" fontSize={10} fill="var(--c-fg-muted)">{plain(v, 1)}</text>
           </g>
         ))}
-        <line x1={cx} y1={cy} x2={cx + r * Math.sin(az)} y2={cy - r * Math.cos(az)} stroke="var(--dfm-up)" strokeWidth={1.5} strokeDasharray="5 4" />
-        <text x={cx + (r + 4) * Math.sin(az)} y={cy - (r + 4) * Math.cos(az)} fontSize={10} fill="var(--c-fg)" textAnchor="middle">{t("awayFromSummit")}</text>
+        <line x1={cx} y1={cy} x2={tipX} y2={tipY} stroke="var(--dfm-up)" strokeWidth={1.5} strokeDasharray="5 4" />
         {d.east.slice(1).map((e, i) => (
           <line key={i} x1={s(d.east[i]!)} y1={sy(d.north[i]!)} x2={s(e)} y2={sy(d.north[i + 1]!)} stroke="var(--dfm-s1)" strokeOpacity={0.2 + (0.8 * i) / n} strokeWidth={1.75} />
         ))}
         <circle cx={s(d.east[0]!)} cy={sy(d.north[0]!)} r={4} fill="var(--c-surface)" stroke="var(--dfm-s1)" strokeWidth={2} />
         <circle cx={s(d.east[n - 1]!)} cy={sy(d.north[n - 1]!)} r={5} fill="var(--dfm-s1)" />
+        <text x={at.x} y={at.y + 9} fontSize={10} fill="var(--c-fg)" stroke="var(--c-surface)" strokeWidth={3} paintOrder="stroke">{away}</text>
         <text x={size - m} y={size - 6} textAnchor="end" fontSize={11} fill="var(--c-fg-muted)">{t("tiltEastAxis")}</text>
         <text x={6} y={m - 10} fontSize={11} fill="var(--c-fg-muted)">{t("tiltNorthAxis")}</text>
       </svg>

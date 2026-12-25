@@ -9,13 +9,16 @@ import { shellMessages } from "../messages";
 import { NotificationCenter, type AppMessage } from "../notifications";
 import { AccountMenu } from "./AccountMenu";
 import { chromeButton, chromeIcon } from "./menu";
+import type { VolcanoContext } from "../frame/useVolcanoContext";
 import { ProjectPicker } from "./ProjectPicker";
+import { VolcanoPicker } from "./VolcanoPicker";
 
 export function TopBar({
   observatory,
   servicesOpen,
   onToggleServices,
   onSearch,
+  volcano,
   projects,
   project,
   onProject,
@@ -30,11 +33,13 @@ export function TopBar({
   helpButtonRef,
   assistant,
 }: {
-  /** The observatory's short name from the platform settings, beside the product's wordmark. */
+  /** The observatory's short name from the platform settings, in place of the product's name when it is set. */
   observatory?: string;
   servicesOpen: boolean;
   onToggleServices: () => void;
   onSearch: () => void;
+  /** Left out on small screens, where the page shows it. */
+  volcano?: VolcanoContext;
   projects: Project[];
   project: Project;
   onProject: (id: string) => void;
@@ -54,13 +59,9 @@ export function TopBar({
   const t = useT(shellMessages);
   return (
     <header className="relative z-30 flex h-12 shrink-0 items-center gap-1 bg-chrome px-3 text-chrome-fg max-sm:gap-0 max-sm:px-1">
-      <Link to="/" className="me-1 flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-chrome-focus max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center" aria-label={t("consoleHome")}>
-        {/* The link reads "kaldera" from its wordmark, so the mark itself is decorative here. */}
+      <Link to="/" className="me-1 flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-chrome-focus max-sm:me-0 max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center" aria-label={`${observatory || "kaldera"}: ${t("consoleHome")}`} title={observatory || undefined}>
         <Logo size={24} decorative />
-        <span className="text-sm font-semibold tracking-tight text-chrome-fg max-[400px]:sr-only">kaldera</span>
-        {observatory && (
-          <span className="max-w-[12rem] truncate border-s border-chrome-line ps-2 text-sm font-medium text-chrome-muted max-md:hidden">{observatory}</span>
-        )}
+        <span className="max-w-48 truncate text-sm font-semibold tracking-tight text-chrome-fg max-sm:hidden">{observatory || "kaldera"}</span>
       </Link>
 
       <button
@@ -91,7 +92,8 @@ export function TopBar({
         <Search aria-hidden className="size-5" />
       </button>
 
-      <div className="ms-auto flex items-center gap-0.5">
+      <div className="ms-auto flex min-w-0 items-center gap-0.5 ps-2 max-sm:gap-0 max-sm:ps-0">
+        {volcano && <VolcanoPicker {...volcano} />}
         {/* Hidden unless the console shows projects (ConsoleConfig.showProjects). */}
         {projects.length > 0 && <ProjectPicker projects={projects} project={project} onProject={onProject} />}
         {assistant && (

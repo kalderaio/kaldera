@@ -9,7 +9,7 @@ import { useDeleteLahar, useLahars } from "../api/client";
 import { IMPACT_SEVERITIES, type ImpactSeverity, type Lahar } from "../api/schemas";
 import { galleryHref, nearestCamera, useCameras } from "../shared/cameras";
 import { useWidth } from "../shared/charts";
-import { LaharPage, useLaharPermissions, useLT, VolcanoPicker } from "../shared/frame";
+import { LaharPage, useLaharPermissions, useLT } from "../shared/frame";
 import { km, mm, useMinutesText, volume } from "../shared/ui";
 import { useLaharData, type LaharData } from "../shared/useLaharData";
 import { LaharDialog, type LaharDraft } from "./LaharDialog";
@@ -30,7 +30,7 @@ export function EventsPage() {
     <EventsBody d={q.data} />
   );
   return (
-    <LaharPage title={t("eventsTitle")} description={t("eventsDescription")} actions={<VolcanoPicker />}>
+    <LaharPage title={t("eventsTitle")} description={t("eventsDescription")}>
       {body}
     </LaharPage>
   );

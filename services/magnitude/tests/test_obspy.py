@@ -73,3 +73,33 @@ def test_has_gap() -> None:
     at = T0 - 60
     assert magnitude.has_gap(gaps, at + 70, at + 90) and magnitude.has_gap(gaps, at + 75.2, at + 75.3)
     assert not magnitude.has_gap(gaps, at + 76, at + 90) and not magnitude.has_gap(gaps, at + 60, at + 74)
+
+
+def test_a_drifting_rate_does_not_stop_the_measurement() -> None:
+    """Records at 99.9995 and 100 Hz: ObsPy alone refuses to merge them, and the event got no magnitude."""
+    whole = recorded(5000)[0]
+    st = Stream(
+        [whole.slice(whole.stats.starttime, whole.stats.starttime + 77), whole.slice(whole.stats.starttime + 77.01)]
+    )
+    st[1].stats.sampling_rate = 99.9995
+    (a,) = measured(sensitivity_only(), st)["amplitudes"]
+    assert a["value"] == pytest.approx(TRUE_UM, rel=0.03)
+
+
+def test_a_clipped_stream_is_left_out_of_ml() -> None:
+    st = recorded(0)
+    limit = 0.7 * float(np.abs(st[0].data).max())
+    st[0].data = np.clip(np.round(st[0].data), -round(limit), round(limit))
+    assert measured(sensitivity_only(), st)["amplitudes"] == []
+
+
+def test_clipped_needs_flat_tops() -> None:
+    t = np.arange(1000) / 100
+    wave = np.round(5000 * np.sin(2 * np.pi * 3 * t + 0.1))
+    assert not magnitude.clipped(wave)
+    assert magnitude.clipped(np.clip(wave, -4000, 4000))
+    assert magnitude.clipped(np.clip(wave, -9999, 4000))  # one side only
+    assert not magnitude.clipped(np.round(wave / 500))  # a weak signal repeats its few values
+    slow = np.round(5000 * np.sin(2 * np.pi * 0.2 * t))
+    assert not magnitude.clipped(slow)  # flat for a few samples at its two tops, as microseism is
+    assert not magnitude.clipped(np.zeros(0))

@@ -1,11 +1,16 @@
 import { clsx } from "clsx";
 import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import { format } from "@kalderaio/i18n";
 import { GuideButton, GuideContext, GuidePane, type Guide } from "./guide";
 import { uiMessages } from "./messages";
 import { useLargeScreen } from "./workspace";
+
+const SideNavigationShown = createContext(false);
+
+/** Whether the app's menu is open beside the page (from the md size up), so a page need not repeat its links. */
+export const useSideNavigationShown = () => useContext(SideNavigationShown);
 
 /**
  * The console page frame: top navigation, optional side navigation, and the content column. Layout only; the
@@ -24,6 +29,7 @@ export function AppLayout({
   bleed = false,
   aside,
   guide,
+  context,
 }: {
   topNavigation: ReactNode;
   navigation?: ReactNode;
@@ -41,6 +47,8 @@ export function AppLayout({
   aside?: ReactNode;
   /** How to read the open page, shown beside it on request. */
   guide?: Guide;
+  /** Small screens: what the page is about, on the row of the navigation button, where the top bar has no room. */
+  context?: ReactNode;
 }) {
   const [drawer, setDrawer] = useState(false);
   const large = useLargeScreen();
@@ -57,7 +65,7 @@ export function AppLayout({
         {topNavigation}
         <div className="flex min-h-0 flex-1">
           {navigation && navigationOpen && (
-            <aside className="relative flex w-64 shrink-0 flex-col overflow-y-auto border-e border-line bg-sidebar max-md:hidden">
+            <aside className="relative flex w-52 shrink-0 flex-col overflow-y-auto border-e border-line bg-sidebar max-md:hidden">
               {navigation}
               {onNavigationChange && (
                 <button
@@ -94,7 +102,12 @@ export function AppLayout({
                 { form: "max-w-5xl", default: "max-w-7xl", full: "max-w-none" }[contentWidth],
               )}
             >
-              {navigation && <NavigationDrawer open={drawer} onOpenChange={setDrawer}>{navigation}</NavigationDrawer>}
+              {(navigation || context) && (
+                <div className="relative mb-3 flex items-center gap-2 md:hidden">
+                  {navigation && <NavigationDrawer open={drawer} onOpenChange={setDrawer}>{navigation}</NavigationDrawer>}
+                  {context}
+                </div>
+              )}
               {(breadcrumbs || (guide && !bleed)) && (
                 <div className={clsx("flex items-center justify-between gap-3", density === "compact" ? "mb-2" : "mb-3")}>
                   <div className="min-w-0">{breadcrumbs}</div>
@@ -103,7 +116,7 @@ export function AppLayout({
               )}
               {notifications && <div className={clsx("flex flex-col gap-2", density === "compact" ? "mb-2" : "mb-4")}>{notifications}</div>}
               {guide?.open && !large && <GuidePane guide={guide} beside={false} />}
-              {children}
+              <SideNavigationShown.Provider value={Boolean(navigation && navigationOpen)}>{children}</SideNavigationShown.Provider>
             </div>
           </main>
           {guide?.open && large && <GuidePane guide={guide} beside />}
@@ -153,7 +166,7 @@ function NavigationDrawer({ open, onOpenChange, children }: { open: boolean; onO
     };
   }, [open, onOpenChange]);
   return (
-    <div className="mb-3 md:hidden">
+    <div className="shrink-0">
       <button
         ref={button}
         type="button"
@@ -203,9 +216,9 @@ export type SideNavigationItem =
 /** One app's side navigation. */
 export function SideNavigation({ header, items }: { header?: { text: string; href: string }; items: SideNavigationItem[] }) {
   return (
-    <nav aria-label={header ? format(uiMessages, "navigationOf", { name: header.text }) : format(uiMessages, "navigation")} className="flex-1 px-3 pb-6 pt-4">
+    <nav aria-label={header ? format(uiMessages, "navigationOf", { name: header.text }) : format(uiMessages, "navigation")} className="flex-1 px-2 pb-6 pt-4">
       {header && (
-        <div className="mb-3 border-b border-line px-3 pb-3 pe-8">
+        <div className="mb-3 border-b border-line px-2.5 pb-3 pe-8">
           <Link to={header.href} className="text-base font-bold text-sidebar-fg hover:underline">
             {header.text}
           </Link>
@@ -224,7 +237,7 @@ function NavItems({ items }: { items: SideNavigationItem[] }) {
         if (item.type === "section")
           return (
             <li key={`s${i}`} className="mt-3">
-              <div className="px-3 pb-1 text-xs font-bold text-sidebar-muted">{item.text}</div>
+              <div className="px-2.5 pb-1 text-xs font-bold text-sidebar-muted">{item.text}</div>
               <NavItems items={item.items} />
             </li>
           );
@@ -235,14 +248,14 @@ function NavItems({ items }: { items: SideNavigationItem[] }) {
               end={item.end ?? true}
               className={({ isActive }) =>
                 clsx(
-                  "relative flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors max-md:min-h-11",
+                  "relative flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors max-md:min-h-11",
                   isActive
                     ? "bg-sidebar-active font-semibold text-accent before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-accent"
                     : "text-sidebar-muted hover:bg-surface-2 hover:text-sidebar-fg",
                 )
               }
             >
-              <span className="truncate">{item.text}</span>
+              <span className="min-w-0 break-words">{item.text}</span>
               {item.info}
             </NavLink>
           </li>

@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import clsx from "clsx";
 import { CalendarDays, CalendarRange, Sparkles } from "lucide-react";
 import { useT } from "@kalderaio/app-sdk";
+import { VolcanoMissing } from "@kalderaio/registry";
 import { AssistantDraftNotice, useAssistantDraft, withAssistantDraft } from "@kalderaio/sdk";
 import { Button, Card, EmptyState, ErrorState, inputClass, Loading, PageHeader } from "@kalderaio/ui";
 import { zoneLabel } from "@kalderaio/wavecharts";
@@ -24,7 +25,7 @@ export function NewPage() {
   const t = useT(assessmentMessages);
   const navigate = useNavigate();
   const path = useAppPath();
-  const { query, volcano, tz } = useVolcano();
+  const { query, volcano, missing, tz } = useVolcano();
   const rights = useRights();
   const [kind, setKind] = useState<Kind>("daily");
   const [period, setPeriod] = useState(() => defaultPeriod("daily", tz));
@@ -61,6 +62,7 @@ export function NewPage() {
 
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} headingLevel={1} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   const today = zonedDate(Date.now(), tz);

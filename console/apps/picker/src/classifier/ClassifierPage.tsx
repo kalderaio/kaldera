@@ -1,7 +1,8 @@
 /** How the classifier's suggestions compare with analysts' final types: the confusion matrix first, then the details. */
 import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, StatTile, Table, Td, Th } from "@kalderaio/ui";
 import { zoneLabel } from "@kalderaio/wavecharts";
 import { typeInfo, useAllEvents, useEventTypes, useVolcanoes, type EventType } from "../api";
@@ -29,13 +30,12 @@ const DISAGREEMENTS_SHOWN = 200;
 export function ClassifierPage() {
   const t = useT(pickerMessages);
   const locale = useLocale();
-  const [params] = useSearchParams();
   const volcanoes = useVolcanoes();
   const types = useEventTypes();
   const current = useCurrentCatalogue();
   const catalogue = current.id;
   const covered = volcanoesOf(volcanoes.data, current.catalogue);
-  const volcano = covered.find((x) => x.id === params.get("volcano")) ?? covered[0] ?? null;
+  const { volcano, missing } = useChosenVolcano(covered);
   const tz = volcano?.timezone ?? "UTC";
   const { range, setPreset, setCustom } = useDateRange({ presets: PRESETS, defaultId: "90d", maxDays: MAX_DAYS, tz });
   const q = useAllEvents(volcano ? { volcano: volcano.id, catalogue, start: range.start, end: range.end, statuses: [...REVIEWED] } : null);
@@ -44,6 +44,7 @@ export function ClassifierPage() {
 
   if (volcanoes.isPending) return <Loading label={t("loading")} />;
   if (volcanoes.isError) return <ErrorState error={volcanoes.error} onRetry={() => volcanoes.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} reason={(name) => t("notCovered", { catalogue: current.catalogue?.display_name || catalogue, volcano: name })} headingLevel={1} action={<CatalogueSwitcher current={current} />} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   return (

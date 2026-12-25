@@ -51,7 +51,7 @@ export function BaselinesPage() {
   );
 
   return (
-    <DfmWorkspace title={t("baselinesTitle")} actions={actions} toolbar={toolbar} busy={bl.isFetching || series.isFetching}>
+    <DfmWorkspace title={t("navBaselines")} about={{ question: t("baselinesQuestion"), body: t("baselinesDescription") }} actions={actions} toolbar={toolbar} busy={bl.isFetching || series.isFetching}>
       {bl.isPending || net.isPending ? (
         <Loading label={t("loading")} />
       ) : bl.isError ? (
@@ -108,7 +108,7 @@ export function BaselinesPage() {
               </div>
             </Card>
             <Card className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:min-h-0 lg:flex-col lg:rounded-none lg:shadow-none lg:border-0">
-              <CardHeader title={pair ? t("baselineTitle", { a: pair.a, b: pair.b }) : t("baselinesTitle")} description={pair ? t("baselineSummary", { length: plain(pair.length_m / 1000, 3), rate: pm(pair.rate, pair.rate_sigma), change: signed(pair.change_mm) }) : undefined} />
+              <CardHeader title={pair ? t("baselineTitle", { a: pair.a, b: pair.b }) : t("navBaselines")} description={pair ? t("baselineSummary", { length: plain(pair.length_m / 1000, 3), rate: pm(pair.rate, pair.rate_sigma), change: signed(pair.change_mm) }) : undefined} />
               <div className="p-[min(1rem,var(--d-pad))] lg:min-h-0 lg:flex-1">
                 {series.isError ? (
                   <ErrorState error={series.error} onRetry={() => series.refetch()} />

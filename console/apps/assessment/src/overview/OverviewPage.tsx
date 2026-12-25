@@ -2,6 +2,7 @@
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import { useT } from "@kalderaio/app-sdk";
+import { VolcanoMissing } from "@kalderaio/registry";
 import { buttonClass, Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
 import { useAssessments } from "../api/assessments";
 import { useAssessmentStream } from "../api/stream";
@@ -13,7 +14,7 @@ import { VolcanoLevelCard } from "./VolcanoLevelCard";
 
 export function OverviewPage() {
   const t = useT(assessmentMessages);
-  const { query, volcano } = useVolcano();
+  const { query, volcano, missing } = useVolcano();
   const rights = useRights();
   const path = useAppPath();
   useAssessmentStream(volcano?.id ?? null);
@@ -22,6 +23,7 @@ export function OverviewPage() {
 
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} headingLevel={1} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   return (

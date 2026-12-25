@@ -13,7 +13,7 @@ import { DEPOSIT_SOURCES, DETECTOR_KINDS, POINT_KINDS, type Detector, type Downs
 import { parseGeometry, toGeoJSON } from "../model/geo";
 import { useCameras } from "../shared/cameras";
 import { FormDialog } from "../shared/FormDialog";
-import { LaharPage, useLaharPermissions, useLT, VolcanoPicker } from "../shared/frame";
+import { LaharPage, useLaharPermissions, useLT } from "../shared/frame";
 import { RiverSchematic } from "../shared/RiverSchematic";
 import { km, pointKindLabel, volume } from "../shared/ui";
 import { riverGauges, useLaharData, type LaharData } from "../shared/useLaharData";
@@ -58,7 +58,7 @@ export function SettingsPage() {
     );
   }
   return (
-    <LaharPage title={t("settingsTitle")} description={t("settingsDescription")} actions={<VolcanoPicker />}>
+    <LaharPage title={t("settingsTitle")} description={t("settingsDescription")}>
       {body}
     </LaharPage>
   );

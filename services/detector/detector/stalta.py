@@ -13,22 +13,26 @@ from .onset import History
 BAND = (1.0, 15.0)
 STA_S, LTA_S = 1.0, 30.0
 TRIGGER_ON, TRIGGER_OFF = 3.5, 1.5
+MERGE_S = 15.0
 MAX_ON_S = 300.0  # a channel's trigger longer than this is ended, so a long tremor does not hold the detector
 
 
 @dataclass(frozen=True)
 class Tuning:
-    """A volcano's detector settings: the band-pass, STA and LTA lengths, and the trigger thresholds."""
+    """A volcano's detector settings: the band-pass, STA and LTA lengths, the trigger thresholds, and merge_s. An event
+    starting within merge_s of the last one's end is the same event: rockfalls swell and fade, so the default is long;
+    a swarm's events follow each other closer than that and need it short."""
 
     band: tuple[float, float] = BAND
     sta_s: float = STA_S
     lta_s: float = LTA_S
     trigger_on: float = TRIGGER_ON
     trigger_off: float = TRIGGER_OFF
+    merge_s: float = MERGE_S
 
     @staticmethod
     def from_settings(d: dict[str, Any]) -> Tuning:
-        """From a volcano's detector settings (band_hz, sta_s, lta_s, trigger_on, trigger_off)."""
+        """From a volcano's detector settings (band_hz, sta_s, lta_s, trigger_on, trigger_off, merge_s)."""
         b = d.get("band_hz") or BAND
         return Tuning(
             band=(float(b[0]), float(b[1])),
@@ -36,6 +40,7 @@ class Tuning:
             lta_s=float(d.get("lta_s") or LTA_S),
             trigger_on=float(d.get("trigger_on") or TRIGGER_ON),
             trigger_off=float(d.get("trigger_off") or TRIGGER_OFF),
+            merge_s=float(d.get("merge_s") or MERGE_S),
         )
 
 

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Pencil } from "lucide-react";
 import { formatRelative } from "@kalderaio/app-sdk";
+import { useRecordVolcano } from "@kalderaio/registry";
 import { Button, ErrorState, Loading, Select, useNow } from "@kalderaio/ui";
 import { useCamera, useFrames, useSeries, useVolcanoes } from "../api/client";
 import { FRAME_ROI, type Camera, type Frame, type Sample } from "../api/schemas";
@@ -17,6 +18,7 @@ export function CameraPage() {
   const t = useTT();
   const sid = decodeURIComponent(useParams().sid ?? "");
   const cam = useCamera(sid);
+  useRecordVolcano(cam.data?.volcano_id);
   const perms = useThermalPermissions();
   const [editing, setEditing] = useState(false);
   const body = (() => {

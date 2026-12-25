@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, Flashbar, Loading, StatTile, useNow } from "@ka
 import { SEVERITY } from "../api/schemas";
 import { AlarmActions } from "../alarms/AlarmActions";
 import { CatchmentMap, MapLegend } from "../shared/CatchmentMap";
-import { LaharPage, useLaharPermissions, useLT, VolcanoPicker } from "../shared/frame";
+import { LaharPage, useLaharPermissions, useLT } from "../shared/frame";
 import { reasonText } from "../shared/reasons";
 import { AlarmBadge, alarmStyle, mm, useMinutesText } from "../shared/ui";
 import { riverGauges, useLaharData, type LaharData } from "../shared/useLaharData";
@@ -54,7 +54,7 @@ export function OverviewPage() {
     );
   })();
   return (
-    <LaharPage title={t("overviewTitle")} description={q.volcano ? t("overviewDescription", { volcano: q.volcano.name }) : undefined} actions={<VolcanoPicker />}>
+    <LaharPage title={t("overviewTitle")} description={q.volcano ? t("overviewDescription", { volcano: q.volcano.name }) : undefined}>
       {body}
     </LaharPage>
   );

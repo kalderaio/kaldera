@@ -3,9 +3,9 @@
  * Alerts are decision support: they never change the alert level.
  */
 import clsx from "clsx";
-import { useSearchParams } from "react-router";
 import { Check } from "lucide-react";
 import { useT } from "@kalderaio/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { usePermissions, usePlatformPermissions } from "@kalderaio/sdk";
 import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, Table, Td, Th } from "@kalderaio/ui";
 import { formatInstant, zoneLabel } from "@kalderaio/wavecharts";
@@ -19,9 +19,8 @@ import { SEVERITY_STYLE, Severity, formatMeasure, severityOf } from "./format";
 
 export function AlertsPage() {
   const t = useT(pickerMessages);
-  const [params] = useSearchParams();
   const volcanoes = useVolcanoes();
-  const volcano = volcanoes.data?.find((x) => x.id === params.get("volcano")) ?? volcanoes.data?.[0] ?? null;
+  const { volcano, missing } = useChosenVolcano(volcanoes.data);
   const rules = useAlertRules(volcano?.id ?? null);
   const firing = useAlerts(volcano?.id ?? null, "firing");
   const history = useAlerts(volcano?.id ?? null, "resolved", 50);
@@ -32,6 +31,7 @@ export function AlertsPage() {
 
   if (volcanoes.isPending) return <Loading label={t("loading")} />;
   if (volcanoes.isError) return <ErrorState error={volcanoes.error} onRetry={() => volcanoes.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} headingLevel={1} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   const order: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };

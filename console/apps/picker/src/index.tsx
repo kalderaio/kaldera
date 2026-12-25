@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { AudioLines } from "lucide-react";
 import { defineApp } from "@kalderaio/app-sdk";
+import { PerVolcano } from "@kalderaio/registry/volcanoes";
 import { pickerMessages } from "./messages";
 import { PICKER_SHORTCUTS } from "./picker/shortcuts";
 
@@ -36,19 +37,20 @@ export const app = defineApp({
   icon: AudioLines,
   contentWidth: "full",
   keywords: ["picker", "picking", "events", "catalogue", "catalog", "helicorder", "seismogram", "seismicity", "energy", "VT", "MP", "rockfall", "gempa", "peristiwa", "kegempaan", "guguran", "alert", "alerts", "peringatan", "swarm", "hypocentre", "hypocenter", "3D", "topography", "topografi", "location", "depth", "hiposenter", "kedalaman", "classifier", "suggestion", "b-value", "magnitude of completeness", "Md", "Benioff", "pengklasifikasi", "saran", "training", "research", "intern", "compare", "pelatihan", "riset", "magang", "Wood-Anderson", "ML", "focal mechanism", "beachball", "first motion", "polarity", "cross-correlation", "filter bank", "ZRT", "mekanisme fokus", "polaritas", "korelasi silang"],
+  volcano: true,
   routes: [
-    { path: "", element: <PickerPage />, layout: "workspace", density: "compact" },
+    { path: "", element: <PerVolcano><PickerPage /></PerVolcano>, layout: "workspace", density: "compact" },
     { path: "events", element: <EventsPage /> },
     { path: "events/:id", element: <EventPage /> },
     { path: "seismicity", element: <SeismicityPage />, layout: "workspace", density: "compact" },
     { path: "hypocentres", element: <HypocentresPage />, layout: "workspace", density: "compact" },
     { path: "classifier", element: <ClassifierPage /> },
     { path: "alerts", element: <AlertsPage /> },
-    { path: "catalogues", element: <CataloguesPage />, density: "compact" },
-    { path: "catalogues/:id", element: <CataloguePage />, density: "compact" },
-    { path: "catalogues/:id/compare", element: <ComparePage />, density: "compact" },
-    { path: "catalogues/:id/match", element: <MatchPage />, density: "compact" },
-    { path: "catalogues/:id/import", element: <ImportPage /> },
+    { path: "catalogues", element: <CataloguesPage />, density: "compact", volcano: false },
+    { path: "catalogues/:id", element: <CataloguePage />, density: "compact", volcano: false },
+    { path: "catalogues/:id/compare", element: <ComparePage />, density: "compact", volcano: false },
+    { path: "catalogues/:id/match", element: <MatchPage />, density: "compact", volcano: false },
+    { path: "catalogues/:id/import", element: <ImportPage />, volcano: false },
   ],
   help: {
     summary: "helpSummary",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useRecordVolcano } from "@kalderaio/registry";
 import { fetchSeries, toColumns } from "@kalderaio/sdk";
 import { Badge, Button, Checkbox, ConfirmDialog, ErrorState, Loading, Select } from "@kalderaio/ui";
 import { useRetractRun, useRun, useTemplates, useTrace } from "../api/client";
@@ -23,6 +24,7 @@ export function RunPage() {
   const { id = "" } = useParams();
   const run = useRun(id);
   const { volcano } = useVolcano();
+  useRecordVolcano(run.data?.volcano);
   const tpls = useTemplates(volcano?.id ?? null);
   const r = run.data;
   const body = (() => {

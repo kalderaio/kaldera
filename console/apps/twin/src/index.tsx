@@ -48,9 +48,9 @@ export const app = defineApp({
     { path: "impact", element: <ImpactPage /> },
     { path: "forecasts", element: <ForecastsPage /> },
     { path: "changes", element: <ChangesPage /> },
-    { path: "volcano", element: <VolcanoIndex /> },
-    { path: "volcano/:id", element: <VolcanoTwinPage />, title: "vTitle" },
-    { path: "volcano/:id/models", element: <ForwardPage />, title: "fTitle" },
+    { path: "volcano", element: <VolcanoIndex />, volcano: true },
+    { path: "volcano/:id", element: <VolcanoTwinPage />, title: "vTitle", volcano: "path" },
+    { path: "volcano/:id/models", element: <ForwardPage />, title: "fTitle", volcano: "path" },
   ],
   navigation: [
     { text: "navNetwork", path: "", end: true },

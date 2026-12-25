@@ -51,7 +51,6 @@ export const en = {
   notes: "Notes",
   rivers: "Rivers",
   river: "River",
-  volcano: "Volcano",
   summit: "Summit",
   station: "Station",
   channel: "Channel",

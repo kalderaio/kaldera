@@ -37,7 +37,7 @@ class PlatformWaveforms:
 
     def day(self, station: str, channel: str, day: date) -> tuple[np.ndarray, float] | None:
         """The day merged, gaps as NaN."""
-        from kaldera import NoDataError
+        from kaldera import NoDataError, steady
 
         net, _, sta = station.partition(".")
         start = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
@@ -51,7 +51,7 @@ class PlatformWaveforms:
 
         for tr in st:
             tr.data = np.asarray(tr.data, dtype=np.float64)
-        st.merge(method=0, fill_value=np.nan)
+        steady(st).merge(method=0, fill_value=np.nan)
         tr = st[0]
         tr.trim(UTCDateTime(start), UTCDateTime(start + timedelta(days=1)), pad=True, fill_value=np.nan)
         return np.asarray(tr.data, dtype=np.float64), float(tr.stats.sampling_rate)

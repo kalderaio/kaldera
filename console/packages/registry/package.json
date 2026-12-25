@@ -6,7 +6,8 @@
   "type": "module",
   "description": "Registry domain kit: network document, hooks, write API, record dialogs and topology view.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./volcanoes": "./src/volcanoes.ts"
   },
   "peerDependencies": {
     "@kalderaio/i18n": "0.1.0",

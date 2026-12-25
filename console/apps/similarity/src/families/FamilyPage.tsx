@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AudioWaveform, Pencil } from "lucide-react";
 import { useNotify } from "@kalderaio/app-sdk";
+import { useRecordVolcano } from "@kalderaio/registry";
 import { fetchSeries, toColumns, useStreams } from "@kalderaio/sdk";
 import { Button, Dialog, ErrorState, Field, Input, Loading, Select, Textarea } from "@kalderaio/ui";
 import { useCreateTemplate, useFamily, useMatrix, usePatchFamily, useRate, useWaveforms } from "../api/client";
@@ -21,6 +22,7 @@ export function FamilyPage() {
   const make = useCreateTemplate();
   const notify = useNotify();
   const { volcano } = useVolcano();
+  useRecordVolcano(fam.data?.volcano);
   const f = fam.data;
   const canTpl = perms.can(TEMPLATES);
   const actions = f ? (

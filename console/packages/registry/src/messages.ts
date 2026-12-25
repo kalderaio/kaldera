@@ -2,6 +2,8 @@ import { defineMessages } from "@kalderaio/i18n";
 
 export const registryMessages = defineMessages("registry", {
   en: {
+    volcanoMissing: "{app} isn't set up for {volcano}",
+    volcanoMissingBody: "It has no data or settings for this volcano. Choose another volcano in the top bar, or ask an administrator to set it up.",
     liveWatch: "Watch live",
     liveBadge: "LIVE",
     liveStop: "Stop",
@@ -459,6 +461,8 @@ export const registryMessages = defineMessages("registry", {
     "assetOsTitle": "Operating system of {tag}",
   },
   id: {
+    volcanoMissing: "{app} belum disiapkan untuk {volcano}",
+    volcanoMissingBody: "Belum ada data atau pengaturan untuk gunung api ini. Pilih gunung api lain di bilah atas, atau minta administrator menyiapkannya.",
     liveWatch: "Tonton langsung",
     liveBadge: "LANGSUNG",
     liveStop: "Berhenti",

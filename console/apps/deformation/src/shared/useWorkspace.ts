@@ -5,8 +5,7 @@ import { linkWindow } from "../model/deepLink";
 import { parseRange, rangeParams, type Preset, type Range } from "../model/range";
 
 const MEMORY = "kal.deformation.view";
-const SHARED = ["volcano", "range", "from", "to", "ref"] as const;
-const WINDOW = ["range", "from", "to"] as const;
+const SHARED = ["range", "from", "to", "ref"] as const;
 
 function remembered(): Record<string, string> {
   try {
@@ -17,14 +16,16 @@ function remembered(): Record<string, string> {
 }
 
 /**
- * The volcano, window and reference frame every page shares, in the URL (so a link reproduces the view) and
- * remembered for this tab, so the app's menu (whose links carry no query) opens the next page on the same view.
+ * The window and reference frame every page shares, in the URL (so a link reproduces the view) and remembered for
+ * this tab, so the app's menu (whose links carry no query) opens the next page on the same view. A reference station
+ * is remembered for its own volcano only. The console keeps the volcano itself.
  * Without ?ref= the reference is the volcano's own reference station.
  */
 export function useWorkspace() {
   const [raw, setParams] = useSearchParams();
   const linked = useMemo(() => linkWindow(raw, Date.now()), [raw]);
   const params = linked ?? raw;
+  const volcano = params.get("volcano") ?? "";
   const hasOwn = SHARED.some((k) => params.has(k));
   useEffect(() => {
     if (linked) {
@@ -32,7 +33,7 @@ export function useWorkspace() {
       return;
     }
     if (hasOwn) {
-      const keep: Record<string, string> = {};
+      const keep: Record<string, string> = { volcano };
       for (const k of SHARED) if (params.get(k)) keep[k] = params.get(k)!;
       try {
         sessionStorage.setItem(MEMORY, JSON.stringify(keep));
@@ -42,11 +43,11 @@ export function useWorkspace() {
       return;
     }
     const mem = remembered();
-    if (Object.keys(mem).length === 0) return;
     const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(mem)) next.set(k, v);
+    for (const k of SHARED) if (mem[k] && (k !== "ref" || (mem.volcano ?? "") === volcano)) next.set(k, mem[k]);
+    if (next.toString() === params.toString()) return;
     setParams(next, { replace: true });
-  }, [hasOwn, linked, params, setParams]);
+  }, [hasOwn, linked, params, setParams, volcano]);
 
   const key = SHARED.map((k) => params.get(k) ?? "").join("|");
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,14 +82,6 @@ export function useWorkspace() {
     setPreset: (p: Preset) => set(rangeParams({ preset: p })),
     setSpan: (from: number, to: number) => set(rangeParams({ from, to })),
     setReference: (r: string) => set({ ref: r === ownReference ? "" : r }),
-    volcano: stations.data?.volcano.id ?? params.get("volcano") ?? "",
-    volcanoes: stations.data?.volcanoes ?? [],
-    /** Another volcano keeps the window; its stations, lines and reference are its own. */
-    setVolcano: (id: string) => {
-      const next = new URLSearchParams();
-      for (const k of WINDOW) if (params.get(k)) next.set(k, params.get(k)!);
-      next.set("volcano", id);
-      setParams(next, { replace: true });
-    },
+    volcano: stations.data?.volcano.id ?? volcano,
   };
 }

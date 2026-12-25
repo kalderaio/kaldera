@@ -1,15 +1,14 @@
-/** The volcano the pages show (?volcano=, else the first), and who the user is and may do. */
-import { useSearchParams } from "react-router";
+/** The volcano the pages show (chosen in the top bar), and who the user is and may do. */
+import { useChosenVolcano } from "@kalderaio/registry";
 import { useCurrentApp, useShell } from "@kalderaio/app-sdk";
 import { resourceName, usePermissions } from "@kalderaio/sdk";
 import { useVolcanoes } from "../api/assessments";
 import { ASSESSMENT_PERMISSIONS, rightsOf } from "./format";
 
 export function useVolcano() {
-  const [params] = useSearchParams();
   const q = useVolcanoes();
-  const volcano = q.data?.find((v) => v.id === params.get("volcano")) ?? q.data?.[0] ?? null;
-  return { query: q, volcano, tz: volcano?.timezone ?? "UTC" };
+  const chosen = useChosenVolcano(q.data);
+  return { query: q, ...chosen, tz: chosen.volcano?.timezone ?? "UTC" };
 }
 
 export function useRights() {

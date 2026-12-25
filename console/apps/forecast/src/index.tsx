@@ -38,6 +38,7 @@ export const app = defineApp({
     ],
   },
   density: "compact",
+  volcano: true,
   routes: [
     { path: "", element: <OverviewPage /> },
     { path: "rules", element: <RulesPage />, density: "comfortable" },

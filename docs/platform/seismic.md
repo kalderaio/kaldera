@@ -84,7 +84,9 @@ full rules.
 | `spectral` | dataselect, vertical channel | `SS.UX0`–`SS.UXF` (SSAM), `FI.UXZ`, `DS.UXZ` (×1000) | `SPECTRAL_HTTP` :8104 |
 
 **Detection.** The detector band-passes each channel (1–15 Hz), runs recursive STA/LTA (1 s / 30 s, on 3.5, off
-1.5) and declares an event when `min_stations` stations trigger within 10 s. The ML picker runs PhaseNet (SeisBench,
+1.5) and declares an event when `min_stations` stations trigger within 10 s. An event that starts within `merge_s` (15 s) of the last
+one's end is joined to it, since rockfalls swell and fade; set 2 s or so during a swarm, or its events are counted as fewer,
+longer ones. The ML picker runs PhaseNet (SeisBench,
 `MLPICKER_WEIGHTS`, weights baked into the image) on 60 s windows every 20 s, CPU only (`MLPICKER_THREADS`). It
 keeps P picks with probability at least 0.5 and S at least 0.4; P picks on `min_stations` stations within 10 s make
 an event, and each station's first S within 30 s after its P is attached. Both post with the SDK's `post_automatic`,
@@ -111,7 +113,8 @@ and the newer version is located. NonLinLoc and GrowClust are GPL-3 programs run
 `make location-tools` (`scripts/tools/build-location-tools.sh`) into `bin/location-tools` (`LOCATOR_TOOLS`).
 Other commands: `--event <id>`, `locate`, `corrections` (station delays, applied once `corrections.enabled`).
 
-**Magnitude.** For each created or changed event: response removal to displacement, Amax per stream, ML
+**Magnitude.** For each created or changed event: response removal to displacement, Amax per stream (a stream with a gap in the
+event, or clipped flat, is left out), ML
 (`log10(Amax_µm) + c`), Md from coda duration (`a + b·log10(τ) + c·Δ`), and energy (Gutenberg–Richter 1956). The
 preferred magnitude is the first of the volcano's `magnitude.order` (default ML, then Md). `MAGNITUDE_BACKFILL`
 (24 h) is caught up at start.
@@ -276,14 +279,15 @@ Per-volcano settings live in one versioned document per volcano in the events da
 Volcanoes and read by every application from `GET /v1/volcanoes`. See
 [../architecture/settings.md](../architecture/settings.md). The seismic blocks:
 - `stations`: the volcano's stations (NET.STA) the applications work on;
-- `detector`: `enabled`, `channel` (HHZ), `min_stations` (3), `band_hz` ([1, 15]), `sta_s`, `lta_s`, `trigger_on`,
-  `trigger_off`;
+- `detector`: `enabled`, `channel` (HHZ; for mixed sensors up to four codes in order of preference, such as
+  `HHZ,EHZ,BHZ`: each station is heard on the first that sends data), `min_stations` (3), `band_hz` ([1, 15]), `sta_s`, `lta_s`, `trigger_on`,
+  `trigger_off`, `merge_s`;
 - `mlpicker`: `enabled`, `channels` (HH?), `min_stations` (3);
 - `location`: `summit`, `radius_km`, `max_depth_km`, `vp_km_s`, `vp_vs`, `method`, `model` (named, versioned
   layers; change `version` when layers change), `models`, `search`, `corrections`, `relocation`, `preference`;
 - `magnitude`: `streams`, `types`, `ml_constant`, `pre_filter`, `water_level`, `order`, `md`, `wa`;
 - `classification`: `mode`, `model`, `streams`, `mapping`, `thresholds`, `lag_s` and the measure settings;
-- `rsam`: `enabled`, `input_channel` (HHZ), `lag_s` (120); `spectral`: the same plus `ssam`, `fi` and `dsar` bands;
+- `rsam`: `enabled`, `input_channel` (HHZ, or a list as above: the first code each station has), `lag_s` (120); `spectral`: the same plus `ssam`, `fi` and `dsar` bands;
 - `alerts.rules`; `waveforms.mains_hz` for the notch filter.
 
 ## Permissions

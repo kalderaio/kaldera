@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Plus } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { VolcanoMissing } from "@kalderaio/registry";
 import { z } from "zod";
 import { zonedDate, zonedMidnight } from "@kalderaio/app-assessment/period";
 import { apiFetch, ApiError, AssistantDraftNotice, useAssistantDraft, withAssistantDraft } from "@kalderaio/sdk";
@@ -15,7 +16,6 @@ import { BASE, REPORT_KINDS, REPORT_STATUSES, reportSchema, type Report, type Re
 import { op } from "../shared/paths";
 import { usePerms } from "../shared/perms";
 import { useVolcano } from "../shared/volcano";
-import { VolcanoPicker } from "../shared/VolcanoPicker";
 import { fmt, useOT, type OT } from "../text";
 import { startFromDraft, type ReportStart } from "./assistantDraft";
 
@@ -37,7 +37,7 @@ export function ReportsPage() {
   const perms = usePerms();
   const now = useNow(60_000);
   const [params, setParams] = useSearchParams();
-  const { query, list, volcano, tz, choose } = useVolcano();
+  const { query, volcano, missing, tz } = useVolcano();
   const kind = params.get("kind") ?? "";
   const status = params.get("status") ?? "";
   const [page, setPage] = useState(0);
@@ -49,8 +49,13 @@ export function ReportsPage() {
   useEffect(() => {
     const d = assistant.draft;
     if (!d || opened.current || !query.data || !canWrite) return;
-    const want = list.find((v) => v.id === d.fields.volcano)?.id;
-    if (want && volcano?.id !== want) return choose(want);
+    const want = query.data.find((v) => v.id === d.fields.volcano)?.id;
+    if (want && volcano?.id !== want) {
+      const next = new URLSearchParams(params);
+      next.set("volcano", want);
+      setParams(next, { replace: true });
+      return;
+    }
     opened.current = true;
     setCreating(true);
   }, [assistant.draft, query.data, volcano?.id, canWrite]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,6 +71,7 @@ export function ReportsPage() {
 
   if (query.isPending) return <Loading label={t("loading")} />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+  if (missing) return <VolcanoMissing volcano={missing} app={t("appName")} headingLevel={1} />;
   if (!volcano) return <EmptyState headingLevel={1} title={t("noVolcano")} description={t("noVolcanoBody")} />;
 
   return (
@@ -75,7 +81,6 @@ export function ReportsPage() {
         description={t("reportsDescription", { volcano: volcano.display_name })}
         actions={
           <>
-            <VolcanoPicker />
             {perms.can("obslog.reports.write") && (
               <Button variant="primary" onClick={() => setCreating(true)}>
                 <Plus aria-hidden className="size-4" />

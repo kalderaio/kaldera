@@ -37,7 +37,7 @@ export const app = defineApp({
     { path: "links", element: <LinksPage /> },
     { path: "topology", element: <TopologyPage /> },
     { path: "sites/:id", element: <SitePage /> },
-    { path: "volcanoes/:id", element: <VolcanoPage /> },
+    { path: "volcanoes/:id", element: <VolcanoPage />, volcano: "path" },
   ],
   navigation: [
     { text: "navOverview", path: "", end: true },

@@ -28,7 +28,6 @@ export const en = {
   noData: "No data",
   noVolcano: "No volcano to observe",
   noVolcanoBody: "Add a volcano in the network registry, or an observation post, to start the log.",
-  volcanoLabel: "Volcano",
   sampleBadge: "Sample",
   signedShort: "Signed",
   today: "Today",

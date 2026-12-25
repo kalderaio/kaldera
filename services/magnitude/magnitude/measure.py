@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from kaldera import Client, Event, NoDataError, parse_sid, rfc3339
+from kaldera import Client, Event, NoDataError, parse_sid, rfc3339, steady
 from obspy import Inventory, UTCDateTime
 from obspy.geodetics import gps2dist_azimuth
 
@@ -17,6 +17,7 @@ PAD = 60.0  # seconds read before and after the event, so the filters settle out
 NOISE = 30.0  # seconds before the event used for the signal-to-noise ratio
 MIN_DURATION = 3.0
 EDGE = 1.0  # seconds around the event that must be free of gaps too
+MIN_CLIPPED = 200.0  # counts from peak to peak; in a smaller signal equal samples are only its resolution
 
 
 def onset(ev: Event, sid: str) -> UTCDateTime:
@@ -39,6 +40,19 @@ def distance_km(ev: Event, inv: Inventory, sid: str) -> float:
 def has_gap(gaps: list[Any], begin: UTCDateTime, end: UTCDateTime) -> bool:
     """Whether data are missing inside [begin, end]; gaps as ObsPy's Stream.get_gaps lists them."""
     return any(g[6] > 0 and g[4] < end and g[5] > begin for g in gaps)
+
+
+def clipped(x: np.ndarray) -> bool:
+    """Whether raw counts are cut off at a digitizer's limit: the largest or the smallest value held for two samples or
+    more, on three separate peaks. Analogue telemetry that saturates softly has no such flat tops and is not found."""
+    if len(x) < 2 or float(np.max(x)) - float(np.min(x)) < MIN_CLIPPED:
+        return False
+    for limit in (np.max(x), np.min(x)):
+        at = np.concatenate(([0], (np.asarray(x) == limit).astype(np.int8), [0]))
+        d = np.diff(at)
+        if np.count_nonzero(np.flatnonzero(d == -1) - np.flatnonzero(d == 1) >= 2) >= 3:
+            return True
+    return False
 
 
 def spread(values: list[float]) -> float | None:
@@ -79,7 +93,7 @@ def measure(client: Client, ev: Event, volcano: dict[str, Any], inventories: dic
             )
         except NoDataError:
             continue
-        gaps = st.get_gaps()
+        gaps = steady(st).get_gaps()
         # A straight line over a gap: zeros would be a step as large as the digitizer's offset, which reads as ground
         # motion once the instrument is removed.
         st.merge(fill_value="interpolate")
@@ -94,6 +108,8 @@ def measure(client: Client, ev: Event, volcano: dict[str, Any], inventories: dic
         if tau is not None and heard and tau >= md.smooth_s:
             mds.append(duration_magnitude(tau, distance_km(ev, inventories[sid], sid), md.a, md.b, md.c))
         if has_gap(gaps, begin - EDGE, end + EDGE):  # the peak may be in what is missing
+            continue
+        if clipped(st[0].slice(begin, end).data):  # the ground moved more than was recorded; Md does not need the peak
             continue
         disp, method = displacement(st, inventories[sid], pre_filt, water_level)
         a = amax_um(disp[0], begin, end)

@@ -7,10 +7,10 @@ from datetime import timezone
 from typing import Any
 
 import numpy as np
-from kaldera import Client, NoDataError
+from kaldera import Client, NoDataError, first_channel, steady
 from obspy import UTCDateTime
 
-Target = tuple[str, str, str]
+Target = tuple[str, str, str, str]
 
 LOG = logging.getLogger("rsam")
 MINUTE = 60
@@ -24,16 +24,18 @@ def rsam_sid(net: str, sta: str) -> str:
 
 
 def targets(client: Client, input_channel: str) -> list[Target]:
-    """(net, sta, loc) of every input channel whose station has a registered RSAM stream."""
+    """(net, sta, loc, cha) of every input channel whose station has a registered RSAM stream; cha is the first of
+    input_channel (HHZ, or HHZ,EHZ for mixed sensors) that the station has."""
     inputs = client.get_stations(level="channel", channel=input_channel)
     outputs = client.get_stations(level="channel", location=RSAM_LOC, channel=RSAM_CHA)
     have = {(n.code, s.code) for n in outputs for s in n}
     out: set[Target] = set()
     for n in inputs:
         for s in n:
+            cha = first_channel(input_channel, {c.code for c in s})
             for c in s:
-                if (n.code, s.code) in have:
-                    out.add((n.code, s.code, c.location_code))
+                if c.code == cha and (n.code, s.code) in have:
+                    out.add((n.code, s.code, c.location_code, c.code))
     return sorted(out)
 
 
@@ -68,14 +70,14 @@ def compute(
     if minutes <= 0:
         return 0
     published = 0
-    for net, sta, loc in targets(client, input_channel):
+    for net, sta, loc, cha in targets(client, input_channel):
         if stations is not None and f"{net}.{sta}" not in stations:
             continue
         try:
-            st = client.get_waveforms(net, sta, loc, input_channel, start, end)
+            st = client.get_waveforms(net, sta, loc, cha, start, end)
         except NoDataError:
             continue
-        st = st.select(network=net, station=sta, location=loc, channel=input_channel)
+        st = steady(st.select(network=net, station=sta, location=loc, channel=cha))
         if not st:
             continue
         rate = st[0].stats.sampling_rate

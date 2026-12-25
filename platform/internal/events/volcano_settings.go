@@ -32,13 +32,14 @@ const (
 // DetectorSettings tune the STA/LTA network detector on the volcano's stations.
 type DetectorSettings struct {
 	Enabled     bool       `json:"enabled"`
-	Channel     string     `json:"channel"`      // e.g. HHZ
+	Channel     string     `json:"channel"`      // HHZ, or HHZ,EHZ in order of preference for mixed sensors
 	MinStations int        `json:"min_stations"` // triggers within the coincidence window that make an event
 	BandHz      [2]float64 `json:"band_hz"`      // band-pass before STA/LTA
 	STAS        float64    `json:"sta_s"`
 	LTAS        float64    `json:"lta_s"`
 	TriggerOn   float64    `json:"trigger_on"`
 	TriggerOff  float64    `json:"trigger_off"`
+	MergeS      float64    `json:"merge_s"` // an event starting this soon after the last one ends is the same event
 }
 
 // WaveformSettings are the waveform tools' per-volcano defaults: the local mains frequency (0: unset).
@@ -56,8 +57,8 @@ type MLPickerSettings struct {
 // ProductSettings tune a minute-by-minute product (RSAM) on the volcano's stations.
 type ProductSettings struct {
 	Enabled      bool   `json:"enabled"`
-	InputChannel string `json:"input_channel"`
-	LagS         int    `json:"lag_s"` // how long after a minute ends it is computed, so late data is in
+	InputChannel string `json:"input_channel"` // as the detector's channel
+	LagS         int    `json:"lag_s"`         // how long after a minute ends it is computed, so late data is in
 }
 
 // SpectralSettings are RSAM's plus the spectral bands.
@@ -327,6 +328,7 @@ func (p *ASLSettings) check(volcanoStations []string, hasSummit bool) error {
 var (
 	stationCodeRe = regexp.MustCompile(`^[A-Z0-9]{1,8}\.[A-Z0-9-]{1,8}$`)
 	seedChannelRe = regexp.MustCompile(`^[A-Z0-9]{3}$`)
+	channelListRe = regexp.MustCompile(`^[A-Z0-9]{3}(,[A-Z0-9]{3}){0,3}$`)
 	channelPatRe  = regexp.MustCompile(`^[A-Z0-9?*]{1,3}$`)
 	volcanoIDRe   = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 )
@@ -379,14 +381,20 @@ func (v *Volcano) checkApps() error {
 		if d.TriggerOff == 0 {
 			d.TriggerOff = 1.5
 		}
-		if !seedChannelRe.MatchString(d.Channel) || d.MinStations < 1 || d.MinStations > 50 {
-			return fmt.Errorf("detector: channel is three letters or digits, min_stations 1 to 50")
+		if d.MergeS == 0 {
+			d.MergeS = 15
+		}
+		if !channelListRe.MatchString(d.Channel) || d.MinStations < 1 || d.MinStations > 50 {
+			return fmt.Errorf("detector: channel is three letters or digits, or up to four such codes with commas; min_stations 1 to 50")
 		}
 		if err := band("detector band_hz", d.BandHz); err != nil {
 			return err
 		}
 		if !(d.STAS > 0 && d.LTAS > d.STAS && d.LTAS <= 600) || !(d.TriggerOn > d.TriggerOff && d.TriggerOff > 0) {
 			return fmt.Errorf("detector: 0 < sta_s < lta_s <= 600 and trigger_on > trigger_off > 0")
+		}
+		if d.MergeS < 0.5 || d.MergeS > 60 {
+			return fmt.Errorf("detector: merge_s 0.5 to 60")
 		}
 		if d.Enabled && len(v.Stations) < d.MinStations {
 			return fmt.Errorf("detector: needs at least min_stations (%d) stations", d.MinStations)
@@ -470,8 +478,8 @@ func (p *ProductSettings) check(name string) error {
 	if p.LagS == 0 {
 		p.LagS = 120
 	}
-	if !seedChannelRe.MatchString(p.InputChannel) {
-		return fmt.Errorf("%s: input_channel is three letters or digits", name)
+	if !channelListRe.MatchString(p.InputChannel) {
+		return fmt.Errorf("%s: input_channel is three letters or digits, or up to four such codes with commas", name)
 	}
 	return lag(name, p.LagS)
 }

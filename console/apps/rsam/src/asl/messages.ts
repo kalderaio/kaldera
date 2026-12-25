@@ -2,7 +2,6 @@ import { defineMessages, useT } from "@kalderaio/app-sdk";
 
 const en = {
   loading: "Loading…",
-  volcano: "Volcano",
   noAccessTitle: "You can't see seismic sources",
   noAccessBody: "Reading source locations and reduced displacement needs the asl.sources.read permission.",
   noVolcano: "No volcano has settings yet",
@@ -156,7 +155,6 @@ const en = {
 
 const id: typeof en = {
   loading: "Memuat…",
-  volcano: "Gunung api",
   noAccessTitle: "Anda tidak dapat melihat sumber seismik",
   noAccessBody: "Membaca lokasi sumber dan perpindahan tereduksi memerlukan izin asl.sources.read.",
   noVolcano: "Belum ada gunung api yang memiliki pengaturan",

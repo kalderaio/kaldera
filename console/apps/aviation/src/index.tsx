@@ -49,7 +49,7 @@ export const app = defineApp({
     { path: "notices", element: page("aviation.notices.list", <NoticesPage />) },
     { path: "notices/:id", element: page("aviation.notices.list", <NoticePage />) },
     { path: "notices/:id/print", element: page("aviation.notices.list", <PrintPage />) },
-    { path: "observations", element: page("aviation.observations.list", <ObservationsPage />) },
+    { path: "observations", element: page("aviation.observations.list", <ObservationsPage />), volcano: true },
     { path: "settings", element: page("aviation.settings.read", <SettingsPage />) },
   ],
   navigation: [

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
 import { Lock } from "lucide-react";
 import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Select } from "@kalderaio/ui";
+import { EmptyState, ErrorState, FigureButton, Loading, PageHeader } from "@kalderaio/ui";
 import { useVolcanoes } from "../api/client";
 import type { Volcano } from "../api/schemas";
 import { similarityMessages } from "../messages";
@@ -18,30 +18,23 @@ export const RETRACT = "similarity.detections.retract";
 export const useSimPermissions = () => usePlatformPermissions([READ, LABEL, TEMPLATES, RETRACT]);
 
 /** The volcano in the address, else the first with similarity on, else the first. */
-export function useVolcano(): { volcano: Volcano | null; all: Volcano[]; set: (id: string) => void; pending: boolean; error: unknown } {
+export function useVolcano(): { volcano: Volcano | null; missing: string | null; pending: boolean; error: unknown } {
   const q = useVolcanoes();
-  const [params, setParams] = useSearchParams();
-  const all = q.data ?? [];
-  const want = params.get("volcano");
-  const volcano = all.find((v) => v.id === want) ?? all.find((v) => v.enabled) ?? all[0] ?? null;
-  const set = (id: string) => {
-    const p = new URLSearchParams(params);
-    p.set("volcano", id);
-    setParams(p, { replace: true });
-  };
-  return { volcano, all, set, pending: q.isPending, error: q.error };
+  return { ...useChosenVolcano(q.data, (v) => v.enabled), pending: q.isPending, error: q.error };
 }
 
 /** Every page: the question in the header and the answer below, for people who may read families. */
 export function SimPage({ title, description, actions, children, wide = true }: { title: string; description?: string; actions?: ReactNode; children: ReactNode; wide?: boolean }) {
   const t = useST();
   const perms = useSimPermissions();
-  const { volcano, pending, error } = useVolcano();
+  const { volcano, missing, pending, error } = useVolcano();
   const allowed = perms.can(READ);
   const body = !allowed ? (
     perms.pending ? <Loading label={t("loading")} /> : <EmptyState icon={Lock} title={t("noAccessTitle")} description={t("noAccessBody")} headingLevel={2} />
   ) : error ? (
     <ErrorState error={error} />
+  ) : missing ? (
+    <VolcanoMissing volcano={missing} app={t("appName")} />
   ) : !volcano ? (
     pending ? <Loading label={t("loading")} /> : <EmptyState title={t("noVolcano")} description={t("noVolcanoBody")} headingLevel={2} />
   ) : (
@@ -52,25 +45,11 @@ export function SimPage({ title, description, actions, children, wide = true }: 
       <PageHeader
         title={title}
         description={allowed ? description : undefined}
-        actions={
-          allowed ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <VolcanoPicker />
-              {actions}
-            </div>
-          ) : undefined
-        }
+        actions={allowed ? actions : undefined}
       />
       {body}
     </div>
   );
-}
-
-function VolcanoPicker() {
-  const t = useST();
-  const { volcano, all, set } = useVolcano();
-  if (all.length < 2 || !volcano) return null;
-  return <Select aria-label={t("volcano")} width="auto" value={volcano.id} onChange={(e) => set(e.target.value)} options={all.map((v) => ({ value: v.id, label: v.display_name }))} />;
 }
 
 export function Panel({ title, actions, children, id, className }: { title: string; actions?: ReactNode; children: ReactNode; id: string; className?: string }) {

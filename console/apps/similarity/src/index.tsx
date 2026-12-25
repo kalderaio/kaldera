@@ -30,6 +30,7 @@ export const app = defineApp({
     ],
   },
   density: "compact",
+  volcano: true,
   routes: [
     { path: "", element: <FamiliesPage /> },
     { path: "families/:id", element: <FamilyPage /> },

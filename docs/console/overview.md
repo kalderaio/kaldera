@@ -41,10 +41,14 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
 
 ### The shell
 
-- **Top bar:** console home, the **Services** menu, search (⌘K), notifications, help and the account menu (profile
+- **Top bar:** console home (the logo with the observatory's name from Settings, or "kaldera" when none is set), the **Services** menu, search (⌘K), the volcano, notifications, help and the account menu (profile
   picture, theme, sign out). The bar shows the person's picture only; their email address appears inside the
   account menu, not on screen all the time. The project selector is hidden (`showProjects`) until projects scope
   what services return.
+- **Volcano:** every page about one volcano shows the one chosen here, with its alert level in the list. The choice
+  follows from app to app, is remembered, and is in the address (`?volcano=`), so a shared link opens the sender's
+  volcano. With one volcano it is a plain name; pages about none in particular say "All volcanoes". On phones it stands
+  at the top of the page. See [build-an-app.md](build-an-app.md#pages-about-one-volcano).
 - **Inbox** (`/inbox`, `packages/shell/src/inbox`): the notifications of the last 90 days, kept by the alarms service,
   with search, filters and read state per person. The bell links to it. Everything an app sends with `notify` is kept
   there. See [alarms.md](../platform/alarms.md#the-inbox).

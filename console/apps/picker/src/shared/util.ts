@@ -58,6 +58,8 @@ export function defaultTracks(channels: Channel[], max = 8): string[] {
 export const MAX_TRACKS = 16;
 
 export type PickerSettings = {
+  /** The volcano the channels were chosen on; on another one its own stations show first. */
+  volcano: string | null;
   heliSid: string | null;
   durationH: number;
   intervalMin: number;
@@ -89,6 +91,7 @@ export type PickerSettings = {
 export type ZoneChoice = "volcano" | "utc" | "local";
 
 export const DEFAULT_SETTINGS: PickerSettings = {
+  volcano: null,
   heliSid: null,
   durationH: 12,
   intervalMin: 30,

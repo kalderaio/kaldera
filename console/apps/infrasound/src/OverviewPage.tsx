@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatDateTime, formatNumber } from "@kalderaio/i18n";
 import { useT } from "@kalderaio/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { Badge, ChartStack, EmptyState, ErrorState, Flashbar, Loading, SegmentedControl, Select, Workspace, type StackedChart } from "@kalderaio/ui";
 import { useAlarms, useArrays, useDetections, useWindows } from "./api";
 import { ArrayGeometry } from "./ArrayGeometry";
@@ -20,7 +21,8 @@ export function OverviewPage() {
   const [now] = useState(() => Date.now());
   const { from, to } = useMemo(() => span(hours, now), [hours, now]);
   const vols = arrays.data?.volcanoes ?? [];
-  const volcano = vols.find((v) => v.id === params.get("volcano"))?.id ?? vols[0]?.id ?? null;
+  const { volcano: chosen, missing } = useChosenVolcano(vols);
+  const volcano = chosen?.id ?? null;
   const mine = (arrays.data?.arrays ?? []).filter((a) => a.volcano === volcano);
   const arr = mine.find((a) => a.id === params.get("array")) ?? mine[0] ?? null;
   const windows = useWindows(arr?.id ?? null, from, to);
@@ -32,7 +34,6 @@ export function OverviewPage() {
       (p) => {
         const n = new URLSearchParams(p);
         n.set(k, v);
-        if (k === "volcano") n.delete("array");
         return n;
       },
       { replace: true },
@@ -43,6 +44,12 @@ export function OverviewPage() {
     return (
       <Workspace title={t("overviewTitle")}>
         <ErrorState error={arrays.error} onRetry={() => arrays.refetch()} />
+      </Workspace>
+    );
+  if (missing)
+    return (
+      <Workspace title={t("overviewTitle")}>
+        <VolcanoMissing volcano={missing} app={t("appName")} />
       </Workspace>
     );
   if (!volcano || !arr)
@@ -93,7 +100,6 @@ export function OverviewPage() {
       title={t("overviewTitle")}
       controls={
         <>
-          {vols.length > 1 && <Select aria-label={t("volcano")} width="auto" value={volcano} onChange={(e) => set("volcano", e.target.value)} options={vols.map((v) => ({ value: v.id, label: v.display_name }))} />}
           {mine.length > 1 && <Select aria-label={t("array")} width="auto" value={arr.id} onChange={(e) => set("array", e.target.value)} options={mine.map((a) => ({ value: a.id, label: a.label }))} />}
           <SegmentedControl
             label={t("range")}

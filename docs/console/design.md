@@ -45,7 +45,9 @@ has a wall-display mode (`/overview?wall=1`) for office and post screens.
 A page where someone changes settings and watches a chart is a `Workspace`: the bar with the title, station or
 volcano and time range is always in view, detailed settings are in a side pane, charts take the height that is left
 (`ChartStack` shares it and can enlarge one), and tables go in the pane underneath. Start with the few charts most
-people need and let them turn on the rest. Overviews, lists, forms and reports are read top to bottom and keep
+people need and let them turn on the rest. Title it with the menu's short name; the question it answers and a sentence of
+explanation go in `about`, behind the info icon, so the bar stays one row. Do not repeat the menu's links as tabs while
+the menu is open (`useSideNavigationShown`). Overviews, lists, forms and reports are read top to bottom and keep
 scrolling.
 
 Every chart can be copied as an image or saved as PNG (for slides) or SVG (editable, text stays text). `FigureButton`

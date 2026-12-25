@@ -13,7 +13,7 @@ import {
   type ShellContextValue,
 } from "@kalderaio/app-sdk";
 import { useMe, usePlatformPermissions, useSession } from "@kalderaio/sdk";
-import { Alert, AppLayout, BreadcrumbGroup, FlashbarStack, LogoMono, SideNavigation, Spinner, usePageTitleFor, useTheme, type FlashItem } from "@kalderaio/ui";
+import { Alert, AppLayout, BreadcrumbGroup, FlashbarStack, LogoMono, SideNavigation, Spinner, usePageTitleFor, useSmallScreen, useTheme, type FlashItem } from "@kalderaio/ui";
 import { format, useT } from "@kalderaio/i18n";
 import { AppBoundary } from "../AppBoundary";
 import { AssistantHost, isAssistantKey } from "../assistant/AssistantHost";
@@ -28,10 +28,12 @@ import type { AppRegistry } from "../registry";
 import { GrantedRegistry, NoAccess } from "../NoAccess";
 import { ServicesMenu } from "../ServicesMenu";
 import { TopBar } from "../topbar";
+import { VolcanoPicker } from "../topbar/VolcanoPicker";
 import { useNewRelease } from "../consoleVersion";
 import { UpdateBanner } from "../UpdateBanner";
 import { breadcrumbsFor, routeFor, toSideNav } from "./navigation";
 import { usePlatform } from "./usePlatform";
+import { useVolcanoContext } from "./useVolcanoContext";
 
 /**
  * The console frame around every page: top bar, side navigation, breadcrumbs, notifications, the command palette
@@ -75,6 +77,8 @@ export function Frame({
   const [project, setProject] = useStoredChoice("kal.project", projects);
   const [favorites, toggleFavorite] = useFavorites();
   const current = registry.findByPath(location.pathname);
+  const volcano = useVolcanoContext(current, !me.isPending);
+  const smallScreen = useSmallScreen();
   const recents = useRecents(current?.summary.id ?? null);
   const t = useT(shellMessages);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -176,7 +180,7 @@ export function Frame({
   const checking = !!current && !openAlways && me.isPending;
   const page = blocked ? (
     <NoAccess app={current!.summary.name} support={platform.support} />
-  ) : checking ? (
+  ) : volcano.hold ? null : checking ? (
     <div className="flex justify-center py-16">
       <Spinner label={t("checkingAccess")} />
     </div>
@@ -220,7 +224,6 @@ export function Frame({
   // Wall-display mode: ?wall=1 shows only the page, larger, for office and post screens. No top bar,
   // navigation or breadcrumbs, so nothing hidden stays reachable by keyboard; one link leaves the mode.
   // Not on phones: a wall display is a large screen, and a phone needs its navigation.
-  const smallScreen = typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767px)").matches;
   if (new URLSearchParams(location.search).get("wall") === "1" && !smallScreen) {
     const exit = new URLSearchParams(location.search);
     exit.delete("wall");
@@ -257,6 +260,7 @@ export function Frame({
               servicesButtonRef={servicesButton}
               onToggleServices={() => (servicesOpen ? closeServices() : setServicesOpen(true))}
               onSearch={() => setPaletteOpen(true)}
+              volcano={smallScreen ? undefined : volcano}
               projects={showProjects ? projects : []}
               project={project}
               onProject={setProject}
@@ -284,6 +288,7 @@ export function Frame({
             />
           }
           navigation={navigation}
+          context={smallScreen && (volcano.volcano || (volcano.volcanoes?.length ?? 0) > 1) ? <VolcanoPicker {...volcano} inPage /> : undefined}
           contentWidth={current?.kind === "builtin" ? (route?.contentWidth ?? current.def.contentWidth) : undefined}
           density={current?.kind === "builtin" ? (route?.density ?? current.def.density) : undefined}
           navigationOpen={navOpen}

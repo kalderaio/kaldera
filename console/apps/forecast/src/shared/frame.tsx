@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
 import { Lock, ShieldAlert } from "lucide-react";
 import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Select, Workspace, type WorkspacePane } from "@kalderaio/ui";
+import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Workspace, type WorkspacePane } from "@kalderaio/ui";
 import { useEventVolcanoes, useVolcanoes } from "../api/client";
 import type { Place, Volcano } from "../api/schemas";
 import { forecastMessages } from "../messages";
@@ -18,7 +18,7 @@ export const RULES_READ = "alarms.alarms.read";
 export const RULES_WRITE = "alarms.settings.update";
 export const useFcPermissions = () => usePlatformPermissions([READ, FITS, NOISE, RULES_READ, RULES_WRITE]);
 
-type Chosen<T> = { volcano: T | null; all: T[]; set: (id: string) => void; pending: boolean; error: unknown };
+type Chosen<T> = { volcano: T | null; missing: string | null; pending: boolean; error: unknown };
 
 /** The volcano in the address, else the first. */
 export const useVolcano = (): Chosen<Volcano> => useChosen(useVolcanoes());
@@ -33,28 +33,21 @@ function usePlaces(rules: boolean): Chosen<Place> {
 }
 
 function useChosen<T extends Place>(q: { data?: T[]; isPending: boolean; error: unknown }): Chosen<T> {
-  const [params, setParams] = useSearchParams();
-  const all = q.data ?? [];
-  const want = params.get("volcano");
-  const volcano = all.find((v) => v.id === want) ?? all[0] ?? null;
-  const set = (id: string) => {
-    const p = new URLSearchParams(params);
-    p.set("volcano", id);
-    setParams(p, { replace: true });
-  };
-  return { volcano, all, set, pending: q.isPending, error: q.error };
+  return { ...useChosenVolcano(q.data), pending: q.isPending, error: q.error };
 }
 
 /** The page's volcano for people who may read forecasts (rules: alarm criteria), else why there is nothing to show. */
 function useGate(rules: boolean): { allowed: boolean; instead: ReactNode } {
   const t = useFT();
   const perms = useFcPermissions();
-  const { volcano, pending, error } = usePlaces(rules);
+  const { volcano, missing, pending, error } = usePlaces(rules);
   const allowed = perms.can(rules ? RULES_READ : READ);
   const instead = !allowed ? (
     perms.pending ? <Loading label={t("loading")} /> : <EmptyState icon={Lock} title={t("noAccessTitle")} description={t("noAccessBody")} headingLevel={2} />
   ) : error ? (
     <ErrorState error={error} />
+  ) : missing ? (
+    <VolcanoMissing volcano={missing} app={t("appName")} />
   ) : !volcano ? (
     pending ? <Loading label={t("loading")} /> : <EmptyState title={t("noVolcano")} description={t("noVolcanoBody")} headingLevel={2} />
   ) : null;
@@ -69,14 +62,7 @@ export function FcPage({ title, description, actions, children, rules = false }:
       <PageHeader
         title={title}
         description={allowed ? description : undefined}
-        actions={
-          allowed ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <VolcanoPicker rules={rules} />
-              {actions}
-            </div>
-          ) : undefined
-        }
+        actions={allowed ? actions : undefined}
       />
       {instead ?? children}
     </div>
@@ -88,17 +74,10 @@ export function FcWorkspace({ title, actions, side, bottom, children }: { title:
   const { instead } = useGate(false);
   if (instead) return <Workspace title={title}>{instead}</Workspace>;
   return (
-    <Workspace title={title} controls={<VolcanoPicker rules={false} />} actions={actions} side={side} bottom={bottom}>
+    <Workspace title={title} actions={actions} side={side} bottom={bottom}>
       {children}
     </Workspace>
   );
-}
-
-function VolcanoPicker({ rules }: { rules: boolean }) {
-  const t = useFT();
-  const { volcano, all, set } = usePlaces(rules);
-  if (all.length < 2 || !volcano) return null;
-  return <Select aria-label={t("volcano")} width="auto" value={volcano.id} onChange={(e) => set(e.target.value)} options={all.map((v) => ({ value: v.id, label: v.display_name }))} />;
 }
 
 /** The notice every forecast carries: a trend of one precursor, not a prediction to act on alone. */

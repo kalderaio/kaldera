@@ -34,8 +34,8 @@ export const app = defineApp({
   },
   routes: [
     { path: "", element: <RsamPage />, layout: "workspace", contentWidth: "full" },
-    { path: "sources", element: <SourcesPage />, contentWidth: "full" },
-    { path: "sources/calibration", element: <CalibrationPage />, contentWidth: "full" },
+    { path: "sources", element: <SourcesPage />, contentWidth: "full", volcano: true },
+    { path: "sources/calibration", element: <CalibrationPage />, contentWidth: "full", volcano: true },
   ],
   navigation: [
     { text: "navRsam", path: "", end: true },

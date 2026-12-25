@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from kaldera import Client, Event, NoDataError, parse_sid
+from kaldera import Client, Event, NoDataError, parse_sid, steady
 from obspy import Trace, UTCDateTime
 from scipy.signal import hilbert, welch
 from scipy.stats import kurtosis
@@ -137,7 +137,7 @@ def read(client: Client, sid: str, t1: UTCDateTime, t2: UTCDateTime) -> Trace | 
         st = client.get_waveforms(net, sta, loc, cha, t1, t2)
     except NoDataError:
         return None
-    st.merge(fill_value="interpolate")  # zeros would make a step as large as the digitizer's offset
+    steady(st).merge(fill_value="interpolate")  # zeros would make a step as large as the digitizer's offset
     return st[0] if st else None
 
 
