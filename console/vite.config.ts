@@ -137,6 +137,7 @@ const devProxy = Object.fromEntries(
 const developer = developerContent({
   root: join(__dirname, ".."),
   index: "docs/README.md",
+  languages: ["id"],
   openapi: "contracts/openapi",
   permissions: "contracts/authz/permissions.yaml",
   model: "contracts/authz/model.fga",

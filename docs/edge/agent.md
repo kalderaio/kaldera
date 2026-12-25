@@ -91,7 +91,7 @@ Your own module needs the kaldera modules; until they are published, build insid
 
 - The agent: `deploy/systemd/kaldera-agent.service`. It listens on `/run/kaldera/agent.sock`.
 - For remote access, prepare the station's sshd with `deploy/station/prepare-station.sh`: see
-  [Remote access](remote-access.md).
+  [Remote access](station-access.md).
 - Your program, supervised and updated by the agent: see [Deploying programs](fleet.md#deploying-programs). This is the
   usual way.
 - Your program, by hand: install it as `/usr/local/bin/<name>` and run `systemctl enable --now kaldera-program@<name>`
@@ -119,7 +119,7 @@ The agent gzips JSON bodies of 512 bytes or more (`Content-Encoding: gzip`), whi
 satellite links; `AGENT_UPLINK_GZIP=off` turns it off. Every platform service accepts gzip bodies and refuses any
 other encoding with 415. A handler's body limit applies to the decompressed bytes, and no body may decompress past
 256 MiB. High-rate seismic waveforms do not pass through the agent: they arrive as miniSEED from the office gateways
-([seismic.md](../platform/seismic.md)). The uplink is behind one interface (`edge/internal/uplink`), so changing the
+([seismic.md](../seismology/seismic.md)). The uplink is behind one interface (`edge/internal/uplink`), so changing the
 transport does not touch drivers, programs or the buffer.
 
 ## Station logs

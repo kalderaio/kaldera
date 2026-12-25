@@ -1,7 +1,7 @@
-import { Link, useParams } from "react-router";
-import { ArrowLeft, ArrowRight, BookOpen, Clock } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { PageHeader } from "@kalderaio/ui";
+import { Link, useParams, useSearchParams } from "react-router";
+import { ArrowLeft, ArrowRight, BookOpen, Clock, Languages } from "lucide-react";
+import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
+import { Alert, PageHeader } from "@kalderaio/ui";
 import type { Guide } from "../content/library";
 import { useBase, useDeveloper } from "../content/useContent";
 import { headings } from "../markdown/parse";
@@ -13,6 +13,7 @@ export const minutes = (words: number) => Math.max(1, Math.round(words / 200));
 
 function GuideCard({ g, n }: { g: Guide; n: number }) {
   const t = useT(messages);
+  const foreign = g.lang !== useLocale();
   const sections = headings(g.blocks).filter((h) => h.level === 2).length;
   return (
     <Link to={g.id} className="group flex min-w-0 flex-col rounded-xl border border-line bg-surface p-5 shadow-card transition-colors hover:border-accent/60">
@@ -20,7 +21,7 @@ function GuideCard({ g, n }: { g: Guide; n: number }) {
         <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft font-mono text-sm font-bold text-accent">
           {String(n).padStart(2, "0")}
         </span>
-        <h2 className="type-subheading min-w-0 text-fg group-hover:text-accent">{g.title}</h2>
+        <h2 lang={g.lang} className="type-subheading min-w-0 text-fg group-hover:text-accent">{g.title}</h2>
       </div>
       <p className="mt-3 line-clamp-3 flex-1 text-sm text-fg-muted">{g.blurb}</p>
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-subtle">
@@ -32,6 +33,12 @@ function GuideCard({ g, n }: { g: Guide; n: number }) {
           <BookOpen aria-hidden className="size-3.5" />
           {t("sectionCount", { count: sections })}
         </span>
+        {foreign && (
+          <span className="inline-flex items-center gap-1">
+            <Languages aria-hidden className="size-3.5" />
+            {t("inEnglish")}
+          </span>
+        )}
       </div>
     </Link>
   );
@@ -69,14 +76,17 @@ export function GuidesPage() {
 export function GuidePage() {
   const t = useT(messages);
   const base = useBase();
+  const locale = useLocale();
+  const [params] = useSearchParams();
   const { section, id: name = "" } = useParams();
   const id = section ? `${section}/${name}` : name;
   return (
     <WithContent>
       {(dev) => {
         const i = dev.guides.findIndex((g) => g.id === id);
-        const g = dev.guides[i];
-        if (!g) return <NotFound what={id} back={`${base}/guides`} backLabel={t("guidesTitle")} />;
+        const own = dev.guides[i];
+        const g = (params.get("lang") === "en" && own?.english) || own;
+        if (!g || !own) return <NotFound what={id} back={`${base}/guides`} backLabel={t("guidesTitle")} />;
         const prev = dev.guides[i - 1];
         const next = dev.guides[i + 1];
         const title = g.blocks.findIndex((b) => b.kind === "heading");
@@ -84,14 +94,34 @@ export function GuidePage() {
         return (
           <Reader
             blocks={body}
+            lang={g.lang}
             header={
               <>
                 <BackLink to={`${base}/guides${g.section ? `#${g.section}` : ""}`} label={dev.sections.find((s) => s.id === g.section)?.title ?? t("guidesTitle")} />
                 <PageHeader title={g.title} description={g.blurb} />
-                <p className="-mt-4 mb-6 flex items-center gap-1.5 text-xs text-fg-subtle">
-                  <Clock aria-hidden className="size-3.5" />
-                  {t("readingTimeWords", { minutes: minutes(g.words), words: formatNumber(g.words) })}
+                <p className="-mt-4 mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-subtle">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock aria-hidden className="size-3.5" />
+                    {t("readingTimeWords", { minutes: minutes(g.words), words: formatNumber(g.words) })}
+                  </span>
+                  {(own.english || own.lang !== locale) && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Languages aria-hidden className="size-3.5" />
+                      {own.english ? (
+                        <Link to={{ search: g === own ? "?lang=en" : "" }} className="text-link hover:underline">
+                          {t(g === own ? "readEnglish" : "readTranslation")}
+                        </Link>
+                      ) : (
+                        t("notTranslated")
+                      )}
+                    </span>
+                  )}
                 </p>
+                {g.stale && (
+                  <div className="mb-6 max-w-[46rem]">
+                    <Alert type="warning" header={t("staleTitle")}>{t("staleBody")}</Alert>
+                  </div>
+                )}
               </>
             }
             footer={
@@ -102,7 +132,7 @@ export function GuidePage() {
                       <ArrowLeft aria-hidden className="size-3.5" />
                       {t("previous")}
                     </span>
-                    <span className="mt-1 block font-medium text-fg group-hover:text-accent">{prev.title}</span>
+                    <span lang={prev.lang} className="mt-1 block font-medium text-fg group-hover:text-accent">{prev.title}</span>
                   </Link>
                 ) : (
                   <span />
@@ -113,7 +143,7 @@ export function GuidePage() {
                       {t("next")}
                       <ArrowRight aria-hidden className="size-3.5" />
                     </span>
-                    <span className="mt-1 block font-medium text-fg group-hover:text-accent">{next.title}</span>
+                    <span lang={next.lang} className="mt-1 block font-medium text-fg group-hover:text-accent">{next.title}</span>
                   </Link>
                 )}
               </nav>

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MockApi, registerMockApi, setToken, clearToken } from "@kalderaio/sdk";
 import { resolveHref, rewriteLinks, slug } from "./content/links";
 import { guideBlurbs, toLibrary } from "./content/library";
-import { orderGuides } from "./build/contentPlugin";
+import { orderGuides, readTranslation } from "./build/contentPlugin";
 import { headings, parseMarkdown } from "./markdown/parse";
 import { tokenize } from "./markdown/highlight";
 import { baseFor, deref, exampleOf, flatten, groupOf, toService, typeLabel, unitOf, type JsonObject } from "./api/openapi";
@@ -117,6 +117,40 @@ describe("guides", () => {
     });
     expect(lib.guides.map((g) => [g.id, g.title, g.blurb])).toEqual([["s/a", "Alpha", "First."], ["t/b", "Beta", "More."]]);
     expect(lib.sections.map((s) => [s.id, s.guides.map((g) => g.id)])).toEqual([["s", ["s/a"]], ["t", ["t/b"]]]);
+  });
+
+  it("shows a translation where there is one, with the English anchors, and English elsewhere", () => {
+    const lib = toLibrary(
+      {
+        index: "",
+        guides: [{ id: "s/a", section: "s", source: "# Alpha\n\nText.\n\n## First part\n\nMore." }, { id: "s/b", section: "s", source: "# Beta" }],
+        sections: [{ id: "s", title: "Section" }],
+        sdks: [],
+        translations: {
+          id: {
+            index: "| [b.md](dev:guide/s/b) | Kedua. |",
+            sections: [{ id: "s", title: "Bagian" }],
+            guides: [{ id: "s/a", section: "s", source: "# Alfa\n\n[ke bawah](#bagian-pertama)\n\n## Bagian pertama\n\nLagi.", stale: true }],
+          },
+        },
+      },
+      "id",
+    );
+    const [a, b] = lib.guides;
+    expect(lib.sections[0]!.title).toBe("Bagian");
+    expect([a!.title, a!.lang, a!.stale, a!.english?.title]).toEqual(["Alfa", "id", true, "Alpha"]);
+    expect(headings(a!.blocks).map((h) => h.id)).toEqual(["alpha", "first-part"]);
+    expect(a!.source).toContain("[ke bawah](#first-part)");
+    expect([b!.title, b!.lang, b!.blurb, b!.english]).toEqual(["Beta", "en", "Kedua.", undefined]);
+  });
+
+  it("knows a translation whose English guide has changed since", () => {
+    const english = "# Alpha\n";
+    const text = "<!-- Translated from ../../s/a.md version 017b70af1737 -->\n\n# Alfa\n";
+    expect(readTranslation(text, english).source).toBe("# Alfa\n");
+    expect(readTranslation(text, `${english}More.\n`).stale).toBe(true);
+    expect(readTranslation("# Alfa\n", english)).toEqual({ source: "# Alfa\n", stale: true });
+    expect(readTranslation(text, english).stale).toBe(false);
   });
 });
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LifeBuoy } from "lucide-react";
 import type { Region } from "@kalderaio/app-sdk";
 import { useT } from "@kalderaio/i18n";
+import { Logo } from "@kalderaio/ui";
 import { fetchConsoleVersion, isDevRelease, type ConsoleVersion } from "../consoleVersion";
 import { helpMessages } from "./messages";
 import { Section } from "./Section";
@@ -21,7 +22,7 @@ function useConsoleVersion(): ConsoleVersion {
   return v;
 }
 
-/** The platform release this installation runs, the region, and whom to ask. */
+/** The product and the release this installation runs, the region, and whom to ask. */
 export function AboutSection({ region, support }: { region: Region; support?: ConsoleSupport }) {
   const t = useT(helpMessages);
   const served = useConsoleVersion();
@@ -30,9 +31,11 @@ export function AboutSection({ region, support }: { region: Region; support?: Co
   const hasSupport = !!(support && (support.name || support.email || support.phone || support.url));
   return (
     <Section icon={LifeBuoy} title={t("about")}>
+      <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-fg">
+        <Logo size={20} decorative />
+        {version ? t("productVersion", { version }) : t("productDev")}
+      </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-fg-muted">{t("version")}</dt>
-        <dd className={version ? "font-mono" : undefined}>{version ?? t("versionDev")}</dd>
         {commit && (
           <>
             <dt className="text-fg-muted">{t("commit")}</dt>

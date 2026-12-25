@@ -57,7 +57,7 @@ function TocList({ entries, active, search }: { entries: Entry[]; active: string
   );
 }
 
-export function Reader({ blocks, header, aside, footer }: { blocks: Block[]; header: ReactNode; aside?: ReactNode; footer?: ReactNode }) {
+export function Reader({ blocks, header, aside, footer, lang }: { /** The text's language, when it may differ from the console's. */ lang?: string; blocks: Block[]; header: ReactNode; aside?: ReactNode; footer?: ReactNode }) {
   const t = useT(messages);
   const base = useBase();
   const { search } = useLocation();
@@ -82,7 +82,7 @@ export function Reader({ blocks, header, aside, footer }: { blocks: Block[]; hea
             </div>
           </details>
         )}
-        <article className="max-w-[46rem]">
+        <article lang={lang} className="max-w-[46rem]">
           <Markdown blocks={blocks} base={base} />
         </article>
         {footer}

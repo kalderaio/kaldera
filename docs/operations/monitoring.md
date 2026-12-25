@@ -5,7 +5,7 @@ same probe endpoints, and the health service reads them along with watermarks, K
 what it finds into incidents. Open incidents reach the on-call team through the alarm board.
 
 The console shows the results: Stream health (incidents and history), Event streams (Kafka), Storage (stores and
-growth) and the Overview. All read the health service at `/api/health/`. Reading needs `health.platform.read`.
+growth) and the Situation board. All read the health service at `/api/health/`. Reading needs `health.platform.read`.
 
 ## The health service
 
@@ -109,7 +109,7 @@ its subject. It clears when the incident resolves.
 Severity follows the root cause: a service, gateway, acquisition server or anything in the data-services layer is
 high; a single stream is low; everything else is medium. The seeded routing rule "Platform health" sends health
 alarms of medium and above to the platform team with notification on. Change it in the Alarms app; see
-[Alarms](../platform/alarms.md).
+[Alarms](../duty/alarms.md).
 
 ## Logs
 

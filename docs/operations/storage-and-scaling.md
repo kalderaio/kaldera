@@ -181,7 +181,7 @@ traffic; on SIGTERM they release their Lease, and the standby takes over within 
 
 | Kind | Workloads | Signal | Limits |
 |---|---|---|---|
-| Stateless APIs | console, dataapi, fdsnws, events, ingest, iam, openfga, registry, device, fleet, logs, access, planner, broadcast, deformation, live | CPU of the service's container at 70% (HPA, `autoscaling/v2`); memory at 80% too for dataapi and fdsnws | 2 at least; 3 to 8 at most (`deploy/k8s/base/autoscaling/hpa.yaml`) |
+| Stateless APIs | console, dataapi, fdsnws, events, ingest, iam, openfga, registry, device, fleet, logs, access, planner, broadcast, deformation, twin, aviation, obslog, lahar, gas, alarms, live | CPU of the service's container at 70% (HPA, `autoscaling/v2`); memory at 80% too for dataapi and fdsnws | 2 at least; 3 to 8 at most (`deploy/k8s/base/autoscaling/hpa.yaml`) |
 | Kafka consumer groups | projector (groups `projector`, `projector-segments`) | consumer lag (KEDA ScaledObject): 5000 telemetry rows or 500 segment records per replica | 2 to 6, below the 24 partitions of `telemetry.v1` |
 | Kafka consumer groups | wavearchive (group `wavearchive`) | consumer lag (KEDA ScaledObject): 20000 records per replica | 2 to 8, below the 24 partitions of `waveform.mseed.v1` |
 | Elected (active and standby) | detector, mlpicker, magnitude, locator, classifier, rsam, spectral, qc, health | none: one replica works and one stands by | 2 replicas, fixed |
@@ -223,6 +223,7 @@ may start. The standby stays warm, so a takeover is fast:
   back, so both hold the minutes and flags of every stream and either answers `/v1/qc/streams`. Only the leader
   stores. The standby holds back its last minutes and stores them when it takes over, and `qc_minute` keeps one row
   per stream and minute. QC therefore scales up, with more CPU per pod, and not out.
+- health: both evaluate the same signals and serve the same report. Only the leader posts to the owners' webhooks.
 
 **Sizing qc.** Both replicas do the full work, so size them alike, and size the node so it can hold one. CPU grows
 with the samples per second across the network (every record is decoded), memory with the number of streams (each
@@ -231,7 +232,6 @@ set in a busy hour, set the CPU request to that peak plus half, and the memory l
 both in the overlay as stations are added, and check that the latest minutes in `/v1/qc/streams` stay within a few
 minutes of real time (the grace is 2 minutes by default; it is part of QC's tuning, a settings document). A pod that no longer fits on one node is the limit of
 this design.
-- health: both evaluate the same signals and serve the same report. Only the leader posts to the owners' webhooks.
 
 The Leases are created by the pods, not kept in Git: ArgoCD would undo every renewal. `kubectl get lease -n
 kaldera-platform` shows who leads.

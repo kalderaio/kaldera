@@ -86,6 +86,8 @@ jobs:
           cache-dependency-path: console/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Point out translated guides that are out of date
+        run: node ../scripts/tools/docs-translations.mjs
 
   console-test:
     name: Console tests (${{ matrix.shard }}/4)

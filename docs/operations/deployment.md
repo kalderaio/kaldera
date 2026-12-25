@@ -30,7 +30,7 @@ is air-gapped: images, charts and packages come from internal mirrors.
 | `deploy/station/` | `prepare-station.sh`: a station's SSH server for remote access through the agent |
 | `deploy/openstack/` | The OpenStack profile ([below](#openstack)): OpenTofu, kubeadm for VMs, the site's values, StorageClasses, overlays |
 | `deploy/capi/` | Cluster API on OpenStack, for when the platform manages several clusters |
-| `deploy/local/` | The local development stack (see [development.md](../getting-started/running.md)) |
+| `deploy/local/` | The local development stack (see [running.md](../getting-started/running.md)) |
 
 `make check` renders every overlay; run it before committing a change here.
 
@@ -62,20 +62,20 @@ the bare-metal profile; on OpenStack, steps 1 to 3 are replaced by [OpenStack](#
 
 Things the waves cannot do for themselves. Tick them off in this order:
 
+- [ ] **OpenStack only: the first `kube-system/cloud-config` Secret**, by hand, before ArgoCD (step 5 under
+  [OpenStack](#openstack)). The nodes stay tainted and Cinder cannot make volumes until it exists.
 - [ ] **ClickHouse cold bucket** (before wave 0). Create the bucket for ClickHouse's `cold` volume the same way as the
   other buckets (an object user on Ceph, or the cloud's S3 on OpenStack).
 - [ ] **OpenBao `clickhouse/cold-s3`** (before wave 0): `endpoint` (the full URL with bucket and prefix), `access-key`,
   `secret-key`. ClickHouse does not start without it ([ClickHouse](storage-and-scaling.md#clickhouse)).
-- [ ] **OpenStack only: the first `kube-system/cloud-config` Secret**, by hand, before ArgoCD (step 5 under
-  [OpenStack](#openstack)). The nodes stay tainted and Cinder cannot make volumes until it exists.
 - [ ] **IAM's token signing keys** (before wave 1). Generate the pair with `iam keys generate private.pem
   public-keys.json` on an administrator's machine, store `private.pem` at `iam/signing-private-key` (property
   `private.pem`) and `public-keys.json` at `iam/signing-public-keys` (property `public-keys.json`), then delete the
   local `private.pem` ([Token signing keys](secrets.md#token-signing-keys)).
-- [ ] **Service tokens and their grants** (after IAM is up). Issue each service's IAM token in the Access app,
-  store it at the OpenBao path its service doc names, and grant its roles there. For example, the twin
+- [ ] **Service tokens and their grants** (after IAM is up). Issue each service's IAM token in Identity & access,
+  store it at the OpenBao path its service doc names, and grant its roles in the same app. For example, the twin
   (`platform/twin-service-token`) needs viewer and precise-location reader of the platform and viewer of its
-  catalogue ([twin.md](../platform/twin.md)).
+  catalogue ([twin.md](../analysis/twin.md)).
 
 ### Sync waves
 
@@ -87,6 +87,7 @@ Things the waves cannot do for themselves. Tick them off in this order:
 | 0 | data (PostgreSQL, ClickHouse), streaming (Kafka), loki, alloy | `deploy/data`, `deploy/strimzi/overlays/office`; Loki and Alloy are Helm charts from Harbor |
 | 1 | platform (every service, its PKI, policies) | `deploy/k8s/overlays/office` |
 | 1 | remote-access (Headscale) | `deploy/remote-access/headscale` |
+| 1 | notebooks (JupyterHub) | `deploy/k8s/notebooks` |
 
 Only `platform` prunes: removing a storage or data resource from git must never delete data. Each service's
 migration Job runs before the service starts ([Schema migrations](releases.md#schema-migrations)).
@@ -106,7 +107,7 @@ to an earlier list.
 
 ## Operators
 
-Installed in this order; each manages the custom resources in this repository.
+Each manages the custom resources in this repository. ArgoCD installs them in [waves](#sync-waves).
 
 | # | Operator | Namespace | Manages |
 |---|---|---|---|
@@ -180,7 +181,7 @@ lahar and gas setup) moves between sites as a reviewed bundle: see [Site data bu
 
 ## Live video
 
-The live video relay ([cameras](../platform/cameras.md)) needs, besides its OpenBao keys, an address on the office network that viewers'
+The live video relay ([cameras](../measurements/cameras.md)) needs, besides its OpenBao keys, an address on the office network that viewers'
 browsers can reach on port 8189 (UDP and TCP). Set it in the office overlay, in both the `live-relay-media`
 Service and `MTX_WEBRTCADDITIONALHOSTS`. Cameras are pulled over TCP.
 
@@ -340,7 +341,8 @@ with the OpenStack provider (CAPO) creates them from `deploy/capi`:
    (`clouds.yaml`, `cacert`), set the variables listed at the top of `cluster-template.yaml` (`WORKER_MIN` and
    `WORKER_MAX` bound the cluster-autoscaler) and run
    `clusterctl generate cluster <name> --target-namespace <name> --from deploy/capi/cluster-template.yaml | kubectl apply -f -`.
-4. When its API answers, bootstrap it from step 4 on (CNI, cloud-config, the cloud controller manager, Cinder,
+4. When its API answers, bootstrap it like [OpenStack](#openstack), from step 4 on but without `kubeadm init` and the
+   joins, which Cluster API has already done (CNI, cloud-config, the cloud controller manager, Cinder,
    ArgoCD with `root-openstack.yaml`).
 
 The cluster-autoscaler for each cluster runs in the management cluster, in the cluster's namespace, and reads the

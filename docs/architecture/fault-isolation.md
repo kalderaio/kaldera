@@ -189,7 +189,7 @@ clock. The stream layer runs quality checks (noise level against the station's b
 detectors, GNSS lock from status blocks), and attributes the result to the **equipment** (layer 1), not to delivery.
 A sensor fault is a field problem even though the data arrived perfectly.
 
-In the current build the health service reads the qc service's flags ([noise-qc.md](../platform/noise-qc.md)). A QC
+In the current build the health service reads the qc service's flags ([noise-qc.md](../seismology/noise-qc.md)). A QC
 fault on a stream whose data arrives becomes a field-layer incident: on the station for GPS lock, on the channel for
 flatline, dead or persistent clipping. A critically low battery on a station still delivering is a station incident
 ("will stop when it runs out"); on a station already silent it is added to that incident's evidence. A stopped stream

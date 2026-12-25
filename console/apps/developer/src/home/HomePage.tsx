@@ -105,7 +105,7 @@ function Overview({ dev }: { dev: Developer }) {
                     <li key={g.id}>
                       <Link to={`${base}/guides/${g.id}`} className="flex items-center gap-2 text-sm text-fg-muted hover:text-accent">
                         <FileText aria-hidden className="size-3.5 shrink-0 text-fg-subtle" />
-                        <span className="truncate">{g.title}</span>
+                        <span lang={g.lang} className="truncate">{g.title}</span>
                       </Link>
                     </li>
                   ))}

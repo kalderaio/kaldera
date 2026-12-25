@@ -27,7 +27,7 @@ The main KV paths:
 | `clickhouse/*` | ClickHouse users and the cold-tier bucket | ClickHouse and its clients (projector, wavearchive, fdsnws, dataapi, qc, health) |
 | `openfga/preshared-key` | OpenFGA's client key | every service that checks permissions |
 | `pki/region-ca` | the region's internal CA | services that verify internal TLS, such as the object store's |
-| `platform/assistant-service-token`, `platform/assistant-provider` | the assistant's IAM service token (used only to ask IAM for delegated tokens), and its model provider's key: the Claude API key or the on-site model server's token, only on sites that turn a provider on | the assistant ([AI assistant](../platform/assistant.md)) |
+| `platform/assistant-service-token`, `platform/assistant-provider` | the assistant's IAM service token (used only to ask IAM for delegated tokens), and its model provider's key: the Claude API key or the on-site model server's token, only on sites that turn a provider on | the assistant ([AI assistant](../analysis/assistant.md)) |
 | `platform/*` (other keys) | encryption keys and provider credentials: live video, broadcast, alert routing, fleet release keys, remote access | the owning service |
 | `federation/<region>` | MirrorMaker 2 certificates | the national region |
 
@@ -45,7 +45,7 @@ token issued by IAM.
 
 ## Service tokens
 
-A service's token is issued by IAM, not written by hand. A platform owner issues it in the console's Access app
+A service's token is issued by IAM, not written by hand. A platform owner issues it in the console's Identity & access
 (Service tokens, kind service, subject such as `qc` or `stations-reader`), grants the subject what it needs, and
 stores the token at the service's `platform/...` path in OpenBao. Tokens can be listed and revoked in the same page;
 see [Authentication and authorization](../architecture/auth.md).
@@ -106,7 +106,7 @@ and its https origin, in the site's overlay; renaming the console's host invalid
 
 **Lost factors.** The person uses a recovery code, then sets up a new factor and replaces the codes in their
 profile. Without one, an administrator confirms who they are out of band (in person or by a call back to a known
-number), then resets their second factors on their page in the Access app. The reset is audited as `mfa.reset`;
+number), then resets their second factors on their page in Identity & access. The reset is audited as `mfa.reset`;
 review those entries weekly.
 
 **Break-glass.** Each installation keeps two administrator accounts that are not anyone's daily account, for when
@@ -124,7 +124,7 @@ every administrator has lost their factors or IAM's policy locks people out duri
 5. Test both accounts every quarter, and when the console's host changes, which invalidates the passkeys.
 
 External apps registered in IAM are learnt by every service that checks app tokens, with one IAM service token for
-`service:apps-reader` (it needs no grants). After IAM is up, issue it once from the console's Access app (Service
+`service:apps-reader` (it needs no grants). After IAM is up, issue it once from the console's Identity & access (Service
 tokens, kind service, subject `apps-reader`) and store it at `platform/iam-apps-reader-token` (property `token`);
 External Secrets mounts it from `iam-apps-reader-token`. Until it is there, tokens of external apps are refused;
 first-party apps are not affected.

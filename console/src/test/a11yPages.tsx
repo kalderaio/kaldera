@@ -1287,6 +1287,7 @@ const PAGES = [
   "/developer?q=catalogue",
   "/developer/guides",
   "/developer/guides/console/overview",
+  "/developer/guides/getting-started/running",
   "/developer/guides/architecture/auth",
   "/developer/api",
   "/developer/api?q=%2Fv1%2Fevents",

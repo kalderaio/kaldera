@@ -18,7 +18,7 @@ Open <http://localhost:5173> and sign in as `admin@kaldera.local` / `dev-admin-p
 
 Everything else is in [docs/](docs/README.md), also shown in the console's Developer app:
 [repository layout](docs/getting-started/repository.md), [getting started](docs/getting-started/running.md),
-[architecture](docs/architecture/overview.md), [platform services](docs/platform/seismic.md),
+[architecture](docs/architecture/overview.md), [seismology](docs/seismology/seismic.md),
 [console](docs/console/overview.md), [edge](docs/edge/agent.md) and [operations](docs/operations/deployment.md).
 
 ## Licence

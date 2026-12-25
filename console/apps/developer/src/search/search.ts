@@ -23,7 +23,7 @@ export function buildIndex(lib: Library, services: Service[], permissions: Permi
   const out: Entry[] = [];
   const sectionTitle = new Map(lib.sections.map((s) => [s.id, s.title]));
   for (const g of lib.guides) {
-    out.push({ kind: "guide", title: g.title, context: sectionTitle.get(g.section) ?? "", to: `guides/${g.id}`, text: `${g.blurb} ${g.summary}` });
+    out.push({ kind: "guide", title: g.title, context: sectionTitle.get(g.section) ?? "", to: `guides/${g.id}`, text: `${g.blurb} ${g.summary} ${g.english?.title ?? ""}` });
     for (const h of headings(g.blocks)) if (h.level >= 2 && h.level <= 3) out.push({ kind: "section", title: plain(h.text), context: g.title, to: `guides/${g.id}#${h.id}`, text: "" });
   }
   for (const s of services) {

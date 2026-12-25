@@ -129,7 +129,7 @@ take both from the token (`auth.Token.AuditWho`); IAM's audit trail has a `via` 
 `GET /v1/audit?via=`.
 
 **Recovery.** A person who lost every factor uses a recovery code. Failing that, an administrator resets their
-second factors in the Access app (`DELETE /v1/users/{email}/mfa`, needing the administrator's own recent factor,
+second factors in Identity & access (`DELETE /v1/users/{email}/mfa`, needing the administrator's own recent factor,
 audited as `mfa.reset`); they set one up again at their next sign-in. Every enrolment, removal, regeneration, use of
 a recovery code, sign-in verification and step-up is audited (`mfa.*`). Break-glass accounts are in
 [secrets.md](../operations/secrets.md).
@@ -183,7 +183,7 @@ shows nothing. The presets (`GET /v1/presets`, applied with `POST /v1/presets/{i
 administrator, operator, viewer, analyst, volcano analyst, seismologist, staff, and three narrower ones. Guest gets the
 overview, cameras and help apps and listed stations; external researcher gets the picker, notebooks and help, listed
 stations and the official catalogue; intern gets the picker, network and help and reads every station. An external
-researcher or intern picks in a catalogue of their own ([seismic](../platform/seismic.md)).
+researcher or intern picks in a catalogue of their own ([seismic](../seismology/seismic.md)).
 
 ## Classification and data policy
 
@@ -191,7 +191,7 @@ Two controls apply on top of roles:
 
 - **Classification** on every resource (`public`, `internal`, `restricted`). Precise
   coordinates of field sites, room plans and staff locations are `restricted` and need
-  `field.sites.readPreciseLocation`. The API returns coarsened geometry (for example rounded to 1 km) to everyone else.
+  `registry.sites.readPreciseLocation`. The API returns coarsened geometry (for example rounded to 1 km) to everyone else.
   The API enforces this, never the console.
 - **DataPolicy** on networks, streams and datasets: licence (for example CC BY 4.0), embargo period, citation
   and DOI (FDSN assigns DOIs to networks), and external sharing (FDSNWS, EPOS, WOVOdat). Query and export

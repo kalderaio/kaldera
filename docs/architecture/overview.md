@@ -29,23 +29,23 @@ the Developer app's API pages, built from `contracts/openapi/`.
 | `events` | 8099 | The event catalogue, alerts and assessments. |
 | `fleet` | 8100 | Station agent releases and their staged rollout. |
 | `logs` | 8103 | Reads logs from Loki for the console (`logs.lines.read`); stations push their lines to it. |
-| `planner` | 8112 | The work plan: tasks, survey plans and their pages, maintenance of the registry's places and equipment ([planner.md](../platform/planner.md)). `planner seed` writes the demo's plan. |
-| `broadcast` | 8114 | Contacts, templates and broadcasts sent by email, WhatsApp, SMS and Telegram; every channel simulated in the demo ([broadcast.md](../platform/broadcast.md)). `broadcast seed` writes the demo's contacts and messages. |
-| `twin` | 8115 | The digital twin: every node's condition over time, dependencies, impact and forecasts ([twin.md](../platform/twin.md)). |
-| `aviation` | 8117 | Volcano observatory notices for aviation (VONA): compose, the two-person rule, sending through Broadcast and an AFTN stub, notices frozen once sent ([aviation.md](../platform/aviation.md)). `aviation seed` writes sample notices. |
-| `access` | 8108 | Remote access: short-lived SSH certificates for servers and sessions to stations ([remote-access.md](../operations/remote-access.md)). |
-| `lahar` | 8116 | Rivers, gauges, flow detectors and lahar warnings ([lahar.md](../platform/lahar.md)). |
-| `obslog` | 8118 | The observation log, shifts and periodic reports ([obslog.md](../platform/obslog.md)). |
-| `alarms` | 8119 | The alarm board, routing, the on-call rota and escalation ([alarms.md](../platform/alarms.md)). |
-| `gas` | 8120 | Gas geochemistry: DOAS, MultiGAS, samples and the gas alarm ([gas.md](../platform/gas.md)). |
+| `planner` | 8112 | The work plan: tasks, survey plans and their pages, maintenance of the registry's places and equipment ([planner.md](../duty/planner.md)). `planner seed` writes the demo's plan. |
+| `broadcast` | 8114 | Contacts, templates and broadcasts sent by email, WhatsApp, SMS and Telegram; every channel simulated in the demo ([broadcast.md](../duty/broadcast.md)). `broadcast seed` writes the demo's contacts and messages. |
+| `twin` | 8115 | The digital twin: every node's condition over time, dependencies, impact and forecasts ([twin.md](../analysis/twin.md)). |
+| `aviation` | 8117 | Volcano observatory notices for aviation (VONA): compose, the two-person rule, sending through Broadcast and an AFTN stub, notices frozen once sent ([aviation.md](../duty/aviation.md)). `aviation seed` writes sample notices. |
+| `access` | 8108 | Remote access: short-lived SSH certificates for servers and sessions to stations ([server-access.md](../operations/server-access.md)). |
+| `lahar` | 8116 | Rivers, gauges, flow detectors and lahar warnings ([lahar.md](../measurements/lahar.md)). |
+| `obslog` | 8118 | The observation log, shifts and periodic reports ([obslog.md](../duty/obslog.md)). |
+| `alarms` | 8119 | The alarm board, routing, the on-call rota and escalation ([alarms.md](../duty/alarms.md)). |
+| `gas` | 8120 | Gas geochemistry: DOAS, MultiGAS, samples and the gas alarm ([gas.md](../measurements/gas.md)). |
 | `assistant` | 8128 | The AI assistant: private conversations answered by a model provider (off by default) through the platform's read routes, with the person's delegated token; streams turns as server-sent events, counts usage against per-person and per-site daily limits, and keeps conversations for the settings' retention. |
 | `inventory` | | Command-line import (SeisComP, StationXML, with a dry-run diff) into the registry's stream inventory, and its export. |
 
 The applications in `services/` are Python: the seismic chain (detector, ML picker, locator on 8102, magnitude,
-classifier, RSAM, spectral; see [seismic.md](../platform/seismic.md)), deformation (8113, GNSS with PRIDE PPP-AR,
-tilt, EDM; [deformation.md](../platform/deformation.md)), similarity (8121), ASL (8122), forecast (8124), thermal
+classifier, RSAM, spectral; see [seismic.md](../seismology/seismic.md)), deformation (8113, GNSS with PRIDE PPP-AR,
+tilt, EDM; [deformation.md](../measurements/deformation.md)), similarity (8121), ASL (8122), forecast (8124), thermal
 (8125), infrasound (8126) and momenttensor (8127). `services/_template/` starts a new one. Each has a guide under
-[platform/](../platform/seismic.md).
+[platform/](../seismology/seismic.md).
 
 Every Go service is built on `platform/internal/server`, which gives them the same behaviour:
 

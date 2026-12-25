@@ -109,7 +109,7 @@ The fields are `observatory` (`name` up to 80 characters, `short_name` up to 24)
 `notice` (`text` up to 300 characters, `tone` `info` or `warning`); an empty value means the product default. The
 routes are `GET /v1/settings/public` (no token; no contacts and no notice), `GET /v1/settings` and
 `PUT /v1/settings` (409 with the current document when someone saved first; a save that changes nothing makes no
-version). The shell shows the short name beside the wordmark and in the window title, the full name on the sign-in
+version). The shell shows the short name in the top bar ("kaldera" when none is set) and in the window title, the full name on the sign-in
 page, the notice under the top bar on every page, and the support contact in the help drawer's About section. The
 default language and theme apply to users who have not chosen their own.
 
@@ -155,5 +155,5 @@ volcanoes are at the top. Editing needs `events.settings.update`; without it the
 Other apps edit their own service's documents with the same shared panels from `@kalderaio/sdk`: Stream health
 (QC tuning and health rules), Deformation and Infrasound.
 
-See also [Platform model](platform-model.md), [Noise and QC](../platform/noise-qc.md),
-[Thermal](../platform/thermal.md), [Infrasound](../platform/infrasound.md) and [Alarms](../platform/alarms.md).
+See also [Platform model](platform-model.md), [Noise and QC](../seismology/noise-qc.md),
+[Thermal](../measurements/thermal.md), [Infrasound](../measurements/infrasound.md) and [Alarms](../duty/alarms.md).

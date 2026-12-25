@@ -7,13 +7,17 @@
  * Guides are found by folder: every Markdown file under the index's folder, its section the first folder below it.
  * Sections and guides follow the order the index links them in; others follow, by name. A guide's title is its first
  * heading, a section's title the index heading above its first link.
+ *
+ * A translation is a file at the same path under the language's folder (`docs/id/` for Indonesian). Its first line names
+ * the version of the English file it was made from (scripts/tools/docs-translations.mjs writes it).
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { CORE_SCHEMA, load } from "js-yaml";
 import type { Plugin } from "vite";
 import { rewriteLinks } from "../content/links";
-import type { ApiBase, Content, Doc, NavSection, Section } from "../content/types";
+import type { ApiBase, Content, Doc, NavSection, Section, Translation } from "../content/types";
 
 /** A piece of an SDK page: a whole file, one section of a guide, or a Rust crate's doc comment. */
 export type SdkPart = { file: string; heading?: string; section?: string; rustdoc?: boolean };
@@ -23,6 +27,8 @@ export type DeveloperContentOptions = {
   root: string;
   /** The documentation index, at the top of the guides' folder. */
   index: string;
+  /** Languages with a folder of translations beside the English guides, by locale. */
+  languages?: string[];
   openapi: string;
   permissions: string;
   model: string;
@@ -84,6 +90,15 @@ export function orderGuides(index: string, files: string[]): { files: string[]; 
 
 const sectionOf = (f: string) => (f.includes("/") ? f.slice(0, f.indexOf("/")) : "");
 
+/** A file's version, as a translation's first line names it. The same as in scripts/tools/docs-translations.mjs. */
+const version = (text: string) => createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex").slice(0, 12);
+
+/** A translation's text without its version line, and whether its English file has changed since. */
+export function readTranslation(text: string, english: string): { source: string; stale: boolean } {
+  const m = /^<!-- Translated from \S+ version ([0-9a-f]{12}) -->\s*/.exec(text);
+  return { source: m ? text.slice(m[0].length) : text, stale: m?.[1] !== version(english) };
+}
+
 /** The part of a Markdown file under `heading`, without the heading line, up to the next heading as high. */
 function section(md: string, heading: string): string {
   const lines = md.split("\n");
@@ -136,6 +151,7 @@ function rustdoc(src: string): string {
 export function developerContent(o: DeveloperContentOptions): Plugin {
   const abs = (p: string) => join(o.root, p);
   const guidesDir = dirname(o.index);
+  const languages = (o.languages ?? []).filter((l) => existsSync(join(abs(guidesDir), l, basename(o.index))));
 
   function build(watch: (file: string) => void): Content {
     const read = (p: string) => {
@@ -151,6 +167,11 @@ export function developerContent(o: DeveloperContentOptions): Plugin {
     const targets: Record<string, string> = { [o.index]: "dev:guides", [guidesDir]: "dev:guides", [o.openapi]: "dev:api" };
     for (const s of sections) if (s.id) targets[`${guidesDir}/${s.id}`] = `dev:guides#${s.id}`;
     for (const p of guideFiles) targets[p] = `dev:guide/${guideId(p)}`;
+    for (const l of languages) {
+      targets[`${guidesDir}/${l}`] = targets[`${guidesDir}/${l}/${basename(o.index)}`] = "dev:guides";
+      for (const s of sections) if (s.id) targets[`${guidesDir}/${l}/${s.id}`] = `dev:guides#${s.id}`;
+      for (const f of guideRel) targets[`${guidesDir}/${l}/${f}`] = `dev:guide/${f.replace(/\.md$/, "")}`;
+    }
     for (const p of specFiles) targets[p] = `dev:api/${stem(p)}`;
     targets[o.permissions] = "dev:authorization";
     targets[o.model] = "dev:authorization";
@@ -164,6 +185,22 @@ export function developerContent(o: DeveloperContentOptions): Plugin {
     }
 
     const doc = (p: string): Doc => ({ id: guideId(p), section: sectionOf(guideId(p)), source: rewriteLinks(read(p), p, targets) });
+
+    const translation = (l: string): Translation => {
+      const from = (f: string) => {
+        const p = `${guidesDir}/${l}/${f}`;
+        const { source, stale } = readTranslation(read(p), read(`${guidesDir}/${f}`));
+        return { source: rewriteLinks(source, p, targets), stale };
+      };
+      const files = translated(l);
+      const orphan = files.find((f) => !guideRel.includes(f));
+      if (orphan) throw new Error(`developer content: ${guidesDir}/${l}/${orphan} translates a guide that does not exist`);
+      return {
+        index: from(basename(o.index)).source,
+        sections: translatedSections(l, read, guideRel),
+        guides: files.map((f) => ({ id: f.replace(/\.md$/, ""), section: sectionOf(f), ...from(f) })),
+      };
+    };
 
     const specs = specFiles.map((p) => {
       const id = stem(p);
@@ -204,6 +241,7 @@ export function developerContent(o: DeveloperContentOptions): Plugin {
       index: rewriteLinks(read(o.index), o.index, targets),
       guides: guideFiles.map(doc),
       sections,
+      translations: Object.fromEntries(languages.map((l) => [l, translation(l)])),
       specs,
       routes,
       model: read(o.model),
@@ -213,9 +251,16 @@ export function developerContent(o: DeveloperContentOptions): Plugin {
   }
 
   function guidesIn(index: string) {
-    const files = mdFiles(abs(guidesDir)).filter((f) => `${guidesDir}/${f}` !== o.index);
+    const files = mdFiles(abs(guidesDir)).filter((f) => `${guidesDir}/${f}` !== o.index && !languages.includes(sectionOf(f)));
     return orderGuides(index, files);
   }
+
+  /** The guides a language has, as paths relative to its folder. */
+  const translated = (l: string) => mdFiles(join(abs(guidesDir), l)).filter((f) => f !== basename(o.index));
+
+  /** Section titles from a language's index, whose links to guides not translated yet lead up to the English ones. */
+  const translatedSections = (l: string, read: (p: string) => string, files: string[]) =>
+    orderGuides(read(`${guidesDir}/${l}/${basename(o.index)}`).replaceAll("](../", "]("), files).sections;
 
   /** Sections with their guides' ids and titles, for the side navigation. */
   function nav(watch: (file: string) => void): NavSection[] {
@@ -224,11 +269,14 @@ export function developerContent(o: DeveloperContentOptions): Plugin {
       return readFileSync(abs(p), "utf8");
     };
     const { files, sections } = guidesIn(read(o.index));
+    const titleIn = (dir: string, f: string) => firstHeading(read(`${dir}/${f}`)) || basename(f, ".md");
+    const other = languages.map((l) => ({ l, has: new Set(translated(l)), sections: new Map(translatedSections(l, read, files).map((s) => [s.id, s.title])) }));
     return sections.map((s) => ({
       ...s,
+      titles: Object.fromEntries(other.map((o) => [o.l, o.sections.get(s.id) ?? s.title])),
       guides: files
         .filter((f) => sectionOf(f) === s.id)
-        .map((f) => ({ id: f.replace(/\.md$/, ""), title: firstHeading(read(`${guidesDir}/${f}`)) || basename(f, ".md") })),
+        .map((f) => ({ id: f.replace(/\.md$/, ""), title: titleIn(guidesDir, f), titles: Object.fromEntries(other.filter((o) => o.has.has(f)).map((o) => [o.l, titleIn(`${guidesDir}/${o.l}`, f)])) })),
     }));
   }
 

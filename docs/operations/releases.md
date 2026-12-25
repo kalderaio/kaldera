@@ -224,7 +224,8 @@ and merged back to `main`.
 
 A site upgrades with one line. With the bundle imported, change the release in its overlay's `components:` (for
 example `deploy/k8s/overlays/office/kustomization.yaml`) from `../../../releases/v1.3.2` to `../../../releases/v1.4.0`,
-run `make check`, and push to the site's Git server. ArgoCD runs the migrations first, then the waves above. Rolling
+run `make check`, and push to the site's Git server. ArgoCD runs the migrations first, then the
+[waves](deployment.md#sync-waves). Rolling
 back is reverting that commit; the previous release's images are still in Harbor. A release whose migrations changed
 the schema in a way the previous one cannot read says so in its notes, and its rollback is a forward fix instead.
 

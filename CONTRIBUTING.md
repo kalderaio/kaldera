@@ -30,4 +30,19 @@ and testing. Before a pull request:
 - leave out credentials, real station access details and personal data. Examples use `example.org` addresses and made-up
   names.
 
+## Translating a guide
+
+English is the version of record. An Indonesian translation is a file at the same path under `docs/id/`, so
+`docs/measurements/gas.md` becomes `docs/id/measurements/gas.md`. To add or update one:
+- keep the same headings in the same order, and the same commands; translate the text and the comments in code;
+- link to the Indonesian file where there is one, otherwise to the English one, which is a folder further up;
+- when it matches the English guide, run `node scripts/tools/docs-translations.mjs --done <file>`. This writes the
+  English version it was made from into its first line.
+
+When the English guide changes later, the Developer app marks the translation as possibly out of date.
+`make docs-translations` lists those, and the guides not translated yet. A change to an English guide does not have to
+wait for its translation.
+
+## Security problems
+
 Report security problems privately, as [SECURITY.md](SECURITY.md) describes, not in an issue or a pull request.

@@ -19,7 +19,7 @@ python scripts/replay/compare.py            # two to four minutes; --only detect
 ```
 
 The report is `.state/replay/results/report.md`, with each step's numbers beside it as JSON. The results and what they
-mean are in [validation.md](../../docs/platform/validation.md#replay-of-a-real-eruption).
+mean are in [validation.md](../../docs/seismology/validation.md#replay-of-a-real-eruption).
 
 `python scripts/replay/catalogue.py` writes the published events, picks and magnitudes to
 `.state/replay/catalogue.quakeml`. Import that file into a catalogue of kind external (Picker, Catalogues, Import) to

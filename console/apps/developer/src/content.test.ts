@@ -6,7 +6,7 @@ import content from "virtual:developer-content";
 import nav from "virtual:developer-nav";
 import { resolveHref } from "./content/links";
 import { prepare } from "./content/useContent";
-import { headings, parseMarkdown } from "./markdown/parse";
+import { headings, parseMarkdown, type Block } from "./markdown/parse";
 import { app } from "./index";
 
 const dev = prepare(content);
@@ -15,7 +15,7 @@ const repo = join(__dirname, "../../../..");
 describe("bundled content", () => {
   it("has guides in sections, every guide titled by its first heading, and every spec parsed", () => {
     expect(dev.guides.length).toBeGreaterThan(20);
-    expect(dev.sections.map((s) => s.id)).toEqual(["getting-started", "architecture", "platform", "console", "edge", "operations"]);
+    expect(dev.sections.map((s) => s.id)).toEqual(["getting-started", "architecture", "seismology", "measurements", "duty", "analysis", "console", "edge", "operations"]);
     expect(dev.guides.filter((g) => !g.section || g.title === g.id).map((g) => g.id)).toEqual([]);
     expect(content.specs.filter((s) => s.error).map((s) => `${s.id}: ${s.error}`)).toEqual([]);
     expect(dev.services.every((s) => s.operations.length > 0)).toBe(true);
@@ -38,7 +38,24 @@ describe("bundled content", () => {
     expect(unknown).toEqual([]);
   });
 
-  it("every link in the documentation resolves: to a page and a heading that exist, or to a file in the repository", () => {
+  it("translates the guides' text, not their structure or commands, and names the menu in the reader's language", () => {
+    const indonesian = prepare(content, "id");
+    expect(indonesian.guides.map((g) => g.id)).toEqual(dev.guides.map((g) => g.id));
+    expect(indonesian.sections[0]!.title).toBe("Memulai");
+    // The words of a command without its comments, which are translated.
+    const commands = (bs: Block[]) => bs.flatMap((b) => (b.kind === "code" ? b.text.split("\n").map((l) => l.replace(/(^|\s+)(#|\/\/)\s.*$/, "").trimEnd()) : []));
+    const current = indonesian.guides.filter((g) => g.english && !g.stale);
+    for (const g of current) {
+      expect(headings(g.blocks).map((h) => [h.level, h.id]), g.id).toEqual(headings(g.english!.blocks).map((h) => [h.level, h.id]));
+      expect(commands(g.blocks), g.id).toEqual(commands(g.english!.blocks));
+    }
+    const menu = new Map(nav.flatMap((s) => s.guides.map((g) => [g.id, g.titles.id ?? g.title])));
+    expect(indonesian.guides.filter((g) => menu.get(g.id) !== g.title).map((g) => g.id)).toEqual([]);
+  });
+
+  it.each(["en", "id"])("every link in the documentation resolves (%s): to a page and a heading that exist, or to a file in the repository", (lang) => {
+    const dev = prepare(content, lang);
+    const index = lang === "en" ? content.index : content.translations[lang]!.index;
     const anchors = new Map<string, Set<string>>();
     for (const g of dev.guides) anchors.set(`guides/${g.id}`, new Set(headings(g.blocks).map((h) => h.id)));
     for (const s of dev.services) anchors.set(`api/${s.id}`, new Set());
@@ -46,7 +63,7 @@ describe("bundled content", () => {
     for (const page of ["api", "sdks", "authorization"]) anchors.set(page, new Set());
     anchors.set("guides", new Set(dev.sections.map((s) => s.id)));
     const broken: string[] = [];
-    const docs = [...content.guides.map((d) => [`guides/${d.id}`, d.source]), ...content.sdks.map((d) => [`sdks/${d.id}`, d.source]), ["index", content.index]];
+    const docs = [...dev.guides.filter((g) => !g.stale).map((g) => [`guides/${g.id}`, g.source]), ...content.sdks.map((d) => [`sdks/${d.id}`, d.source]), ["index", index]];
     for (const [from, source] of docs) {
       for (const m of source!.replace(/```[\s\S]*?```/g, "").matchAll(/\]\(((?:dev:|#)[^)\s]+)\)/g)) {
         const r = resolveHref(m[1]!, "");

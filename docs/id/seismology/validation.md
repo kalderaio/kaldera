@@ -1,0 +1,123 @@
+<!-- Translated from ../../seismology/validation.md version f18104b6842e -->
+
+# Memeriksa perhitungan ilmiah terhadap ObsPy
+
+Perhitungan seismik di layanan dan di konsol diperiksa terhadap ObsPy 1.5 dan SciPy, pada data sintetis yang jawabannya
+diketahui bilamana ada. Pemeriksaan ini berjalan bersama pengujian unit, sehingga perubahan yang menggeser suatu hasil
+menggagalkan build.
+
+Artinya, aritmetikanya sesuai dengan perangkat lunak acuan. Pemeriksaan ini tidak mengalibrasi apa pun: konstanta ML,
+rumus Md, model kecepatan, atau ambang alarm tetap harus ditentukan observatorium untuk gunung apinya sendiri.
+
+## Apa yang dibandingkan
+
+| Perhitungan | Di mana | Acuan | Kesesuaian yang disyaratkan |
+|---|---|---|---|
+| Filter Butterworth | `platform/internal/dsp` | SciPy `sosfilt` | 1e-9 dari puncak |
+| PPSD | `platform/internal/ppsd` | ObsPy `PPSD` | 1 dB (median) |
+| STA/LTA rekursif | `services/detector` | ObsPy `recursive_sta_lta` | lihat `test_detector.py` |
+| STA/LTA, notch, pencuplikan ulang di konsol | `wavecharts/src/dsp` | detektor, SciPy | lihat `signal.test.ts` |
+| Penghilangan respons (kecepatan, perpindahan, percepatan) | `wavecharts/src/dsp` | ObsPy `remove_response` | 0,5 % dari puncak |
+| Jejak Wood-Anderson | `wavecharts/src/dsp` | perpindahan ObsPy dan `paz_to_freq_resp` | 0,5 % dari puncak |
+| Amax untuk ML | `services/magnitude` | ObsPy `remove_response`; gerakan tanah yang diketahui | 0,1 %; 3 % |
+| RSAM | `services/rsam` | ObsPy `slide` dan `detrend` | persis, dalam cacah |
+| SSAM, indeks frekuensi, DSAR | `services/spectral` | filter lolos pita ObsPy, 8 corner, fase nol | 5 % (pita mulai 1 Hz); 0,03 untuk indeks |
+| Waktu P pertama dan sudut tinggal | `wavecharts/src/dsp/takeoff.ts` | ObsPy TauP, model berlapis, 0,5 sampai 90 km | 0,5 %, 0,3° |
+| Rotasi ke N-E dan R-T | `wavecharts/src/dsp/rotate.ts` | ObsPy `rotate2zne`, `rotate_ne_rt` | 1e-9 |
+| Gerak partikel | `wavecharts/src/dsp/polarization.ts` | ObsPy `flinn` | 0,2° |
+| Spektrum Welch | `wavecharts/src/dsp/spectrum.ts` | SciPy `welch` | 0,1 % |
+| Bidang nodal dan bidang bantu, sumbu P, T, dan N | `services/momenttensor`, `focal.ts` | ObsPy `mt2plane`, `aux_plane`, `mt2axes` | 0,05° sampai 0,1° |
+| Back-azimuth dan kecepatan semu larik | `services/infrasound` | ObsPy `array_processing` | 1°, 1,5 % |
+| Jarak dan azimut | penentu lokasi, infrasonik, konsol | ObsPy `gps2dist_azimuth` (WGS84) | 0,7 %, 0,5° |
+
+Pengujian layanan adalah `tests/test_obspy.py` di setiap layanan. Nilai acuan konsol dibuat secara luring oleh
+`response_ref.py`, `signal_ref.py`, dan `tools_ref.py` di `console/packages/wavecharts/src/testdata`; jalankan lagi
+hanya jika sebuah metode berubah.
+
+## Kesalahan yang ditemukan
+
+- **Celah terbaca sebagai gerakan tanah.** Layanan magnitudo mengisi celah dengan nol. Pada digitizer yang memiliki
+  offset, itu menjadi lonjakan, dan setengah detik yang hilang di dalam sebuah peristiwa terbaca sebagai ML 1,9, padahal
+  seharusnya 0,9. Aliran yang memiliki celah di dalam peristiwa kini tidak disertakan dalam ML, dan aliran yang memiliki
+  celah antara jendela derau dan akhir koda tidak disertakan dalam Md. Celah di tempat lain disambung dengan garis
+  lurus. Ukuran pengklasifikasi dan korelasi relokasi menyambung celah dengan cara yang sama, dan inversi tensor momen
+  tidak menyertakan stasiun yang memiliki celah di jendelanya.
+- **Celah ikut ditumpuk sebagai derau.** Korelasi harian untuk dv/v hanya menyimpan tanda setiap cuplikan, sehingga
+  celah berubah menjadi derau berukuran penuh. Celah kini dibiarkan kosong, dan jendela yang cuplikannya kurang dari 90
+  % tidak ditumpuk.
+- **Redaman Wood-Anderson.** Konsol memasangkan perbesaran 2080 dengan redaman 0,8. Uhrhammer dan Collins (1990)
+  mengukur dan menganjurkan 2080 dengan 0,7; redaman 0,8 adalah pasangan nilai lama 2800. ML terlalu rendah sampai 0,06
+  di sekitar 1 Hz, dan kurang dari 0,01 di atas 5 Hz. `estimate_wood_anderson_amplitude` milik ObsPy sendiri masih
+  memakai 0,8, sehingga berbeda sebesar itu.
+
+Hasil yang disimpan sebelum perbaikan ini tetap memakai nilai lamanya. Untuk periode yang memiliki celah, ukur kembali
+peristiwanya dengan `--replay START END` milik layanan magnitudo, dan hitung ulang dv/v dari halaman perubahan
+kecepatan.
+
+## Perbedaan yang diketahui
+
+- **Bumi datar dan bulat.** Jarak dihitung pada bola atau bidang datar lokal, bukan elipsoid WGS84. Perbedaannya sampai
+  0,7 % dalam radius 30 km, jauh di bawah ketidakpastian model kecepatan gunung api.
+- **Pita spektral** memiliki tepi yang tajam dalam domain frekuensi, sehingga amplitudo sebuah pita berbeda beberapa
+  persen dari hasil filter Butterworth, dan lebih besar lagi jika filternya lebih landai.
+- **Rektilinearitas** memakai rumus Jurkevics (1988), 1 - (λ2 + λ3) / 2λ1. `flinn` di ObsPy memakai 1 - √(λ2 / λ1),
+  sehingga kedua angka itu tidak dapat saling dipertukarkan.
+- **ML dari layanan** adalah log10(Amax dalam µm) ditambah konstanta per gunung api, tanpa suku jarak. Ini cocok untuk
+  jaringan yang dekat dengan lubang letusannya. ML Wood-Anderson dari analis di aplikasi Peristiwa seismik memiliki suku
+  jarak.
+
+## Pemutaran ulang erupsi nyata
+
+`scripts/replay` menjalankan kode detektor, penentu lokasi, magnitudo, dan RSAM pada 25 jam erupsi tahun 2009 Gunung
+Redoubt, Alaska, lalu membandingkan hasilnya dengan katalog yang diterbitkan Alaska Volcano Observatory (USGS Data
+Series 531). Jendela itu memuat 1130 peristiwa terbitan pada 10 stasiun, sebuah swarm dangkal, dan letusan pertama.
+Skrip dan sumber datanya dijelaskan di `scripts/replay/README.md`. Ini tidak berjalan bersama pengujian unit; jalankan
+setelah mengubah layanan-layanan tersebut.
+
+Pengaturan bawaan, kecuali model kecepatan, yang diambil dari katalog terbitan itu sendiri, dan `merge_s` detektor
+sebesar 2 s:
+
+| Apa | Hasil |
+|---|---|
+| Lokasi, pick analis, model berlapis | 1129 dari 1130 berhasil ditentukan lokasinya; median selisih episenter 0,4 km; median selisih kedalaman -0,2 km, sebaran 1,4 km |
+| Lokasi, pick analis, ruang-setengah bawaan | median selisih episenter 0,7 km; kedalaman lebih dangkal 2,1 km |
+| Lokasi, pick dari detektor sendiri | 540 peristiwa; median selisih episenter 2,6 km |
+| Deteksi | 593 dari 1130 peristiwa memiliki deteksinya sendiri (sekitar 166 akan terjadi secara kebetulan), 498 berada di dalam deteksi yang lebih panjang, 39 tidak terdeteksi |
+| Waktu pemicuan terhadap P dari analis, jika selisihnya dalam 1 s | median terlambat 0,02 sampai 0,06 s di delapan stasiun, 0,30 s di RSO |
+| ML | seluruh 1129 peristiwa; median selisih 0,12, sebaran 0,24, kemiringan 0,73, korelasi 0,70 |
+| Md, rumus bawaan yang belum dikalibrasi | median selisih 0,77, sebaran 0,75, korelasi 0,23 |
+| RSAM pada letusan pertama (06:38 UTC) | lebih dari tiga kali tingkat sebelumnya pada menit yang sama di 6 dari 10 stasiun, semenit kemudian di stasiun ketujuh |
+
+RED dan RDJH naik kurang dari tiga kali pada 06:38 dan baru melampauinya 24 menit kemudian, pada sinyal yang lebih kuat
+pukul 07:02. RSO sudah terpotong oleh swarm dan tidak pernah mencapainya.
+
+### Masalah yang ditemukan dan sudah diperbaiki
+
+- **Laju cuplik yang bergeser menggagalkan magnitudo.** Digitizer lama melaporkan laju seperti 99,9995 Hz yang sedikit
+  berubah antar-rekaman. ObsPy menolak menggabungkan rekaman seperti itu, sehingga 16 peristiwa tidak mendapat
+  magnitudo. Kode pengklasifikasi, relokasi, tensor momen, dv/v, dan pemilih fase pembelajaran mesin menggabungkan
+  dengan cara yang sama; layanan kemiripan, infrasonik, dan spektral membuang rekaman yang lajunya berbeda; dan detektor
+  memulai kanal itu dari awal. Semuanya kini menganggap laju dalam selisih 0,05 % sebagai laju yang sama
+  (`kaldera.steady`, `kaldera.same_rate`).
+- **Swarm yang rapat terhitung sebagai peristiwa yang lebih sedikit dan lebih panjang.** Detektor menggabungkan
+  peristiwa yang berjarak kurang dari 15 s, yang cocok untuk guguran. Kini nilai itu menjadi pengaturan `merge_s`. Pada
+  15 s, 306 peristiwa memiliki deteksinya sendiri, bukan 593.
+- **Satu kode kanal per gunung api.** Jaringan ini mencampur `EHZ` dan `BHZ`. Pengaturan detektor, RSAM, dan spektral
+  kini menerima daftar menurut urutan prioritas, dan memakai satu kanal per stasiun.
+- **Amplitudo terpotong ikut dihitung dalam ML.** Aliran yang cacahnya terpotong rata di dalam peristiwa kini tidak
+  disertakan dalam ML; Md tetap memakainya.
+
+### Yang belum terselesaikan
+
+- Telemetri analog yang jenuh secara halus (REF, RDN) tidak memiliki puncak rata dan tidak dikenali sebagai terpotong.
+  RSAM sama sekali tidak menandai menit yang terpotong.
+- Dalam swarm yang rapat, kurang dari setengah peristiwa mendapat deteksinya sendiri dari detektor di luar faktor
+  kebetulan.
+- Kemiringan ML di bawah 1 belum dapat dijelaskan. Pita 2 sampai 20 Hz maupun membuang aliran yang terpotong tidak
+  mengubahnya. ML terbitan memiliki suku jarak, sedangkan ML dari layanan tidak.
+
+## Yang tidak dibandingkan
+
+NonLinLoc dan PRIDE PPP-AR dijalankan sebagaimana dirilis. Fungsi Green tensor momen diperiksa terhadap solusi analitik
+(`test_greens.py`), bukan terhadap kode lain. Metode lokasi sumber dari amplitudo, gas, lahar, dan termal tidak memiliki
+padanan di ObsPy; pengujiannya memakai sumber sintetis.

@@ -107,9 +107,10 @@ applied, so it finds what the areas before it created. Running the same import t
 
 Some things an import cannot do, and says so:
 
-- **New people.** Signing in needs a password, which a bundle never holds. Create the person in Access, then import
-  again for their groups and bindings.
-- **Template approval.** A new or changed template is a draft; someone else submits and approves it in Broadcast.
+- **New people.** Signing in needs a password, which a bundle never holds. Create the person in Identity & access, then
+  import again for their groups and bindings.
+- **Template approval.** A new or changed template is a draft. Submit it in Broadcast; someone other than
+  its last editor approves it.
 - **Names only the person can change.** A person's display name is shown for review but not written.
 
 ### Second factor and step-up

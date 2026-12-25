@@ -6,7 +6,7 @@ console; third-party apps are installed at runtime from a manifest and run in a 
 
 ## Run it
 
-Start the platform first (`make demo`, see [development.md](../getting-started/running.md)), or only the console against services
+Start the platform first (`make demo`, see [running.md](../getting-started/running.md)), or only the console against services
 already running:
 
 ```sh
@@ -51,7 +51,7 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
   at the top of the page. See [build-an-app.md](build-an-app.md#pages-about-one-volcano).
 - **Inbox** (`/inbox`, `packages/shell/src/inbox`): the notifications of the last 90 days, kept by the alarms service,
   with search, filters and read state per person. The bell links to it. Everything an app sends with `notify` is kept
-  there. See [alarms.md](../platform/alarms.md#the-inbox).
+  there. See [alarms.md](../duty/alarms.md#the-inbox).
 - **Services menu:** every app grouped by the layer it looks after (field infrastructure, connectivity,
   acquisition, streams, data services, applications, platform), with search, favourites and recently visited. The
   layers are those of [fault-isolation.md](../architecture/fault-isolation.md).
@@ -69,11 +69,20 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
 | App | Path | Menu group |
 |---|---|---|
 | Situation board | `/overview` | Platform |
+| Identity & access | `/access` | Platform |
+| Audit | `/audit` | Platform |
+| Platform settings | `/settings` | Platform |
+| App catalog | `/catalog` | Platform |
+| Help centre | `/help` | Platform |
+| Developer | `/developer` | Platform |
+| Logs | `/logs` | Platform |
 | Network & sites | `/network` | Field infrastructure |
 | Assets | `/assets` | Field infrastructure |
+| Digital twin | `/twin` | Field infrastructure |
 | Stations | `/stations` | Acquisition |
 | Gateways | `/gateways` | Acquisition |
 | Agent updates | `/updates` (rollouts by ring, releases) | Acquisition |
+| Acquisition | `/acquisition` | Acquisition |
 | Stream health | `/stream-health` | Streams |
 | Live waveforms | `/live` | Streams |
 | Cameras | `/cameras` (wall, live video, gallery, storage) | Streams |
@@ -84,13 +93,22 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
 | Storage | `/storage` | Data services |
 | Seismic events | `/picker` | Applications |
 | Activity assessment | `/assessment` | Applications |
-| RSAM | `/rsam` | Applications |
+| Amplitude & spectra | `/rsam` | Applications |
 | Tenant apps | `/apps` | Applications |
-| Identity & access | `/access` | Platform |
-| Audit | `/audit` | Platform |
-| Platform settings | `/settings` | Platform |
-| App catalog | `/catalog` | Platform |
-| Help centre | `/help` | Platform |
+| Alarms & on-call | `/alarms` | Applications |
+| Assistant | `/assistant` | Applications |
+| Aviation | `/aviation` | Applications |
+| Broadcast | `/broadcast` | Applications |
+| Deformation | `/deformation` | Applications |
+| Forecasting | `/forecast` | Applications |
+| Gas geochemistry | `/gas` | Applications |
+| Infrasound | `/infrasound` | Applications |
+| Lahar & rain | `/lahar` | Applications |
+| Notebooks | `/notebooks` | Applications |
+| Observation log | `/obslog` | Applications |
+| Planner | `/planner` | Applications |
+| Repeating events | `/similarity` | Applications |
+| Thermal | `/thermal` | Applications |
 | Hello world | `/hello-world` (development builds only: the template for new apps) | Applications |
 
 Each app's pages are their own bundle and load when first opened. An app can redirect old addresses to new ones

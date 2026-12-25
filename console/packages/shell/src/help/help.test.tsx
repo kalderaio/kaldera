@@ -99,7 +99,7 @@ describe("about", () => {
     const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ release: "1.4.1", commit: "0123456789abcdef", inputs: "sha256:aa" })));
     vi.stubGlobal("fetch", fetch);
     render(<AboutSection region={{ id: "id-obs", name: "Main City" } as never} />);
-    expect(await screen.findByText("1.4.1")).toBeTruthy();
+    expect(await screen.findByText("Kaldera 1.4.1")).toBeTruthy();
     expect(screen.getByText("0123456789ab")).toBeTruthy();
     expect(fetch.mock.calls[0][0]).toBe("/version");
   });
@@ -107,6 +107,6 @@ describe("about", () => {
   it("is a development build when nothing serves the release", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ release: "0.0.0-dev" }))));
     render(<AboutSection region={{ id: "id-obs", name: "Main City" } as never} />);
-    expect(await screen.findByText("Development build")).toBeTruthy();
+    expect(await screen.findByText("Kaldera, development build")).toBeTruthy();
   });
 });

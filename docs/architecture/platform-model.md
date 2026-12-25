@@ -6,8 +6,9 @@ control plane separated from a data plane, and a catalog of services. Its conten
 of the seismology, geodesy and volcano observatory communities.
 
 Read it in this order: section 1 (the core idea), section 3 (the layers), section 4 (the meta-model), then
-section 5 (the resources). Sections 6 to 9 cover identity, data, edge and interoperability. Section 10 lists
-what is proven and what is still research. Section 11 maps the current code onto the model.
+section 5 (the resources). Section 6 covers interoperability and section 7 lists what is proven and what is
+still research. Identity is in [auth.md](auth.md), and how sites keep working when cut off in
+[federation.md](federation.md).
 
 ## 1. The core idea
 
@@ -46,7 +47,7 @@ Three differences from a public cloud shape the rest of the design:
    The model keeps the two apart (section 4.2).
 3. **The platform must keep working when it is cut off.** An eruption is the moment links fail, power
    fails and the central site may be unreachable. Each observatory runs as an independent cell, and each
-   station runs autonomously from its last known desired state (section 8).
+   station runs autonomously from its last known desired state ([federation.md](federation.md#edge-and-cell-autonomy)).
 
 ## 2. Design principles
 
@@ -132,7 +133,7 @@ metadata:
   displayName: Crater rim station enclosure
   labels: { volcano: "999999", flank: north, power: solar }  # for selection; not for authorization
   annotations: { kaldera.io/notes: "rebuilt after 2023 PDC" }
-  classification: restricted          # public | internal | restricted (section 6.3)
+  classification: restricted          # public | internal | restricted (see auth.md)
   externalIds:                        # identifiers from other systems; looked up via :lookup
     wovodat: "ST-1182"
   etag: "W/\"17\""                    # optimistic concurrency (AIP-154)
@@ -555,7 +556,7 @@ Notice ─issuedFrom→ Assessment ─evidence→ Event | Dataset item | Stream 
                                                                          Equipment ─model→ EquipmentModel
 ```
 
-## 9. Interoperability: standards as projections
+## 6. Interoperability: standards as projections
 
 The model is stored once. Each standard is an export or an API generated from it.
 
@@ -585,7 +586,7 @@ Prior art for the physical model: GeoNet's `delta` metadata system in New Zealan
 asset, installation and connection, each with time ranges. It is the closest operational design to section 5.2 and is
 worth reading before implementing it.
 
-## 10. Where research meets the model
+## 7. Where research meets the model
 
 Each item below is labelled **Proven** (in operational use), **Emerging** (used in pilots and early operations) or
 **Research** (published but not operational). The model has a place for each one now, so no redesign is needed when it matures.
@@ -609,7 +610,7 @@ Two rules apply to every item in the table:
 2. An automatic product is never overwritten by a reviewed one. The reviewed version is a new record that supersedes it,
    so the automatic baseline can be evaluated later.
 
-## 12. Open questions
+## 8. Open questions
 
 1. **Project granularity.** Is it one project per volcano, or one per observatory? Recommendation: one operational
    project per observatory, and a separate project for each research campaign.

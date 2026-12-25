@@ -1,8 +1,8 @@
 import { lazy } from "react";
 import { CodeXml } from "lucide-react";
-import { defineApp, type AppNavItem } from "@kalderaio/app-sdk";
+import { defineApp, defineMessages, type AppNavItem } from "@kalderaio/app-sdk";
 import guideNav from "virtual:developer-nav";
-import { messages } from "./messages";
+import { messages as ownMessages } from "./messages";
 
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })));
 const HomePage = page(() => import("./home/HomePage"), "HomePage");
@@ -14,11 +14,18 @@ const AuthorizationPage = page(() => import("./authz/AuthorizationPage"), "Autho
 const SdksPage = page(() => import("./sdks/SdkPages"), "SdksPage");
 const SdkPage = page(() => import("./sdks/SdkPages"), "SdkPage");
 
+/** The guides' titles as messages, so the menu follows the reader's language. Braces mean something in a message. */
+const titles = (lang: "en" | "id") => {
+  const entry = (kind: string, x: { id: string; title: string; titles: Record<string, string> }) => [`${kind}:${x.id}`, (x.titles[lang] ?? x.title).replace(/[{}]/g, "'$&'")];
+  return Object.fromEntries(guideNav.flatMap((s) => [entry("section", s), ...s.guides.map((g) => entry("guide", g))])) as Record<string, string>;
+};
+const messages = defineMessages("app.developer", { en: { ...ownMessages.en, ...titles("en") }, id: { ...ownMessages.id, ...titles("id") } });
+
 /** The side navigation follows the guides' folders, in the order the documentation index lists them. */
 const guideSections: AppNavItem[] = guideNav.map((s) => ({
   type: "section",
-  text: s.title,
-  items: s.guides.map((g) => ({ text: g.title, path: `guides/${g.id}` })),
+  text: `section:${s.id}`,
+  items: s.guides.map((g) => ({ text: `guide:${g.id}`, path: `guides/${g.id}` })),
 }));
 
 /**
