@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatNumber, useT } from "@kalderaio/app-sdk";
 import { usePermissions } from "@kalderaio/sdk";
-import { Button, Card, CardHeader, Checkbox, ConfirmDialog, ErrorState, Loading, SegmentedControl } from "@kalderaio/ui";
+import { Button, Checkbox, ConfirmDialog, ErrorState, Loading, SegmentedControl } from "@kalderaio/ui";
 import {
   catalogueResource,
   decideRelocation,
@@ -86,9 +86,9 @@ export function RelocatePanel(p: Props) {
   };
 
   return (
-    <Card className="mb-[var(--d-gap)]">
-      <CardHeader title={t("rlTitle")} />
-      <div className="grid gap-[var(--d-gap)] px-[min(1rem,var(--d-pad))] pb-[min(1rem,var(--d-pad))] lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+    <>
+      <h2 className="mb-2 text-sm font-semibold text-fg">{t("rlTitle")}</h2>
+      <div className="grid gap-[var(--d-gap)]">
         <div className="flex flex-col gap-[var(--d-gap-s)] text-sm">
           <SegmentedControl<SelectMode>
             label={t("rlSelect")}
@@ -165,7 +165,7 @@ export function RelocatePanel(p: Props) {
           )}
         </div>
       </div>
-    </Card>
+    </>
   );
 }
 
@@ -264,7 +264,7 @@ function RunView({ id, canRun, summit, tz, back }: { id: string; canRun: boolean
           ← {t("rlBack")}
         </button>
         <StatusBadge run={run} />
-        <span className="min-w-0 flex-1 truncate text-xs text-fg-muted">
+        <span className="min-w-0 basis-full text-xs text-fg-muted">
           {t("rlRunBy", { label: run.selection.label || run.selection.kind, count: run.event_count, who: run.created_by })} · {localTime(run.created_at, tz).slice(0, 16)} · {run.options.model} · {run.options.cc ? t("rlCc") : "—"}
         </span>
         {run.status === "done" && canRun && (
@@ -294,7 +294,7 @@ function RunView({ id, canRun, summit, tz, back }: { id: string; canRun: boolean
         </p>
       )}
       {shifts.length > 0 && (
-        <div className="grid gap-[var(--d-gap-s)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid gap-[var(--d-gap-s)] md:max-lg:grid-cols-2">
           <BeforeAfter shifts={shifts} label={t("rlBeforeAfter")} km={t("lcKm")} />
           <div className="flex min-w-0 flex-col gap-[var(--d-gap-s)]">
             <ShiftHistogram shifts={shifts} label={t("rlShifts")} axis={t("rlShiftKm")} count={t("rlEvents")} />

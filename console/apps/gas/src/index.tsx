@@ -29,8 +29,8 @@ export const app = defineApp({
   help: {
     summary: "helpSummary",
     topics: [
-      { title: "helpFluxTitle", body: "helpFluxBody" },
-      { title: "helpRatioTitle", body: "helpRatioBody" },
+      { title: "helpFluxTitle", body: "helpFluxBody", pages: ["doas", "trends"] },
+      { title: "helpRatioTitle", body: "helpRatioBody", pages: ["multigas", "trends"] },
       { title: "helpSamplesTitle", body: "helpSamplesBody" },
       { title: "helpAlarmsTitle", body: "helpAlarmsBody" },
     ],
@@ -38,11 +38,11 @@ export const app = defineApp({
   density: "compact",
   routes: [
     { path: "", element: <OverviewPage /> },
-    { path: "doas", element: <DoasPage /> },
-    { path: "multigas", element: <MultigasPage /> },
+    { path: "doas", element: <DoasPage />, layout: "workspace" },
+    { path: "multigas", element: <MultigasPage />, layout: "workspace" },
     { path: "campaigns", element: <CampaignsPage /> },
     { path: "campaigns/:id", element: <CampaignPage /> },
-    { path: "trends", element: <TrendsPage /> },
+    { path: "trends", element: <TrendsPage />, layout: "workspace" },
     { path: "import", element: <ImportPage />, contentWidth: "form", density: "comfortable" },
     { path: "settings", element: <SettingsPage />, density: "comfortable" },
   ],

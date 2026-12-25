@@ -16,7 +16,6 @@ export const en = {
 
   loading: "Loading infrasound",
   overviewTitle: "Infrasound arrays",
-  overviewDescription: "Back-azimuth and correlation in sliding windows, and the explosions and degassing detected from the vent.",
   noArrays: "No arrays configured",
   noArraysHint: "Add a volcano's arrays and their elements under Settings.",
   volcano: "Volcano",

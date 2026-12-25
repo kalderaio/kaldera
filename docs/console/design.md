@@ -12,6 +12,8 @@ has its own `chrome-*` tokens and a periwinkle focus ring, because the indigo ac
 |---|---|
 | Page frame | `AppLayout`, `SideNavigation`, `BreadcrumbGroup` (the shell uses these) |
 | Headings | `PageHeader` (registers its title for the breadcrumbs), `Header` |
+| Copying and saving a chart | `FigureButton` (already in `ChartPanel`, `CardHeader`, `PanelSection` and `TimeSeriesChart`) |
+| Full-height analysis page | `Workspace`, `ChartStack`, `FillHeight` |
 | Panels and layout | `Container`, `SpaceBetween`, `ColumnLayout`, `KeyValuePairs`, `Tabs` |
 | Lists | `Table`/`Th`/`Td`, `Pager` with `usePaged`, `When` for dates |
 | Forms | `Field`, `inputClass`, `Checkbox`, `Toggle`, `Button` (primary, secondary, ghost, danger, loading) |
@@ -39,6 +41,23 @@ laid out as a verdict, an overview visual, a list, then detail. Places go on a m
 `Pipeline` with the first failing hop marked, many similar things in a status matrix, change over time in a
 sparkline or timeline. Raw counters, JSON and full timestamps stay in detail views and tooltips. The situation board
 has a wall-display mode (`/overview?wall=1`) for office and post screens.
+
+A page where someone changes settings and watches a chart is a `Workspace`: the bar with the title, station or
+volcano and time range is always in view, detailed settings are in a side pane, charts take the height that is left
+(`ChartStack` shares it and can enlarge one), and tables go in the pane underneath. Start with the few charts most
+people need and let them turn on the rest. Overviews, lists, forms and reports are read top to bottom and keep
+scrolling.
+
+Every chart can be copied as an image or saved as PNG (for slides) or SVG (editable, text stays text). `FigureButton`
+redraws the nearest section, or element marked `data-figure-root`, in the light colours unless the reader turns that off,
+and adds the page, the observatory and the UTC time under it. It appears by itself on a card that holds a chart. Mark what
+belongs only on the screen (hints, readouts) with `data-figure-skip`, and a header's buttons with `data-figure-actions`,
+which keeps the legend among them. A WebGL canvas must draw its frame when it gets `CAPTURE_EVENT`. Browsers allow
+copying images only over HTTPS or on localhost; elsewhere the menu offers the downloads.
+
+A page whose charts need interpreting gets a guide: help topics with `pages`, two to four short ones. Say what the
+axes, colours and lines are, what a change usually means, and what else can cause it. Lists, forms and settings pages
+do not need one; their help stays in the drawer.
 
 Accessibility (WCAG 2.2 AA): skip link, landmarks, one h1 per page, visible focus, reduced motion, and the
 WAI-ARIA patterns for menus, dialogs, tabs, tables and the command palette. Charts have a name, a text summary, a

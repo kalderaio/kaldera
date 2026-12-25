@@ -2,10 +2,10 @@
  * The seismogram with its toolbar, and the event form docked at its right on wide screens: it narrows the traces
  * instead of covering the picked window.
  */
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Columns3, Maximize2, Minus, Move, PanelRightOpen, Plus, RotateCcw, ScanSearch, SkipBack, Spline, ZoomIn, ZoomOut } from "lucide-react";
 import { useT } from "@kalderaio/app-sdk";
-import { Button, Checkbox, IconButton, SegmentedControl, shortcutTip } from "@kalderaio/ui";
+import { Button, Checkbox, FigureButton, IconButton, SegmentedControl, shortcutTip } from "@kalderaio/ui";
 import type { SegmentedOption } from "@kalderaio/ui";
 import { SeismogramView, type Seismogram, type SeismoMode, type WaveClient } from "@kalderaio/wavecharts";
 import { pickerMessages } from "../messages";
@@ -39,6 +39,7 @@ export function SeismogramPane(p: {
   reopenForm: { label: string; open: () => void } | null;
 }) {
   const t = useT(pickerMessages);
+  const traces = useRef<HTMLDivElement>(null);
   const { seis, settings, setSettings } = p;
   const modes = [
     { value: "pan", label: t("modePan"), icon: Move },
@@ -87,6 +88,7 @@ export function SeismogramPane(p: {
           <IconButton label={t("ampUp")} shortcut="↑" icon={Plus} onClick={() => seis?.scaleAmplitude(1.25)} />
           <IconButton label={t("ampReset")} shortcut="R" icon={RotateCcw} onClick={() => seis?.resetAmplitude()} />
           <IconButton label={t("channelsCount", { count: p.trackCount })} icon={Columns3} onClick={p.onChannels} />
+          <FigureButton always target={traces} title={t("seismogramLabel", { count: p.trackCount })} />
           {p.reopenForm && (
             <Button size="xs" variant="secondary" aria-expanded={false} aria-controls="event-drawer" onClick={p.reopenForm.open} className="max-lg:hidden">
               <PanelRightOpen aria-hidden className="size-4" />
@@ -96,7 +98,7 @@ export function SeismogramPane(p: {
         </span>
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <div ref={traces} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <SeismogramView
             client={p.client}
             timeZone={p.timeZone}

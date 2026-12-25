@@ -2,14 +2,14 @@ import type { Traverse } from "../api/schemas";
 import { useGT } from "../shared/frame";
 import { bearingText, columnColor, niceTicks, num } from "../shared/ui";
 
-/** A traverse drawn from above: the road under the plume coloured by the column measured, the summit and the plume's direction; below, the column along the way. */
-export function TraversePath({ traverse, summit, width }: { traverse: Traverse; summit: { lon: number; lat: number; name: string }; width: number }) {
+/** A traverse drawn from above: the road under the plume coloured by the column measured, the summit and the plume's direction; below, the column along the way. The two share `height`. */
+export function TraversePath({ traverse, summit, width, height = 448 }: { traverse: Traverse; summit: { lon: number; lat: number; name: string }; width: number; height?: number }) {
   const t = useGT();
   const pts = traverse.points ?? [];
   const k = Math.cos((summit.lat * Math.PI) / 180);
   const xy = pts.map((p) => ({ x: (p.lon - summit.lon) * 111.32 * k, y: (p.lat - summit.lat) * 110.57, c: p.column_ppmm }));
   const ext = Math.max(1, ...xy.map((p) => Math.max(Math.abs(p.x), Math.abs(p.y)))) * 1.15;
-  const H = 300;
+  const H = Math.max(160, Math.round((height - 8) * 0.68));
   const s = Math.min(width, H) / 2 / ext;
   const sx = (x: number) => width / 2 + x * s;
   const sy = (y: number) => H / 2 - y * s;
@@ -18,7 +18,7 @@ export function TraversePath({ traverse, summit, width }: { traverse: Traverse; 
   const tip = { x: sx(Math.sin(a) * ext * 0.8), y: sy(Math.cos(a) * ext * 0.8) };
   const dist: number[] = [0];
   for (let i = 1; i < xy.length; i++) dist.push(dist[i - 1]! + Math.hypot(xy[i]!.x - xy[i - 1]!.x, xy[i]!.y - xy[i - 1]!.y));
-  const PH = 140;
+  const PH = Math.max(100, height - 8 - H);
   const pad = { l: 48, r: 10, t: 10, b: 28 };
   const ticks = niceTicks(0, peak, 3);
   const top = Math.max(peak, ticks[ticks.length - 1] ?? peak) * 1.08;

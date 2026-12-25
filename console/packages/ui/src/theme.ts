@@ -22,6 +22,23 @@ export function applyTheme(theme: Theme): void {
   document.documentElement.classList.toggle("dark", dark);
 }
 
+/** Changes whenever the console switches between light and dark, so canvases can draw again in the new colours. */
+export function useThemeTick(): number {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (typeof MutationObserver === "undefined") return;
+    let dark = document.documentElement.classList.contains("dark");
+    const mo = new MutationObserver(() => {
+      const now = document.documentElement.classList.contains("dark");
+      if (now !== dark) setTick((n) => n + 1);
+      dark = now;
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
+  return tick;
+}
+
 /**
  * The colour theme, stored per browser once the user chooses one; until then `fallback` (the platform's default).
  * "system" follows the operating system and updates live.

@@ -3,12 +3,12 @@ import { Link, useSearchParams } from "react-router";
 import { Calculator, Save, Trash2, X } from "lucide-react";
 import clsx from "clsx";
 import { useNotify } from "@kalderaio/app-sdk";
-import { Badge, Button, Checkbox, ConfirmDialog, Dialog, ErrorState, Field, IconButton, Input, Loading, Select, Textarea } from "@kalderaio/ui";
+import { Badge, Button, Checkbox, ConfirmDialog, Dialog, ErrorState, Field, FigureButton, FillHeight, IconButton, Input, Loading, Select, Textarea } from "@kalderaio/ui";
 import { useCriteriaInputs, useDeleteFit, useFfmInputs, useFit, useFits, usePreview, useSaveFit, useTiltStations, type FitBody } from "../api/client";
 import type { Fit, Result, Skill, StoredFit, Volcano } from "../api/schemas";
-import { DecisionNotice, FcPage, FITS, fromLocalInput, hoursText, num, Panel, RULES_READ, short, toLocalInput, useFcPermissions, useFT, useVolcano, when } from "../shared/frame";
+import { DecisionNotice, FcWorkspace, FITS, fromLocalInput, hoursText, num, RULES_READ, short, toLocalInput, useFcPermissions, useFT, useVolcano, when } from "../shared/frame";
 import { kindText } from "../shared/text";
-import { InversePlot, METHOD_COLOR } from "./InversePlot";
+import { InversePlot, METHOD_COLOR, MIN_INVERSE, plotHeight } from "./InversePlot";
 
 const H = 3600_000;
 
@@ -39,11 +39,9 @@ function bodyOf(volcano: string, f: Form): FitBody {
 export function FfmPage() {
   const t = useFT();
   const { volcano } = useVolcano();
-  return (
-    <FcPage title={t("ffmTitle")} description={volcano ? t("ffmDescription", { volcano: volcano.display_name }) : undefined}>
-      {volcano && <Ffm key={volcano.id} volcano={volcano} />}
-    </FcPage>
-  );
+  // Without a volcano the frame says why, so its panes are never drawn empty.
+  if (!volcano) return <FcWorkspace title={t("ffmTitle")} side={{ label: t("ffmFormTitle"), children: null }}>{null}</FcWorkspace>;
+  return <Ffm key={volcano.id} volcano={volcano} />;
 }
 
 function Ffm({ volcano }: { volcano: Volcano }) {
@@ -75,47 +73,46 @@ function Ffm({ volcano }: { volcano: Volcano }) {
       ? { result: preview.data.result, title: t("previewTitle") }
       : null;
   return (
-    <div className="flex flex-col gap-[var(--d-gap-s)]">
-      <div className="grid items-start gap-[var(--d-gap-s)] xl:grid-cols-[26rem_minmax(0,1fr)]">
-        <Panel id="fc-ffm-form" title={t("ffmFormTitle")}>
-          <FfmForm volcano={volcano} form={form} setForm={setForm} onSubmit={compute} busy={preview.isPending} onSave={() => setSaving(true)} canSave={perms.can(FITS)} canReadInputs={perms.can(RULES_READ)} />
-        </Panel>
-        <Panel
-          id="fc-ffm-plot"
-          title={shown?.title ?? t("ffmPlotTitle")}
-          actions={
-            shown?.stored ? (
-              <span className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-                <span>{t("storedBy", { who: shown.stored.created_by, when: when(shown.stored.created_at) })}</span>
-                <Button size="sm" variant="ghost" onClick={closeFit}>
-                  <X aria-hidden className="size-4" />
-                  {t("closeFit")}
-                </Button>
-              </span>
-            ) : undefined
-          }
-        >
-          {fitId && stored.error ? (
-            <ErrorState error={stored.error} onRetry={() => void stored.refetch()} />
-          ) : fitId && !stored.data ? (
-            <Loading label={t("loading")} />
-          ) : preview.error && !fitId ? (
-            <ErrorState error={preview.error} onRetry={compute} />
-          ) : preview.isPending ? (
-            <Loading label={t("computing")} />
-          ) : shown ? (
-            <ResultView r={shown.result} stored={shown.stored} />
-          ) : (
-            <div className="flex flex-col gap-[var(--d-gap-s)]">
-              <DecisionNotice />
-              <p className="text-sm text-fg-muted">{t("ffmIntro")}</p>
-            </div>
+    <FcWorkspace
+      title={t("ffmTitle")}
+      side={{
+        label: t("ffmFormTitle"),
+        storageKey: "forecast.ffm.form",
+        children: <FfmForm volcano={volcano} form={form} setForm={setForm} onSubmit={compute} busy={preview.isPending} onSave={() => setSaving(true)} canSave={perms.can(FITS)} canReadInputs={perms.can(RULES_READ)} />,
+      }}
+      bottom={{ label: t("fitsTitle"), storageKey: "forecast.ffm.fits", children: <FitsList volcano={volcano} /> }}
+    >
+      <div className="flex min-w-0 flex-col gap-[var(--d-gap-s)] bg-surface p-[min(1rem,var(--d-pad))] max-lg:rounded-xl max-lg:border max-lg:border-line lg:grow">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="type-heading text-fg">{shown?.title ?? t("ffmPlotTitle")}</h2>
+          {shown?.stored && (
+            <span className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+              <span>{t("storedBy", { who: shown.stored.created_by, when: when(shown.stored.created_at) })}</span>
+              <Button size="sm" variant="ghost" onClick={closeFit}>
+                <X aria-hidden className="size-4" />
+                {t("closeFit")}
+              </Button>
+            </span>
           )}
-        </Panel>
+        </div>
+        {fitId && stored.error ? (
+          <ErrorState error={stored.error} onRetry={() => void stored.refetch()} />
+        ) : fitId && !stored.data ? (
+          <Loading label={t("loading")} />
+        ) : preview.error && !fitId ? (
+          <ErrorState error={preview.error} onRetry={compute} />
+        ) : preview.isPending ? (
+          <Loading label={t("computing")} />
+        ) : shown ? (
+          <ResultView r={shown.result} stored={shown.stored} />
+        ) : (
+          <>
+            <DecisionNotice />
+            <p className="text-sm text-fg-muted">{t("ffmDescription", { volcano: volcano.display_name })}</p>
+            <p className="text-sm text-fg-muted">{t("ffmIntro")}</p>
+          </>
+        )}
       </div>
-      <Panel id="fc-fits" title={t("fitsTitle")}>
-        <FitsList volcano={volcano} />
-      </Panel>
       <Dialog
         open={saving}
         title={t("saveFitTitle")}
@@ -155,7 +152,7 @@ function Ffm({ volcano }: { volcano: Volcano }) {
           </div>
         ) : null}
       </Dialog>
-    </div>
+    </FcWorkspace>
   );
 }
 
@@ -278,7 +275,7 @@ function FfmForm({ volcano, form, setForm, onSubmit, busy, onSave, canSave, canR
           )}
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 bg-surface py-2 lg:sticky lg:bottom-0 lg:border-t lg:border-line">
         <Button type="submit" variant="primary" loading={busy} disabled={!!why} disabledReason={why}>
           <Calculator aria-hidden className="size-4" />
           {t("compute")}
@@ -297,17 +294,28 @@ function FfmForm({ volcano, form, setForm, onSubmit, busy, onSave, canSave, canR
 function ResultView({ r, stored }: { r: Result; stored?: StoredFit }) {
   const t = useFT();
   return (
-    <div className="flex flex-col gap-[var(--d-gap-s)]">
-      <DecisionNotice text={r.label} />
-      {r.warnings.length > 0 && (
-        <ul className="rounded-lg border border-warn/40 bg-warn-soft px-[min(0.75rem,var(--d-pad))] py-2 text-xs text-fg" aria-label={t("warnings")}>
-          {r.warnings.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
+    <div data-figure-root className="relative flex min-w-0 flex-col gap-[var(--d-gap-s)] lg:min-h-0 lg:flex-1">
+      <div className="flex shrink-0 flex-col gap-[var(--d-gap-s)] xl:flex-row xl:*:flex-1">
+        <DecisionNotice text={r.label} />
+        {r.warnings.length > 0 && (
+          <ul className="rounded-lg border border-warn/40 bg-warn-soft px-[min(0.75rem,var(--d-pad))] py-2 text-xs text-fg" aria-label={t("warnings")}>
+            {r.warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        )}
+        <span className="self-end xl:!flex-none xl:self-start">
+          <FigureButton title={t("ffmTitle")} />
+        </span>
+      </div>
+      {r.bins ? (
+        <FillHeight min={plotHeight(r, MIN_INVERSE)} fallback={plotHeight(r, 280)}>
+          {(h) => <InversePlot r={r} height={h} />}
+        </FillHeight>
+      ) : (
+        <p className="text-sm text-fg-muted">{t("noSeries")}</p>
       )}
-      {r.bins ? <InversePlot r={r} /> : <p className="text-sm text-fg-muted">{t("noSeries")}</p>}
-      <div className="grid gap-2 md:grid-cols-2">
+      <div className="grid shrink-0 gap-2 md:grid-cols-2">
         {Object.values(r.fits).map((f) => (
           <FitCard key={f.method} f={f} skill={r.skill[f.method]} />
         ))}

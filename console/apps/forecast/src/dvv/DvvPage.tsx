@@ -3,52 +3,54 @@ import { Link, useSearchParams } from "react-router";
 import { RefreshCcw, Waves } from "lucide-react";
 import clsx from "clsx";
 import { useNotify } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, Select } from "@kalderaio/ui";
+import { Button, ChartStack, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, Select, type StackedChart } from "@kalderaio/ui";
 import { useCcf, useDvv, usePairs, useRecompute, useSeismicity, useTilt, useTiltStations } from "../api/client";
 import type { DvvSeries, Pair, Seismicity, TiltSeries, Volcano } from "../api/schemas";
-import { dayText, FcPage, isoDay, NOISE, num, Panel, sec, seriesColor, useFcPermissions, useFT, useVolcano } from "../shared/frame";
-import { bandPath, linePath, TimeLanes, yScale, YTicks, type Lane } from "../visual/TimeLanes";
-import { CcfHeatmap } from "./CcfHeatmap";
+import { dayText, FcWorkspace, isoDay, NOISE, num, sec, seriesColor, useFcPermissions, useFT, useVolcano } from "../shared/frame";
+import { bandPath, fitLanes, linePath, TimeLanes, yScale, YTicks, type Lane } from "../visual/TimeLanes";
+import { CcfHeatmap, CcfKey } from "./CcfHeatmap";
 
 const DAY = 86_400_000;
 const SPANS = [30, 90, 180, 365] as const;
 const QUAKE_COLORS = ["var(--c-accent)", "var(--c-teal)", "var(--c-warn)", "var(--c-info)", "var(--c-fg-subtle)"];
+/** The lanes at their own heights with the time axis: what small screens get. */
+const STACK_HEIGHT = 440;
 const link = "text-link hover:underline";
 
-export function DvvPage() {
-  const t = useFT();
-  const { volcano } = useVolcano();
+/** The days shown, kept in the address. */
+function useDays() {
   const [params, setParams] = useSearchParams();
   const days = SPANS.find((d) => String(d) === params.get("days")) ?? 90;
-  const setDays = (d: string) => {
+  const set = (d: string) => {
     const p = new URLSearchParams(params);
     p.set("days", d);
     setParams(p, { replace: true });
   };
+  return [days, set] as const;
+}
+
+export function DvvPage() {
+  const t = useFT();
+  const { volcano } = useVolcano();
+  if (volcano?.noise.enabled) return <Dvv key={volcano.id} volcano={volcano} />;
   return (
-    <FcPage
-      title={t("dvvTitle")}
-      description={volcano ? t("dvvDescription", { volcano: volcano.display_name }) : undefined}
-      actions={<Select aria-label={t("span")} width="auto" value={String(days)} onChange={(e) => setDays(e.target.value)} options={SPANS.map((d) => ({ value: String(d), label: t("lastDays", { n: d }) }))} />}
-    >
-      {volcano &&
-        (volcano.noise.enabled ? (
-          <Dvv key={volcano.id} volcano={volcano} days={days} />
-        ) : (
-          <EmptyState
-            icon={Waves}
-            title={t("noiseOffTitle")}
-            description={t("noiseOffBody", { volcano: volcano.display_name })}
-            headingLevel={2}
-            action={<Link to="/settings/volcanoes" className={link}>{t("openVolcanoSettings")}</Link>}
-          />
-        ))}
-    </FcPage>
+    <FcWorkspace title={t("dvvTitle")}>
+      {volcano && (
+        <EmptyState
+          icon={Waves}
+          title={t("noiseOffTitle")}
+          description={t("noiseOffBody", { volcano: volcano.display_name })}
+          headingLevel={2}
+          action={<Link to="/settings/volcanoes" className={link}>{t("openVolcanoSettings")}</Link>}
+        />
+      )}
+    </FcWorkspace>
   );
 }
 
-function Dvv({ volcano, days }: { volcano: Volcano; days: number }) {
+function Dvv({ volcano }: { volcano: Volcano }) {
   const t = useFT();
+  const [days, setDays] = useDays();
   const [now] = useState(() => Date.now());
   const start = isoDay(now - days * DAY);
   const end = isoDay(now);
@@ -62,84 +64,108 @@ function Dvv({ volcano, days }: { volcano: Volcano; days: number }) {
   const tiltStation = tiltPick ?? tiltSt.data?.[0] ?? null;
   const tilt = useTilt(volcano.id, tiltStation, startIso, endIso);
   const [shown, setShown] = useState<Set<string> | null>(null);
+  const [enlarged, setEnlarged] = useState<string | null>(null);
   const allPairs = volcano.noise.pairs;
   const on = shown ?? new Set(allPairs.length <= 4 ? allPairs : []);
   const [ccfPair, setCcfPair] = useState<string | null>(null);
   const pair = ccfPair ?? allPairs[0] ?? null;
+  const ccf = useCcf(volcano.id, pair, start, end);
   const toggle = (p: string) => {
     const next = new Set(on);
     if (next.has(p)) next.delete(p);
     else next.add(p);
     setShown(next);
   };
-  return (
-    <div className="flex flex-col gap-[var(--d-gap-s)]">
-      <Panel
-        id="fc-dvv-stack"
-        title={t("dvvStackTitle")}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label={t("pairsShown")} className="flex flex-wrap gap-1.5">
-              {allPairs.map((p, i) => (
-                <button
-                  key={p}
-                  type="button"
-                  aria-pressed={on.has(p)}
-                  onClick={() => toggle(p)}
-                  className={clsx("flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs", on.has(p) ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:text-fg")}
-                >
-                  <span aria-hidden className="h-0.5 w-3" style={{ background: seriesColor(i + 1) }} />
-                  {p}
-                </button>
-              ))}
-            </div>
-            {(tiltSt.data?.length ?? 0) > 1 && (
-              <Select aria-label={t("tiltStation")} width="auto" value={tiltStation ?? ""} onChange={(e) => setTiltPick(e.target.value)} options={(tiltSt.data ?? []).map((s) => ({ value: s, label: s }))} />
-            )}
+  const charts: StackedChart[] = [
+    {
+      id: "stack",
+      title: t("dvvStackTitle"),
+      weight: 2,
+      minHeight: 300,
+      fallback: STACK_HEIGHT,
+      actions: (
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label={t("pairsShown")} className="flex flex-wrap gap-1.5">
+            {allPairs.map((p, i) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={on.has(p)}
+                onClick={() => toggle(p)}
+                className={clsx("flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs", on.has(p) ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:text-fg")}
+              >
+                <span aria-hidden className="h-0.5 w-3" style={{ background: seriesColor(i + 1) }} />
+                {p}
+              </button>
+            ))}
           </div>
-        }
-      >
-        {dvv.error ? (
+          {(tiltSt.data?.length ?? 0) > 1 && (
+            <Select aria-label={t("tiltStation")} width="auto" value={tiltStation ?? ""} onChange={(e) => setTiltPick(e.target.value)} options={(tiltSt.data ?? []).map((s) => ({ value: s, label: s }))} />
+          )}
+        </div>
+      ),
+      footer: dvv.data && t("dvvKey", { stack: dvv.data.stack_days }),
+      render: (h) =>
+        dvv.error ? (
           <ErrorState error={dvv.error} onRetry={() => void dvv.refetch()} />
         ) : !dvv.data ? (
           <Loading label={t("loading")} />
         ) : (
-          <Stack s={dvv.data} on={on} allPairs={allPairs} t0={sec(startIso)} t1={now / 1000} quakes={quakes.data} quakesError={quakes.error} tilt={tilt.data} tiltError={tilt.error ?? tiltSt.error} tiltStation={tiltStation} />
-        )}
-      </Panel>
-      <div className="grid items-start gap-[var(--d-gap-s)] xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <Panel id="fc-pairs" title={t("pairsTitle")} actions={<Recompute volcano={volcano} />}>
-          {pairs.error ? <ErrorState error={pairs.error} onRetry={() => void pairs.refetch()} /> : !pairs.data ? <Loading label={t("loading")} /> : <PairList pairs={pairs.data.pairs} lookback={volcano.noise.lookback_days} selected={pair} onSelect={setCcfPair} />}
-          <p className="mt-[var(--d-gap-s)] text-xs text-fg-muted">
-            {t("noiseSummary", { channel: volcano.noise.channel, lo: num(volcano.noise.band_hz[0], 2), hi: num(volcano.noise.band_hz[1], 2), stack: volcano.noise.stack_days, ref: volcano.noise.reference_days || t("allDays") })}{" "}
-            {volcano.last_pass ? t("lastPass", { days: volcano.last_pass.days, empty: volcano.last_pass.empty, s: num(volcano.last_pass.seconds, 1) }) : ""}{" "}
-            <Link to="/settings/volcanoes" className={link}>
-              {t("editNoise")}
-            </Link>
-          </p>
-        </Panel>
-        <Panel
-          id="fc-ccf"
-          title={t("ccfTitle")}
-          actions={allPairs.length > 1 ? <Select aria-label={t("pair")} width="auto" value={pair ?? ""} onChange={(e) => setCcfPair(e.target.value)} options={allPairs.map((p) => ({ value: p, label: p }))} /> : undefined}
-        >
-          {pair ? <Ccf volcano={volcano.id} pair={pair} start={start} end={end} /> : <p className="text-sm text-fg-muted">{t("noPairs")}</p>}
-        </Panel>
-      </div>
-    </div>
+          <Stack height={h} s={dvv.data} on={on} allPairs={allPairs} t0={sec(startIso)} t1={now / 1000} quakes={quakes.data} quakesError={quakes.error} tilt={tilt.data} tiltError={tilt.error ?? tiltSt.error} tiltStation={tiltStation} />
+        ),
+    },
+    {
+      id: "ccf",
+      title: t("ccfTitle"),
+      minHeight: 150,
+      fallback: 320,
+      actions: allPairs.length > 1 ? <Select aria-label={t("pair")} width="auto" value={pair ?? ""} onChange={(e) => setCcfPair(e.target.value)} options={allPairs.map((p) => ({ value: p, label: p }))} /> : undefined,
+      footer: ccf.data && ccf.data.days.length > 0 ? <CcfKey data={ccf.data} /> : undefined,
+      render: (h) =>
+        !pair ? (
+          <p className="text-sm text-fg-muted">{t("noPairs")}</p>
+        ) : ccf.error ? (
+          <ErrorState error={ccf.error} onRetry={() => void ccf.refetch()} />
+        ) : !ccf.data ? (
+          <Loading label={t("loading")} />
+        ) : ccf.data.days.length === 0 ? (
+          <p className="text-sm text-fg-muted">{t("ccfNone")}</p>
+        ) : (
+          <CcfHeatmap data={ccf.data} height={h} />
+        ),
+    },
+  ];
+  return (
+    <FcWorkspace
+      title={t("dvvTitle")}
+      actions={<Select aria-label={t("span")} width="auto" value={String(days)} onChange={(e) => setDays(e.target.value)} options={SPANS.map((d) => ({ value: String(d), label: t("lastDays", { n: d }) }))} />}
+      side={{
+        label: t("pairsTitle"),
+        storageKey: "forecast.dvv.pairs",
+        children: (
+          <div className="flex flex-col gap-[var(--d-gap-s)]">
+            {pairs.error ? <ErrorState error={pairs.error} onRetry={() => void pairs.refetch()} /> : !pairs.data ? <Loading label={t("loading")} /> : <PairList pairs={pairs.data.pairs} lookback={volcano.noise.lookback_days} selected={pair} onSelect={setCcfPair} />}
+            <p className="text-xs text-fg-muted">
+              {t("noiseSummary", { channel: volcano.noise.channel, lo: num(volcano.noise.band_hz[0], 2), hi: num(volcano.noise.band_hz[1], 2), stack: volcano.noise.stack_days, ref: volcano.noise.reference_days || t("allDays") })}{" "}
+              {volcano.last_pass ? t("lastPass", { days: volcano.last_pass.days, empty: volcano.last_pass.empty, s: num(volcano.last_pass.seconds, 1) }) : ""}{" "}
+              <Link to="/settings/volcanoes" className={link}>
+                {t("editNoise")}
+              </Link>
+            </p>
+            <div>
+              <Recompute volcano={volcano} />
+            </div>
+          </div>
+        ),
+      }}
+    >
+      <ChartStack charts={charts} enlarged={enlarged} onEnlarge={setEnlarged} />
+    </FcWorkspace>
   );
 }
 
-function Ccf({ volcano, pair, start, end }: { volcano: string; pair: string; start: string; end: string }) {
-  const t = useFT();
-  const q = useCcf(volcano, pair, start, end);
-  if (q.error) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
-  if (!q.data) return <Loading label={t("loading")} />;
-  if (q.data.days.length === 0) return <p className="text-sm text-fg-muted">{t("ccfNone")}</p>;
-  return <CcfHeatmap data={q.data} />;
-}
-
-function Stack({ s, on, allPairs, t0, t1, quakes, quakesError, tilt, tiltError, tiltStation }: {
+function Stack({ height, s, on, allPairs, t0, t1, quakes, quakesError, tilt, tiltError, tiltStation }: {
+  height: number;
   s: DvvSeries;
   on: Set<string>;
   allPairs: string[];
@@ -212,10 +238,7 @@ function Stack({ s, on, allPairs, t0, t1, quakes, quakesError, tilt, tiltError, 
     tiltLane(t, tilt, tiltError, tiltStation, missing, errText),
   ];
   return (
-    <div className="flex flex-col gap-2">
-      <TimeLanes t0={t0} t1={t1} lanes={lanes} />
-      <p className="text-xs text-fg-muted">{t("dvvKey", { stack: s.stack_days })}</p>
-    </div>
+    <TimeLanes t0={t0} t1={t1} lanes={fitLanes(lanes, height)} />
   );
 }
 

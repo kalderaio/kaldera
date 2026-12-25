@@ -331,7 +331,6 @@ export const id: Record<keyof typeof en, string> = {
   fitDeleted: "Prakiraan “{label}” dihapus",
 
   dvvTitle: "dv/v",
-  dvvDescription: "Perubahan kecepatan seismik dari derau ambien di {volcano}, di samping kegempaan dan tilt.",
   noiseOffTitle: "Pemantauan derau belum aktif",
   noiseOffBody: "Aktifkan dv/v derau ambien untuk {volcano} di Pengaturan → Gunung api dan pilih pasangan stasiunnya.",
   dvvStackTitle: "dv/v di samping kegempaan dan deformasi",

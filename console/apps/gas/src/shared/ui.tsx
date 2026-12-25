@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatNumber } from "@kalderaio/app-sdk";
-import { Badge } from "@kalderaio/ui";
+import { Badge, FigureButton } from "@kalderaio/ui";
 import type { Quality, SampleState } from "../api/schemas";
 import { useGT } from "./frame";
 
@@ -84,7 +84,10 @@ export function Panel({ title, actions, children, id }: { title: string; actions
     <section aria-labelledby={id} className="min-w-0 rounded-xl border border-line bg-surface p-[min(1rem,var(--d-pad))] shadow-card">
       <div className="mb-[var(--d-gap-s)] flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={id} className="type-heading text-fg">{title}</h2>
-        {actions}
+        <div data-figure-actions className="flex flex-wrap items-center gap-2 empty:hidden">
+          {actions}
+          <FigureButton title={title} />
+        </div>
       </div>
       {children}
     </section>

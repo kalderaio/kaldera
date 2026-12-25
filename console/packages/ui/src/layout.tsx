@@ -3,7 +3,9 @@ import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-rea
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import { format } from "@kalderaio/i18n";
+import { GuideButton, GuideContext, GuidePane, type Guide } from "./guide";
 import { uiMessages } from "./messages";
+import { useLargeScreen } from "./workspace";
 
 /**
  * The console page frame: top navigation, optional side navigation, and the content column. Layout only; the
@@ -21,6 +23,7 @@ export function AppLayout({
   density = "comfortable",
   bleed = false,
   aside,
+  guide,
 }: {
   topNavigation: ReactNode;
   navigation?: ReactNode;
@@ -36,66 +39,78 @@ export function AppLayout({
   bleed?: boolean;
   /** A pane docked beside the page, such as the assistant on a workspace page. */
   aside?: ReactNode;
+  /** How to read the open page, shown beside it on request. */
+  guide?: Guide;
 }) {
   const [drawer, setDrawer] = useState(false);
+  const large = useLargeScreen();
   return (
-    <div className="flex h-full flex-col">
-      {/* The skip link comes first in the tab order (WCAG 2.4.1). */}
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-md bg-surface px-4 py-2 text-sm font-medium text-fg shadow focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:outline-2 focus:outline-accent"
-      >
-        {format(uiMessages, "skipToContent")}
-      </a>
-      {topNavigation}
-      <div className="flex min-h-0 flex-1">
-        {navigation && navigationOpen && (
-          <aside className="relative flex w-64 shrink-0 flex-col overflow-y-auto border-e border-line bg-sidebar max-md:hidden">
-            {navigation}
-            {onNavigationChange && (
+    <GuideContext.Provider value={guide ?? null}>
+      <div className="flex h-full flex-col">
+        {/* The skip link comes first in the tab order (WCAG 2.4.1). */}
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-md bg-surface px-4 py-2 text-sm font-medium text-fg shadow focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:outline-2 focus:outline-accent"
+        >
+          {format(uiMessages, "skipToContent")}
+        </a>
+        {topNavigation}
+        <div className="flex min-h-0 flex-1">
+          {navigation && navigationOpen && (
+            <aside className="relative flex w-64 shrink-0 flex-col overflow-y-auto border-e border-line bg-sidebar max-md:hidden">
+              {navigation}
+              {onNavigationChange && (
+                <button
+                  type="button"
+                  onClick={() => onNavigationChange(false)}
+                  aria-label={format(uiMessages, "closeNavigation")}
+                  className="absolute end-2 top-3 flex size-7 items-center justify-center rounded-lg text-sidebar-muted hover:bg-surface-2 hover:text-fg"
+                >
+                  <PanelLeftClose aria-hidden className="size-4" />
+                </button>
+              )}
+            </aside>
+          )}
+          {navigation && !navigationOpen && onNavigationChange && (
+            <div className="flex w-10 shrink-0 justify-center border-e border-line bg-sidebar pt-3 max-md:hidden">
               <button
                 type="button"
-                onClick={() => onNavigationChange(false)}
-                aria-label={format(uiMessages, "closeNavigation")}
-                className="absolute end-2 top-3 flex size-7 items-center justify-center rounded-lg text-sidebar-muted hover:bg-surface-2 hover:text-fg"
+                onClick={() => onNavigationChange(true)}
+                aria-label={format(uiMessages, "openNavigation")}
+                className="flex size-7 items-center justify-center rounded-lg text-sidebar-muted hover:bg-surface-2 hover:text-fg"
               >
-                <PanelLeftClose aria-hidden className="size-4" />
+                <PanelLeftOpen aria-hidden className="size-4" />
               </button>
-            )}
-          </aside>
-        )}
-        {navigation && !navigationOpen && onNavigationChange && (
-          <div className="flex w-10 shrink-0 justify-center border-e border-line bg-sidebar pt-3 max-md:hidden">
-            <button
-              type="button"
-              onClick={() => onNavigationChange(true)}
-              aria-label={format(uiMessages, "openNavigation")}
-              className="flex size-7 items-center justify-center rounded-lg text-sidebar-muted hover:bg-surface-2 hover:text-fg"
+            </div>
+          )}
+          {/* relative: absolutely positioned content (sr-only labels) must not stretch the document past the window. */}
+          <main id="main" tabIndex={-1} className="relative min-w-0 flex-1 overflow-y-auto bg-canvas focus:outline-none">
+            <div
+              data-density={density === "compact" ? "compact" : undefined}
+              className={clsx(
+                "mx-auto",
+                density === "compact" ? "px-2 pb-4 pt-2 sm:px-3" : "px-4 pb-10 pt-4 sm:px-6",
+                bleed && "lg:p-0",
+                { form: "max-w-5xl", default: "max-w-7xl", full: "max-w-none" }[contentWidth],
+              )}
             >
-              <PanelLeftOpen aria-hidden className="size-4" />
-            </button>
-          </div>
-        )}
-        {/* relative: absolutely positioned content (sr-only labels) must not stretch the document past the window. */}
-        <main id="main" tabIndex={-1} className="relative min-w-0 flex-1 overflow-y-auto bg-canvas focus:outline-none">
-          <div
-            data-density={density === "compact" ? "compact" : undefined}
-            className={clsx(
-              "mx-auto",
-              density === "compact" ? "px-2 pb-4 pt-2 sm:px-3" : "px-4 pb-10 pt-4 sm:px-6",
-              bleed && "lg:p-0",
-              { form: "max-w-5xl", default: "max-w-7xl", full: "max-w-none" }[contentWidth],
-            )}
-          >
-            {navigation && <NavigationDrawer open={drawer} onOpenChange={setDrawer}>{navigation}</NavigationDrawer>}
-            {breadcrumbs && <div className={density === "compact" ? "mb-2" : "mb-3"}>{breadcrumbs}</div>}
-            {notifications && <div className={clsx("flex flex-col gap-2", density === "compact" ? "mb-2" : "mb-4")}>{notifications}</div>}
-            {children}
-          </div>
-        </main>
-        {aside}
+              {navigation && <NavigationDrawer open={drawer} onOpenChange={setDrawer}>{navigation}</NavigationDrawer>}
+              {(breadcrumbs || (guide && !bleed)) && (
+                <div className={clsx("flex items-center justify-between gap-3", density === "compact" ? "mb-2" : "mb-3")}>
+                  <div className="min-w-0">{breadcrumbs}</div>
+                  {!bleed && <GuideButton />}
+                </div>
+              )}
+              {notifications && <div className={clsx("flex flex-col gap-2", density === "compact" ? "mb-2" : "mb-4")}>{notifications}</div>}
+              {guide?.open && !large && <GuidePane guide={guide} beside={false} />}
+              {children}
+            </div>
+          </main>
+          {guide?.open && large && <GuidePane guide={guide} beside />}
+          {aside}
+        </div>
       </div>
-    </div>
+    </GuideContext.Provider>
   );
 }
 

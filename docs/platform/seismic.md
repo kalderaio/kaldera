@@ -257,6 +257,18 @@ removes the selected pick.
 Relocation on demand is on the Hypocentres page (`src/hypocentres/relocate`): choose events by lasso, range or
 similarity family, start a run, then accept or discard it.
 
+The same page shows the hypocentres in 3D (`src/hypocentres/three`; `show=3d` in the address), with the filters, colours
+and selection of the map and sections.
+- The ground is the twin's elevation model ([twin.md](twin.md#volcano)). Without one, the page says so and draws a flat
+  level at the summit's height.
+- The vertical scale is ×1 unless the reader changes it. The views from above, the south and the east are all but
+  parallel, so positions can be read against the axes.
+- A slice keeps the events within a chosen distance of a vertical plane and cuts the ground in front of it. The time
+  slider shows the events up to a time, or the last part before it.
+- The shell around an event is its 1σ uncertainty. It is round sideways when only the longer horizontal axis is known.
+- It needs WebGL. Without it the page points to the map and sections. three.js (MIT) is bundled and loads only when
+  the view is opened. A frame is drawn only when something changes.
+
 ## Settings
 
 Per-volcano settings live in one versioned document per volcano in the events database

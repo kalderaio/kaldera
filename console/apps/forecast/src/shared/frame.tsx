@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { Lock, ShieldAlert } from "lucide-react";
 import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, Loading, PageHeader, Select } from "@kalderaio/ui";
+import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Select, Workspace, type WorkspacePane } from "@kalderaio/ui";
 import { useEventVolcanoes, useVolcanoes } from "../api/client";
 import type { Place, Volcano } from "../api/schemas";
 import { forecastMessages } from "../messages";
@@ -45,21 +45,25 @@ function useChosen<T extends Place>(q: { data?: T[]; isPending: boolean; error: 
   return { volcano, all, set, pending: q.isPending, error: q.error };
 }
 
-/** Every page: the question in the header and the answer below, for people who may read forecasts (rules: alarm criteria). */
-export function FcPage({ title, description, actions, children, rules = false }: { title: string; description?: string; actions?: ReactNode; children: ReactNode; rules?: boolean }) {
+/** The page's volcano for people who may read forecasts (rules: alarm criteria), else why there is nothing to show. */
+function useGate(rules: boolean): { allowed: boolean; instead: ReactNode } {
   const t = useFT();
   const perms = useFcPermissions();
   const { volcano, pending, error } = usePlaces(rules);
   const allowed = perms.can(rules ? RULES_READ : READ);
-  const body = !allowed ? (
+  const instead = !allowed ? (
     perms.pending ? <Loading label={t("loading")} /> : <EmptyState icon={Lock} title={t("noAccessTitle")} description={t("noAccessBody")} headingLevel={2} />
   ) : error ? (
     <ErrorState error={error} />
   ) : !volcano ? (
     pending ? <Loading label={t("loading")} /> : <EmptyState title={t("noVolcano")} description={t("noVolcanoBody")} headingLevel={2} />
-  ) : (
-    children
-  );
+  ) : null;
+  return { allowed, instead };
+}
+
+/** Every scrolling page: the question in the header and the answer below. */
+export function FcPage({ title, description, actions, children, rules = false }: { title: string; description?: string; actions?: ReactNode; children: ReactNode; rules?: boolean }) {
+  const { allowed, instead } = useGate(rules);
   return (
     <div className="min-w-0">
       <PageHeader
@@ -74,8 +78,19 @@ export function FcPage({ title, description, actions, children, rules = false }:
           ) : undefined
         }
       />
-      {body}
+      {instead ?? children}
     </div>
+  );
+}
+
+/** A full-height analysis page: the settings beside the plot, tables under it. */
+export function FcWorkspace({ title, actions, side, bottom, children }: { title: string; actions?: ReactNode; side?: WorkspacePane; bottom?: WorkspacePane; children: ReactNode }) {
+  const { instead } = useGate(false);
+  if (instead) return <Workspace title={title}>{instead}</Workspace>;
+  return (
+    <Workspace title={title} controls={<VolcanoPicker rules={false} />} actions={actions} side={side} bottom={bottom}>
+      {children}
+    </Workspace>
   );
 }
 
@@ -106,7 +121,10 @@ export function Panel({ title, actions, children, id, className }: { title: stri
         <h2 id={id} className="type-heading text-fg">
           {title}
         </h2>
-        {actions}
+        <div data-figure-actions className="flex flex-wrap items-center gap-2 empty:hidden">
+          {actions}
+          <FigureButton title={title} />
+        </div>
       </div>
       {children}
     </section>

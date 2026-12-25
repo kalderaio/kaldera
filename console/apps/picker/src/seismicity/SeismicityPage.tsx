@@ -1,8 +1,11 @@
-/** Seismicity: counts per type and energy, binned by the events service in the volcano's zone. */
-import { useMemo } from "react";
+/**
+ * Seismicity: counts per type and energy, binned by the events service in the volcano's zone, or the catalogue's size
+ * statistics. The charts fill the page; the totals are in the pane under them.
+ */
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, SegmentedControl, Table, Td, Th } from "@kalderaio/ui";
+import { ChartStack, EmptyState, ErrorState, Loading, SegmentedControl, Table, Td, Th, Workspace, type StackedChart } from "@kalderaio/ui";
 import { readChartThemeColors } from "../shared/theme";
 import { zoneLabel } from "@kalderaio/wavecharts";
 import { typeInfo, useEventStream, useEventTypes, useSeismicity, useVolcanoes } from "../api";
@@ -34,6 +37,8 @@ const RANGES: Record<"day" | "hour", Preset[]> = {
 
 /** The longest span per bin: a month of hours, ten years of days (the events service allows 10 000 bins). */
 const MAX_DAYS = { day: 3660, hour: 31 } as const;
+/** The least height of one type's row of bars. */
+const MIN_ROW = 26;
 const DEFAULT = { day: "30d", hour: "72h" } as const;
 
 export function SeismicityPage() {
@@ -47,6 +52,8 @@ export function SeismicityPage() {
   const covered = volcanoesOf(volcanoes.data, current.catalogue);
   const volcano = covered.find((x) => x.id === params.get("volcano")) ?? covered[0] ?? null;
   const bin = params.get("bin") === "hour" ? "hour" : "day";
+  const view = params.get("view") === "size" ? "size" : "activity";
+  const [enlarged, setEnlarged] = useState<string | null>(null);
   const zone = volcano?.timezone ?? "UTC";
   const { range, setPreset, setCustom } = useDateRange({ presets: RANGES[bin], defaultId: DEFAULT[bin], maxDays: MAX_DAYS[bin], tz: zone });
   const { start, end } = range;
@@ -82,111 +89,125 @@ export function SeismicityPage() {
   const totalEnergy = (q.data?.total.energy_j ?? []).reduce((a, b) => a + b, 0);
   const shown = series.filter((s) => s.values.some((v) => v > 0));
 
+  const charts: StackedChart[] = q.data
+    ? [
+        {
+          id: "counts",
+          title: t("countsTitle"),
+          weight: 1.6,
+          minHeight: shown.length ? shown.length * MIN_ROW + 18 : 160,
+          fallback: shown.length * 46 + 18,
+          render: (h) =>
+            shown.length === 0 ? (
+              <EmptyState title={t("noSeismicity")} description={t("noEventsBody")} />
+            ) : (
+              <SmallMultiples
+                bins={bins}
+                series={shown}
+                bin={bin}
+                tz={tz}
+                rowHeight={Math.min(140, Math.max(MIN_ROW, Math.floor((h - 18) / shown.length)))}
+                describe={(s, total, max) => t("countsChart", { type: s.label, total, max, bin: binWord })}
+                maxLabel={(max) => t("maxShort", { max })}
+              />
+            ),
+        },
+        {
+          id: "energy",
+          title: t("energyTitle"),
+          minHeight: 150,
+          fallback: 220,
+          footer: (
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: colors.accent }} />{t("energyLegendBars", { bin: binWord })}</span>
+              <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4" style={{ backgroundColor: colors.warn }} />{t("energyLegendCumulative")}</span>
+            </div>
+          ),
+          render: (h) => (
+            <EnergyChart label={t("energyChart", { total: formatEnergy(totalEnergy) })} bins={bins} energyJ={q.data.total.energy_j} bin={bin} tz={tz} color={colors.accent} lineColor={colors.warn} unit={t("unitMJ")} height={h} />
+          ),
+        },
+      ]
+    : [];
+
+  const totals = (
+    <Table label={t("totalsTitle")}>
+      <thead>
+        <tr>
+          <Th>{t("colType")}</Th>
+          <Th align="right">{t("sum")}</Th>
+          <Th align="right">{t("max")}</Th>
+          <Th align="right">{t("mean")}</Th>
+          <Th align="right">{t("energy")}</Th>
+        </tr>
+      </thead>
+      <tbody>
+        {series.map((s) => {
+          const sum = s.values.reduce((a, b) => a + b, 0);
+          const energy = (q.data!.energy_j[s.key] ?? []).reduce((a, b) => a + b, 0);
+          return (
+            <tr key={s.key}>
+              <Td>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
+                  <span className="font-semibold">{s.key}</span>
+                  <span className="text-xs text-fg-muted">{s.label}</span>
+                </span>
+              </Td>
+              <Td align="right"><span className="tabular-nums">{formatNumber(sum)}</span></Td>
+              <Td align="right"><span className="tabular-nums">{formatNumber(Math.max(0, ...s.values))}</span></Td>
+              <Td align="right"><span className="tabular-nums">{t("perBinMean", { mean: formatNumber(sum / Math.max(1, bins.length), { maximumFractionDigits: 1 }), bin: binWord })}</span></Td>
+              <Td align="right"><span className="tabular-nums">{formatEnergy(energy)}</span></Td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </Table>
+  );
+
   return (
-    <>
-      <PageHeader title={t("seismicityTitle")} description={t("seismicityDescription", { bin: binWord, zone: zoneLabel(tz) })} actions={<CatalogueSwitcher current={current} />} />
-      <div className="mb-4 empty:hidden"><FiringAlertsBanner volcano={volcano.id} href="../alerts" /></div>
-
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <SegmentedControl
-          label={t("seismicityTitle")}
-          value={bin}
-          onChange={(b) => set({ bin: b, range: DEFAULT[b], from: "", to: "" })}
-          options={[
-            { value: "day", label: t("binDay") },
-            { value: "hour", label: t("binHour") },
-          ]}
-        />
-        <DateRangePicker range={range} presets={RANGES[bin]} maxDays={MAX_DAYS[bin]} tz={zone} onPreset={setPreset} onCustom={setCustom} />
-      </div>
-
-      {q.isError ? (
+    <Workspace
+      title={t("seismicityTitle")}
+      controls={
+        <>
+          <CatalogueSwitcher current={current} />
+          <DateRangePicker bare range={range} presets={RANGES[bin]} maxDays={MAX_DAYS[bin]} tz={zone} onPreset={setPreset} onCustom={setCustom} />
+          <SegmentedControl
+            label={t("binLabel")}
+            value={bin}
+            onChange={(b) => set({ bin: b, range: DEFAULT[b], from: "", to: "" })}
+            options={[
+              { value: "day", label: t("binDay") },
+              { value: "hour", label: t("binHour") },
+            ]}
+          />
+          <SegmentedControl
+            label={t("viewCharts")}
+            value={view}
+            onChange={(v) => {
+              setEnlarged(null);
+              set({ view: v === "size" ? "size" : "" });
+            }}
+            options={[
+              { value: "activity", label: t("viewActivity") },
+              { value: "size", label: t("sizeStatsTitle") },
+            ]}
+          />
+          <span className="text-xs text-fg-muted">{zoneLabel(tz)}</span>
+        </>
+      }
+      bottom={q.data ? { label: t("totalsTitle"), children: totals, defaultOpen: false, storageKey: "picker.seismicity.totals" } : undefined}
+    >
+      <div className="empty:hidden lg:p-2"><FiringAlertsBanner volcano={volcano.id} href="../alerts" /></div>
+      {view === "size" ? (
+        <SizeStatistics volcano={volcano.id} catalogue={catalogue} start={start} end={end} tz={tz} types={types.data} magnitudeOrder={volcano.magnitude?.order} enlarged={enlarged} onEnlarge={setEnlarged} />
+      ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : q.isPending ? (
         <Loading label={t("loading")} />
       ) : (
-        <>
-          <Card className="mb-4">
-            <CardHeader title={t("countsTitle")} description={t("timeZoneNote", { zone: zoneLabel(tz) })} />
-            <div className="p-4">
-              {shown.length === 0 ? (
-                <EmptyState title={t("noSeismicity")} description={t("noEventsBody")} />
-              ) : (
-                <SmallMultiples
-                  bins={bins}
-                  series={shown}
-                  bin={bin}
-                  tz={tz}
-                  describe={(s, total, max) => t("countsChart", { type: s.label, total, max, bin: binWord })}
-                  maxLabel={(max) => t("maxShort", { max })}
-                />
-              )}
-            </div>
-          </Card>
-
-          <Card className="mb-4">
-            <CardHeader title={t("energyTitle")} description={t("energyDescription", { bin: binWord })} />
-            <div className="p-4">
-              <EnergyChart
-                label={t("energyChart", { total: formatEnergy(totalEnergy) })}
-                bins={bins}
-                energyJ={q.data!.total.energy_j}
-                bin={bin}
-                tz={tz}
-                color={colors.accent}
-                lineColor={colors.warn}
-                unit={t("unitMJ")}
-                legend={
-                  <div className="mt-2 flex flex-wrap gap-4 text-xs text-fg-muted">
-                    <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: colors.accent }} />{t("energyLegendBars", { bin: binWord })}</span>
-                    <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4" style={{ backgroundColor: colors.warn }} />{t("energyLegendCumulative")}</span>
-                  </div>
-                }
-              />
-            </div>
-          </Card>
-
-          <SizeStatistics volcano={volcano.id} catalogue={catalogue} start={start} end={end} tz={tz} types={types.data} magnitudeOrder={volcano.magnitude?.order} />
-
-          <Card className="mt-4">
-            <CardHeader title={t("countsTitle")} />
-            <div className="overflow-x-auto">
-              <Table label={t("countsTitle")}>
-                <thead>
-                  <tr>
-                    <Th>{t("colType")}</Th>
-                    <Th align="right">{t("sum")}</Th>
-                    <Th align="right">{t("max")}</Th>
-                    <Th align="right">{t("mean")}</Th>
-                    <Th align="right">{t("energy")}</Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {series.map((s) => {
-                    const sum = s.values.reduce((a, b) => a + b, 0);
-                    const energy = (q.data!.energy_j[s.key] ?? []).reduce((a, b) => a + b, 0);
-                    return (
-                      <tr key={s.key}>
-                        <Td>
-                          <span className="inline-flex items-center gap-2">
-                            <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
-                            <span className="font-semibold">{s.key}</span>
-                            <span className="text-xs text-fg-muted">{s.label}</span>
-                          </span>
-                        </Td>
-                        <Td align="right"><span className="tabular-nums">{formatNumber(sum)}</span></Td>
-                        <Td align="right"><span className="tabular-nums">{formatNumber(Math.max(0, ...s.values))}</span></Td>
-                        <Td align="right"><span className="tabular-nums">{t("perBinMean", { mean: formatNumber(sum / Math.max(1, bins.length), { maximumFractionDigits: 1 }), bin: binWord })}</span></Td>
-                        <Td align="right"><span className="tabular-nums">{formatEnergy(energy)}</span></Td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </Table>
-            </div>
-          </Card>
-        </>
+        <ChartStack charts={charts} enlarged={enlarged} onEnlarge={setEnlarged} />
       )}
-    </>
+    </Workspace>
   );
 }

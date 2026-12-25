@@ -11,6 +11,18 @@ export type Lane = {
 };
 
 const LEFT = 104;
+/** The time axis under the lanes. */
+const AXIS = 18;
+/** Lanes this low hold one line of text and keep their height. */
+const TEXT_LANE = 44;
+
+/** The same lanes sharing `height` in proportion to their own heights, the time axis included. */
+export function fitLanes(lanes: Lane[], height: number): Lane[] {
+  const fixed = lanes.filter((l) => l.height <= TEXT_LANE).reduce((a, l) => a + l.height, 0);
+  const rest = lanes.reduce((a, l) => a + l.height, 0) - fixed;
+  const k = rest > 0 ? (height - AXIS - lanes.length - fixed) / rest : 1;
+  return lanes.map((l) => (l.height <= TEXT_LANE ? l : { ...l, height: Math.max(TEXT_LANE, Math.floor(l.height * k)) }));
+}
 
 /** Lanes that share one UTC time axis, stacked, each with its label at the left. */
 export function TimeLanes({ t0, t1, lanes, marks = [], minWidth = 200 }: { t0: number; t1: number; lanes: Lane[]; marks?: { t: number; color: string }[]; minWidth?: number }) {
@@ -40,7 +52,7 @@ export function TimeLanes({ t0, t1, lanes, marks = [], minWidth = 200 }: { t0: n
       ))}
       <div className="flex" aria-hidden>
         {!narrow && <div style={{ width: LEFT }} className="shrink-0" />}
-        <svg width={w} height={18} className="block overflow-visible">
+        <svg width={w} height={AXIS} className="block overflow-visible">
           {ticks.map((v) => (
             <text key={v} x={x(v)} y={13} fontSize={12} textAnchor="middle" fill="var(--c-fg-muted)">
               {tickLabel(v, t1 - t0)}

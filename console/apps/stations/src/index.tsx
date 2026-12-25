@@ -28,6 +28,13 @@ export const app = defineApp({
   ],
   icon: Radio,
   keywords: ["agents", "fleet", "devices", "heartbeat", "desired state", "map", "quality", "gps", "stasiun", "noise", "ppsd", "derau"],
+  help: {
+    summary: "appDescription",
+    topics: [
+      { title: "helpNoiseTitle", body: "helpNoiseBody", pages: ["noise"] },
+      { title: "helpNoiseBadTitle", body: "helpNoiseBadBody", pages: ["noise"] },
+    ],
+  },
   routes: [
     { path: "", element: <Stations />, density: "compact" },
     { path: "agents", element: <AgentsPage /> },

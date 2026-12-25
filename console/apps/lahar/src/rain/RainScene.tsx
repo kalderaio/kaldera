@@ -29,25 +29,25 @@ const H = 420;
 export function RainScene({ d, total, onTotal, selected, onRiver, onGauge }: { d: LaharData; total: Total; onTotal: (t: Total) => void; selected: string; onRiver: (id: string) => void; onGauge: (id: string) => void }) {
   const t = useLT();
   return (
-    <section aria-labelledby="lh-scene" className="rounded-xl border border-line bg-surface p-4 shadow-card">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="lh-scene" className="type-heading text-fg">{t("sceneTitle")}</h2>
+    <div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-fg">{t("sceneTitle")}</h2>
         <div role="radiogroup" aria-label={t("totalPick")} className="flex flex-wrap gap-1">
           {TOTALS.map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={total === k} onClick={() => onTotal(k)} className={clsx("rounded-md px-2.5 py-1 text-sm", total === k ? "bg-accent-soft font-semibold text-accent" : "text-fg-muted hover:bg-surface-2")}>
+            <button key={k} type="button" role="radio" aria-checked={total === k} onClick={() => onTotal(k)} className={clsx("rounded-md px-2 py-1 text-xs", total === k ? "bg-accent-soft font-semibold text-accent" : "text-fg-muted hover:bg-surface-2")}>
               {t(`total_${k}`)}
             </button>
           ))}
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid gap-4 sm:max-lg:grid-cols-2">
         <CatchmentRain d={d} total={total} selected={selected} onRiver={onRiver} />
         <div className="flex min-w-0 flex-col gap-3">
           <Cylinders d={d} total={total} selected={selected} onGauge={onGauge} />
           <SceneKey />
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -138,7 +138,7 @@ function Cylinders({ d, total, selected, onGauge }: { d: LaharData; total: Total
   const gauges = [...d.gauges].sort((a, b) => (b.elevation_m ?? 0) - (a.elevation_m ?? 0));
   const largest = Math.max(1, ...d.overview.gauges.map((x) => totalOf(x, total)));
   return (
-    <ul aria-label={t("cylindersLabel")} className="grid grid-cols-4 content-start gap-x-2 gap-y-4 sm:grid-cols-7 lg:grid-cols-4 xl:grid-cols-7">
+    <ul aria-label={t("cylindersLabel")} className="grid grid-cols-4 content-start gap-x-2 gap-y-3">
       {gauges.map((g) => {
         const s = d.overview.gauges.find((x) => x.gauge_id === g.id);
         const rivers = d.rivers.filter((r) => g.river_ids.includes(r.id));

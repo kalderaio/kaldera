@@ -19,7 +19,7 @@ export const app = defineApp({
   keywords: ["live", "realtime", "waveform", "seismogram", "seedlink", "helicorder", "langsung", "gelombang"],
   help: {
     summary: "helpSummary",
-    topics: [{ title: "helpChannelsTitle", body: "helpChannelsBody" }, { title: "helpLatencyTitle", body: "helpLatencyBody" }, { title: "helpGapsTitle", body: "helpGapsBody" }],
+    topics: [{ title: "helpChannelsTitle", body: "helpChannelsBody" }, { title: "helpLatencyTitle", body: "helpLatencyBody", pages: [""] }, { title: "helpGapsTitle", body: "helpGapsBody", pages: [""] }],
     shortcuts: [{ keys: ["Delete"], action: "helpRemoveChip" }],
   },
   density: "compact",

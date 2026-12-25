@@ -3,6 +3,7 @@ import { usePageTitle } from "../pageTitle";
 import { AlertTriangle, CheckCircle2, ChevronRight, Info, Search, XCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { format } from "@kalderaio/i18n";
+import { FigureButton } from "../figure/FigureButton";
 import { uiMessages } from "../messages";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -30,7 +31,10 @@ export function CardHeader({
         <h2 className="type-subheading break-words text-fg">{title}</h2>
         {description && <p className="mt-0.5 text-xs text-fg-muted">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      <div data-figure-actions className="flex items-center gap-2 empty:hidden">
+        {actions}
+        <FigureButton title={title} />
+      </div>
     </header>
   );
 }
@@ -183,17 +187,22 @@ function readFolds(): Record<string, boolean> {
   }
 }
 
+export const storedFold = (key: string): boolean | undefined => readFolds()[key];
+
+export function storeFold(key: string, open: boolean) {
+  try {
+    localStorage.setItem(FOLD_KEY, JSON.stringify({ ...readFolds(), [key]: open }));
+  } catch {
+    // private mode: the fold lasts for the page only
+  }
+}
+
 /** Whether a foldable section is open, remembered in localStorage under `key` (not remembered without one). */
 export function useFold(key: string | undefined, defaultOpen: boolean): [boolean, (open: boolean) => void] {
-  const [open, setOpen] = useState(() => (key ? (readFolds()[key] ?? defaultOpen) : defaultOpen));
+  const [open, setOpen] = useState(() => (key ? (storedFold(key) ?? defaultOpen) : defaultOpen));
   const set = (next: boolean) => {
     setOpen(next);
-    if (!key) return;
-    try {
-      localStorage.setItem(FOLD_KEY, JSON.stringify({ ...readFolds(), [key]: next }));
-    } catch {
-      // private mode: the fold lasts for the page only
-    }
+    if (key) storeFold(key, next);
   };
   return [open, set];
 }
@@ -225,7 +234,7 @@ export function PanelSection({
   const [open, setOpen] = useFold(storageKey, defaultOpen);
   const id = useId();
   return (
-    <div className="border-b border-line last:border-b-0">
+    <div data-figure-root className="border-b border-line last:border-b-0">
       <div className="flex min-h-[var(--d-header)] items-center gap-1 pe-[var(--d-pad)]">
         <h3 className="min-w-0 flex-1">
           <button
@@ -240,7 +249,10 @@ export function PanelSection({
             {(!open || keepSummary) && summary && <span className="ms-auto min-w-0 truncate ps-2 font-normal tabular-nums text-fg-muted">{summary}</span>}
           </button>
         </h3>
-        {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
+        <div data-figure-actions className="flex shrink-0 items-center gap-1 empty:hidden">
+          {actions}
+          {open && <FigureButton title={title} size="xs" />}
+        </div>
       </div>
       <div id={`${id}-body`} hidden={!open} className={flush ? "" : "px-[var(--d-pad)] pb-[var(--d-pad)]"}>
         {children}

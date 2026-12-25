@@ -22,7 +22,7 @@ export const app = defineApp({
   keywords: ["health", "watermark", "latency", "incident", "root cause", "hop", "kesehatan", "insiden"],
   help: {
     summary: "helpSummary",
-    topics: [{ title: "helpHopsTitle", body: "helpHopsBody" }, { title: "helpRootTitle", body: "helpRootBody" }, { title: "helpQualityTitle", body: "helpQualityBody" }],
+    topics: [{ title: "helpHopsTitle", body: "helpHopsBody", pages: [""] }, { title: "helpRootTitle", body: "helpRootBody", pages: [""] }, { title: "helpQualityTitle", body: "helpQualityBody", pages: [""] }],
   },
   routes: [
     { path: "", element: <StreamHealthPage />, density: "compact" },

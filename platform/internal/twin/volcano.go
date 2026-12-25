@@ -165,6 +165,7 @@ func (s *Service) volcanoRoutes(mux *http.ServeMux) {
 	s.handleList(mux)
 	s.handleVolcano(mux, "GET /v1/volcanoes/{id}/state", "twin.volcanoes.read", s.getVolcanoState)
 	s.handleVolcano(mux, "GET /v1/volcanoes/{id}/scene", "twin.volcanoes.read", s.getVolcanoScene)
+	s.handleVolcano(mux, "GET /v1/volcanoes/{id}/terrain", "twin.volcanoes.read", s.getVolcanoTerrain)
 	s.handleVolcano(mux, "POST /v1/volcanoes/{id}/forward", "twin.volcanoes.read", s.postForward)
 	s.handleVolcano(mux, "GET /v1/volcanoes/{id}/runs", "twin.forwardRuns.list", s.listRuns)
 	s.handleVolcano(mux, "POST /v1/volcanoes/{id}/runs", "twin.forwardRuns.update", s.createRun)

@@ -1,12 +1,11 @@
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
-import { Activity, AudioWaveform, Download, Info, RefreshCw } from "lucide-react";
+import { Activity, AudioWaveform, Download, RefreshCw } from "lucide-react";
 import { useAssistantContext, useT } from "@kalderaio/app-sdk";
 import { downloadExport, SeriesChart, useStreams, waveformExportUrl, type StreamInfo, type WaveformExportFormat } from "@kalderaio/sdk";
-import { Button, Card, CardHeader, EmptyState, ErrorState, Field, Input, Loading, PageHeader, Select } from "@kalderaio/ui";
+import { Button, ChartStack, EmptyState, ErrorState, IconButton, Input, Loading, Select, Workspace, type StackedChart } from "@kalderaio/ui";
 import { BAND_POINTS, TREND_POINTS, useDerivedSeries } from "./data";
-import { fmtTime } from "./chartKit";
 import { linkedStation } from "./deepLink";
 import { rsamMessages } from "./messages";
 import { Spectrogram } from "./Spectrogram";
@@ -47,6 +46,8 @@ type MedianId = (typeof MEDIANS)[number]["id"];
 export function RsamPage() {
   const t = useT(rsamMessages);
   const streams = useStreams();
+  const [chosen, setChosen] = useState(storedCharts);
+  const [enlarged, setEnlarged] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   const stations = useMemo(() => stationStreams(streams.data ?? []), [streams.data]);
   const range = useMemo(() => parseRange(params), [params]);
@@ -65,10 +66,9 @@ export function RsamPage() {
   if (streams.isPending) return <Loading label={t("loading")} />;
   if (streams.isError)
     return (
-      <>
-        <PageHeader title={t("title")} description={t("description")} />
+      <Workspace title={t("title")}>
         <ErrorState error={streams.error} onRetry={() => streams.refetch()} />
-      </>
+      </Workspace>
     );
 
   const setStation = (v: string) => {
@@ -82,44 +82,124 @@ export function RsamPage() {
     setParams(rangeParams(r, params), { replace: true });
   };
 
-  return (
-    <>
-      <PageHeader
-        title={t("title")}
-        description={t("description")}
-        actions={
-          station && (
-            <Button onClick={() => setNow(Math.floor(Date.now() / 1000))} disabled={range.kind === "custom"} disabledReason={t("refreshCustom")}>
-              <RefreshCw aria-hidden className="size-4" />
-              {t("refresh")}
-            </Button>
-          )
-        }
-      />
-      {!station ? (
+  if (!station)
+    return (
+      <Workspace title={t("title")}>
         <EmptyState title={t("noStreams")} description={t("noStreamsBody")} />
-      ) : (
+      </Workspace>
+    );
+  const drawn = chartsDrawn(chosen, station);
+  const toggle = (c: ChartId) => {
+    const next = drawn.includes(c) ? drawn.filter((x) => x !== c) : [...drawn, c];
+    if (next.length === 0) return;
+    setEnlarged(null);
+    setChosen(next);
+    storeCharts(next);
+  };
+  return (
+    <Workspace
+      title={t("title")}
+      controls={
         <>
-          <Card className="mb-[var(--d-gap-l)] p-[min(1rem,var(--d-pad))]">
-            <div className="flex flex-wrap items-end gap-x-[var(--d-gap-l)] gap-y-[var(--d-gap)]">
-              <div className="w-48">
-                <Field label={t("station")}>
-                  <Select value={station.station} onChange={(e) => setStation(e.target.value)} options={stations.map((p) => ({ value: p.station, label: `${p.network}.${p.station}` }))} />
-                </Field>
-              </div>
-              <RangePicker range={range} now={now} onChange={setRange} />
-            </div>
-          </Card>
-          <StationView key={`${station.network}.${station.station}`} station={station} range={range} now={now} onRange={setRange} />
+          <Select
+            aria-label={t("station")}
+            width="auto"
+            value={station.station}
+            onChange={(e) => setStation(e.target.value)}
+            options={stations.map((p) => ({ value: p.station, label: `${p.network}.${p.station}` }))}
+          />
+          <RangePicker range={range} now={now} onChange={setRange} />
+          <ChartToggles station={station} drawn={drawn} onToggle={toggle} />
         </>
-      )}
-    </>
+      }
+      actions={
+        <IconButton icon={RefreshCw} label={t("refresh")} onClick={() => setNow(Math.floor(Date.now() / 1000))} disabled={range.kind === "custom"} disabledReason={t("refreshCustom")} />
+      }
+    >
+      <StationView key={`${station.network}.${station.station}`} station={station} drawn={drawn} enlarged={enlarged} onEnlarge={setEnlarged} range={range} now={now} onRange={setRange} />
+    </Workspace>
   );
 }
 
-const chip = (on: boolean) =>
+const CHARTS = ["ssam", "rsam", "fi", "dsar", "dr", "raw"] as const;
+type ChartId = (typeof CHARTS)[number];
+const DEFAULT_CHARTS: ChartId[] = ["ssam", "rsam", "fi"];
+const CHARTS_KEY = "kal.rsam.charts.v1";
+
+function storedCharts(): ChartId[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(CHARTS_KEY) ?? "null");
+    const known = Array.isArray(v) ? CHARTS.filter((c) => v.includes(c)) : [];
+    return known.length ? known : DEFAULT_CHARTS;
+  } catch {
+    return DEFAULT_CHARTS;
+  }
+}
+
+function storeCharts(v: ChartId[]) {
+  try {
+    localStorage.setItem(CHARTS_KEY, JSON.stringify(v));
+  } catch {
+    // private mode: the choice lasts for the page only
+  }
+}
+
+function hasChart(c: ChartId, s: StationStreams): boolean {
+  switch (c) {
+    case "ssam":
+      return s.bands.some(Boolean);
+    case "rsam":
+      return !!s.rsam;
+    case "fi":
+      return !!s.fi;
+    case "dsar":
+      return !!s.dsar;
+    case "dr":
+      return !!s.drSurface || !!s.drBody;
+    case "raw":
+      return !!s.raw;
+  }
+}
+
+/** The chosen charts this station has, in their fixed order; its first chart when it has none of them. */
+function chartsDrawn(chosen: ChartId[], s: StationStreams): ChartId[] {
+  const has = CHARTS.filter((c) => hasChart(c, s));
+  const both = has.filter((c) => chosen.includes(c));
+  return both.length ? both : has.slice(0, 1);
+}
+
+function ChartToggles({ station, drawn, onToggle }: { station: StationStreams; drawn: ChartId[]; onToggle: (c: ChartId) => void }) {
+  const t = useT(rsamMessages);
+  const name = `${station.network}.${station.station}`;
+  const why = (c: ChartId) =>
+    !hasChart(c, station)
+      ? c === "dr"
+        ? t("noDrBody", { station: name })
+        : c === "raw"
+          ? t("noRawBody")
+          : t("streamMissing", { what: t(`chart_${c}`) })
+      : drawn.length === 1 && drawn[0] === c
+        ? t("chartLast")
+        : undefined;
+  return (
+    <div role="group" aria-label={t("charts")} className="flex flex-wrap items-center gap-1">
+      {CHARTS.map((c) => {
+        const reason = why(c);
+        const on = drawn.includes(c);
+        return (
+          <Button key={c} size="sm" variant={on ? "secondary" : "ghost"} aria-pressed={on} disabled={!!reason} disabledReason={reason} onClick={() => onToggle(c)} className={clsx("px-2!", on && "border-accent! bg-accent-soft!")}>
+            {t(`chart_${c}`)}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
+
+const chip = (on: boolean, small = false) =>
   clsx(
-    "inline-flex h-8 items-center rounded-lg border px-2.5 text-sm font-medium transition-colors",
+    "inline-flex items-center rounded-lg border px-2 font-medium transition-colors",
+    small ? "h-6 text-xs" : "h-7 text-sm",
     on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:bg-surface-2 hover:text-fg",
   );
 
@@ -129,16 +209,12 @@ const fromInput = (v: string) => Date.parse(v + ":00Z") / 1000;
 
 function RangePicker({ range, now, onChange }: { range: RangeSel; now: number; onChange: (r: RangeSel) => void }) {
   const t = useT(rsamMessages);
-  const labelId = useId();
   const [custom, setCustom] = useState(range.kind === "custom");
   const shown = custom || range.kind === "custom";
   return (
-    <div className="flex flex-wrap items-end gap-[var(--d-gap-s)]">
+    <div className="flex flex-wrap items-center gap-[var(--d-gap-s)]">
       <div>
-        <div id={labelId} className="mb-1.5 text-xs font-medium text-fg">
-          {t("range")}
-        </div>
-        <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-1">
+        <div role="group" aria-label={t("range")} className="flex flex-wrap gap-1">
           {PRESETS.map((p) => {
             const on = range.kind === "preset" && range.preset === p.id && !custom;
             return (
@@ -175,18 +251,16 @@ function CustomRange({ range, now, onApply }: { range: RangeSel; now: number; on
   const problem = Number.isNaN(start) || Number.isNaN(end) ? "reversed" : rangeProblem(start, end);
   return (
     <form
-      className="flex flex-wrap items-end gap-2"
+      className="flex flex-wrap items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         if (!problem) onApply({ kind: "custom", start, end });
       }}
     >
-      <Field label={t("customStart")}>
-        <Input type="datetime-local" value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} className="w-auto" invalid={!!problem} />
-      </Field>
-      <Field label={t("customEnd")}>
-        <Input type="datetime-local" value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} className="w-auto" invalid={!!problem} />
-      </Field>
+      <Input type="datetime-local" aria-label={t("customStart")} title={t("customStart")} value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} className="w-auto" invalid={!!problem} />
+      <span aria-hidden>–</span>
+      <Input type="datetime-local" aria-label={t("customEnd")} title={t("customEnd")} value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} className="w-auto" invalid={!!problem} />
+      <span className="text-xs text-fg-muted">UTC</span>
       <Button type="submit" size="sm" disabled={!!problem}>
         {t("applyRange")}
       </Button>
@@ -199,27 +273,99 @@ function CustomRange({ range, now, onApply }: { range: RangeSel; now: number; on
   );
 }
 
-function StationView({ station, range, now, onRange }: { station: StationStreams; range: RangeSel; now: number; onRange: (r: RangeSel) => void }) {
+function StationView({ station, drawn, enlarged, onEnlarge, range, now, onRange }: { station: StationStreams; drawn: ChartId[]; enlarged: string | null; onEnlarge: (id: string | null) => void; range: RangeSel; now: number; onRange: (r: RangeSel) => void }) {
   const t = useT(rsamMessages);
   const { start, end } = resolveRange(range, now);
-  const zoom = (r: { start: number; end: number }) => onRange({ kind: "custom", start: Math.round(r.start), end: Math.round(r.end) });
-  const spectral = hasSpectral(station);
+  const onZoom = (r: { start: number; end: number }) => onRange({ kind: "custom", start: Math.round(r.start), end: Math.round(r.end) });
+  const [medians, setMedians] = useState<{ fi: MedianId; dsar: MedianId }>({ fi: "off", dsar: "off" });
+  const [wave, setWave] = useState<Wave>("surface");
+  const [clock] = useState(() => Date.now());
+  const raw = useMemo(() => ({ start: new Date(clock - RAW_MS), end: new Date(clock) }), [clock]);
+  const name = `${station.network}.${station.station}`;
+  const shared = { start, end, onZoom };
+  const drStream = wave === "surface" ? station.drSurface : station.drBody;
+
+  const chart = (id: ChartId): StackedChart => {
+    switch (id) {
+      case "ssam":
+        return { id, title: t("spectroChart", { station: name }), weight: 1.7, minHeight: 216, fallback: 400, render: (h) => <SsamChart station={station} {...shared} height={h} /> };
+      case "rsam": {
+        const title = t("rsamChart", { station: name });
+        return {
+          id,
+          title,
+          actions: station.rsam && <ExportButtons sid={station.rsam.sid} what={title} start={new Date(start * 1000)} end={new Date(end * 1000)} />,
+          render: (h) => <StreamTrend label={title} stream={station.rsam} scale={1} digits={0} {...shared} height={h} />,
+        };
+      }
+      case "fi":
+      case "dsar": {
+        const title = t(id === "fi" ? "fiChart" : "dsarChart", { station: name });
+        return {
+          id,
+          title,
+          actions: <MedianPicker what={title} value={medians[id]} onChange={(m) => setMedians({ ...medians, [id]: m })} />,
+          render: (h) => <StreamTrend label={title} stream={station[id]} scale={scaleOf(station[id])} median={medians[id]} {...shared} height={h} />,
+        };
+      }
+      case "dr":
+        return {
+          id,
+          title: t("drTitle", { station: name }),
+          actions: (
+            <>
+              <Link to="/rsam/sources" className="text-xs text-link hover:underline">
+                {t("openSources")}
+              </Link>
+              <div role="group" aria-label={t("drWave")} className="flex gap-1">
+                {WAVES.map((w) => (
+                  <button key={w} type="button" aria-pressed={wave === w} className={chip(wave === w, true)} onClick={() => setWave(w)}>
+                    {t(`drWave_${w}`)}
+                  </button>
+                ))}
+              </div>
+            </>
+          ),
+          render: (h) =>
+            drStream ? (
+              <StreamTrend label={t("drChart", { station: name, wave: t(`drWave_${wave}`) })} stream={drStream} scale={drStream.gain && drStream.gain > 0 ? drStream.gain : DR_SCALE} {...shared} height={h} />
+            ) : (
+              <p className="text-sm text-fg-muted">{t("streamMissing", { what: t(`drWave_${wave}`) })}</p>
+            ),
+        };
+      case "raw":
+        return {
+          id,
+          title: t("rawTitle"),
+          minHeight: 240,
+          fallback: 340,
+          actions: station.raw && <ExportButtons sid={station.raw.sid} what={t("rawTitle")} start={raw.start} end={raw.end} />,
+          // SeriesChart adds its own controls, summary and cursor around the plot.
+          render: (h) => station.raw && <SeriesChart sid={station.raw.sid} start={raw.start} end={raw.end} label={t("rawChart", { station: station.station })} unit={t("counts")} height={Math.max(100, h - 140)} />,
+        };
+    }
+  };
 
   return (
     <>
-      {spectral ? <Summary station={station} now={now} /> : null}
-      <Explainer />
-      {spectral ? (
-        <SpectralCharts station={station} start={start} end={end} onZoom={zoom} />
+      {hasSpectral(station) ? (
+        <Summary station={station} now={now} />
       ) : (
-        <Card className="mb-[var(--d-gap-l)]">
-          <EmptyState icon={AudioWaveform} headingLevel={2} title={t("noSpectral")} description={t("noSpectralBody", { station: `${station.network}.${station.station}` })} />
-        </Card>
+        <p role="status" className={clsx(strip, "text-sm text-fg-muted")}>
+          <AudioWaveform aria-hidden className="size-4 shrink-0" />
+          <span>
+            <strong className="font-medium text-fg">{t("noSpectral")}</strong>. {t("noSpectralBody", { station: name })}
+          </span>
+        </p>
       )}
-      {station.rsam && <RsamCharts station={station} rsam={station.rsam} start={start} end={end} onZoom={zoom} />}
+      <ChartStack charts={drawn.map(chart)} enlarged={enlarged} onEnlarge={onEnlarge} />
     </>
   );
 }
+
+const strip = "flex shrink-0 items-center gap-2 rounded-xl border border-line bg-surface px-[min(1rem,var(--d-pad))] py-1.5 max-lg:mb-[var(--d-gap-s)] lg:rounded-none lg:border-x-0 lg:border-t-0";
+const WAVES = ["surface", "body"] as const;
+type Wave = (typeof WAVES)[number];
 
 /** Frequency Index against its 7-day median, and DSAR's change against its own: analysis, phrased neutrally. */
 function Summary({ station, now }: { station: StationStreams; now: number }) {
@@ -233,213 +379,54 @@ function Summary({ station, now }: { station: StationStreams; now: number }) {
   const dsPart = dsarVerdict(recentMedian(dsTrend, 3600), medianOf(dsTrend.v));
 
   return (
-    <div role="status" className="mb-[var(--d-gap)] flex items-start gap-[var(--d-gap-s)] rounded-xl border border-line bg-surface px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))]">
-      <Activity aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
-      <div className="min-w-0 flex-1">
-        <p className="text-base font-semibold text-fg">{pending ? t("summaryLoading") : `${verdictText(t, fiPart)} ${verdictText(t, dsPart)}`}</p>
-        <p className="text-sm text-fg-muted">{t("summaryDetail")}</p>
-      </div>
+    <div role="status" className={strip} title={t("summaryDetail")}>
+      <Activity aria-hidden className="size-4 shrink-0 text-accent" />
+      <p className="min-w-0 text-sm font-medium text-fg">
+        {pending ? t("summaryLoading") : `${verdictText(t, fiPart)} ${verdictText(t, dsPart)}`}
+        <span className="sr-only"> {t("summaryDetail")}</span>
+      </p>
     </div>
   );
 }
 
-function Explainer() {
-  const t = useT(rsamMessages);
-  return (
-    <details className="group mb-[var(--d-gap-l)] rounded-xl border border-line bg-surface">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-[min(1rem,var(--d-pad))] py-2.5 text-sm font-medium text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-        <Info aria-hidden className="size-4 text-fg-muted" />
-        {t("explainTitle")}
-      </summary>
-      <div className="grid gap-[var(--d-gap)] border-t border-line px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))] text-sm text-fg-muted md:grid-cols-3">
-        {(["Ssam", "Fi", "Dsar"] as const).map((k) => (
-          <div key={k}>
-            <h2 className="mb-1 text-sm font-semibold text-fg">{t(`explain${k}Title`)}</h2>
-            <p>{t(`explain${k}`)}</p>
-          </div>
-        ))}
-        <p className="md:col-span-3">{t("explainReading")}</p>
-      </div>
-    </details>
-  );
-}
+type Shared = { start: number; end: number; height: number; onZoom: (r: { start: number; end: number }) => void };
 
-function SpectralCharts({ station, start, end, onZoom }: { station: StationStreams; start: number; end: number; onZoom: (r: { start: number; end: number }) => void }) {
+function SsamChart({ station, start, end, height, onZoom }: Shared & { station: StationStreams }) {
   const t = useT(rsamMessages);
   const bands = useMemo(() => bandEdges(station.bands), [station.bands]);
   const ssam = useDerivedSeries(station.bands, start, end, BAND_POINTS);
-  const ratios = useDerivedSeries([station.fi, station.dsar], start, end, TREND_POINTS);
-  const name = `${station.network}.${station.station}`;
-  const ssamError = ssam.items.find((i) => i.error)?.error;
-  const ssamPending = ssam.items.some((i) => i.pending) && ssam.items.every((i) => !i.columns);
-  const [fi, ds] = ratios.items as [(typeof ratios.items)[number], (typeof ratios.items)[number]];
-  const fiTrend = useMemo(() => toTrend(fi.columns && unscale(fi.columns, scaleOf(station.fi))), [fi.columns, station.fi]);
-  const dsTrend = useMemo(() => toTrend(ds.columns && unscale(ds.columns, scaleOf(station.dsar))), [ds.columns, station.dsar]);
-
-  return (
-    <>
-      <Card className="mb-[var(--d-gap-l)]">
-        <CardHeader title={t("spectroTitle", { station: name })} description={t("spectroDescription", { from: fmtTime(start), to: fmtTime(end) })} />
-        <div className="p-[min(1rem,var(--d-pad))]">
-          {ssamError ? (
-            <ErrorState error={ssamError} onRetry={ssam.refetch} />
-          ) : ssamPending ? (
-            <Loading label={t("loadingSpectra")} />
-          ) : (
-            <Spectrogram label={t("spectroChart", { station: name })} bands={bands} data={ssam.items} start={start} end={end} onRangeChange={onZoom} />
-          )}
-        </div>
-      </Card>
-      <Card className="mb-[var(--d-gap-l)]">
-        <CardHeader title={t("ratiosTitle")} description={t("ratiosDescription")} />
-        <div className="grid gap-[var(--d-gap-l)] p-[min(1rem,var(--d-pad))]">
-          {ratios.items.find((i) => i.error) ? (
-            <ErrorState error={ratios.items.find((i) => i.error)!.error} onRetry={ratios.refetch} />
-          ) : (
-            <>
-              <RatioTrend label={t("fiChart", { station: name })} stream={station.fi} trend={fiTrend} pending={fi.pending} start={start} end={end} onZoom={onZoom} />
-              <RatioTrend label={t("dsarChart", { station: name })} stream={station.dsar} trend={dsTrend} pending={ds.pending} start={start} end={end} onZoom={onZoom} />
-            </>
-          )}
-        </div>
-      </Card>
-    </>
-  );
+  const error = ssam.items.find((i) => i.error)?.error;
+  if (error) return <ErrorState error={error} onRetry={ssam.refetch} />;
+  if (ssam.items.some((i) => i.pending) && ssam.items.every((i) => !i.columns)) return <Loading label={t("loadingSpectra")} />;
+  return <Spectrogram label={t("spectroChart", { station: `${station.network}.${station.station}` })} bands={bands} data={ssam.items} start={start} end={end} height={height} onRangeChange={onZoom} />;
 }
 
-function RatioTrend({
-  label,
-  stream,
-  trend,
-  pending,
-  start,
-  end,
-  onZoom,
-}: {
-  label: string;
-  stream: StreamInfo | null;
-  trend: ReturnType<typeof toTrend>;
-  pending: boolean;
-  start: number;
-  end: number;
-  onZoom: (r: { start: number; end: number }) => void;
-}) {
+/** One derived stream over the page's range, divided by the scale it is stored with. */
+function StreamTrend({ label, stream, scale, median = "off", digits, start, end, height, onZoom }: Shared & { label: string; stream: StreamInfo | null; scale: number; median?: MedianId; digits?: number }) {
   const t = useT(rsamMessages);
-  const [median, setMedian] = useState<MedianId>("off");
-  const win = MEDIANS.find((m) => m.id === median)!;
-  const smoothed = useMemo(() => (win.seconds ? rollingMedian(trend.t, trend.v, win.seconds) : null), [trend, win.seconds]);
-  if (!stream) return <p className="text-sm text-fg-muted">{t("streamMissing", { what: label })}</p>;
-  if (pending) return <Loading label={t("loadingTrend", { what: label })} />;
-  return (
-    <div>
-      <div role="group" aria-label={t("medianLabel", { what: label })} className="mb-2 flex flex-wrap items-center gap-1">
-        <span aria-hidden className="me-1 text-xs text-fg-muted">
-          {t("median")}
-        </span>
-        {MEDIANS.map((m) => (
-          <button key={m.id} type="button" aria-pressed={median === m.id} className={clsx(chip(median === m.id), "h-7 text-xs")} onClick={() => setMedian(m.id)}>
-            {t(`median_${m.id}`)}
-          </button>
-        ))}
-      </div>
-      <TrendChart label={label} trend={trend} median={smoothed} medianLabel={win.id === "off" ? undefined : t(`medianLegend_${win.id}`)} start={start} end={end} onRangeChange={onZoom} />
-    </div>
-  );
-}
-
-function RsamCharts({ station, rsam, start, end, onZoom }: { station: StationStreams; rsam: StreamInfo; start: number; end: number; onZoom: (r: { start: number; end: number }) => void }) {
-  const t = useT(rsamMessages);
-  const { items, refetch } = useDerivedSeries([rsam], start, end, TREND_POINTS);
-  const item = items[0]!;
-  const trend = useMemo(() => toTrend(item.columns), [item.columns]);
-  const [now] = useState(() => Date.now());
-  const rawWin = useMemo(() => ({ start: new Date(now - RAW_MS), end: new Date(now) }), [now]);
-  const what = t("rsamTitle", { station: station.station });
-
-  return (
-    <>
-      <div className="grid gap-[var(--d-gap-l)] xl:grid-cols-2">
-        <Card className="min-w-0">
-          <CardHeader
-            title={what}
-            description={t("rsamDescription", { sid: rsam.sid })}
-            actions={<ExportButtons sid={rsam.sid} what={what} start={new Date(start * 1000)} end={new Date(end * 1000)} />}
-          />
-          <div className="p-[min(1rem,var(--d-pad))]">
-            {item.error ? (
-              <ErrorState error={item.error} onRetry={refetch} />
-            ) : item.pending ? (
-              <Loading label={t("loadingTrend", { what })} />
-            ) : (
-              <TrendChart label={t("rsamChart", { station: station.station })} trend={trend} median={null} start={start} end={end} onRangeChange={onZoom} digits={0} />
-            )}
-          </div>
-        </Card>
-        <DrCard station={station} start={start} end={end} onZoom={onZoom} />
-      </div>
-
-      <Card className="mt-[var(--d-gap-l)]">
-        {station.raw ? (
-          <>
-            <CardHeader
-              title={t("rawTitle")}
-              description={t("rawDescription", { sid: station.raw.sid })}
-              actions={<ExportButtons sid={station.raw.sid} what={t("rawTitle")} start={rawWin.start} end={rawWin.end} />}
-            />
-            <div className="p-[min(1rem,var(--d-pad))]">
-              <SeriesChart sid={station.raw.sid} start={rawWin.start} end={rawWin.end} label={t("rawChart", { station: station.station })} unit={t("counts")} height={200} />
-            </div>
-          </>
-        ) : (
-          <EmptyState title={t("noRaw")} description={t("noRawBody")} />
-        )}
-      </Card>
-    </>
-  );
-}
-
-/** Reduced displacement from the asl service beside RSAM: the same minutes, in cm², body- or surface-wave form. */
-function DrCard({ station, start, end, onZoom }: { station: StationStreams; start: number; end: number; onZoom: (r: { start: number; end: number }) => void }) {
-  const t = useT(rsamMessages);
-  const [wave, setWave] = useState<"surface" | "body">("surface");
-  const stream = wave === "surface" ? station.drSurface : station.drBody;
   const { items, refetch } = useDerivedSeries([stream], start, end, TREND_POINTS);
   const item = items[0]!;
-  const trend = useMemo(() => toTrend(item.columns && unscale(item.columns, stream?.gain && stream.gain > 0 ? stream.gain : DR_SCALE)), [item.columns, stream]);
-  const what = t("drTitle", { station: station.station });
+  const trend = useMemo(() => toTrend(item.columns && unscale(item.columns, scale)), [item.columns, scale]);
+  const win = MEDIANS.find((m) => m.id === median)!;
+  const smoothed = useMemo(() => (win.seconds ? rollingMedian(trend.t, trend.v, win.seconds) : null), [trend, win.seconds]);
+  if (item.error) return <ErrorState error={item.error} onRetry={refetch} />;
+  if (item.pending) return <Loading label={t("loadingTrend", { what: label })} />;
+  return <TrendChart label={label} trend={trend} median={smoothed} medianLabel={win.id === "off" ? undefined : t(`medianLegend_${win.id}`)} start={start} end={end} onRangeChange={onZoom} height={height} digits={digits} />;
+}
 
+function MedianPicker({ what, value, onChange }: { what: string; value: MedianId; onChange: (m: MedianId) => void }) {
+  const t = useT(rsamMessages);
   return (
-    <Card className="min-w-0">
-      <CardHeader
-        title={what}
-        description={stream ? t("drDescription", { sid: stream.sid }) : t("drMissing")}
-        actions={
-          <div role="group" aria-label={t("drWave")} className="flex gap-1">
-            {(["surface", "body"] as const).map((w) => (
-              <button key={w} type="button" aria-pressed={wave === w} className={clsx(chip(wave === w), "h-7 text-xs")} onClick={() => setWave(w)}>
-                {t(`drWave_${w}`)}
-              </button>
-            ))}
-          </div>
-        }
-      />
-      <div className="p-[min(1rem,var(--d-pad))]">
-        {!station.drSurface && !station.drBody ? (
-          <EmptyState icon={Activity} headingLevel={3} title={t("noDr")} description={t("noDrBody", { station: `${station.network}.${station.station}` })} />
-        ) : !stream ? (
-          <p className="text-sm text-fg-muted">{t("streamMissing", { what: t(`drWave_${wave}`) })}</p>
-        ) : item.error ? (
-          <ErrorState error={item.error} onRetry={refetch} />
-        ) : item.pending ? (
-          <Loading label={t("loadingTrend", { what })} />
-        ) : (
-          <TrendChart label={t("drChart", { station: station.station, wave: t(`drWave_${wave}`) })} trend={trend} median={null} start={start} end={end} onRangeChange={onZoom} digits={2} />
-        )}
-        <Link to="/rsam/sources" className="mt-2 inline-block text-sm text-link hover:underline">
-          {t("openSources")}
-        </Link>
-      </div>
-    </Card>
+    <div role="group" aria-label={t("medianLabel", { what })} className="flex flex-wrap items-center gap-1">
+      <span aria-hidden className="me-1 text-xs text-fg-muted">
+        {t("median")}
+      </span>
+      {MEDIANS.map((m) => (
+        <button key={m.id} type="button" aria-pressed={value === m.id} className={chip(value === m.id, true)} onClick={() => onChange(m.id)}>
+          {t(`median_${m.id}`)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -460,21 +447,24 @@ function ExportButtons({ sid, what, start, end }: { sid: string; what: string; s
     }
   };
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex gap-2">
-        <Button size="sm" disabled={busy !== null} loading={busy === "csv"} onClick={() => run("csv")} aria-label={t("exportLabel", { what, format: "CSV" })}>
-          {busy !== "csv" && <Download aria-hidden className="size-4" />}
-          {t("exportCsv")}
-        </Button>
-        <Button size="sm" disabled={busy !== null} loading={busy === "miniseed"} onClick={() => run("miniseed")} aria-label={t("exportLabel", { what, format: "miniSEED" })}>
-          {busy !== "miniseed" && <Download aria-hidden className="size-4" />}
-          {t("exportMiniseed")}
-        </Button>
-      </div>
+    <div className="flex flex-wrap items-center gap-1">
       <span role="status" className="text-xs text-fg-muted">
         {busy ? t("exporting") : ""}
       </span>
-      {error != null && <ErrorState error={error} onRetry={() => setError(null)} />}
+      {error != null && (
+        <span role="alert" title={error instanceof Error ? error.message : undefined} className="text-xs text-bad">
+          {t("exportFailed")}
+        </span>
+      )}
+      {(["csv", "miniseed"] as const).map((fmt) => {
+        const format = fmt === "csv" ? "CSV" : "miniSEED";
+        return (
+          <Button key={fmt} size="xs" variant="ghost" disabled={busy !== null} loading={busy === fmt} onClick={() => run(fmt)} aria-label={t("exportLabel", { what, format })}>
+            {busy !== fmt && <Download aria-hidden className="size-3.5" />}
+            {format}
+          </Button>
+        );
+      })}
     </div>
   );
 }

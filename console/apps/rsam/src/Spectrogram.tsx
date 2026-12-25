@@ -9,7 +9,9 @@ export type BandData = { columns: SeriesColumns | null; step: number };
 
 const TOP = 8;
 const AXIS_H = 26;
-const MIN_BAND_PX = 14;
+const MIN_BAND_PX = 8;
+/** The row under the plot: the colour scale and the cursor. */
+const FOOT_H = 48;
 const OUTLINE = "0 0 0 1px rgb(0 0 0 / 0.55)";
 
 /**
@@ -22,6 +24,7 @@ export function Spectrogram({
   data,
   start,
   end,
+  height,
   onRangeChange,
 }: {
   label: string;
@@ -29,6 +32,8 @@ export function Spectrogram({
   data: BandData[];
   start: number;
   end: number;
+  /** The whole figure: the plot, its time axis and the row under it. */
+  height: number;
   onRangeChange?: (r: { start: number; end: number }) => void;
 }) {
   const t = useT(rsamMessages);
@@ -41,8 +46,8 @@ export function Spectrogram({
 
   const nb = bands.length;
   const plotW = Math.max(0, width - PLOT_LEFT - PLOT_RIGHT);
-  const bandPx = Math.max(MIN_BAND_PX, Math.min(24, Math.round(320 / nb)));
-  const plotH = bandPx * nb;
+  const plotH = Math.max(MIN_BAND_PX * nb, height - AXIS_H - TOP - FOOT_H);
+  const bandPx = plotH / nb;
   const cols = Math.round(plotW);
 
   const grid = useMemo(() => data.map((d) => (d.columns ? toPixelColumns(d.columns, start, end, cols, d.step) : new Float32Array(cols).fill(NaN))), [data, start, end, cols]);
@@ -126,10 +131,11 @@ export function Spectrogram({
     ctx.font = "12px Inter Variable, system-ui, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    const every = bandPx >= 18 ? 1 : 2;
+    const every = Math.ceil(18 / bandPx);
     const edges = [...bands.map((b) => b.lo), bands[nb - 1]?.hi ?? 0];
     edges.forEach((f, i) => {
-      if (i % every !== 0 && i !== edges.length - 1) return;
+      const last = edges.length - 1;
+      if (i !== last && (i % every !== 0 || last - i < every)) return;
       const y = top + (i < nb ? rows[i]!.top + rows[i]!.height : rows[nb - 1]!.top);
       ctx.fillText(hzText(f), PLOT_LEFT - 6, y);
     });
@@ -230,13 +236,8 @@ export function Spectrogram({
 
   return (
     <figure aria-labelledby={`${id}-label`} aria-describedby={`${id}-summary`} className="m-0">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-2 pb-2">
-        <span id={`${id}-label`} className="text-sm font-medium text-fg">
-          {label}
-        </span>
-        <span className="min-h-5 font-mono text-xs text-fg-muted" aria-hidden>
-          {readout}
-        </span>
+      <figcaption id={`${id}-label`} className="sr-only">
+        {label}
       </figcaption>
       <div ref={host} className="relative w-full select-none" style={{ height: plotH + AXIS_H + TOP }}>
         <canvas
@@ -272,7 +273,7 @@ export function Spectrogram({
       <p id={`${id}-summary`} className="sr-only">
         {summary}
       </p>
-      <div className="mt-2 flex flex-wrap items-center gap-x-[var(--d-gap-l)] gap-y-[var(--d-gap-s)]">
+      <div className="flex flex-wrap items-center gap-x-[var(--d-gap-l)] gap-y-[var(--d-gap-s)] lg:h-12 lg:flex-nowrap">
         <ColourLegend limits={limits} />
         <div
           role="slider"
@@ -283,6 +284,7 @@ export function Spectrogram({
           aria-valuenow={cursor?.col ?? Math.max(0, cols - 1)}
           aria-valuetext={readout || summary}
           aria-describedby={`${id}-help`}
+          title={t("spectroHelp")}
           onKeyDown={onKey}
           onFocus={() => cursor === null && cols > 0 && setCursor({ col: cols - 1, band: Math.floor(nb / 2) })}
           className="min-w-0 flex-1 rounded-md border border-line px-[min(0.75rem,var(--d-pad))] py-1.5 font-mono text-xs text-fg focus-visible:outline-2 focus-visible:outline-accent"
@@ -290,7 +292,7 @@ export function Spectrogram({
           {readout || "—"}
         </div>
       </div>
-      <p id={`${id}-help`} className="mt-1 text-xs text-fg-muted">
+      <p id={`${id}-help`} className="sr-only">
         {t("spectroHelp")}
       </p>
     </figure>
@@ -302,11 +304,11 @@ function ColourLegend({ limits }: { limits: { lo: number; hi: number } | null })
   const stops = Array.from({ length: 11 }, (_, i) => `${colourCss(Math.round((i / 10) * 255))} ${i * 10}%`).join(", ");
   const ticks = limits ? [0, 0.5, 1].map((f) => compactNumber(10 ** (limits.lo + f * (limits.hi - limits.lo)))) : null;
   return (
-    <div className="flex flex-wrap items-end gap-[var(--d-gap)]" aria-label={t("legendLabel")} role="group">
+    <div className="flex shrink-0 flex-wrap items-center gap-[var(--d-gap)]" aria-label={t("legendLabel")} role="group">
       <div className="w-52">
-        <div className="mb-1 text-xs text-fg-muted">{t("legendAmplitude")}</div>
+        <div className="text-xs leading-4 text-fg-muted">{t("legendAmplitude")}</div>
         <div aria-hidden className="h-2.5 rounded-sm border border-line" style={{ background: `linear-gradient(to right, ${stops})` }} />
-        <div className="mt-0.5 flex justify-between text-xs tabular-nums text-fg-muted">
+        <div className="flex justify-between text-xs leading-4 tabular-nums text-fg-muted">
           {ticks ? ticks.map((x, i) => <span key={i}>{x}</span>) : <span>—</span>}
         </div>
         {ticks && <span className="sr-only">{t("legendRange", { lo: ticks[0]!, hi: ticks[2]! })}</span>}

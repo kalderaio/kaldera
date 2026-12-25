@@ -8,10 +8,10 @@ import { thinPath, type Pt } from "./relocate/selection";
 /** A lasso drawn by dragging on the map, in km east and north of the summit. */
 export type Lasso = { polygon: Pt[]; onDraw: (polygon: Pt[]) => void };
 
-export function EpicentreMap(c: Common & { half: number; stations: (StationPosition & { x: number; y: number })[]; lasso?: Lasso }) {
+export function EpicentreMap(c: Common & { half: number; stations: (StationPosition & { x: number; y: number })[]; lasso?: Lasso; height?: number }) {
   const [ref, w] = useWidth(260);
   const [drawing, setDrawing] = useState<Pt[] | null>(null);
-  const size = Math.min(w, 720);
+  const size = Math.max(200, Math.min(w, c.height ?? 720));
   const inner = size - M.l - M.r;
   const sx = (x: number) => M.l + ((x + c.half) / (2 * c.half)) * inner;
   const sy = (y: number) => M.t + ((c.half - y) / (2 * c.half)) * inner;
@@ -37,7 +37,7 @@ export function EpicentreMap(c: Common & { half: number; stations: (StationPosit
   };
   const ring = drawing ?? c.lasso?.polygon ?? [];
   return (
-    <div ref={ref} className="px-[min(1rem,var(--d-pad))] pb-[min(1rem,var(--d-pad))]">
+    <div ref={ref}>
       <svg role="img" aria-label={c.label} width={size} height={size} className={c.lasso ? "mx-auto block max-w-full cursor-crosshair touch-none font-sans select-none" : "mx-auto block max-w-full font-sans"} {...lassoProps}>
         {tk.map((v) => (
           <g key={v}>

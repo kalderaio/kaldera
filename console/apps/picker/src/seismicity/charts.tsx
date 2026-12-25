@@ -136,7 +136,7 @@ export function EnergyChart({ label, bins, energyJ, bin, tz, color, lineColor, u
   const left = 52;
   const right = 60;
   const bottom = 20;
-  const top = 8;
+  const top = 20;
   const n = Math.max(1, bins.length);
   const plotW = W - left - right;
   const bw = plotW / n;
@@ -159,7 +159,7 @@ export function EnergyChart({ label, bins, energyJ, bin, tz, color, lineColor, u
             <text x={W - right + 6} y={top + h * (1 - f)} dominantBaseline="middle" className="text-xs tabular-nums" fill={lineColor}>{fmt(maxCum * f)}</text>
           </g>
         ))}
-        <text x={4} y={top - 2} className="fill-fg-muted text-xs">{unit}</text>
+        <text x={4} y={10} className="fill-fg-muted text-xs">{unit}</text>
         {mj.map((v, i) =>
           v > 0 ? (
             <rect key={i} x={left + i * bw + bw * 0.12} y={top + h * (1 - v / maxBar)} width={Math.max(1, bw * 0.76)} height={(h * v) / maxBar} fill={color}>

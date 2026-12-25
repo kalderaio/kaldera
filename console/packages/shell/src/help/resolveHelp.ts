@@ -1,5 +1,5 @@
-import { appText, type ResolvedAppHelp } from "@kalderaio/app-sdk";
-import type { AppRegistry } from "../registry";
+import { appText, type AppRoute, type ResolvedAppHelp } from "@kalderaio/app-sdk";
+import type { AppRegistry, RegisteredApp } from "../registry";
 
 /** Every first-party app's help, texts resolved in the current language (for the help centre app). */
 export function resolveAppHelp(registry: AppRegistry): ResolvedAppHelp[] {
@@ -16,4 +16,10 @@ export function resolveAppHelp(registry: AppRegistry): ResolvedAppHelp[] {
     });
   }
   return out;
+}
+
+/** The topics that explain how to read the open page, in the current language. */
+export function pageTopics(app: RegisteredApp | undefined, route: AppRoute | undefined): { title: string; body: string }[] {
+  if (app?.kind !== "builtin" || !route) return [];
+  return (app.def.help?.topics ?? []).filter((tp) => tp.pages?.includes(route.path)).map((tp) => ({ title: appText(app.def, tp.title), body: appText(app.def, tp.body) }));
 }

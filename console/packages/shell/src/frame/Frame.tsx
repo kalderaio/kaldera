@@ -19,7 +19,7 @@ import { AppBoundary } from "../AppBoundary";
 import { AssistantHost, isAssistantKey } from "../assistant/AssistantHost";
 import { CommandPalette } from "../CommandPalette";
 import { HelpDrawer, isTyping, type ConsoleSupport } from "../help";
-import { resolveAppHelp } from "../help/resolveHelp";
+import { pageTopics, resolveAppHelp } from "../help/resolveHelp";
 import { shellMessages } from "../messages";
 import { keepMessage, messageId } from "../inbox/api";
 import type { AppMessage } from "../notifications";
@@ -92,6 +92,22 @@ export function Frame({
       return true;
     }
   });
+  // One choice for every page: who reads along keeps the guide open from page to page.
+  const [guideOpen, setGuideOpen] = useState(() => {
+    try {
+      return localStorage.getItem("kal.guide") === "open";
+    } catch {
+      return false;
+    }
+  });
+  const showGuide = useCallback((open: boolean) => {
+    setGuideOpen(open);
+    try {
+      localStorage.setItem("kal.guide", open ? "open" : "closed");
+    } catch {
+      // Optional.
+    }
+  }, []);
   const [flashes, setFlashes] = useState<FlashItem[]>([]);
   // Every message apps send stays in the notification centre for the session, and in the person's inbox.
   const [appMessages, setAppMessages] = useState<AppMessage[]>([]);
@@ -186,6 +202,7 @@ export function Frame({
 
   const route = routeFor(location.pathname, current);
   const workspace = route?.layout === "workspace";
+  const guideTopics = blocked || checking ? [] : pageTopics(current, route);
   const assistantApp = granted.apps.find((a) => a.kind === "builtin" && !!a.def.assistantPanel);
   assistantRef.current = !!assistantApp;
   const wide = typeof window.matchMedia === "function" && window.matchMedia("(min-width: 1024px)").matches;
@@ -272,6 +289,7 @@ export function Frame({
           navigationOpen={navOpen}
           onNavigationChange={setNavOpen}
           bleed={workspace}
+          guide={guideTopics.length > 0 ? { topics: guideTopics, open: guideOpen, onOpenChange: showGuide } : undefined}
           aside={workspace && wide ? assistant : undefined}
           breadcrumbs={location.pathname === "/" || workspace ? undefined : <BreadcrumbGroup items={breadcrumbsFor(location.pathname, current, pageTitle)} />}
           notifications={

@@ -21,14 +21,14 @@ export const app = defineApp({
   help: {
     summary: "helpSummary",
     topics: [
-      { title: "helpPmccTitle", body: "helpPmccBody" },
-      { title: "helpDetectTitle", body: "helpDetectBody" },
-      { title: "helpReducedTitle", body: "helpReducedBody" },
-      { title: "helpAsrTitle", body: "helpAsrBody" },
+      { title: "helpPmccTitle", body: "helpPmccBody", pages: [""] },
+      { title: "helpDetectTitle", body: "helpDetectBody", pages: [""] },
+      { title: "helpReducedTitle", body: "helpReducedBody", pages: [""] },
+      { title: "helpAsrTitle", body: "helpAsrBody", pages: [""] },
     ],
   },
   routes: [
-    { path: "", element: <OverviewPage />, density: "compact" },
+    { path: "", element: <OverviewPage />, density: "compact", layout: "workspace", contentWidth: "full" },
     { path: "settings", element: <SettingsPage /> },
   ],
   navigation: [

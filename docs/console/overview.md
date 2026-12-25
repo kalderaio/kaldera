@@ -105,7 +105,7 @@ Besides unit tests, the suite includes:
 
 - `packages/i18n/src/i18n.test.ts`: every catalogue has the same keys in English and Indonesian, every message
   parses, and no JSX in `packages/` or `apps/` holds hard-coded text (`node packages/i18n/test/scan.mjs` lists it).
-- `src/test/a11y.test.tsx`: every page of every first-party app, in both languages, rendered in the shell with
+- `src/test/a11yPages.tsx` (run by `a11y.en.test.tsx` and `a11y.id.test.tsx`): every page of every first-party app, in both languages, rendered in the shell with
   responses recorded from the dev platform and checked with axe-core. It also fails if an app crashes.
 - Keyboard-only tests for the Services menu, dialogs, tables and tabs.
 

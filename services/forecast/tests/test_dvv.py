@@ -75,6 +75,24 @@ def test_daily_correlation_finds_the_delay() -> None:
     assert lags(P)[int(np.argmax(auto))] == 0
 
 
+def test_a_gap_on_an_offset_is_left_out() -> None:
+    rng = np.random.default_rng(6)
+    fs_in, n = 100.0, 6 * 360000
+    src = rng.normal(0, 50, n + 1000)
+    a = src[1000 : 1000 + n] + 20000 + 25 * rng.normal(size=n)
+    b = src[800 : 800 + n] - 8000 + 25 * rng.normal(size=n)
+    gone = slice(2 * 360000, 4 * 360000)
+    whole, _ = correlate_day(preprocess(a, fs_in, P), preprocess(b, fs_in, P), P)
+    a[gone] = np.nan
+    b[gone] = np.nan
+    pa = preprocess(a, fs_in, P)
+    assert not pa[2 * 72000 + 1 : 4 * 72000 - 1].any() and np.mean(pa[: 2 * 72000] != 0) > 0.99
+    cc, used = correlate_day(pa, preprocess(b, fs_in, P), P)
+    assert used == 8  # the four half hours without data are not stacked
+    assert np.corrcoef(cc, whole)[0, 1] > 0.95
+    assert len(preprocess(np.full(1000, np.nan), fs_in, P)) == 0
+
+
 def test_storage_is_compact_and_faithful() -> None:
     cc = coda(4)
     cc /= np.abs(cc).max()

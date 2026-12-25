@@ -1303,7 +1303,11 @@ const PAGES = [
   // end developer
 ];
 
-describe.each(["en", "id"] as const)("accessibility (%s)", (locale) => {
+/**
+ * Every page in one language. Each language is a test file of its own (a11y.en, a11y.id): one process holding both runs
+ * out of memory on a small machine.
+ */
+export const accessibility = (locale: "en" | "id") => describe(`accessibility (${locale})`, () => {
   beforeAll(() => {
     setToken("test-token");
     setLocale(locale);
@@ -1704,7 +1708,7 @@ describe.each(["en", "id"] as const)("accessibility (%s)", (locale) => {
       const r = await check("/rsam?station=ST01&range=7d", async () => {
         await screen.findByText(/^(Frequency Index is|Frequency Index -?\d)/);
         await screen.findByRole("slider", { name: /Spectrogram cursor|Kursor spektrogram/ });
-        fireEvent.click(screen.getByText(/How to read these charts|Cara membaca grafik ini/));
+        fireEvent.click(screen.getByRole("button", { name: /^(How to read|Cara membaca)$/ }));
         fireEvent.click(screen.getAllByRole("button", { name: /^(1 h|1 jam)$/ })[0]!);
       });
       expect(r.crashed).toBeNull();
@@ -1729,7 +1733,7 @@ describe.each(["en", "id"] as const)("accessibility (%s)", (locale) => {
   }, 120_000);
 
   it("/picker/seismicity draws the size statistics with the b-value and the strain release", async () => {
-    const r = await check("/picker/seismicity", async () => {
+    const r = await check("/picker/seismicity?view=size", async () => {
       await screen.findByText(/^b = 1[.,]02 ± 0[.,]08 (above|di atas) Mc 1[.,]3/);
       await screen.findByRole("img", { name: /^(Frequency–magnitude distribution|Distribusi frekuensi–magnitudo)/ });
       await screen.findByRole("img", { name: /^(b-value over time|Nilai b terhadap waktu)/ });
@@ -1752,6 +1756,7 @@ describe.each(["en", "id"] as const)("accessibility (%s)", (locale) => {
   it("/picker/hypocentres in compare mode draws absolute and relocated origins with their shifts and the velocity model", async () => {
     const r = await check("/picker/hypocentres?origin=compare", async () => {
       await screen.findByRole("list", { name: /^(Legend|Keterangan)$/ });
+      fireEvent.click(await screen.findByRole("button", { name: /^(Absolute and relocated|Absolut dan relokasi)$/ }));
       await screen.findByRole("table", { name: /^(Absolute and relocated|Absolut dan relokasi)$/ });
       await screen.findByRole("img", { name: /^(Velocity–depth profile of andesitic-generic|Profil kecepatan–kedalaman andesitic-generic), 4/ });
       await screen.findByText(/^(Uncalibrated|Belum dikalibrasi)$/);

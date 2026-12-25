@@ -8,15 +8,26 @@ import { useLT } from "../shared/frame";
 const XS = [0.2, 0.5, 1, 2, 5, 10, 24, 48];
 const YS = [1, 2, 5, 10, 20, 50, 100];
 
+/** What the curves and the ringed dot mean, for the panel that carries the chart. */
+export function IdKey() {
+  const t = useLT();
+  return (
+    <span className="flex flex-wrap gap-x-3 text-xs text-fg-muted">
+      <span className="inline-flex items-center gap-1"><span aria-hidden className="inline-block h-0.5 w-4 bg-warn" />{t("alarm_watch")}</span>
+      <span className="inline-flex items-center gap-1"><span aria-hidden className="inline-block h-0.5 w-4 bg-bad" />{t("alarm_warning")}</span>
+      <span className="inline-flex items-center gap-1"><span aria-hidden className="inline-block size-2.5 rounded-full border-2 border-fg bg-[var(--lh-rain-3)]" />{t("idCurrent")}</span>
+    </span>
+  );
+}
+
 /**
  * Storms on intensity-duration axes (both logarithmic) against the watch and warning curves: each storm is a dot at
  * its duration and mean intensity; the ongoing storm is the large ringed one.
  */
-export function IdChart({ events, th }: { events: RainEvent[]; th: Thresholds["id_curve"] }) {
+export function IdChart({ events, th, height: h }: { events: RainEvent[]; th: Thresholds["id_curve"]; height: number }) {
   const t = useLT();
   const [ref, w] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const h = 260;
   const pad = { l: 44, r: 14, t: 10, b: 34 };
   const iw = Math.max(10, w - pad.l - pad.r);
   const ih = h - pad.t - pad.b;
@@ -30,14 +41,6 @@ export function IdChart({ events, th }: { events: RainEvent[]; th: Thresholds["i
   const sel = hover !== null ? events[hover] : null;
   return (
     <figure className="min-w-0">
-      <figcaption className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-fg">{t("idTitle")}</span>
-        <span className="flex flex-wrap gap-x-3 text-xs text-fg-muted">
-          <span className="inline-flex items-center gap-1"><span aria-hidden className="inline-block h-0.5 w-4 bg-warn" />{t("alarm_watch")}</span>
-          <span className="inline-flex items-center gap-1"><span aria-hidden className="inline-block h-0.5 w-4 bg-bad" />{t("alarm_warning")}</span>
-          <span className="inline-flex items-center gap-1"><span aria-hidden className="inline-block size-2.5 rounded-full border-2 border-fg bg-[var(--lh-rain-3)]" />{t("idCurrent")}</span>
-        </span>
-      </figcaption>
       <div ref={ref} className="relative">
         {w > 0 && (
           <svg width={w} height={h} role="img" aria-label={t("idSummary", { n: events.length, current: events.some((e) => e.ongoing) ? 1 : 0 })} className="block">

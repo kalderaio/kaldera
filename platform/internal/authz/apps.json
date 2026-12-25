@@ -519,7 +519,8 @@
         "momenttensor.runs.read",
         "registry.network.read",
         "seedlink.streams.read",
-        "similarity.families.read"
+        "similarity.families.read",
+        "twin.volcanoes.read"
       ]
     },
     "planner": {

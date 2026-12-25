@@ -6,13 +6,13 @@
 import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useObservations } from "@kalderaio/sdk";
-import { Button, Card, CardHeader, EmptyState, ErrorState, Loading, Select } from "@kalderaio/ui";
+import { Button, ChartStack, EmptyState, ErrorState, Loading, Select, type StackedChart } from "@kalderaio/ui";
 import { useEvents, useTilt, useTiltStations } from "../api/client";
 import type { TiltSeries, TiltStation } from "../api/schemas";
 import { marksFor } from "../gnss/GnssPage";
 import { extent, valueTicks } from "../model/ticks";
 import { day, pm, plain, signed } from "../shared/format";
-import { DfmPage, ExportMenu, RangeControl, Segmented, useDT } from "../shared/frame";
+import { DfmWorkspace, ExportMenu, RangeControl, Segmented, useDT } from "../shared/frame";
 import { downloadCsv, downloadPng, downloadSvg, figure } from "../shared/exportFigure";
 import { TimePanels, type Panel } from "../shared/TimePanels";
 import { useWorkspace } from "../shared/useWorkspace";
@@ -44,6 +44,17 @@ export function TiltPage() {
       : [line("x", t("tiltX"), d.x, "var(--dfm-s1)", t("unitUrad")), line("y", t("tiltY"), d.y, "var(--dfm-s3)", t("unitUrad")), ...temp];
   }, [q.data, axes, t]);
 
+  const exports = (
+    <ExportMenu
+      items={[
+        { label: t("exportSeriesCsv"), disabled: !q.data, run: () => q.data && downloadCsv(`tilt-${q.data.station}.csv`, [["date", "station", "x_urad", "y_urad", "east_urad", "north_urad", "radial_urad", "tangential_urad", "temperature_c"], ...q.data.t.map((tm, i) => [tm.slice(0, 10), q.data!.station, q.data!.x[i], q.data!.y[i], q.data!.east[i], q.data!.north[i], q.data!.radial[i], q.data!.tangential[i], q.data!.temperature[i]])]) },
+        { label: t("exportFigureSvg"), run: () => { const f = figure("tilt"); if (f) downloadSvg(`tilt-${station?.station}.svg`, f); } },
+        { label: t("exportFigurePng"), run: () => { const f = figure("tilt"); if (f) downloadPng(`tilt-${station?.station}.png`, f); } },
+        { label: t("exportHodogramSvg"), run: () => { const f = figure("hodogram"); if (f) downloadSvg(`tilt-vector-${station?.station}.svg`, f); } },
+      ]}
+    />
+  );
+
   const toolbar = (
     <>
       <RangeControl />
@@ -54,21 +65,24 @@ export function TiltPage() {
         </label>
       )}
       <Segmented label={t("tiltAxes")} value={axes} options={[{ id: "radial", label: t("axesRadial") }, { id: "xy", label: t("axesXy") }]} onChange={(v) => ws.set({ axes: v === "radial" ? "" : v })} />
-      <div className="ms-auto">
-        <ExportMenu
-          items={[
-            { label: t("exportSeriesCsv"), disabled: !q.data, run: () => q.data && downloadCsv(`tilt-${q.data.station}.csv`, [["date", "station", "x_urad", "y_urad", "east_urad", "north_urad", "radial_urad", "tangential_urad", "temperature_c"], ...q.data.t.map((tm, i) => [tm.slice(0, 10), q.data!.station, q.data!.x[i], q.data!.y[i], q.data!.east[i], q.data!.north[i], q.data!.radial[i], q.data!.tangential[i], q.data!.temperature[i]])]) },
-            { label: t("exportFigureSvg"), run: () => { const f = figure("tilt"); if (f) downloadSvg(`tilt-${station?.station}.svg`, f); } },
-            { label: t("exportFigurePng"), run: () => { const f = figure("tilt"); if (f) downloadPng(`tilt-${station?.station}.png`, f); } },
-            { label: t("exportHodogramSvg"), run: () => { const f = figure("hodogram"); if (f) downloadSvg(`tilt-vector-${station?.station}.svg`, f); } },
-          ]}
-        />
-      </div>
     </>
   );
 
+  const daily: StackedChart | null = station && {
+    id: "daily",
+    title: t("tiltChartTitle", { station: station.station }),
+    weight: 2,
+    minHeight: 260,
+    fallback: 480,
+    footer: t("tiltChartHint", { coefficient: plain(station.temperature_coefficient, 2) }),
+    render: (h) =>
+      q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !q.data ? <Loading label={t("loading")} /> : q.data.t.length === 0 ? <EmptyState title={t("noData")} description={t("noSolutionsHint")} /> : (
+        <TimePanels title={t("tiltChartTitle", { station: station.station })} figureId="tilt" panels={panels} marks={marksFor(events.data, [station.station])} start={start} end={end} onZoom={ws.setSpan} digits={2} panelHeight={panelHeight(h, panels.length)} />
+      ),
+  };
+
   return (
-    <DfmPage title={t("tiltTitle")} description={t("tiltDescription")} toolbar={toolbar}>
+    <DfmWorkspace title={t("tiltTitle")} actions={exports} toolbar={toolbar} busy={q.isFetching}>
       {st.isPending ? (
         <Loading label={t("loading")} />
       ) : st.isError ? (
@@ -76,43 +90,35 @@ export function TiltPage() {
       ) : !station ? (
         <EmptyState title={t("noTilt")} description={t("noTiltHint")} />
       ) : (
-        <>
-          <div className="grid gap-[var(--d-gap-l)] xl:grid-cols-[minmax(0,1fr)_24rem]">
-            <Card>
-              <CardHeader title={t("tiltChartTitle", { station: station.station })} description={t("tiltChartHint", { coefficient: plain(station.temperature_coefficient, 2) })} />
-              <div className="p-[min(1rem,var(--d-pad))]">
-                {q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : !q.data ? <Loading label={t("loading")} /> : q.data.t.length === 0 ? <EmptyState title={t("noData")} description={t("noSolutionsHint")} /> : (
-                  <TimePanels title={t("tiltChartTitle", { station: station.station })} figureId="tilt" panels={panels} marks={marksFor(events.data, [station.station])} start={start} end={end} onZoom={ws.setSpan} digits={2} panelHeight={140} />
-                )}
-              </div>
-            </Card>
-            <div className="flex min-w-0 flex-col gap-[var(--d-gap-l)]">
-              <Card>
-                <CardHeader title={t("tiltRateTitle")} />
-                <div className="px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))]">
-                  {q.data ? (
-                    <>
-                      <p className="text-2xl font-semibold tabular-nums text-fg">{pm(q.data.radial_rate, q.data.radial_rate_sigma, 3)}</p>
-                      <p className="text-xs text-fg-muted">{t("tiltRateUnit")}</p>
-                      <p className="mt-2 text-sm text-fg-muted">{q.data.radial_rate > 2 * q.data.radial_rate_sigma ? t("tiltAway") : q.data.radial_rate < -2 * q.data.radial_rate_sigma ? t("tiltTowards") : t("tiltSteady")}</p>
-                    </>
-                  ) : (
-                    <Loading label={t("loading")} />
-                  )}
-                </div>
-              </Card>
-              <Card>
-                <CardHeader title={t("hodogramTitle")} description={t("hodogramHint")} />
-                <div className="p-[min(1rem,var(--d-pad))]">{q.data && q.data.t.length > 1 ? <Hodogram d={q.data} station={station} /> : <Loading label={t("loading")} />}</div>
-              </Card>
-            </div>
-          </div>
-          {station.live && <LiveTilt station={station} />}
-        </>
+        <div className="flex min-w-0 flex-col gap-[var(--d-gap-s)] lg:h-full lg:flex-row lg:gap-0">
+          {station.live ? <WithLive key={station.station} station={station} daily={daily!} /> : <ChartStack charts={[daily!]} enlarged={null} onEnlarge={() => undefined} />}
+          <aside aria-label={t("tiltRateTitle")} className="flex shrink-0 flex-col gap-[var(--d-gap-l)] rounded-xl border border-line bg-surface p-[min(1rem,var(--d-pad))] lg:w-[22rem] lg:overflow-y-auto lg:rounded-none lg:border-y-0 lg:border-e-0">
+            <section>
+              <h2 className="text-sm font-semibold text-fg">{t("tiltRateTitle")}</h2>
+              {q.data ? (
+                <>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-fg">{pm(q.data.radial_rate, q.data.radial_rate_sigma, 3)}</p>
+                  <p className="text-xs text-fg-muted">{t("tiltRateUnit")}</p>
+                  <p className="mt-2 text-sm text-fg-muted">{q.data.radial_rate > 2 * q.data.radial_rate_sigma ? t("tiltAway") : q.data.radial_rate < -2 * q.data.radial_rate_sigma ? t("tiltTowards") : t("tiltSteady")}</p>
+                </>
+              ) : (
+                <Loading label={t("loading")} />
+              )}
+            </section>
+            <section>
+              <h2 className="text-sm font-semibold text-fg">{t("hodogramTitle")}</h2>
+              <p className="mb-2 text-xs text-fg-muted">{t("hodogramHint")}</p>
+              {q.data && q.data.t.length > 1 ? <Hodogram d={q.data} station={station} /> : <Loading label={t("loading")} />}
+            </section>
+          </aside>
+        </div>
       )}
-    </DfmPage>
+    </DfmWorkspace>
   );
 }
+
+/** Each panel's height when `n` of them, their gaps, the time axis and the legend line share `h` pixels. */
+const panelHeight = (h: number, n: number) => Math.max(56, Math.floor((h - 66 - (n - 1) * 10) / Math.max(1, n)));
 
 /** The tilt vector's path over the window, east against north, faint at the start and solid at the end. */
 function Hodogram({ d, station }: { d: TiltSeries; station: TiltStation }) {
@@ -158,9 +164,10 @@ function Hodogram({ d, station }: { d: TiltSeries; station: TiltStation }) {
   );
 }
 
-/** The last hours of the raw 1 Hz channels, straight from the platform's observations. */
-function LiveTilt({ station }: { station: TiltStation }) {
+/** The daily chart over the last hours of the raw 1 Hz channels, straight from the platform's observations. */
+function WithLive({ station, daily }: { station: TiltStation; daily: StackedChart }) {
   const t = useDT();
+  const [enlarged, setEnlarged] = useState<string | null>(null);
   const [to, setTo] = useState(() => Math.floor(Date.now() / 60_000) * 60_000);
   const from = new Date(to - LIVE_HOURS * 3_600_000).toISOString();
   const toIso = new Date(to).toISOString();
@@ -173,23 +180,22 @@ function LiveTilt({ station }: { station: TiltStation }) {
     series: [{ id: i ? "y" : "x", label: t(i ? "tiltY" : "tiltX"), color: i ? "var(--dfm-s3)" : "var(--dfm-s1)", t: (q.data?.items ?? []).map((o) => Date.parse(o.time)), y: (q.data?.items ?? []).map((o) => o.value), style: "line" as const }],
   }));
   const empty = !x.isPending && !y.isPending && !x.data?.items.length && !y.data?.items.length;
-  return (
-    <Card className="mt-[var(--d-gap-l)]">
-      <CardHeader
-        title={t("liveTitle", { station: station.station })}
-        description={t("liveHint", { hours: LIVE_HOURS, x: station.live!.x, y: station.live!.y })}
-        actions={
-          <Button size="sm" variant="secondary" onClick={() => setTo(Math.floor(Date.now() / 60_000) * 60_000)} loading={x.isFetching || y.isFetching}>
-            <RefreshCw aria-hidden className="size-4" />
-            {t("refresh")}
-          </Button>
-        }
-      />
-      <div className="p-[min(1rem,var(--d-pad))]">
-        {x.isError ? <ErrorState error={x.error} onRetry={() => x.refetch()} /> : x.isPending ? <Loading label={t("loading")} /> : empty ? <EmptyState title={t("liveNone")} description={t("liveNoneHint")} /> : (
-          <TimePanels title={t("liveTitle", { station: station.station })} figureId="tilt-live" panels={panels} start={to - LIVE_HOURS * 3_600_000} end={to} digits={2} panelHeight={110} />
-        )}
-      </div>
-    </Card>
-  );
+  const live: StackedChart = {
+    id: "live",
+    title: t("liveTitle", { station: station.station }),
+    minHeight: 170,
+    fallback: 280,
+    actions: (
+      <Button size="sm" variant="ghost" onClick={() => setTo(Math.floor(Date.now() / 60_000) * 60_000)} loading={x.isFetching || y.isFetching}>
+        <RefreshCw aria-hidden className="size-4" />
+        {t("refresh")}
+      </Button>
+    ),
+    footer: t("liveHint", { hours: LIVE_HOURS, x: station.live!.x, y: station.live!.y }),
+    render: (h) =>
+      x.isError ? <ErrorState error={x.error} onRetry={() => x.refetch()} /> : x.isPending ? <Loading label={t("loading")} /> : empty ? <EmptyState title={t("liveNone")} description={t("liveNoneHint")} /> : (
+        <TimePanels title={t("liveTitle", { station: station.station })} figureId="tilt-live" panels={panels} start={to - LIVE_HOURS * 3_600_000} end={to} digits={2} panelHeight={panelHeight(h, panels.length)} />
+      ),
+  };
+  return <ChartStack charts={[daily, live]} enlarged={enlarged} onEnlarge={setEnlarged} />;
 }

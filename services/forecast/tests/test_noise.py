@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 import numpy as np
+import pytest
 
 from forecast.noise import NoiseJob
 from forecast.settings import Noise
@@ -58,3 +59,25 @@ def test_max_days_and_recompute() -> None:
     p = job.run(TUNE, max_days=10)
     assert p.days == 4  # the last two days of both pairs, made again
     assert store.recompute("v") is None
+
+
+def test_the_platforms_days_keep_gaps_as_nan() -> None:
+    pytest.importorskip("obspy")
+    from obspy import Stream, Trace, UTCDateTime
+
+    from forecast.noise import PlatformWaveforms
+
+    t0 = UTCDateTime(2026, 11, 20)
+
+    class Client:
+        def get_waveforms(self, *a: object) -> Stream:
+            head = {"network": "XX", "station": "A", "channel": "HHZ", "sampling_rate": 1.0}
+            x = np.full(20000, 500, dtype=np.int32)
+            return Stream([Trace(x, header={**head, "starttime": t0 + s}) for s in (100, 30000)])
+
+    got = PlatformWaveforms(Client()).day("XX.A", "HHZ", date(2026, 11, 20))
+    assert got is not None
+    x, fs = got
+    assert fs == 1.0 and len(x) == 86401
+    assert np.isnan(x[:100]).all() and np.isnan(x[20100:30000]).all() and np.isnan(x[50000:]).all()
+    assert (x[100:20100] == 500).all() and np.isfinite(x).sum() == 40000

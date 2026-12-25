@@ -24,9 +24,9 @@ export const app = defineApp({
   help: {
     summary: "helpSummary",
     topics: [
-      { title: "helpLinkTitle", body: "helpLinkBody" },
-      { title: "helpMatchTitle", body: "helpMatchBody" },
-      { title: "helpAlarmTitle", body: "helpAlarmBody" },
+      { title: "helpLinkTitle", body: "helpLinkBody", pages: ["", "families/:id"] },
+      { title: "helpMatchTitle", body: "helpMatchBody", pages: ["matching", "runs/:id"] },
+      { title: "helpAlarmTitle", body: "helpAlarmBody", pages: [""] },
     ],
   },
   density: "compact",

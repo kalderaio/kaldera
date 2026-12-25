@@ -303,6 +303,12 @@ body {
  * Pointer is never used on non-interactive content, so it stays a reliable signal.
  */
 @layer base {
+  /* A scroller is the containing block of what it holds: otherwise a hidden label in a wide table (sr-only is
+   * absolutely positioned) escapes the clipping and widens the page on phones. */
+  :where(.overflow-x-auto, .overflow-y-auto, .overflow-auto) {
+    position: relative;
+  }
+
   button,
   [role="button"],
   [role="tab"],

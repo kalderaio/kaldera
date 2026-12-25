@@ -11,16 +11,19 @@ function rgb(v: number): [number, number, number] {
   return [0, 1, 2].map((i) => Math.round(base[i]! + (end[i]! - base[i]!) * a)) as [number, number, number];
 }
 
+/** The lag axis under the matrix, in pixels. */
+const AXIS = 16;
+
 /** A pair's daily correlations: days down, lag across, each day scaled to its peak, the coda window marked on both
- * sides (positive lags only for one station). */
-export function CcfHeatmap({ data }: { data: Ccf }) {
+ * sides (positive lags only for one station). Fills `height`, and scrolls when the days need more than that. */
+export function CcfHeatmap({ data, height }: { data: Ccf; height: number }) {
   const t = useFT();
   const [ref, width] = useWidth<HTMLDivElement>(600);
   const canvas = useRef<HTMLCanvasElement>(null);
   const L = 44;
   const W = Math.max(240, width - L);
   const rows = data.days.length;
-  const rowH = Math.max(2, Math.min(8, Math.floor(320 / Math.max(rows, 1))));
+  const rowH = Math.max(2, Math.min(24, (height - AXIS) / Math.max(rows, 1)));
   const H = Math.max(40, rows * rowH);
   const lags = data.lags_s;
   const lag0 = lags[0] ?? -1;
@@ -56,7 +59,7 @@ export function CcfHeatmap({ data }: { data: Ccf }) {
   const empty = data.windows.filter((w) => w === 0).length;
   const ticks = [lag0, lag0 / 2, 0, lag1 / 2, lag1].filter((v, i, a) => a.indexOf(v) === i);
   return (
-    <div ref={ref} className="flex min-w-0 flex-col gap-2">
+    <div ref={ref} className="min-w-0">
       <div className="flex">
         <svg width={L} height={H} aria-hidden className="shrink-0">
           {data.days.map((d, i) =>
@@ -87,20 +90,28 @@ export function CcfHeatmap({ data }: { data: Ccf }) {
           </svg>
         </div>
       </div>
-      <svg width={W + L} height={16} aria-hidden className="block">
+      <svg width={W + L} height={AXIS} aria-hidden className="block">
         {ticks.map((v) => (
           <text key={v} x={L + x(v)} y={12} fontSize={12} textAnchor={v === lag0 ? "start" : v === lag1 ? "end" : "middle"} fill="var(--c-fg-muted)">
             {num(v, 0)} s
           </text>
         ))}
       </svg>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-        <span>−1</span>
-        <span aria-hidden className="h-2.5 w-28 rounded-sm" style={{ background: "linear-gradient(to right, rgb(47,75,196), rgb(245,246,250), rgb(179,38,30))" }} />
-        <span>+1</span>
-        <span>{t("ccfKey", { a: num(coda[0], 0), b: num(coda[1], 0) })}</span>
-        {empty > 0 && <span>{t("ccfEmpty", { n: empty })}</span>}
-      </div>
+    </div>
+  );
+}
+
+/** The colours and the coda window, for under the heatmap. */
+export function CcfKey({ data }: { data: Ccf }) {
+  const t = useFT();
+  const empty = data.windows.filter((w) => w === 0).length;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span>−1</span>
+      <span aria-hidden className="h-2.5 w-28 rounded-sm" style={{ background: "linear-gradient(to right, rgb(47,75,196), rgb(245,246,250), rgb(179,38,30))" }} />
+      <span>+1</span>
+      <span>{t("ccfKey", { a: num(data.coda_s[0], 0), b: num(data.coda_s[1], 0) })}</span>
+      {empty > 0 && <span>{t("ccfEmpty", { n: empty })}</span>}
     </div>
   );
 }

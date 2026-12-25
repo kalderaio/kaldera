@@ -26,9 +26,9 @@ export const app = defineApp({
   help: {
     summary: "helpSummary",
     topics: [
-      { title: "helpRegionsTitle", body: "helpRegionsBody" },
-      { title: "helpBaselineTitle", body: "helpBaselineBody" },
-      { title: "helpHotspotsTitle", body: "helpHotspotsBody" },
+      { title: "helpRegionsTitle", body: "helpRegionsBody", pages: ["", "cameras/:sid"] },
+      { title: "helpBaselineTitle", body: "helpBaselineBody", pages: ["", "cameras/:sid"] },
+      { title: "helpHotspotsTitle", body: "helpHotspotsBody", pages: ["hotspots"] },
       { title: "helpAlarmsTitle", body: "helpAlarmsBody" },
     ],
   },

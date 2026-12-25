@@ -94,16 +94,16 @@ export function PmccPlot({
           <rect x={M.l} y={M.t} width={pw} height={ph} fill="none" className="stroke-line" />
         </svg>
       )}
-      <CorrLegend />
     </div>
   );
 }
 
+/** What the colours and marks mean, for under the plot. */
 export function CorrLegend() {
   const t = useT(infrasoundMessages);
   const grad = `linear-gradient(to right, ${CORR_STOPS.map(([v, c]) => `${c} ${v * 100}%`).join(", ")})`;
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-[var(--d-gap)] gap-y-1 px-1 text-xs text-fg-muted">
+    <div className="flex flex-wrap items-center gap-x-[var(--d-gap)] gap-y-1">
       <span className="flex items-center gap-2">
         {t("legendCorrelation")}
         <span>0</span>

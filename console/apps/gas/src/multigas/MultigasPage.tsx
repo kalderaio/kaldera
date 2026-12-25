@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatDateTime, formatRelative, useNotify } from "@kalderaio/app-sdk";
-import { Button, EmptyState, ErrorState, Field, Loading, Select, Table, Td, Textarea, Th, useNow } from "@kalderaio/ui";
+import { Button, ChartStack, EmptyState, ErrorState, Field, Loading, Select, Table, Td, Textarea, Th, useNow } from "@kalderaio/ui";
 import { useInstruments, useOverview, useReadings, useReviewReading } from "../api/client";
 import { QUALITIES, type Alarm, type Instrument, type Quality, type Reading } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";
-import { GasPage, useGasPermissions, useGT, useVolcano } from "../shared/frame";
-import { niceTicks, num, Panel, QUALITY_COLOR, QualityBadge, ratio, SampleBadge, useWidth } from "../shared/ui";
+import { GasWorkspace, useGasPermissions, useGT, useVolcano } from "../shared/frame";
+import { niceTicks, num, QUALITY_COLOR, QualityBadge, ratio, SampleBadge, useWidth } from "../shared/ui";
 import { PlumeLegend, PlumeMap } from "../visual/PlumeMap";
 import { AlarmStrip } from "../overview/OverviewPage";
 
@@ -28,42 +28,68 @@ export function MultigasPage() {
   const [params, setParams] = useSearchParams();
   const stations = (ins.data ?? []).filter((i) => i.kind === "multigas");
   const focus = params.get("instrument");
-  const body = (() => {
-    if (ins.error || rs.error) return <ErrorState error={ins.error ?? rs.error} onRetry={() => { void ins.refetch(); void rs.refetch(); }} />;
-    if (!ins.data || !rs.data || !o.data || !volcano) return <Loading label={t("loading")} />;
-    if (stations.length === 0) return <EmptyState title={t("noStations")} description={t("noStationsBody")} headingLevel={2} />;
-    const ratioAlarms = o.data.alarms.filter((a) => a.kind !== "so2_flux");
-    return (
-      <div className="flex flex-col gap-[var(--d-gap-l)]">
-        {ratioAlarms.length > 0 && <AlarmStrip alarms={ratioAlarms} now={now} />}
-        <div className="grid items-start gap-[var(--d-gap-l)] xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <Panel id="gs-rim" title={t("rimTitle")}>
-            <PlumeMap volcano={volcano} instruments={stations} overview={o.data} selected={focus} />
-            <div className="mt-[var(--d-gap-s)]"><PlumeLegend /></div>
-            <p className="mt-2 text-xs text-fg-muted">{t("rimKey")}</p>
-          </Panel>
-          <div className="flex min-w-0 flex-col gap-[var(--d-gap-l)]">
-            <div className="grid content-start gap-[var(--d-gap)] sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2">
-              {stations.map((s) => (
-                <StationCard key={s.id} s={s} latest={rs.data!.find((r) => r.instrument_id === s.id)} now={now} selected={focus === s.id}
-                  onSelect={() => { const p = new URLSearchParams(params); if (focus === s.id) p.delete("instrument"); else p.set("instrument", s.id); setParams(p, { replace: true }); }} />
-              ))}
-            </div>
-            <Panel id="gs-ratios" title={t("ratiosTitle")} actions={<span className="text-xs text-fg-muted">{t("ratiosKey")}</span>}>
-              <div className="flex flex-col gap-[var(--d-gap)]">
-                {RATIOS.map((r) => (
-                  <RatioChart key={r.key} k={r.key} label={r.label} color={r.color} readings={rs.data!.filter((x) => !focus || x.instrument_id === focus)} stations={stations} from={Date.parse(from)} to={now}
-                    alarm={o.data!.alarms.find((a) => a.kind === r.key)} />
-                ))}
-              </div>
-            </Panel>
+  const [enlarged, setEnlarged] = useState<string | null>(null);
+  const title = t("multigasTitle");
+  if (ins.error || rs.error) return <GasWorkspace title={title}><ErrorState error={ins.error ?? rs.error} onRetry={() => { void ins.refetch(); void rs.refetch(); }} /></GasWorkspace>;
+  if (!ins.data || !rs.data || !o.data || !volcano) return <GasWorkspace title={title}><Loading label={t("loading")} /></GasWorkspace>;
+  if (stations.length === 0) return <GasWorkspace title={title}><EmptyState title={t("noStations")} description={t("noStationsBody")} headingLevel={2} /></GasWorkspace>;
+  const overview = o.data;
+  const all = rs.data;
+  const readings = all.filter((x) => !focus || x.instrument_id === focus);
+  const ratioAlarms = overview.alarms.filter((a) => a.kind !== "so2_flux");
+  const pick = (id: string) => {
+    const p = new URLSearchParams(params);
+    if (focus === id) p.delete("instrument");
+    else p.set("instrument", id);
+    setParams(p, { replace: true });
+  };
+  return (
+    <GasWorkspace
+      title={title}
+      side={{
+        label: t("rimTitle"),
+        storageKey: "gas.multigas.stations",
+        children: (
+          <div className="flex flex-col gap-[var(--d-gap)]">
+            <h2 className="text-sm font-semibold text-fg">{t("rimTitle")}</h2>
+            <PlumeMap volcano={volcano} instruments={stations} overview={overview} selected={focus} />
+            <PlumeLegend />
+            <p className="text-xs text-fg-muted">{t("rimKey")}</p>
+            {stations.map((s) => (
+              <StationCard key={s.id} s={s} latest={all.find((r) => r.instrument_id === s.id)} now={now} selected={focus === s.id} onSelect={() => pick(s.id)} />
+            ))}
           </div>
-        </div>
-        <ReadingsTable readings={rs.data.filter((x) => !focus || x.instrument_id === focus).slice(0, 40)} stations={stations} />
-      </div>
-    );
-  })();
-  return <GasPage title={t("multigasTitle")} description={t("multigasDescription")}>{body}</GasPage>;
+        ),
+      }}
+      bottom={{ label: t("latestReadings"), storageKey: "gas.multigas.readings", defaultOpen: false, children: <ReadingsTable readings={readings.slice(0, 40)} stations={stations} /> }}
+    >
+      {ratioAlarms.length > 0 && <div className="shrink-0 lg:border-b lg:border-line lg:p-2"><AlarmStrip alarms={ratioAlarms} now={now} /></div>}
+      <ChartStack
+        enlarged={enlarged}
+        onEnlarge={setEnlarged}
+        charts={RATIOS.map((r) => ({
+          id: r.key,
+          title: t("ratioTitle", { ratio: r.label }),
+          minHeight: 110,
+          fallback: 170,
+          footer: r === RATIOS[RATIOS.length - 1] || enlarged ? <RatioKeyLine stations={stations} /> : undefined,
+          render: (h: number) => (
+            <RatioChart height={h} k={r.key} label={r.label} color={r.color} readings={readings} stations={stations} from={Date.parse(from)} to={now} alarm={overview.alarms.find((a) => a.kind === r.key)} />
+          ),
+        }))}
+      />
+    </GasWorkspace>
+  );
+}
+
+function RatioKeyLine({ stations }: { stations: Instrument[] }) {
+  const t = useGT();
+  return (
+    <ul className="flex flex-wrap gap-x-[var(--d-gap)] gap-y-1">
+      {stations.map((s, i) => <li key={s.id}>{`${["●", "■", "◆"][i % 3]} ${s.display_name}`}</li>)}
+      <li>{t("ratiosKey")}</li>
+    </ul>
+  );
 }
 
 function StationCard({ s, latest, now, selected, onSelect }: { s: Instrument; latest?: Reading; now: number; selected: boolean; onSelect: () => void }) {
@@ -71,7 +97,7 @@ function StationCard({ s, latest, now, selected, onSelect }: { s: Instrument; la
   return (
     <div className={`flex flex-col gap-2 rounded-xl border bg-surface p-[min(1rem,var(--d-pad))] shadow-card ${selected ? "border-accent" : "border-line"}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="type-subheading text-fg">{s.display_name}</h2>
+        <h3 className="type-subheading text-fg">{s.display_name}</h3>
         {s.origin === "sample" && <SampleBadge />}
         {latest && <QualityBadge q={latest.quality} />}
       </div>
@@ -97,12 +123,11 @@ function StationCard({ s, latest, now, selected, onSelect }: { s: Instrument; la
 }
 
 /** One ratio over the last three days: each station's readings as points, solid when usable and hollow when poor. */
-function RatioChart({ k, label, color, readings, stations, from, to, alarm }: { k: RatioKey; label: string; color: string; readings: Reading[]; stations: Instrument[]; from: number; to: number; alarm?: Alarm }) {
+function RatioChart({ height: H, k, label, color, readings, stations, from, to, alarm }: { height: number; k: RatioKey; label: string; color: string; readings: Reading[]; stations: Instrument[]; from: number; to: number; alarm?: Alarm }) {
   const t = useGT();
   const [ref, w] = useWidth<HTMLDivElement>();
   const W = Math.max(300, w || 640);
-  const H = 150;
-  const pad = { l: 48, r: 10, t: 18, b: 24 };
+  const pad = { l: 48, r: 10, t: 8, b: 24 };
   const pts = readings.filter((r) => r[k] !== null);
   const usable = pts.filter((r) => r.quality !== "poor").map((r) => r[k]!);
   const hi = Math.max(1, ...usable, alarm?.threshold ?? 0) * 1.1;
@@ -115,7 +140,6 @@ function RatioChart({ k, label, color, readings, stations, from, to, alarm }: { 
   return (
     <div ref={ref}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" className="block w-full" aria-label={t("ratioChartLabel", { ratio: label, n: pts.length, latest: latest ? num(latest[k]!, 2) : "—" })}>
-        <text x={pad.l} y={12} fontSize={12} fontWeight={600} fill="var(--c-fg)">{label}</text>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="var(--c-line)" />
@@ -147,10 +171,6 @@ function RatioChart({ k, label, color, readings, stations, from, to, alarm }: { 
           </text>
         ))}
       </svg>
-      <ul className="flex flex-wrap gap-x-[var(--d-gap)] gap-y-1 ps-12 text-xs text-fg-muted">
-        {stations.map((s, i) => <li key={s.id}>{`${["●", "■", "◆"][i % 3]} ${s.display_name}`}</li>)}
-        <li>{t("hollowPoor")}</li>
-      </ul>
     </div>
   );
 }
@@ -160,7 +180,7 @@ function ReadingsTable({ readings, stations }: { readings: Reading[]; stations: 
   const perms = useGasPermissions();
   const [target, setTarget] = useState<Reading | null>(null);
   return (
-    <Panel id="gs-readings" title={t("latestReadings")}>
+    <>
       <div className="overflow-x-auto">
         <Table label={t("latestReadings")}>
           <thead>
@@ -187,7 +207,7 @@ function ReadingsTable({ readings, stations }: { readings: Reading[]; stations: 
         </Table>
       </div>
       {target && <ReviewReading r={target} onClose={() => setTarget(null)} />}
-    </Panel>
+    </>
   );
 }
 

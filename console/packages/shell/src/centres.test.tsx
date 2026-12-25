@@ -30,7 +30,7 @@ const config: ConsoleConfig = {
       layer: "streams",
       version: "1.0.0",
       routes: [{ path: "", element: <h1>Tremor</h1> }],
-      help: { summary: "sum", topics: [{ title: "q", body: "a" }], shortcuts: [{ keys: ["+"], action: "act" }] },
+      help: { summary: "sum", topics: [{ title: "q", body: "a", pages: [""] }], shortcuts: [{ keys: ["+"], action: "act" }] },
     }),
   ],
 };
@@ -154,6 +154,21 @@ describe("help centre", () => {
 
     fireEvent.keyDown(drawer, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Help" })).toBeNull());
+  }, 30_000);
+
+  it("shows the page's topics beside it, and remembers that they are open", async () => {
+    localStorage.removeItem("kal.guide");
+    const { unmount } = mount();
+    const button = await screen.findByRole("button", { name: "How to read" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(button);
+    const guide = screen.getByRole("complementary", { name: "How to read" });
+    expect(within(guide).getByRole("heading", { level: 3, name: "Why is it red?" })).toBeTruthy();
+    expect(await violations(guide)).toEqual([]);
+    unmount();
+    mount();
+    fireEvent.click(await screen.findByRole("button", { name: "Close how to read" }));
+    expect(screen.queryByRole("complementary", { name: "How to read" })).toBeNull();
   }, 30_000);
 
   it("keeps Tab inside, and ? typed in a field does not open it", async () => {

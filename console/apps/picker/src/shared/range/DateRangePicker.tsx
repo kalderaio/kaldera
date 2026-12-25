@@ -16,6 +16,7 @@ export function DateRangePicker({
   tz,
   onPreset,
   onCustom,
+  bare,
 }: {
   range: DateRange;
   presets: readonly Preset[];
@@ -23,6 +24,8 @@ export function DateRangePicker({
   tz: string;
   onPreset: (id: string) => void;
   onCustom: (from: string, to: string) => void;
+  /** No caption above the button, for a page's bar; the button still names itself. */
+  bare?: boolean;
 }) {
   const t = useT(pickerMessages);
   const locale = useLocale();
@@ -43,7 +46,7 @@ export function DateRangePicker({
 
   return (
     <div className="relative">
-      <span className="type-eyebrow mb-1 block">{t("range")}</span>
+      {!bare && <span className="type-eyebrow mb-1 block">{t("range")}</span>}
       <button
         ref={button}
         type="button"

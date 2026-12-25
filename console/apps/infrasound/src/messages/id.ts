@@ -18,7 +18,6 @@ export const id: Record<keyof typeof en, string> = {
 
   loading: "Memuat infrasonik",
   overviewTitle: "Larik infrasonik",
-  overviewDescription: "Back-azimuth dan korelasi dalam jendela geser, serta letusan dan hembusan gas yang terdeteksi dari kawah.",
   noArrays: "Belum ada larik",
   noArraysHint: "Tambahkan larik gunung dan elemennya di Pengaturan.",
   volcano: "Gunung",

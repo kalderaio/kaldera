@@ -14,5 +14,14 @@ export const app = defineApp({
   permissions: ["dataapi.observations.read", "device.stations.getStatus", "device.status.read"],
   icon: LineChart,
   keywords: ["observations", "telemetry", "query", "plot", "gaps"],
-  routes: [{ path: "", element: <DataExplorer /> }],
+  help: {
+    summary: "appDescription",
+    topics: [
+      { title: "helpGapsTitle", body: "helpGapsBody", pages: [""] },
+      { title: "helpBandTitle", body: "helpBandBody", pages: [""] },
+      { title: "helpZoomTitle", body: "helpZoomBody", pages: [""] },
+    ],
+  },
+  contentWidth: "full",
+  routes: [{ path: "", element: <DataExplorer />, layout: "workspace", density: "compact" }],
 });

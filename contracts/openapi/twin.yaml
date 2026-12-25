@@ -562,6 +562,33 @@ components:
       properties:
         from: { type: string, format: date-time }
         to: { type: string, format: date-time }
+    Terrain:
+      type: object
+      description: Heights on a square grid, metres east and north of the summit.
+      properties:
+        source: { type: string, enum: [dem] }
+        e0_m: { type: number }
+        n0_m: { type: number }
+        step_m: { type: number }
+        cols: { type: integer }
+        rows: { type: integer }
+        elevation_m: { type: array, items: { type: [number, "null"] }, description: Row by row from the south-west corner; null where the tiles have no height. }
+    VolcanoTerrain:
+      type: object
+      required: [origin, terrain]
+      properties:
+        origin:
+          type: object
+          description: The summit in the registry, the grid's centre.
+          properties:
+            lat: { type: number }
+            lon: { type: number }
+            elevation_m: { type: number }
+        terrain:
+          description: Null when the deployment has no elevation tiles for the area.
+          oneOf:
+            - $ref: "#/components/schemas/Terrain"
+            - { type: "null" }
     Scene:
       type: object
       properties:
@@ -573,15 +600,7 @@ components:
         terrain:
           description: Heights on a square grid from the deployment's elevation tiles; null without them (draw the ground through the summit and the stations).
           oneOf:
-            - type: object
-              properties:
-                source: { type: string, enum: [dem] }
-                e0_m: { type: number }
-                n0_m: { type: number }
-                step_m: { type: number }
-                cols: { type: integer }
-                rows: { type: integer }
-                elevation_m: { type: array, items: { type: [number, "null"] }, description: Row by row from the south-west corner. }
+            - $ref: "#/components/schemas/Terrain"
             - { type: "null" }
         stations:
           type: array
@@ -1021,6 +1040,22 @@ paths:
         "403": { description: Forbidden. }
         "404": { description: No such volcano. }
         "422": { description: "at is in the future or more than five years ago, or the volcano has no summit position." }
+  /v1/volcanoes/{id}/terrain:
+    parameters:
+      - $ref: "#/components/parameters/VolcanoId"
+    get:
+      operationId: getTwinVolcanoTerrain
+      x-permission: twin.volcanoes.read
+      summary: The ground around the summit from the deployment's elevation tiles
+      parameters:
+        - { name: half_km, in: query, required: false, schema: { type: number, minimum: 0.5, maximum: 30, default: 8 }, description: Half the side of the square. }
+        - { name: cols, in: query, required: false, schema: { type: integer, minimum: 2, maximum: 301, default: 161 }, description: Points along a side. }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/VolcanoTerrain" } } } }
+        "400": { description: A bad half_km or cols. }
+        "403": { description: Forbidden. }
+        "404": { description: No such volcano. }
+        "422": { description: The volcano has no summit position. }
   /v1/volcanoes/{id}/forward:
     parameters:
       - $ref: "#/components/parameters/VolcanoId"

@@ -11,10 +11,14 @@ export function Section(
     summitKm: number;
     stations: (StationPosition & { x: number; y: number })[];
     ends: [string, string];
+    height?: number;
+    /** The map's width, so that a kilometre has the same length on both. */
+    maxWidth?: number;
   },
 ) {
-  const [ref, w] = useWidth(260);
-  const h = 274;
+  const [ref, room] = useWidth(260);
+  const w = Math.min(room, c.maxWidth ?? room);
+  const h = c.height ?? 274;
   const iw = w - M.l - M.r;
   const ih = h - M.t - M.b;
   const sx = (v: number) => M.l + ((v + c.half) / (2 * c.half)) * iw;
@@ -22,7 +26,7 @@ export function Section(
   const xt = ticks(-c.half, c.half, 6);
   const dt = ticks(c.depth[0], c.depth[1], 5);
   return (
-    <div ref={ref} className="px-[min(1rem,var(--d-pad))] pb-[min(1rem,var(--d-pad))]">
+    <div ref={ref}>
       <svg role="img" aria-label={c.label} width={w} height={h} className="block max-w-full font-sans">
         {dt.map((d) => (
           <g key={d}>

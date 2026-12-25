@@ -113,8 +113,10 @@ def prepare(
     from obspy import UTCDateTime
 
     st, inst = _group(st.copy())
-    st.merge(method=1, fill_value=0)
     t0 = UTCDateTime(origin_time)
+    if any(g[6] > 0 and g[4] < t0 + window_s and g[5] > t0 for g in st.get_gaps()):
+        raise ValueError("a gap in the window")
+    st.merge(method=1, fill_value="interpolate")  # zeros would make a step as large as the digitizer's offset
     for tr in st:
         if tr.stats.starttime > t0 - 5 or tr.stats.endtime < t0 + window_s + 5:
             raise ValueError(f"{tr.id}: the data do not cover the window")

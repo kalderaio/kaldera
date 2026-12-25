@@ -1,10 +1,10 @@
 /** The helicorder with its toolbar, and an overlay slot over the drum (an event's summary). */
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import clsx from "clsx";
 import { ChevronDown, ChevronUp, Minus, Plus, Radio } from "lucide-react";
 import { useT } from "@kalderaio/app-sdk";
 import { shortLabel, type Channel, type LiveStatus } from "@kalderaio/sdk";
-import { IconButton, shortcutTip } from "@kalderaio/ui";
+import { FigureButton, IconButton, shortcutTip } from "@kalderaio/ui";
 import { HelicorderView, formatInstant, type Helicorder, type WaveClient } from "@kalderaio/wavecharts";
 import { pickerMessages } from "../messages";
 import type { PickerSettings } from "../shared/util";
@@ -39,6 +39,8 @@ export function HelicorderPane({
   overlay?: ReactNode;
 }) {
   const t = useT(pickerMessages);
+  const drum = useRef<HTMLDivElement>(null);
+  const drumLabel = t("helicorderLabel", { channel: shortLabel(channel), hours: settings.durationH, minutes: settings.intervalMin });
   const liveTone = live.state === "live" ? "bg-ok" : live.state === "error" ? "bg-bad" : "bg-warn";
   const liveText = live.state === "live" ? t("live") : live.state === "error" ? t("liveError") : live.state === "connecting" ? t("liveConnecting") : t("liveReconnecting");
   return (
@@ -71,18 +73,19 @@ export function HelicorderPane({
         <span className="flex shrink-0 items-center">
           <IconButton label={t("ampDown")} shortcut="↓" icon={Minus} onClick={() => heli?.scaleAmplitude(0.8)} />
           <IconButton label={t("ampUp")} shortcut="↑" icon={Plus} onClick={() => heli?.scaleAmplitude(1.25)} />
+          <FigureButton always target={drum} title={drumLabel} />
         </span>
       </div>
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div ref={drum} className="relative flex min-h-0 flex-1 flex-col">
         <HelicorderView
           client={client}
           timeZone={timeZone}
-          label={t("helicorderLabel", { channel: shortLabel(channel), hours: settings.durationH, minutes: settings.intervalMin })}
+          label={drumLabel}
           className="min-h-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent max-lg:h-[70vh]"
           onReady={onReady}
         />
         {/* Scrolling back in time, on the drum itself so a narrow toolbar never hides it. */}
-        <div className="absolute end-1.5 top-7 flex flex-col overflow-hidden rounded-lg border border-line bg-surface/95 shadow-card">
+        <div data-figure-skip className="absolute end-1.5 top-7 flex flex-col overflow-hidden rounded-lg border border-line bg-surface/95 shadow-card">
           <IconButton label={t("older")} icon={ChevronUp} onClick={() => heli?.scrollRows(-1)} />
           <IconButton label={t("newer")} icon={ChevronDown} onClick={() => heli?.scrollRows(1)} />
         </div>

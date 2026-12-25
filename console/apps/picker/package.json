@@ -15,5 +15,11 @@
     "@kalderaio/ui": "0.1.0",
     "@kalderaio/wavecharts": "0.1.0",
     "react": "^19.3.1"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
   }
 }

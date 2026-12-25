@@ -103,6 +103,7 @@ describe("gas pages", () => {
     mount("/gas/multigas", <MultigasPage />);
     expect(await screen.findByRole("heading", { name: "Stations in the plume" }, { timeout: 8000 })).toBeTruthy();
     expect(screen.getAllByRole("img", { name: /CO₂\/SO₂ over time/i }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Latest readings" }));
     expect((await screen.findAllByRole("button", { name: "Review" })).length).toBeGreaterThan(0);
   });
 

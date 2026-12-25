@@ -7,6 +7,7 @@ import { dockMessages } from "./dock";
 import { eventModelMessages } from "./eventModel";
 import { eventsMessages } from "./events";
 import { hypocentresMessages } from "./hypocentres";
+import { hypocentres3dMessages } from "./hypocentres3d";
 import { locationMessages } from "./location";
 import { pickerAreaMessages } from "./picker";
 import { rangeMessages } from "./range";
@@ -14,7 +15,7 @@ import { seismicityMessages } from "./seismicity";
 import { toolsMessages } from "./tools";
 import { workspaceMessages } from "./workspace";
 
-const AREAS = { commonMessages, pickerAreaMessages, eventsMessages, seismicityMessages, alertsMessages, hypocentresMessages, workspaceMessages, rangeMessages, classificationMessages, locationMessages, cataloguesMessages, dockMessages, toolsMessages, eventModelMessages };
+const AREAS = { commonMessages, pickerAreaMessages, eventsMessages, seismicityMessages, alertsMessages, hypocentresMessages, hypocentres3dMessages, workspaceMessages, rangeMessages, classificationMessages, locationMessages, cataloguesMessages, dockMessages, toolsMessages, eventModelMessages };
 
 describe("picker messages", () => {
   it("no key is defined by two areas (the merge would silently keep only the last)", () => {

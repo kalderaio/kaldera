@@ -39,13 +39,21 @@ class Params:
     stack_days: int = 5
 
 
+MIN_PRESENT = 0.9  # share of a window's samples that must be data for it to be correlated
+
+
 def preprocess(x: Array, fs_in: float, p: Params) -> Array:
-    """One day of one channel, ready to correlate at p.fs."""
+    """One day of one channel, ready to correlate at p.fs. Gaps (NaN) come back as zeros: the sign that is kept of
+    every other sample would otherwise turn the filter's ringing in a gap into full-size noise."""
     x = np.asarray(x, dtype=np.float64)
-    x = x - np.mean(x)
     n = len(x)
-    if n < 10:
+    have = np.isfinite(x)
+    if n < 10 or have.sum() < 10:
         return np.zeros(0)
+    if not have.all():
+        at = np.arange(n)
+        x = np.interp(at, at[have], x[have])
+    x = x - np.mean(x)
     tt = np.arange(n)
     slope = np.polyfit(tt, x, 1)[0] if n > 1 else 0.0
     x = x - slope * (tt - tt.mean())
@@ -61,7 +69,9 @@ def preprocess(x: Array, fs_in: float, p: Params) -> Array:
     if q > 1:
         x = decimate(x, q, ftype="fir", zero_phase=True)
     rms = float(np.sqrt(np.mean(x**2))) or 1.0
-    return np.sign(np.clip(x, -3 * rms, 3 * rms))
+    out = np.sign(np.clip(x, -3 * rms, 3 * rms))
+    out[~have[np.minimum(np.round(np.arange(len(out)) * n / len(out)).astype(np.int64), n - 1)]] = 0.0
+    return np.asarray(out, dtype=np.float64)
 
 
 def whiten(spec: NDArray[np.complex128], freqs: Array, band: tuple[float, float]) -> NDArray[np.complex128]:
@@ -89,14 +99,14 @@ def correlate_day(a: Array, b: Array | None, p: Params) -> tuple[Array, int]:
     used = 0
     for start in range(0, n - win + 1, win):
         wa = a[start : start + win]
-        if not np.any(wa):
+        if np.mean(wa != 0) < MIN_PRESENT:
             continue
         fa = whiten(np.fft.rfft(wa, nfft), freqs, p.band_hz)
         if b is None:
             fb = fa
         else:
             wb = b[start : start + win]
-            if not np.any(wb):
+            if np.mean(wb != 0) < MIN_PRESENT:
                 continue
             fb = whiten(np.fft.rfft(wb, nfft), freqs, p.band_hz)
         cc = np.fft.irfft(np.conj(fa) * fb, nfft)

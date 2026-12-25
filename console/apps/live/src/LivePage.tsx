@@ -22,7 +22,7 @@ import {
   type SavedView,
   type SortOrder,
 } from "@kalderaio/sdk";
-import { Badge, Button, Card, EmptyState, ErrorState, Field, IconButton, inputClass, Loading, LiveStrip, PageHeader, SegmentedControl, type LiveStripHandle } from "@kalderaio/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, Field, FigureButton, IconButton, inputClass, Loading, LiveStrip, PageHeader, SegmentedControl, type LiveStripHandle } from "@kalderaio/ui";
 import { AnalyseDrawer } from "./AnalyseDrawer";
 import { ChannelDrawer } from "./ChannelDrawer";
 import { liveMessages } from "./messages";
@@ -288,6 +288,9 @@ function LiveView({ channels }: { channels: Channel[] }) {
         <EmptyState headingLevel={2} title={t("noneSelected")} description={t("noneSelectedBody")} />
       ) : (
         <Card className={density === "compact" ? "px-[min(1rem,var(--d-pad))] py-2" : "p-[min(1rem,var(--d-pad))]"}>
+          <div data-figure-actions className="flex justify-end">
+            <FigureButton title={t("title")} />
+          </div>
           <ul className={density === "compact" ? "flex flex-col" : "flex flex-col gap-[var(--d-gap-s)]"}>
             {sids.map((sid, i) => (
               <ChannelStrip

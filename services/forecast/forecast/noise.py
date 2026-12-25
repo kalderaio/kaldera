@@ -26,7 +26,7 @@ class Waveforms(Protocol):
     """One station's day of one channel."""
 
     def day(self, station: str, channel: str, day: date) -> tuple[np.ndarray, float] | None:
-        """The samples (gaps as zeros) and the sample rate, or None when there is no data."""
+        """The samples (gaps as NaN) and the sample rate, or None when there is no data."""
 
 
 class PlatformWaveforms:
@@ -36,7 +36,7 @@ class PlatformWaveforms:
         self.client = client
 
     def day(self, station: str, channel: str, day: date) -> tuple[np.ndarray, float] | None:
-        """The day merged, gaps as zeros."""
+        """The day merged, gaps as NaN."""
         from kaldera import NoDataError
 
         net, _, sta = station.partition(".")
@@ -49,9 +49,11 @@ class PlatformWaveforms:
             return None
         from obspy import UTCDateTime
 
-        st.merge(method=0, fill_value=0)
+        for tr in st:
+            tr.data = np.asarray(tr.data, dtype=np.float64)
+        st.merge(method=0, fill_value=np.nan)
         tr = st[0]
-        tr.trim(UTCDateTime(start), UTCDateTime(start + timedelta(days=1)), pad=True, fill_value=0)
+        tr.trim(UTCDateTime(start), UTCDateTime(start + timedelta(days=1)), pad=True, fill_value=np.nan)
         return np.asarray(tr.data, dtype=np.float64), float(tr.stats.sampling_rate)
 
 

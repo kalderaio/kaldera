@@ -29,9 +29,9 @@ function valuesOf(p: StackPanel): number[] {
 
 /**
  * Daily series on one time axis, one panel per measure, with event markers drawn across every panel and a
- * crosshair (pointer or arrow keys) that reads every panel's value on a day. A table view lists the same values.
+ * crosshair (pointer or arrow keys) that reads every panel's value on a day. A table view lists the same values. With `height` the panels share that many pixels; without it each has its own.
  */
-export function TimeStack({ days, panels, markers = [], label }: { days: string[]; panels: StackPanel[]; markers?: StackMarker[]; label: string }) {
+export function TimeStack({ days, panels, markers = [], label, height }: { days: string[]; panels: StackPanel[]; markers?: StackMarker[]; label: string; height?: number }) {
   const t = useGT();
   const [ref, w] = useWidth<HTMLDivElement>();
   const [at, setAt] = useState<number | null>(null);
@@ -69,10 +69,12 @@ export function TimeStack({ days, panels, markers = [], label }: { days: string[
         return "—";
     }
   };
+  const names = [...new Map(markers.map((m) => [m.label, m])).values()].slice(0, 8);
+  const heights = shareHeight(panels, height === undefined ? undefined : height - TOOLBAR - (names.length ? KEY_LINE : 0));
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-fg-muted">{at !== null && days[at] ? t("readingOn", { day: dayText(days[at]) }) : t("stackHint")}</p>
+        <p data-figure-skip className="text-xs text-fg-muted">{at !== null && days[at] ? t("readingOn", { day: dayText(days[at]) }) : t("stackHint")}</p>
         <Button size="sm" variant="ghost" onClick={() => setTable(!table)}>
           {table ? <LineChart aria-hidden className="size-4" /> : <Table2 aria-hidden className="size-4" />}
           {table ? t("showChart") : t("showTable")}
@@ -102,11 +104,11 @@ export function TimeStack({ days, panels, markers = [], label }: { days: string[
         <div ref={ref} role="group" aria-label={label} tabIndex={0} onKeyDown={keys} onPointerMove={pick} onPointerLeave={() => setAt(null)}
           className="flex flex-col rounded-md focus-visible:outline-2 focus-visible:outline-accent">
           {panels.map((p, pi) => (
-            <PanelRow key={p.id} p={p} W={W} n={n} x={x} colW={colW} at={at} markers={markers} last={pi === panels.length - 1} days={days} dayText={dayText} readout={at !== null ? read(p, at) : null} />
+            <PanelRow key={p.id} p={p} H={heights[pi]!} W={W} n={n} x={x} colW={colW} at={at} markers={markers} last={pi === panels.length - 1} days={days} dayText={dayText} readout={at !== null ? read(p, at) : null} />
           ))}
-          {markers.length > 0 && (
+          {names.length > 0 && (
             <ul className="mt-2 flex flex-wrap gap-x-[var(--d-gap)] gap-y-1 ps-14 text-xs text-fg-muted">
-              {[...new Map(markers.map((m) => [m.label, m])).values()].slice(0, 8).map((m) => (
+              {names.map((m) => (
                 <li key={m.label} className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-0.5" style={{ background: m.color }} />{m.label}</li>
               ))}
             </ul>
@@ -117,10 +119,23 @@ export function TimeStack({ days, panels, markers = [], label }: { days: string[
   );
 }
 
-function PanelRow({ p, W, n, x, colW, at, markers, last, days, dayText, readout }: {
-  p: StackPanel; W: number; n: number; x: (i: number) => number; colW: number; at: number | null; markers: StackMarker[]; last: boolean; days: string[]; dayText: (d: string) => string; readout: string | null;
+/** The hint and table button over the panels, and the line of marker names under them. */
+const TOOLBAR = 40;
+const KEY_LINE = 28;
+const ownHeight = (p: StackPanel) => (p.kind === "missing" ? 44 : p.kind === "bars" ? 130 : 100);
+
+/** Each panel's height: a missing one keeps its one line of text, the others share the rest in proportion. */
+function shareHeight(panels: StackPanel[], height?: number): number[] {
+  if (height === undefined) return panels.map(ownHeight);
+  const fixed = panels.filter((p) => p.kind === "missing").length * 44;
+  const own = panels.reduce((a, p) => a + ownHeight(p), 0) - fixed;
+  const k = own > 0 ? (height - fixed) / own : 1;
+  return panels.map((p) => (p.kind === "missing" ? 44 : Math.max(64, Math.floor(ownHeight(p) * k))));
+}
+
+function PanelRow({ p, H, W, n, x, colW, at, markers, last, days, dayText, readout }: {
+  p: StackPanel; H: number; W: number; n: number; x: (i: number) => number; colW: number; at: number | null; markers: StackMarker[]; last: boolean; days: string[]; dayText: (d: string) => string; readout: string | null;
 }) {
-  const H = p.kind === "missing" ? 44 : p.kind === "bars" ? 130 : 100;
   const top = 18;
   const bottom = last ? 24 : 6;
   const vals = p.kind === "stack" ? p.series[0] ? p.series[0].values.map((_, i) => p.series.reduce((s, x) => s + (x.values[i] ?? 0), 0)) : [0] : valuesOf(p);
@@ -128,7 +143,7 @@ function PanelRow({ p, W, n, x, colW, at, markers, last, days, dayText, readout 
   const hiRaw = Math.max(...vals.filter((v) => Number.isFinite(v)), 0);
   const lo0 = p.kind === "line" && Number.isFinite(lo) ? lo : 0;
   const hi0 = hiRaw > lo0 ? hiRaw : lo0 + 1;
-  const ticks = [3, 2, 1].map((k) => niceTicks(lo0, hi0, k)).find((ts) => ts.length <= 4) ?? niceTicks(lo0, hi0, 1);
+  const ticks = [3, 2, 1].map((k) => niceTicks(lo0, hi0, k)).find((ts) => ts.length <= (H < 90 ? 3 : 4)) ?? niceTicks(lo0, hi0, 1);
   const y0 = ticks[0] ?? 0;
   const y1 = ticks[ticks.length - 1] ?? 1;
   const y = (v: number) => top + (1 - (v - y0) / (y1 - y0 || 1)) * (H - top - bottom);

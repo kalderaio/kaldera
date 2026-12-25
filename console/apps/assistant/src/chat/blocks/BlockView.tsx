@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import { formatNumber, ShellContext, useT } from "@kalderaio/app-sdk";
 import { ApiError } from "@kalderaio/sdk";
-import { Button, CopyButton } from "@kalderaio/ui";
+import { Button, CopyButton, FigureButton } from "@kalderaio/ui";
 import type { Block, BlockDataNow, BlockRows, ChartBlock, Column, EventListBlock, MapBlock, TableBlock } from "../../contract_gen";
 import { downloadBlockCsv, useBlockData } from "../../api";
 import { assistantMessages } from "../../messages";
@@ -143,7 +143,8 @@ export function BlockView({ block, conversation, rows }: { block: ViewBlock; con
           </span>
           {title !== kind && <span className="ms-2 text-xs text-fg-muted">{kind}</span>}
         </div>
-        <div role="group" aria-label={t("blockActions", { title })} className="flex flex-wrap items-center gap-1">
+        <div role="group" data-figure-actions aria-label={t("blockActions", { title })} className="flex flex-wrap items-center gap-1">
+          {toggle && !asTable && <FigureButton title={title} />}
           {toggle && shown && (
             <Button size="sm" variant="ghost" aria-pressed={asTable} aria-label={t("showTableLabel", { title })} onClick={() => setAsTable((v) => !v)}>
               <Table2 aria-hidden className="size-3.5" />

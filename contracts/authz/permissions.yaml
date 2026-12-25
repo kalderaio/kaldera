@@ -230,7 +230,7 @@ permissions:
   twin.links.read: { type: link, relation: viewer, routes: ["GET /v1/graph", "GET /v1/snapshot", "GET /v1/timeline", "GET /v1/changes", "GET /v1/summary", "POST /v1/impact"] }
   twin.assets.read: { type: asset, relation: viewer, routes: ["GET /v1/graph", "GET /v1/snapshot", "GET /v1/timeline", "GET /v1/changes", "GET /v1/summary", "POST /v1/impact"] }
   # Volcano twin
-  twin.volcanoes.read: { type: volcano, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/volcanoes/{id}/state", "GET /v1/volcanoes/{id}/scene", "POST /v1/volcanoes/{id}/forward"] }
+  twin.volcanoes.read: { type: volcano, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/volcanoes/{id}/state", "GET /v1/volcanoes/{id}/scene", "GET /v1/volcanoes/{id}/terrain", "POST /v1/volcanoes/{id}/forward"] }
   twin.forwardRuns.list: { type: volcano, relation: viewer, routes: ["GET /v1/volcanoes/{id}/runs", "GET /v1/volcanoes/{id}/runs/{run}"] }
   twin.forwardRuns.update: { type: volcano, relation: analyst, routes: ["POST /v1/volcanoes/{id}/runs", "PATCH /v1/volcanoes/{id}/runs/{run}", "DELETE /v1/volcanoes/{id}/runs/{run}"] }
 

@@ -32,15 +32,15 @@ export const app = defineApp({
   help: {
     summary: "helpSummary",
     topics: [
-      { title: "helpStatesTitle", body: "helpStatesBody" },
-      { title: "helpRainTitle", body: "helpRainBody" },
-      { title: "helpFlowTitle", body: "helpFlowBody" },
+      { title: "helpStatesTitle", body: "helpStatesBody", pages: ["", "rain"] },
+      { title: "helpRainTitle", body: "helpRainBody", pages: ["rain"] },
+      { title: "helpFlowTitle", body: "helpFlowBody", pages: ["flow", "flow/events/:id"] },
       { title: "helpWarnTitle", body: "helpWarnBody" },
     ],
   },
   routes: [
     { path: "", element: <OverviewPage /> },
-    { path: "rain", element: <RainPage /> },
+    { path: "rain", element: <RainPage />, layout: "workspace", density: "compact" },
     { path: "flow", element: <FlowPage /> },
     { path: "flow/events/:id", element: <FlowEventPage /> },
     { path: "alarms", element: <AlarmsPage /> },

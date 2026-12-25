@@ -258,9 +258,10 @@ describe("ObsPy cross-check", () => {
       VEL: number[];
       DISP: number[];
       ACC: number[];
+      WA: number[];
     };
     const n = ref.counts.length;
-    for (const [key, output] of [["VEL", "velocity"], ["DISP", "displacement"], ["ACC", "acceleration"]] as const) {
+    for (const [key, output] of [["VEL", "velocity"], ["DISP", "displacement"], ["ACC", "acceleration"], ["WA", "wood-anderson"]] as const) {
       const got = removeResponse(ref.counts, ref.rate, BROADBAND, { output, preFilter: ref.pre_filt, waterLevel: ref.water_level });
       const want = ref[key];
       let peak = 0;

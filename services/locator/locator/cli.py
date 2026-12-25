@@ -79,7 +79,7 @@ def waveform_fetch(client: Client, v: Volcano) -> WaveformFetch:
         t1 = max(p.time for p in e.picks) + timedelta(seconds=post)
         sel = {parse_sid(p.sid) for p in e.picks}
         st = client.get_waveforms_bulk([(*s, t0, t1) for s in sorted(sel)])
-        st.merge(fill_value=0)
+        st.merge(fill_value="interpolate")  # zeros would make a step as large as the digitizer's offset
         st.detrend("demean")
         st.taper(0.05)
         st.filter("bandpass", freqmin=r.filter_hz[0], freqmax=r.filter_hz[1], zerophase=True)

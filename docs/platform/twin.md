@@ -153,6 +153,11 @@ request time from the services that own them, as its own principal, and keeps on
   - terrain from SRTM tiles under `TWIN_DEM_DIR`, when set. Without it, the console draws the ground as a profile
     through the summit and the station heights, and says it is schematic.
   - The dome outline, lahar paths and ash fall are listed as later layers.
+- **Terrain** (`GET /v1/volcanoes/{id}/terrain?half_km&cols`): the elevation model alone, on a square grid centred on the
+  summit, for the console's 3D hypocentres.
+  - `half_km` is half the square's side (0.5 to 30, default 8) and `cols` the points along a side (2 to 301, default
+    161). Heights are metres above sea level, and null where a tile has no value.
+  - `terrain` is null when `TWIN_DEM_DIR` is unset or has no tile there. A volcano without a summit answers 422.
 - **Forward models** (`POST /v1/volcanoes/{id}/forward`): a Mogi point source or an Okada (1985) rectangular
   dislocation in an elastic half-space (Poisson's ratio 0.25). Position is measured from the summit and depth below it,
   as the deformation service does.
@@ -172,7 +177,7 @@ request time from the services that own them, as its own principal, and keeps on
 | `twin.scenarios.list` / `twin.scenarios.update` | Read / save, change and delete scenarios |
 | `twin.forecasts.read` | Forecasts and predictions |
 | `twin.predictions.update` | Dismiss, restore, record a task |
-| `twin.volcanoes.read` (on a volcano) | Volcano list, fused state, scene, forward models |
+| `twin.volcanoes.read` (on a volcano) | Volcano list, fused state, scene, terrain, forward models |
 | `twin.forwardRuns.list` (on a volcano) / `twin.forwardRuns.update` | Read / save, rename and delete runs |
 
 These permissions apply to the platform, and holding one there shows everything. A caller who does not hold it sees
@@ -211,7 +216,7 @@ policies to its sources and PostgreSQL. The `twin-migrate` PreSync job applies t
 | `TWIN_CATALOGUE` | `main` |
 | `TWIN_DEFORMATION_URL`, `TWIN_FDSNWS_URL` | Deformation solutions and models; RSAM and spectral streams |
 | `TWIN_THERMAL_URL` | Thermal cameras, regions of interest, hotspots and alarms |
-| `TWIN_DEM_DIR` | SRTM `.hgt` tiles for the scene's terrain; unset draws a schematic ground |
+| `TWIN_DEM_DIR` | SRTM `.hgt` tiles for the scene's terrain and the 3D hypocentres; unset draws a schematic ground in the scene and none in 3D |
 | `TWIN_SERVICE_TOKEN_FILE` or `TWIN_TOKEN` | The twin's own token |
 | `TWIN_POLL_EVERY` | `30s` |
 | `TWIN_FORECAST_EVERY` | `15m` |

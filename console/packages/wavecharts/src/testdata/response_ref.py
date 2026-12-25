@@ -4,6 +4,7 @@ Run offline where ObsPy is installed: python response_ref.py > response-obspy.js
 The detrend and taper are done here as the console does them, so ObsPy runs with taper=False.
 """
 import json
+import math
 
 import numpy as np
 from obspy import Trace, UTCDateTime
@@ -13,6 +14,7 @@ from obspy.core.inventory.response import (
     PolesZerosResponseStage,
     Response,
 )
+from obspy.signal.invsim import paz_to_freq_resp
 
 # ObsPy pads to 2n - 2 = 8192 points, as the console does for this length: the same frequency grid.
 rate, n = 100.0, 4097
@@ -49,4 +51,11 @@ for name in ["VEL", "DISP", "ACC"]:
     tr.stats.response = resp
     tr.remove_response(output=name, pre_filt=pre_filt, water_level=60, taper=False, zero_mean=False)
     out[name] = [float("%.6g" % v) for v in tr.data]
+
+# A Wood-Anderson seismograph (Uhrhammer & Collins 1990: 2080, 0.8 s, 0.7 of critical) on ObsPy's displacement, in mm.
+w0, h = 2 * math.pi / 0.8, 0.7
+pole = complex(-h * w0, w0 * math.sqrt(1 - h * h))
+resp_wa, _ = paz_to_freq_resp([pole, pole.conjugate()], [0j, 0j], 2080, 1 / rate, 8192, freq=True)
+wa = np.fft.irfft(np.fft.rfft(out["DISP"], 8192) * resp_wa, 8192)[:n] * 1000
+out["WA"] = [float("%.6g" % v) for v in wa]
 print(json.dumps(out, separators=(",", ":")))

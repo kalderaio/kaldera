@@ -329,7 +329,6 @@ export const en = {
   fitDeleted: "Forecast “{label}” deleted",
 
   dvvTitle: "dv/v",
-  dvvDescription: "Seismic velocity changes from ambient noise at {volcano}, beside seismicity and tilt.",
   noiseOffTitle: "Noise monitoring is not enabled",
   noiseOffBody: "Turn on ambient-noise dv/v for {volcano} in Settings → Volcanoes and choose its station pairs.",
   dvvStackTitle: "dv/v beside seismicity and deformation",

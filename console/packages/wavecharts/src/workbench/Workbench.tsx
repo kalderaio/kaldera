@@ -5,7 +5,7 @@
  */
 import { useEffect, useId, useMemo, useState } from "react";
 import { formatNumber, useT } from "@kalderaio/i18n";
-import { Badge, Button, fieldClassXs, IconButton, Select, Tabs } from "@kalderaio/ui";
+import { Badge, Button, fieldClassXs, FigureButton, IconButton, Select, Tabs } from "@kalderaio/ui";
 import { Pin, X } from "lucide-react";
 import type { WaveClient } from "../client";
 import { defaultPreFilter, OUTPUT_UNIT, responseCurve, type Output, type PreFilter } from "../dsp/deconvolve";
@@ -241,10 +241,11 @@ export function Workbench({ client, timeZone, channels, available, sid, onSid, r
         <section aria-busy={!trace.data || trace.pending} className="min-w-0">
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
             <h3 className="font-semibold text-fg">{t("trace", { channel: label, output: outputName })}</h3>
-            <span className="tabular-nums text-fg-muted">
+            <span className="ms-auto tabular-nums text-fg-muted">
               {trace.data?.status === "ok" && t("peakValue", { value: fmt(trace.data.peak) })}
               {trace.data?.status === "ok" && trace.data.elapsedMs > 0 && ` · ${t("removed", { ms: Math.round(trace.data.elapsedMs) })}`}
             </span>
+            <FigureButton target={root} title={t("trace", { channel: label, output: outputName })} size="xs" />
           </div>
           {trace.data?.status === "no-data" ? (
             <p className="rounded-md border border-line px-3 py-6 text-center text-fg-muted">{t("noData", { channel: label })}</p>

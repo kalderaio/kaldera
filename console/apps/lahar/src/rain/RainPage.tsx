@@ -1,17 +1,17 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQueries } from "@tanstack/react-query";
 import { formatNumber, formatRelative } from "@kalderaio/app-sdk";
 import { apiFetch } from "@kalderaio/sdk";
-import { Container, EmptyState, ErrorState, Field, Loading, Select, useNow } from "@kalderaio/ui";
+import { ChartPanel, EmptyState, ErrorState, Loading, Select, useNow, type StackedChart } from "@kalderaio/ui";
 import { LAHAR_API, lk, useRainHistory, useRainSeries } from "../api/client";
 import { rainSeriesSchema, type River } from "../api/schemas";
 import { HOUR, idIntensity, rolling, stormCumulative } from "../model/rain";
-import { TimeChart, type Threshold } from "../shared/charts";
-import { LaharPage, useLT, VolcanoPicker } from "../shared/frame";
+import { SeriesKey, TableButton, TimeChart, type Threshold } from "../shared/charts";
+import { LaharWorkspace, useLT } from "../shared/frame";
 import { GaugeStateText, mm, ThresholdBar } from "../shared/ui";
 import { useLaharData, type LaharData } from "../shared/useLaharData";
-import { IdChart } from "./IdChart";
+import { IdChart, IdKey } from "./IdChart";
 import { RainMatrix } from "./RainMatrix";
 import { RainScene, thresholdOf, TOTALS, type Total } from "./RainScene";
 
@@ -21,25 +21,23 @@ type Range = keyof typeof RANGES;
 export function RainPage() {
   const t = useLT();
   const q = useLaharData();
-  const body = q.noVolcano ? (
-    <EmptyState title={t("noVolcano")} description={t("noVolcanoBody")} headingLevel={2} />
-  ) : q.error ? (
-    <ErrorState error={q.error} onRetry={q.refetch} />
-  ) : q.pending || !q.data ? (
-    <Loading label={t("loading")} />
-  ) : q.data.rivers.length === 0 ? (
-    <EmptyState title={t("noRivers")} description={t("noRiversBody")} headingLevel={2} />
-  ) : (
-    <RainBody d={q.data} />
-  );
+  if (!q.noVolcano && !q.error && q.data && q.data.rivers.length > 0) return <Rain d={q.data} />;
   return (
-    <LaharPage title={t("rainTitle")} description={t("rainDescription")} actions={<VolcanoPicker />}>
-      {body}
-    </LaharPage>
+    <LaharWorkspace title={t("rainTitle")}>
+      {q.noVolcano ? (
+        <EmptyState title={t("noVolcano")} description={t("noVolcanoBody")} headingLevel={2} />
+      ) : q.error ? (
+        <ErrorState error={q.error} onRetry={q.refetch} />
+      ) : q.pending || !q.data ? (
+        <Loading label={t("loading")} />
+      ) : (
+        <EmptyState title={t("noRivers")} description={t("noRiversBody")} headingLevel={2} />
+      )}
+    </LaharWorkspace>
   );
 }
 
-function RainBody({ d }: { d: LaharData }) {
+function Rain({ d }: { d: LaharData }) {
   const t = useLT();
   const now = useNow(60_000);
   const [params, setParams] = useSearchParams();
@@ -48,6 +46,8 @@ function RainBody({ d }: { d: LaharData }) {
   const river: River | undefined = gauge ? undefined : (d.rivers.find((r) => r.id === params.get("river")) ?? d.rivers[0]);
   const range = (params.get("range") as Range) in RANGES ? (params.get("range") as Range) : "24h";
   const [total, setTotal] = useState<Total>("storm");
+  const [enlarged, setEnlarged] = useState<string | null>(null);
+  const [tables, setTables] = useState<Record<string, boolean>>({});
   const set = (k: string, v: string | null) => {
     const p = new URLSearchParams(params);
     if (k === "target") {
@@ -109,34 +109,95 @@ function RainBody({ d }: { d: LaharData }) {
   ];
   const ongoing = history.data?.events.find((e) => e.ongoing);
 
-  return (
-    <div className="flex flex-col gap-6">
-      <RainScene d={d} total={total} onTotal={setTotal} selected={gauge ? `gauge:${gauge.id}` : `river:${river?.id}`} onRiver={(id) => set("target", `river:${id}`)} onGauge={(id) => set("target", `gauge:${id}`)} />
-      <div role="group" aria-label={t("viewControls")} className="flex flex-wrap items-end gap-4 rounded-xl border border-line bg-surface px-4 py-3">
-        <div className="w-full sm:w-72">
-          <Field label={t("rainTarget")}>
-            <Select value={gauge ? `gauge:${gauge.id}` : `river:${river?.id}`} onChange={(e) => set("target", e.target.value)} options={targets} />
-          </Field>
-        </div>
-        <div className="w-40">
-          <Field label={t("range")}>
-            <Select value={range} onChange={(e) => set("range", e.target.value)} options={(Object.keys(RANGES) as Range[]).map((k) => ({ value: k, label: t(`range_${k}`) }))} />
-          </Field>
-        </div>
-        {view && (
-          <p className="pb-2 text-xs text-fg-muted">
-            {t("completeness", { pct: formatNumber(view.completeness * 100, { maximumFractionDigits: 0 }) })}
-            {gauge && !gauge.inRegistry && ` · ${t("notInRegistry")}`}
-          </p>
-        )}
-      </div>
+  const tableButton = (id: string, label: string) => <TableButton label={label} on={!!tables[id]} onChange={(v) => setTables({ ...tables, [id]: v })} />;
+  const fromSeries = (draw: (v: NonNullable<typeof view>) => ReactNode) =>
+    series.error ? <ErrorState error={series.error} onRetry={() => series.refetch()} /> : !view ? <Loading /> : draw(view);
+  const fromHistory = (draw: (h: NonNullable<typeof history.data>) => ReactNode) =>
+    history.error ? <ErrorState error={history.error} onRetry={() => history.refetch()} /> : !history.data ? <Loading /> : draw(history.data);
+  const wet = [
+    { id: "daily", label: t("dailyRain"), color: "var(--lh-rain-2)" },
+    { id: "eff", label: t("effectiveRain"), color: "var(--lh-s2)" },
+  ];
+  const charts: StackedChart[] = [
+    {
+      id: "intensity",
+      title: `${t("intensityTitle", { name })} (mm/h)`,
+      minHeight: 110,
+      actions: tableButton("intensity", t("intensityTitle", { name })),
+      render: (h) => fromSeries((v) => <TimeChart table={!!tables.intensity} height={h} label={t("intensityChart")} unit="mm/h" from={v.from} stepMs={stepMs} series={[{ id: "i", label: t("intensityChart"), values: v.intensity, color: "var(--lh-rain-3)", kind: "bar" }]} gaps={v.gaps} />),
+    },
+    {
+      id: "total",
+      title: `${t(`totalChart_${total}`)} (mm)`,
+      minHeight: 110,
+      actions: tableButton("total", t(`totalChart_${total}`)),
+      render: (h) => fromSeries((v) => <TimeChart table={!!tables.total} height={h} label={t(`totalChart_${total}`)} unit="mm" from={v.from} stepMs={stepMs} series={[{ id: total, label: t(`total_${total}`), values: v.totals[total], color: "var(--lh-rain-4)", kind: "line" }]} thresholds={totalThresholds(total)} gaps={v.gaps} />),
+    },
+  ];
+  const lower: StackedChart[] = [
+    {
+      id: "antecedent",
+      title: `${t("antecedentTitle")} (mm)`,
+      minHeight: 120,
+      actions: <><SeriesKey series={wet} />{tableButton("antecedent", t("antecedentTitle"))}</>,
+      footer: t("antecedentDescription"),
+      render: (h) =>
+        fromHistory((hist) => (
+          <TimeChart
+            table={!!tables.antecedent}
+            height={h}
+            label={t("antecedentChart")}
+            unit="mm"
+            from={Date.parse(`${hist.days[0]?.day ?? ""}T00:00:00Z`)}
+            stepMs={86_400_000}
+            series={[
+              { ...wet[0]!, values: hist.days.map((x) => x.mm), kind: "bar" },
+              { ...wet[1]!, values: hist.days.map((x) => x.effective_mm), kind: "line" },
+            ]}
+          />
+        )),
+    },
+    {
+      id: "id",
+      title: t("idSectionTitle"),
+      minHeight: 120,
+      fallback: 260,
+      actions: <IdKey />,
+      footer:
+        ongoing && th
+          ? t("idNow", { h: ongoing.duration_h, i: ongoing.mean_mm_h, watch: formatNumber(idIntensity(th.id_curve.watch, ongoing.duration_h), { maximumFractionDigits: 1 }), warning: formatNumber(idIntensity(th.id_curve.warning, ongoing.duration_h), { maximumFractionDigits: 1 }) })
+          : river ? t("idDescription", { river: river.display_name }) : t("idGaugeNote"),
+      render: (h) => fromHistory((hist) => <IdChart height={h} events={hist.events} th={(river ?? d.rivers.find((r) => gauge?.river_ids.includes(r.id)) ?? d.rivers[0]!).thresholds.id_curve} />),
+    },
+  ];
+  const single = [...charts, ...lower].find((c) => c.id === enlarged);
+  const selected = gauge ? `gauge:${gauge.id}` : `river:${river?.id}`;
 
+  return (
+    <LaharWorkspace
+      title={t("rainTitle")}
+      controls={
+        <>
+          <Select aria-label={t("rainTarget")} width="auto" value={selected} onChange={(e) => set("target", e.target.value)} options={targets} />
+          <Select aria-label={t("range")} width="auto" value={range} onChange={(e) => set("range", e.target.value)} options={(Object.keys(RANGES) as Range[]).map((k) => ({ value: k, label: t(`range_${k}`) }))} />
+          {view && (
+            <span className="text-xs text-fg-muted">
+              {t("completeness", { pct: formatNumber(view.completeness * 100, { maximumFractionDigits: 0 }) })}
+              {gauge && !gauge.inRegistry && ` · ${t("notInRegistry")}`}
+            </span>
+          )}
+        </>
+      }
+      side={{
+        label: t("sceneTitle"),
+        storageKey: "lahar.rain.scene",
+        children: <RainScene d={d} total={total} onTotal={setTotal} selected={selected} onRiver={(id) => set("target", `river:${id}`)} onGauge={(id) => set("target", `gauge:${id}`)} />,
+      }}
+      bottom={{ label: t("compareTitle"), storageKey: "lahar.rain.compare", defaultOpen: false, children: <Comparison d={d} now={now} selected={gauge?.id ?? null} onPick={(id) => set("target", `gauge:${id}`)} /> }}
+    >
       {status && (
-        <section aria-label={t("rainNowLabel", { name })} className="grid gap-4 rounded-xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-5">
-          <div>
-            <div className="type-eyebrow">{t("intensityNow")}</div>
-            <div className="type-figure mt-1 text-2xl text-fg">{mm(status.intensity_mm_h)} <span className="text-sm font-normal text-fg-muted">{t("unitMmH")}</span></div>
-          </div>
+        <section aria-label={t("rainNowLabel", { name })} className="grid shrink-0 grid-cols-2 items-center gap-x-[var(--d-gap-l)] gap-y-2 md:grid-cols-5 lg:border-b lg:border-line lg:bg-surface lg:px-[min(1rem,var(--d-pad))] lg:py-2">
+          <Figure label={t("intensityNow")} v={status.intensity_mm_h} unit={t("unitMmH")} />
           {th ? (
             <>
               <ThresholdBar label={t("rain1h")} value={status.r1h} watch={th.rain_1h_mm.watch} warning={th.rain_1h_mm.warning} />
@@ -146,76 +207,37 @@ function RainBody({ d }: { d: LaharData }) {
             </>
           ) : (
             <>
-              <Figure label={t("rain1h")} v={status.r1h} />
-              <Figure label={t("rain3h")} v={status.r3h} />
-              <Figure label={t("rain24h")} v={status.r24h} />
-              <Figure label={t("stormTotal")} v={status.event_mm} />
+              <Figure label={t("rain1h")} v={status.r1h} unit={t("unitMm")} />
+              <Figure label={t("rain3h")} v={status.r3h} unit={t("unitMm")} />
+              <Figure label={t("rain24h")} v={status.r24h} unit={t("unitMm")} />
+              <Figure label={t("stormTotal")} v={status.event_mm} unit={t("unitMm")} />
             </>
           )}
         </section>
       )}
-
-      <Container title={t("intensityTitle", { name })} description={t("intensityDescription")}>
-        {series.error ? (
-          <ErrorState error={series.error} onRetry={() => series.refetch()} />
-        ) : !view ? (
-          <Loading />
-        ) : (
-          <div className="flex flex-col gap-6">
-            <TimeChart label={t("intensityChart")} unit="mm/h" from={view.from} stepMs={stepMs} series={[{ id: "i", label: t("intensityChart"), values: view.intensity, color: "var(--lh-rain-3)", kind: "bar" }]} gaps={view.gaps} />
-            <div>
-              <TimeChart label={t(`totalChart_${total}`)} unit="mm" from={view.from} stepMs={stepMs} series={[{ id: total, label: t(`total_${total}`), values: view.totals[total], color: "var(--lh-rain-4)", kind: "line" }]} thresholds={totalThresholds(total)} gaps={view.gaps} />
-            </div>
+      {single ? (
+        <ChartPanel chart={single} enlarged onEnlarge={() => setEnlarged(null)} className="lg:min-h-0 lg:flex-1" />
+      ) : (
+        <div className="flex min-w-0 flex-col gap-[var(--d-gap-s)] lg:min-h-0 lg:flex-1 lg:gap-0 lg:overflow-y-auto">
+          {charts.map((c) => (
+            <ChartPanel key={c.id} chart={c} onEnlarge={() => setEnlarged(c.id)} className="lg:shrink-0 lg:grow lg:basis-0" />
+          ))}
+          <div className="grid min-w-0 gap-[var(--d-gap-s)] lg:shrink-0 lg:grow lg:basis-0 lg:grid-cols-2 lg:gap-0">
+            {lower.map((c) => (
+              <ChartPanel key={c.id} chart={c} onEnlarge={() => setEnlarged(c.id)} className="lg:odd:border-e" />
+            ))}
           </div>
-        )}
-      </Container>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Container title={t("antecedentTitle")} description={t("antecedentDescription")}>
-          {history.error ? (
-            <ErrorState error={history.error} onRetry={() => history.refetch()} />
-          ) : !history.data ? (
-            <Loading />
-          ) : (
-            <TimeChart
-              label={t("antecedentChart")}
-              unit="mm"
-              from={Date.parse(`${history.data.days[0]?.day ?? ""}T00:00:00Z`)}
-              stepMs={86_400_000}
-              series={[
-                { id: "daily", label: t("dailyRain"), values: history.data.days.map((x) => x.mm), color: "var(--lh-rain-2)", kind: "bar" },
-                { id: "eff", label: t("effectiveRain"), values: history.data.days.map((x) => x.effective_mm), color: "var(--lh-s2)", kind: "line" },
-              ]}
-            />
-          )}
-        </Container>
-        <Container title={t("idSectionTitle")} description={river ? t("idDescription", { river: river.display_name }) : t("idGaugeNote")}>
-          {!history.data ? (
-            <Loading />
-          ) : (
-            <>
-              <IdChart events={history.data.events} th={(river ?? d.rivers.find((r) => gauge?.river_ids.includes(r.id)) ?? d.rivers[0]!).thresholds.id_curve} />
-              {ongoing && th && (
-                <p className="mt-2 text-sm text-fg">
-                  {t("idNow", { h: ongoing.duration_h, i: ongoing.mean_mm_h, watch: formatNumber(idIntensity(th.id_curve.watch, ongoing.duration_h), { maximumFractionDigits: 1 }), warning: formatNumber(idIntensity(th.id_curve.warning, ongoing.duration_h), { maximumFractionDigits: 1 }) })}
-                </p>
-              )}
-            </>
-          )}
-        </Container>
-      </div>
-
-      <Comparison d={d} now={now} selected={gauge?.id ?? null} onPick={(id) => set("target", `gauge:${id}`)} />
-    </div>
+        </div>
+      )}
+    </LaharWorkspace>
   );
 }
 
-function Figure({ label, v }: { label: string; v: number }) {
-  const t = useLT();
+function Figure({ label, v, unit }: { label: string; v: number; unit: string }) {
   return (
     <div>
-      <div className="type-eyebrow">{label}</div>
-      <div className="type-figure mt-1 text-xl text-fg">{mm(v)} <span className="text-sm font-normal text-fg-muted">{t("unitMm")}</span></div>
+      <div className="text-xs text-fg-muted">{label}</div>
+      <div className="text-lg font-semibold tabular-nums text-fg">{mm(v)} <span className="text-xs font-normal text-fg-muted">{unit}</span></div>
     </div>
   );
 }
@@ -233,7 +255,8 @@ function Comparison({ d, now, selected, onPick }: { d: LaharData; now: number; s
   const rows = d.gauges.map((g, i) => ({ id: g.id, label: g.display_name, values: qs[i]?.data?.values ?? [] }));
   const riverNames = (ids: string[]) => ids.map((id) => d.rivers.find((r) => r.id === id)?.display_name).filter(Boolean).join(", ");
   return (
-    <Container title={t("compareTitle")} description={t("compareDescription")}>
+    <>
+      <p className="pb-2 text-xs text-fg-muted">{t("compareDescription")}</p>
       {qs.some((x) => x.isPending) ? <Loading /> : <RainMatrix rows={rows} from={from} onPick={onPick} selected={selected} />}
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
@@ -274,6 +297,6 @@ function Comparison({ d, now, selected, onPick }: { d: LaharData; now: number; s
           </tbody>
         </table>
       </div>
-    </Container>
+    </>
   );
 }

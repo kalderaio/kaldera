@@ -62,8 +62,8 @@ Inside pages:
 - Lead with a picture of the state ([design.md](design.md)): a verdict, tiles, charts; tables and details on
   drill-down.
 - A route with `layout: "workspace"` is drawn edge to edge, without breadcrumbs or padding (the Picker uses it); the
-  page must give its own way back. `help` in the definition (`AppHelp`: summary, topics, shortcuts with an optional
-  `group`) feeds the help drawer and the Help centre, and `useShell().openHelp()` opens help from the app's own
+  page must give its own way back. Draw it with `Workspace` from `@kalderaio/ui`, and set `contentWidth: "full"`. `help` in the definition (`AppHelp`: summary, topics, shortcuts with an optional
+  `group`) feeds the help drawer and the Help centre. A topic with `pages` (route paths) also gets those pages a book icon, "How to read", that opens it beside the charts. `useShell().openHelp()` opens help from the app's own
   controls.
 
 ### Permissions an app declares

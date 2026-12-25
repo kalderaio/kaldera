@@ -35,6 +35,7 @@ Start with [Running the platform locally](getting-started/running.md), then
 | Guide | For |
 |---|---|
 | [seismic.md](platform/seismic.md) | The seismic chain: ingest, detection, picking, location, magnitude, classification, catalogues, alerts. |
+| [validation.md](platform/validation.md) | What is checked against ObsPy, how closely it agrees, and known differences. |
 | [similarity.md](platform/similarity.md) | Multiplet families and template matching. |
 | [asl.md](platform/asl.md) | Amplitude source location and reduced displacement. |
 | [noise-qc.md](platform/noise-qc.md) | Stream quality control, state of health and noise (PPSD). |

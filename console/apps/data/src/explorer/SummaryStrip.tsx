@@ -19,12 +19,12 @@ export function SummaryStrip({ summary, unit, count, capped }: { summary: Summar
     : [];
   if (!items.length) return null;
   return (
-    <dl className="grid grid-cols-2 divide-line border-b border-line sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
+    <dl className="flex flex-wrap items-baseline gap-x-[var(--d-gap-l)] gap-y-1 text-xs">
       {items.map((x) => (
-        <div key={x.label} className="min-w-0 px-5 py-3">
-          <dt className="type-eyebrow">{x.label}</dt>
-          <dd className={clsx("mt-1 truncate text-lg font-semibold tabular-nums", x.tone === "warn" ? "text-warn" : "text-fg")}>{x.value}</dd>
-          {x.hint && <dd className="truncate text-xs text-fg-muted">{x.hint}</dd>}
+        <div key={x.label} className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+          <dt className="text-fg-muted">{x.label}</dt>
+          <dd className={clsx("text-sm font-semibold tabular-nums", x.tone === "warn" ? "text-warn" : "text-fg")}>{x.value}</dd>
+          {x.hint && <dd className="text-fg-muted">{x.hint}</dd>}
         </div>
       ))}
     </dl>

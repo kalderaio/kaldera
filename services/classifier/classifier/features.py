@@ -131,13 +131,13 @@ def window(ev: Event, s: Settings) -> tuple[UTCDateTime, UTCDateTime, UTCDateTim
 
 
 def read(client: Client, sid: str, t1: UTCDateTime, t2: UTCDateTime) -> Trace | None:
-    """One stream's data in [t1, t2], gaps filled with zeros; None without data."""
+    """One stream's data in [t1, t2], gaps joined by a straight line; None without data."""
     net, sta, loc, cha = parse_sid(sid)
     try:
         st = client.get_waveforms(net, sta, loc, cha, t1, t2)
     except NoDataError:
         return None
-    st.merge(fill_value=0)
+    st.merge(fill_value="interpolate")  # zeros would make a step as large as the digitizer's offset
     return st[0] if st else None
 
 

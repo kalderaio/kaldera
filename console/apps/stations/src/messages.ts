@@ -2,6 +2,10 @@ import { defineMessages } from "@kalderaio/app-sdk";
 
 export const stationsMessages = defineMessages("app.stations", {
   en: {
+    helpNoiseTitle: "How do I read station noise?",
+    helpNoiseBody: "The PSD is the power of the ground’s background motion at each period, in dB. Peterson’s two models bound what quiet and noisy sites around the world record, and a healthy channel’s median lies between them.",
+    helpNoiseBadTitle: "What do dead and noisy mean?",
+    helpNoiseBadBody: "A median below the low noise model (NLNM) is quieter than the ground can be: the sensor is dead or its instrument response is wrong. Above the high noise model (NHNM), look for wind, traffic, poor coupling or a failing sensor.",
     appName: "Stations",
     appDescription: "Field stations and their agents: status, upload backlog, channels and desired configuration.",
     navAll: "All stations",
@@ -393,6 +397,10 @@ export const stationsMessages = defineMessages("app.stations", {
     raCopyCommand: "Copy the ssh command",
   },
   id: {
+    helpNoiseTitle: "Bagaimana membaca derau stasiun?",
+    helpNoiseBody: "PSD adalah daya gerak latar tanah pada tiap periode, dalam dB. Dua model Peterson membatasi apa yang direkam tapak tenang dan bising di seluruh dunia, dan median kanal yang sehat berada di antaranya.",
+    helpNoiseBadTitle: "Apa arti mati dan bising?",
+    helpNoiseBadBody: "Median di bawah model derau rendah (NLNM) lebih tenang daripada yang mungkin bagi tanah: sensornya mati atau respons instrumennya salah. Di atas model derau tinggi (NHNM), cari angin, lalu lintas, pemasangan yang buruk, atau sensor yang mulai rusak.",
     appName: "Stasiun",
     appDescription: "Stasiun lapangan dan agennya: status, antrean unggah, kanal, dan konfigurasi yang diinginkan.",
     navAll: "Semua stasiun",

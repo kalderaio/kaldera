@@ -4,7 +4,7 @@ import { useT } from "@kalderaio/app-sdk";
 import { hasGeo, useNetwork } from "@kalderaio/registry";
 import { usePlatformPermissions } from "@kalderaio/sdk";
 import { Lock } from "lucide-react";
-import { EmptyState, Loading, PageHeader, Select } from "@kalderaio/ui";
+import { EmptyState, Loading, PageHeader, Select, Workspace, type WorkspacePane } from "@kalderaio/ui";
 import { laharMessages } from "../messages";
 
 export const useLT = () => useT(laharMessages);
@@ -33,16 +33,34 @@ export function useVolcano(): { volcano: Volcano | null; all: Volcano[]; set: (i
   return { volcano, all, set, pending: net.isPending };
 }
 
-/** Every page: the question it answers in the header, then the answer, for people who may read the lahar watch. */
-export function LaharPage({ title, description, actions, children }: { title: string; description?: string; actions?: ReactNode; children: ReactNode }) {
+/** Whether the reader may see the lahar watch, and what to show instead of the page when they may not. */
+function useGate(): { allowed: boolean; instead: ReactNode } {
   const t = useLT();
   const perms = useLaharPermissions();
   const allowed = perms.can("lahar.status.read");
+  const instead = allowed ? null : perms.pending ? <Loading label={t("loading")} /> : <EmptyState icon={Lock} title={t("noAccessTitle")} description={t("noAccessBody")} headingLevel={2} />;
+  return { allowed, instead };
+}
+
+/** A scrolling page: the question it answers in the header, then the answer, for people who may read the lahar watch. */
+export function LaharPage({ title, description, actions, children }: { title: string; description?: string; actions?: ReactNode; children: ReactNode }) {
+  const { allowed, instead } = useGate();
   return (
     <>
       <PageHeader title={title} description={allowed ? description : undefined} actions={allowed ? actions : undefined} />
-      {allowed ? children : perms.pending ? <Loading label={t("loading")} /> : <EmptyState icon={Lock} title={t("noAccessTitle")} description={t("noAccessBody")} headingLevel={2} />}
+      {instead ?? children}
     </>
+  );
+}
+
+/** A full-height analysis page, for a route with `layout: "workspace"`. */
+export function LaharWorkspace({ title, controls, actions, side, bottom, children }: { title: string; controls?: ReactNode; actions?: ReactNode; side?: WorkspacePane; bottom?: WorkspacePane; children: ReactNode }) {
+  const { instead } = useGate();
+  if (instead) return <Workspace title={title}>{instead}</Workspace>;
+  return (
+    <Workspace title={title} controls={<><VolcanoPicker />{controls}</>} actions={actions} side={side} bottom={bottom}>
+      {children}
+    </Workspace>
   );
 }
 

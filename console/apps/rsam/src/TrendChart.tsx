@@ -7,6 +7,7 @@ import { rsamMessages } from "./messages";
 import { timeTicks, type Trend } from "./spectral";
 
 export const SYNC_KEY = "rsam-spectral";
+const CAPTION_H = 20;
 
 /**
  * One derived stream as a line on the shared time axis, with its min–max envelope when the server decimated, and
@@ -20,7 +21,7 @@ export function TrendChart({
   start,
   end,
   onRangeChange,
-  height = 160,
+  height: total = 160,
   digits = 2,
 }: {
   label: string;
@@ -30,11 +31,13 @@ export function TrendChart({
   start: number;
   end: number;
   onRangeChange?: (r: { start: number; end: number }) => void;
+  /** The whole figure: its one-line summary and the plot. */
   height?: number;
   digits?: number;
 }) {
   const t = useT(rsamMessages);
   const id = useId();
+  const height = Math.max(80, total - CAPTION_H);
   const [host, width] = useWidth<HTMLDivElement>();
   const theme = useThemeTick();
   const plot = useRef<uPlot | null>(null);
@@ -75,6 +78,7 @@ export function TrendChart({
       axes: [
         {
           ...axis,
+          size: 28,
           splits: () => timeTicks(rangeRef.current.start, rangeRef.current.end, Math.max(2, Math.floor((width - PLOT_LEFT - PLOT_RIGHT) / 110))).ticks,
           values: (_u, ticks) => {
             const { step } = timeTicks(rangeRef.current.start, rangeRef.current.end, Math.max(2, Math.floor((width - PLOT_LEFT - PLOT_RIGHT) / 110)));
@@ -84,6 +88,7 @@ export function TrendChart({
         {
           ...axis,
           size: PLOT_LEFT,
+          space: 22,
           values: (_u: uPlot, ticks: number[]) => ticks.map((v) => (Math.abs(v) >= 10_000 ? compactNumber(v) : formatNumber(v, { maximumFractionDigits: 3 }))),
         },
       ],
@@ -138,11 +143,12 @@ export function TrendChart({
 
   return (
     <figure aria-labelledby={`${id}-label`} className="m-0">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-[var(--d-gap)] gap-y-1 pb-1">
-        <span id={`${id}-label`} className="text-sm font-medium text-fg">
+      <figcaption className="flex h-5 items-center justify-between gap-x-[var(--d-gap)] overflow-hidden whitespace-nowrap text-xs text-fg-muted">
+        <span id={`${id}-label`} className="sr-only">
           {label}
         </span>
-        <span className="flex items-center gap-[var(--d-gap-s)] text-xs text-fg-muted">
+        <span className="min-w-0 truncate">{summary}</span>
+        <span className="flex shrink-0 items-center gap-[var(--d-gap-s)]">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className="inline-block h-0.5 w-4 bg-accent" />
             {t("legendValue")}
@@ -155,7 +161,6 @@ export function TrendChart({
           )}
         </span>
       </figcaption>
-      <p className="pb-1 text-xs text-fg-muted">{summary}</p>
       <div ref={host} data-zoomable role="img" aria-label={`${label}. ${summary}`} style={{ height }} className="w-full" />
     </figure>
   );

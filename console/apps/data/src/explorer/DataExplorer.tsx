@@ -1,10 +1,10 @@
-/** Chart first; raw samples only on demand, a page at a time (the full range is the server's CSV export). */
+/** The chart fills the page; raw samples are under it on demand, a page at a time (the full range is the server's CSV export). */
 import { useMemo, useState } from "react";
 import { useT } from "@kalderaio/app-sdk";
 import { useSearchParams } from "react-router";
 import { RefreshCw, Download } from "lucide-react";
 import { downloadExport, observationsExportUrl, useObservations, useStationStatus } from "@kalderaio/sdk";
-import { Button, Card, CardHeader, EmptyState, ErrorState, Field, PageHeader, Select, TimeSeriesChart } from "@kalderaio/ui";
+import { Button, EmptyState, ErrorState, FillHeight, Select, TimeSeriesChart, Workspace } from "@kalderaio/ui";
 import { dataMessages } from "../messages";
 import { SamplesTable } from "./SamplesTable";
 import { summarise, toSeries } from "./series";
@@ -20,6 +20,9 @@ const RANGES = [
 type RangeValue = (typeof RANGES)[number]["value"];
 /** The server's largest page: an hour of a 2 Hz channel fits, so a short range is not cut short. */
 const MAX_POINTS = 10_000;
+
+/** What the time-series chart draws around its plot: caption, summary, cursor row and help. */
+const CHART_EXTRAS = 144;
 
 /** The query window. It is fixed when the user asks for data, so the cache key stays stable. */
 function windowFor(range: RangeValue): { from: string; to: string } {
@@ -85,82 +88,67 @@ export function DataExplorer() {
   };
 
   return (
-    <>
-      <PageHeader
-        title={t("dataExplorer")}
-        description={t("inspectStationObservationsEvery")}
-        actions={
-          <>
-            <Button onClick={exportCsv} disabled={!station || !channel || exporting}>
-              <Download aria-hidden className="size-4" />
-              {t("exportCsv")}
-            </Button>
-            <Button variant="primary" onClick={refresh} disabled={!station || !channel}>
-              <RefreshCw aria-hidden className="size-4" />
-              {t("query")}
-            </Button>
-          </>
-        }
-      />
-
-      <Card className="mb-6 p-4">
-        <div className="grid gap-4 md:grid-cols-3">
-          <Field label={t("station")}>
-            <Select
-              value={station}
-              onChange={(e) => setParam("station", e.target.value)}
-              disabled={stations.length === 0}
-              options={stations.length === 0 ? [{ value: "", label: t("noStations") }] : stations.map((s) => ({ value: s.station_id, label: s.station_id }))}
-            />
-          </Field>
-          <Field label={t("channel")}>
-            <Select
-              value={channel}
-              onChange={(e) => setParam("channel", e.target.value)}
-              disabled={channels.length === 0}
-              options={channels.map((c) => ({ value: c.id, label: `${c.id} (${c.unit})` }))}
-            />
-          </Field>
-          <Field label={t("timeRange")}>
-            <Select value={range} onChange={(e) => setParam("range", e.target.value)} options={RANGES.map((r) => ({ value: r.value, label: t(r.label) }))} />
-          </Field>
-        </div>
-      </Card>
-
-      {status.isError && <div className="mb-6"><ErrorState error={status.error} onRetry={() => status.refetch()} /></div>}
-
-      {!query && !status.isPending && (
-        <EmptyState title={t("chooseAStationAnd")} description={t("pickAStationAnd")} />
-      )}
-
-      {exportError != null && (
-        <div className="mb-6">
-          <ErrorState error={exportError} onRetry={exportCsv} />
-        </div>
-      )}
-
-      {query && obs.isError && (
-        <div className="mb-6">
-          <ErrorState error={obs.error} onRetry={refresh} />
-        </div>
-      )}
+    <Workspace
+      title={t("dataExplorer")}
+      controls={
+        <>
+          <Select
+            aria-label={t("station")}
+            width="auto"
+            value={station}
+            onChange={(e) => setParam("station", e.target.value)}
+            disabled={stations.length === 0}
+            options={stations.length === 0 ? [{ value: "", label: t("noStations") }] : stations.map((s) => ({ value: s.station_id, label: s.station_id }))}
+          />
+          <Select
+            aria-label={t("channel")}
+            width="auto"
+            value={channel}
+            onChange={(e) => setParam("channel", e.target.value)}
+            disabled={channels.length === 0}
+            options={channels.map((c) => ({ value: c.id, label: `${c.id} (${c.unit})` }))}
+          />
+          <Select aria-label={t("timeRange")} width="auto" value={range} onChange={(e) => setParam("range", e.target.value)} options={RANGES.map((r) => ({ value: r.value, label: t(r.label) }))} />
+        </>
+      }
+      actions={
+        <>
+          <Button size="sm" onClick={exportCsv} disabled={!station || !channel || exporting}>
+            <Download aria-hidden className="size-4" />
+            {t("exportCsv")}
+          </Button>
+          <Button size="sm" variant="primary" onClick={refresh} disabled={!station || !channel}>
+            <RefreshCw aria-hidden className="size-4" />
+            {t("query")}
+          </Button>
+        </>
+      }
+      bottom={
+        rows.length > 0
+          ? {
+              label: t("samplesRows", { count: rows.length }),
+              children: <SamplesTable key={`${station}|${channel}|${win.from}|${win.to}`} rows={rows} />,
+              defaultOpen: false,
+              storageKey: "data.samples",
+            }
+          : undefined
+      }
+    >
+      <div className="flex flex-col gap-[var(--d-gap-s)] empty:hidden lg:p-[min(1rem,var(--d-pad))]">
+        {status.isError && <ErrorState error={status.error} onRetry={() => status.refetch()} />}
+        {!query && !status.isPending && !status.isError && <EmptyState title={t("chooseAStationAnd")} description={t("pickAStationAnd")} />}
+        {exportError != null && <ErrorState error={exportError} onRetry={exportCsv} />}
+        {query && obs.isError && <ErrorState error={obs.error} onRetry={refresh} />}
+      </div>
 
       {query && (
-        <>
-          <Card>
-            <CardHeader
-              title={`${station} · ${channel}${channels.find((c) => c.id === channel) ? ` (${channels.find((c) => c.id === channel)?.unit})` : ""}`}
-              description={
-                obs.data
-                  ? obs.data.count >= MAX_POINTS
-                    ? t("samplesCapped", { count: obs.data.count, max: MAX_POINTS })
-                    : t("samplesIn", { count: obs.data.count })
-                  : t("querying")
-              }
-            />
+        <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-surface py-[min(0.75rem,var(--d-pad))] lg:min-h-0 lg:flex-1 lg:rounded-none lg:border-0">
+          <div className="px-[min(1rem,var(--d-pad))] empty:hidden">
             <SummaryStrip summary={summary} unit={unit} count={obs.data?.count ?? 0} capped={(obs.data?.count ?? 0) >= MAX_POINTS} />
-            <div className="p-4">
-              {obs.isPending && queried > 0 ? (
+          </div>
+          <FillHeight min={320} fallback={280 + CHART_EXTRAS} className="px-[min(1rem,var(--d-pad))]">
+            {(h) =>
+              obs.isPending && queried > 0 ? (
                 <div className="h-60 animate-pulse rounded-md bg-surface-2" aria-label={t("loadingSamples")} />
               ) : (
                 <TimeSeriesChart
@@ -170,14 +158,13 @@ export function DataExplorer() {
                   unit={unit}
                   label={t("at", { channel, station })}
                   loading={obs.isFetching}
+                  height={h - CHART_EXTRAS}
                 />
-              )}
-            </div>
-          </Card>
-
-          <SamplesTable key={`${station}|${channel}|${win.from}|${win.to}`} rows={rows} loaded={obs.isSuccess} />
-        </>
+              )
+            }
+          </FillHeight>
+        </div>
       )}
-    </>
+    </Workspace>
   );
 }

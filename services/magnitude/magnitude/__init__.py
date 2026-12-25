@@ -28,7 +28,8 @@ Rules:
     preferred origin's; an analyst's magnitude on an older origin is left for the analyst to measure again.
   - Measurements are written with the event version they were made for; if an analyst changed it meanwhile the
     platform refuses them (409) and the following change is measured instead. Writing them does not change the version.
-  - Deleted and rejected events are not measured. A stream without data in the window is left out.
+  - Deleted and rejected events are not measured. A stream without data in the window is left out. So is one
+    with a gap in the event (for ML and Amax) or between the noise window and the coda's end (for Md).
   - At start, and after losing the change stream, events of the last MAGNITUDE_BACKFILL hours without measurements
     are measured.
 
@@ -49,7 +50,7 @@ from .coda import MdSettings, coda_duration, md_settings
 from .displacement import METHOD_RESPONSE, METHOD_SENSITIVITY, amax_um, displacement, has_stages
 from .follower import App, unmeasured_origin, wanted
 from .formulas import METHOD_ENERGY, METHOD_MD, METHOD_ML, duration_magnitude, energy_joules, station_magnitude
-from .measure import measure, onset, preferred, spread
+from .measure import has_gap, measure, onset, preferred, spread
 
 __all__ = [
     "METHOD_ENERGY",
@@ -64,6 +65,7 @@ __all__ = [
     "displacement",
     "duration_magnitude",
     "energy_joules",
+    "has_gap",
     "has_stages",
     "md_settings",
     "measure",

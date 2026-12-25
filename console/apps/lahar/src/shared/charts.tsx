@@ -39,6 +39,31 @@ export type Marker = { at: number; label: string };
 
 const fmtTime = (ms: number, long: boolean) => formatDateTime(ms, long ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
+/** The colour of each series, by name. */
+export function SeriesKey({ series }: { series: Pick<Series, "id" | "label" | "color">[] }) {
+  return (
+    <span className="flex flex-wrap gap-x-3 text-xs text-fg-muted">
+      {series.map((s) => (
+        <span key={s.id} className="inline-flex items-center gap-1">
+          <span aria-hidden className="inline-block h-2 w-3 rounded-sm" style={{ background: s.color }} />
+          {s.label}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function TableButton({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label?: string }) {
+  const t = useLT();
+  const text = on ? t("viewChart") : t("viewTable");
+  return (
+    <Button variant="ghost" size="sm" onClick={() => onChange(!on)} aria-pressed={on} aria-label={label && `${text}: ${label}`}>
+      {on ? <LineChart aria-hidden className="size-4" /> : <Table2 aria-hidden className="size-4" />}
+      {text}
+    </Button>
+  );
+}
+
 /**
  * A time chart for one measure: bars or lines on one y axis, threshold lines, grey bands where data is missing and
  * event markers, with a crosshair and readout on hover or arrow keys, and a table view.
@@ -55,6 +80,7 @@ export function TimeChart({
   height = 200,
   now,
   digits = 1,
+  table: shownAsTable,
 }: {
   label: string;
   unit: string;
@@ -67,11 +93,14 @@ export function TimeChart({
   height?: number;
   now?: number;
   digits?: number;
+  /** Set when a chart panel carries the title, the key and the table switch (see useTableToggle): the chart draws none. */
+  table?: boolean;
 }) {
   const t = useLT();
   const [ref, w] = useWidth<HTMLDivElement>();
   const [cursor, setCursor] = useState<number | null>(null);
-  const [table, setTable] = useState(false);
+  const [ownTable, setTable] = useState(false);
+  const table = shownAsTable ?? ownTable;
   const descId = useId();
   const n = Math.max(0, ...series.map((s) => s.values.length));
   const to = from + n * stepMs;
@@ -81,6 +110,8 @@ export function TimeChart({
   const ih = height - pad.t - pad.b;
   const vmax = Math.max(1, ...series.flatMap((s) => s.values.map((v) => v ?? 0)), ...thresholds.map((x) => x.value * 1.08));
   const ticks = niceTicks(vmax);
+  // The axis reaches past the largest value, so no line leaves the plot.
+  if (ticks.length > 1 && ticks[ticks.length - 1]! < vmax) ticks.push(ticks[ticks.length - 1]! + ticks[1]! - ticks[0]!);
   const ymax = ticks[ticks.length - 1]! || 1;
   const x = (ms: number) => pad.l + ((ms - from) / Math.max(1, to - from)) * iw;
   const y = (v: number) => pad.t + ih - (v / ymax) * ih;
@@ -114,30 +145,18 @@ export function TimeChart({
 
   return (
     <figure className="min-w-0">
-      <figcaption className="mb-1 flex flex-wrap items-center justify-between gap-2">
+      {shownAsTable === undefined && <figcaption className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-fg">{label}</span>
         <span className="flex items-center gap-2">
-          {series.length > 1 && (
-            <span className="flex flex-wrap gap-x-3 text-xs text-fg-muted">
-              {series.map((s) => (
-                <span key={s.id} className="inline-flex items-center gap-1">
-                  <span aria-hidden className="inline-block h-2 w-3 rounded-sm" style={{ background: s.color }} />
-                  {s.label}
-                </span>
-              ))}
-            </span>
-          )}
-          <Button variant="ghost" size="sm" onClick={() => setTable(!table)} aria-pressed={table}>
-            {table ? <LineChart aria-hidden className="size-4" /> : <Table2 aria-hidden className="size-4" />}
-            {table ? t("viewChart") : t("viewTable")}
-          </Button>
+          {series.length > 1 && <SeriesKey series={series} />}
+          <TableButton on={table} onChange={setTable} />
         </span>
-      </figcaption>
+      </figcaption>}
       <p id={descId} className="sr-only">
         {t("chartSummary", { from: fmtTime(from, true), to: fmtTime(to, true), latest: latest === null ? t("noData") : fmt(latest) })}
       </p>
       {table ? (
-        <div className="max-h-72 overflow-auto rounded-md border border-line">
+        <div style={{ maxHeight: Math.max(height, 160) }} className="overflow-auto rounded-md border border-line">
           <table className="w-full text-sm">
             <caption className="sr-only">{label}</caption>
             <thead className="sticky top-0 bg-surface-2 text-left text-xs text-fg-muted">
@@ -219,7 +238,7 @@ export function TimeChart({
               {thresholds.map((th) => (
                 <g key={th.label}>
                   <line x1={pad.l} x2={pad.l + iw} y1={y(th.value)} y2={y(th.value)} stroke={th.tone === "bad" ? "var(--c-bad)" : "var(--c-warn)"} strokeWidth={1.5} strokeDasharray="6 4" />
-                  <text x={pad.l + iw - 4} y={y(th.value) - 4} textAnchor="end" fontSize={12} fill={th.tone === "bad" ? "var(--c-bad)" : "var(--c-warn)"} stroke="var(--c-surface)" strokeWidth={3} paintOrder="stroke">
+                  <text x={pad.l + iw - 4} y={y(th.value) < pad.t + 12 ? y(th.value) + 14 : y(th.value) - 4} textAnchor="end" fontSize={12} fill={th.tone === "bad" ? "var(--c-bad)" : "var(--c-warn)"} stroke="var(--c-surface)" strokeWidth={3} paintOrder="stroke">
                     {th.label}
                   </text>
                 </g>

@@ -5,17 +5,21 @@ import { bearingText, columnColor, niceTicks, num, useWidth } from "../shared/ui
 
 const rad = (d: number) => (d * Math.PI) / 180;
 
+/** The profile's caption and the gap over it. */
+const CAPTION = 32;
+
 /**
  * A DOAS scan as its geometry: the instrument on the ground, its rays fanning across the sky in the scan plane, each
  * coloured by the SO2 column it saw, and the plume's cross-section at its height where the columns say it is. Below,
- * the column-density profile by scan angle.
+ * the column-density profile by scan angle. The two share `height`.
  */
-export function ScanFan({ scan, profile, geometry }: { scan: Scan; profile: Profile | null; geometry: Geometry | null }) {
+export function ScanFan({ scan, profile, geometry, height = 452 }: { scan: Scan; profile: Profile | null; geometry: Geometry | null; height?: number }) {
   const t = useGT();
   const clip = useId().replace(/:/g, "");
   const [ref, w] = useWidth<HTMLDivElement>();
   const W = Math.max(300, w || 640);
-  const H = 250;
+  const room = height - CAPTION;
+  const H = profile ? Math.max(130, Math.round(room * 0.6)) : Math.max(130, room);
   const ground = H - 34;
   const H_M = scan.plume_height_m;
   const scale = (ground - 40) / (H_M * 1.35);
@@ -31,7 +35,7 @@ export function ScanFan({ scan, profile, geometry }: { scan: Scan; profile: Prof
   const across = geometry ? Math.abs(Math.sin(rad(scan.plume_direction_deg - geometry.plane_bearing_deg))) : null;
   const label = t("scanFanLabel", { flux: num(scan.flux_t_d), err: num(scan.flux_err_t_d), centre: num(centre, 0), height: num(H_M), n: angles.length });
   return (
-    <div ref={ref} className="flex flex-col gap-[var(--d-gap-s)]">
+    <div ref={ref} className="flex flex-col gap-2">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block w-full">
         <defs>
           <clipPath id={clip}><rect x={0} y={0} width={W} height={ground} /></clipPath>
@@ -71,18 +75,17 @@ export function ScanFan({ scan, profile, geometry }: { scan: Scan; profile: Prof
         )}
         <text x={8} y={16} fontSize={12} fill="var(--c-fg-muted)">{t("fanLeft", { deg: num(geometry?.min_angle_deg ?? -90) })}</text>
       </svg>
-      {profile && <ColumnProfile angles={angles} cols={cols} errs={profile.column_err} centre={scan.plume_centre_deg} width={W} />}
+      {profile && <ColumnProfile angles={angles} cols={cols} errs={profile.column_err} centre={scan.plume_centre_deg} width={W} height={Math.max(90, room - H)} />}
     </div>
   );
 }
 
-function ColumnProfile({ angles, cols, errs, centre, width }: { angles: number[]; cols: number[]; errs: number[] | null; centre: number | null; width: number }) {
+function ColumnProfile({ angles, cols, errs, centre, width, height: H }: { angles: number[]; cols: number[]; errs: number[] | null; centre: number | null; width: number; height: number }) {
   const t = useGT();
-  const H = 170;
   const pad = { l: 48, r: 10, t: 10, b: 30 };
   const lo = Math.min(0, ...cols);
   const hi = Math.max(10, ...cols.map((c, i) => c + (errs?.[i] ?? 0)));
-  const ticks = niceTicks(lo, hi, 4);
+  const ticks = niceTicks(lo, hi, H < 130 ? 2 : 4);
   const top = Math.max(hi, ticks[ticks.length - 1] ?? hi) * 1.05;
   const x = (a: number) => pad.l + ((a + 90) / 180) * (width - pad.l - pad.r);
   const y = (v: number) => pad.t + (1 - (v - lo) / (top - lo || 1)) * (H - pad.t - pad.b);

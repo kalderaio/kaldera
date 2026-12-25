@@ -16,6 +16,7 @@ from .formulas import METHOD_ENERGY, METHOD_MD, METHOD_ML, duration_magnitude, e
 PAD = 60.0  # seconds read before and after the event, so the filters settle outside it
 NOISE = 30.0  # seconds before the event used for the signal-to-noise ratio
 MIN_DURATION = 3.0
+EDGE = 1.0  # seconds around the event that must be free of gaps too
 
 
 def onset(ev: Event, sid: str) -> UTCDateTime:
@@ -33,6 +34,11 @@ def distance_km(ev: Event, inv: Inventory, sid: str) -> float:
     net, sta, loc, cha = parse_sid(sid)
     c = inv.get_coordinates(f"{net}.{sta}.{loc}.{cha}", UTCDateTime(ev["time"]))
     return float(gps2dist_azimuth(o["latitude"], o["longitude"], c["latitude"], c["longitude"])[0] / 1000)
+
+
+def has_gap(gaps: list[Any], begin: UTCDateTime, end: UTCDateTime) -> bool:
+    """Whether data are missing inside [begin, end]; gaps as ObsPy's Stream.get_gaps lists them."""
+    return any(g[6] > 0 and g[4] < end and g[5] > begin for g in gaps)
 
 
 def spread(values: list[float]) -> float | None:
@@ -73,7 +79,10 @@ def measure(client: Client, ev: Event, volcano: dict[str, Any], inventories: dic
             )
         except NoDataError:
             continue
-        st.merge(fill_value=0)
+        gaps = st.get_gaps()
+        # A straight line over a gap: zeros would be a step as large as the digitizer's offset, which reads as ground
+        # motion once the instrument is removed.
+        st.merge(fill_value="interpolate")
         if not st:
             continue
         if sid not in inventories:
@@ -81,8 +90,11 @@ def measure(client: Client, ev: Event, volcano: dict[str, Any], inventories: dic
                 level="response", network=net, station=sta, location=loc or "--", channel=cha
             )
         tau = coda_duration(st[0], t_on, md, end, begin)
-        if tau is not None and tau >= md.smooth_s:
+        heard = tau is not None and not has_gap(gaps, min(begin, t_on) - md.noise_s, t_on + tau + md.quiet_s)
+        if tau is not None and heard and tau >= md.smooth_s:
             mds.append(duration_magnitude(tau, distance_km(ev, inventories[sid], sid), md.a, md.b, md.c))
+        if has_gap(gaps, begin - EDGE, end + EDGE):  # the peak may be in what is missing
+            continue
         disp, method = displacement(st, inventories[sid], pre_filt, water_level)
         a = amax_um(disp[0], begin, end)
         if a is None or a <= 0:

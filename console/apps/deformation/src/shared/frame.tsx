@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { useShell, useT } from "@kalderaio/app-sdk";
 import { useNetwork } from "@kalderaio/registry";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Button, fieldClass, PageHeader, SegmentedControl, Select } from "@kalderaio/ui";
+import { Button, fieldClass, FigureButton, GuideButton, PageHeader, SegmentedControl, Select } from "@kalderaio/ui";
 import { REFERENCE_GLOBAL, type Station } from "../api/schemas";
 import { PRESETS, type Preset } from "../model/range";
 import { deformationMessages } from "../messages";
@@ -82,20 +82,25 @@ export function ViewSwitcher() {
  */
 export function DfmWorkspace({ title, actions, toolbar, busy, children }: { title: string; actions?: ReactNode; toolbar?: ReactNode; busy?: boolean; children: ReactNode }) {
   const t = useDT();
+  const body = useRef<HTMLDivElement>(null);
   return (
     <div className="flex flex-col gap-[var(--d-gap-s)] lg:h-[calc(100dvh-3rem)] lg:gap-0">
       <header className="flex flex-wrap items-center gap-x-[var(--d-gap)] gap-y-2 lg:border-b lg:border-line lg:bg-surface lg:px-[min(1rem,var(--d-pad))] lg:py-2">
         <h1 className="text-lg font-semibold text-fg">{title}</h1>
         <VolcanoPicker />
         <ViewSwitcher />
-        {actions && <div className="ms-auto flex flex-wrap items-center gap-2">{actions}</div>}
+        <div className="ms-auto flex flex-wrap items-center gap-2">
+          {actions}
+          <FigureButton target={body} title={title} />
+          <GuideButton />
+        </div>
       </header>
       {toolbar && (
         <div role="group" aria-label={t("viewControls")} className="flex flex-wrap items-end gap-x-[var(--d-gap)] gap-y-[var(--d-gap-s)] rounded-xl border border-line bg-surface px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))] lg:rounded-none lg:border-x-0 lg:border-t-0 lg:py-2">
           {toolbar}
         </div>
       )}
-      <div className="relative min-h-0 lg:flex-1">
+      <div ref={body} className="relative min-h-0 lg:flex-1">
         {busy && (
           <div role="progressbar" aria-label={t("loading")} className="absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden bg-accent-soft">
             <div className="h-full w-1/3 animate-pulse bg-accent" />

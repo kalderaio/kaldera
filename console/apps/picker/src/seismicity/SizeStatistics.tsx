@@ -1,9 +1,9 @@
-/** The catalogue's size statistics below the counts: frequency–magnitude with b and Mc, b over time, and cumulative release. */
+/** The catalogue's size statistics, two by two: frequency–magnitude with b and Mc, b over time, and cumulative release. */
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import clsx from "clsx";
 import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { Card, CardHeader, EmptyState, ErrorState, Field, Loading, Select } from "@kalderaio/ui";
+import { ChartStack, EmptyState, ErrorState, Loading, SegmentedControl, Select, type StackedChart } from "@kalderaio/ui";
 import { typeInfo, useStatistics, type EventType, type Statistics } from "../api";
 import { pickerMessages } from "../messages";
 import { formatEnergy, localTime } from "../shared/util";
@@ -22,26 +22,9 @@ export function bSummary(s: Pick<Statistics, "b" | "b_uncertainty" | "mc" | "n_a
   return t("fmdSummary", { b: f2(s.b), u: f2(s.b_uncertainty ?? 0), mc: s.mc == null ? "–" : f1(s.mc), n: formatNumber(s.n_above_mc), type: s.magnitude_type });
 }
 
-function Segmented<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-surface-2 p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={clsx("h-7 rounded-md px-2.5 text-xs font-semibold", value === o.value ? "bg-surface text-fg shadow-sm" : "text-fg-muted hover:text-fg")}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
+const swatch = "inline-flex items-center gap-1.5";
 
-export function SizeStatistics({ volcano, catalogue, start, end, tz, types, magnitudeOrder }: { volcano: string; catalogue?: string; start: number; end: number; tz: string; types: EventType[] | undefined; magnitudeOrder: string[] | undefined }) {
+export function SizeStatistics({ volcano, catalogue, start, end, tz, types, magnitudeOrder, enlarged, onEnlarge }: { volcano: string; catalogue?: string; start: number; end: number; tz: string; types: EventType[] | undefined; magnitudeOrder: string[] | undefined; enlarged: string | null; onEnlarge: (id: string | null) => void }) {
   const t = useT(pickerMessages);
   const locale = useLocale();
   const [params, setParams] = useSearchParams();
@@ -78,7 +61,7 @@ export function SizeStatistics({ volcano, catalogue, start, end, tz, types, magn
   if (q.isError) {
     const status = (q.error as { status?: number }).status;
     return status === 404 ? (
-      <Card className="mt-4"><EmptyState title={t("statsUnavailable")} description={t("statsUnavailableBody")} /></Card>
+      <EmptyState title={t("statsUnavailable")} description={t("statsUnavailableBody")} />
     ) : (
       <ErrorState error={q.error} onRetry={() => q.refetch()} />
     );
@@ -90,102 +73,90 @@ export function SizeStatistics({ volcano, catalogue, start, end, tz, types, magn
   const totalJ = energy.reduce((sum, l) => sum + (l.values[l.values.length - 1] ?? 0), 0);
   const bs = bPoints.length ? { min: f2(Math.min(...bPoints.map((p) => p.b))), max: f2(Math.max(...bPoints.map((p) => p.b))) } : null;
 
-  return (
-    <section aria-labelledby="size-stats" className="mt-6">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <h2 id="size-stats" className="type-subheading text-fg">{t("sizeStatsTitle")}</h2>
-        {mtOptions.length > 1 && (
-          <div className="w-36">
-            <Field label={t("magnitudeType")}>
-              <Select value={mt} options={mtOptions} onChange={(e) => set("mag", e.target.value)} />
-            </Field>
-          </div>
-        )}
-      </div>
+  const dashed = (color: string) => <span aria-hidden className="h-0.5 w-4 border-t-2 border-dashed" style={{ borderColor: color }} />;
+  const noStrain = <EmptyState title={t("noStrain")} description={t("noEventsBody")} />;
+  const typeLegend = (totals: boolean) =>
+    energy.length > 0 && (
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        {energy.map((l) => (
+          <li key={l.key} title={l.label} className={swatch}>
+            <span aria-hidden className="h-0.5 w-4" style={{ backgroundColor: l.color }} />
+            <span className="font-semibold text-fg">{l.key}</span>
+            <span className="sr-only">{l.label}</span>
+            {totals && formatEnergy(l.values[l.values.length - 1] ?? 0)}
+          </li>
+        ))}
+      </ul>
+    );
+  const hasFmd = !!fmd && fmd.bins.length > 0;
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card>
-          <CardHeader title={t("fmdTitle")} description={t("fmdDescription")} />
-          <div className="p-4">
-            {!fmd || fmd.bins.length === 0 ? (
-              <EmptyState title={t("fmdNoData", { type: mt })} description={t("noEventsBody")} />
-            ) : (
-              <>
-                <FmdChart
-                  label={t("fmdChart", { count: s!.count, type: mt })}
-                  data={fmd}
-                  colors={{ bar: colors.accent, point: colors.fg, fit: colors.warn, mc: colors.warn }}
-                  mcLabel={fmd.mc != null ? `Mc ${f1(fmd.mc)}` : ""}
-                  xLabel={t("axisMagnitude", { type: mt })}
-                  yLabel={t("axisEvents")}
-                />
-                <div className="mt-2 flex flex-wrap gap-4 text-xs text-fg-muted">
-                  <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: colors.accent }} />{t("legendPerBin")}</span>
-                  <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: colors.fg }} />{t("legendAtOrAbove")}</span>
-                  <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4 border-t-2 border-dashed" style={{ borderColor: colors.warn }} />{t("legendFit")}</span>
-                </div>
-                <p className={clsx("mt-2 text-sm font-medium tabular-nums", s!.b == null ? "text-fg-muted" : "text-fg")}>{bSummary(s!, t)}</p>
-              </>
-            )}
-          </div>
-        </Card>
-
-        <Card>
-          <CardHeader
-            title={t("bSeriesTitle")}
-            description={t("bSeriesDescription", { n: win })}
-            actions={<Segmented label={t("windowSize")} value={win} options={WINDOWS.map((n) => ({ value: n, label: t("windowEvents", { n }) }))} onChange={(n) => set("window", n === 100 ? "" : String(n))} />}
-          />
-          <div className="p-4">
-            {bPoints.length < 2 ? (
-              <EmptyState title={t("bSeriesEmpty", { n: win })} description={s!.reason || t("noEventsBody")} />
-            ) : (
-              <>
-                <BValueChart label={t("bSeriesChart", { n: win, min: bs!.min, max: bs!.max })} points={bPoints} tz={tz} colors={{ line: colors.accent, band: colors.accent, mc: colors.warn }} />
-                <div className="mt-2 flex flex-wrap gap-4 text-xs text-fg-muted">
-                  <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4" style={{ backgroundColor: colors.accent }} />{t("legendB")}</span>
-                  <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-4 rounded-sm opacity-30" style={{ backgroundColor: colors.accent }} />{t("legendBand")}</span>
-                  <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4 border-t-2 border-dashed" style={{ borderColor: colors.warn }} />{t("legendMcWindow")}</span>
-                </div>
-              </>
-            )}
-          </div>
-        </Card>
-      </div>
-
-      <Card className="mt-4">
-        <CardHeader
-          title={t("strainTitle")}
-          description={t("strainDescription")}
-          actions={<Segmented label={t("energyScale")} value={log ? "log" : "linear"} options={[{ value: "log", label: t("scaleLog") }, { value: "linear", label: t("scaleLinear") }]} onChange={(v) => set("energy", v === "log" ? "" : v)} />}
-        />
-        <div className="p-4">
-          {energy.length === 0 ? (
-            <EmptyState title={t("noStrain")} description={t("noEventsBody")} />
-          ) : (
-            <>
-              <div className="grid gap-6 lg:grid-cols-2">
-                <div>
-                  <h3 className="mb-1 text-sm font-semibold text-fg">{t("cumEnergyTitle")}</h3>
-                  <CumulativeChart label={t("cumEnergyChart", { total: formatEnergy(totalJ) })} times={times} lines={energy} tz={tz} log={log} unit={t("unitJ")} />
-                </div>
-                <div>
-                  <h3 className="mb-1 text-sm font-semibold text-fg">{t("benioffTitle")}</h3>
-                  <CumulativeChart label={t("benioffChart")} times={times} lines={benioff} tz={tz} log={false} unit={t("unitSqrtJ")} />
-                </div>
-              </div>
-              <ul className="mt-3 flex flex-wrap gap-4 text-xs text-fg-muted">
-                {energy.map((l) => (
-                  <li key={l.key} className="inline-flex items-center gap-1.5">
-                    <span aria-hidden className="h-0.5 w-4" style={{ backgroundColor: l.color }} />
-                    <span className="font-semibold text-fg">{l.key}</span> {l.label} · {formatEnergy(l.values[l.values.length - 1] ?? 0)}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+  const charts: StackedChart[] = [
+    {
+      id: "fmd",
+      title: t("fmdTitle"),
+      minHeight: 170,
+      fallback: 260,
+      actions: mtOptions.length > 1 && <Select aria-label={t("magnitudeType")} width="auto" value={mt} options={mtOptions} onChange={(e) => set("mag", e.target.value)} />,
+      footer: hasFmd && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <p className={clsx("text-sm font-medium tabular-nums", s!.b == null ? "text-fg-muted" : "text-fg")}>{bSummary(s!, t)}</p>
+          <span className={swatch}><span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: colors.accent }} />{t("legendPerBin")}</span>
+          <span className={swatch}><span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: colors.fg }} />{t("legendAtOrAbove")}</span>
+          <span className={swatch}>{dashed(colors.warn)}{t("legendFit")}</span>
         </div>
-      </Card>
-    </section>
-  );
+      ),
+      render: (h) =>
+        hasFmd ? (
+          <FmdChart
+            label={t("fmdChart", { count: s!.count, type: mt })}
+            data={fmd}
+            colors={{ bar: colors.accent, point: colors.fg, fit: colors.warn, mc: colors.warn }}
+            mcLabel={fmd.mc != null ? `Mc ${f1(fmd.mc)}` : ""}
+            xLabel={t("axisMagnitude", { type: mt })}
+            yLabel={t("axisEvents")}
+            height={h}
+          />
+        ) : (
+          <EmptyState title={t("fmdNoData", { type: mt })} description={t("noEventsBody")} />
+        ),
+    },
+    {
+      id: "b",
+      title: t("bSeriesTitle"),
+      minHeight: 170,
+      fallback: 220,
+      actions: <SegmentedControl size="xs" label={t("windowSize")} value={String(win)} options={WINDOWS.map((n) => ({ value: String(n), label: t("windowEvents", { n }) }))} onChange={(n) => set("window", n === "100" ? "" : n)} />,
+      footer: bs && bPoints.length >= 2 && (
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <span className={swatch}><span aria-hidden className="h-0.5 w-4" style={{ backgroundColor: colors.accent }} />{t("legendB")}</span>
+          <span className={swatch}><span aria-hidden className="h-2.5 w-4 rounded-sm opacity-30" style={{ backgroundColor: colors.accent }} />{t("legendBand")}</span>
+          <span className={swatch}>{dashed(colors.warn)}{t("legendMcWindow")}</span>
+        </div>
+      ),
+      render: (h) =>
+        bs && bPoints.length >= 2 ? (
+          <BValueChart label={t("bSeriesChart", { n: win, min: bs.min, max: bs.max })} points={bPoints} tz={tz} colors={{ line: colors.accent, band: colors.accent, mc: colors.warn }} height={h} />
+        ) : (
+          <EmptyState title={t("bSeriesEmpty", { n: win })} description={s!.reason || t("noEventsBody")} />
+        ),
+    },
+    {
+      id: "energy",
+      title: t("cumEnergyTitle"),
+      minHeight: 170,
+      fallback: 220,
+      actions: <SegmentedControl size="xs" label={t("energyScale")} value={log ? "log" : "linear"} options={[{ value: "log", label: t("scaleLog") }, { value: "linear", label: t("scaleLinear") }]} onChange={(v) => set("energy", v === "log" ? "" : v)} />,
+      footer: typeLegend(true),
+      render: (h) => (energy.length ? <CumulativeChart label={t("cumEnergyChart", { total: formatEnergy(totalJ) })} times={times} lines={energy} tz={tz} log={log} unit={t("unitJ")} height={h} /> : noStrain),
+    },
+    {
+      id: "benioff",
+      title: t("benioffTitle"),
+      minHeight: 170,
+      fallback: 220,
+      footer: typeLegend(false),
+      render: (h) => (energy.length ? <CumulativeChart label={t("benioffChart")} times={times} lines={benioff} tz={tz} log={false} unit={t("unitSqrtJ")} height={h} /> : noStrain),
+    },
+  ];
+  return <ChartStack columns={2} charts={charts} enlarged={enlarged} onEnlarge={onEnlarge} />;
 }

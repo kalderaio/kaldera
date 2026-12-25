@@ -27,7 +27,7 @@ export function DetectionsTable({ rows, arrays }: { rows: Detection[]; arrays: M
   const t = useT(infrasoundMessages);
   const cell = "px-[min(0.75rem,var(--d-pad))] py-2 max-sm:flex max-sm:justify-between max-sm:gap-[var(--d-gap-s)] max-sm:py-0.5 max-sm:before:text-fg-muted max-sm:before:content-[attr(data-label)]";
   return (
-    <div className="max-h-[28rem] overflow-auto">
+    <div className="max-lg:max-h-[28rem] max-lg:overflow-auto">
       <table className="w-full text-sm tabular-nums max-sm:block">
         <caption className="sr-only">{t("detectionsTitle")}</caption>
         <thead className="sticky top-0 bg-surface text-xs text-fg-muted max-sm:sr-only">

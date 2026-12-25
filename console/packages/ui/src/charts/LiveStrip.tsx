@@ -3,6 +3,7 @@ import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { format, intlTag } from "@kalderaio/i18n";
 import { uiMessages } from "../messages";
+import { useThemeTick } from "../theme";
 
 /** Data for one strip: x in seconds, and min/max per point (null breaks the line). */
 export type LiveStripData = { x: number[]; min: (number | null)[]; max: (number | null)[] };
@@ -43,6 +44,7 @@ export function LiveStrip({
   const plot = useRef<uPlot | null>(null);
   const [width, setWidth] = useState(0);
   const visible = useRef(true);
+  const themeTick = useThemeTick();
   const axisHeight = showTimeAxis ? 28 : 0;
 
   // Offscreen strips are not redrawn. The margin starts drawing a little before a strip scrolls into view.
@@ -136,7 +138,7 @@ export function LiveStrip({
       u?.destroy();
       plot.current = null;
     };
-  }, [width, height, axisHeight, showTimeAxis, compact]);
+  }, [width, height, axisHeight, showTimeAxis, compact, themeTick]);
 
   useEffect(() => {
     const h: LiveStripHandle = {

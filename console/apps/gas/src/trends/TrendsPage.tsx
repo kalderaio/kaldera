@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { ErrorState, Loading, Select } from "@kalderaio/ui";
+import { ChartStack, ErrorState, Loading, Select } from "@kalderaio/ui";
 import { useThresholds, useTrends } from "../api/client";
 import { ALARM_KINDS, type Part, type Trends } from "../api/schemas";
-import { GasPage, useGT, useVolcano, type GT } from "../shared/frame";
-import { Panel } from "../shared/ui";
+import { GasWorkspace, useGT, useVolcano, type GT } from "../shared/frame";
 import { TimeStack, type StackMarker, type StackPanel } from "../visual/TimeStack";
 import { linkedDays } from "./deepLink";
 
@@ -29,19 +28,24 @@ export function TrendsPage() {
     const markers = buildMarkers(t, tr);
     const gaps = (["seismicity", "rsam", "tilt"] as const).filter((k) => tr[k].state !== "ok" || (k !== "seismicity" && !hasValues(tr[k])));
     return (
-      <div className="flex flex-col gap-[var(--d-gap)]">
-        <Panel id="gs-trends" title={t("trendsPanel", { n: days })}>
-          <TimeStack label={t("trendsPanel", { n: days })} days={tr.days} panels={panels} markers={markers} />
-        </Panel>
-        <p className="text-xs text-fg-muted">{t("trendsKey")}</p>
-        {gaps.length > 0 && <p className="text-xs text-fg-muted">{t("trendsGaps", { list: gaps.map((g) => t(`part_${g}`)).join(", ") })}</p>}
-      </div>
+      <ChartStack
+        enlarged={null}
+        onEnlarge={() => undefined}
+        charts={[{
+          id: "trends",
+          title: t("trendsPanel", { n: days }),
+          minHeight: 480,
+          fallback: 640,
+          footer: <>{t("trendsKey")}{gaps.length > 0 && ` ${t("trendsGaps", { list: gaps.map((g) => t(`part_${g}`)).join(", ") })}`}</>,
+          render: (h) => <TimeStack height={h} label={t("trendsPanel", { n: days })} days={tr.days} panels={panels} markers={markers} />,
+        }]}
+      />
     );
   })();
   return (
-    <GasPage title={t("trendsTitle")} description={t("trendsDescription")} actions={
+    <GasWorkspace title={t("trendsTitle")} actions={
       <Select aria-label={t("span")} width="auto" value={String(days)} onChange={(e) => setDays(e.target.value)} options={DAYS.map((d) => ({ value: String(d), label: t("daysShort", { n: d }) }))} />
-    }>{body}</GasPage>
+    }>{body}</GasWorkspace>
   );
 }
 

@@ -204,7 +204,6 @@ export const en = {
   markWarning: "Warning",
 
   rainTitle: "Rain",
-  rainDescription: "Rain over each catchment: how full each gauge is against its thresholds, the intensity, the storm totals and the rain of the days before.",
   sceneTitle: "Rain now",
   sceneMapLabel: "Catchments shaded by {total} rain",
   sceneCatchment: "{river}: {v} mm ({total})",
@@ -214,7 +213,6 @@ export const en = {
   gaugeCylinderText: "{v} mm, watch {watch} mm, warning {warning} mm",
   intensityTitle: "Intensity at {name}",
   intensityChart: "Rain intensity",
-  intensityDescription: "Rain per interval at each gauge. Gaps are missing reports.",
   intensityNow: "Now",
   rainNowLabel: "Rain now at {name}",
   stormMm: "Storm (mm)",
@@ -232,7 +230,6 @@ export const en = {
   antecedent7d: "7-day antecedent",
   idSectionTitle: "Intensity and duration",
   idDescription: "Storms at {river} by mean intensity and duration, against the intensity-duration curves.",
-  idTitle: "Intensity-duration",
   idAxisX: "Duration (h)",
   idAxisY: "Mean intensity (mm/h)",
   idCurrent: "Current storm",

@@ -218,7 +218,9 @@ export function evaluateResponse(c: ChannelResponse, freqs: ArrayLike<number>): 
   return { re, im };
 }
 
-/** Wood-Anderson torsion seismometer (IASPEI): displacement to displacement, magnification 2080. */
+/** Wood-Anderson torsion seismometer, displacement to displacement: magnification 2080, free period 0.8 s and damping
+ * 0.7 of critical, the set measured and recommended by Uhrhammer & Collins (1990). The older 2800 goes with 0.8; the two
+ * must not be mixed (up to 0.06 in ML near 1 Hz). */
 const WOOD_ANDERSON: ResponseStage = {
   kind: "paz",
   input_units: "M",
@@ -228,7 +230,7 @@ const WOOD_ANDERSON: ResponseStage = {
   transfer: "LAPLACE (RADIANS/SECOND)",
   normalization_factor: 2080,
   zeros: [[0, 0], [0, 0]],
-  poles: [[-6.283, 4.7124], [-6.283, -4.7124]],
+  poles: [[-5.49779, 5.60886], [-5.49779, -5.60886]],
 };
 
 export function woodAndersonAt(f: number): C {

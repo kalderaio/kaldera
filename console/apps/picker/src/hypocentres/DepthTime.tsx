@@ -3,9 +3,9 @@ import { extent, markerRadius, ticks } from "./geometry";
 import { localTime } from "../shared/util";
 import { Common, DEPTH_M as M, DEPTH_TITLE_Y, Dot, Links, useWidth } from "./marks";
 
-export function DepthTime(c: Common & { depth: [number, number]; summitKm: number }) {
+export function DepthTime(c: Common & { depth: [number, number]; summitKm: number; height?: number }) {
   const [ref, w] = useWidth(300);
-  const h = 234;
+  const h = c.height ?? 234;
   const iw = w - M.l - M.r;
   const ih = h - M.t - M.b;
   const [t0, t1] = extent([c.start, c.end], 0, 60_000);
@@ -16,7 +16,7 @@ export function DepthTime(c: Common & { depth: [number, number]; summitKm: numbe
   const tt = Array.from({ length: n }, (_, i) => t0 + ((t1 - t0) * i) / (n - 1));
   const days = (t1 - t0) / 86_400_000;
   return (
-    <div ref={ref} className="px-[min(1rem,var(--d-pad))] pb-[min(1rem,var(--d-pad))]">
+    <div ref={ref}>
       <svg role="img" aria-label={c.label} width={w} height={h} className="block max-w-full font-sans">
         {dt.map((d) => (
           <g key={d}>

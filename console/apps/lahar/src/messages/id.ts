@@ -206,7 +206,6 @@ export const id: Record<keyof typeof en, string> = {
   markWarning: "Siaga",
 
   rainTitle: "Hujan",
-  rainDescription: "Hujan di tiap daerah tangkapan: seberapa penuh tiap penakar terhadap ambangnya, intensitas, total badai dan hujan hari-hari sebelumnya.",
   sceneTitle: "Hujan saat ini",
   sceneMapLabel: "Daerah tangkapan diarsir menurut hujan {total}",
   sceneCatchment: "{river}: {v} mm ({total})",
@@ -216,7 +215,6 @@ export const id: Record<keyof typeof en, string> = {
   gaugeCylinderText: "{v} mm, waspada {watch} mm, siaga {warning} mm",
   intensityTitle: "Intensitas di {name}",
   intensityChart: "Intensitas hujan",
-  intensityDescription: "Hujan per selang di tiap penakar. Celah adalah laporan yang hilang.",
   intensityNow: "Saat ini",
   rainNowLabel: "Hujan saat ini di {name}",
   stormMm: "Badai (mm)",
@@ -234,7 +232,6 @@ export const id: Record<keyof typeof en, string> = {
   antecedent7d: "Anteseden 7 hari",
   idSectionTitle: "Intensitas dan durasi",
   idDescription: "Badai di {river} menurut intensitas rata-rata dan durasi, dibandingkan kurva intensitas-durasi.",
-  idTitle: "Intensitas-durasi",
   idAxisX: "Durasi (jam)",
   idAxisY: "Intensitas rata-rata (mm/jam)",
   idCurrent: "Badai saat ini",

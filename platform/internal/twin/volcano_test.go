@@ -320,6 +320,38 @@ func TestVolcanoScene(t *testing.T) {
 	}
 }
 
+func TestVolcanoTerrain(t *testing.T) {
+	fx, _ := volcanoFixture(t)
+	var vt VolcanoTerrain
+	fx.must(200, "GET", "/v1/volcanoes/volcano1/terrain", restrictedTok, nil, &vt)
+	if vt.Terrain != nil || vt.Origin.ElevationM != 2930 {
+		t.Errorf("without tiles: %+v", vt)
+	}
+	const size = 121
+	b := make([]byte, size*size*2)
+	for i := 0; i < size*size; i++ {
+		v := uint16(500 + i%size) // heights rise to the east
+		b[2*i], b[2*i+1] = byte(v>>8), byte(v)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(dir+"/"+tileName(vt.Origin.Lat, vt.Origin.Lon), b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	d, err := NewDEM(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fx.svc.DEM = d
+	fx.must(200, "GET", "/v1/volcanoes/volcano1/terrain?half_km=3&cols=21", restrictedTok, nil, &vt)
+	if g := vt.Terrain; g == nil || g.Cols != 21 || g.Rows != 21 || g.E0 != -3000 || g.StepM != 300 || len(g.Height) != 441 || g.Height[0] == nil || g.Height[20] == nil || *g.Height[20] <= *g.Height[0] {
+		t.Errorf("terrain: %+v", g)
+	}
+	for _, bad := range []string{"half_km=0", "half_km=31", "half_km=NaN", "cols=1", "cols=302", "cols=x"} {
+		fx.refused(400, "a", "GET", "/v1/volcanoes/volcano1/terrain?"+bad, adminTok, nil)
+	}
+	fx.refused(422, "no summit", "GET", "/v1/volcanoes/other/terrain", adminTok, nil)
+}
+
 func TestForwardModel(t *testing.T) {
 	fx, _ := volcanoFixture(t)
 	mogiBody := map[string]any{"source": map[string]any{"kind": "mogi", "east_km": -0.107, "north_km": -0.376, "depth_km": 2.054, "dv_m3_per_yr": 2390340}}

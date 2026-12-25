@@ -32,17 +32,17 @@ export const app = defineApp({
   help: {
     summary: "helpSummary",
     topics: [
-      { title: "helpRulesTitle", body: "helpRulesBody" },
-      { title: "helpFfmTitle", body: "helpFfmBody" },
-      { title: "helpDvvTitle", body: "helpDvvBody" },
+      { title: "helpRulesTitle", body: "helpRulesBody", pages: ["rules"] },
+      { title: "helpFfmTitle", body: "helpFfmBody", pages: ["ffm"] },
+      { title: "helpDvvTitle", body: "helpDvvBody", pages: ["dvv"] },
     ],
   },
   density: "compact",
   routes: [
     { path: "", element: <OverviewPage /> },
     { path: "rules", element: <RulesPage />, density: "comfortable" },
-    { path: "ffm", element: <FfmPage /> },
-    { path: "dvv", element: <DvvPage /> },
+    { path: "ffm", element: <FfmPage />, layout: "workspace" },
+    { path: "dvv", element: <DvvPage />, layout: "workspace" },
   ],
   navigation: [
     { text: "navOverview", path: "", end: true },

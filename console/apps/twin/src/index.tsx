@@ -33,12 +33,12 @@ export const app = defineApp({
   help: {
     summary: "helpSummary",
     topics: [
-      { title: "helpAsOfTitle", body: "helpAsOfBody" },
-      { title: "helpImpactTitle", body: "helpImpactBody" },
-      { title: "helpCoverageTitle", body: "helpCoverageBody" },
-      { title: "helpForecastTitle", body: "helpForecastBody" },
-      { title: "helpVolcanoTitle", body: "helpVolcanoBody" },
-      { title: "helpForwardTitle", body: "helpForwardBody" },
+      { title: "helpAsOfTitle", body: "helpAsOfBody", pages: [""] },
+      { title: "helpImpactTitle", body: "helpImpactBody", pages: ["impact"] },
+      { title: "helpCoverageTitle", body: "helpCoverageBody", pages: ["impact"] },
+      { title: "helpForecastTitle", body: "helpForecastBody", pages: ["forecasts"] },
+      { title: "helpVolcanoTitle", body: "helpVolcanoBody", pages: ["volcano/:id"] },
+      { title: "helpForwardTitle", body: "helpForwardBody", pages: ["volcano/:id/models"] },
     ],
   },
   routes: [

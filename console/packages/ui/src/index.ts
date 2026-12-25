@@ -2,6 +2,8 @@
 // and diagrams. Import the stylesheet once in the host: import "@kalderaio/ui/styles.css".
 export * from "./primitives";
 export * from "./layout";
+export * from "./workspace";
+export { GuideButton, type Guide, type GuideTopic } from "./guide";
 export * from "./table";
 export { Pager, PAGE_SIZES, usePaged } from "./Pager";
 export { When } from "./When";
@@ -10,6 +12,8 @@ export { usePageTitle, usePageTitleFor } from "./pageTitle";
 export * from "./forms";
 export * from "./PasswordInput";
 export { CopyButton, OneTimeSecret } from "./Copy";
+export { FigureButton } from "./figure/FigureButton";
+export { CAPTURE_EVENT } from "./figure/capture";
 export { TextLink } from "./TextLink";
 export * from "./feedback";
 export * from "./theme";

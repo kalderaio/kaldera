@@ -2,7 +2,7 @@
 import clsx from "clsx";
 import { Link } from "react-router";
 import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Card, CardHeader, Table, Td, Th } from "@kalderaio/ui";
+import { Table, Td, Th } from "@kalderaio/ui";
 import { zoneLabel } from "@kalderaio/wavecharts";
 import { pickerMessages } from "../messages";
 import { localTime } from "../shared/util";
@@ -11,7 +11,7 @@ import type { Placed } from "./marks";
 export function CompareLegend() {
   const t = useT(pickerMessages);
   return (
-    <ul aria-label={t("legendLabel")} className="mb-[var(--d-gap-s)] flex flex-wrap items-center gap-x-[min(1.25rem,var(--d-gap-l))] gap-y-1 text-xs text-fg-muted">
+    <ul aria-label={t("legendLabel")} className="flex flex-wrap items-center gap-x-[min(1.25rem,var(--d-gap-l))] gap-y-1 text-xs text-fg-muted">
       <li className="inline-flex items-center gap-1.5">
         <svg aria-hidden width={12} height={12}><circle cx={6} cy={6} r={4.5} fill="none" stroke="var(--c-fg-muted)" strokeWidth={1.5} /></svg>
         {t("legendAbsolute")}
@@ -55,38 +55,36 @@ export function CompareTable({ pairs, tz, hover, setHover }: { pairs: [Placed, P
   const t = useT(pickerMessages);
   const d2 = (v: number) => v.toFixed(2);
   return (
-    <Card className="mt-[var(--d-gap)]">
-      <CardHeader title={t("compareTable")} description={t("compareTableDescription")} />
-      <div className="max-h-[420px] overflow-y-auto">
-        <Table label={t("compareTable")}>
-          <thead>
-            <tr>
-              <Th>{t("colTime", { zone: zoneLabel(tz) })}</Th>
-              <Th>{t("colType")}</Th>
-              <Th align="right">{t("colAbsDepth")}</Th>
-              <Th align="right">{t("colRelDepth")}</Th>
-              <Th align="right">{t("colShift")}</Th>
-              <Th>{t("colOrigin")}</Th>
+    <>
+      <p className="pb-2 text-xs text-fg-muted">{t("compareTableDescription")}</p>
+      <Table label={t("compareTable")}>
+        <thead>
+          <tr>
+            <Th>{t("colTime", { zone: zoneLabel(tz) })}</Th>
+            <Th>{t("colType")}</Th>
+            <Th align="right">{t("colAbsDepth")}</Th>
+            <Th align="right">{t("colRelDepth")}</Th>
+            <Th align="right">{t("colShift")}</Th>
+            <Th>{t("colOrigin")}</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...pairs].reverse().slice(0, 200).map(([a, r]) => (
+            <tr key={a.id} className={clsx(hover === a.id && "bg-accent-soft")} onMouseEnter={() => setHover(a.id)} onMouseLeave={() => setHover(null)}>
+              <Td>
+                <Link className="font-mono text-sm tabular-nums text-link hover:underline" to={`../events/${a.id}`}>{localTime(a.t, tz)}</Link>
+              </Td>
+              <Td>
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: a.color }} />{a.type}</span>
+              </Td>
+              <Td align="right"><span className="font-mono tabular-nums">{d2(a.depth_km)}</span></Td>
+              <Td align="right"><span className="font-mono tabular-nums">{r ? d2(r.depth_km) : "–"}</span></Td>
+              <Td align="right"><span className="font-mono tabular-nums">{r ? d2(Math.hypot(r.x - a.x, r.y - a.y)) : "–"}</span></Td>
+              <Td><span className="text-xs text-fg-muted" title={[a.desc, r?.desc].filter(Boolean).join("\n") || undefined}>{[a.method, r?.method].filter(Boolean).join(" → ") || "–"}</span></Td>
             </tr>
-          </thead>
-          <tbody>
-            {[...pairs].reverse().slice(0, 200).map(([a, r]) => (
-              <tr key={a.id} className={clsx(hover === a.id && "bg-accent-soft")} onMouseEnter={() => setHover(a.id)} onMouseLeave={() => setHover(null)}>
-                <Td>
-                  <Link className="font-mono text-sm tabular-nums text-link hover:underline" to={`../events/${a.id}`}>{localTime(a.t, tz)}</Link>
-                </Td>
-                <Td>
-                  <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: a.color }} />{a.type}</span>
-                </Td>
-                <Td align="right"><span className="font-mono tabular-nums">{d2(a.depth_km)}</span></Td>
-                <Td align="right"><span className="font-mono tabular-nums">{r ? d2(r.depth_km) : "–"}</span></Td>
-                <Td align="right"><span className="font-mono tabular-nums">{r ? d2(Math.hypot(r.x - a.x, r.y - a.y)) : "–"}</span></Td>
-                <Td><span className="text-xs text-fg-muted" title={[a.desc, r?.desc].filter(Boolean).join("\n") || undefined}>{[a.method, r?.method].filter(Boolean).join(" → ") || "–"}</span></Td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
-    </Card>
+          ))}
+        </tbody>
+      </Table>
+    </>
   );
 }

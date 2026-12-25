@@ -54,12 +54,18 @@ export type AppNavItem =
   | { type: "section"; text: string; items: AppNavItem[] }
   | { type: "divider" };
 
+/**
+ * `pages` names the routes (their `path`) whose charts or figures the topic explains. Those pages get a "How to read"
+ * button that shows the topic beside them; every topic is in the help centre too.
+ */
+export type HelpTopic = { title: string; body: string; pages?: string[] };
+
 /** Help shown in the console's help centre while the app is open. Every text is a catalog key or the text itself. */
 export type AppHelp = {
   /** One or two sentences: what the app is for and when to use it. */
   summary?: string;
   /** Questions an operator asks, each answered in a short paragraph. */
-  topics?: { title: string; body: string }[];
+  topics?: HelpTopic[];
   /** `keys` are pressed together, e.g. ["Shift", "↑"]; `group` gathers shortcuts under a heading. */
   shortcuts?: { keys: string[]; action: string; group?: string }[];
 };

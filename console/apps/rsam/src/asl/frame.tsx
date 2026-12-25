@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { Lock } from "lucide-react";
 import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, Loading, PageHeader, Select } from "@kalderaio/ui";
+import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Select } from "@kalderaio/ui";
 import { CALIBRATE, READ, SETTINGS_UPDATE, useVolcanoes, type Volcano } from "./api";
 import { useAT } from "./messages";
 
@@ -85,7 +85,10 @@ export function Panel({ id, title, actions, children, className }: { id: string;
         <h2 id={id} className="type-heading text-fg">
           {title}
         </h2>
-        {actions}
+        <div data-figure-actions className="flex flex-wrap items-center gap-2 empty:hidden">
+          {actions}
+          <FigureButton title={title} />
+        </div>
       </div>
       {children}
     </section>

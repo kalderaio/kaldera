@@ -18,9 +18,22 @@ export function resultExtent(r: Result): [number, number, number] {
   return [t0, t1 + (t1 - t0) * 0.04, dataEnd];
 }
 
+export const MIN_INVERSE = 160;
+const HIND_ROW = 6;
+/** Room for a label after its line; with less, it goes before the line. */
+const LABEL_W = 150;
+/** The time axis and up to two lines of legend. */
+const AROUND = 64;
+
+/** The plot's whole height when the inverse rate itself gets `inverse` pixels. */
+export function plotHeight(r: Result, inverse: number): number {
+  const n = Object.keys(r.fits).reduce((s, m) => s + (r.skill[m]?.hindcasts?.length ?? 0), 0);
+  return inverse + (n ? n * HIND_ROW + 10 : 0) + AROUND;
+}
+
 /** The inverse rate as points, each method's fitted curve to its failure time, the forecast windows (open-ended to
  * the edge) and the observed failure; below, the hindcast forecasts by cut time. */
-export function InversePlot({ r }: { r: Result }) {
+export function InversePlot({ r, height }: { r: Result; height: number }) {
   const t = useFT();
   const [t0, t1, dataEnd] = resultExtent(r);
   const bt = (r.bins?.t ?? []).map(sec);
@@ -44,7 +57,7 @@ export function InversePlot({ r }: { r: Result }) {
           <span>{unitInv}</span>
         </span>
       ),
-      height: 280,
+      height: Math.max(MIN_INVERSE, height - plotHeight(r, 0)),
       aria: invAria,
       draw: (x, w, h) => {
         const { y, ticks } = yScale([...inv, ...curveVals, 0], h, { pad: 12, zero: true });
@@ -71,18 +84,22 @@ export function InversePlot({ r }: { r: Result }) {
               const c = r.curves[m];
               return c ? <path key={`c-${m}`} d={linePath(c.t.map(sec), c.inverse, x, y)} fill="none" stroke={color(m)} strokeWidth={2} /> : null;
             })}
-            {okFits.map((f, i) => (
-              <g key={`tf-${f.method}`}>
-                <line x1={x(sec(f.tf!))} x2={x(sec(f.tf!))} y1={0} y2={yb} stroke={color(f.method)} strokeWidth={2} strokeDasharray="5 3" />
-                <text x={x(sec(f.tf!)) + 4} y={28 + i * 15} fontSize={12} fill={color(f.method)}>
-                  {t("tfMark", { method: f.method === "mle" ? "MLE" : t("method_linear") })}
-                </text>
-              </g>
-            ))}
+            {okFits.map((f, i) => {
+              const at = x(sec(f.tf!));
+              const left = at > w - LABEL_W;
+              return (
+                <g key={`tf-${f.method}`}>
+                  <line x1={at} x2={at} y1={0} y2={yb} stroke={color(f.method)} strokeWidth={2} strokeDasharray="5 3" />
+                  <text x={left ? at - 4 : at + 4} y={28 + i * 15} textAnchor={left ? "end" : "start"} fontSize={12} fill={color(f.method)}>
+                    {t("tfMark", { method: f.method === "mle" ? "MLE" : t("method_linear") })}
+                  </text>
+                </g>
+              );
+            })}
             {r.observed_tf && (
               <g>
                 <line x1={x(sec(r.observed_tf))} x2={x(sec(r.observed_tf))} y1={0} y2={h} stroke="var(--c-bad)" strokeWidth={2} />
-                <text x={x(sec(r.observed_tf)) + 4} y={h - 8} fontSize={12} fill="var(--c-bad)">
+                <text x={x(sec(r.observed_tf)) + (x(sec(r.observed_tf)) > w - LABEL_W ? -4 : 4)} y={h - 8} textAnchor={x(sec(r.observed_tf)) > w - LABEL_W ? "end" : "start"} fontSize={12} fill="var(--c-bad)">
                   {t("observedMark")}
                 </text>
               </g>
@@ -94,7 +111,7 @@ export function InversePlot({ r }: { r: Result }) {
     },
   ];
   if (hind.length) {
-    const row = 9;
+    const row = HIND_ROW;
     lanes.push({
       id: "hindcasts",
       label: (
@@ -108,17 +125,19 @@ export function InversePlot({ r }: { r: Result }) {
       draw: (x, w) => (
         <g>
           {hind.map((h, i) => {
-            const yy = 6 + i * row;
+            const yy = 5 + i * row;
             const c = color(h.m);
-            const cut = h.cut ? x(sec(h.cut)) : null;
-            const lo = h.lo ? x(sec(h.lo)) : h.tf ? x(sec(h.tf)) : null;
-            const hi = h.hi ? x(sec(h.hi)) : w;
+            // An early hindcast can point past the plot's end.
+            const at = (iso: string) => Math.min(w, x(sec(iso)));
+            const cut = h.cut ? at(h.cut) : null;
+            const lo = h.lo ? at(h.lo) : h.tf ? at(h.tf) : null;
+            const hi = h.hi ? at(h.hi) : w;
             return (
               <g key={i}>
                 {cut !== null && <circle cx={cut} cy={yy} r={2.5} fill="var(--c-fg-muted)" />}
                 {cut !== null && lo !== null && <line x1={cut} x2={lo} y1={yy} y2={yy} stroke="var(--c-line)" strokeWidth={1} />}
-                {lo !== null && <line x1={lo} x2={hi} y1={yy} y2={yy} stroke={c} strokeWidth={4} opacity={0.55} strokeLinecap="round" />}
-                {h.tf && <line x1={x(sec(h.tf))} x2={x(sec(h.tf))} y1={yy - 4} y2={yy + 4} stroke={c} strokeWidth={2} />}
+                {lo !== null && <line x1={lo} x2={hi} y1={yy} y2={yy} stroke={c} strokeWidth={3} opacity={0.55} strokeLinecap="round" />}
+                {h.tf && x(sec(h.tf)) <= w && <line x1={x(sec(h.tf))} x2={x(sec(h.tf))} y1={yy - 3} y2={yy + 3} stroke={c} strokeWidth={2} />}
               </g>
             );
           })}

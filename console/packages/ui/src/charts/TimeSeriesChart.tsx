@@ -4,7 +4,9 @@ import "uplot/dist/uPlot.min.css";
 import { ChevronLeft, ChevronRight, Maximize2, Table2, LineChart as ChartIcon, ZoomIn, ZoomOut } from "lucide-react";
 import { format, formatNumber, intlTag } from "@kalderaio/i18n";
 import { uiMessages } from "../messages";
+import { FigureButton } from "../figure/FigureButton";
 import { Button } from "../primitives";
+import { useThemeTick } from "../theme";
 import { decimateMinMax, pointBudget, summarise, toAligned, type ChartSeries } from "./timeseries";
 
 export type { ChartSeries } from "./timeseries";
@@ -76,6 +78,7 @@ export function TimeSeriesChart({
     if (width > 0) onBudgetChange?.(pointBudget(width));
   }, [width, onBudgetChange]);
 
+  const themeTick = useThemeTick();
   // Create the plot once per shape (envelope or line) and size; data updates go through setData.
   const envelope = drawn?.decimated ?? false;
   useEffect(() => {
@@ -148,7 +151,7 @@ export function TimeSeriesChart({
     };
     // Recreate only when the shape or size changes; data and range are pushed below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, height, envelope, asTable]);
+  }, [width, height, envelope, asTable, themeTick]);
 
   useEffect(() => {
     const u = plot.current;
@@ -194,12 +197,12 @@ export function TimeSeriesChart({
   const pan = (fraction: number) => onRangeChange?.({ start: range.start + span * fraction, end: range.end + span * fraction });
 
   return (
-    <figure aria-labelledby={`${id}-label`} aria-describedby={`${id}-summary`} className="m-0">
+    <figure data-figure-root aria-labelledby={`${id}-label`} aria-describedby={`${id}-summary`} className="m-0">
       <figcaption className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <span id={`${id}-label`} className="text-sm font-medium text-fg">
           {label}
         </span>
-        <span role="toolbar" aria-label={format(uiMessages, "chartControls")} className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1">
+        <span role="toolbar" data-figure-actions aria-label={format(uiMessages, "chartControls")} className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1">
           {onRangeChange && (
             <>
               <Button size="sm" variant="ghost" aria-label={format(uiMessages, "panEarlier")} onClick={() => pan(-0.5)}>
@@ -220,6 +223,7 @@ export function TimeSeriesChart({
             {asTable ? <ChartIcon aria-hidden className="size-4" /> : <Table2 aria-hidden className="size-4" />}
             {asTable ? format(uiMessages, "viewChart") : format(uiMessages, "viewTable")}
           </Button>
+          <FigureButton title={label} />
         </span>
       </figcaption>
 
@@ -232,7 +236,7 @@ export function TimeSeriesChart({
       ) : (
         <>
           <div ref={host} data-zoomable role="img" aria-label={`${label}. ${summaryText}`} style={{ height }} className="w-full" />
-          <div className="mt-2 flex flex-wrap items-center gap-3">
+          <div data-figure-skip className="mt-2 flex flex-wrap items-center gap-3">
             <div
               role="slider"
               tabIndex={n > 0 ? 0 : -1}
@@ -255,7 +259,7 @@ export function TimeSeriesChart({
               </Button>
             )}
           </div>
-          <p id={`${id}-help`} className="mt-1 text-xs text-fg-muted">
+          <p id={`${id}-help`} data-figure-skip className="mt-1 text-xs text-fg-muted">
             {format(uiMessages, "chartHelp")}
           </p>
         </>
