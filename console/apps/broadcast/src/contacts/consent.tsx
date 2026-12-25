@@ -44,7 +44,7 @@ export function ReachIcons({ contact }: { contact: Contact }) {
 }
 
 /** For each channel: how many contacts opted in, have no record, opted out, or have no address. */
-export function ReachStrip({ contacts }: { contacts: Contact[] }) {
+export function ReachStrip({ contacts, title }: { contacts: Contact[]; title?: string }) {
   const t = useBT();
   const total = Math.max(1, contacts.length);
   const parts = [
@@ -53,8 +53,24 @@ export function ReachStrip({ contacts }: { contacts: Contact[] }) {
     { key: "out", label: t("consentOut"), color: "var(--c-bad)" },
     { key: "none", label: t("ex_no_address"), color: "var(--c-surface-2)" },
   ] as const;
+  const legend = (
+    <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
+      {parts.map((p) => (
+        <li key={p.key} className="inline-flex items-center gap-1.5">
+          <span className="inline-block size-2.5 rounded-sm border border-line" style={{ background: p.color }} />
+          {p.label}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <div className="@container flex flex-col gap-3">
+      {title && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 className="type-subheading text-fg">{title}</h2>
+          {legend}
+        </div>
+      )}
       <ul className="grid gap-x-6 gap-y-3 @md:grid-cols-2 @3xl:grid-cols-4">
         {CHANNEL_KINDS.map((ch) => {
           const counts = { in: 0, out: 0, unknown: 0, none: 0 };
@@ -77,14 +93,7 @@ export function ReachStrip({ contacts }: { contacts: Contact[] }) {
           );
         })}
       </ul>
-      <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
-        {parts.map((p) => (
-          <li key={p.key} className="inline-flex items-center gap-1.5">
-            <span className="inline-block size-2.5 rounded-sm border border-line" style={{ background: p.color }} />
-            {p.label}
-          </li>
-        ))}
-      </ul>
+      {!title && legend}
     </div>
   );
 }

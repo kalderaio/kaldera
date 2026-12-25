@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
-import { Copy, Download, Plus, Search, Trash2, Upload, Users, X } from "lucide-react";
+import { ChevronRight, Download, Plus, Search, Trash2, Upload, Users, X } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Button, buttonClass, ConfirmDialog, Container, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
+import { Button, buttonClass, ConfirmDialog, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
 import { useBatchDelete, useBatchGroups, useContacts, useDuplicates, useGroups, useOrganisations } from "../api/hooks";
 import { CHANNEL_KINDS, type ChannelKind, type Contact, type Group, type Organisation } from "../api/schemas";
 import { isMember, missingAddress, missingConsent } from "../model/audience";
@@ -92,12 +92,6 @@ export function ContactsPage() {
         description={t("contactsDescription")}
         actions={
           <>
-            {(dups.data?.length ?? 0) > 0 && (
-              <Link to="/broadcast/contacts/duplicates" className={buttonClass("ghost")}>
-                <Copy aria-hidden className="size-4" />
-                {t("duplicatesCount", { count: dups.data!.length })}
-              </Link>
-            )}
             <Button variant="ghost" onClick={exportCsv} disabled={!filtered.length}>
               <Download aria-hidden className="size-4" />
               {t("export")}
@@ -122,12 +116,12 @@ export function ContactsPage() {
       ) : !contacts.data || !groups.data || !orgs.data ? (
         <Loading />
       ) : (
-        <div className="flex flex-col gap-6">
-          <Container title={t("reachTitle")} description={t("reachDescription", { count: filtered.length })}>
-            <ReachStrip contacts={filtered} />
-          </Container>
-          <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-            <GroupSidebar contacts={all} groups={groups.data} orgs={orgMap} value={group} quality={quality} onGroup={(g) => setParam("group", g)} onQuality={(v) => setParam("quality", v)} />
+        <div className="flex flex-col gap-4">
+          <section aria-label={t("reachTitle")} className="rounded-xl border border-line bg-surface px-5 py-3 shadow-card">
+            <ReachStrip contacts={filtered} title={t("reachTitle")} />
+          </section>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <GroupSidebar duplicates={dups.data?.length ?? 0} contacts={all} groups={groups.data} orgs={orgMap} value={group} quality={quality} onGroup={(g) => setParam("group", g)} onQuality={(v) => setParam("quality", v)} />
             <ContactList
               contacts={filtered}
               total={all.length}
@@ -139,6 +133,9 @@ export function ContactsPage() {
               sort={sort}
               onSort={(v) => setParam("sort", v === "name" ? "" : v)}
               group={group}
+              quality={quality}
+              onQuality={(v) => setParam("quality", v)}
+              duplicates={dups.data?.length ?? 0}
               onGroup={(g) => setParam("group", g)}
               filtered={!!(q || group || quality || channel)}
               onClear={() => setParams(new URLSearchParams(), { replace: true })}
@@ -152,6 +149,7 @@ export function ContactsPage() {
 }
 
 function GroupSidebar({
+  duplicates,
   contacts,
   groups,
   orgs,
@@ -160,6 +158,7 @@ function GroupSidebar({
   onGroup,
   onQuality,
 }: {
+  duplicates: number;
   contacts: Contact[];
   groups: Group[];
   orgs: Map<string, Organisation>;
@@ -181,7 +180,7 @@ function GroupSidebar({
           {list.map((g) => (
             <li key={g.id}>
               <button type="button" aria-pressed={value === g.id} className={item(value === g.id)} onClick={() => onGroup(value === g.id ? "" : g.id)}>
-                <GroupDot colour={g.colour} className={g.kind === "dynamic" ? "ring-2 ring-offset-1 ring-offset-surface" : undefined} />
+                <GroupDot colour={g.colour} className={g.kind === "dynamic" ? "ring-1 ring-fg-muted ring-offset-1 ring-offset-surface" : undefined} />
                 <span className="min-w-0 flex-1 truncate">{g.display_name}</span>
                 <span className="text-xs tabular-nums text-fg-muted">{contacts.filter((c) => isMember(c, g, orgs)).length}</span>
               </button>
@@ -191,7 +190,7 @@ function GroupSidebar({
       </div>
     );
   return (
-    <nav aria-label={t("filterByGroup")} className="min-w-0 self-start rounded-xl border border-line bg-surface p-2 shadow-card lg:sticky lg:top-4">
+    <nav aria-label={t("filterByGroup")} className="hidden min-w-0 self-start rounded-xl border border-line bg-surface p-2 shadow-card lg:sticky lg:top-4 lg:block">
       <button type="button" aria-pressed={!value && !quality} className={item(!value && !quality)} onClick={() => (onGroup(""), onQuality(""))}>
         <Users aria-hidden className="size-4 text-fg-muted" />
         <span className="flex-1">{t("allContacts")}</span>
@@ -210,6 +209,15 @@ function GroupSidebar({
               </button>
             </li>
           ))}
+          {duplicates > 0 && (
+            <li>
+              <Link to="/broadcast/contacts/duplicates" className={item(false)}>
+                <span className="min-w-0 flex-1 truncate">{t("dqDuplicates")}</span>
+                <span className="text-xs tabular-nums text-warn">{duplicates}</span>
+                <ChevronRight aria-hidden className="size-3.5 text-fg-muted" />
+              </Link>
+            </li>
+          )}
         </ul>
       </div>
       <div className="border-t border-line p-2 pt-3">
@@ -232,6 +240,9 @@ function ContactList(props: {
   sort: Sort;
   onSort: (v: Sort) => void;
   group: string;
+  quality: Quality | "";
+  onQuality: (q: string) => void;
+  duplicates: number;
   onGroup: (g: string) => void;
   filtered: boolean;
   onClear: () => void;
@@ -243,7 +254,7 @@ function ContactList(props: {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const batch = useBatchGroups();
   const del = useBatchDelete();
-  const { rows, pager } = usePaged(props.contacts, `${props.q}|${props.group}|${props.channel}|${props.sort}`);
+  const { rows, pager } = usePaged(props.contacts, `${props.q}|${props.group}|${props.quality}|${props.channel}|${props.sort}`);
   const groupById = new Map(props.groups.map((g) => [g.id, g]));
   const staticGroups = props.groups.filter((g) => g.kind === "static");
   const canEdit = perms.can("broadcast.contacts.update");
@@ -265,6 +276,16 @@ function ContactList(props: {
         <div className="relative min-w-48 flex-1">
           <Search aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
           <input type="search" aria-label={t("searchContacts")} placeholder={t("searchContactsPlaceholder")} value={props.q} onChange={(e) => props.onQ(e.target.value)} className={clsx(inputClass, "ps-9")} />
+        </div>
+        {/* The panel beside the list, as two fields where there is no room for it. */}
+        <div className="flex flex-wrap items-center gap-2 lg:hidden">
+          <Select width="auto" aria-label={t("filterByGroup")} value={props.group} onChange={(e) => props.onGroup(e.target.value)} options={[{ value: "", label: t("allContacts") }, ...props.groups.map((g) => ({ value: g.id, label: g.display_name }))]} />
+          <Select width="auto" aria-label={t("needsCare")} value={props.quality} onChange={(e) => props.onQuality(e.target.value)} options={[{ value: "", label: t("anyQuality") }, ...QUALITY.map((k) => ({ value: k, label: t(`q_${k}`) }))]} />
+          {props.duplicates > 0 && (
+            <Link to="/broadcast/contacts/duplicates" className="text-sm text-link hover:underline">
+              {t("dqDuplicates")} ({props.duplicates})
+            </Link>
+          )}
         </div>
         <Select
           width="auto"
@@ -340,7 +361,7 @@ function ContactList(props: {
             <thead>
               <tr className="text-start text-xs font-semibold text-fg-muted">
                 {selectable && (
-                  <th scope="col" className="w-10 border-b border-line px-4 py-2.5">
+                  <th scope="col" className="w-10 border-b border-line px-4 py-1.5">
                     <input
                       type="checkbox"
                       aria-label={t("selectPage")}
@@ -350,16 +371,16 @@ function ContactList(props: {
                     />
                   </th>
                 )}
-                <th scope="col" className="border-b border-line px-4 py-2.5 text-start">
+                <th scope="col" className="border-b border-line px-4 py-1.5 text-start">
                   {t("colContact")}
                 </th>
-                <th scope="col" className="border-b border-line px-4 py-2.5 text-start max-md:hidden">
+                <th scope="col" className="border-b border-line px-4 py-1.5 text-start max-md:hidden">
                   {t("colOrganisation")}
                 </th>
-                <th scope="col" className="border-b border-line px-4 py-2.5 text-start max-xl:hidden">
+                <th scope="col" className="border-b border-line px-4 py-1.5 text-start max-xl:hidden">
                   {t("colGroups")}
                 </th>
-                <th scope="col" className="border-b border-line px-4 py-2.5 text-start">
+                <th scope="col" className="border-b border-line px-4 py-1.5 text-start">
                   {t("colChannels")}
                 </th>
               </tr>
@@ -370,13 +391,13 @@ function ContactList(props: {
                 return (
                   <tr key={c.id} className={on ? "bg-accent-soft/60" : "hover:bg-surface-2/60"}>
                     {selectable && (
-                      <td className="border-b border-line px-4 py-2.5">
+                      <td className="border-b border-line px-4 py-1.5">
                         <input type="checkbox" aria-label={t("selectContact", { name: c.display_name })} checked={on} onChange={() => setSelected(on ? selected.filter((x) => x !== c.id) : [...selected, c.id])} className="size-4 accent-accent" />
                       </td>
                     )}
-                    <td className="border-b border-line px-4 py-2.5">
+                    <th scope="row" className="border-b border-line px-4 py-1.5 text-start font-normal">
                       <div className="flex min-w-0 items-center gap-3">
-                        <Avatar name={c.display_name} />
+                        <Avatar name={c.display_name} size="sm" />
                         <div className="min-w-0">
                           <Link to={`/broadcast/contacts/${c.id}`} className="block truncate font-medium text-link hover:underline">
                             {c.display_name}
@@ -384,8 +405,8 @@ function ContactList(props: {
                           <div className="truncate text-xs text-fg-muted">{[c.role, c.region].filter(Boolean).join(" · ")}</div>
                         </div>
                       </div>
-                    </td>
-                    <td className="max-w-56 border-b border-line px-4 py-2.5 max-md:hidden">
+                    </th>
+                    <td className="max-w-56 border-b border-line px-4 py-1.5 max-md:hidden">
                       {c.organisation_id ? (
                         <Link to={`/broadcast/organisations/${c.organisation_id}`} className="line-clamp-2 text-fg hover:underline">
                           {c.organisation_name}
@@ -394,7 +415,7 @@ function ContactList(props: {
                         <span className="text-fg-muted">{t("noOrganisation")}</span>
                       )}
                     </td>
-                    <td className="border-b border-line px-4 py-2.5 max-xl:hidden">
+                    <td className="border-b border-line px-4 py-1.5 max-xl:hidden">
                       <div className="flex max-w-72 flex-wrap gap-1">
                         {c.groups.slice(0, 3).map((g) => {
                           const grp = groupById.get(g);
@@ -407,7 +428,7 @@ function ContactList(props: {
                         {c.groups.length > 3 && <span className="text-xs text-fg-muted">{t("more", { count: c.groups.length - 3 })}</span>}
                       </div>
                     </td>
-                    <td className="border-b border-line px-4 py-2.5">
+                    <td className="border-b border-line px-4 py-1.5">
                       <ReachIcons contact={c} />
                     </td>
                   </tr>

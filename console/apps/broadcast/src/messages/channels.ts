@@ -64,6 +64,7 @@ export const channelsMessages = {
     testTo_telegram: "Telegram user or chat id",
     testSent: "Test sent to {to} at {when}",
 
+    tabRules: "Sending rules",
     settingsTitle: "Sending policy",
     settingsDescription: "When messages may go out, who must approve them, how replies are read, and what is kept.",
     quietTitle: "Quiet hours",
@@ -179,6 +180,7 @@ export const channelsMessages = {
     testTo_telegram: "Pengguna Telegram atau id obrolan",
     testSent: "Pesan uji dikirim ke {to} pukul {when}",
 
+    tabRules: "Aturan pengiriman",
     settingsTitle: "Kebijakan pengiriman",
     settingsDescription: "Kapan pesan boleh keluar, siapa yang harus menyetujui, bagaimana balasan dibaca, dan apa yang disimpan.",
     quietTitle: "Jam tenang",

@@ -1128,6 +1128,7 @@ const PAGES = [
   "/broadcast/templates/new",
   "/broadcast/channels",
   "/broadcast/settings",
+  "/broadcast/settings?tab=blocked",
   // planner
   "/planner",
   "/planner/tasks",

@@ -1,13 +1,13 @@
 import { Link } from "react-router";
 import { clsx } from "clsx";
-import { CheckCircle2, Clock, Inbox, Megaphone, PlugZap, Send, ShieldCheck, Upload, type LucideIcon } from "lucide-react";
+import { Clock, Inbox, Megaphone, PlugZap, Send, ShieldCheck, Upload, type LucideIcon } from "lucide-react";
 import { BarList, buttonClass, Container, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { useBroadcasts, useChannels, useDuplicates, useGroups, useSummary } from "../api/hooks";
-import type { Broadcast, Summary } from "../api/schemas";
-import { ChannelTile } from "../channels/ChannelTile";
+import type { Broadcast, Channel, Summary } from "../api/schemas";
+import { ChannelStatus, QuotaMeter } from "../channels/ChannelTile";
 import { deliveryRate } from "../model/delivery";
 import { usePerms } from "../shared/perms";
-import { BroadcastStatusBadge, ChannelIcons, DeliveryBar, Figure, PriorityBadge } from "../shared/ui";
+import { BroadcastStatusBadge, ChannelIcons, ChannelName, DeliveryBar, Figure, PriorityBadge } from "../shared/ui";
 import { fmt, useBT } from "../text";
 
 export function HomePage() {
@@ -45,30 +45,23 @@ export function HomePage() {
       ) : !summary.data || !channels.data || !broadcasts.data || !groups.data ? (
         <Loading />
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           <Attention summary={summary.data} broadcasts={broadcasts.data} notReady={channels.data.filter((c) => c.status !== "connected").length} />
-          <section aria-labelledby="ch-health">
-            <h2 id="ch-health" className="type-heading mb-3 text-fg">
-              {t("channelsHealth")}
-            </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {channels.data.map((c) => (
-                <ChannelTile key={c.id} channel={c} />
-              ))}
-            </ul>
-          </section>
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Recent broadcasts={broadcasts.data} />
-            <div className="flex min-w-0 flex-col gap-6">
-              <Activity summary={summary.data} />
-              <Container title={t("audienceByGroup")} actions={<Link to="/broadcast/groups" className="text-sm text-link hover:underline">{t("viewAll")}</Link>}>
-                <BarList
-                  label={t("audienceByGroupLabel")}
-                  items={[...groups.data].sort((a, b) => b.member_count - a.member_count).map((g) => ({ key: g.id, label: g.display_name, count: g.member_count }))}
-                />
-              </Container>
+            <div className="flex min-w-0 flex-col gap-5">
+              <Channels channels={channels.data} />
               <Quality summary={summary.data} />
             </div>
+          </div>
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <Activity summary={summary.data} />
+            <Container title={t("audienceByGroup")} actions={<Link to="/broadcast/groups" className="text-sm text-link hover:underline">{t("viewAll")}</Link>}>
+              <BarList
+                label={t("audienceByGroupLabel")}
+                items={[...groups.data].sort((a, b) => b.member_count - a.member_count).map((g) => ({ key: g.id, label: g.display_name, count: g.member_count }))}
+              />
+            </Container>
           </div>
         </div>
       )}
@@ -76,42 +69,61 @@ export function HomePage() {
   );
 }
 
+/** What waits on the operator, always in the same place: a zero is muted, not hidden. */
 function Attention({ summary, broadcasts, notReady }: { summary: Summary; broadcasts: Broadcast[]; notReady: number }) {
   const t = useBT();
-  const sending = broadcasts.filter((b) => b.status === "sending").length;
-  const scheduled = broadcasts.filter((b) => b.status === "scheduled").length;
-  const items: { key: string; icon: LucideIcon; text: string; to: string; tone: "warn" | "info" | "bad" }[] = [];
-  if (summary.pending_approval) items.push({ key: "a", icon: ShieldCheck, text: t("attApprovals", { count: summary.pending_approval }), to: "/broadcast/broadcasts?status=pending_approval", tone: "warn" });
-  if (summary.unhandled_replies) items.push({ key: "r", icon: Inbox, text: t("attReplies", { count: summary.unhandled_replies }), to: "/broadcast/replies", tone: "info" });
-  if (sending) items.push({ key: "s", icon: Send, text: t("attSending", { count: sending }), to: "/broadcast/broadcasts?status=sending", tone: "info" });
-  if (scheduled) items.push({ key: "sc", icon: Clock, text: t("attScheduled", { count: scheduled }), to: "/broadcast/broadcasts?status=scheduled", tone: "info" });
-  if (notReady) items.push({ key: "c", icon: PlugZap, text: t("attChannels", { count: notReady }), to: "/broadcast/channels", tone: "bad" });
-  if (items.length === 0)
-    return (
-      <p role="status" className="flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-fg">
-        <CheckCircle2 aria-hidden className="size-5 text-ok" />
-        {t("allClear")}
-      </p>
-    );
+  const count = (s: Broadcast["status"]) => broadcasts.filter((b) => b.status === s).length;
+  const items: { key: string; icon: LucideIcon; n: number; label: string; name: string; to: string; tone: "warn" | "info" | "bad" }[] = [
+    { key: "a", icon: ShieldCheck, n: summary.pending_approval, label: t("lblApprovals"), name: t("attApprovals", { count: summary.pending_approval }), to: "/broadcast/broadcasts?status=pending_approval", tone: "warn" },
+    { key: "r", icon: Inbox, n: summary.unhandled_replies, label: t("lblReplies"), name: t("attReplies", { count: summary.unhandled_replies }), to: "/broadcast/replies", tone: "warn" },
+    { key: "s", icon: Send, n: count("sending"), label: t("lblSending"), name: t("attSending", { count: count("sending") }), to: "/broadcast/broadcasts?status=sending", tone: "info" },
+    { key: "sc", icon: Clock, n: count("scheduled"), label: t("lblScheduled"), name: t("attScheduled", { count: count("scheduled") }), to: "/broadcast/broadcasts?status=scheduled", tone: "info" },
+    { key: "c", icon: PlugZap, n: notReady, label: t("lblChannels"), name: t("attChannels", { count: notReady }), to: "/broadcast/channels", tone: "bad" },
+  ];
   return (
-    <section aria-label={t("attention")}>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+    <section aria-label={t("attention")} className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+      <ul className="-mb-px -me-px grid grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-3 lg:grid-cols-5">
         {items.map((i) => (
-          <li key={i.key}>
-            <Link
-              to={i.to}
-              className={clsx(
-                "flex h-full items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium text-fg shadow-card hover:bg-surface-2",
-                i.tone === "warn" ? "border-warn/40 bg-warn-soft" : i.tone === "bad" ? "border-bad/40 bg-bad-soft" : "border-line bg-surface",
-              )}
-            >
-              <i.icon aria-hidden className={clsx("size-5 shrink-0", i.tone === "warn" ? "text-warn" : i.tone === "bad" ? "text-bad" : "text-info")} />
-              {i.text}
+          <li key={i.key} className="border-b border-e border-line">
+            <Link to={i.to} aria-label={i.name} className="flex h-full items-center gap-3 px-4 py-3 hover:bg-surface-2 focus-visible:-outline-offset-2">
+              <i.icon aria-hidden className={clsx("size-5 shrink-0", i.n === 0 ? "text-fg-subtle" : TONE[i.tone])} />
+              <span className="min-w-0">
+                <span className={clsx("type-figure block text-xl leading-6", i.n === 0 ? "text-fg-muted" : TONE[i.tone])}>{fmt.num(i.n)}</span>
+                <span className="block text-xs text-fg-muted">{i.label}</span>
+              </span>
             </Link>
           </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+const TONE = { warn: "text-warn", info: "text-info", bad: "text-bad" };
+
+function Channels({ channels }: { channels: Channel[] }) {
+  const t = useBT();
+  return (
+    <Container title={t("channelsHealth")} flush actions={<Link to="/broadcast/channels" className="text-sm text-link hover:underline">{t("viewAll")}</Link>}>
+      <ul className="divide-y divide-line">
+        {channels.map((c) => (
+          <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-5 py-2.5 text-sm sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
+            <ChannelName channel={c.id} className="font-medium text-fg" />
+            <div className="min-w-0 max-sm:order-last max-sm:col-span-2">
+              {c.status === "connected" ? <QuotaMeter channel={c} /> : <span className="text-xs text-fg-muted">{c.status_detail || t("noSender")}</span>}
+            </div>
+            <span className="flex flex-col items-end gap-0.5">
+              <ChannelStatus channel={c} />
+              {c.provider === "simulated" && (
+                <span className="text-xs text-fg-muted" title={t("simulatedHint")}>
+                  {t("simulated")}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Container>
   );
 }
 
@@ -125,24 +137,29 @@ function Recent({ broadcasts }: { broadcasts: Broadcast[] }) {
       ) : (
         <ul className="divide-y divide-line">
           {list.map((b) => (
-            <li key={b.id} className="flex flex-col gap-2 px-5 py-3.5">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <PriorityBadge priority={b.priority} />
-                <Link to={`/broadcast/broadcasts/${b.id}`} className="min-w-0 flex-1 truncate font-medium text-link hover:underline">
+            <li key={b.id} className="grid gap-x-5 gap-y-1.5 px-5 py-2.5 md:grid-cols-[minmax(0,1fr)_12rem] md:items-center">
+              <div className="min-w-0">
+                <Link to={`/broadcast/broadcasts/${b.id}`} className="block truncate text-sm font-medium text-link hover:underline">
                   {b.title}
                 </Link>
-                <BroadcastStatusBadge status={b.status} />
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-muted">
+                  <PriorityBadge priority={b.priority} />
+                  <ChannelIcons channels={b.channels} />
+                  {b.sent_at && <span className="tabular-nums">{fmt.dateTime(b.scheduled_at ?? b.sent_at)}</span>}
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
-                <ChannelIcons channels={b.channels} />
-                <span>{b.sent_at ? fmt.dateTime(b.scheduled_at ?? b.sent_at) : t("notSentYet")}</span>
-                {b.totals.total > 0 && (
-                  <span className="tabular-nums">
-                    {t("deliveredOf", { delivered: fmt.num(b.totals.delivered), total: fmt.num(b.totals.total - b.totals.cancelled) })} · {fmt.pct(deliveryRate(b.totals))}%
-                  </span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="flex flex-wrap items-center justify-between gap-x-2">
+                  <BroadcastStatusBadge status={b.status} />
+                  {b.totals.total > b.totals.cancelled && <span className="text-xs tabular-nums text-fg-muted">{fmt.pct(deliveryRate(b.totals))}%</span>}
+                </span>
+                {b.totals.total > b.totals.cancelled && (
+                  <>
+                    <DeliveryBar stats={b.totals} label={b.title} height="h-1.5" />
+                    <span className="text-xs tabular-nums text-fg-muted">{t("deliveredOf", { delivered: fmt.num(b.totals.delivered), total: fmt.num(b.totals.total - b.totals.cancelled) })}</span>
+                  </>
                 )}
               </div>
-              {b.totals.total > 0 && <DeliveryBar stats={b.totals} label={b.title} />}
             </li>
           ))}
         </ul>
@@ -201,7 +218,7 @@ function Quality({ summary }: { summary: Summary }) {
     <Container title={t("dataQuality")} flush>
       <ul className="divide-y divide-line">
         {rows.map((r) => (
-          <li key={r.key} className="flex items-center gap-3 px-5 py-2.5 text-sm">
+          <li key={r.key} className="flex items-center gap-3 px-5 py-2 text-sm">
             <span className={clsx("type-figure w-10 shrink-0 text-end text-lg", r.count ? "text-warn" : "text-fg-muted")}>{fmt.num(r.count)}</span>
             <span className="min-w-0 flex-1 text-fg">{r.label}</span>
             {r.count > 0 && (

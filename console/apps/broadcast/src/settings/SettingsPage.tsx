@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { Plus, ShieldOff, Trash2 } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Button, Checkbox, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, Field, IconButton, Input, Loading, PageHeader, Select, Textarea, Toggle } from "@openkaldera/ui";
+import { Button, Checkbox, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, Field, IconButton, Input, Loading, PageHeader, Select, tabId, Tabs, Textarea, Toggle } from "@openkaldera/ui";
 import { useAddSuppression, useRemoveSuppression, useSaveSettings, useSettings, useSuppressions } from "../api/hooks";
 import { CHANNEL_KINDS, PRIORITIES, SUPPRESSION_REASONS, TIMEZONES, type ChannelKind, type Settings, type Suppression } from "../api/schemas";
 import { displayAddress, validAddress } from "../model/address";
@@ -10,9 +11,15 @@ import { usePerms } from "../shared/perms";
 import { ChannelName, PriorityBadge } from "../shared/ui";
 import { fmt, useBT } from "../text";
 
+const TABS = ["rules", "blocked"] as const;
+type Tab = (typeof TABS)[number];
+
 export function SettingsPage() {
   const t = useBT();
   const settings = useSettings();
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = TABS.find((x) => x === params.get("tab")) ?? "rules";
+  const setTab = (x: Tab) => setParams((p) => { p.set("tab", x); return p; }, { replace: true });
   return (
     <>
       <PageHeader title={t("settingsTitle")} description={t("settingsDescription")} />
@@ -21,10 +28,16 @@ export function SettingsPage() {
       ) : settings.isError ? (
         <ErrorState error={settings.error} onRetry={() => settings.refetch()} />
       ) : (
-        <div className="flex flex-col gap-6">
-          <Policy settings={settings.data} />
-          <Suppressions />
-        </div>
+        <>
+          <Tabs label={t("settingsTitle")} panelId="policy" value={tab} onChange={setTab} tabs={[{ id: "rules", label: t("tabRules") }, { id: "blocked", label: t("suppressionTitle") }]} />
+          <div role="tabpanel" id="policy" aria-labelledby={tabId("policy", tab)} className="mt-5">
+            {/* Stays mounted, so unsaved rules survive a look at the other tab. */}
+            <div hidden={tab !== "rules"}>
+              <Policy settings={settings.data} />
+            </div>
+            {tab === "blocked" && <Suppressions />}
+          </div>
+        </>
       )}
     </>
   );
@@ -77,7 +90,8 @@ function Policy({ settings }: { settings: Settings }) {
   const stopEmpty = words(stop).length === 0;
   const retentionBad = !(d.retention_days >= 30 && d.retention_days <= 3650);
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-5">
       <Container title={t("quietTitle")} description={t("quietDescription")}>
         <div className="flex flex-col gap-4">
           <Toggle checked={d.quiet_hours.enabled} disabled={!can} onChange={(v) => setD({ ...d, quiet_hours: { ...d.quiet_hours, enabled: v } })}>
@@ -107,9 +121,16 @@ function Policy({ settings }: { settings: Settings }) {
           </ul>
         </div>
       </Container>
+      <Container title={t("retentionTitle")} description={t("retentionDescription")}>
+        <Field label={t("retentionDays")} hint={t("retentionHint")} error={retentionBad ? t("errRetention") : null}>
+          <Input inputMode="numeric" value={String(d.retention_days)} readOnly={!can} onChange={(e) => setD({ ...d, retention_days: Number(e.target.value.replace(/\D/g, "")) || 0 })} />
+        </Field>
+      </Container>
+      </div>
+      <div className="flex min-w-0 flex-col gap-5">
       <Container title={t("approvalTitle")} description={t("approvalDescription")}>
         <div className="flex flex-col gap-4">
-          <fieldset className="flex flex-col gap-2">
+          <fieldset className="grid grid-cols-2 gap-2">
             <legend className="mb-1 text-sm font-semibold text-fg">{t("approvalNeededFor")}</legend>
             {PRIORITIES.map((p) => (
               <Checkbox key={p} disabled={!can} checked={d.approval_priorities.includes(p)} onChange={(v) => setD({ ...d, approval_priorities: v ? [...d.approval_priorities, p] : d.approval_priorities.filter((x) => x !== p) })}>
@@ -133,11 +154,7 @@ function Policy({ settings }: { settings: Settings }) {
           </Field>
         </div>
       </Container>
-      <Container title={t("retentionTitle")} description={t("retentionDescription")}>
-        <Field label={t("retentionDays")} hint={t("retentionHint")} error={retentionBad ? t("errRetention") : null}>
-          <Input inputMode="numeric" value={String(d.retention_days)} readOnly={!can} onChange={(e) => setD({ ...d, retention_days: Number(e.target.value.replace(/\D/g, "")) || 0 })} />
-        </Field>
-      </Container>
+      </div>
       {can && (
         <div className="flex flex-wrap items-center justify-end gap-3 xl:col-span-2">
           {save.error && <ErrorState error={save.error} />}

@@ -11,7 +11,7 @@ export function KeyFigures({ b }: { b: Broadcast }) {
   const s = b.totals;
   const denom = Math.max(1, s.total - s.cancelled);
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-line bg-surface px-5 py-4 shadow-card sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
       <Figure label={t("kRecipients")} value={fmt.num(s.total)} hint={s.excluded ? t("kLeftOut", { count: s.excluded }) : undefined} />
       <Figure label={t("kDelivered")} value={`${fmt.pct(deliveryRate(s))}%`} tone={deliveryRate(s) >= 0.9 ? "ok" : s.total ? "warn" : undefined} hint={fmt.num(s.delivered)} />
       <Figure label={t("kRead")} value={`${fmt.pct(s.read / denom)}%`} hint={fmt.num(s.read)} />
@@ -60,7 +60,7 @@ function FunnelStep({ label, value, of, color, strength, na }: { label: string; 
   return (
     <li className="flex min-w-0 flex-col gap-1">
       <span className="truncate text-xs text-fg-muted">{label}</span>
-      <span className="relative h-10 overflow-hidden rounded-md bg-surface-2">
+      <span className="relative h-8 overflow-hidden rounded-md bg-surface-2">
         <span className="absolute inset-x-0 bottom-0" style={{ height: `${na ? 0 : pct * 100}%`, background: `color-mix(in srgb, ${color} ${Math.round(strength * 100)}%, var(--c-surface))` }} />
       </span>
       <span className="text-sm tabular-nums text-fg">{na ? <span className="text-xs text-fg-muted">{t("noReadReceipts")}</span> : fmt.num(value)}</span>

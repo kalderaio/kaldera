@@ -59,6 +59,7 @@ export const commonMessages = {
     yes: "Yes",
     no: "No",
     more: "{count} more",
+    stageAll: "All",
     pageOf: "{shown} of {total}",
 
     ch_whatsapp: "WhatsApp",
@@ -226,6 +227,7 @@ export const commonMessages = {
     yes: "Ya",
     no: "Tidak",
     more: "{count} lainnya",
+    stageAll: "Semua",
     pageOf: "{shown} dari {total}",
 
     ch_whatsapp: "WhatsApp",

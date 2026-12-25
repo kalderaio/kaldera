@@ -9,7 +9,6 @@ import { CHANNEL_KINDS, LANGUAGES, PRIORITIES, PURPOSES, type Language, type Pur
 import { broadcastVariables, emptyVariant, SAMPLE_VALUES } from "../model/template";
 import { PreviewPanel } from "../previews/PreviewPanel";
 import { usePerms } from "../shared/perms";
-import { PriorityBadge } from "../shared/ui";
 import { fmt, useBT } from "../text";
 import { TemplateStatusBadge } from "./parts";
 import { VariantEditor } from "./VariantEditor";
@@ -140,11 +139,11 @@ function Editor({ tpl }: { tpl: Template | undefined }) {
         }
       />
       {tpl && <ReviewBanner tpl={tpl} dirty={dirty} onSubmit={() => act("submit", {}, t("sentForReview"))} onDecide={setDeciding} busy={action.isPending} />}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]">
+        <div className="flex min-w-0 flex-col gap-5">
           <Container title={t("templateAbout")}>
             <div className="grid gap-4 md:grid-cols-3">
-              <div className="md:col-span-3">
+              <div className="min-w-0">
                 <Field label={t("fTemplateName")} error={nameError}>
                   <Input value={d.display_name} readOnly={!canEdit} onChange={(e) => setD({ ...d, display_name: e.target.value })} />
                 </Field>
@@ -155,9 +154,6 @@ function Editor({ tpl }: { tpl: Template | undefined }) {
               <Field label={t("defaultPriority")} hint={t(`prd_${d.priority}`)}>
                 <Select value={d.priority} disabled={!canEdit} onChange={(e) => setD({ ...d, priority: e.target.value as Priority })} options={PRIORITIES.map((p) => ({ value: p, label: t(`pr_${p}`) }))} />
               </Field>
-              <div className="flex items-end pb-1">
-                <PriorityBadge priority={d.priority} size="md" />
-              </div>
             </div>
           </Container>
           <Container
@@ -292,7 +288,7 @@ function ReviewBanner({ tpl, dirty, onSubmit, onDecide, busy }: { tpl: Template;
       ? t(tpl.review.decision === "approved" ? "reviewApprovedBy" : "reviewRejectedBy", { who: tpl.review.by, when: fmt.dateTime(tpl.review.at), comment: tpl.review.comment })
       : t(`tsBody_${tpl.status}`);
   return (
-    <div className="mb-6 flex flex-col gap-2">
+    <div className="mb-5 flex flex-col gap-2">
       <Flashbar tone={tone} title={title}>
         <span className="block">{body}</span>
         <span className="mt-2 flex flex-wrap gap-2">

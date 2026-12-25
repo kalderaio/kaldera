@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { clsx } from "clsx";
 import { Megaphone, Pencil, Search, Trash2, UserMinus, UserPlus, Users } from "lucide-react";
 import { formatNumber, useNotify } from "@openkaldera/app-sdk";
-import { Badge, Button, buttonClass, Checkbox, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, IconButton, inputClass, Loading, PageHeader } from "@openkaldera/ui";
+import { Badge, Button, buttonClass, Checkbox, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, IconButton, inputClass, Loading, PageHeader, Pager, usePaged } from "@openkaldera/ui";
 import { useBatchGroups, useContacts, useDeleteGroup, useGroups, useOrganisations } from "../api/hooks";
 import type { Contact, Group } from "../api/schemas";
 import { ReachIcons, ReachStrip } from "../contacts/consent";
@@ -32,6 +32,7 @@ export function GroupPage() {
   const failed = [groups, contacts, orgs].find((x) => x.isError);
   const g = groups.data?.find((x) => x.id === id);
   const members = useMemo(() => (g && contacts.data && orgs.data ? membersOf(g, contacts.data, orgs.data).sort((a, b) => a.display_name.localeCompare(b.display_name)) : []), [g, contacts.data, orgs.data]);
+  const { rows, pager } = usePaged(members, id);
   if (failed)
     return (
       <>
@@ -84,25 +85,20 @@ export function GroupPage() {
           </>
         }
       />
-      <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="-mt-2 mb-5 flex flex-wrap items-center gap-3">
         <GroupDot colour={g.colour} className="size-3.5" />
         <Badge tone={g.kind === "dynamic" ? "info" : "neutral"}>{t(g.kind === "dynamic" ? "kindSegment" : "kindList")}</Badge>
         <span className="text-sm text-fg-muted">{formatNumber(members.length)} {t("membersWord", { count: members.length })}</span>
         {g.kind === "dynamic" && g.rules && <span className="text-sm text-fg">{ruleText(g.rules)}</span>}
       </div>
-      <div className="flex flex-col gap-6">
-        {members.length > 0 && (
-          <Container title={t("reachTitle")}>
-            <ReachStrip contacts={members} />
-          </Container>
-        )}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Container title={t("membersTitle")} description={g.kind === "dynamic" ? t("segmentMembersNote") : undefined} flush>
           {members.length === 0 ? (
             <EmptyState icon={Users} title={t("noMembers")} description={g.kind === "dynamic" ? t("noMembersSegment") : t("noMembersBody")} />
           ) : (
             <ul className="divide-y divide-line">
-              {members.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5">
+              {rows.map((c) => (
+                <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-2">
                   <Avatar name={c.display_name} size="sm" />
                   <div className="min-w-0 flex-1">
                     <Link to={`/broadcast/contacts/${c.id}`} className="font-medium text-link hover:underline">
@@ -116,7 +112,13 @@ export function GroupPage() {
               ))}
             </ul>
           )}
+          {members.length > 0 && <Pager {...pager} noun={t("contactsNoun")} />}
         </Container>
+        {members.length > 0 && (
+          <Container title={t("reachTitle")} className="max-xl:order-first">
+            <ReachStrip contacts={members} />
+          </Container>
+        )}
       </div>
       <GroupForm open={editing} group={g} onClose={() => setEditing(false)} />
       {g.kind === "static" && <AddMembers open={adding} group={g} contacts={contacts.data} onClose={() => setAdding(false)} />}

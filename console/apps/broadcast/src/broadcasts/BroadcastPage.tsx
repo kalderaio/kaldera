@@ -16,7 +16,7 @@ import { fmt, useBT } from "../text";
 import { DeliveryOverTime, FailureReasons, Funnel, KeyFigures } from "./Analytics";
 import { RecipientsTable } from "./Recipients";
 
-type Tab = "delivery" | "recipients" | "message" | "details";
+type Tab = "delivery" | "recipients" | "message";
 
 export function BroadcastPage() {
   const t = useBT();
@@ -45,7 +45,7 @@ function Detail({ b }: { b: Broadcast }) {
   const del = useDeleteBroadcast();
   const settings = useSettings();
   const channels = useChannels();
-  const [tab, setTab] = useState<Tab>(launched ? "delivery" : "message");
+  const [tab, setTab] = useState<Tab>(launched && b.totals.total > 0 ? "delivery" : "message");
   const [confirm, setConfirm] = useState<null | "cancel" | "retry" | "send" | "delete">(null);
   const [deciding, setDeciding] = useState<null | "approve" | "reject">(null);
   const list: Recipient[] = recipients.data?.recipients ?? [];
@@ -65,8 +65,7 @@ function Detail({ b }: { b: Broadcast }) {
   const start = Date.parse(b.held_until ?? b.scheduled_at ?? b.sent_at ?? b.updated_at);
   const tabs: { id: Tab; label: string }[] = [
     ...(launched ? [{ id: "delivery" as const, label: t("tabDelivery") }, { id: "recipients" as const, label: t("tabRecipients", { count: b.recipient_count }) }] : []),
-    { id: "message", label: t("tabMessage") },
-    { id: "details", label: t("tabDetails") },
+    { id: "message", label: t("tabMessageDetails") },
   ];
   const canSend = perms.can("broadcast.messages.send");
   const approvalNeeded = settings.data ? needsApproval(b.priority, settings.data) : true;
@@ -130,7 +129,7 @@ function Detail({ b }: { b: Broadcast }) {
           </>
         }
       />
-      <div className="mb-6 flex flex-wrap items-center gap-3">
+      <div className="-mt-2 mb-5 flex flex-wrap items-center gap-3">
         <PriorityBadge priority={b.priority} size="md" />
         <BroadcastStatusBadge status={b.status} />
         <ChannelIcons channels={b.channels} />
@@ -138,19 +137,17 @@ function Detail({ b }: { b: Broadcast }) {
         {b.fallback_sms && <span className="text-xs text-fg-muted">{t("fallbackOn")}</span>}
       </div>
       <Banners b={b} onDecide={setDeciding} />
-      {launched && (
-        <div className="mb-6 flex flex-col gap-3">
+      {launched && b.totals.total > 0 && (
+        <section aria-label={t("tabDelivery")} className="mb-5 flex flex-col gap-4 rounded-xl border border-line bg-surface px-5 py-4 shadow-card">
           <KeyFigures b={b} />
-          {b.totals.total > 0 && (
-            <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface px-5 py-4 shadow-card">
-              <DeliveryBar stats={b.totals} label={b.title} height="h-3" />
-              <DeliveryLegend />
-            </div>
-          )}
-        </div>
+          <div className="flex flex-col gap-2">
+            <DeliveryBar stats={b.totals} label={b.title} height="h-2.5" />
+            <DeliveryLegend />
+          </div>
+        </section>
       )}
-      <Tabs label={t("broadcastSections")} tabs={tabs} value={tab} onChange={setTab} panelId={panel} />
-      <div role="tabpanel" id={panel} aria-labelledby={tabId(panel, tab)} className="pt-5">
+      {tabs.length > 1 && <Tabs label={t("broadcastSections")} tabs={tabs} value={tab} onChange={setTab} panelId={panel} />}
+      <div {...(tabs.length > 1 ? { role: "tabpanel", id: panel, "aria-labelledby": tabId(panel, tab), className: "pt-5" } : {})}>
         {tab === "delivery" ? (
           recipients.isPending ? (
             <Loading />
@@ -168,14 +165,13 @@ function Detail({ b }: { b: Broadcast }) {
           )
         ) : tab === "recipients" ? (
           recipients.isPending ? <Loading /> : recipients.isError ? <ErrorState error={recipients.error} onRetry={() => recipients.refetch()} /> : <RecipientsTable recipients={list} excluded={recipients.data.excluded} />
-        ) : tab === "message" ? (
-          <div className="max-w-2xl">
+        ) : (
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
             <Container title={t("previewTitle")}>
               <PreviewPanel variants={b.content} channels={b.channels} values={b.variables} languageMode={b.language_mode} />
             </Container>
+            <Details b={b} />
           </div>
-        ) : (
-          <Details b={b} />
         )}
       </div>
       <ConfirmDialog
@@ -267,7 +263,7 @@ function Banners({ b, onDecide }: { b: Broadcast; onDecide: (m: "approve" | "rej
     );
   if (b.status === "scheduled" && !b.held_until && b.scheduled_at) out.push(<Flashbar key="s" tone="info" title={t("scheduledBanner", { when: fmt.dateTime(b.scheduled_at), tz: t(`tz_${b.timezone.replace("/", "_") as "UTC"}`) })} />);
   if (b.cancelled_at) out.push(<Flashbar key="c" tone="warn" title={t("cancelledBanner", { who: b.cancelled_by, when: fmt.dateTime(b.cancelled_at) })} />);
-  return out.length ? <div className="mb-6 flex flex-col gap-3">{out}</div> : null;
+  return out.length ? <div className="mb-5 flex flex-col gap-3">{out}</div> : null;
 }
 
 function Details({ b }: { b: Broadcast }) {
@@ -275,7 +271,7 @@ function Details({ b }: { b: Broadcast }) {
   const groups = useGroups();
   const orgs = useOrganisations();
   const row = (k: string, v: React.ReactNode) => (
-    <div className="grid gap-1 py-2 sm:grid-cols-[12rem_minmax(0,1fr)]">
+    <div className="grid gap-1 py-1.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
       <dt className="text-xs font-medium text-fg-muted">{k}</dt>
       <dd className="min-w-0 break-words text-sm text-fg">{v}</dd>
     </div>
@@ -288,7 +284,7 @@ function Details({ b }: { b: Broadcast }) {
     b.cancelled_at && { at: b.cancelled_at, text: t("evCancelled", { who: b.cancelled_by }) },
   ].filter((x): x is { at: string; text: string } => !!x);
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
+    <div className="flex min-w-0 flex-col gap-5">
       <Container title={t("audienceTitle")}>
         <dl className="divide-y divide-line">
           {row(

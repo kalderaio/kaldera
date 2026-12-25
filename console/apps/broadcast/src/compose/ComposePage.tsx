@@ -144,26 +144,28 @@ function Composer({ existing, tz, assistant }: { existing: Broadcast | undefined
       {existing?.review?.decision === "rejected" && existing.status === "draft" && (
         <p className="mb-4 rounded-lg border border-bad/40 bg-bad-soft px-4 py-2 text-sm text-fg">{t("returnedNote", { who: existing.review.by, comment: existing.review.comment })}</p>
       )}
-      <section aria-label={t("basics")} className="mb-6 flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 shadow-card">
-        <Field label={t("fTitle")} hint={t("fTitleHint")} error={tried && !d.title.trim() ? t("errTitle") : null}>
-          <Input value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
-        </Field>
-        <fieldset>
-          <legend className="mb-2 text-xs font-medium text-fg">{t("fPriority")}</legend>
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            {PRIORITIES.map((p) => (
-              <label key={p} className={clsx("flex cursor-pointer flex-col gap-1.5 rounded-lg border p-3", d.priority === p ? "border-accent bg-accent-soft/50 ring-1 ring-accent" : "border-line hover:bg-surface-2")}>
-                <span className="flex items-center gap-2">
-                  <input type="radio" name="priority" className="size-4 accent-accent" checked={d.priority === p} onChange={() => setPriority(p)} />
+      <section aria-label={t("basics")} className="mb-5 rounded-xl border border-line bg-surface shadow-card">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-4 px-5 py-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <Field label={t("fTitle")} hint={t("fTitleHint")} error={tried && !d.title.trim() ? t("errTitle") : null}>
+            <Input value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
+          </Field>
+          <fieldset aria-describedby="priority-about" className="min-w-0">
+            <legend className="mb-1.5 text-xs font-medium text-fg">{t("fPriority")}</legend>
+            <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:flex sm:flex-wrap">
+              {PRIORITIES.map((p) => (
+                <label key={p} title={t(`prd_${p}`)} className={clsx("flex min-h-8 cursor-pointer items-center gap-2 rounded-lg border px-2.5 max-lg:min-h-11", d.priority === p ? "border-accent bg-accent-soft/50 ring-1 ring-accent" : "border-line hover:bg-surface-2")}>
+                  <input type="radio" name="priority" className="size-4 shrink-0 accent-accent" checked={d.priority === p} onChange={() => setPriority(p)} />
                   <PriorityBadge priority={p} />
-                </span>
-                <span className="text-xs text-fg-muted">{t(`prd_${p}`)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+                </label>
+              ))}
+            </div>
+            <p id="priority-about" aria-live="polite" className="mt-1.5 text-xs text-fg-muted">
+              {t(`prd_${d.priority}`)}
+            </p>
+          </fieldset>
+        </div>
+        <SummaryStrip draft={d} preview={preview.data ?? null} loading={preview.isFetching} />
       </section>
-      <SummaryStrip draft={d} preview={preview.data ?? null} loading={preview.isFetching} />
       <Stepper steps={STEPS.map((s) => ({ id: s, label: t(`step_${s}`) }))} current={step} onSelect={(s) => setStep(s as Step)} />
       {preview.isError && <ErrorState error={preview.error} onRetry={() => preview.refetch()} />}
       {step === "audience" ? (
@@ -175,7 +177,7 @@ function Composer({ existing, tz, assistant }: { existing: Broadcast | undefined
       ) : (
         <ReviewStep draft={d} onChange={setD} preview={preview.data ?? null} template={template} persist={persist} existing={existing} dirty={dirty} />
       )}
-      <div className="mt-6 flex flex-wrap justify-between gap-3 border-t border-line pt-4">
+      <div className="sticky bottom-0 z-10 mt-5 flex flex-wrap justify-between gap-3 rounded-t-xl border border-b-0 border-line bg-surface px-4 py-3 shadow-card">
         <Button variant="ghost" disabled={at === 0} onClick={() => setStep(STEPS[at - 1]!)}>
           {t("back")}
         </Button>

@@ -7,7 +7,7 @@ export function Stepper({ steps, current, onSelect }: { steps: { id: string; lab
   const t = useBT();
   const at = steps.findIndex((s) => s.id === current);
   return (
-    <nav aria-label={t("steps")} className="mb-6">
+    <nav aria-label={t("steps")} className="mb-4">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-2">
         {steps.map((s, i) => {
           const done = i < at;

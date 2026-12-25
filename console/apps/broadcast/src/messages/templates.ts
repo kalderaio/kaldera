@@ -3,6 +3,10 @@ export const templatesMessages = {
   en: {
     templatesTitle: "Templates",
     templatesDescription: "Reviewed wording for recurring messages, in each language and channel, with variables filled in when sent.",
+    searchTemplates: "Search templates",
+    templatesNoun: "templates",
+    colCoverage: "Written for",
+    colWaApproval: "WhatsApp approval",
     templatesByStatus: "Templates by review state",
     newTemplate: "New template",
     newTemplateDescription: "Write the message once per language, for each channel you will use.",
@@ -108,6 +112,10 @@ export const templatesMessages = {
   id: {
     templatesTitle: "Templat",
     templatesDescription: "Kata-kata yang sudah ditinjau untuk pesan berulang, di setiap bahasa dan kanal, dengan variabel yang diisi saat dikirim.",
+    searchTemplates: "Cari templat",
+    templatesNoun: "templat",
+    colCoverage: "Ditulis untuk",
+    colWaApproval: "Persetujuan WhatsApp",
     templatesByStatus: "Templat menurut status tinjauan",
     newTemplate: "Templat baru",
     newTemplateDescription: "Tulis pesan sekali untuk setiap bahasa, untuk setiap kanal yang akan dipakai.",

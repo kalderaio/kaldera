@@ -1,21 +1,22 @@
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
-import { Megaphone, Search } from "lucide-react";
-import { buttonClass, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
+import { Megaphone } from "lucide-react";
+import { buttonClass, EmptyState, ErrorState, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
 import { useBroadcasts } from "../api/hooks";
-import { BROADCAST_STATUSES, PRIORITIES, type Broadcast, type BroadcastStatus } from "../api/schemas";
+import { PRIORITIES, type Broadcast, type BroadcastStatus } from "../api/schemas";
 import { deliveryRate } from "../model/delivery";
+import { CELL, HEAD, ListPanel, SearchBox, StageFilter } from "../shared/list";
 import { usePerms } from "../shared/perms";
 import { BroadcastStatusBadge, ChannelIcons, DeliveryBar, DeliveryLegend, PriorityBadge } from "../shared/ui";
 import { fmt, useBT } from "../text";
 
-const LANES: { key: string; statuses: BroadcastStatus[]; tone: string }[] = [
-  { key: "draft", statuses: ["draft"], tone: "border-line" },
-  { key: "pending_approval", statuses: ["pending_approval", "approved"], tone: "border-warn/50" },
-  { key: "scheduled", statuses: ["scheduled"], tone: "border-info/50" },
-  { key: "sending", statuses: ["sending"], tone: "border-accent/60" },
-  { key: "sent", statuses: ["sent"], tone: "border-ok/50" },
-  { key: "failed", statuses: ["failed", "cancelled"], tone: "border-bad/40" },
+const LANES: { key: string; statuses: BroadcastStatus[]; tone?: "warn" | "bad" }[] = [
+  { key: "draft", statuses: ["draft"] },
+  { key: "pending_approval", statuses: ["pending_approval", "approved"], tone: "warn" },
+  { key: "scheduled", statuses: ["scheduled"] },
+  { key: "sending", statuses: ["sending"] },
+  { key: "sent", statuses: ["sent"] },
+  { key: "failed", statuses: ["failed", "cancelled"], tone: "bad" },
 ];
 
 export const whenOf = (b: Broadcast) => b.scheduled_at ?? b.sent_at ?? b.updated_at;
@@ -63,82 +64,92 @@ export function BroadcastsPage() {
       ) : broadcasts.isError ? (
         <ErrorState error={broadcasts.error} onRetry={() => broadcasts.refetch()} />
       ) : (
-        <div className="flex flex-col gap-6">
-          <ol aria-label={t("lifecycle")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-            {LANES.map((l) => {
-              const n = all.filter((b) => l.statuses.includes(b.status)).length;
-              const on = status === l.key;
-              return (
-                <li key={l.key}>
-                  <button
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => set("status", on ? "" : l.key)}
-                    className={clsx("flex w-full flex-col gap-1 rounded-xl border-2 bg-surface p-3 text-start shadow-card hover:bg-surface-2", on ? "border-accent" : l.tone)}
-                  >
-                    <span className="text-xs font-medium text-fg-muted">{t(`lane_${l.key as "draft"}`)}</span>
-                    <span className="type-figure text-2xl text-fg">{fmt.num(n)}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <section aria-label={t("broadcastsTitle")} className="rounded-xl border border-line bg-surface shadow-card">
-            <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
-              <div className="relative min-w-48 flex-1 md:max-w-md">
-                <Search aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
-                <input type="search" aria-label={t("searchBroadcasts")} placeholder={t("searchBroadcasts")} value={q} onChange={(e) => set("q", e.target.value)} className={clsx(inputClass, "ps-9")} />
-              </div>
+        <ListPanel
+          label={t("broadcastsTitle")}
+          stages={
+            <StageFilter
+              label={t("lifecycle")}
+              all={all.length}
+              value={status}
+              onChange={(v) => set("status", v)}
+              stages={LANES.map((l) => ({ key: l.key, label: t(`lane_${l.key as "draft"}`), count: all.filter((b) => l.statuses.includes(b.status)).length, tone: l.tone }))}
+            />
+          }
+          filters={
+            <>
+              <SearchBox label={t("searchBroadcasts")} value={q} onChange={(v) => set("q", v)} />
               <Select width="auto" aria-label={t("fPriority")} value={priority} onChange={(e) => set("priority", e.target.value)} options={[{ value: "", label: t("anyPriority") }, ...PRIORITIES.map((p) => ({ value: p, label: t(`pr_${p}`) }))]} />
-              <Select width="auto" aria-label={t("statusLabel")} value={lane ? "" : status} onChange={(e) => set("status", e.target.value)} options={[{ value: "", label: t("anyStatus") }, ...BROADCAST_STATUSES.map((s) => ({ value: s, label: t(`st_${s}`) }))]} />
-              <div className="ms-auto max-md:hidden">
+              <div className="ms-auto max-lg:hidden">
                 <DeliveryLegend />
               </div>
-            </div>
-            {list.length === 0 ? (
-              <EmptyState icon={Megaphone} title={all.length ? t("noMatchingBroadcasts") : t("noBroadcastsYet")} description={all.length ? t("noMatchingContactsBody") : t("noBroadcastsBody")} />
-            ) : (
-              <ul className="divide-y divide-line">
-                {rows.map((b) => (
-                  <li key={b.id} className="grid gap-x-6 gap-y-2 px-4 py-3.5 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)]">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <PriorityBadge priority={b.priority} />
-                        <Link to={`/broadcast/broadcasts/${b.id}`} className="min-w-0 truncate font-medium text-link hover:underline">
+            </>
+          }
+        >
+          {list.length === 0 ? (
+            <EmptyState icon={Megaphone} title={all.length ? t("noMatchingBroadcasts") : t("noBroadcastsYet")} description={all.length ? t("noMatchingContactsBody") : t("noBroadcastsBody")} />
+          ) : (
+            <div className="relative overflow-x-auto">
+              <table aria-label={t("broadcastsTitle")} className="w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col" className={HEAD}>{t("colBroadcast")}</th>
+                    <th scope="col" className={clsx(HEAD, "max-lg:hidden")}>{t("fPriority")}</th>
+                    <th scope="col" className={HEAD}>{t("statusLabel")}</th>
+                    <th scope="col" className={clsx(HEAD, "max-xl:hidden")}>{t("sumChannels")}</th>
+                    <th scope="col" className={clsx(HEAD, "max-md:hidden")}>{t("colWhen")}</th>
+                    <th scope="col" className={clsx(HEAD, "w-[26%] max-md:hidden")}>{t("colDelivery")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((b) => (
+                    <tr key={b.id} className="hover:bg-surface-2/60">
+                      <th scope="row" className={clsx(CELL, "min-w-52")}>
+                        <Link to={`/broadcast/broadcasts/${b.id}`} className="font-medium text-link hover:underline">
                           {b.title}
                         </Link>
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-muted">
-                        <BroadcastStatusBadge status={b.status} />
-                        <ChannelIcons channels={b.channels} />
-                        <span>{b.status === "scheduled" ? t("scheduledFor", { when: fmt.dateTime(whenOf(b)) }) : fmt.dateTime(whenOf(b))}</span>
-                        <span>{b.created_by}</span>
-                      </div>
-                    </div>
-                    <div className="flex min-w-0 flex-col justify-center gap-1.5">
-                      {b.totals.total > b.totals.cancelled ? (
-                        <>
-                          <DeliveryBar stats={b.totals} label={b.title} />
-                          <div className="flex flex-wrap justify-between gap-x-3 text-xs tabular-nums text-fg-muted">
-                            <span>{t("deliveredOf", { delivered: fmt.num(b.totals.delivered), total: fmt.num(b.totals.total - b.totals.cancelled) })}</span>
-                            <span>
-                              {fmt.pct(deliveryRate(b.totals))}%{b.totals.failed > 0 && ` · ${t("failedN", { count: b.totals.failed })}`}
-                              {b.request_ack && ` · ${t("acksN", { count: b.acknowledged })}`}
-                            </span>
-                          </div>
-                        </>
-                      ) : (
-                        <span className="text-xs text-fg-muted">{b.status === "pending_approval" ? t("waitingFor", { who: b.submitted_by }) : b.status === "cancelled" ? t("cancelledBeforeSending") : t("notSentYet")}</span>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {list.length > 0 && <Pager {...pager} noun={t("broadcastsNoun")} />}
-          </section>
-        </div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-muted">
+                          <span className="lg:hidden"><PriorityBadge priority={b.priority} /></span>
+                          <span>{b.created_by}</span>
+                          <span className="md:hidden">{fmt.dateTime(whenOf(b))}</span>
+                        </div>
+                      </th>
+                      <td className={clsx(CELL, "max-lg:hidden")}><PriorityBadge priority={b.priority} /></td>
+                      <td className={clsx(CELL, "md:whitespace-nowrap")}><BroadcastStatusBadge status={b.status} /></td>
+                      <td className={clsx(CELL, "max-xl:hidden")}><ChannelIcons channels={b.channels} /></td>
+                      <td className={clsx(CELL, "whitespace-nowrap tabular-nums text-fg-muted max-md:hidden")}>{fmt.dateTime(whenOf(b))}</td>
+                      <td className={clsx(CELL, "max-md:hidden")}>
+                        <Delivery b={b} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {list.length > 0 && <Pager {...pager} noun={t("broadcastsNoun")} />}
+        </ListPanel>
       )}
     </>
+  );
+}
+
+function Delivery({ b }: { b: Broadcast }) {
+  const t = useBT();
+  if (b.totals.total <= b.totals.cancelled)
+    return <span className="text-xs text-fg-muted">{b.status === "pending_approval" ? t("waitingFor", { who: b.submitted_by }) : b.status === "cancelled" ? t("cancelledBeforeSending") : t("notSentYet")}</span>;
+  return (
+    <div className="flex flex-col gap-1">
+      <DeliveryBar stats={b.totals} label={b.title} />
+      <div className="flex flex-wrap justify-between gap-x-3 text-xs tabular-nums text-fg-muted">
+        <span>
+          {t("deliveredOf", { delivered: fmt.num(b.totals.delivered), total: fmt.num(b.totals.total - b.totals.cancelled) })} · {fmt.pct(deliveryRate(b.totals))}%
+        </span>
+        <span>
+          {b.totals.failed > 0 && <span className="text-bad">{t("failedN", { count: b.totals.failed })}</span>}
+          {b.totals.failed > 0 && b.request_ack && " · "}
+          {b.request_ack && t("acksN", { count: b.acknowledged })}
+        </span>
+      </div>
+    </div>
   );
 }
