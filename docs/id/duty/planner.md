@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/planner.md version 6b25c61862eb -->
+<!-- Translated from ../../duty/planner.md version 66d9a9654545 -->
 
 # Perencana
 
@@ -37,6 +37,8 @@ stasiun, jenis, prioritas, tenggat, dan rencana. Sekumpulan saringan dapat disim
   akan meminta alasannya.
 - **Memindahkan tenggatnya:** seret tugas ke hari lain di kalender, atau ubah tanggalnya di dalam tugas. Jika isi suatu
   hari tidak muat, "+N lagi" membuka minggu itu.
+- **Melihat tanggal lain di lini masa:** gulir ke samping atau seret baris tanggal. Hari berlanjut melewati tugas ke dua
+  arah, hingga sekitar dua tahun. "Hari ini" mengembalikan tampilan ke hari ini.
 
 | Tombol | Fungsinya |
 |---|---|

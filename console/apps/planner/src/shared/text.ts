@@ -12,6 +12,7 @@ export const fmt = {
   weekdayLong: (d: Day) => formatDateTime(parseDay(d), { weekday: "long", day: "numeric", month: "long" }),
   month: (d: Day) => formatDateTime(parseDay(d), { month: "long", year: "numeric" }),
   monthShort: (d: Day) => formatDateTime(parseDay(d), { month: "short" }),
+  monthYear: (d: Day) => formatDateTime(parseDay(d), { month: "short", year: "numeric" }),
   dateTime: (iso: string) => formatDateTime(iso, { dateStyle: "medium", timeStyle: "short" }),
   ago: (iso: string) => formatRelative(iso),
   hours: (h: number) => formatNumber(h, { maximumFractionDigits: 1 }),

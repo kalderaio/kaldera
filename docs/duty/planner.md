@@ -34,6 +34,8 @@ of filters can be saved as a view.
   for the reason.
 - **Move its due date:** drag it to another day in the calendar, or edit the date in the task. When a day holds more
   than fits, "+N more" opens that week.
+- **Look at other dates in the timeline:** scroll sideways or drag the row of dates. The days go on past the tasks in
+  both directions, up to about two years. "Today" goes back.
 
 | Key | What it does |
 |---|---|

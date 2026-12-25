@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { Link, type LinkProps } from "react-router";
+import { Button } from "@openkaldera/ui";
 import { addDays, daysBetween, parseDay, type Day } from "../model/dates";
 import { AvatarStack } from "./bits";
 import { TaskLink } from "./taskActions";
@@ -43,17 +44,30 @@ export const GANTT_ZOOMS = ["day", "week", "month"] as const;
 export type GanttZoom = (typeof GANTT_ZOOMS)[number];
 const DAY_WIDTH: Record<GanttZoom, number> = { day: 28, week: 14, month: 5 };
 
+/** Days added at an end when the view comes near it, about a screenful, and the most each end grows to. */
+const MORE_DAYS: Record<GanttZoom, number> = { day: 35, week: 70, month: 190 };
+const MOST_DAYS = 760;
+const NEAR_EDGE = 240;
+
 /**
  * Bars on a day axis with dependency arrows, the critical path, baselines and a line for today. The bars are links
  * named with their dates; the drawing around them is decoration. The dates and the names stay in view while it
- * scrolls. Without `zoom` the whole range fits the width where it can. The height is its parent's with `fill`, else
+ * scrolls. With `zoom` the days go on past the rows as it scrolls, and the date row can be dragged. Without it the
+ * whole range fits the width where it can. The height is its parent's with `fill`, else
  * up to most of the window.
  */
-export function Gantt({ rows, range, todayDay, label, zoom, fill }: { rows: GanttRow[]; range: { from: Day; to: Day }; todayDay: Day; label: string; zoom?: GanttZoom; fill?: boolean }) {
+export function Gantt({ rows, range: span, todayDay, label, zoom, fill }: { rows: GanttRow[]; range: { from: Day; to: Day }; todayDay: Day; label: string; zoom?: GanttZoom; fill?: boolean }) {
   const t = usePT();
+  const [more, setMore] = useState({ before: 0, after: 0 });
+  const range = zoom ? { from: addDays(span.from, -more.before), to: addDays(span.to, more.after) } : span;
   const days = daysBetween(range.from, range.to) + 1;
   const scroller = useRef<HTMLElement>(null);
-  const names = useRef<HTMLUListElement>(null);
+  const names = useRef<HTMLDivElement>(null);
+  const drawn = useRef<{ from: Day; dayW: number } | null>(null);
+  const opened = useRef(false);
+  // The browser cuts scrollLeft short when the drawing narrows, before the effect below can read it.
+  const left = useRef(0);
+  const drag = useRef<{ x: number; left: number } | null>(null);
   const [room, setRoom] = useState(0);
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -69,25 +83,74 @@ export function Gantt({ rows, range, todayDay, label, zoom, fill }: { rows: Gant
   const width = days * dayW;
   const x = (d: Day) => daysBetween(range.from, d) * dayW;
   const index = new Map(rows.map((r, i) => [r.id, i]));
-  const ticks: { day: Day; major: boolean }[] = [];
+  const ticks: Day[] = [];
+  const months: Day[] = [];
   for (let d = range.from; d <= range.to; d = addDays(d, 1)) {
     const first = d.endsWith("-01");
     const monday = parseDay(d).getDay() === 1;
     const crowded = dayW < 22 && monday && Number(d.slice(8)) <= 3 && !first;
-    if (dayW >= 22 || first || (dayW >= 5 && monday && !crowded)) ticks.push({ day: d, major: first || d === range.from });
+    if (dayW >= 22 || first || (dayW >= 5 && monday && !crowded)) ticks.push(d);
+    if (first || d === range.from) months.push(d);
   }
   const height = HEAD + rows.length * ROW;
   const todayX = todayDay >= range.from && todayDay <= range.to ? x(todayDay) + dayW / 2 : null;
-  // Open on today, with a little of the past in view.
-  useEffect(() => {
+  const view = () => (scroller.current?.clientWidth ?? 0) - (names.current?.offsetWidth ?? 0);
+  // A little of the past stays in view.
+  const place = (px: number) => {
+    if (!scroller.current) return;
+    scroller.current.scrollLeft = px;
+    left.current = scroller.current.scrollLeft;
+  };
+  const toToday = () => {
+    if (todayX !== null) place(Math.max(0, todayX - view() / 3));
+  };
+  const grow = () => {
     const el = scroller.current;
-    if (el && todayX !== null) el.scrollLeft = Math.max(0, todayX - (el.clientWidth - (names.current?.offsetWidth ?? 0)) / 3);
-  }, [todayX]);
+    if (!el || !zoom || el.clientWidth === 0) return false;
+    const before = el.scrollLeft < NEAR_EDGE && more.before < MOST_DAYS;
+    const after = el.scrollWidth - el.clientWidth - el.scrollLeft < NEAR_EDGE && more.after < MOST_DAYS;
+    if (before || after) setMore({ before: more.before + (before ? MORE_DAYS[zoom] : 0), after: more.after + (after ? MORE_DAYS[zoom] : 0) });
+    return before || after;
+  };
+  // Opens on today. Afterwards the days in view stay put when days are added at the start or the zoom changes.
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const was = drawn.current;
+    drawn.current = { from: range.from, dayW };
+    if (!was || !zoom || !opened.current) toToday();
+    else if (was.from !== range.from || was.dayW !== dayW) {
+      const half = view() / 2;
+      place(((left.current + half) / was.dayW + daysBetween(range.from, was.from)) * dayW - half);
+    }
+    if (!grow()) opened.current = true;
+  }, [range.from, range.to, dayW, zoom]);
+  const panning = zoom && {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || !scroller.current) return;
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = { x: e.clientX, left: scroller.current.scrollLeft };
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const el = scroller.current;
+      if (!drag.current || !el) return;
+      el.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
+      drag.current = { x: e.clientX, left: el.scrollLeft };
+    },
+    onLostPointerCapture: () => (drag.current = null),
+  };
 
   return (
-    <figure ref={scroller} aria-label={label} className={clsx("relative m-0 flex min-w-0 overflow-auto [scrollbar-width:thin] [scroll-padding:2.5rem_1rem_1rem_9.5rem] sm:[scroll-padding-inline-start:16.5rem]", fill ? "max-lg:max-h-[75dvh] lg:min-h-0 lg:flex-1" : "max-h-[70dvh]")}>
-      <ul ref={names} className="sticky start-0 z-[5] h-fit w-36 shrink-0 border-e border-line bg-surface sm:w-64" aria-hidden>
-        <li className="sticky top-0 z-[1] border-b border-line bg-surface" style={{ height: HEAD }} />
+    <figure ref={scroller} onScroll={(e) => {
+      left.current = e.currentTarget.scrollLeft;
+      grow();
+    }} aria-label={label} className={clsx("relative m-0 flex min-w-0 overflow-auto [scrollbar-width:thin] [scroll-padding:2.5rem_1rem_1rem_9.5rem] sm:[scroll-padding-inline-start:16.5rem]", fill ? "max-lg:max-h-[75dvh] lg:min-h-0 lg:flex-1" : "max-h-[70dvh]")}>
+      <div ref={names} className="sticky start-0 z-[5] h-fit w-36 shrink-0 border-e border-line bg-surface sm:w-64">
+        <div className="sticky top-0 z-[1] flex items-center justify-end border-b border-line bg-surface px-2" style={{ height: HEAD }}>
+          {zoom && <Button size="sm" variant="ghost" onClick={toToday}>{t("todayShort")}</Button>}
+        </div>
+        <ul aria-hidden>
         {rows.map((r) => (
           <li key={r.id} title={r.label} className="flex items-center gap-2 border-b border-line/60 px-3" style={{ height: ROW }}>
             <span className="flex min-w-0 flex-1 flex-col [&>span]:leading-4">
@@ -97,14 +160,19 @@ export function Gantt({ rows, range, todayDay, label, zoom, fill }: { rows: Gant
             {!!r.people?.length && <span className="hidden shrink-0 sm:block"><AvatarStack emails={r.people} size="xs" max={2} /></span>}
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
       <div className="shrink-0">
         <div className="relative" style={{ width, height }}>
-          <div aria-hidden className="sticky top-0 z-[4] border-b border-line bg-surface" style={{ height: HEAD }}>
-            {ticks.map((tk) => (
-              <span key={tk.day} className="absolute top-0 h-full border-s border-line/70" style={{ left: x(tk.day) }}>
-                {tk.major && <span className="absolute start-1 top-1 whitespace-nowrap text-xs font-medium text-fg-muted">{fmt.monthShort(tk.day)}</span>}
-                {dayW >= 14 && <span className="absolute bottom-1 start-1 text-xs tabular-nums text-fg-subtle">{Number(tk.day.slice(8))}</span>}
+          <div aria-hidden {...panning} className={clsx("sticky top-0 z-[4] border-b border-line bg-surface", zoom && "cursor-grab select-none active:cursor-grabbing")} style={{ height: HEAD }}>
+            {ticks.map((d) => (
+              <span key={d} className="absolute top-0 h-full border-s border-line/70" style={{ left: x(d) }}>
+                {dayW >= 14 && <span className="absolute bottom-1 start-1 text-xs tabular-nums text-fg-subtle">{Number(d.slice(8))}</span>}
+              </span>
+            ))}
+            {months.map((d, i) => (
+              <span key={d} className="absolute top-1 overflow-clip whitespace-nowrap text-xs font-medium text-fg-muted" style={{ left: x(d), width: (i + 1 < months.length ? x(months[i + 1]!) : width) - x(d) }}>
+                <span className="sticky start-36 inline-block px-1 sm:start-64">{fmt.monthYear(d)}</span>
               </span>
             ))}
             {todayX !== null && <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap rounded bg-bad px-1 text-xs font-medium text-bad-fg" style={{ left: todayX }}>{t("todayShort")}</span>}
