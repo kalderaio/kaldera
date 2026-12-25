@@ -1,4 +1,4 @@
-<!-- Translated from ../../console/overview.md version c96b2404033a -->
+<!-- Translated from ../../console/overview.md version 89f5e683772f -->
 
 # Konsol
 
@@ -97,6 +97,7 @@ mengimpor aplikasi lain.
 | Kesehatan layanan | `/services` | Layanan data |
 | Aliran peristiwa | `/event-streams` | Layanan data |
 | Penyimpanan | `/storage` | Layanan data |
+| Erupsi | `/eruption` | Aplikasi |
 | Peristiwa seismik | `/picker` | Aplikasi |
 | Penilaian aktivitas | `/assessment` | Aplikasi |
 | Amplitudo & spektrum | `/rsam` | Aplikasi |

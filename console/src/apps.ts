@@ -8,6 +8,7 @@ import { app as audit } from "@openkaldera/app-audit";
 import { app as cameras } from "@openkaldera/app-cameras";
 import { app as catalog } from "@openkaldera/app-catalog";
 import { app as data } from "@openkaldera/app-data";
+import { app as eruption } from "@openkaldera/app-eruption";
 import { app as eventStreams } from "@openkaldera/app-event-streams";
 import { app as help } from "@openkaldera/app-help";
 import { app as helloWorld } from "@openkaldera/app-hello-world";
@@ -48,6 +49,7 @@ import { app as twin } from "@openkaldera/app-twin";
  */
 export const FIRST_PARTY_APPS: AppDefinition[] = [
   overview,
+  eruption,
   network,
   twin,
   gateways,

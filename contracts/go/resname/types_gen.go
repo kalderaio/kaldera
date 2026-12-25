@@ -29,6 +29,7 @@ var Types = []Type{
 	{Name: "event_type", Service: "events", Pattern: "eventTypes/{event_type}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
 	{Name: "assessment", Service: "events", Pattern: "assessments/{assessment}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
 	{Name: "alert", Service: "events", Pattern: "alerts/{alert}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
+	{Name: "eruption", Service: "events", Pattern: "eruptions/{eruption}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
 	{Name: "relocation", Service: "events", Pattern: "catalogues/{catalogue}/relocations/{relocation}", Parents: []string{"catalogue"}, Authz: "", AuthzID: ""},
 	{Name: "feed", Service: "live", Pattern: "feeds/{feed}", Parents: []string{"site"}, Authz: "feed", AuthzID: ""},
 	{Name: "program", Service: "fleet", Pattern: "programs/{program}", Parents: []string{"platform"}, Authz: "program", AuthzID: ""},

@@ -117,6 +117,7 @@ export function GeoMap({
   extent,
   reach = 0,
   onPick,
+  height,
 }: {
   label: string;
   points: MapPoint[];
@@ -134,6 +135,8 @@ export function GeoMap({
   reach?: number;
   /** Clicking the map gives the position under the pointer. Offer coordinate fields too: this has no keyboard equivalent. */
   onPick?: (at: LonLat) => void;
+  /** Height in CSS pixels, to fill a box; the map keeps its own proportions when left out. */
+  height?: number;
 }) {
   const helpId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -153,7 +156,7 @@ export function GeoMap({
   }, []);
   const u = Math.max(0.6, Math.min(3, W / px));
   // Narrow screens get a taller map, so the network is not squeezed into a strip.
-  const H = px < 560 ? 860 : 560;
+  const H = height ? Math.max(240, Math.round((W * height) / px)) : px < 560 ? 860 : 560;
 
   const base = useMemo(() => {
     const extra = extent ?? [];

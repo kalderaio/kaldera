@@ -321,6 +321,20 @@
     "type": "catalogue",
     "relation": "owner"
   },
+  "events.eruptions.declare": {
+    "type": "catalogue",
+    "relation": "analyst",
+    "delegable": false
+  },
+  "events.eruptions.note": {
+    "type": "catalogue",
+    "relation": "analyst",
+    "delegable": false
+  },
+  "events.eruptions.read": {
+    "type": "catalogue",
+    "relation": "viewer"
+  },
   "events.eventTypes.list": {
     "authenticated": true
   },

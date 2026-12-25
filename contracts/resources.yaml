@@ -30,6 +30,7 @@ types:
   - { type: event_type, service: events, pattern: "eventTypes/{event_type}", parent: platform }
   - { type: assessment, service: events, pattern: "assessments/{assessment}", parent: platform }
   - { type: alert, service: events, pattern: "alerts/{alert}", parent: platform }
+  - { type: eruption, service: events, pattern: "eruptions/{eruption}", parent: platform }
   - { type: relocation, service: events, pattern: "catalogues/{catalogue}/relocations/{relocation}", parent: catalogue }
 
   - { type: feed, service: live, pattern: "feeds/{feed}", parent: site, authz: feed }

@@ -127,15 +127,16 @@ permissions:
   events.relocations.work: { type: catalogue, relation: locator, routes: ["POST /v1/relocations/{id}/claim", "PUT /v1/relocations/{id}/progress", "PUT /v1/relocations/{id}/result"] }
   events.eventTypes.list: { authenticated: true, routes: ["GET /v1/event-types", "GET /v1/event-types/usage", "GET /v1/event-types/changes", "GET /v1/volcanoes"] }
   events.eventTypes.manage: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/event-types", "PUT /v1/event-types/order", "PUT /v1/event-types/{code}", "DELETE /v1/event-types/{code}"] }
-  # Classifier: measuring a window writes nothing; waveforms are read with the caller's own token.
   classifier.measures.read: { type: platform, relation: viewer, routes: ["POST /v1/measure"] }
-  # Assessments and alerts are checked on the main catalogue.
   events.assessments.read: { type: catalogue, relation: viewer, routes: ["GET /v1/assessments", "GET /v1/assessments/{id}", "GET /v1/activity-levels", "GET /v1/events/stream"] }
   events.assessments.write: { type: catalogue, relation: analyst, routes: ["POST /v1/assessments", "PUT /v1/assessments/{id}", "POST /v1/assessments/{id}/{action}"] }
   events.assessments.review: { type: catalogue, relation: reviewer, routes: ["POST /v1/assessments/{id}/{action}"] }
   events.assessments.publishOwn: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/assessments/{id}/{action}"] }
   events.alerts.read: { type: catalogue, relation: viewer, routes: ["GET /v1/alert-rules", "GET /v1/alerts", "GET /v1/alerts/{id}/deliveries", "GET /v1/alert-routing", "GET /v1/events/stream"] }
   events.alerts.acknowledge: { type: catalogue, relation: analyst, routes: ["POST /v1/alerts/{id}/acknowledge"] }
+  events.eruptions.read: { type: catalogue, relation: viewer, routes: ["GET /v1/eruptions", "GET /v1/eruption-notes", "GET /v1/events/stream"] }
+  events.eruptions.declare: { type: catalogue, relation: analyst, delegable: false, routes: ["POST /v1/eruptions", "PUT /v1/eruptions/{id}", "POST /v1/eruptions/{id}/withdraw", "POST /v1/eruption-proposals/{alert}/dismiss"] }
+  events.eruptions.note: { type: catalogue, relation: analyst, delegable: false, routes: ["POST /v1/eruption-notes"] }
   events.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history"] }
   events.settings.update: { type: platform, relation: reviewer, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import"] }
   events.alertRouting.test: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/alert-routing/test"] }

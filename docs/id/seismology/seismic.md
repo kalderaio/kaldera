@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/seismic.md version 95d83a84e580 -->
+<!-- Translated from ../../seismology/seismic.md version 18a399251d40 -->
 
 # Rantai seismik: penerimaan data, pemilihan fase, lokasi, magnitudo, klasifikasi
 
@@ -255,6 +255,8 @@ Aplikasi otomatis bekerja pada `main`, dan pada katalog mana pun yang `settings.
   riwayatnya (waktu, tingkat, tingkat sebelumnya, penilaiannya, dan siapa yang menerbitkannya) di
   `GET /v1/activity-levels`. Gunung api tanpa riwayat tidak memiliki tingkat sampai penilaian pertamanya yang terbit
   mengusulkannya. Aliran perubahan juga membawa pesan `assessment` dan `level`.
+- **Erupsi:** `/v1/eruptions` memuat rentang waktu ketika petugas menyatakan gunung api sedang erupsi, beserta setiap
+  langkahnya, dan `/v1/eruption-notes` baris yang ditulis selama itu (lihat [../duty/eruption.md](../duty/eruption.md)).
 - **Pertukaran data:** layanan event FDSN dan QuakeML (lihat [standards-exchange.md](standards-exchange.md)).
 
 Tabel Postgres antara lain `events`, `pick_records`, `event_picks`, `amplitudes`, `origins`, `origin_arrivals`,

@@ -91,6 +91,7 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
 | Service health | `/services` | Data services |
 | Event streams | `/event-streams` | Data services |
 | Storage | `/storage` | Data services |
+| Eruption | `/eruption` | Applications |
 | Seismic events | `/picker` | Applications |
 | Activity assessment | `/assessment` | Applications |
 | Amplitude & spectra | `/rsam` | Applications |

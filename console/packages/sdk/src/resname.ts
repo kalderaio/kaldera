@@ -36,6 +36,7 @@ export const RESOURCE_TYPES: readonly ResourceType[] = [
   { name: "event_type", service: "events", pattern: "eventTypes/{event_type}", parents: ["platform"], authz: "", authzId: "" },
   { name: "assessment", service: "events", pattern: "assessments/{assessment}", parents: ["platform"], authz: "", authzId: "" },
   { name: "alert", service: "events", pattern: "alerts/{alert}", parents: ["platform"], authz: "", authzId: "" },
+  { name: "eruption", service: "events", pattern: "eruptions/{eruption}", parents: ["platform"], authz: "", authzId: "" },
   { name: "relocation", service: "events", pattern: "catalogues/{catalogue}/relocations/{relocation}", parents: ["catalogue"], authz: "", authzId: "" },
   { name: "feed", service: "live", pattern: "feeds/{feed}", parents: ["site"], authz: "feed", authzId: "" },
   { name: "program", service: "fleet", pattern: "programs/{program}", parents: ["platform"], authz: "program", authzId: "" },

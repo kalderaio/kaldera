@@ -1,4 +1,4 @@
-<!-- Translated from ../README.md version 9f52a8edffcf -->
+<!-- Translated from ../README.md version c8de2f3fa5a9 -->
 
 # Dokumentasi pengembang Kaldera
 
@@ -60,6 +60,7 @@ Mulailah dari [Menjalankan platform secara lokal](getting-started/running.md), l
 
 | Panduan | Isi |
 |---|---|
+| [eruption.md](duty/eruption.md) | Halaman erupsi: menyatakan erupsi, yang perlu ditangani, dan apa yang terjadi. |
 | [alarms.md](duty/alarms.md) | Papan alarm, penerusan, jadwal piket, dan eskalasi. |
 | [obslog.md](duty/obslog.md) | Log pengamatan, giliran jaga, dan laporan berkala. |
 | [planner.md](duty/planner.md) | Tugas, rencana survei, dan pemeliharaan. |

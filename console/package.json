@@ -31,6 +31,7 @@
     "@openkaldera/app-data": "0.1.0",
     "@openkaldera/app-deformation": "0.1.0",
     "@openkaldera/app-developer": "0.1.0",
+    "@openkaldera/app-eruption": "0.1.0",
     "@openkaldera/app-event-streams": "0.1.0",
     "@openkaldera/app-gas": "0.1.0",
     "@openkaldera/app-thermal": "0.1.0",

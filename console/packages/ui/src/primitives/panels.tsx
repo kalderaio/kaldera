@@ -26,7 +26,7 @@ export function CardHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex min-h-[var(--d-header)] flex-wrap content-center items-start justify-between gap-[var(--d-gap-s)] border-b border-line px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-header-y))]">
+    <header className={`flex min-h-[var(--d-header)] flex-wrap content-center ${description ? "items-start" : "items-center"} justify-between gap-[var(--d-gap-s)] border-b border-line px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-header-y))]`}>
       <div className="min-w-0">
         <h2 className="type-subheading break-words text-fg">{title}</h2>
         {description && <p className="mt-0.5 text-xs text-fg-muted">{description}</p>}

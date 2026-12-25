@@ -119,7 +119,7 @@ func (h *Hub) Run(ctx context.Context) {
 	})
 }
 
-// change reads what changed. Alerts, assessments and levels are main's.
+// change reads what changed. Alerts, assessments, levels and eruptions are main's.
 func (h *Hub) change(ctx context.Context, id, action string) (change, bool) {
 	c := change{catalogue: Main, resource: mainName}
 	var data []byte
@@ -139,6 +139,22 @@ func (h *Hub) change(ctx context.Context, id, action string) (change, bool) {
 		}
 		c.volcano, c.perm, action = l.Volcano, permAssessmentsRead, "level"
 		data, _ = json.Marshal(l)
+	} else if eid, ok := strings.CutPrefix(id, "eruption:"); ok {
+		e, err := getEruption(ctx, h.store.db, eid, false)
+		if err != nil {
+			slog.Warn("events: reading a changed eruption", "id", eid, "err", err)
+			return c, false
+		}
+		c.volcano, c.perm, action = e.Volcano, permEruptionsRead, "eruption"
+		data, _ = json.Marshal(e)
+	} else if nid, ok := strings.CutPrefix(id, "eruption-note:"); ok {
+		n, err := h.store.noteByID(ctx, nid)
+		if err != nil {
+			slog.Warn("events: reading an eruption note", "id", nid, "err", err)
+			return c, false
+		}
+		c.volcano, c.perm, action = n.Volcano, permEruptionsRead, "eruption-note"
+		data, _ = json.Marshal(n)
 	} else if aid, ok := strings.CutPrefix(id, "alert:"); ok {
 		a, err := getAlert(ctx, h.store.db, aid)
 		if err != nil {
@@ -188,6 +204,8 @@ func (h *Hub) unsubscribe(ch chan []byte) {
 //	event: alert                                                  data: the alert after a transition
 //	event: assessment                                             data: the assessment after a transition, without its snapshot
 //	event: level                                                  data: a change of the alert level
+//	event: eruption                                               data: the eruption after a change
+//	event: eruption-note                                          data: a note added
 //	: ping                                                        every 15 s
 func (a *API) stream(w http.ResponseWriter, r *http.Request) {
 	t, ok := a.Auth.Require(w, r, anyToken)

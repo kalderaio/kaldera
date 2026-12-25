@@ -155,6 +155,25 @@ components:
             properties:
               error: { type: string }
               current: { $ref: "#/components/schemas/Assessment" }
+    EruptionPreconditionFailed:
+      description: If-Match is stale. The body carries the current eruption and the ETag header its version.
+      headers:
+        ETag: { $ref: "#/components/headers/ETag" }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, current]
+            properties:
+              error: { type: string }
+              current: { $ref: "#/components/schemas/Eruption" }
+    EruptionResponse:
+      description: The eruption.
+      headers:
+        ETag: { $ref: "#/components/headers/ETag" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Eruption" }
     EventResponse:
       description: The event.
       headers:
@@ -1411,6 +1430,58 @@ components:
         at: { type: string, format: date-time }
         assessment_id: { type: string }
         by: { type: string }
+    EruptionNote:
+      type: object
+      properties:
+        id: { type: string }
+        volcano: { type: string }
+        at: { type: string, format: date-time }
+        kind: { type: string, enum: [seen, decided] }
+        text: { type: string }
+        author: { type: string }
+        created_at: { type: string, format: date-time }
+    EruptionInput:
+      type: object
+      required: [began_at]
+      properties:
+        began_at: { type: string, format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+        note: { type: string, maxLength: 2000 }
+    EruptionDeclaration:
+      type: object
+      required: [began_at]
+      properties:
+        volcano: { type: string }
+        alert_id: { type: string, description: The alert that proposed it. }
+        began_at: { type: string, format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+        note: { type: string, maxLength: 2000 }
+    Eruption:
+      type: object
+      properties:
+        name: { type: string }
+        id: { type: string }
+        volcano: { type: string }
+        status: { type: string, enum: [declared, withdrawn] }
+        version: { type: integer }
+        began_at: { type: string, format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+        note: { type: string }
+        alert_id: { type: [string, "null"] }
+        began_by: { type: string }
+        ended_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        transitions:
+          type: array
+          description: Every step of the record, oldest first. Only in the list.
+          items:
+            type: object
+            properties:
+              at: { type: string, format: date-time }
+              transition: { type: string, enum: [declare, correct, end, resume, withdraw] }
+              actor: { type: string }
+              comment: { type: string }
     Hypocenter:
       type: object
       properties:
@@ -2053,6 +2124,8 @@ paths:
         - alert: an Alert
         - assessment: an Assessment
         - level: a LevelChange
+        - eruption: an Eruption
+        - eruption-note: an EruptionNote
 
         A client that falls too far behind is disconnected; it should reconnect and reload.
       parameters:
@@ -2064,7 +2137,7 @@ paths:
           in: query
           description: >-
             Only this catalogue's changes; default main. `*` follows every catalogue the caller may read, checked for
-            each change. Alerts, assessments and levels are main's.
+            each change. Alerts, assessments, levels and eruptions are main's.
           schema: { type: string, default: main }
       responses:
         "200":
@@ -3230,6 +3303,157 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "503": { $ref: "#/components/responses/Unavailable" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/eruptions:
+    get:
+      operationId: listEruptions
+      summary: A volcano's eruptions, the one going on, and what proposes a new one
+      x-permission: events.eruptions.read
+      description: |
+        A person declares an eruption; nothing declares one automatically. `proposals` are the critical alerts of the
+        last 12 hours that nobody has answered. There are none while an eruption is declared.
+      parameters:
+        - $ref: "#/components/parameters/Volcano"
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 20 }
+      responses:
+        "200":
+          description: The eruptions, newest first, withdrawn ones included.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [current, eruptions, proposals]
+                properties:
+                  current: { oneOf: [{ $ref: "#/components/schemas/Eruption" }, { type: "null" }] }
+                  eruptions: { type: array, items: { $ref: "#/components/schemas/Eruption" } }
+                  proposals: { type: array, items: { $ref: "#/components/schemas/Alert" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: declareEruption
+      summary: Declare that an eruption began
+      x-permission: events.eruptions.declare
+      description: Only a person may. 409 when an eruption is already recorded in the period; `existing_id` names it.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/EruptionDeclaration" } } }
+      responses:
+        "201": { $ref: "#/components/responses/EruptionResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/eruptions/{id}:
+    put:
+      operationId: updateEruption
+      summary: Correct an eruption, end it, or resume it
+      x-permission: events.eruptions.declare
+      description: Setting `ended_at` ends the eruption; null means it goes on.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/EruptionInput" } } }
+      responses:
+        "200": { $ref: "#/components/responses/EruptionResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "412": { $ref: "#/components/responses/EruptionPreconditionFailed" }
+  /v1/eruptions/{id}/withdraw:
+    post:
+      operationId: withdrawEruption
+      summary: Take back an eruption declared by mistake
+      x-permission: events.eruptions.declare
+      description: The record stays, marked withdrawn, with the reason.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string, maxLength: 2000 } } } } }
+      responses:
+        "200": { $ref: "#/components/responses/EruptionResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "412": { $ref: "#/components/responses/EruptionPreconditionFailed" }
+  /v1/eruption-notes:
+    get:
+      operationId: listEruptionNotes
+      summary: What people on duty saw or decided, newest first
+      x-permission: events.eruptions.read
+      parameters:
+        - $ref: "#/components/parameters/Volcano"
+        - { name: start, in: query, description: Default is 24 hours ago., schema: { type: string, format: date-time } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        "200":
+          description: The notes.
+          content: { application/json: { schema: { type: object, required: [notes], properties: { notes: { type: array, items: { $ref: "#/components/schemas/EruptionNote" } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: addEruptionNote
+      summary: Write down in a line what you saw or decided
+      x-permission: events.eruptions.note
+      description: >-
+        Notes are only added; a correction is another note. A full observation, with weather and visibility, belongs
+        in the logbook.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, text]
+              properties:
+                volcano: { type: string }
+                at: { type: string, format: date-time, description: Default is now. }
+                kind: { type: string, enum: [seen, decided] }
+                text: { type: string, maxLength: 500 }
+      responses:
+        "201":
+          description: The note.
+          content: { application/json: { schema: { $ref: "#/components/schemas/EruptionNote" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/eruption-proposals/{alert}/dismiss:
+    post:
+      operationId: dismissEruptionProposal
+      summary: Record that an alert is not an eruption
+      x-permission: events.eruptions.declare
+      parameters:
+        - name: alert
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: Dismissed. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /v1/settings:
     get:
       operationId: listSettings

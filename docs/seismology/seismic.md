@@ -231,6 +231,8 @@ The automatic applications work on `main`, and on any catalogue whose `settings.
   (time, level, previous level, the assessment and who published it) at `GET /v1/activity-levels`. A volcano without
   history has no level until its first published assessment proposes one. The change stream also carries
   `assessment` and `level` messages.
+- **Eruptions:** `/v1/eruptions` holds the periods in which a person declared a volcano to be erupting, with every
+  step, and `/v1/eruption-notes` the lines written meanwhile (see [../duty/eruption.md](../duty/eruption.md)).
 - **Exchange:** FDSN event service and QuakeML (see [standards-exchange.md](standards-exchange.md)).
 
 Postgres tables include `events`, `pick_records`, `event_picks`, `amplitudes`, `origins`, `origin_arrivals`,

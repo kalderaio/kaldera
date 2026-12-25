@@ -90,6 +90,7 @@ func (a *API) Mount(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /v1/assessments/{id}", a.updateAssessment)
 	mux.HandleFunc("POST /v1/assessments/{id}/{action}", a.moveAssessment)
 	mux.HandleFunc("GET /v1/activity-levels", a.activityLevels)
+	a.mountEruptions(mux)
 	a.mountRelocations(mux)
 }
 
@@ -104,11 +105,15 @@ var errForbidden = errors.New("forbidden")
 func fail(w http.ResponseWriter, err error) {
 	var conflict *ConflictError
 	var aconflict *AssessmentConflictError
+	var econflict *EruptionConflictError
 	var exists *ExistsError
 	switch {
 	case errors.As(err, &aconflict):
 		w.Header().Set("ETag", etag(aconflict.Current.Version))
 		writeJSON(w, http.StatusPreconditionFailed, map[string]any{"error": err.Error(), "current": aconflict.Current})
+	case errors.As(err, &econflict):
+		w.Header().Set("ETag", etag(econflict.Current.Version))
+		writeJSON(w, http.StatusPreconditionFailed, map[string]any{"error": err.Error(), "current": econflict.Current})
 	case errors.As(err, &exists):
 		writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error(), "existing_id": exists.ID})
 	case errors.As(err, &conflict):

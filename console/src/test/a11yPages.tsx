@@ -69,6 +69,10 @@ import { aslApi } from "../../apps/rsam/src/asl/test/fixtures";
 // Responses recorded from the aviation service with its sample data.
 import { aviationApi } from "../../apps/aviation/src/test/fixtures";
 // end aviation
+// eruption
+import { answers as eruptionAnswers, type Scene as EruptionScene } from "../../apps/eruption/src/test/fixtures";
+let eruptionScene: EruptionScene = "erupting";
+// end eruption
 // obslog
 // Responses recorded from the obslog service with its sample data.
 import { obslogApi } from "../../apps/obslog/src/test/fixtures";
@@ -699,6 +703,7 @@ function respond(url: string): Response {
   const infrasound = infrasoundApi(url);
   if (infrasound) return infrasound;
   // end infrasound
+  if (path === "/api/events/v1/eruptions" || path === "/api/events/v1/eruption-notes") return json(eruptionAnswers(eruptionScene, Date.now())[path]);
   const thermal = thermalApi(url);
   if (thermal) return thermal;
   if (path.startsWith("/api/similarity/")) return similarityApi(url)!;
@@ -1246,6 +1251,10 @@ const PAGES = [
   "/aviation/observations",
   "/aviation/settings",
   // end aviation
+  // eruption
+  "/eruption",
+  "/eruption?wall=1",
+  // end eruption
   // obslog
   "/obslog",
   "/obslog/log",
@@ -1966,6 +1975,21 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
     expect(r.violations).toEqual([]);
   }, 120_000);
   // end mfa
+
+  it.each(["quiet", "proposed"] as const)("/eruption (%s) with its dialog open has no axe violations", async (scene) => {
+    eruptionScene = scene;
+    try {
+      const r = await check("/eruption", async () => {
+        const buttons = await screen.findAllByRole("button", { name: /^(Declare an eruption|Nyatakan erupsi)$/ }, { timeout: 30_000 });
+        fireEvent.click(buttons[0]!);
+        await screen.findByRole("dialog");
+      });
+      expect(r.crashed).toBeNull();
+      expect(r.violations).toEqual([]);
+    } finally {
+      eruptionScene = "erupting";
+    }
+  }, 120_000);
 
   it.each(PAGES)("%s has no axe violations and one h1", async (path) => {
     const r = await check(path);

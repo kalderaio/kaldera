@@ -9,6 +9,7 @@ export * from "./queries";
 export * from "./client";
 export * from "./components";
 export * from "./waveforms";
+export * from "./stationHealth";
 export { SeriesChart, useDebounced } from "./SeriesChart";
 export * from "./sse";
 export * from "./liveBuffer";

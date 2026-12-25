@@ -28,6 +28,7 @@ export function LiveStrip({
   height = 96,
   showTimeAxis = false,
   compact = false,
+  timeZone = "UTC",
   onHandle,
 }: {
   label: string;
@@ -37,6 +38,7 @@ export function LiveStrip({
   showTimeAxis?: boolean;
   /** No amplitude axis labels (the page shows the peak as text); for many channels at a small height. */
   compact?: boolean;
+  timeZone?: string;
   /** Receives the drawing handle when ready, and null on unmount. */
   onHandle: (h: LiveStripHandle | null) => void;
 }) {
@@ -78,7 +80,7 @@ export function LiveStrip({
     const muted = token("--c-fg-muted", "#555e6b");
     const grid = token("--c-line", "#dde1e7");
     const font = "11px Inter Variable, system-ui, sans-serif";
-    const time = new Intl.DateTimeFormat(intlTag(), { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+    const time = new Intl.DateTimeFormat(intlTag(), { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone });
     // A compact form ("1M", "-500K") fits the fixed axis width, keeping every strip aligned on the shared time axis.
     // en-GB writes a million as "1m", which reads as milli on a measurement axis; use "1M" for English.
     const tag = intlTag();
@@ -138,7 +140,7 @@ export function LiveStrip({
       u?.destroy();
       plot.current = null;
     };
-  }, [width, height, axisHeight, showTimeAxis, compact, themeTick]);
+  }, [width, height, axisHeight, showTimeAxis, compact, timeZone, themeTick]);
 
   useEffect(() => {
     const h: LiveStripHandle = {

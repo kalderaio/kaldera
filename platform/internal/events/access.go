@@ -38,6 +38,9 @@ const (
 	permAssessmentsWrite      = "events.assessments.write"
 	permAssessmentsReview     = "events.assessments.review"
 	permAssessmentsSelf       = "events.assessments.publishOwn"
+	permEruptionsRead         = "events.eruptions.read"
+	permEruptionsDeclare      = "events.eruptions.declare"
+	permEruptionsNote         = "events.eruptions.note"
 	permAlertsRead            = "events.alerts.read"
 	permAlertsAcknowledge     = "events.alerts.acknowledge"
 	permRoutingTest           = "events.alertRouting.test"
@@ -51,6 +54,7 @@ func catalogueObject(id string) string      { return "catalogue:" + id }
 func eventName(catalogue, id string) string { return resname.MustBuild("event", catalogue, id) }
 func assessmentName(id string) string       { return resname.MustBuild("assessment", id) }
 func alertName(id string) string            { return resname.MustBuild("alert", id) }
+func eruptionName(id string) string         { return resname.MustBuild("eruption", id) }
 
 var mainName = catalogueName(Main)
 

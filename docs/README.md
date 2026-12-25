@@ -62,6 +62,7 @@ Start with [Running the platform locally](getting-started/running.md), then
 
 | Guide | For |
 |---|---|
+| [eruption.md](duty/eruption.md) | The eruption page: declaring an eruption, what waits, and what happened. |
 | [alarms.md](duty/alarms.md) | The alarm board, routing, the on-call rota and escalation. |
 | [obslog.md](duty/obslog.md) | The observation log, shifts and periodic reports. |
 | [planner.md](duty/planner.md) | Tasks, survey plans and maintenance. |
