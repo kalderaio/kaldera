@@ -1,0 +1,21 @@
+{
+ "incidents": [
+  {
+   "root": {
+    "id": "XX_ST02",
+    "kind": "station",
+    "layer": "field"
+   },
+   "reason": "no data",
+   "evidence": [
+    "gap"
+   ],
+   "impacted": [],
+   "key": "k1",
+   "owner": "",
+   "opened_at": "2026-12-18T09:00:00Z",
+   "last_seen": "2026-12-18T10:00:00Z",
+   "resolved_at": "2026-12-18T11:00:00Z"
+  }
+ ]
+}

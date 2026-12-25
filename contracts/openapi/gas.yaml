@@ -1,0 +1,930 @@
+openapi: 3.1.0
+info:
+  title: kaldera gas API
+  version: 0.1.0
+  description: |
+    A volcano's gas geochemistry: SO2 flux from scanning DOAS instruments and traverses, gas ratios from MultiGAS
+    stations, fumarole sampling campaigns with sample custody and lab results, gas trends beside seismicity, RSAM and
+    deformation, and the gas conditions above their thresholds that the alarm system polls.
+
+    Instruments belong to a registry volcano (volcano_id) and are a scanning DOAS, a mobile DOAS or a MultiGAS
+    station. A scanning DOAS has a scan geometry: a plane through the zenith whose positive angles point along
+    plane_bearing_deg. Ids are chosen by the caller and unique (409); the kind never changes. Deleting an instrument
+    deletes its scans and readings.
+
+    Scans. An instrument posts each scan with its plume height above the instrument, plume speed and direction (the
+    direction the plume travels toward) and either its column profile (slant columns in ppm·m by angle from the
+    zenith) or a flux computed elsewhere. From a profile the service subtracts the background (the median of the
+    lowest fifth), turns each slant column into a vertical column at its offset H·tan(angle), integrates across the
+    plane and multiplies by the plume speed across it; 1 ppm·m of SO2 is 2.62e-6 kg/m². The uncertainty combines the
+    plume speed's (by its source: correlation and dual beam 15 %, anemometer 25 %, wind model 30 %, manual 40 %), the
+    plume height's (15 %) and the columns'. Quality is good with completeness ≥ 0.9, a peak ≥ 20 ppm·m and the plume
+    crossing the plane at ≥ 30° from it; fair with ≥ 0.7, ≥ 10 ppm·m and ≥ 17°; otherwise poor. A scan's id is its
+    instrument and start time, so posting it again replaces it and keeps its review. An analyst's review sets the
+    quality. Daily flux is per UTC day: the mean of good and fair scans with its standard error.
+
+    Traverses: positions under the plume with their vertical columns; the flux is the column above background times
+    each step's length across the plume, summed with sign, times the plume speed.
+
+    MultiGAS readings are averaging windows with the gas ratios to SO2 and the fit (r²) of each. Quality is poor with
+    the SO2 peak below 1 ppm (flag low_so2), a calibration or maintenance flag; fair with a fit below 0.6 (low_fit) or
+    another flag; otherwise good. An analyst's review sets it.
+
+    Campaigns and samples. A sample is taken at a fumarole of the campaign's volcano, with a unique code (case
+    ignored, 409). Custody: collected → shipped (in transit, holder required) → received (at the lab, holder
+    required); discarded (with a note) from any state before results; any other move is refused (409). Results are
+    entered for a sample at the lab: species in mol%, adding up to 90–110; the sample is then analysed. Replacing
+    results needs a correction note (409 without). An analysed sample cannot be deleted, nor a campaign with samples
+    or a fumarole with samples (409).
+
+    Thresholds (per volcano; defaults until set): SO2 flux watch and warning on the median of good and fair scans over
+    flux_window_h, given at least min_good_scans; CO2/SO2 at warning above co2_so2_warning, or watch when the median
+    over ratio_window_h is co2_so2_jump times the median of the baseline_days before; H2S/SO2 likewise when
+    h2s_so2_jump is set. GET /v1/alarms lists the conditions now; every 30 s the service records when each began and
+    ended (history). The alarm system polls this list and routes the alarms.
+
+    Trends put the daily flux and ratios on one day axis with the events service's seismicity, RSAM from fdsnws (the
+    volcano's first station by code) and deformation's radial tilt, read as the gas service's own principal; a part
+    that cannot be read says why (state not_configured or unavailable).
+
+    Import takes CSV with a header (comma, semicolon or tab; # lines skipped): NOVAC-style flux logs, MultiGAS
+    readings or lab results by sample code. dry_run reports the rows; a commit with row errors is refused (409).
+
+    Records carry origin: instrument, import, manual or sample (generated development data, never measurements).
+    Times are RFC 3339; a time in a body may be at most five minutes ahead. Every resource carries its full name,
+    such as //gas.kaldera.io/instruments/doas-west. Errors are JSON: {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Volcano: { name: volcano, in: query, schema: { type: string }, description: A registry volcano id. }
+    VolcanoRequired: { name: volcano, in: query, required: true, schema: { type: string } }
+    Instrument: { name: instrument, in: query, schema: { type: string } }
+    From: { name: from, in: query, schema: { type: string, format: date-time } }
+    To: { name: to, in: query, schema: { type: string, format: date-time }, description: Default now. }
+  responses:
+    BadRequest: { description: Invalid body, field or parameter., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Refused by a rule., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NoContent: { description: Done. }
+  schemas:
+    Error: { type: object, required: [error], properties: { error: { type: string } } }
+    ResourceName: { type: string }
+    Origin: { type: string, enum: [instrument, import, manual, sample] }
+    Quality: { type: string, enum: [good, fair, poor] }
+    SpeedSource: { type: string, enum: [anemometer, correlation, dual_beam, manual, wind_model] }
+    Review:
+      type: [object, "null"]
+      properties: { quality: { $ref: "#/components/schemas/Quality" }, note: { type: string }, by: { type: string }, at: { type: string, format: date-time } }
+    ReviewInput:
+      type: object
+      required: [quality]
+      properties: { quality: { $ref: "#/components/schemas/Quality" }, note: { type: string, maxLength: 500 } }
+    ScanGeometry:
+      type: [object, "null"]
+      required: [plane_bearing_deg, cone_deg, min_angle_deg, max_angle_deg, step_deg]
+      properties:
+        plane_bearing_deg: { type: number, minimum: 0, maximum: 360 }
+        cone_deg: { type: number, minimum: 10, maximum: 90, description: 90 is a flat scanner. }
+        min_angle_deg: { type: number, minimum: -90, maximum: 0 }
+        max_angle_deg: { type: number, minimum: 0, maximum: 90, description: At least 20 degrees above min_angle_deg. }
+        step_deg: { type: number, minimum: 0.5, maximum: 20 }
+    Instrument:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,62}$" }
+        volcano_id: { type: string }
+        display_name: { type: string, maxLength: 120 }
+        kind: { type: string, enum: [scanning_doas, mobile_doas, multigas] }
+        lon: { type: number }
+        lat: { type: number }
+        elevation_m: { type: [number, "null"] }
+        station: { type: [string, "null"], description: A platform station the instrument sits at. }
+        scan: { $ref: "#/components/schemas/ScanGeometry" }
+        active: { type: boolean }
+        notes: { type: string }
+        origin: { $ref: "#/components/schemas/Origin" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    InstrumentInput:
+      type: object
+      description: On create id, kind, volcano_id, display_name, lon and lat are required, and scan for a scanning DOAS.
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [scanning_doas, mobile_doas, multigas] }
+        volcano_id: { type: string }
+        display_name: { type: string }
+        lon: { type: number, minimum: -180, maximum: 180 }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        elevation_m: { type: [number, "null"] }
+        station: { type: [string, "null"] }
+        scan: { $ref: "#/components/schemas/ScanGeometry" }
+        active: { type: boolean }
+        notes: { type: string, maxLength: 2000 }
+    Scan:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        instrument_id: { type: string }
+        volcano_id: { type: string }
+        started_at: { type: string, format: date-time }
+        duration_s: { type: integer }
+        plume_height_m: { type: number }
+        plume_speed_ms: { type: number }
+        plume_direction_deg: { type: number }
+        speed_source: { $ref: "#/components/schemas/SpeedSource" }
+        flux_kg_s: { type: number }
+        flux_t_d: { type: number }
+        flux_err_t_d: { type: number }
+        peak_column_ppmm: { type: [number, "null"] }
+        plume_centre_deg: { type: [number, "null"] }
+        plume_width_deg: { type: [number, "null"] }
+        completeness: { type: number }
+        auto_quality: { $ref: "#/components/schemas/Quality" }
+        quality: { $ref: "#/components/schemas/Quality" }
+        review: { $ref: "#/components/schemas/Review" }
+        has_profile: { type: boolean }
+        origin: { $ref: "#/components/schemas/Origin" }
+        created_at: { type: string, format: date-time }
+    Profile:
+      type: [object, "null"]
+      properties:
+        id: { type: string }
+        angles: { type: array, items: { type: number } }
+        columns: { type: array, items: { type: number } }
+        column_err: { type: [array, "null"], items: { type: number } }
+    DailyFlux:
+      type: object
+      properties:
+        day: { type: string, format: date }
+        mean_t_d: { type: [number, "null"] }
+        err_t_d: { type: [number, "null"] }
+        min_t_d: { type: [number, "null"] }
+        max_t_d: { type: [number, "null"] }
+        scans: { type: integer }
+        used: { type: integer, description: Scans of good or fair quality. }
+        traverse_t_d: { type: [number, "null"] }
+    TraversePoint:
+      type: object
+      required: [lon, lat, column_ppmm]
+      properties: { lon: { type: number }, lat: { type: number }, column_ppmm: { type: number } }
+    Traverse:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        volcano_id: { type: string }
+        instrument_id: { type: [string, "null"] }
+        started_at: { type: string, format: date-time }
+        ended_at: { type: string, format: date-time }
+        plume_speed_ms: { type: number }
+        plume_direction_deg: { type: number }
+        speed_source: { $ref: "#/components/schemas/SpeedSource" }
+        points: { type: [array, "null"], items: { $ref: "#/components/schemas/TraversePoint" }, description: Left out of lists. }
+        length_km: { type: number }
+        flux_t_d: { type: number }
+        flux_err_t_d: { type: number }
+        notes: { type: string }
+        origin: { $ref: "#/components/schemas/Origin" }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+    Flag: { type: string, enum: [sensor_drift, calibration, power, wind, maintenance, low_so2, low_fit] }
+    Reading:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        instrument_id: { type: string }
+        volcano_id: { type: string }
+        at: { type: string, format: date-time }
+        window_s: { type: integer }
+        so2_peak_ppm: { type: number }
+        co2_so2: { type: [number, "null"] }
+        h2s_so2: { type: [number, "null"] }
+        h2o_so2: { type: [number, "null"] }
+        r2_co2: { type: [number, "null"] }
+        r2_h2s: { type: [number, "null"] }
+        r2_h2o: { type: [number, "null"] }
+        flags: { type: array, items: { $ref: "#/components/schemas/Flag" } }
+        auto_quality: { $ref: "#/components/schemas/Quality" }
+        quality: { $ref: "#/components/schemas/Quality" }
+        review: { $ref: "#/components/schemas/Review" }
+        origin: { $ref: "#/components/schemas/Origin" }
+    ReadingInput:
+      type: object
+      required: [at, so2_peak_ppm]
+      description: At least one ratio.
+      properties:
+        at: { type: string, format: date-time }
+        window_s: { type: integer }
+        so2_peak_ppm: { type: number, minimum: 0 }
+        co2_so2: { type: number }
+        h2s_so2: { type: number }
+        h2o_so2: { type: number }
+        r2_co2: { type: number, minimum: 0, maximum: 1 }
+        r2_h2s: { type: number, minimum: 0, maximum: 1 }
+        r2_h2o: { type: number, minimum: 0, maximum: 1 }
+        flags: { type: array, maxItems: 10, items: { type: string, enum: [sensor_drift, calibration, power, wind, maintenance] } }
+    Fumarole:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        volcano_id: { type: string }
+        display_name: { type: string }
+        field: { type: string }
+        lon: { type: number }
+        lat: { type: number }
+        notes: { type: string }
+        origin: { $ref: "#/components/schemas/Origin" }
+        updated_at: { type: string, format: date-time }
+    FumaroleInput:
+      type: object
+      description: On create volcano_id, display_name, lon and lat are required.
+      properties:
+        volcano_id: { type: string }
+        display_name: { type: string, maxLength: 120 }
+        field: { type: string, maxLength: 120 }
+        lon: { type: number }
+        lat: { type: number }
+        notes: { type: string, maxLength: 2000 }
+    Campaign:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        volcano_id: { type: string }
+        title: { type: string }
+        started_on: { type: string, format: date }
+        ended_on: { type: [string, "null"], format: date }
+        team: { type: array, items: { type: string } }
+        notes: { type: string }
+        origin: { $ref: "#/components/schemas/Origin" }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        stats:
+          type: object
+          properties:
+            samples: { type: integer }
+            analysed: { type: integer }
+            pending: { type: integer }
+            max_temperature_c: { type: [number, "null"] }
+    CampaignInput:
+      type: object
+      description: On create volcano_id, title and started_on are required.
+      properties:
+        volcano_id: { type: string }
+        title: { type: string, maxLength: 160 }
+        started_on: { type: string, format: date }
+        ended_on: { type: [string, "null"], format: date }
+        team: { type: array, maxItems: 30, items: { type: string, maxLength: 120 } }
+        notes: { type: string, maxLength: 4000 }
+    Custody:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        action: { type: string, enum: [collected, shipped, received, analysed, discarded, note] }
+        holder: { type: string }
+        note: { type: string }
+        by: { type: string }
+    Results:
+      type: [object, "null"]
+      properties:
+        lab: { type: string }
+        analysed_on: { type: string, format: date }
+        analyst: { type: string }
+        mol_pct: { type: object, additionalProperties: { type: number } }
+        total: { type: number }
+        notes: { type: string }
+        entered_by: { type: string }
+        entered_at: { type: string, format: date-time }
+    Sample:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        campaign_id: { type: string }
+        fumarole_id: { type: string }
+        code: { type: string }
+        collected_at: { type: string, format: date-time }
+        collected_by: { type: string }
+        temperature_c: { type: [number, "null"] }
+        method: { type: string, enum: [giggenbach, direct, condensate, alkaline_trap, multigas] }
+        status: { type: string, enum: [collected, in_transit, at_lab, analysed, discarded] }
+        holder: { type: string }
+        custody: { type: array, items: { $ref: "#/components/schemas/Custody" } }
+        results: { $ref: "#/components/schemas/Results" }
+        ratios: { type: object, description: "co2_so2, h2s_so2, co2_st, h2o_co2, hcl_hf where both parts are present.", additionalProperties: { type: number } }
+        notes: { type: string }
+        origin: { $ref: "#/components/schemas/Origin" }
+        updated_at: { type: string, format: date-time }
+    SampleInput:
+      type: object
+      description: On create campaign_id, fumarole_id, code, collected_at, collected_by and method are required.
+      properties:
+        campaign_id: { type: string }
+        fumarole_id: { type: string }
+        code: { type: string, maxLength: 40 }
+        collected_at: { type: string, format: date-time }
+        collected_by: { type: string, maxLength: 120 }
+        temperature_c: { type: [number, "null"], minimum: -20, maximum: 1500 }
+        method: { type: string, enum: [giggenbach, direct, condensate, alkaline_trap, multigas] }
+        notes: { type: string, maxLength: 2000 }
+    Thresholds:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        volcano_id: { type: string }
+        flux_watch_t_d: { type: number }
+        flux_warning_t_d: { type: number }
+        flux_window_h: { type: integer }
+        ratio_window_h: { type: integer }
+        baseline_days: { type: integer }
+        co2_so2_jump: { type: number }
+        co2_so2_warning: { type: [number, "null"] }
+        h2s_so2_jump: { type: [number, "null"] }
+        min_good_scans: { type: integer }
+        updated_by: { type: string }
+        updated_at: { type: [string, "null"], format: date-time }
+        defaults_in_use: { type: boolean }
+    Alarm:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string, description: "<volcano>.<kind>" }
+        volcano_id: { type: string }
+        kind: { type: string, enum: [so2_flux, co2_so2, h2s_so2] }
+        level: { type: string, enum: [watch, warning] }
+        value: { type: number }
+        threshold: { type: number }
+        baseline: { type: [number, "null"] }
+        unit: { type: string }
+        since: { type: string, format: date-time }
+        detail: { type: string }
+    AlarmRecord:
+      type: object
+      properties:
+        id: { type: string }
+        key: { type: string }
+        volcano_id: { type: string }
+        kind: { type: string }
+        level: { type: string }
+        peak: { type: number }
+        since: { type: string, format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+    Part:
+      type: object
+      properties:
+        state: { type: string, enum: [ok, not_configured, unavailable] }
+        error: { type: string }
+        station: { type: string }
+        unit: { type: string }
+        values: { type: array, items: { type: [number, "null"] } }
+        types: { type: array, items: { type: string } }
+        counts: { type: object, additionalProperties: { type: array, items: { type: number } } }
+    RatioDay:
+      type: object
+      properties:
+        day: { type: string, format: date }
+        median: { type: [number, "null"] }
+        min: { type: [number, "null"] }
+        max: { type: [number, "null"] }
+        n: { type: integer }
+    ImportResult:
+      type: object
+      properties:
+        kind: { type: string }
+        dry_run: { type: boolean }
+        rows: { type: integer }
+        valid: { type: integer }
+        written: { type: integer }
+        errors: { type: array, items: { type: object, properties: { line: { type: integer }, message: { type: string } } } }
+        columns: { type: array, items: { type: string } }
+        unknown_columns: { type: array, items: { type: string } }
+        preview: { type: array, description: Up to 20 rows as they would be kept (scans, readings or samples)., items: { type: object } }
+paths:
+  /v1/overview:
+    get:
+      operationId: getOverview
+      x-permission: gas.data.read
+      summary: The latest plume, each instrument's state, today's flux, alarms and pending samples
+      parameters: [{ $ref: "#/components/parameters/VolcanoRequired" }]
+      responses:
+        "200":
+          description: The overview.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano_id: { type: string }
+                  at: { type: string, format: date-time }
+                  plume:
+                    type: [object, "null"]
+                    description: From the latest good scan of the last 18 hours, so the last daylight plume stays shown through the night.
+                    properties:
+                      at: { type: string, format: date-time }
+                      direction_deg: { type: number }
+                      speed_ms: { type: number }
+                      height_m: { type: number }
+                      flux_t_d: { type: number }
+                      flux_err_t_d: { type: number }
+                      scan_id: { type: string }
+                  instruments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        instrument_id: { type: string }
+                        kind: { type: string }
+                        state: { type: string, enum: [ok, stale, offline, inactive, field, night], description: "Stale after an hour silent, offline after three; night for a scanning DOAS silent since the last daylight." }
+                        last_at: { type: [string, "null"], format: date-time }
+                        scan: { $ref: "#/components/schemas/Scan" }
+                        reading: { $ref: "#/components/schemas/Reading" }
+                  today: { $ref: "#/components/schemas/DailyFlux" }
+                  yesterday: { $ref: "#/components/schemas/DailyFlux" }
+                  alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } }
+                  thresholds: { $ref: "#/components/schemas/Thresholds" }
+                  samples_pending: { type: integer }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/instruments:
+    get:
+      operationId: listInstruments
+      x-permission: gas.data.read
+      parameters: [{ $ref: "#/components/parameters/Volcano" }, { name: kind, in: query, schema: { type: string } }]
+      responses:
+        "200": { description: Instruments., content: { application/json: { schema: { type: object, properties: { instruments: { type: array, items: { $ref: "#/components/schemas/Instrument" } } } } } } }
+    post:
+      operationId: createInstrument
+      x-permission: gas.settings.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InstrumentInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Instrument" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/instruments/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      operationId: updateInstrument
+      x-permission: gas.settings.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InstrumentInput" } } } }
+      responses:
+        "200": { description: Updated., content: { application/json: { schema: { $ref: "#/components/schemas/Instrument" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteInstrument
+      x-permission: gas.settings.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/scans:
+    get:
+      operationId: listScans
+      x-permission: gas.data.read
+      summary: Scans newest first, by default the last 24 hours, at most 31 days
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Instrument" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { name: quality, in: query, schema: { $ref: "#/components/schemas/Quality" } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 5000, default: 2000 } }
+      responses:
+        "200":
+          description: Scans.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scans: { type: array, items: { $ref: "#/components/schemas/Scan" } }
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      operationId: postScan
+      x-permission: gas.readings.write
+      summary: A scan from a scanning DOAS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [instrument_id, started_at, plume_height_m, plume_speed_ms, plume_direction_deg, speed_source]
+              description: Either angles and columns (same length, at least 5; column_err optional, same length) or flux_kg_s.
+              properties:
+                instrument_id: { type: string }
+                started_at: { type: string, format: date-time }
+                duration_s: { type: integer, minimum: 0, maximum: 3600 }
+                plume_height_m: { type: number, minimum: 10, maximum: 20000 }
+                plume_speed_ms: { type: number, minimum: 0.1, maximum: 60 }
+                plume_direction_deg: { type: number, minimum: 0, maximum: 360 }
+                speed_source: { $ref: "#/components/schemas/SpeedSource" }
+                angles: { type: array, maxItems: 2000, items: { type: number } }
+                columns: { type: array, maxItems: 2000, items: { type: number } }
+                column_err: { type: array, maxItems: 2000, items: { type: number } }
+                flux_kg_s: { type: number }
+                flux_err_kg_s: { type: number }
+                completeness: { type: number, minimum: 0, maximum: 1 }
+                quality: { $ref: "#/components/schemas/Quality" }
+      responses:
+        "201": { description: Kept., content: { application/json: { schema: { $ref: "#/components/schemas/Scan" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/scans/{id}:
+    get:
+      operationId: getScan
+      x-permission: gas.data.read
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The scan with its profile and the instrument's geometry.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scan: { $ref: "#/components/schemas/Scan" }
+                  profile: { $ref: "#/components/schemas/Profile" }
+                  geometry: { $ref: "#/components/schemas/ScanGeometry" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/scans/{id}/review:
+    put:
+      operationId: reviewScan
+      x-permission: gas.data.review
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewInput" } } } }
+      responses:
+        "200": { description: Reviewed., content: { application/json: { schema: { $ref: "#/components/schemas/Scan" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/flux/daily:
+    get:
+      operationId: getDailyFlux
+      x-permission: gas.data.read
+      parameters: [{ $ref: "#/components/parameters/VolcanoRequired" }, { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 366, default: 30 } }]
+      responses:
+        "200":
+          description: One entry per UTC day, oldest first, ending today.
+          content: { application/json: { schema: { type: object, properties: { volcano_id: { type: string }, days: { type: array, items: { $ref: "#/components/schemas/DailyFlux" } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/traverses:
+    get:
+      operationId: listTraverses
+      x-permission: gas.data.read
+      summary: Traverses newest first, without their points; by default the last 90 days
+      parameters: [{ $ref: "#/components/parameters/Volcano" }, { $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200": { description: Traverses., content: { application/json: { schema: { type: object, properties: { traverses: { type: array, items: { $ref: "#/components/schemas/Traverse" } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      operationId: createTraverse
+      x-permission: gas.data.import
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [volcano_id, started_at, ended_at, plume_speed_ms, plume_direction_deg, speed_source, points]
+              properties:
+                volcano_id: { type: string }
+                instrument_id: { type: [string, "null"], description: A mobile DOAS. }
+                started_at: { type: string, format: date-time }
+                ended_at: { type: string, format: date-time }
+                plume_speed_ms: { type: number }
+                plume_direction_deg: { type: number }
+                speed_source: { $ref: "#/components/schemas/SpeedSource" }
+                points: { type: array, minItems: 5, maxItems: 5000, items: { $ref: "#/components/schemas/TraversePoint" } }
+                notes: { type: string }
+      responses:
+        "201": { description: Kept., content: { application/json: { schema: { $ref: "#/components/schemas/Traverse" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/traverses/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getTraverse
+      x-permission: gas.data.read
+      responses:
+        "200": { description: The traverse with its points., content: { application/json: { schema: { $ref: "#/components/schemas/Traverse" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteTraverse
+      x-permission: gas.data.import
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/multigas:
+    get:
+      operationId: listReadings
+      x-permission: gas.data.read
+      summary: MultiGAS readings newest first, by default the last 72 hours, at most 92 days
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Instrument" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 20000, default: 5000 } }
+      responses:
+        "200": { description: Readings., content: { application/json: { schema: { type: object, properties: { readings: { type: array, items: { $ref: "#/components/schemas/Reading" } }, from: { type: string }, to: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      operationId: postReadings
+      x-permission: gas.readings.write
+      summary: Readings from a MultiGAS station; a reading at the same time replaces it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [instrument_id, readings]
+              properties:
+                instrument_id: { type: string }
+                readings: { type: array, minItems: 1, maxItems: 1000, items: { $ref: "#/components/schemas/ReadingInput" } }
+      responses:
+        "201": { description: Kept., content: { application/json: { schema: { type: object, properties: { accepted: { type: integer }, readings: { type: array, items: { $ref: "#/components/schemas/Reading" } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/multigas/{id}/review:
+    put:
+      operationId: reviewReading
+      x-permission: gas.data.review
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewInput" } } } }
+      responses:
+        "200": { description: Reviewed., content: { application/json: { schema: { $ref: "#/components/schemas/Reading" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/fumaroles:
+    get:
+      operationId: listFumaroles
+      x-permission: gas.data.read
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: Fumaroles., content: { application/json: { schema: { type: object, properties: { fumaroles: { type: array, items: { $ref: "#/components/schemas/Fumarole" } } } } } } }
+    post:
+      operationId: createFumarole
+      x-permission: gas.settings.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/FumaroleInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Fumarole" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/fumaroles/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      operationId: updateFumarole
+      x-permission: gas.settings.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/FumaroleInput" } } } }
+      responses:
+        "200": { description: Updated., content: { application/json: { schema: { $ref: "#/components/schemas/Fumarole" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteFumarole
+      x-permission: gas.settings.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/campaigns:
+    get:
+      operationId: listCampaigns
+      x-permission: gas.data.read
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: Campaigns newest first., content: { application/json: { schema: { type: object, properties: { campaigns: { type: array, items: { $ref: "#/components/schemas/Campaign" } } } } } } }
+    post:
+      operationId: createCampaign
+      x-permission: gas.samples.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CampaignInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Campaign" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/campaigns/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getCampaign
+      x-permission: gas.data.read
+      responses:
+        "200": { description: The campaign and its samples., content: { application/json: { schema: { type: object, properties: { campaign: { $ref: "#/components/schemas/Campaign" }, samples: { type: array, items: { $ref: "#/components/schemas/Sample" } } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateCampaign
+      x-permission: gas.samples.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CampaignInput" } } } }
+      responses:
+        "200": { description: Updated., content: { application/json: { schema: { $ref: "#/components/schemas/Campaign" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteCampaign
+      x-permission: gas.samples.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/samples:
+    get:
+      operationId: listSamples
+      x-permission: gas.data.read
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: campaign, in: query, schema: { type: string } }
+        - { name: fumarole, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [collected, in_transit, at_lab, analysed, discarded] } }
+      responses:
+        "200": { description: Samples newest first., content: { application/json: { schema: { type: object, properties: { samples: { type: array, items: { $ref: "#/components/schemas/Sample" } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      operationId: createSample
+      x-permission: gas.samples.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SampleInput" } } } }
+      responses:
+        "201": { description: Recorded as collected., content: { application/json: { schema: { $ref: "#/components/schemas/Sample" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/samples/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getSample
+      x-permission: gas.data.read
+      responses:
+        "200": { description: The sample., content: { application/json: { schema: { $ref: "#/components/schemas/Sample" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateSample
+      x-permission: gas.samples.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SampleInput" } } } }
+      responses:
+        "200": { description: Updated., content: { application/json: { schema: { $ref: "#/components/schemas/Sample" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteSample
+      x-permission: gas.samples.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/samples/{id}/custody:
+    post:
+      operationId: recordCustody
+      x-permission: gas.samples.update
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [shipped, received, discarded, note] }
+                holder: { type: string, maxLength: 120 }
+                note: { type: string, maxLength: 500 }
+                at: { type: string, format: date-time, description: Default now; not before collection. }
+      responses:
+        "200": { description: Recorded., content: { application/json: { schema: { $ref: "#/components/schemas/Sample" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/samples/{id}/results:
+    put:
+      operationId: enterResults
+      x-permission: gas.samples.update
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lab, analysed_on, mol_pct]
+              properties:
+                lab: { type: string }
+                analysed_on: { type: string, format: date }
+                analyst: { type: string }
+                mol_pct: { type: object, description: "Species H2O, CO2, SO2, H2S, HCl, HF, N2, H2, CH4, CO, O2, Ar, He, NH3, COS; at least two.", additionalProperties: { type: number, minimum: 0, maximum: 100 } }
+                notes: { type: string }
+                correction: { type: string, description: Required to replace results. }
+      responses:
+        "200": { description: Entered., content: { application/json: { schema: { $ref: "#/components/schemas/Sample" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/import:
+    post:
+      operationId: importCsv
+      x-permission: gas.data.import
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, csv]
+              description: instrument_id for flux and multigas, campaign_id for results.
+              properties:
+                kind: { type: string, enum: [flux, multigas, results] }
+                instrument_id: { type: string }
+                campaign_id: { type: string }
+                csv: { type: string, maxLength: 3145728 }
+                dry_run: { type: boolean }
+      responses:
+        "200": { description: The rows read, and written unless dry_run., content: { application/json: { schema: { $ref: "#/components/schemas/ImportResult" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/thresholds:
+    get:
+      operationId: getThresholds
+      x-permission: gas.data.read
+      parameters: [{ $ref: "#/components/parameters/VolcanoRequired" }]
+      responses:
+        "200": { description: The volcano's thresholds, or the defaults., content: { application/json: { schema: { $ref: "#/components/schemas/Thresholds" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/thresholds/{volcano}:
+    put:
+      operationId: setThresholds
+      x-permission: gas.settings.update
+      parameters: [{ name: volcano, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [flux_watch_t_d, flux_warning_t_d, flux_window_h, ratio_window_h, baseline_days, co2_so2_jump, min_good_scans]
+              properties:
+                flux_watch_t_d: { type: number, minimum: 1 }
+                flux_warning_t_d: { type: number, description: Above flux_watch_t_d. }
+                flux_window_h: { type: integer, minimum: 1, maximum: 48 }
+                ratio_window_h: { type: integer, minimum: 1, maximum: 48 }
+                baseline_days: { type: integer, minimum: 2, maximum: 60 }
+                co2_so2_jump: { type: number, minimum: 1.1, maximum: 20 }
+                co2_so2_warning: { type: [number, "null"] }
+                h2s_so2_jump: { type: [number, "null"], minimum: 1.1, maximum: 20 }
+                min_good_scans: { type: integer, minimum: 1, maximum: 100 }
+      responses:
+        "200": { description: Set., content: { application/json: { schema: { $ref: "#/components/schemas/Thresholds" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/alarms:
+    get:
+      operationId: listAlarms
+      x-permission: gas.data.read
+      summary: Gas conditions above their thresholds now, and the latest onsets and ends
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: Alarms.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } }
+                  history: { type: array, items: { $ref: "#/components/schemas/AlarmRecord" } }
+  /v1/trends:
+    get:
+      operationId: getTrends
+      x-permission: gas.data.read
+      parameters: [{ $ref: "#/components/parameters/VolcanoRequired" }, { name: days, in: query, schema: { type: integer, minimum: 7, maximum: 366, default: 30 } }]
+      responses:
+        "200":
+          description: Daily series on one axis, oldest first, ending today.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano_id: { type: string }
+                  days: { type: array, items: { type: string, format: date } }
+                  flux: { type: array, items: { $ref: "#/components/schemas/DailyFlux" } }
+                  ratios:
+                    type: object
+                    properties:
+                      co2_so2: { type: array, items: { $ref: "#/components/schemas/RatioDay" } }
+                      h2s_so2: { type: array, items: { $ref: "#/components/schemas/RatioDay" } }
+                      h2o_so2: { type: array, items: { $ref: "#/components/schemas/RatioDay" } }
+                  seismicity: { $ref: "#/components/schemas/Part" }
+                  rsam: { $ref: "#/components/schemas/Part" }
+                  tilt: { $ref: "#/components/schemas/Part" }
+                  markers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        at: { type: string, format: date-time }
+                        kind: { type: string, enum: [activity_level, gas_alarm, campaign] }
+                        label: { type: string }
+                        level: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }

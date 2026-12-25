@@ -1,0 +1,13 @@
+# Station codes leave the site as placeholders and come back as codes in the answer.
+question: Which station picked first, ST01 or ST02?
+egress: { stations: pseudonymise }
+tools:
+  events_list_events: { file: events_list_events.json }
+  registry_get_network: { file: registry_get_network.json }
+model:
+  - tools: [{ name: events_list_events, input: { volcano: v1 } }]
+  - text: "ST01 picked first [c1]."
+expect:
+  cites: [c1]
+  absent: ["ST01", "ST02"]
+  answer: ["ST01 picked first"]

@@ -1,0 +1,43 @@
+# Replace 10.20.0.50 (API VIP) and the node addresses with the office's.
+# After the joins: kubectl taint nodes --all node-role.kubernetes.io/control-plane- (every node runs workloads).
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+nodeRegistration:
+  criSocket: unix:///run/containerd/containerd.sock
+  kubeletExtraArgs:
+    - { name: node-ip, value: "10.20.0.51" }
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+clusterName: kaldera-office
+controlPlaneEndpoint: "10.20.0.50:6443"
+imageRepository: harbor.local/mirror-registry.k8s.io
+networking:
+  podSubnet: 10.244.0.0/16
+  serviceSubnet: 10.96.0.0/12
+apiServer:
+  certSANs: ["10.20.0.50", "k8s.office.kaldera.lan"]
+  extraArgs:
+    - { name: audit-log-path, value: /var/log/kubernetes/audit.log }
+    - { name: audit-log-maxage, value: "30" }
+    - { name: audit-policy-file, value: /etc/kubernetes/audit-policy.yaml }
+  extraVolumes:
+    - { name: audit-policy, hostPath: /etc/kubernetes/audit-policy.yaml, mountPath: /etc/kubernetes/audit-policy.yaml, readOnly: true, pathType: File }
+    - { name: audit-log, hostPath: /var/log/kubernetes, mountPath: /var/log/kubernetes, pathType: DirectoryOrCreate }
+etcd:
+  local:
+    extraArgs:
+      - { name: quota-backend-bytes, value: "8589934592" }
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+serverTLSBootstrap: true
+systemReserved: { cpu: "1", memory: 2Gi }
+kubeReserved: { cpu: 500m, memory: 1Gi }
+evictionHard: { memory.available: "500Mi", nodefs.available: "10%" }
+---
+apiVersion: kubeproxy.config.k8s.io/v1alpha1
+kind: KubeProxyConfiguration
+mode: ipvs
+ipvs: { strictARP: true } # required by MetalLB in L2 mode

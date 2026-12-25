@@ -1,0 +1,7 @@
+format: kaldera.sitedata/v1
+areas:
+  - volcanoes
+  - criteria
+  - deformation
+  - infrasound
+  - thermal

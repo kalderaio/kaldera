@@ -1,0 +1,6 @@
+# The assistant's provider is the Claude API: HTTPS to the internet from the assistant only. A NetworkPolicy cannot
+# name hosts; narrow it to the API's addresses in the CNI or an egress proxy where the site can.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - network-policy.yaml

@@ -1,0 +1,21 @@
+{
+  "name": "@kalderaio/wavecharts",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Seismic analysis charts: helicorder and seismogram on zrender, with a worker-resident data store, min/max pyramids, filters, spectrograms, and the analysis workbench (response removal, spectra, particle motion).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./spectrogram": "./src/spectrogram.ts"
+  },
+  "peerDependencies": {
+    "@kalderaio/i18n": "0.1.0",
+    "@kalderaio/ui": "0.1.0",
+    "lucide-react": "^1.58.0",
+    "react": "^19.3.1"
+  },
+  "dependencies": {
+    "zrender": "^5.6.1"
+  }
+}

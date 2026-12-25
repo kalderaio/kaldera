@@ -1,0 +1,62 @@
+# Add one cluster and one mirror per observatory region; its certificates come from OpenBao kaldera/federation/<region>.
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaMirrorMaker2
+metadata:
+  name: federation
+spec:
+  replicas: 1
+  connectCluster: national
+  clusters:
+    - alias: national
+      bootstrapServers: kaldera-kafka-bootstrap:9093
+      tls:
+        trustedCertificates:
+          - { secretName: kaldera-cluster-ca-cert, pattern: "*.crt" }
+      authentication:
+        type: tls
+        certificateAndKey: { secretName: mirrormaker2, certificate: user.crt, key: user.key }
+      config:
+        config.storage.replication.factor: 3
+        offset.storage.replication.factor: 3
+        status.storage.replication.factor: 3
+    - alias: id-obs1
+      bootstrapServers: kafka.id-obs1.kaldera.wan:9094
+      tls:
+        trustedCertificates:
+          - { secretName: federation-id-obs1, pattern: "ca.crt" }
+      authentication:
+        type: tls
+        certificateAndKey: { secretName: federation-id-obs1, certificate: user.crt, key: user.key }
+  mirrors:
+    - sourceCluster: id-obs1
+      targetCluster: national
+      topicsPattern: "resource\\.events\\..*"
+      groupsPattern: ""
+      sourceConnector:
+        tasksMax: 1
+        config:
+          replication.factor: 3
+          offset-syncs.topic.replication.factor: 3
+          sync.topic.acls.enabled: "false"
+          refresh.topics.interval.seconds: 300
+      checkpointConnector:
+        config:
+          checkpoints.topic.replication.factor: 3
+          sync.group.offsets.enabled: "false"
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: mirrormaker2
+  labels: { strimzi.io/cluster: kaldera }
+spec:
+  authentication: { type: tls }
+  authorization:
+    type: simple
+    acls:
+      - resource: { type: topic, name: "*", patternType: literal }
+        operations: [All]
+      - resource: { type: group, name: "*", patternType: literal }
+        operations: [All]
+      - resource: { type: cluster }
+        operations: [Describe, Create, DescribeConfigs]

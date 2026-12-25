@@ -1,0 +1,102 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-obslog
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: obslog }
+      ports:
+        - { protocol: TCP, port: 8118 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-obslog-from-console
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: obslog }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: console }
+      ports:
+        - { protocol: TCP, port: 8118 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-obslog
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [obslog, obslog-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: fdsnws }
+      ports:
+        - { protocol: TCP, port: 8088 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: registry }
+      ports:
+        - { protocol: TCP, port: 8082 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: deformation }
+      ports:
+        - { protocol: TCP, port: 8113 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: lahar }
+      ports:
+        - { protocol: TCP, port: 8116 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: aviation }
+      ports:
+        - { protocol: TCP, port: 8117 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: broadcast }
+      ports:
+        - { protocol: TCP, port: 8114 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-obslog
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [events, fdsnws, registry, deformation, lahar, aviation, broadcast] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: obslog }
+      ports:
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8113 }
+        - { protocol: TCP, port: 8116 }
+        - { protocol: TCP, port: 8117 }
+        - { protocol: TCP, port: 8114 }

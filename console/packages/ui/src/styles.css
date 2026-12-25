@@ -1,0 +1,452 @@
+@import "tailwindcss";
+
+/*
+ * @kalderaio/ui stylesheet. The host imports it once. Tailwind scans every workspace package for classes.
+ */
+@source "../../";
+@source "../../../apps";
+@source "../../../src";
+
+/*
+ * Design tokens (the kaldera design language). Components use semantic names (bg-surface,
+ * text-fg-muted), never raw colours. The palette comes from the mark (public/kaldera-mark.svg): indigo for
+ * action and selection, teal for success and the active-place indicator, a dark indigo slate for the top bar.
+ * Status colours stay semantic and always appear with a shape and a text label.
+ */
+:root {
+  /* Controls (buttons, text fields, selects) share one corner radius, so they line up side by side. */
+  --r-control: 0.5rem;
+  /* Light: a cool paper canvas, white surfaces, indigo ink. Every pair is checked in contrast.test.ts. */
+  --c-canvas: #f4f6fb;
+  --c-surface: #ffffff;
+  --c-surface-2: #eef1f8;
+  --c-line: #dfe3ee;
+  --c-control: #727a96; /* control borders: 4.2:1 against the surface (WCAG 1.4.11 needs 3:1) */
+  --c-fg: #121735;
+  --c-fg-muted: #4f5772;
+  --c-fg-subtle: #666d85; /* placeholders and icons: 4.5:1 on the canvas */
+  --c-accent: #3b5bdb; /* the mark's indigo: primary actions, selection, focus, links */
+  --c-accent-strong: #2f4bc4; /* primary hover */
+  --c-accent-fg: #ffffff;
+  --c-accent-soft: #e7ecfd; /* tonal fills: secondary buttons, selected rows */
+  --c-accent-soft-2: #dee5fd; /* tonal hover (4.5:1 under the indigo label) */
+  --c-teal: #0c8f6a; /* the mark's teal: the active-item indicator, never text */
+  --c-teal-soft: #e6f5f0;
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f5772' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-caret-focus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233b5bdb' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --c-brand: #3b5bdb;
+  --c-ok: #0b7a5c; /* teal-green: success reads as the mark's teal, distinct from the indigo accent */
+  --c-ok-soft: #e3f4ee;
+  --c-warn: #8a5300;
+  --c-warn-soft: #fdf1dc;
+  --c-bad: #b3261e;
+  --c-bad-soft: #fbe7e5;
+  --c-bad-soft-2: #f7d6d2;
+  --c-bad-strong: #97201a; /* destructive hover */
+  --c-bad-fg: #ffffff; /* label on a solid destructive button */
+  --c-info: #2f4bc4;
+  --c-info-soft: #e7ecfd;
+  --c-sidebar: #ffffff;
+  --c-sidebar-fg: #121735;
+  --c-sidebar-muted: #4f5772;
+  --c-sidebar-active: #e7ecfd; /* the accent's soft tint behind the indigo indicator, as for selected rows */
+  /* The top bar stays dark: midnight, near-black with a cool cast. */
+  --c-chrome: #0d0f14; /* midnight: near-black with a cool cast, not navy */
+  --c-chrome-fg: #eceef2;
+  --c-chrome-muted: #a3a9b5;
+  --c-chrome-line: #252932;
+  --c-chrome-raised: #1a1d24; /* the search field and the avatar on the bar */
+  --c-chrome-hover: #22262e;
+  --c-chrome-focus: #8fa3ff; /* the focus ring on the bar: 7:1 against it */
+  --c-link: #3b5bdb;
+  --shadow-card: 0 1px 2px rgb(18 23 53 / 0.05), 0 6px 16px -8px rgb(18 23 53 / 0.1);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(18 23 53 / 0.18);
+  --scrim: rgb(13 15 20 / 0.5);
+  color-scheme: light;
+  /* Density: sizes the primitives read. A compact page (data-density="compact") overrides them below. */
+  --d-control: 2rem;
+  --d-button: 2.25rem;
+  --d-icon: 2rem;
+  --d-field-x: 0.75rem;
+  --d-button-x: 1rem;
+  --d-header: 3rem;
+  --d-header-y: 0.875rem;
+  --d-pad: 1.25rem;
+  --d-gap: 1rem;
+  --d-gap-l: 1.5rem;
+  --d-gap-s: 0.75rem;
+  --d-label-gap: 0.375rem;
+  --d-cell-x: 1rem;
+  --d-cell-y: 0.625rem;
+  --d-leading: 1.25rem;
+  --d-tab-top: 0.25rem;
+  --d-tab-bottom: 0.625rem;
+}
+
+/*
+ * Compact density for analysis and monitoring pages: 28 px controls and panel headers, 24 px icon buttons and
+ * table rows, 8 px padding with 4 px gaps. Text stays at 12 px or more, contrast and focus rings are unchanged,
+ * and the coarse-pointer rule below still lifts every control to 44 px.
+ */
+[data-density="compact"] {
+  --d-control: 1.75rem;
+  --d-button: 1.75rem;
+  --d-icon: 1.5rem;
+  --d-field-x: 0.5rem;
+  --d-button-x: 0.625rem;
+  --d-header: 1.75rem;
+  --d-header-y: 0rem;
+  --d-pad: 0.5rem;
+  --d-gap: 0.5rem;
+  --d-gap-l: 0.5rem;
+  --d-gap-s: 0.25rem;
+  --d-label-gap: 0.125rem;
+  --d-cell-x: 0.5rem;
+  --d-cell-y: 0.1875rem;
+  --d-leading: 1.125rem;
+  --d-tab-top: 0.125rem;
+  --d-tab-bottom: 0.375rem;
+}
+
+:root.dark {
+  /* Dark: midnight, a near-black with a cool cast; the indigo accent and the mark's colours carry the brand. */
+  --c-canvas: #0b0d11;
+  --c-surface: #121419;
+  --c-surface-2: #1a1d23;
+  --c-line: #2a2e36;
+  --c-control: #6f7684;
+  --c-fg: #e6e8ec;
+  --c-fg-muted: #a3a8b3;
+  --c-fg-subtle: #80868f;
+  --c-accent: #8fa3ff; /* periwinkle: the mark's third band, lifted for contrast on the night canvas */
+  --c-accent-strong: #a9b8ff;
+  --c-accent-fg: #0a0f24;
+  --c-accent-soft: #1e2645;
+  --c-accent-soft-2: #283257;
+  --c-teal: #22b3a2;
+  --c-teal-soft: #12303a;
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a5acca' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --select-caret-focus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238fa3ff' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --c-brand: #3b5bdb;
+  --c-ok: #4fd1ae;
+  --c-ok-soft: #10302b;
+  --c-warn: #f2b35c;
+  --c-warn-soft: #2e2413;
+  --c-bad: #ff8a80;
+  --c-bad-soft: #3a1d22;
+  --c-bad-soft-2: #4a242a;
+  --c-bad-strong: #ffa39b;
+  --c-bad-fg: #1a0b0d;
+  --c-info: #8fb4ff;
+  --c-info-soft: #1b2340;
+  --c-sidebar: #0f1115;
+  --c-sidebar-fg: #e6e8ec;
+  --c-sidebar-muted: #a3a8b3;
+  --c-sidebar-active: #1e2645;
+  --c-chrome: #07080b;
+  --c-chrome-fg: #eceef2;
+  --c-chrome-muted: #a3a9b5;
+  --c-chrome-line: #1d2027;
+  --c-chrome-raised: #15181d;
+  --c-chrome-hover: #1c1f26;
+  --c-chrome-focus: #8fa3ff;
+  --c-link: #8fa3ff;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -10px rgb(0 0 0 / 0.5);
+  --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(0 0 0 / 0.4);
+  --scrim: rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --radius-control: var(--r-control);
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-control: var(--c-control);
+  --color-fg: var(--c-fg);
+  --color-fg-muted: var(--c-fg-muted);
+  --color-fg-subtle: var(--c-fg-subtle);
+  --color-accent: var(--c-accent);
+  --color-accent-fg: var(--c-accent-fg);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-accent-strong: var(--c-accent-strong);
+  --color-accent-soft-2: var(--c-accent-soft-2);
+  --color-teal: var(--c-teal);
+  --color-teal-soft: var(--c-teal-soft);
+  --color-bad-soft-2: var(--c-bad-soft-2);
+  --color-bad-strong: var(--c-bad-strong);
+  --color-bad-fg: var(--c-bad-fg);
+  --color-scrim: var(--scrim);
+  --shadow-button: var(--shadow-button);
+  --color-chrome-line: var(--c-chrome-line);
+  --color-chrome-raised: var(--c-chrome-raised);
+  --color-chrome-hover: var(--c-chrome-hover);
+  --color-chrome-focus: var(--c-chrome-focus);
+  --shadow-card: var(--shadow-card);
+  --color-brand: var(--c-brand);
+  --color-ok: var(--c-ok);
+  --color-ok-soft: var(--c-ok-soft);
+  --color-warn: var(--c-warn);
+  --color-warn-soft: var(--c-warn-soft);
+  --color-bad: var(--c-bad);
+  --color-bad-soft: var(--c-bad-soft);
+  --color-info: var(--c-info);
+  --color-info-soft: var(--c-info-soft);
+  --color-sidebar: var(--c-sidebar);
+  --color-sidebar-fg: var(--c-sidebar-fg);
+  --color-sidebar-muted: var(--c-sidebar-muted);
+  --color-sidebar-active: var(--c-sidebar-active);
+  --color-chrome: var(--c-chrome);
+  --color-chrome-fg: var(--c-chrome-fg);
+  --color-chrome-muted: var(--c-chrome-muted);
+  --color-link: var(--c-link);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--c-canvas);
+  color: var(--c-fg);
+  font-family: var(--font-sans);
+  font-size: 0.875rem; /* 14px: the console's body size */
+  line-height: 1.5714; /* 22px */
+  font-optical-sizing: auto;
+  font-feature-settings: "cv11", "ss01", "kern";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * Type scale. One family (Inter) for text, JetBrains Mono for codes and identifiers.
+ * Nothing is set below 12px, which keeps captions legible at the enterprise minimum.
+ * Numbers in tables and tiles use tabular figures so columns line up.
+ */
+@layer components {
+  .type-display {
+    font-size: 1.75rem; /* 28px */
+    line-height: 2.25rem;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .type-title {
+    font-size: 1.5rem; /* 24px */
+    line-height: 2rem;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .type-heading {
+    font-size: 1rem; /* 16px */
+    line-height: 1.5rem;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .type-subheading {
+    font-size: 0.875rem; /* 14px */
+    line-height: 1.25rem;
+    font-weight: 600;
+  }
+  .type-body {
+    font-size: 0.875rem;
+    line-height: 1.5714;
+    text-wrap: pretty;
+  }
+  .type-caption {
+    font-size: 0.75rem; /* 12px: the smallest size used */
+    line-height: 1rem;
+    color: var(--c-fg-muted);
+  }
+  .type-eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-fg-muted);
+  }
+  .type-figure {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .type-code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem; /* 13px */
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .type-measure {
+    max-width: 65ch;
+  }
+}
+
+/*
+ * Cursors say what a thing does before it is clicked. Tailwind 4 resets buttons to the arrow, so every
+ * control gets its cursor here once, by role, instead of per component:
+ *   pointer      activates something: buttons, links, tabs, menu items, options, toggles, disclosure summaries,
+ *                selects, checkbox and radio inputs and the labels that wrap them
+ *   not-allowed  disabled controls (native or aria-disabled)
+ *   text         editable text (the browser default, restated so a parent's pointer does not leak in)
+ *   grab         draggable items; grabbing while held
+ *   crosshair    chart plot areas that take a drag-to-zoom (uPlot's overlay, .u-over, under [data-zoomable])
+ *   progress     regions that are busy but still usable (aria-busy)
+ * Pointer is never used on non-interactive content, so it stays a reliable signal.
+ */
+@layer base {
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="treeitem"],
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="color"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="reset"],
+  input[type="button"],
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    cursor: pointer;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="reset"], [type="button"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+  :disabled,
+  [aria-disabled="true"],
+  label:has(> input:disabled) {
+    cursor: not-allowed;
+  }
+  [draggable="true"] {
+    cursor: grab;
+  }
+  [draggable="true"]:active {
+    cursor: grabbing;
+  }
+  [aria-busy="true"] {
+    cursor: progress;
+  }
+  [data-zoomable] .u-over {
+    cursor: crosshair;
+  }
+  /*
+   * Keyboard focus is always visible (WCAG 2.4.7). This is the default; it sits in the base layer so a
+   * component can draw focus its own way with utilities (a text field's ring, a search row's edge). It no longer
+   * sets a radius: the outline follows each element's own shape, so rounded fields and chips stay rounded.
+   */
+  :focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Single selects keep the native control (keyboard, screen readers, mobile pickers) with the platform arrow
+ * replaced by a drawn chevron: vertically centred, 16 px, muted, accent while focused. Logical padding keeps
+ * room for it at the end of the line in either direction. Under forced colours (Windows High Contrast) the
+ * native arrow comes back, so the system colours draw it.
+ */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: var(--select-caret);
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  background-position: right 0.625rem center;
+  padding-inline-end: 2.25rem;
+}
+[dir="rtl"] select:not([multiple]):not([size]) {
+  background-position: left 0.625rem center;
+}
+select:not([multiple]):not([size]):focus,
+select:not([multiple]):not([size]):hover {
+  background-image: var(--select-caret-focus);
+}
+@media (forced-colors: active) {
+  select:not([multiple]):not([size]) {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: revert;
+  }
+}
+
+
+/*
+ * Small screens.
+ * - Tile grids of two columns become one below 480 px.
+ * - Controls are at least 44 × 44 px on small or touch screens (WCAG 2.5.8 needs 24; we aim for 44). Dense
+ *   grids opt out with data-compact: their cells have an equivalent action in the list beside them.
+ * - A table that scrolls sideways keeps its first column in view.
+ */
+@media (max-width: 480px) {
+  .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  button:not([data-compact]):not([role="tab"]):not([role="option"]),
+  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  [role="tab"] {
+    min-height: 44px;
+  }
+  button:not([data-compact]):not([role="option"]):not([role="tab"]) {
+    min-width: 44px;
+  }
+  /* Links that stand alone (chips, cards, list items, actions): links inside a sentence keep their line. */
+  a[href]:is(.flex, .inline-flex, .block):not([data-compact]):not(.sr-only),
+  :is(.flex, .inline-flex, .grid) > a[href]:not([data-compact]):not(.sr-only) {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (max-width: 767px) {
+  table tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--c-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(1.5rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

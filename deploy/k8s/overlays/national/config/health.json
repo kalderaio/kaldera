@@ -1,0 +1,33 @@
+{
+  "kind": "health.rules",
+  "scopes": {
+    "platform": {
+      "stale_after": "1m",
+      "owners": {
+        "field-infrastructure": {
+          "team": "field-engineering"
+        },
+        "connectivity": {
+          "team": "network"
+        },
+        "acquisition": {
+          "team": "platform-edge"
+        },
+        "streams": {
+          "team": "data-operations"
+        },
+        "data-services": {
+          "team": "platform"
+        },
+        "applications": {
+          "team": "app-owners"
+        }
+      },
+      "kafka_lag": {
+        "after": "15m",
+        "groups": {}
+      },
+      "apps": []
+    }
+  }
+}

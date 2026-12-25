@@ -1,0 +1,58 @@
+{
+ "organization": {
+  "id": "org1",
+  "display_name": "Observatory"
+ },
+ "volcanoes": [
+  {
+   "id": "v1",
+   "name": "v1",
+   "display_name": "Volcano One",
+   "placement": {
+    "kind": "geo",
+    "lat": -7.541234,
+    "lon": 100.442987,
+    "elevation_m": 2930
+   }
+  }
+ ],
+ "sites": [
+  {
+   "id": "s1",
+   "name": "Pos Satu",
+   "station_name": "Pos Satu",
+   "code": "ST01",
+   "network_code": "XX",
+   "display_name": "Pos Satu",
+   "placement": {
+    "kind": "geo",
+    "lat": -7.5398765,
+    "lon": 100.4456789
+   }
+  },
+  {
+   "id": "s2",
+   "name": "Pos Dua",
+   "code": "ST02",
+   "network_code": "XX",
+   "display_name": "Pos Dua",
+   "placement": {
+    "kind": "geo",
+    "lat": -7.55,
+    "lon": 100.43
+   }
+  }
+ ],
+ "gateways": [
+  {
+   "id": "g1",
+   "host_key": "ssh-ed25519 AAAA",
+   "api_token": "tok-123",
+   "contacts": [
+    {
+     "email": "x@example.org"
+    }
+   ]
+  }
+ ]
+}

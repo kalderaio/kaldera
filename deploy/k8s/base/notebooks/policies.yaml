@@ -1,0 +1,70 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: notebooks-hub
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: notebooks-hub }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ingress-nginx }
+      ports:
+        - { protocol: TCP, port: 8000 }
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-notebooks }
+          podSelector:
+            matchLabels: { app.kubernetes.io/component: notebook-server }
+      ports:
+        - { protocol: TCP, port: 8081 }
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: iam }
+      ports:
+        - { protocol: TCP, port: 8091 }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-notebooks }
+          podSelector:
+            matchLabels: { app.kubernetes.io/component: notebook-server }
+      ports:
+        - { protocol: TCP, port: 8888 }
+    # An overlay may narrow this to the API server's ipBlock.
+    - ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-console-from-notebooks
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-notebooks }
+          podSelector:
+            matchLabels: { app.kubernetes.io/component: notebook-server }
+      ports:
+        - { protocol: TCP, port: 8080 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-iam-from-notebooks-hub
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: iam }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: notebooks-hub }
+      ports:
+        - { protocol: TCP, port: 8091 }

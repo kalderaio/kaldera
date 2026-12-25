@@ -1,0 +1,125 @@
+{
+  "kind": "scream",
+  "streams": [
+    {
+      "system_id": "DL2401",
+      "stream_id": "ST01Z2",
+      "sid": "FDSN:XX_ST01_00_H_H_Z"
+    },
+    {
+      "system_id": "DL2401",
+      "stream_id": "ST01N2",
+      "sid": "FDSN:XX_ST01_00_H_H_N"
+    },
+    {
+      "system_id": "DL2401",
+      "stream_id": "ST01E2",
+      "sid": "FDSN:XX_ST01_00_H_H_E"
+    },
+    {
+      "system_id": "DL2401",
+      "stream_id": "ST0100",
+      "sid": "FDSN:XX_ST01__L_O_G"
+    },
+    {
+      "system_id": "DL2402",
+      "stream_id": "ST02Z2",
+      "sid": "FDSN:XX_ST02_00_H_H_Z"
+    },
+    {
+      "system_id": "DL2402",
+      "stream_id": "ST02N2",
+      "sid": "FDSN:XX_ST02_00_H_H_N"
+    },
+    {
+      "system_id": "DL2402",
+      "stream_id": "ST02E2",
+      "sid": "FDSN:XX_ST02_00_H_H_E"
+    },
+    {
+      "system_id": "DL2402",
+      "stream_id": "ST0200",
+      "sid": "FDSN:XX_ST02__L_O_G"
+    },
+    {
+      "system_id": "DL2403",
+      "stream_id": "ST03Z2",
+      "sid": "FDSN:XX_ST03_00_H_H_Z"
+    },
+    {
+      "system_id": "DL2403",
+      "stream_id": "ST03N2",
+      "sid": "FDSN:XX_ST03_00_H_H_N"
+    },
+    {
+      "system_id": "DL2403",
+      "stream_id": "ST03E2",
+      "sid": "FDSN:XX_ST03_00_H_H_E"
+    },
+    {
+      "system_id": "DL2403",
+      "stream_id": "ST0300",
+      "sid": "FDSN:XX_ST03__L_O_G"
+    },
+    {
+      "system_id": "DL2404",
+      "stream_id": "ST04Z2",
+      "sid": "FDSN:XX_ST04_00_H_H_Z"
+    },
+    {
+      "system_id": "DL2404",
+      "stream_id": "ST04N2",
+      "sid": "FDSN:XX_ST04_00_H_H_N"
+    },
+    {
+      "system_id": "DL2404",
+      "stream_id": "ST04E2",
+      "sid": "FDSN:XX_ST04_00_H_H_E"
+    },
+    {
+      "system_id": "DL2404",
+      "stream_id": "ST0400",
+      "sid": "FDSN:XX_ST04__L_O_G"
+    },
+    {
+      "system_id": "DL2405",
+      "stream_id": "ST05Z2",
+      "sid": "FDSN:XX_ST05_00_H_H_Z"
+    },
+    {
+      "system_id": "DL2405",
+      "stream_id": "ST05N2",
+      "sid": "FDSN:XX_ST05_00_H_H_N"
+    },
+    {
+      "system_id": "DL2405",
+      "stream_id": "ST05E2",
+      "sid": "FDSN:XX_ST05_00_H_H_E"
+    },
+    {
+      "system_id": "DL2405",
+      "stream_id": "ST0500",
+      "sid": "FDSN:XX_ST05__L_O_G"
+    },
+    {
+      "system_id": "DL2406",
+      "stream_id": "ST06Z2",
+      "sid": "FDSN:XX_ST06_00_H_H_Z"
+    },
+    {
+      "system_id": "DL2406",
+      "stream_id": "ST06N2",
+      "sid": "FDSN:XX_ST06_00_H_H_N"
+    },
+    {
+      "system_id": "DL2406",
+      "stream_id": "ST06E2",
+      "sid": "FDSN:XX_ST06_00_H_H_E"
+    },
+    {
+      "system_id": "DL2406",
+      "stream_id": "ST0600",
+      "sid": "FDSN:XX_ST06__L_O_G"
+    }
+  ]
+}

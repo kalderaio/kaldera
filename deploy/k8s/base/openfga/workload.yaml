@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openfga
+  labels: { app.kubernetes.io/name: openfga, app.kubernetes.io/part-of: kaldera }
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels: { app.kubernetes.io/name: openfga }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: openfga, app.kubernetes.io/part-of: kaldera }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app.kubernetes.io/name: openfga } }
+      containers:
+        - name: openfga
+          image: docker.io/openfga/openfga:v1.22.1
+          args: ["run"]
+          # Keep answering until the Service stops routing here.
+          lifecycle: { preStop: { sleep: { seconds: 10 } } }
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: grpc, containerPort: 8081 }
+            - { name: metrics, containerPort: 2112 }
+          env:
+            - { name: OPENFGA_DATASTORE_ENGINE, value: postgres }
+            - name: OPENFGA_DATASTORE_URI
+              valueFrom: { secretKeyRef: { name: openfga-database, key: url } }
+            - { name: OPENFGA_DATASTORE_MAX_OPEN_CONNS, value: "30" }
+            - { name: OPENFGA_AUTHN_METHOD, value: preshared }
+            - name: OPENFGA_AUTHN_PRESHARED_KEYS
+              valueFrom: { secretKeyRef: { name: openfga-preshared-key, key: key } }
+            - { name: OPENFGA_PLAYGROUND_ENABLED, value: "false" }
+            - { name: OPENFGA_LOG_FORMAT, value: json }
+            - { name: OPENFGA_METRICS_ENABLED, value: "true" }
+            # The default 1000 would silently drop streams a person may read.
+            - { name: OPENFGA_LIST_OBJECTS_MAX_RESULTS, value: "20000" }
+            - { name: OPENFGA_LIST_OBJECTS_DEADLINE, value: 10s }
+            # Must be at least the deadline above, or OpenFGA refuses to start.
+            - { name: OPENFGA_REQUEST_TIMEOUT, value: 15s }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            grpc: { port: 8081 }
+            periodSeconds: 10
+            failureThreshold: 3
+          startupProbe:
+            grpc: { port: 8081 }
+            periodSeconds: 2
+            failureThreshold: 30
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openfga
+  labels: { app.kubernetes.io/name: openfga }
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  selector: { app.kubernetes.io/name: openfga }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: openfga
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: openfga }

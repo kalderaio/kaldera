@@ -1,0 +1,17 @@
+# Raises the minimum replicas of the alerting path and public services ahead of a surge.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: { kind: HorizontalPodAutoscaler, name: "^(console|ingest|events|fdsnws|dataapi)$" }
+    patch: |-
+      - { op: replace, path: /spec/minReplicas, value: 4 }
+  - target: { kind: HorizontalPodAutoscaler, name: "^(iam|openfga|broadcast)$" }
+    patch: |-
+      - { op: replace, path: /spec/minReplicas, value: 3 }
+  - target: { kind: ScaledObject, name: projector }
+    patch: |-
+      - { op: replace, path: /spec/minReplicaCount, value: 3 }
+  # SeedLink has no autoscaler: each replica serves its own client connections.
+  - target: { kind: Deployment, name: seedlink }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 3 }

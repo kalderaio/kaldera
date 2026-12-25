@@ -1,0 +1,92 @@
+# Replicated, not erasure-coded: erasure coding needs more than three hosts to survive a host loss.
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: kaldera
+  namespace: rook-ceph
+spec:
+  metadataPool:
+    failureDomain: host
+    replicated: { size: 3 }
+  dataPool:
+    failureDomain: host
+    replicated: { size: 3 }
+  preservePoolsOnDelete: true
+  gateway:
+    securePort: 443
+    sslCertificateRef: rgw-tls
+    instances: 2
+    resources:
+      requests: { cpu: "500m", memory: "1Gi" }
+      limits: { memory: "2Gi" }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: rgw-tls
+  namespace: rook-ceph
+spec:
+  secretName: rgw-tls
+  duration: 2160h
+  renewBefore: 720h
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
+  usages: [server auth, digital signature]
+  dnsNames: [rook-ceph-rgw-kaldera.rook-ceph.svc, rook-ceph-rgw-kaldera.rook-ceph.svc.cluster.local]
+  issuerRef: { name: kaldera-internal-ca, kind: ClusterIssuer }
+---
+# Limit each user to its own bucket by policy after creation.
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata: { name: archive, namespace: rook-ceph }
+spec:
+  store: kaldera
+  displayName: waveform archive
+  quotas: { maxBuckets: 1 }
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata: { name: registry, namespace: rook-ceph }
+spec:
+  store: kaldera
+  displayName: registry attachments
+  quotas: { maxBuckets: 1 }
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata: { name: pg-backup, namespace: rook-ceph }
+spec:
+  store: kaldera
+  displayName: PostgreSQL backups
+  quotas: { maxBuckets: 1 }
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata: { name: segments, namespace: rook-ceph }
+spec:
+  store: kaldera
+  displayName: segment files (GNSS RINEX, images, spectra)
+  quotas: { maxBuckets: 1 }
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata: { name: releases, namespace: rook-ceph }
+spec:
+  store: kaldera
+  displayName: station agent builds
+  quotas: { maxBuckets: 1 }
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata: { name: loki, namespace: rook-ceph }
+spec:
+  store: kaldera
+  displayName: platform logs (Loki)
+  quotas: { maxBuckets: 1 }
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata: { name: thermal, namespace: rook-ceph }
+spec:
+  store: kaldera
+  displayName: thermal InSAR rasters
+  quotas: { maxBuckets: 1 }

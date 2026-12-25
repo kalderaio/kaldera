@@ -1,0 +1,76 @@
+// Local stack: tail the demo's log files (one per process, mounted at /logs) into Loki. Each file's name is its
+// service; the level comes from the JSON or logfmt line.
+
+local.file_match "demo" {
+  path_targets = [{"__path__" = "/logs/*.log"}]
+  sync_period  = "10s"
+}
+
+discovery.relabel "demo" {
+  targets = local.file_match.demo.targets
+
+  rule {
+    source_labels = ["__path__"]
+    regex         = ".*/([^/]+)\\.log"
+    target_label  = "service"
+  }
+}
+
+loki.source.file "demo" {
+  targets       = discovery.relabel.demo.output
+  forward_to    = [loki.process.levels.receiver]
+  tail_from_end = false
+}
+
+loki.process "levels" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.match {
+    selector = "{service=~\".+\"} |~ \"^\\\\s*\\\\{\""
+
+    stage.json {
+      expressions = {level = "", ts = "time"}
+    }
+  }
+
+  stage.match {
+    selector = "{service=~\".+\"} !~ \"^\\\\s*\\\\{\""
+
+    stage.logfmt {
+      mapping = {level = "", ts = "time"}
+    }
+  }
+
+  stage.template {
+    source   = "level"
+    template = "{{ $l := ToLower (TrimSpace .Value) }}{{ if eq $l \"warning\" }}warn{{ else if or (eq $l \"debug\") (eq $l \"info\") (eq $l \"warn\") (eq $l \"error\") }}{{ $l }}{{ else }}unknown{{ end }}"
+  }
+
+  stage.labels {
+    values = {level = ""}
+  }
+
+  stage.match {
+    selector = "{service=~\".+\", level=\"\"}"
+
+    stage.static_labels {
+      values = {level = "unknown"}
+    }
+  }
+
+  stage.timestamp {
+    source            = "ts"
+    format            = "RFC3339Nano"
+    action_on_failure = "skip"
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,21 @@
+area: people
+users:
+  - email: ana@example.org
+    display_name: Ana
+    expires_at: null
+  - email: budi@example.org
+    display_name: Budi
+groups:
+  - id: volcano1-analysts
+    display_name: Volcano 1 analysts
+    description: Analysts on duty for Volcano 1
+    members:
+      - user: ana@example.org
+        expires_at: null
+bindings:
+  - principal: group:volcano1-analysts
+    resource: //registry.kaldera.io/volcanoes/volcano1
+    role: analyst
+  - principal: user:budi@example.org
+    resource: //iam.kaldera.io/platform
+    role: viewer

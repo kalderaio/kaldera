@@ -1,0 +1,653 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FDSNStationXML xmlns="http://www.fdsn.org/xml/station/1" schemaVersion="1.2">
+  <Source>Example Volcano Observatory</Source>
+  <Sender>kaldera</Sender>
+  <Module>kaldera fdsnws-station</Module>
+  <Created>2026-12-01T00:00:00Z</Created>
+  <Network code="XX" startDate="2019-01-01T00:00:00Z">
+    <Description>Example Volcano Observatory Seismic Network</Description>
+    <Comment id="1" subject="network">
+      <Value>Network operated jointly with the provincial disaster agency since 2021.</Value>
+      <BeginEffectiveTime>2021-01-01T00:00:00Z</BeginEffectiveTime>
+      <Author>
+        <Name>Ayu Lestari</Name>
+        <Agency>Example Volcano Observatory</Agency>
+        <Email>ayu.lestari@example.org</Email>
+      </Author>
+    </Comment>
+    <Operator>
+      <Agency>Example Volcano Observatory</Agency>
+      <Contact>
+        <Name>Seismology Duty Officer</Name>
+        <Agency>Example Volcano Observatory</Agency>
+        <Email>seismo@example.org</Email>
+        <Phone description="duty line">
+          <CountryCode>62</CountryCode>
+          <AreaCode>274</AreaCode>
+          <PhoneNumber>555-0100</PhoneNumber>
+        </Phone>
+      </Contact>
+      <WebSite>https://example.org/observatory</WebSite>
+    </Operator>
+    <Station code="KAWA" startDate="2019-03-14T00:00:00Z" restrictedStatus="open">
+      <Description>Summit broadband, 300 m north-east of the active crater</Description>
+      <Comment id="7" subject="maintenance">
+        <Value>Solar panel replaced after ashfall; data gap 02:10-05:45 UTC.</Value>
+        <BeginEffectiveTime>2024-06-02T02:10:00Z</BeginEffectiveTime>
+        <EndEffectiveTime>2024-06-02T05:45:00Z</EndEffectiveTime>
+        <Author>
+          <Name>Budi Santoso</Name>
+          <Agency>Example Volcano Observatory</Agency>
+          <Email>budi.santoso@example.org</Email>
+        </Author>
+      </Comment>
+      <Latitude>-7.5401</Latitude>
+      <Longitude>100.4462</Longitude>
+      <Elevation>2650.5</Elevation>
+      <Site>
+        <Name>Kawah Summit</Name>
+        <Description>Concrete pier on andesite lava, fenced enclosure</Description>
+        <Town>Example Village</Town>
+        <County>Example Regency</County>
+        <Region>Example Province</Region>
+        <Country>Indonesia</Country>
+      </Site>
+      <Vault>Shallow posthole, 1.5 m</Vault>
+      <Geology>Andesitic lava flow</Geology>
+      <Equipment resourceId="EVO:GNSS:KAWA">
+        <Type>GNSS timing receiver</Type>
+        <Description>Station clock</Description>
+        <Manufacturer>Example Instruments</Manufacturer>
+        <Model>TimeBox 2</Model>
+        <SerialNumber>TB2-0451</SerialNumber>
+        <InstallationDate>2019-03-14T00:00:00Z</InstallationDate>
+      </Equipment>
+      <Operator>
+        <Agency>Example Volcano Observatory</Agency>
+        <Contact>
+          <Name>Budi Santoso</Name>
+          <Email>budi.santoso@example.org</Email>
+        </Contact>
+      </Operator>
+      <Channel code="HHZ" locationCode="00" startDate="2021-07-01T00:00:00Z" restrictedStatus="open">
+        <Description>Broadband vertical</Description>
+        <Comment id="12" subject="orientation">
+          <Value>Verticality checked with bubble level at service visit.</Value>
+          <BeginEffectiveTime>2023-09-20T00:00:00Z</BeginEffectiveTime>
+          <Author>
+            <Name>Budi Santoso</Name>
+          </Author>
+        </Comment>
+        <Latitude>-7.5401</Latitude>
+        <Longitude>100.4462</Longitude>
+        <Elevation>2650.5</Elevation>
+        <Depth>1.5</Depth>
+        <Azimuth>0</Azimuth>
+        <Dip>-90</Dip>
+        <Type>CONTINUOUS</Type>
+        <Type>GEOPHYSICAL</Type>
+        <SampleRate>100</SampleRate>
+        <Sensor resourceId="EVO:SENSOR:TC120-1033">
+          <Type>Broadband seismometer</Type>
+          <Description>Compact broadband 120 s, 754 V/m/s</Description>
+          <Manufacturer>Example Instruments</Manufacturer>
+          <Model>Compact broadband 120</Model>
+          <SerialNumber>1033</SerialNumber>
+          <InstallationDate>2021-07-01T00:00:00Z</InstallationDate>
+          <CalibrationDate>2021-06-15T00:00:00Z</CalibrationDate>
+          <CalibrationDate>2024-02-01T00:00:00Z</CalibrationDate>
+        </Sensor>
+        <DataLogger>
+          <Type>Digitizer</Type>
+          <Description>Centaur 40 Vpp</Description>
+          <Manufacturer>Example Instruments</Manufacturer>
+          <Model>Centaur</Model>
+          <SerialNumber>CTR-2210</SerialNumber>
+        </DataLogger>
+        <Response>
+          <InstrumentSensitivity>
+            <Value>3.0172e+08</Value>
+            <Frequency>1</Frequency>
+            <InputUnits>
+              <Name>M/S</Name>
+              <Description>Velocity in meters per second</Description>
+            </InputUnits>
+            <OutputUnits>
+              <Name>COUNTS</Name>
+              <Description>Digital counts</Description>
+            </OutputUnits>
+          </InstrumentSensitivity>
+          <Stage number="1">
+            <PolesZeros name="TC120_PAZ">
+              <Description>Compact broadband 120 s velocity response</Description>
+              <InputUnits>
+                <Name>M/S</Name>
+                <Description>Velocity in meters per second</Description>
+              </InputUnits>
+              <OutputUnits>
+                <Name>V</Name>
+                <Description>Volts</Description>
+              </OutputUnits>
+              <PzTransferFunctionType>LAPLACE (RADIANS/SECOND)</PzTransferFunctionType>
+              <NormalizationFactor>4.344928e+17</NormalizationFactor>
+              <NormalizationFrequency>1</NormalizationFrequency>
+              <Zero number="0">
+                <Real>0</Real>
+                <Imaginary>0</Imaginary>
+              </Zero>
+              <Zero number="1">
+                <Real>0</Real>
+                <Imaginary>0</Imaginary>
+              </Zero>
+              <Zero number="2">
+                <Real>-392</Real>
+                <Imaginary>0</Imaginary>
+              </Zero>
+              <Zero number="3">
+                <Real>-1960</Real>
+                <Imaginary>0</Imaginary>
+              </Zero>
+              <Zero number="4">
+                <Real>-1490</Real>
+                <Imaginary>1740</Imaginary>
+              </Zero>
+              <Zero number="5">
+                <Real>-1490</Real>
+                <Imaginary>-1740</Imaginary>
+              </Zero>
+              <Pole number="6">
+                <Real>-0.03691</Real>
+                <Imaginary>0.03702</Imaginary>
+              </Pole>
+              <Pole number="7">
+                <Real>-0.03691</Real>
+                <Imaginary>-0.03702</Imaginary>
+              </Pole>
+              <Pole number="8">
+                <Real>-343</Real>
+                <Imaginary>0</Imaginary>
+              </Pole>
+              <Pole number="9">
+                <Real>-370</Real>
+                <Imaginary>467</Imaginary>
+              </Pole>
+              <Pole number="10">
+                <Real>-370</Real>
+                <Imaginary>-467</Imaginary>
+              </Pole>
+              <Pole number="11">
+                <Real>-836</Real>
+                <Imaginary>1522</Imaginary>
+              </Pole>
+              <Pole number="12">
+                <Real>-836</Real>
+                <Imaginary>-1522</Imaginary>
+              </Pole>
+              <Pole number="13">
+                <Real>-4900</Real>
+                <Imaginary>4700</Imaginary>
+              </Pole>
+              <Pole number="14">
+                <Real>-4900</Real>
+                <Imaginary>-4700</Imaginary>
+              </Pole>
+              <Pole number="15">
+                <Real>-6900</Real>
+                <Imaginary>0</Imaginary>
+              </Pole>
+              <Pole number="16">
+                <Real>-15000</Real>
+                <Imaginary>0</Imaginary>
+              </Pole>
+            </PolesZeros>
+            <StageGain>
+              <Value>754.3</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="2">
+            <Coefficients name="CENTAUR_40VPP">
+              <InputUnits>
+                <Name>V</Name>
+                <Description>Volts</Description>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+                <Description>Digital counts</Description>
+              </OutputUnits>
+              <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+            </Coefficients>
+            <Decimation>
+              <InputSampleRate>6000</InputSampleRate>
+              <Factor>1</Factor>
+              <Offset>0</Offset>
+              <Delay>0</Delay>
+              <Correction>0</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>400000</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="3">
+            <FIR name="CENTAUR_FIR1">
+              <InputUnits>
+                <Name>COUNTS</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <Symmetry>EVEN</Symmetry>
+              <NumeratorCoefficient i="0">0.0625</NumeratorCoefficient>
+              <NumeratorCoefficient i="1">0.1875</NumeratorCoefficient>
+              <NumeratorCoefficient i="2">0.25</NumeratorCoefficient>
+            </FIR>
+            <Decimation>
+              <InputSampleRate>6000</InputSampleRate>
+              <Factor>3</Factor>
+              <Offset>0</Offset>
+              <Delay>0.00041666667</Delay>
+              <Correction>0.00041666667</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>1</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="4">
+            <Coefficients name="CENTAUR_BINOMIAL7">
+              <InputUnits>
+                <Name>COUNTS</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+              <Numerator number="0">0.015625</Numerator>
+              <Numerator number="1">0.09375</Numerator>
+              <Numerator number="2">0.234375</Numerator>
+              <Numerator number="3">0.3125</Numerator>
+              <Numerator number="4">0.234375</Numerator>
+              <Numerator number="5">0.09375</Numerator>
+              <Numerator number="6">0.015625</Numerator>
+            </Coefficients>
+            <Decimation>
+              <InputSampleRate>2000</InputSampleRate>
+              <Factor>4</Factor>
+              <Offset>0</Offset>
+              <Delay>0.0015</Delay>
+              <Correction>0.0015</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>1</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="5">
+            <FIR name="CENTAUR_FIR3">
+              <InputUnits>
+                <Name>COUNTS</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <Symmetry>ODD</Symmetry>
+              <NumeratorCoefficient i="0">0.1</NumeratorCoefficient>
+              <NumeratorCoefficient i="1">0.2</NumeratorCoefficient>
+              <NumeratorCoefficient i="2">0.4</NumeratorCoefficient>
+            </FIR>
+            <Decimation>
+              <InputSampleRate>500</InputSampleRate>
+              <Factor>5</Factor>
+              <Offset>0</Offset>
+              <Delay>0.004</Delay>
+              <Correction>0.004</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>1</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="6">
+            <FIR name="CENTAUR_FIR4">
+              <InputUnits>
+                <Name>COUNTS</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <Symmetry>NONE</Symmetry>
+              <NumeratorCoefficient i="0">0.9</NumeratorCoefficient>
+              <NumeratorCoefficient i="1">0.12</NumeratorCoefficient>
+              <NumeratorCoefficient i="2">-0.03</NumeratorCoefficient>
+              <NumeratorCoefficient i="3">0.01</NumeratorCoefficient>
+            </FIR>
+            <Decimation>
+              <InputSampleRate>100</InputSampleRate>
+              <Factor>1</Factor>
+              <Offset>0</Offset>
+              <Delay>0</Delay>
+              <Correction>0</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>1</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+        </Response>
+      </Channel>
+      <Channel code="HDF" locationCode="10" startDate="2022-02-10T00:00:00Z" restrictedStatus="open">
+        <Description>Infrasound</Description>
+        <Latitude>-7.5401</Latitude>
+        <Longitude>100.4462</Longitude>
+        <Elevation>2650.5</Elevation>
+        <Depth>0</Depth>
+        <Azimuth>0</Azimuth>
+        <Dip>0</Dip>
+        <SampleRate>100</SampleRate>
+        <Sensor>
+          <Description>Example infrasound microphone, 0.4 V/Pa</Description>
+        </Sensor>
+        <PreAmplifier>
+          <Type>Preamplifier</Type>
+          <Description>x10 line driver</Description>
+          <Manufacturer>Example Instruments</Manufacturer>
+          <SerialNumber>LD-77</SerialNumber>
+        </PreAmplifier>
+        <DataLogger>
+          <Description>Centaur 40 Vpp</Description>
+        </DataLogger>
+        <Response>
+          <InstrumentSensitivity>
+            <Value>1.6e+06</Value>
+            <Frequency>1</Frequency>
+            <InputUnits>
+              <Name>PA</Name>
+              <Description>Pressure in pascals</Description>
+            </InputUnits>
+            <OutputUnits>
+              <Name>COUNTS</Name>
+            </OutputUnits>
+          </InstrumentSensitivity>
+          <Stage number="1">
+            <PolesZeros name="MIC_PAZ">
+              <InputUnits>
+                <Name>PA</Name>
+                <Description>Pressure in pascals</Description>
+              </InputUnits>
+              <OutputUnits>
+                <Name>V</Name>
+              </OutputUnits>
+              <PzTransferFunctionType>LAPLACE (HERTZ)</PzTransferFunctionType>
+              <NormalizationFactor>1.00012</NormalizationFactor>
+              <NormalizationFrequency>1</NormalizationFrequency>
+              <Zero number="0">
+                <Real>0</Real>
+                <Imaginary>0</Imaginary>
+              </Zero>
+              <Pole number="1">
+                <Real>-0.02</Real>
+                <Imaginary>0</Imaginary>
+              </Pole>
+            </PolesZeros>
+            <StageGain>
+              <Value>0.4</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="2">
+            <StageGain>
+              <Value>10</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="3">
+            <Coefficients name="CENTAUR_40VPP">
+              <InputUnits>
+                <Name>V</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+            </Coefficients>
+            <Decimation>
+              <InputSampleRate>100</InputSampleRate>
+              <Factor>1</Factor>
+              <Offset>0</Offset>
+              <Delay>0</Delay>
+              <Correction>0</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>400000</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="4">
+            <Coefficients name="DC_BLOCK_IIR">
+              <Description>Single-pole DC blocking filter</Description>
+              <InputUnits>
+                <Name>COUNTS</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+              <Numerator number="0">0.995</Numerator>
+              <Numerator number="1">-0.995</Numerator>
+              <Denominator number="0">1</Denominator>
+              <Denominator number="1">-0.99</Denominator>
+            </Coefficients>
+            <Decimation>
+              <InputSampleRate>100</InputSampleRate>
+              <Factor>1</Factor>
+              <Offset>0</Offset>
+              <Delay>0</Delay>
+              <Correction>0</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>1</Value>
+              <Frequency>1</Frequency>
+            </StageGain>
+          </Stage>
+        </Response>
+      </Channel>
+      <Channel code="LKI" locationCode="00" startDate="2021-07-01T00:00:00Z" restrictedStatus="open">
+        <Description>Sensor housing temperature</Description>
+        <Latitude>-7.5401</Latitude>
+        <Longitude>100.4462</Longitude>
+        <Elevation>2650.5</Elevation>
+        <Depth>1.5</Depth>
+        <Azimuth>0</Azimuth>
+        <Dip>0</Dip>
+        <Type>CONTINUOUS</Type>
+        <Type>HEALTH</Type>
+        <SampleRate>1</SampleRate>
+        <Sensor>
+          <Type>Thermistor</Type>
+          <Description>Housing thermistor</Description>
+          <Model>NTC-10K</Model>
+        </Sensor>
+        <DataLogger>
+          <Description>Centaur 40 Vpp</Description>
+        </DataLogger>
+        <Response>
+          <InstrumentPolynomial name="LKI_OVERALL">
+            <InputUnits>
+              <Name>DEGC</Name>
+              <Description>Degrees Celsius</Description>
+            </InputUnits>
+            <OutputUnits>
+              <Name>COUNTS</Name>
+            </OutputUnits>
+            <ApproximationType>MACLAURIN</ApproximationType>
+            <FrequencyLowerBound>0</FrequencyLowerBound>
+            <FrequencyUpperBound>0.5</FrequencyUpperBound>
+            <ApproximationLowerBound>-20</ApproximationLowerBound>
+            <ApproximationUpperBound>80</ApproximationUpperBound>
+            <MaximumError>0.05</MaximumError>
+            <Coefficient number="0">-50</Coefficient>
+            <Coefficient number="1">0.00025</Coefficient>
+          </InstrumentPolynomial>
+          <Stage number="1">
+            <Polynomial name="NTC10K_LINEARISED">
+              <Description>Thermistor bridge, linearised</Description>
+              <InputUnits>
+                <Name>DEGC</Name>
+                <Description>Degrees Celsius</Description>
+              </InputUnits>
+              <OutputUnits>
+                <Name>V</Name>
+              </OutputUnits>
+              <ApproximationType>MACLAURIN</ApproximationType>
+              <FrequencyLowerBound>0</FrequencyLowerBound>
+              <FrequencyUpperBound>0.5</FrequencyUpperBound>
+              <ApproximationLowerBound>0.3</ApproximationLowerBound>
+              <ApproximationUpperBound>1.3</ApproximationUpperBound>
+              <MaximumError>0.05</MaximumError>
+              <Coefficient number="0">-50</Coefficient>
+              <Coefficient number="1">100</Coefficient>
+              <Coefficient number="2">0.0125</Coefficient>
+            </Polynomial>
+          </Stage>
+          <Stage number="2">
+            <Coefficients name="CENTAUR_40VPP">
+              <InputUnits>
+                <Name>V</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+            </Coefficients>
+            <Decimation>
+              <InputSampleRate>1</InputSampleRate>
+              <Factor>1</Factor>
+              <Offset>0</Offset>
+              <Delay>0</Delay>
+              <Correction>0</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>400000</Value>
+              <Frequency>0</Frequency>
+            </StageGain>
+          </Stage>
+        </Response>
+      </Channel>
+    </Station>
+    <Station code="LERE" startDate="2020-05-01T00:00:00Z" endDate="2025-12-31T00:00:00Z" restrictedStatus="closed">
+      <Latitude>-7.6012</Latitude>
+      <Longitude>100.3921</Longitude>
+      <Elevation>1210</Elevation>
+      <Site>
+        <Name>Lereng Barat</Name>
+      </Site>
+      <Operator>
+        <Agency>Example Volcano Observatory</Agency>
+      </Operator>
+      <Channel code="EHZ" locationCode="" startDate="2020-05-01T00:00:00Z" endDate="2025-12-31T00:00:00Z" restrictedStatus="closed">
+        <Latitude>-7.6012</Latitude>
+        <Longitude>100.3921</Longitude>
+        <Elevation>1210</Elevation>
+        <Depth>0</Depth>
+        <Azimuth>0</Azimuth>
+        <Dip>-90</Dip>
+        <SampleRate>50</SampleRate>
+        <Sensor>
+          <Description>4.5 Hz geophone</Description>
+        </Sensor>
+        <Response>
+          <InstrumentSensitivity>
+            <Value>1.155e+07</Value>
+            <Frequency>10</Frequency>
+            <InputUnits>
+              <Name>M/S</Name>
+            </InputUnits>
+            <OutputUnits>
+              <Name>COUNTS</Name>
+            </OutputUnits>
+          </InstrumentSensitivity>
+          <Stage number="1">
+            <PolesZeros>
+              <InputUnits>
+                <Name>M/S</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>V</Name>
+              </OutputUnits>
+              <PzTransferFunctionType>LAPLACE (HERTZ)</PzTransferFunctionType>
+              <NormalizationFactor>1.0103</NormalizationFactor>
+              <NormalizationFrequency>10</NormalizationFrequency>
+              <Zero number="0">
+                <Real>0</Real>
+                <Imaginary>0</Imaginary>
+              </Zero>
+              <Zero number="1">
+                <Real>0</Real>
+                <Imaginary>0</Imaginary>
+              </Zero>
+              <Pole number="2">
+                <Real>-3.18</Real>
+                <Imaginary>3.24</Imaginary>
+              </Pole>
+              <Pole number="3">
+                <Real>-3.18</Real>
+                <Imaginary>-3.24</Imaginary>
+              </Pole>
+            </PolesZeros>
+            <StageGain>
+              <Value>28.875</Value>
+              <Frequency>10</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="2">
+            <Coefficients>
+              <InputUnits>
+                <Name>V</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <CfTransferFunctionType>DIGITAL</CfTransferFunctionType>
+            </Coefficients>
+            <Decimation>
+              <InputSampleRate>200</InputSampleRate>
+              <Factor>1</Factor>
+              <Offset>0</Offset>
+              <Delay>0</Delay>
+              <Correction>0</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>400000</Value>
+              <Frequency>10</Frequency>
+            </StageGain>
+          </Stage>
+          <Stage number="3">
+            <FIR name="DECIM4">
+              <InputUnits>
+                <Name>COUNTS</Name>
+              </InputUnits>
+              <OutputUnits>
+                <Name>COUNTS</Name>
+              </OutputUnits>
+              <Symmetry>EVEN</Symmetry>
+              <NumeratorCoefficient i="0">0.125</NumeratorCoefficient>
+              <NumeratorCoefficient i="1">0.375</NumeratorCoefficient>
+            </FIR>
+            <Decimation>
+              <InputSampleRate>200</InputSampleRate>
+              <Factor>4</Factor>
+              <Offset>0</Offset>
+              <Delay>0.0075</Delay>
+              <Correction>0.0075</Correction>
+            </Decimation>
+            <StageGain>
+              <Value>1</Value>
+              <Frequency>10</Frequency>
+            </StageGain>
+          </Stage>
+        </Response>
+      </Channel>
+    </Station>
+  </Network>
+</FDSNStationXML>

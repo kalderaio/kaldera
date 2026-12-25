@@ -1,0 +1,40 @@
+# Development twin: deploy/local/config/mediamtx.yml. Secrets and site values come from the environment:
+#   MTX_AUTHHTTPADDRESS        http://live.kaldera-platform.svc/v1/relay/auth?key=<hook key> (Secret live-relay-auth)
+#   MTX_WEBRTCADDITIONALHOSTS  the address viewers reach port 8189 on (the overlay sets it)
+logLevel: warn
+
+authMethod: http
+# Replaced by MTX_AUTHHTTPADDRESS; this placeholder refuses everything if the Secret is missing.
+authHTTPAddress: http://127.0.0.1:1/unset
+# The control API goes through the hook too: only the relay account (LIVE_RELAY_USER) may use it.
+authHTTPExclude: []
+
+api: true
+apiAddress: :9997
+
+# TCP only: the network policies allow no inbound RTP over UDP.
+rtsp: true
+rtspAddress: :8554
+rtspTransports: [tcp]
+rtmp: false
+srt: false
+moq: false
+metrics: false
+playback: false
+pprof: false
+
+# Low-latency HLS, the fallback for poor networks and for wall displays; the hook allows it per feed.
+hls: true
+hlsAddress: :8888
+hlsVariant: lowLatency
+hlsSegmentCount: 7
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+
+# Pod addresses mean nothing to viewers, so only the published address is offered as an ICE candidate.
+webrtc: true
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+webrtcIPsFromInterfaces: false
+webrtcAdditionalHosts: []

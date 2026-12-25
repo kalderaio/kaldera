@@ -1,0 +1,34 @@
+# Cameras the relay may pull from, per site. Every range is a placeholder: set each site's real subnets.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-live-relay-cameras
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: live-relay }
+  policyTypes: [Egress]
+  egress:
+    # Office: camera VLAN
+    - to:
+        - ipBlock: { cidr: 10.20.40.0/24 }
+      ports:
+        - { protocol: TCP, port: 554 }
+        - { protocol: TCP, port: 8554 }
+        - { protocol: TCP, port: 322 }
+        - { protocol: TCP, port: 1935 }
+    # Observation posts: camera subnets behind the radio links
+    - to:
+        - ipBlock: { cidr: 10.30.1.0/26 }
+        - ipBlock: { cidr: 10.30.2.0/26 }
+        - ipBlock: { cidr: 10.30.3.0/26 }
+      ports:
+        - { protocol: TCP, port: 554 }
+        - { protocol: TCP, port: 8554 }
+        - { protocol: TCP, port: 322 }
+        - { protocol: TCP, port: 1935 }
+    # Stations with a camera: their station subnets
+    - to:
+        - ipBlock: { cidr: 10.31.0.0/24 }
+      ports:
+        - { protocol: TCP, port: 554 }
+        - { protocol: TCP, port: 8554 }

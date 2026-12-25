@@ -1,0 +1,117 @@
+# The console
+
+The web console for the platform. Like a cloud provider's console, it is a shell with a Services menu, and each
+service (stations, network, data, identity…) is its own app with its own pages. Built-in apps are compiled into the
+console; third-party apps are installed at runtime from a manifest and run in a sandbox ([build-an-app.md](build-an-app.md)).
+
+## Run it
+
+Start the platform first (`make demo`, see [development.md](../getting-started/running.md)), or only the console against services
+already running:
+
+```sh
+make console-dev       # localhost:5173
+```
+
+Vite proxies each `/api/<service>` path to its service (the list is in `console/vite.config.ts`), so the browser never
+needs CORS. In production the console's nginx does the same. Sign in with the IAM account (development:
+`admin@kaldera.local` / `dev-admin-password-123`).
+
+## Architecture
+
+One npm workspace. The host in `src/` only composes the shell with this deployment's apps and settings.
+
+```
+console/
+  src/                    the host: main.tsx, apps.ts (first-party app list), config.ts (region, projects)
+  packages/
+    ui/        @kalderaio/ui        design system: layout, primitives, tables, forms, feedback, charts, map, diagrams
+    i18n/      @kalderaio/i18n      message catalogues, formatting by language, the hard-coded-text check
+    sdk/       @kalderaio/sdk       typed platform client: requests, session, schemas, React Query hooks
+    registry/  @kalderaio/registry  registry domain kit: network document, write API, record dialogs, live player
+    app-sdk/   @kalderaio/app-sdk   the app contract: defineApp, shell hooks, manifests, scopes, iframe bridge
+    shell/     @kalderaio/shell     the frame: top bar, Services menu, routing, error isolation, sign-in, help
+    wavecharts/ @kalderaio/wavecharts helicorder and seismogram charts for analysis
+  apps/<id>/   @kalderaio/app-<id>  one package per first-party app
+  dev-apps/                         example third-party apps, served at /dev-apps/ by the dev server only
+```
+
+Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alone; `shell` uses all of them; apps use
+`ui`, `sdk`, `app-sdk` and, if they show registry data, `registry`. Apps never import other apps.
+
+### The shell
+
+- **Top bar:** console home, the **Services** menu, search (⌘K), notifications, help and the account menu (profile
+  picture, theme, sign out). The bar shows the person's picture only; their email address appears inside the
+  account menu, not on screen all the time. The project selector is hidden (`showProjects`) until projects scope
+  what services return.
+- **Services menu:** every app grouped by the layer it looks after (field infrastructure, connectivity,
+  acquisition, streams, data services, applications, platform), with search, favourites and recently visited. The
+  layers are those of [fault-isolation.md](../architecture/fault-isolation.md).
+- **App frame:** each app gets its own side navigation, breadcrumbs, a notification area and an error boundary. If
+  an app throws, only its content area shows the error.
+- **Help:** the help drawer (`?`) and the Help centre app. The operations runbooks are Markdown files in
+  `packages/shell/src/help/runbooks/`, bundled at build time. The drawer leads to `/help?from=<app>`, which puts
+  that app's topics and shortcuts first. The Help centre (`apps/help`) has guides, an event reference (types, codes
+  and colours live from `/v1/event-types`, each with a schematic waveform drawn in code), the runbooks, every app's
+  shortcuts (from the shell's `appHelp()`) and a glossary. Its content is typed data in `apps/help/src/content` with
+  English and Indonesian side by side; search runs in the browser and keeps the query in the URL (`?q=`).
+
+### First-party apps
+
+| App | Path | Menu group |
+|---|---|---|
+| Situation board | `/overview` | Platform |
+| Network & sites | `/network` | Field infrastructure |
+| Assets | `/assets` | Field infrastructure |
+| Stations | `/stations` | Acquisition |
+| Gateways | `/gateways` | Acquisition |
+| Agent updates | `/updates` (rollouts by ring, releases) | Acquisition |
+| Stream health | `/stream-health` | Streams |
+| Live waveforms | `/live` | Streams |
+| Cameras | `/cameras` (wall, live video, gallery, storage) | Streams |
+| Data explorer | `/data` | Streams |
+| Surveys & datasets | `/surveys` | Streams |
+| Service health | `/services` | Data services |
+| Event streams | `/event-streams` | Data services |
+| Storage | `/storage` | Data services |
+| Seismic events | `/picker` | Applications |
+| Activity assessment | `/assessment` | Applications |
+| RSAM | `/rsam` | Applications |
+| Tenant apps | `/apps` | Applications |
+| Identity & access | `/access` | Platform |
+| Audit | `/audit` | Platform |
+| Platform settings | `/settings` | Platform |
+| App catalog | `/catalog` | Platform |
+| Help centre | `/help` | Platform |
+| Hello world | `/hello-world` (development builds only: the template for new apps) | Applications |
+
+Each app's pages are their own bundle and load when first opened. An app can redirect old addresses to new ones
+(`redirects` in its definition), as Network does for the old facilities pages.
+
+## Test
+
+```sh
+cd console
+npm run typecheck
+npm test
+npm run build          # or: make console-build
+```
+
+Besides unit tests, the suite includes:
+
+- `packages/i18n/src/i18n.test.ts`: every catalogue has the same keys in English and Indonesian, every message
+  parses, and no JSX in `packages/` or `apps/` holds hard-coded text (`node packages/i18n/test/scan.mjs` lists it).
+- `src/test/a11y.test.tsx`: every page of every first-party app, in both languages, rendered in the shell with
+  responses recorded from the dev platform and checked with axe-core. It also fails if an app crashes.
+- Keyboard-only tests for the Services menu, dialogs, tables and tabs.
+
+`packages/i18n/tools/extract.mjs <file> <catalog> <import>` moves a page's strings into a catalogue (a starting point:
+check the keys and split sentences by hand).
+
+## Not done yet
+
+- **Region and project routing.** API calls go to this console's own `/api` proxy; routing per region waits for the
+  resource manager.
+- **Shared app catalogue.** Installs are per browser until the catalogue service implements `InstalledAppStore`.
+- **Browser end-to-end tests in CI.** A headless Chrome pass over every page is run by hand today.

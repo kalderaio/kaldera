@@ -1,0 +1,22 @@
+name: classifier
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  events: { stream: "/v1/events/stream?catalogue=*" } # main, and catalogues that turn classifying on
+  streams: { from: volcano classification streams } # read through FDSN dataselect
+outputs:
+  http: { port: 8106, api: contracts/openapi/classifier.yaml }
+  events: { write: "/v1/events/{id}/classification" }
+permissions:
+  [
+    events.catalogues.get,
+    events.catalogues.list,
+    events.eventTypes.list,
+    events.events.classify,
+    events.events.get,
+    fdsnws.streams.read,
+    health.heartbeats.report,
+  ]
+freshness: 1m

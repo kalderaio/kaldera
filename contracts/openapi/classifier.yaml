@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: kaldera classifier API
+  version: 0.1.0
+  description: |
+    Waveform measures of a window, for a selection that is not yet an event or for other channels than the
+    classifier used. The measures, the rules and the model are those that make the suggestion stored on every event;
+    measuring writes nothing.
+
+    The window is read on the given channels (default the volcano's classification streams) with the caller's own
+    token, from the volcano's pre_s before start to post_s after end, band-passed as for classification. start is the
+    onset and end - start the duration; at most the volcano's max_window_s.
+
+    Band energies are the share of the window's spectral energy (Welch power, onset to end) in each band of the
+    volcano's classification bands_hz (default octaves from 0.5 to 16 Hz), median over stations. The envelope is the
+    smoothed amplitude envelope in 200 buckets, each the bucket's maximum over the noise level before the onset.
+
+    Times are RFC 3339 UTC. 400 for an invalid body, 403 without the permission, 404 for an unknown volcano, 422 when
+    no channel has data in the window.
+servers:
+  - url: http://localhost:8106
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  responses:
+    BadRequest: { description: Invalid body., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: The caller lacks the permission., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: Unknown volcano., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unprocessable: { description: No channel has data in the window., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    Features:
+      type: object
+      description: The classifier's measures; a measure that could not be made is absent.
+      properties:
+        duration_s: { type: number }
+        peak_hz: { type: number }
+        centroid_hz: { type: number }
+        fi: { type: number, description: Frequency Index. }
+        rise_s: { type: number }
+        decay_s: { type: number }
+        kurtosis: { type: number }
+        snr: { type: number }
+        sp_s: { type: number }
+        has_s: { type: number }
+        n_stations: { type: number }
+        infrasound_snr: { type: number }
+    Band:
+      type: object
+      required: [low_hz, high_hz, share]
+      properties:
+        low_hz: { type: number }
+        high_hz: { type: number }
+        share: { type: number, minimum: 0, maximum: 1, description: Share of the window's spectral energy. }
+    Envelope:
+      type: object
+      required: [bucket_s, max]
+      properties:
+        bucket_s: { type: number }
+        max: { type: array, maxItems: 200, items: { type: [number, "null"] }, description: Each bucket's maximum over the noise level. }
+        peak_s: { type: number, description: Seconds from the start of the read to the envelope's peak. }
+    Measures:
+      type: object
+      required: [volcano, start, end, channels, features, bands, stations]
+      properties:
+        volcano: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        channels: { type: array, items: { type: string }, description: The channels measured. }
+        missing: { type: array, items: { type: string }, description: Channels without data in the window. }
+        features: { $ref: "#/components/schemas/Features" }
+        bands: { type: array, items: { $ref: "#/components/schemas/Band" } }
+        stations:
+          type: array
+          items:
+            type: object
+            required: [sid, features, bands]
+            properties:
+              sid: { type: string }
+              features: { $ref: "#/components/schemas/Features" }
+              bands: { type: array, items: { $ref: "#/components/schemas/Band" } }
+              envelope: { $ref: "#/components/schemas/Envelope" }
+        suggestion:
+          type: [object, "null"]
+          description: What the classifier would suggest for these measures; null when their class has no type mapped.
+          properties:
+            suggested_type: { type: string }
+            confidence: { type: number }
+            probabilities: { type: object, additionalProperties: { type: number } }
+            signal_class: { type: string }
+            method: { type: string, enum: [rules, model] }
+paths:
+  /v1/measure:
+    post:
+      operationId: measure
+      summary: Waveform measures and band energies of a window on a volcano's channels, and the classifier's suggestion for them; writes nothing
+      x-permission: classifier.measures.read
+      x-read-only: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [volcano, start, end]
+              additionalProperties: false
+              properties:
+                volcano: { type: string, description: Volcano ID. }
+                start: { type: string, format: date-time, description: The onset. }
+                end: { type: string, format: date-time, description: The end of the signal. }
+                channels:
+                  type: array
+                  maxItems: 12
+                  items: { type: string }
+                  description: FDSN source identifiers; default the volcano's classification streams.
+      responses:
+        "200":
+          description: The measures.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Measures" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }

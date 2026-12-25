@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kaldera-streaming
+
+resources:
+  - ../../base
+  - federation.yaml
+
+labels:
+  - pairs:
+      environment: office
+    includeSelectors: false
+
+patches:
+  # Federation listener; firewall and NetworkPolicy allow only the national cluster.
+  - target: { kind: Kafka, name: kaldera }
+    patch: |-
+      - op: add
+        path: /spec/kafka/listeners/-
+        value:
+          name: federation
+          port: 9094
+          type: loadbalancer
+          tls: true
+          authentication: { type: tls }
+          configuration:
+            bootstrap: { loadBalancerIP: 10.20.0.65 }

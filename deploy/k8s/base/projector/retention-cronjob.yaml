@@ -1,0 +1,56 @@
+# Per-table overrides: table=days lists, 0 for never. To apply a change now:
+#   kubectl create job --from=cronjob/clickhouse-retention clickhouse-retention-now
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clickhouse-retention
+  labels: { app.kubernetes.io/name: clickhouse-retention, app.kubernetes.io/part-of: kaldera }
+data:
+  RETENTION_COLD_DAYS: ""
+  RETENTION_DELETE_DAYS: ""
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: clickhouse-retention
+  labels: { app.kubernetes.io/name: clickhouse-retention, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "15 3 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: clickhouse-retention, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: retention
+              image: kaldera/projector
+              args: ["retention"]
+              envFrom:
+                - configMapRef: { name: clickhouse-retention }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: CLICKHOUSE_URL, value: "http://clickhouse-kaldera.kaldera-data.svc:8123" }
+                - { name: CLICKHOUSE_USER, value: kaldera }
+                - name: CLICKHOUSE_PASSWORD
+                  valueFrom: { secretKeyRef: { name: clickhouse-kaldera, key: password } }
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { memory: 128Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }

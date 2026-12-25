@@ -1,0 +1,24 @@
+name: locator
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  events: { stream: "/v1/events/stream?catalogue=*" } # picks in main, and in catalogues that turn locating on
+  metadata: { from: fdsnws station } # station positions
+  relocations: { claim: "/v1/relocations" } # runs reviewers start from the console
+outputs:
+  http: { port: 8102, api: contracts/openapi/locator.yaml }
+  events: { write: "/v1/events/{id}/origin" }
+permissions:
+  [
+    events.catalogues.get,
+    events.catalogues.list,
+    events.eventTypes.list,
+    events.events.get,
+    events.events.locate,
+    events.relocations.work,
+    fdsnws.stations.read,
+    fdsnws.streams.read,
+  ]
+freshness: 1m

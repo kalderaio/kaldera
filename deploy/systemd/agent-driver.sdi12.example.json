@@ -1,0 +1,49 @@
+{
+  "sdi12": {
+    "address": "serial:/dev/ttyUSB0",
+    "sensors": [
+      {
+        "address": "0",
+        "command": "M",
+        "values": [
+          {
+            "index": 0,
+            "channel": "air-temp",
+            "unit": "C"
+          },
+          {
+            "index": 1,
+            "channel": "humidity",
+            "unit": "%"
+          },
+          {
+            "index": 2,
+            "channel": "pressure",
+            "unit": "hPa"
+          },
+          {
+            "index": 3,
+            "channel": "rain",
+            "unit": "mm"
+          }
+        ]
+      },
+      {
+        "address": "3",
+        "command": "C",
+        "values": [
+          {
+            "index": 0,
+            "channel": "co2",
+            "unit": "ppm"
+          },
+          {
+            "index": 1,
+            "channel": "so2",
+            "unit": "ppm"
+          }
+        ]
+      }
+    ]
+  }
+}

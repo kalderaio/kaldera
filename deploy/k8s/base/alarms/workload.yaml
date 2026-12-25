@@ -1,0 +1,149 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alarms
+  labels:
+    app.kubernetes.io/name: alarms
+    app.kubernetes.io/part-of: kaldera
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alarms
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: alarms
+        app.kubernetes.io/part-of: kaldera
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: alarms
+      containers:
+      - name: alarms
+        image: kaldera/alarms
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8119
+        env:
+        - { name: KALDERA_ENV, value: production }
+        - { name: LOG_FORMAT, value: json }
+        - { name: SHUTDOWN_DRAIN_DELAY, value: "10s" }
+        - { name: SHUTDOWN_TIMEOUT, value: "25s" }
+        - { name: ALARMS_ADDR, value: ":8119" }
+        - { name: ALARMS_MIGRATE, value: check }
+        - { name: ALARMS_TICK, value: "15s" }
+        - { name: ALARMS_POLL_EVERY, value: "30s" }
+        - { name: ALARMS_HEALTH_URL, value: "http://health" }
+        - { name: ALARMS_LAHAR_URL, value: "http://lahar" }
+        - { name: ALARMS_GAS_URL, value: "http://gas" }
+        - { name: ALARMS_ASL_URL, value: "http://asl" }
+        - { name: ALARMS_SIMILARITY_URL, value: "http://similarity" }
+        - { name: ALARMS_INFRASOUND_URL, value: "http://infrasound" }
+        - { name: ALARMS_THERMAL_URL, value: "http://thermal" }
+        - { name: ALARMS_FDSNWS_URL, value: "http://fdsnws" }
+        - { name: ALARMS_REGISTRY_URL, value: "http://registry" }
+        - { name: ALARMS_DEFORMATION_URL, value: "http://deformation" }
+        - { name: ALARMS_FORECAST_URL, value: "http://forecast" }
+        - { name: ALARMS_AVIATION_URL, value: "http://aviation" }
+        - { name: ALARMS_TWIN_URL, value: "http://twin" }
+        - { name: ALARMS_EVENTS_URL, value: "http://events" }
+        - { name: ALARMS_BROADCAST_URL, value: "http://broadcast" }
+        - name: KAFKA_BROKERS
+          value: "kaldera-kafka-bootstrap.kaldera-streaming.svc:9093"
+        - { name: KAFKA_TLS_CA_FILE, value: /var/run/secrets/kafka-ca/ca.crt }
+        - { name: KAFKA_TLS_CERT_FILE, value: /var/run/secrets/kafka/user.crt }
+        - { name: KAFKA_TLS_KEY_FILE, value: /var/run/secrets/kafka/user.key }
+        - { name: ALARMS_SERVICE_TOKEN_FILE, value: /var/run/secrets/alarms/token }
+        - { name: SIGNING_PUBLIC_KEYS_FILE, value: /var/run/secrets/iam-keys/public-keys.json }
+        - name: ALARMS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: alarms-database
+              key: url
+        - { name: AUTHZ_URL, value: "http://openfga:8080" }
+        - { name: AUTHZ_TOKEN_FILE, value: /var/run/secrets/openfga/key }
+        volumeMounts:
+        - { name: tmp, mountPath: /tmp }
+        - { name: signing-public-keys, mountPath: /var/run/secrets/iam-keys, readOnly: true }
+        - { name: service-token, mountPath: /var/run/secrets/alarms, readOnly: true }
+        - { name: openfga-key, mountPath: /var/run/secrets/openfga, readOnly: true }
+        - { name: kafka-user, mountPath: /var/run/secrets/kafka, readOnly: true }
+        - { name: kafka-ca, mountPath: /var/run/secrets/kafka-ca, readOnly: true }
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "96Mi"
+          limits:
+            memory: "384Mi"
+        readinessProbe:
+          httpGet: { path: /readyz, port: http }
+          periodSeconds: 5
+          failureThreshold: 2
+        livenessProbe:
+          httpGet: { path: /healthz, port: http }
+          periodSeconds: 10
+          failureThreshold: 3
+        startupProbe:
+          httpGet: { path: /healthz, port: http }
+          periodSeconds: 2
+          failureThreshold: 60
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: "64Mi"
+      - { name: signing-public-keys, secret: { secretName: iam-signing-public-keys, defaultMode: 288 } }
+      - { name: service-token, secret: { secretName: alarms-service-token, defaultMode: 288 } }
+      - { name: openfga-key, secret: { secretName: openfga-preshared-key, defaultMode: 288 } }
+      - { name: kafka-user, secret: { secretName: kafka-user-alarms, defaultMode: 288 } }
+      - { name: kafka-ca, secret: { secretName: kafka-cluster-ca, defaultMode: 292 } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alarms
+  labels:
+    app.kubernetes.io/name: alarms
+    app.kubernetes.io/part-of: kaldera
+spec:
+  selector:
+    app.kubernetes.io/name: alarms
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: alarms
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alarms

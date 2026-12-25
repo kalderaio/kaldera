@@ -1,0 +1,22 @@
+# Its CRDs must exist before the platform syncs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keda
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "-2" }
+spec:
+  project: kaldera
+  source:
+    repoURL: harbor.local/charts
+    chart: keda
+    targetRevision: PINNED # replaced by the version in images.lock.yaml when the pilot pins it
+    helm:
+      valuesObject:
+        operator: { replicaCount: 2 }
+        metricsServer: { replicaCount: 2 }
+        podDisruptionBudget: { operator: { minAvailable: 1 }, metricServer: { minAvailable: 1 } }
+  destination: { server: https://kubernetes.default.svc, namespace: keda }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

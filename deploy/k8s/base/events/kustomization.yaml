@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# events.json seeds the volcanoes' settings on first start; an overlay replaces it with the observatory's.
+resources:
+- migrate-job.yaml
+- workload.yaml
+configMapGenerator:
+- name: events-config
+  files:
+  - events.json

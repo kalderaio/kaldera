@@ -1,0 +1,671 @@
+openapi: 3.1.0
+info:
+  title: kaldera fdsnws API
+  version: 0.1.0
+  description: |
+    FDSN web services over the waveform archive and the stream registry, plus JSON and binary
+    endpoints for the console's charts.
+
+    FDSN requests follow the FDSN web service specification 1.2: long and short parameter names (net, sta, loc,
+    cha, start, end), comma lists, the * and ? wildcards, "--" for an empty location code, POST selection lines,
+    and nodata=204 (default) or 404. An unknown parameter is a 400. FDSN errors are plain text in the form the
+    specification describes.
+
+    The event service (/fdsnws/event/1/: query, version, application.wadl, catalogs, contributors) is forwarded
+    to the events service, which holds the catalogue and checks the caller; it is described in the events API.
+
+    Every request needs a bearer token. Routes marked x-permission need that permission (see the permissions table
+    of the authorization model): viewer on a stream (granted on the stream, its station, volcano or the platform)
+    to read its data, viewer on a station for its metadata. What the caller may not read is left out (FDSN
+    endpoints) or answered with 204 (chart endpoints), as if it did not exist. A caller's readable streams are
+    looked up once a minute, so a revoked grant takes effect within a minute. When the authorization service
+    cannot be reached, requests fail with 503.
+
+    Station positions: a restricted station's latitude and longitude are rounded to 0.1 degree and its elevation to
+    100 m, unless the caller may read its precise location (fdsnws.stations.readPreciseLocation).
+
+    When this region holds nothing for a stream owned by another region, dataselect fetches it from that region's
+    dataselect. A region that cannot be reached is named in X-Kaldera-Unreachable-Region and
+    the rest of the answer is still returned.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  parameters:
+    Network:
+      name: network
+      in: query
+      description: Network code patterns, comma-separated. Alias net.
+      schema: { type: string }
+    Station:
+      name: station
+      in: query
+      description: Station code patterns, comma-separated. Alias sta.
+      schema: { type: string }
+    Location:
+      name: location
+      in: query
+      description: Location code patterns, comma-separated; "--" is the empty code. Alias loc.
+      schema: { type: string }
+    Channel:
+      name: channel
+      in: query
+      description: Channel code patterns, comma-separated. Alias cha.
+      schema: { type: string }
+    StartTime:
+      name: starttime
+      in: query
+      description: YYYY-MM-DD, YYYY-MM-DDThh:mm:ss[.ssssss] or RFC 3339; UTC when no zone is given. Alias start.
+      schema: { type: string }
+    EndTime:
+      name: endtime
+      in: query
+      description: Same forms as starttime. Alias end.
+      schema: { type: string }
+    NoData:
+      name: nodata
+      in: query
+      description: Status for an empty result.
+      schema: { type: integer, enum: [204, 404], default: 204 }
+    Sid:
+      name: sid
+      in: query
+      required: true
+      description: FDSN source identifier, for example FDSN:XX_ST01__H_H_Z.
+      schema: { type: string }
+    Start:
+      name: start
+      in: query
+      required: true
+      description: RFC 3339, before end.
+      schema: { type: string, format: date-time }
+    End:
+      name: end
+      in: query
+      required: true
+      schema: { type: string, format: date-time }
+  headers:
+    UnreachableRegion:
+      description: A home region that could not be reached; repeated per region. Its streams are missing from the answer.
+      schema: { type: string }
+  responses:
+    FdsnError:
+      description: FDSN plain-text error (bad parameter, bad selection line, or a body over 1 MiB).
+      content:
+        text/plain:
+          schema: { type: string }
+    FdsnTooLarge:
+      description: The selection or the result is too large (a selection may span at most 31 days, a result 512 MiB).
+      content:
+        text/plain:
+          schema: { type: string }
+    BadRequest:
+      description: The request breaks a rule. The message says which rule.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooLarge:
+      description: The window or the result is too large. The message says what to change.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Dataselect:
+      description: The records, as an attachment named kaldera.mseed.
+      headers:
+        X-Kaldera-Unreachable-Region: { $ref: "#/components/headers/UnreachableRegion" }
+      content:
+        application/vnd.fdsn.mseed:
+          schema: { type: string, format: binary }
+        application/vnd.fdsn.mseed3:
+          schema: { type: string, format: binary }
+    StationXML:
+      description: StationXML 1.2.
+      content:
+        application/xml:
+          schema: { type: string }
+    WaveformChart:
+      description: The segments.
+      headers:
+        X-Chart-Cache: { description: "hit or miss, for settled windows", schema: { type: string } }
+      content:
+        application/vnd.kaldera.waveform:
+          schema: { type: string, format: binary }
+    NoContent:
+      description: No data, or a stream the caller may not read.
+    Unauthorized:
+      description: No valid bearer token.
+    Unavailable:
+      description: The authorization service cannot be reached.
+      content:
+        text/plain:
+          schema: { type: string }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    StreamInfo:
+      type: object
+      properties:
+        sid: { type: string }
+        network: { type: string }
+        station: { type: string }
+        location: { type: string }
+        channel: { type: string }
+        kind: { $ref: "#/components/schemas/StreamKind" }
+        sample_rate: { type: number }
+        sensor: { type: string }
+        gain: { type: number, description: "Overall sensitivity, counts per gain_unit" }
+        gain_unit: { type: string, description: "For example M/S" }
+    StreamKind:
+      type: string
+      enum: [waveform, scalar, log, file, image, video, spectrum]
+    Series:
+      type: object
+      properties:
+        sid: { type: string }
+        kind: { $ref: "#/components/schemas/StreamKind" }
+        sample_rate: { type: number }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        decimated: { type: boolean, description: True when points are min and max per time bucket }
+        points:
+          type: array
+          items:
+            type: object
+            properties:
+              t: { type: string, format: date-time }
+              min: { type: number }
+              max: { type: number, description: Equal to min when not decimated }
+        gaps:
+          type: array
+          description: Stretches longer than 1.5 sample periods with no data.
+          items:
+            type: object
+            properties:
+              start: { type: string, format: date-time }
+              end: { type: string, format: date-time }
+    Inventory:
+      type: object
+      description: The stream registry. Only stations this region owns and the caller may read.
+      properties:
+        source: { type: string }
+        networks:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              description: { type: string }
+              start: { type: string, format: date-time }
+              end: { type: string, format: date-time }
+              stations:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    code: { type: string }
+                    name: { type: string }
+                    latitude: { type: number }
+                    longitude: { type: number }
+                    elevation_m: { type: number }
+                    start: { type: string, format: date-time }
+                    end: { type: string, format: date-time }
+                    restricted: { type: boolean }
+                    home_region: { type: string }
+                    streams:
+                      type: array
+                      items: { $ref: "#/components/schemas/InventoryStream" }
+    InventoryStream:
+      type: object
+      properties:
+        sid: { type: string }
+        kind: { $ref: "#/components/schemas/StreamKind" }
+        location: { type: string }
+        channel: { type: string }
+        sample_rate: { type: number, description: 0 for log streams }
+        azimuth_deg: { type: number }
+        dip_deg: { type: number }
+        depth_m: { type: number }
+        gain: { type: number }
+        gain_frequency: { type: number }
+        gain_unit: { type: string }
+        sensor: { type: string }
+        datalogger: { type: string }
+        response:
+          type: object
+          properties:
+            input_units: { type: string }
+            sensitivity: { type: number }
+            frequency: { type: number }
+            stages: { type: array, items: { $ref: "#/components/schemas/ResponseStage" } }
+        segment_seconds: { type: integer }
+        format: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+    InstrumentResponse:
+      type: object
+      description: A channel's full response, stage by stage in signal order (sensor, analogue, datalogger gain, digital filters).
+      properties:
+        input_units: { type: string, description: "For example M/S" }
+        sensitivity: { type: number, description: Overall, counts per input unit }
+        frequency: { type: number, description: Where sensitivity holds, Hz }
+        stages:
+          type: array
+          items: { $ref: "#/components/schemas/ResponseStage" }
+    ResponseStage:
+      type: object
+      properties:
+        kind: { type: string, enum: [paz, gain, fir] }
+        name: { type: string }
+        input_units: { type: string }
+        output_units: { type: string }
+        gain: { type: number }
+        gain_frequency: { type: number }
+        transfer: { type: string, enum: ["LAPLACE (RADIANS/SECOND)", "LAPLACE (HERTZ)", "DIGITAL (Z-TRANSFORM)"] }
+        normalization_factor: { type: number }
+        normalization_frequency: { type: number }
+        zeros: { type: array, items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }, description: "[real, imaginary]" }
+        poles: { type: array, items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 } }
+        symmetry: { type: string, enum: [NONE, ODD, EVEN] }
+        coefficients: { type: array, items: { type: number }, description: For ODD and EVEN symmetry only the unique half }
+        decimation:
+          type: object
+          properties:
+            input_sample_rate: { type: number }
+            factor: { type: integer }
+            offset: { type: integer }
+            delay: { type: number }
+            correction: { type: number }
+    ChannelResponse:
+      type: object
+      required: [sid, network, station, location, channel, sample_rate, azimuth_deg, dip_deg, latitude, longitude, elevation_m, sensitivity, response]
+      properties:
+        sid: { type: string }
+        network: { type: string }
+        station: { type: string }
+        location: { type: string }
+        channel: { type: string }
+        sample_rate: { type: number }
+        azimuth_deg: { type: number }
+        dip_deg: { type: number }
+        latitude: { type: number }
+        longitude: { type: number }
+        elevation_m: { type: number }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        sensitivity:
+          description: The overall gain alone, when the registry holds no stages; null when it holds neither.
+          oneOf:
+            - type: "null"
+            - type: object
+              properties:
+                value: { type: number }
+                frequency: { type: number }
+                input_units: { type: string }
+        response:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/InstrumentResponse"
+    AvailabilityJSON:
+      type: object
+      properties:
+        created: { type: string }
+        version: { type: string }
+        datasources:
+          type: array
+          items:
+            type: object
+            properties:
+              network: { type: string }
+              station: { type: string }
+              location: { type: string }
+              channel: { type: string }
+              quality: { type: string }
+              samplerate: { type: number }
+              timespans:
+                type: array
+                description: query only
+                items: { type: array, items: { type: string }, minItems: 2, maxItems: 2 }
+              earliest: { type: string, description: extent only }
+              latest: { type: string, description: extent only }
+              timespanCount: { type: integer, description: extent only }
+paths:
+  /fdsnws/dataselect/1/query:
+    get:
+      operationId: dataselectQuery
+      x-permission: fdsnws.streams.read
+      summary: miniSEED for one selection
+      description: >-
+        quality, minimumlength and longestonly are accepted and ignored. starttime and endtime are required. Only
+        waveform, scalar and log streams are returned.
+      parameters:
+        - $ref: "#/components/parameters/Network"
+        - $ref: "#/components/parameters/Station"
+        - $ref: "#/components/parameters/Location"
+        - $ref: "#/components/parameters/Channel"
+        - $ref: "#/components/parameters/StartTime"
+        - $ref: "#/components/parameters/EndTime"
+        - name: format
+          in: query
+          description: miniseed is miniSEED 2.4 in 512-byte records; miniseed3 is the stored records.
+          schema: { type: string, enum: [miniseed, miniseed3], default: miniseed }
+        - $ref: "#/components/parameters/NoData"
+        - { name: quality, in: query, schema: { type: string } }
+        - { name: minimumlength, in: query, schema: { type: string } }
+        - { name: longestonly, in: query, schema: { type: string } }
+      responses:
+        "200": { $ref: "#/components/responses/Dataselect" }
+        "204": { description: No data. }
+        "400": { $ref: "#/components/responses/FdsnError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "404": { description: "No data, with nodata=404." }
+        "413": { $ref: "#/components/responses/FdsnTooLarge" }
+    post:
+      operationId: dataselectQueryPost
+      x-permission: fdsnws.streams.read
+      summary: miniSEED for several selections
+      requestBody:
+        required: true
+        description: >-
+          key=value option lines (format, nodata, ...), then lines of "NET STA LOC CHA START END"; "*" for END reads
+          up to now. At most 1 MiB.
+        content:
+          text/plain:
+            schema: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/Dataselect" }
+        "204": { description: No data. }
+        "400": { $ref: "#/components/responses/FdsnError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "404": { description: "No data, with nodata=404." }
+        "413": { $ref: "#/components/responses/FdsnTooLarge" }
+  /fdsnws/station/1/query:
+    get:
+      operationId: stationQuery
+      x-permission: fdsnws.stations.read
+      summary: StationXML 1.2 from the stream registry
+      description: >-
+        includerestricted, includeavailability, updatedafter and matchtimeseries are accepted and ignored. Level
+        response carries the overall sensitivity only.
+      parameters:
+        - $ref: "#/components/parameters/Network"
+        - $ref: "#/components/parameters/Station"
+        - $ref: "#/components/parameters/Location"
+        - $ref: "#/components/parameters/Channel"
+        - $ref: "#/components/parameters/StartTime"
+        - $ref: "#/components/parameters/EndTime"
+        - name: level
+          in: query
+          schema: { type: string, enum: [network, station, channel, response], default: station }
+        - name: format
+          in: query
+          schema: { type: string, enum: [xml], default: xml }
+        - $ref: "#/components/parameters/NoData"
+        - { name: includerestricted, in: query, schema: { type: string } }
+        - { name: includeavailability, in: query, schema: { type: string } }
+        - { name: updatedafter, in: query, schema: { type: string } }
+        - { name: matchtimeseries, in: query, schema: { type: string } }
+      responses:
+        "200": { $ref: "#/components/responses/StationXML" }
+        "204": { description: No data. }
+        "400": { $ref: "#/components/responses/FdsnError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "404": { description: "No data, with nodata=404." }
+    post:
+      operationId: stationQueryPost
+      x-permission: fdsnws.stations.read
+      summary: StationXML for several selections
+      requestBody:
+        required: true
+        description: key=value option lines, then lines of "NET STA LOC CHA START END" ("*" for an open time).
+        content:
+          text/plain:
+            schema: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/StationXML" }
+        "204": { description: No data. }
+        "400": { $ref: "#/components/responses/FdsnError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "404": { description: "No data, with nodata=404." }
+  /fdsnws/availability/1/query:
+    get:
+      operationId: availabilityQuery
+      x-permission: fdsnws.streams.read
+      summary: One row per continuous span
+      description: >-
+        starttime defaults to 30 days ago and endtime is capped at now; the window may span at most 366 days.
+        merge, orderby, includerestricted, quality, limit, show and mergegaps are accepted with their defaults.
+      parameters: &availabilityParams
+        - $ref: "#/components/parameters/Network"
+        - $ref: "#/components/parameters/Station"
+        - $ref: "#/components/parameters/Location"
+        - $ref: "#/components/parameters/Channel"
+        - $ref: "#/components/parameters/StartTime"
+        - $ref: "#/components/parameters/EndTime"
+        - name: format
+          in: query
+          schema: { type: string, enum: [text, json], default: text }
+        - $ref: "#/components/parameters/NoData"
+      responses: &availabilityResponses
+        "200":
+          description: Spans, as FDSN availability text or JSON.
+          content:
+            text/plain:
+              schema: { type: string }
+            application/json:
+              schema: { $ref: "#/components/schemas/AvailabilityJSON" }
+        "204": { description: No data. }
+        "400": { $ref: "#/components/responses/FdsnError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "404": { description: "No data, with nodata=404." }
+        "413": { $ref: "#/components/responses/FdsnTooLarge" }
+  /fdsnws/availability/1/extent:
+    get:
+      operationId: availabilityExtent
+      x-permission: fdsnws.streams.read
+      summary: Earliest to latest per stream, with the number of spans
+      parameters: *availabilityParams
+      responses: *availabilityResponses
+  /fdsnws/dataselect/1/version:
+    get:
+      operationId: dataselectVersion
+      summary: Service version
+      security: []
+      responses: &versionResponses
+        "200":
+          description: The version, "1.1.0".
+          content:
+            text/plain:
+              schema: { type: string }
+  /fdsnws/station/1/version:
+    get:
+      operationId: stationVersion
+      summary: Service version
+      security: []
+      responses: *versionResponses
+  /fdsnws/availability/1/version:
+    get:
+      operationId: availabilityVersion
+      summary: Service version
+      security: []
+      responses: *versionResponses
+  /v1/streams:
+    get:
+      operationId: listStreams
+      x-permission: fdsnws.streams.read
+      summary: Every stream the caller may read, sorted by sid
+      responses:
+        "200":
+          description: Streams.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  streams:
+                    type: array
+                    items: { $ref: "#/components/schemas/StreamInfo" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/series:
+    get:
+      operationId: getSeries
+      x-permission: fdsnws.streams.read
+      summary: Plotting data for one stream, decimated to at most max_points buckets
+      description: Waveform and scalar streams only. The window may span at most 31 days and 50 million samples.
+      parameters:
+        - $ref: "#/components/parameters/Sid"
+        - $ref: "#/components/parameters/Start"
+        - $ref: "#/components/parameters/End"
+        - name: max_points
+          in: query
+          schema: { type: integer, minimum: 10, maximum: 20000, default: 2000 }
+      responses:
+        "200":
+          description: The series.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Series" }
+        "204": { $ref: "#/components/responses/NoContent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+  /v1/export:
+    get:
+      operationId: exportStream
+      x-permission: fdsnws.streams.read
+      summary: Every raw sample of one stream, never decimated
+      description: Streamed one day at a time, as an attachment. The window may span at most 31 days.
+      parameters:
+        - $ref: "#/components/parameters/Sid"
+        - $ref: "#/components/parameters/Start"
+        - $ref: "#/components/parameters/End"
+        - name: format
+          in: query
+          schema: { type: string, enum: [csv, miniseed, miniseed3], default: csv }
+      responses:
+        "200":
+          description: The samples. CSV has a "time,value" header and RFC 3339 times.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            text/csv:
+              schema: { type: string }
+            application/vnd.fdsn.mseed:
+              schema: { type: string, format: binary }
+            application/vnd.fdsn.mseed3:
+              schema: { type: string, format: binary }
+        "204": { $ref: "#/components/responses/NoContent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+  /v1/inventory:
+    get:
+      operationId: getInventory
+      x-permission: fdsnws.stations.read
+      summary: This region's own stream registry, for another region's federated inventory
+      description: |
+        Stations owned by other regions are left out, so inventories never echo between regions. Restricted
+        stations' positions are rounded as in StationXML unless the caller may read their precise location.
+      responses:
+        "200":
+          description: The inventory.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Inventory" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/response:
+    get:
+      operationId: getChannelResponse
+      x-permission: fdsnws.stations.read
+      summary: One stream epoch's orientation, position and instrument response, as JSON
+      description: |
+        The epoch valid at time (default now). Clients remove the response themselves. A restricted station's
+        position is rounded unless the caller may read its precise location.
+      parameters:
+        - $ref: "#/components/parameters/Sid"
+        - name: time
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: The channel.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChannelResponse" }
+        "204": { $ref: "#/components/responses/NoContent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/waveform:
+    get:
+      operationId: getWaveformChart
+      x-permission: fdsnws.streams.read
+      summary: Raw samples stitched into contiguous segments, for charts
+      description: |
+        Waveform and scalar streams only; the window may span at most 6 hours and 4 million samples. Body,
+        little-endian: "KALW", u8 version=1, u8 pad[3], u32 segments; per segment f64 start_ms, f64 sample_rate,
+        u32 n, u32 pad, i32 samples[n]. Gzipped when the client accepts it. A window that ended more than 10 minutes
+        ago is cacheable (Cache-Control private, max-age=86400); otherwise no-store.
+      parameters:
+        - $ref: "#/components/parameters/Sid"
+        - $ref: "#/components/parameters/Start"
+        - $ref: "#/components/parameters/End"
+      responses:
+        "200": { $ref: "#/components/responses/WaveformChart" }
+        "204": { $ref: "#/components/responses/NoContent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+  /v1/envelope:
+    get:
+      operationId: getEnvelopeChart
+      x-permission: fdsnws.streams.read
+      summary: Minimum and maximum per bucket, buckets aligned to the epoch, for charts
+      description: |
+        The window may span at most 48 hours and 200000 buckets. start must be a multiple of bucket_ms since the
+        epoch. Body, little-endian: "KALE", u8 version=1, u8 pad[3], f64 start_ms, u32 bucket_ms, u32 n, f32 min[n],
+        f32 max[n]; a bucket without data has min +Inf and max -Inf. Caching as for /v1/waveform.
+      parameters:
+        - $ref: "#/components/parameters/Sid"
+        - $ref: "#/components/parameters/Start"
+        - $ref: "#/components/parameters/End"
+        - name: bucket_ms
+          in: query
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 3600000 }
+        - name: filter
+          in: query
+          description: 'Butterworth filter, order 4: "bp:<lo>:<hi>", "hp:<f>" or "lp:<f>" in Hz.'
+          schema: { type: string }
+      responses:
+        "200":
+          description: The envelope.
+          headers:
+            X-Chart-Cache: { description: "hit or miss, for settled windows", schema: { type: string } }
+          content:
+            application/vnd.kaldera.envelope:
+              schema: { type: string, format: binary }
+        "204": { $ref: "#/components/responses/NoContent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "413": { $ref: "#/components/responses/TooLarge" }

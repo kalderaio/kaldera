@@ -1,0 +1,338 @@
+{
+  "kind": "events.volcanoes",
+  "scopes": {
+    "volcano1": {
+      "display_name": "Volcano 1",
+      "timezone": "Asia/Jakarta",
+      "magnitude": {
+        "streams": [
+          "FDSN:XX_ST01_00_H_H_Z",
+          "FDSN:XX_ST02_00_H_H_Z",
+          "FDSN:XX_ST03_00_H_H_Z",
+          "FDSN:XX_ST04_00_H_H_Z",
+          "FDSN:XX_ST05_00_H_H_Z",
+          "FDSN:XX_ST06_00_H_H_Z"
+        ],
+        "types": [
+          "VTA",
+          "VTB",
+          "MP",
+          "LF",
+          "TECT"
+        ],
+        "ml_constant": 1.4,
+        "pre_filter": [
+          0.5,
+          1,
+          45,
+          50
+        ],
+        "water_level": 60,
+        "order": [
+          "ML",
+          "Md"
+        ],
+        "md": {
+          "a": -0.87,
+          "b": 2.0,
+          "c": 0.0035,
+          "k": 2,
+          "max_s": 300,
+          "calibrated": false,
+          "note": "Lee, Bennett and Meagher (1972) general coefficients; uncalibrated for this volcano"
+        }
+      },
+      "alerts": {
+        "rules": [
+          {
+            "id": "vt-swarm",
+            "display_name": "VT swarm",
+            "types": [
+              "VTA",
+              "VTB"
+            ],
+            "measure": "count",
+            "window_s": 3600,
+            "threshold": 5,
+            "severity": "warning"
+          },
+          {
+            "id": "detections",
+            "display_name": "Automatic detections",
+            "types": [
+              "AUTO"
+            ],
+            "measure": "count",
+            "window_s": 3600,
+            "threshold": 15,
+            "severity": "info"
+          },
+          {
+            "id": "energy-day",
+            "display_name": "Daily seismic energy",
+            "types": [
+              "VTA",
+              "VTB",
+              "MP"
+            ],
+            "measure": "energy_j",
+            "window_s": 86400,
+            "threshold": 5000000000.0,
+            "severity": "warning"
+          },
+          {
+            "id": "pdc",
+            "display_name": "Pyroclastic density current",
+            "types": [
+              "AWANPANAS"
+            ],
+            "measure": "count",
+            "window_s": 600,
+            "threshold": 1,
+            "severity": "critical"
+          }
+        ]
+      },
+      "location": {
+        "summit": {
+          "lat": -7.5407,
+          "lon": 100.4457,
+          "elevation_m": 2930
+        },
+        "vp_km_s": 2.5,
+        "vp_vs": 1.73,
+        "radius_km": 10,
+        "max_depth_km": 15,
+        "method": "nonlinloc",
+        "model": {
+          "name": "generic-andesitic",
+          "version": 1,
+          "calibrated": false,
+          "layers": [
+            {
+              "top_km": -3.0,
+              "vp_km_s": 2.5,
+              "vp_vs": 1.73
+            },
+            {
+              "top_km": -1.5,
+              "vp_km_s": 3.2,
+              "vp_vs": 1.73
+            },
+            {
+              "top_km": 0.0,
+              "vp_km_s": 4.0,
+              "vp_vs": 1.73
+            },
+            {
+              "top_km": 2.0,
+              "vp_km_s": 5.0,
+              "vp_vs": 1.73
+            },
+            {
+              "top_km": 4.0,
+              "vp_km_s": 5.6,
+              "vp_vs": 1.73
+            },
+            {
+              "top_km": 8.0,
+              "vp_km_s": 6.0,
+              "vp_vs": 1.73
+            },
+            {
+              "top_km": 14.0,
+              "vp_km_s": 6.5,
+              "vp_vs": 1.73
+            }
+          ]
+        },
+        "search": {
+          "grid_km": 0.1,
+          "timeout_s": 60
+        },
+        "corrections": {
+          "enabled": false
+        },
+        "relocation": {
+          "max_pair_km": 2,
+          "min_cc": 0.7,
+          "max_neighbours": 20,
+          "p_window_s": [
+            -0.1,
+            0.4
+          ],
+          "s_window_s": [
+            -0.2,
+            0.8
+          ],
+          "filter_hz": [
+            2,
+            15
+          ],
+          "bootstrap": 30
+        },
+        "preference": [
+          "manual",
+          "relocated",
+          "absolute",
+          "homogeneous"
+        ]
+      },
+      "classification": {
+        "mode": "rules",
+        "mapping": {
+          "vt": "VTB",
+          "hybrid": "MP",
+          "lp": "LF",
+          "tremor": "TREMOR",
+          "rockfall": "ROCKFALL",
+          "pyroclastic_flow": "AWANPANAS",
+          "tectonic": "TECT"
+        },
+        "lag_s": 60
+      },
+      "stations": [
+        "XX.ST01",
+        "XX.ST02",
+        "XX.ST03",
+        "XX.ST04",
+        "XX.ST05",
+        "XX.ST06"
+      ],
+      "detector": {
+        "enabled": true,
+        "channel": "HHZ",
+        "min_stations": 3,
+        "band_hz": [
+          1,
+          15
+        ],
+        "sta_s": 1,
+        "lta_s": 30,
+        "trigger_on": 3.5,
+        "trigger_off": 1.5
+      },
+      "mlpicker": {
+        "enabled": true,
+        "channels": "HH?",
+        "min_stations": 3
+      },
+      "rsam": {
+        "enabled": true,
+        "input_channel": "HHZ",
+        "lag_s": 90
+      },
+      "spectral": {
+        "enabled": true,
+        "input_channel": "HHZ",
+        "lag_s": 90,
+        "ssam": {
+          "low_hz": 0.25,
+          "high_hz": 25,
+          "bands": 16
+        },
+        "fi": {
+          "lower": [
+            1,
+            2
+          ],
+          "upper": [
+            10,
+            20
+          ]
+        },
+        "dsar": {
+          "numerator": [
+            4.5,
+            8
+          ],
+          "denominator": [
+            8,
+            16
+          ]
+        }
+      },
+      "similarity": {
+        "enabled": true,
+        "stations": [
+          "XX.ST01",
+          "XX.ST02",
+          "XX.ST03",
+          "XX.ST04"
+        ],
+        "channel": "HHZ",
+        "band_hz": [
+          2,
+          10
+        ],
+        "phase": "P",
+        "pre_s": 0.5,
+        "post_s": 4,
+        "max_lag_s": 0.5,
+        "cc_threshold": 0.8,
+        "min_stations": 2,
+        "lookback_days": 30,
+        "match": {
+          "mad_multiplier": 9,
+          "min_stations": 2,
+          "lag_s": 120
+        },
+        "alarm": {
+          "window_h": 6,
+          "baseline_days": 7,
+          "factor": 4,
+          "min_events": 5
+        }
+      },
+      "asl": {
+        "enabled": true,
+        "stations": [],
+        "channel": "HHZ",
+        "band_hz": [
+          5,
+          10
+        ],
+        "window_s": 60,
+        "step_s": 60,
+        "lag_s": 120,
+        "wave": "surface",
+        "q": 50,
+        "speed_km_s": 1.5,
+        "min_stations": 4,
+        "site_factors": {},
+        "grid": {
+          "half_width_km": 6,
+          "spacing_m": 120
+        },
+        "dr": {
+          "enabled": true,
+          "alarm_cm2": 2,
+          "alarm_minutes": 10
+        }
+      },
+      "noise": {
+        "enabled": true,
+        "pairs": [
+          "XX.ST01-XX.ST02",
+          "XX.ST01-XX.ST03",
+          "XX.ST02-XX.ST03",
+          "XX.ST01"
+        ],
+        "channel": "HHZ",
+        "band_hz": [
+          0.5,
+          2
+        ],
+        "max_lag_s": 30,
+        "coda_s": [
+          5,
+          25
+        ],
+        "stack_days": 5,
+        "reference_days": 0,
+        "max_stretch": 0.02,
+        "lookback_days": 14
+      }
+    }
+  }
+}

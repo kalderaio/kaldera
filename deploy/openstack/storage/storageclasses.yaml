@@ -1,0 +1,24 @@
+# Set each type to a volume type the cloud offers (openstack volume type list).
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata: { name: cinder-ssd }
+provisioner: cinder.csi.openstack.org
+parameters:
+  type: ssd
+  csi.storage.k8s.io/fstype: ext4
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: WaitForFirstConsumer
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: cinder-standard
+  annotations: { storageclass.kubernetes.io/is-default-class: "true" }
+provisioner: cinder.csi.openstack.org
+parameters:
+  type: standard
+  csi.storage.k8s.io/fstype: ext4
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: WaitForFirstConsumer

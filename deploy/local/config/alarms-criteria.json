@@ -1,0 +1,36 @@
+{
+  "kind": "alarms.criteria",
+  "scopes": {
+    "volcano1": {
+      "rules": [
+        {
+          "id": "unrest-multi",
+          "display_name": "Multi-parameter unrest (sample)",
+          "description": "Sample rule: VT swarm with rising RSAM, high SO2 and inflation.",
+          "enabled": true,
+          "severity": "high",
+          "match": "at_least",
+          "at_least": 3,
+          "hold_h": 1,
+          "conditions": [
+            { "input": { "kind": "event_rate", "types": ["VTA", "VTB"] }, "measure": "count", "window_h": 24, "op": ">", "value": 30 },
+            { "input": { "kind": "rsam", "station": "XX.ST01" }, "measure": "ratio", "window_h": 6, "baseline_h": 72, "op": ">", "value": 1.5 },
+            { "input": { "kind": "so2_flux" }, "measure": "last", "window_h": 48, "op": ">", "value": 500 },
+            { "input": { "kind": "tilt" }, "measure": "rate", "window_h": 120, "op": ">", "value": 1 }
+          ]
+        },
+        {
+          "id": "vt-swarm",
+          "display_name": "VT swarm (sample)",
+          "enabled": true,
+          "severity": "medium",
+          "match": "all",
+          "hold_h": 0,
+          "conditions": [
+            { "input": { "kind": "event_rate", "types": ["VTA", "VTB"] }, "measure": "count", "window_h": 6, "op": ">=", "value": 15 }
+          ]
+        }
+      ]
+    }
+  }
+}

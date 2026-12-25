@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "kaldera",
+      "credentials": [{ "accessKey": "kaldera-dev", "secretKey": "kaldera-dev-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

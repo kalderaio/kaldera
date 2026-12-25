@@ -1,0 +1,17 @@
+{
+  "manifestVersion": 1,
+  "id": "hello-iframe",
+  "name": "Hello iframe",
+  "description": "Example third-party app: runs in a sandboxed iframe and talks to the console through the bridge.",
+  "version": "1.0.0",
+  "publisher": "kaldera examples",
+  "category": "applications",
+  "entry": "index.html",
+  "integrity": "sha256-PT8ghF6f4H4/QznC+mVrB1LpC7Gn6ROqOf9nhIS4LcI=",
+  "permissions": [],
+  "keywords": [
+    "example",
+    "iframe",
+    "bridge"
+  ]
+}

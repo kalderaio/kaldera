@@ -1,0 +1,19 @@
+{
+  "name": "@kalderaio/app-picker",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Seismic event analysis: helicorder, seismogram picking, the event catalogue and seismicity.",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@kalderaio/app-sdk": "0.1.0",
+    "@kalderaio/registry": "0.1.0",
+    "@kalderaio/sdk": "0.1.0",
+    "@kalderaio/ui": "0.1.0",
+    "@kalderaio/wavecharts": "0.1.0",
+    "react": "^19.3.1"
+  }
+}

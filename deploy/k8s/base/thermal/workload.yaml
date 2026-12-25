@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: thermal
+  labels: { app.kubernetes.io/name: thermal, app.kubernetes.io/part-of: kaldera }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector:
+    matchLabels: { app.kubernetes.io/name: thermal }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: thermal, app.kubernetes.io/part-of: kaldera }
+    spec:
+      serviceAccountName: thermal
+      automountServiceAccountToken: true # for its Lease, through the API server
+      terminationGracePeriodSeconds: 40
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: { type: RuntimeDefault } }
+      topologySpreadConstraints:
+      - { maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway,
+          labelSelector: { matchLabels: { app.kubernetes.io/name: thermal } } }
+      containers:
+      - name: thermal
+        image: kaldera/thermal
+        imagePullPolicy: IfNotPresent
+        args: ["serve"]
+        ports: [{ name: http, containerPort: 8125 }]
+        env:
+        - { name: KALDERA_ENV, value: production }
+        - { name: LOG_FORMAT, value: json }
+        - { name: SHUTDOWN_DRAIN_DELAY, value: "10" }
+        - { name: THERMAL_ADDR, value: ":8125" }
+        - { name: THERMAL_MIGRATE, value: check }
+        - { name: THERMAL_IAM_URL, value: "http://iam" }
+        - { name: THERMAL_MAX_UPLOAD_MB, value: "512" }
+        # Online FIRMS fetching: set to on in an overlay that has internet access and the thermal-firms-key secret.
+        - { name: THERMAL_FIRMS_FETCH, value: "off" }
+        - { name: THERMAL_FIRMS_KEY_FILE, value: /var/run/secrets/firms/key }
+        - { name: LEADER_LEASE, value: thermal }
+        - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+        - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+        - { name: KALDERA_DATA_URL, value: "http://dataapi" }
+        - { name: KALDERA_REGISTRY_URL, value: "http://registry" }
+        - { name: HOME, value: /tmp }
+        - name: KALDERA_TOKEN
+          valueFrom: { secretKeyRef: { name: thermal-service-token, key: token } }
+        - name: THERMAL_DATABASE_URL
+          valueFrom: { secretKeyRef: { name: thermal-database, key: url } }
+        - name: S3_ENDPOINT
+          valueFrom: { secretKeyRef: { name: thermal-s3, key: endpoint } }
+        - { name: S3_BUCKET, value: kaldera-thermal }
+        - name: S3_ACCESS_KEY
+          valueFrom: { secretKeyRef: { name: thermal-s3, key: access-key } }
+        - name: S3_SECRET_KEY
+          valueFrom: { secretKeyRef: { name: thermal-s3, key: secret-key } }
+        - { name: S3_TLS, value: "true" }
+        - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+        volumeMounts:
+        - { name: tmp, mountPath: /tmp }
+        - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+        - { name: firms-key, mountPath: /var/run/secrets/firms, readOnly: true }
+        resources:
+          requests: { cpu: "200m", memory: "384Mi" }
+          # An InSAR upload is held in memory while it is reduced.
+          limits: { cpu: "2", memory: "2Gi" }
+        readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 5, failureThreshold: 2 }
+        livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10, failureThreshold: 3 }
+        startupProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 2, failureThreshold: 60 }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+      volumes:
+      - { name: tmp, emptyDir: { sizeLimit: "1Gi" } }
+      - { name: region-ca, secret: { secretName: region-ca, defaultMode: 292 } }
+      - { name: firms-key, secret: { secretName: thermal-firms-key, defaultMode: 288, optional: true } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: thermal
+  labels: { app.kubernetes.io/name: thermal, app.kubernetes.io/part-of: kaldera }
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: thermal }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: thermal
+  labels: { app.kubernetes.io/name: thermal, app.kubernetes.io/part-of: kaldera }
+spec:
+  selector:
+    app.kubernetes.io/name: thermal
+  ports:
+  - name: http
+    port: 80
+    targetPort: http

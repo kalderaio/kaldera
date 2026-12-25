@@ -1,0 +1,94 @@
+# Assumes Octavia's ovn provider, which keeps the client's address; ../amphora adapts it to amphora.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - values.yaml
+
+patches:
+  - target: { kind: Service, name: "^(seedlink|ingest-mtls|device-mtls|live-relay-media|headscale)$" }
+    patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: any
+        annotations:
+          service.beta.kubernetes.io/openstack-internal-load-balancer: "true"
+          loadbalancer.openstack.org/enable-health-monitor: "true"
+  - target: { kind: Service, name: "^(seedlink|ingest-mtls|device-mtls|live-relay-media|headscale)$" }
+    patch: |-
+      - op: remove
+        path: /metadata/annotations/metallb.io~1loadBalancerIPs
+  # Amphorae close idle connections after 50 s; SeedLink and Headscale stay open for hours.
+  - target: { kind: Service, name: "^(seedlink|headscale)$" }
+    patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: any
+        annotations:
+          loadbalancer.openstack.org/timeout-client-data: "3600000"
+          loadbalancer.openstack.org/timeout-member-data: "3600000"
+  - target: { kind: NetworkPolicy, name: egress-object-store }
+    patch: |-
+      - op: replace
+        path: /spec/egress/0/to
+        value: [{ ipBlock: { cidr: OBJECT_STORE_CIDR } }]
+
+replacements:
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.fastClass }
+    targets:
+      - select: { group: postgresql.cnpg.io, kind: Cluster }
+        fieldPaths: [spec.storage.storageClass, spec.walStorage.storageClass]
+      - select: { kind: ClickHouseInstallation }
+        fieldPaths: ["spec.templates.volumeClaimTemplates.[name=data].spec.storageClassName"]
+      - select: { kind: PersistentVolumeClaim, name: headscale-data }
+        fieldPaths: [spec.storageClassName]
+      - select: { kind: KafkaNodePool }
+        fieldPaths: ["spec.storage.volumes.[id=0].class"]
+        options: { create: true }
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.objectStoreURL }
+    targets:
+      - select: { group: postgresql.cnpg.io, kind: Cluster }
+        fieldPaths: [spec.backup.barmanObjectStore.endpointURL]
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.objectStoreCIDR }
+    targets:
+      - select: { kind: NetworkPolicy, name: egress-object-store }
+        fieldPaths: [spec.egress.0.to.0.ipBlock.cidr]
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.seedlinkIP }
+    targets:
+      - select: { kind: Service, name: seedlink }
+        fieldPaths: [spec.loadBalancerIP]
+        options: { create: true }
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.ingestMTLSIP }
+    targets:
+      - select: { kind: Service, name: ingest-mtls }
+        fieldPaths: [spec.loadBalancerIP]
+        options: { create: true }
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.deviceMTLSIP }
+    targets:
+      - select: { kind: Service, name: device-mtls }
+        fieldPaths: [spec.loadBalancerIP]
+        options: { create: true }
+  # The VIP and MTX_WEBRTCADDITIONALHOSTS must agree.
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.liveRelayIP }
+    targets:
+      - select: { kind: Service, name: live-relay-media }
+        fieldPaths: [spec.loadBalancerIP]
+        options: { create: true }
+      - select: { kind: Deployment, name: live-relay }
+        fieldPaths: ["spec.template.spec.containers.[name=mediamtx].env.[name=MTX_WEBRTCADDITIONALHOSTS].value"]
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.headscaleIP }
+    targets:
+      - select: { kind: Service, name: headscale }
+        fieldPaths: [spec.loadBalancerIP]
+        options: { create: true }
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.kafkaFederationIP }
+    targets:
+      - select: { kind: Kafka, name: kaldera }
+        fieldPaths: ["spec.kafka.listeners.[name=federation].configuration.bootstrap.loadBalancerIP"]
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.ingressIP }
+    targets:
+      - select: { kind: Application, name: ingress-nginx }
+        fieldPaths: [spec.source.helm.valuesObject.controller.service.loadBalancerIP]
+        options: { create: true }

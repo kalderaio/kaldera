@@ -1,0 +1,21 @@
+# Outside DHCP. office-lan-fixed is only for Services that ask for an address by name; office-lan is handed out in turn.
+# 10.20.0.60 ingress, .61 SeedLink, .62 ingest mTLS, .63 device mTLS, .64 spare, .65 Kafka federation, .66 Headscale, .67 live relay.
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata: { name: office-lan, namespace: metallb-system }
+spec:
+  addresses: ["10.20.0.70-10.20.0.89"]
+  autoAssign: true
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata: { name: office-lan-fixed, namespace: metallb-system }
+spec:
+  addresses: ["10.20.0.60-10.20.0.67"]
+  autoAssign: false
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata: { name: office-lan, namespace: metallb-system }
+spec:
+  ipAddressPools: [office-lan, office-lan-fixed]

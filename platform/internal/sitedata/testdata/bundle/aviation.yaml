@@ -1,0 +1,14 @@
+area: aviation
+settings:
+  svo: Test volcano observatory
+  contacts: vona@example.org
+  cloud_unit: FT
+  elev_unit: M
+  numbering: {carry_over: []}
+  reissue: {yellow_days: null, orange_days: 1, red_hours: 6, eruption_hours: 1, honour_next_by: true}
+  two_person_rule: true
+  broadcast_priority: advisory
+  aftn: {enabled: false, originator: "", priority: FF}
+  eruption_types: []
+recipients:
+  - {channel: email, address: vaac@example.org, display_name: VAAC, kind: vaac, broadcast_contact: Pak Test, active: true}

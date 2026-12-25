@@ -1,0 +1,63 @@
+name: Platform roles
+model_file: ./model.fga
+tuples:
+  - { user: "user:ana@x.test", relation: analyst, object: "platform:kaldera" }
+  - { user: "user:otto@x.test", relation: operator, object: "platform:kaldera" }
+  - { user: "user:vic@x.test", relation: viewer, object: "platform:kaldera" }
+  - { user: "user:rev@x.test", relation: reviewer, object: "platform:kaldera" }
+  - { user: "user:own@x.test", relation: owner, object: "platform:kaldera" }
+
+tests:
+  - name: analysts and operators both contribute everyday work; viewers do not
+    check:
+      - user: "user:ana@x.test"
+        object: "platform:kaldera"
+        assertions: { contributor: true, operator: false }
+      - user: "user:otto@x.test"
+        object: "platform:kaldera"
+        assertions: { contributor: true, analyst: false }
+      - user: "user:rev@x.test"
+        object: "platform:kaldera"
+        assertions: { contributor: true }
+      - user: "user:own@x.test"
+        object: "platform:kaldera"
+        assertions: { contributor: true }
+      - user: "user:vic@x.test"
+        object: "platform:kaldera"
+        assertions: { contributor: false, viewer: true }
+
+  - name: analysts, reviewers, operators and owners use the assistant; viewers and interns only by a grant
+    tuples:
+      - { user: "user:adm@x.test", relation: admin, object: "platform:kaldera" }
+      - { user: "user:vera@x.test", relation: viewer, object: "platform:kaldera" }
+      - { user: "user:vera@x.test", relation: assistant_user, object: "platform:kaldera" }
+      - { user: "user:ina@x.test", relation: member, object: "group:interns" }
+      - { user: "group:interns#member", relation: assistant_user, object: "platform:kaldera" }
+    check:
+      - user: "user:ana@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: true }
+      - user: "user:rev@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: true }
+      - user: "user:otto@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: true }
+      - user: "user:own@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: true }
+      - user: "user:adm@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: true }
+      - user: "user:vic@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: false }
+      - user: "user:vera@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: true, contributor: false }
+      - user: "user:ina@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: true, viewer: false }
+      - user: "user:anyone@x.test"
+        object: "platform:kaldera"
+        assertions: { assistant_user: false }

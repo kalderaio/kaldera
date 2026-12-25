@@ -1,0 +1,21 @@
+area: oncall
+teams:
+  - display_name: Volcano 1 duty
+    members:
+      - {email: ana@example.org, display_name: Ana}
+      - {email: budi@example.org, display_name: Budi}
+    head: ana@example.org
+    rotation: {anchor: 2026-01-05T00:00:00+07:00, shift_hours: 12, order: [ana@example.org, budi@example.org]}
+    escalation:
+      - {after_minutes: 0, target: primary}
+      - {after_minutes: 15, target: head}
+    channels: [email, sms]
+rules:
+  - display_name: Volcano 1 critical
+    order: 10
+    sources: [events, lahar]
+    subject_ids: [volcano1]
+    min_severity: high
+    team: Volcano 1 duty
+    notify: true
+    enabled: true

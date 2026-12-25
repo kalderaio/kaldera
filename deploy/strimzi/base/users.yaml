@@ -1,0 +1,231 @@
+# One user per service, with only the ACLs its code uses.
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: ingest
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource:
+          type: topic
+          name: telemetry.v1
+          patternType: literal
+        operations: [Write, Describe]
+      - resource:
+          type: topic
+          name: ingest.dlq.v1
+          patternType: literal
+        operations: [Write, Describe]
+      - resource:
+          type: topic
+          name: waveform.mseed.v1
+          patternType: literal
+        operations: [Write, Describe]
+      - resource:
+          type: topic
+          name: waveform.deadletter.v1
+          patternType: literal
+        operations: [Write, Describe]
+      - resource:
+          type: topic
+          name: segment.meta.v1
+          patternType: literal
+        operations: [Write, Describe]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: projector
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource:
+          type: topic
+          name: telemetry.v1
+          patternType: literal
+        operations: [Read, Describe]
+      - resource:
+          type: topic
+          name: segment.meta.v1
+          patternType: literal
+        operations: [Read, Describe]
+      - resource:
+          type: group
+          name: projector
+          patternType: prefix
+        operations: [Read]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: wavearchive
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource:
+          type: topic
+          name: waveform.mseed.v1
+          patternType: literal
+        operations: [Read, Describe]
+      - resource:
+          type: group
+          name: wavearchive
+          patternType: literal
+        operations: [Read]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: seedlink
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  # Reads partitions directly by time: no consumer group.
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource:
+          type: topic
+          name: waveform.mseed.v1
+          patternType: literal
+        operations: [Read, Describe]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: qc
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource:
+          type: topic
+          name: waveform.mseed.v1
+          patternType: literal
+        operations: [Read, Describe]
+      - resource:
+          type: group
+          name: qc
+          patternType: literal
+        operations: [Read]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: registry
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  # The national overlay adds read on each mirrored <region>.resource.events.registry.
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource: { type: topic, name: resource.events.registry, patternType: literal }
+        operations: [Write, Read, Describe]
+      - resource: { type: cluster }
+        operations: [Describe]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: events
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource: { type: topic, name: event.catalog.v1, patternType: literal }
+        operations: [Write, Describe]
+      - resource: { type: topic, name: alert.activity.v1, patternType: literal }
+        operations: [Write, Describe]
+      - resource: { type: topic, name: assessment.v1, patternType: literal }
+        operations: [Write, Describe]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: health
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  # Describe only: it never sees a message.
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource: { type: topic, name: "*", patternType: literal }
+        operations: [Describe, DescribeConfigs]
+      - resource: { type: group, name: "*", patternType: literal }
+        operations: [Describe]
+      - resource: { type: cluster }
+        operations: [Describe]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: keda
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  # Describe only: it can neither read a message nor join or reset a group.
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource: { type: topic, name: telemetry.v1, patternType: literal }
+        operations: [Describe]
+      - resource: { type: topic, name: segment.meta.v1, patternType: literal }
+        operations: [Describe]
+      - resource: { type: topic, name: waveform.mseed.v1, patternType: literal }
+        operations: [Describe]
+      - resource: { type: group, name: projector, patternType: literal }
+        operations: [Describe]
+      - resource: { type: group, name: projector-segments, patternType: literal }
+        operations: [Describe]
+      - resource: { type: group, name: wavearchive, patternType: literal }
+        operations: [Describe]
+---
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: alarms
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource: { type: topic, name: alert.activity.v1, patternType: literal }
+        operations: [Read, Describe]
+      - resource: { type: group, name: alarms, patternType: literal }
+        operations: [Read]

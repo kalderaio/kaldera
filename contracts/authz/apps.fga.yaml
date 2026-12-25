@@ -1,0 +1,93 @@
+name: Apps, remote access and groups
+model_file: ./model.fga
+tuples:
+  - { user: "user:root@x.test", relation: admin, object: "platform:kaldera" }
+  - { user: "group:admins#member", relation: admin, object: "platform:kaldera" }
+  - { user: "user:ada@x.test", relation: member, object: "group:admins" }
+  - { user: "platform:kaldera", relation: parent, object: "app:picker" }
+  - { user: "platform:kaldera", relation: parent, object: "app:overview" }
+  - { user: "platform:kaldera", relation: parent, object: "access_target:office-node1" }
+  - { user: "platform:kaldera", relation: parent, object: "group:staff" }
+  - { user: "platform:kaldera", relation: parent, object: "volcano:v1" }
+  - { user: "volcano:v1", relation: parent, object: "station:ST01" }
+
+  - { user: "user:sara@x.test", relation: member, object: "group:staff" }
+  - { user: "group:staff#member", relation: app_user, object: "platform:kaldera" }
+  - { user: "user:eve@x.test", relation: member, object: "group:researchers" }
+  - { user: "group:researchers#member", relation: app_user, object: "app:picker" }
+  - { user: "user:*", relation: app_user, object: "app:overview" }
+  - { user: "user:tom@x.test", relation: remote_access_requester, object: "access_target:office-node1" }
+  - { user: "user:sid@x.test", relation: remote_access_requester, object: "volcano:v1" }
+  - { user: "user:gus@x.test", relation: owner, object: "group:staff" }
+
+tests:
+  - name: app access comes from a grant on the app, on all apps, or from being an administrator
+    check:
+      - user: "user:eve@x.test"
+        object: "app:picker"
+        assertions: { app_user: true }
+      - user: "user:eve@x.test"
+        object: "platform:kaldera"
+        assertions: { app_user: false }
+      - user: "user:sara@x.test"
+        object: "app:picker"
+        assertions: { app_user: true }
+      - user: "user:sara@x.test"
+        object: "platform:kaldera"
+        assertions: { app_user: true }
+      - user: "user:anyone@x.test"
+        object: "app:overview"
+        assertions: { app_user: true }
+      - user: "user:anyone@x.test"
+        object: "app:picker"
+        assertions: { app_user: false }
+      - user: "user:ada@x.test"
+        object: "app:picker"
+        assertions: { app_user: true, owner: true }
+    list_objects:
+      - user: "user:eve@x.test"
+        type: app
+        assertions:
+          app_user: ["app:overview", "app:picker"]
+
+  - name: remote access is requested only by those granted it
+    check:
+      - user: "user:tom@x.test"
+        object: "access_target:office-node1"
+        assertions: { remote_access_requester: true, owner: false }
+      - user: "user:sara@x.test"
+        object: "access_target:office-node1"
+        assertions: { remote_access_requester: false }
+      - user: "user:sid@x.test"
+        object: "station:ST01"
+        assertions: { remote_access_requester: true, viewer: false }
+      - user: "user:root@x.test"
+        object: "access_target:office-node1"
+        assertions: { remote_access_requester: true }
+
+  - name: a group's owner manages it; members only see it
+    check:
+      - user: "user:gus@x.test"
+        object: "group:staff"
+        assertions: { owner: true, viewer: true, member: false }
+      - user: "user:sara@x.test"
+        object: "group:staff"
+        assertions: { owner: false, viewer: true }
+      - user: "user:ada@x.test"
+        object: "group:staff"
+        assertions: { owner: true }
+
+  - name: only a service granted it delegates for an app, never through a role
+    tuples:
+      - { user: "service:assistant", relation: delegator, object: "app:assistant" }
+      - { user: "platform:kaldera", relation: parent, object: "app:assistant" }
+    check:
+      - user: "service:assistant"
+        object: "app:assistant"
+        assertions: { delegator: true, app_user: false }
+      - user: "service:assistant"
+        object: "app:picker"
+        assertions: { delegator: false }
+      - user: "user:root@x.test"
+        object: "app:assistant"
+        assertions: { delegator: false, owner: true }

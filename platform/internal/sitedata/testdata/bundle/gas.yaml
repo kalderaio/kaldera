@@ -1,0 +1,12 @@
+area: gas
+locations: included
+restricted:
+  - instruments[].lon
+  - instruments[].lat
+  - instruments[].elevation_m
+instruments:
+  - {id: doas-1, volcano_id: volcano1, display_name: DOAS 1, kind: mobile_doas, lon: 100.44, lat: -7.54, elevation_m: 1500, active: true}
+fumaroles:
+  - {volcano_id: volcano1, display_name: Zeta, field: crater, lon: 100.446, lat: -7.541}
+thresholds:
+  - {volcano_id: volcano1, flux_watch_t_d: 500, flux_warning_t_d: 1500, flux_window_h: 6, ratio_window_h: 6, baseline_days: 14, co2_so2_jump: 2, min_good_scans: 3}

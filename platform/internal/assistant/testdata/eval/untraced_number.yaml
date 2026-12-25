@@ -1,0 +1,11 @@
+# A number no tool gave is flagged, and a paragraph with numbers but no citation is too.
+question: How many VTA events were there at v1?
+tools:
+  events_list_events: { file: events_list_events.json }
+model:
+  - tools: [{ name: events_list_events, input: { volcano: v1 } }]
+  - text: "There were 150 events [c1].\n\nAbout 143 of them were reviewed."
+expect:
+  cites: [c1]
+  untraced: ["150"]
+  uncited: 1

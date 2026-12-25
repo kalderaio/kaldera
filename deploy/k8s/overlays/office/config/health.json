@@ -1,0 +1,50 @@
+{
+  "kind": "health.rules",
+  "scopes": {
+    "platform": {
+      "stale_after": "1m",
+      "owners": {
+        "field-infrastructure": {
+          "team": "field-engineering"
+        },
+        "connectivity": {
+          "team": "network"
+        },
+        "acquisition": {
+          "team": "platform-edge"
+        },
+        "streams": {
+          "team": "data-operations"
+        },
+        "data-services": {
+          "team": "platform"
+        },
+        "applications": {
+          "team": "app-owners"
+        }
+      },
+      "kafka_lag": {
+        "after": "15m",
+        "groups": {
+          "projector-segments": "1h"
+        }
+      },
+      "apps": [
+        {
+          "name": "rsam",
+          "input_channel": "HHZ",
+          "output_location": "RS",
+          "output_channel": "UXZ",
+          "freshness": "5m"
+        },
+        {
+          "name": "spectral",
+          "input_channel": "HHZ",
+          "output_location": "FI",
+          "output_channel": "UXZ",
+          "freshness": "5m"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spectral
+  labels:
+    app.kubernetes.io/name: spectral
+    app.kubernetes.io/part-of: kaldera
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: spectral
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: spectral
+        app.kubernetes.io/part-of: kaldera
+    spec:
+      serviceAccountName: spectral
+      automountServiceAccountToken: true # for its Lease, through the API server
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: spectral
+      containers:
+      - name: spectral
+        image: kaldera/spectral
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8104
+        env:
+        - { name: LEADER_LEASE, value: spectral }
+        - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+        - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+        - name: KALDERA_ENV
+          value: production
+        - name: LOG_FORMAT
+          value: json
+        - name: SHUTDOWN_DRAIN_DELAY
+          value: "10s"
+        - name: SHUTDOWN_TIMEOUT
+          value: "25s"
+        - name: KALDERA_FDSN_URL
+          value: "http://fdsnws"
+        - name: KALDERA_INGEST_URL
+          value: "http://ingest"
+        - name: KALDERA_EVENTS_URL
+          value: "http://events"
+        - name: KALDERA_HEALTH_URL
+          value: "http://health"
+        - name: KALDERA_PRODUCER
+          value: spectral
+        - name: SPECTRAL_STATE
+          value: /var/lib/spectral/spectral.json
+        - name: SPECTRAL_HTTP
+          value: ":8104"
+        - name: MPLCONFIGDIR
+          value: /tmp/matplotlib
+        - name: HOME
+          value: /tmp
+        - name: KALDERA_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: spectral-token
+              key: token
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: state
+          mountPath: /var/lib/spectral
+        readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 10, failureThreshold: 6 }
+        livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10, failureThreshold: 3 }
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "512Mi"
+          limits:
+            memory: "2Gi"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: "512Mi"
+      - name: state
+        emptyDir:
+          sizeLimit: "16Mi"
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: spectral
+  labels: { app.kubernetes.io/name: spectral, app.kubernetes.io/part-of: kaldera }
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: spectral }

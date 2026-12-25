@@ -1,0 +1,20 @@
+name: momenttensor
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  events: { stream: "/v1/events/stream" } # main, for automatic runs
+  streams: { from: volcano moment_tensor stations } # read through FDSN dataselect and station
+outputs:
+  http: { port: 8127, api: contracts/openapi/momenttensor.yaml }
+  events: { write: "/v1/events/{id}/moment-tensors" }
+permissions:
+  [
+    events.catalogues.get,
+    events.events.get,
+    events.events.momentTensor,
+    fdsnws.stations.read,
+    fdsnws.streams.read,
+  ]
+freshness: 1m

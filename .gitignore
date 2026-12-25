@@ -1,0 +1,102 @@
+# Compiled binaries. `go build` writes extensionless files into the folder it runs in,
+# so ignore those at the repo root, the module roots and beside command sources.
+/*
+!/*/
+!/*.*
+!/Makefile
+!/LICENSE
+/platform/*
+!/platform/*/
+!/platform/*.*
+/edge/*
+!/edge/*/
+!/edge/*.*
+/platform/cmd/*/*
+!/platform/cmd/*/*/
+!/platform/cmd/*/*.*
+/edge/cmd/*/*
+!/edge/cmd/*/*/
+!/edge/cmd/*/*.*
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.o
+
+# Go
+*.test
+*.out
+*.prof
+/bin/
+/dist/
+
+# Secrets and credentials. Never commit these; examples end in .example.
+.env
+.env.*
+*.env.local
+!.env.example
+!*.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ecdsa*
+id_ed25519*
+*-cert.pub
+kubeconfig
+*.kubeconfig
+.netrc
+.pypirc
+
+# Generated signing keys for local development
+deploy/local/config/iam-signing-public.json
+
+# OpenTofu state and variables can hold credentials
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+
+# Local state, data and notes
+.state/
+nocommit/
+*.log
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+*.tmp
+
+# Editors, tools and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.claude/settings.local.json
+
+# Python. Build output is ignored only beside a pyproject.toml: console sources have a folder named build.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+/platform/sdk/python/build/
+/platform/sdk/python/dist/
+/edge/sdk/python/build/
+/edge/sdk/python/dist/
+/services/*/build/
+/services/*/dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Rust build output
+/edge/sdk/rust/target/

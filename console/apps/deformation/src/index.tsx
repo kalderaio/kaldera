@@ -1,0 +1,77 @@
+import { Fragment, lazy, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
+import { Mountain } from "lucide-react";
+import { defineApp } from "@kalderaio/app-sdk";
+import { deformationMessages } from "./messages";
+import "./deformation.css";
+
+const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })));
+const OverviewPage = page(() => import("./overview/OverviewPage"), "OverviewPage");
+const GnssPage = page(() => import("./gnss/GnssPage"), "GnssPage");
+const BaselinesPage = page(() => import("./baselines/BaselinesPage"), "BaselinesPage");
+const TiltPage = page(() => import("./tilt/TiltPage"), "TiltPage");
+const SurveysPage = page(() => import("./surveys/SurveysPage"), "SurveysPage");
+const InsarPage = page(() => import("./insar/InsarPage"), "InsarPage");
+const SourcePage = page(() => import("./source/SourcePage"), "SourcePage");
+const EventsPage = page(() => import("./events/EventsPage"), "EventsPage");
+const NetworkSettingsPage = page(() => import("./settings/NetworkSettingsPage"), "NetworkSettingsPage");
+
+/** A page starts afresh on another volcano: its chosen stations and lines belong to the last one. */
+function PerVolcano({ children }: { children: ReactNode }) {
+  return <Fragment key={useSearchParams()[0].get("volcano") ?? ""}>{children}</Fragment>;
+}
+
+export const app = defineApp({
+  id: "deformation",
+  messages: deformationMessages,
+  category: "applications",
+  layer: "applications",
+  version: "0.1.0",
+  permissions: [
+    "registry.network.read", "dataapi.observations.read",
+    "deformation.solutions.read", "deformation.annotations.update", "deformation.surveys.record", "deformation.models.run", "deformation.models.prefer",
+    "deformation.settings.read", "deformation.settings.update",
+    "thermal.data.read", "thermal.insar.import",
+  ],
+  icon: Mountain,
+  keywords: ["deformation", "gnss", "gps", "tilt", "edm", "baseline", "inflation", "mogi", "insar", "sentinel-1", "licsbas", "deformasi", "inflasi"],
+  // Time series and maps use every pixel; the analysis views fill the viewport and carry their own view switcher.
+  contentWidth: "full",
+  help: {
+    summary: "helpSummary",
+    topics: [
+      { title: "helpStateTitle", body: "helpStateBody" },
+      { title: "helpReferenceTitle", body: "helpReferenceBody" },
+      { title: "helpVelocityTitle", body: "helpVelocityBody" },
+      { title: "helpEventsTitle", body: "helpEventsBody" },
+      { title: "helpModelTitle", body: "helpModelBody" },
+    ],
+  },
+  density: "compact",
+  routes: [
+    { path: "", element: <PerVolcano><OverviewPage /></PerVolcano> },
+    { path: "gnss", element: <PerVolcano><GnssPage /></PerVolcano>, layout: "workspace" },
+    { path: "baselines", element: <PerVolcano><BaselinesPage /></PerVolcano>, layout: "workspace" },
+    { path: "tilt", element: <PerVolcano><TiltPage /></PerVolcano> },
+    { path: "surveys", element: <PerVolcano><SurveysPage /></PerVolcano> },
+    { path: "insar", element: <PerVolcano><InsarPage /></PerVolcano>, layout: "workspace" },
+    { path: "model", element: <PerVolcano><SourcePage /></PerVolcano>, layout: "workspace" },
+    { path: "events", element: <PerVolcano><EventsPage /></PerVolcano> },
+    { path: "network", element: <NetworkSettingsPage />, density: "comfortable" },
+  ],
+  navigation: [
+    { text: "navOverview", path: "", end: true },
+    { type: "section", text: "navMeasurements", items: [
+      { text: "navGnss", path: "gnss" },
+      { text: "navBaselines", path: "baselines" },
+      { text: "navTilt", path: "tilt" },
+      { text: "navSurveys", path: "surveys" },
+      { text: "navInsar", path: "insar" },
+    ] },
+    { type: "section", text: "navInterpretation", items: [
+      { text: "navModel", path: "model" },
+      { text: "navEvents", path: "events" },
+    ] },
+    { text: "navNetwork", path: "network" },
+  ],
+});

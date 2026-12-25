@@ -1,0 +1,66 @@
+area: thermal
+kind: thermal.settings
+volcanoes:
+  volcano1:
+    cameras:
+      anomaly_z: 4
+      baseline_h: 72
+      min_baseline: 12
+      stale_after_min: 30
+    hotspots:
+      alarm:
+        enabled: true
+        new_within_h: 24
+        warning_vrp_mw: 50
+      min_confidence: nominal
+      radius_km: 10
+cameras:
+  FDSN:XX_ST01_CM_Y_I_T:
+    input: auto
+    label: Crater thermal
+    palette: ironbow
+    rois:
+      - id: dome
+        kind: dome
+        label: Lava dome
+        metric: p95
+        polygon:
+          - - 0.45
+            - 0.27
+          - - 0.55
+            - 0.27
+          - - 0.56
+            - 0.36
+          - - 0.53
+            - 0.43
+          - - 0.47
+            - 0.43
+          - - 0.44
+            - 0.36
+        threshold_c: 650
+      - id: summit
+        kind: crater
+        label: Summit and crater rim
+        metric: max
+        polygon:
+          - - 0.38
+            - 0.33
+          - - 0.62
+            - 0.33
+          - - 0.64
+            - 0.5
+          - - 0.36
+            - 0.5
+      - id: plume
+        kind: other
+        label: Plume above the crater
+        metric: mean
+        polygon:
+          - - 0.42
+            - 0.05
+          - - 0.7
+            - 0.05
+          - - 0.7
+            - 0.3
+          - - 0.42
+            - 0.3

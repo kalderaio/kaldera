@@ -1,0 +1,1555 @@
+openapi: 3.1.0
+info:
+  title: kaldera registry API
+  version: 0.3.0
+  description: |
+    The core object model and its operational records: sites, instruments, assets, acquisitions,
+    the change log, attachments, datasets and manual readings.
+
+    Every request is decided by the authorization model. Reads (x-permission registry.network.read) are open to
+    anyone signed in and filtered per object: a caller sees the volcanoes, stations, places, equipment, acquisitions,
+    links and datasets it is a viewer of (a viewer of a volcano or station views what is in it; a viewer of the
+    platform sees everything), and the entries and files about them. Writes need the permission named by their
+    x-permission: operator on the object, or for creating, on where the new object goes (a volcano or station, a
+    place, or the platform when it is in none).
+    Every write is recorded in a hash-chained change log that names the caller.
+    Restricted locations, link probe and device addresses, and restricted files are shown only to a
+    precise_location_reader of the place (or of its station or volcano, or of the platform).
+
+    Every object carries its full resource name as name; a human label, where it has one, is display_name. A station
+    site also carries station_name, the name of the station it is (a resource of its own),
+    //registry.kaldera.io/volcanoes/{volcano}/stations/{code}; a station that monitors no volcano is named under
+    "-". Change-log entries carry object_name, the full name of the object they are about. The registry keeps the authorization model's containment
+    relationships for what it holds.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    ObjectType:
+      name: type
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [site, asset, network, unit, volcano, instrument, dataset]
+  responses:
+    BadRequest:
+      description: The request breaks a rule. The message says which rule.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: No valid bearer token.
+    Forbidden:
+      description: The caller lacks the permission for this request.
+    NotFound:
+      description: The object does not exist, or the caller may not see it.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unprocessable:
+      description: The upload is not accepted for its kind (type, size, or content does not match).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: The document changed since the version the request started from; reload and try again.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    InventoryVersion:
+      type: object
+      description: One version of an inventory document (a network, or a federated region's stations).
+      properties:
+        scope: { type: string, description: "Network code, or region:<id>." }
+        version: { type: integer }
+        doc: { type: [object, "null"], description: "The network (or {networks} for a region); null when this version removed it." }
+        updated_by: { type: string }
+        updated_at: { type: string, format: date-time }
+        note: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    Classification:
+      type: string
+      enum: [public, internal, restricted]
+    SiteKind:
+      type: string
+      description: What kind of place it is. Descriptive only; behaviour comes from roles.
+      enum: [office, post, station, repeater, room, depot]
+    SiteRole:
+      type: string
+      enum: [operations-centre, data-centre, staffed-post, visual-observation, instrument-host, telemetry-hub, edge-compute, depot, shelter]
+    RoomPlan:
+      type: object
+      required: [width_m, depth_m]
+      properties:
+        floor: { type: string }
+        width_m: { type: number, exclusiveMinimum: 0 }
+        depth_m: { type: number, exclusiveMinimum: 0 }
+        use: { type: string, description: "operations, server, lab, store, office, dormitory" }
+    Site:
+      type: object
+      description: |
+        A place: an office, an observation post, an instrument station, a repeater, a room or a depot.
+        Stations carry FDSN codes. Rooms have a parent site and a plan. Restricted placements are redacted for
+        callers who are no precise_location_reader of the place.
+      properties:
+        id: { type: string }
+        name: { type: string, description: "Full name, //registry.kaldera.io/sites/{id}" }
+        station_name: { type: string, description: "Stations only: the station's full name, //registry.kaldera.io/volcanoes/{volcano}/stations/{code}" }
+        kind: { $ref: "#/components/schemas/SiteKind" }
+        roles: { type: array, items: { $ref: "#/components/schemas/SiteRole" } }
+        display_name: { type: string }
+        parent_id: { type: string, description: Rooms only }
+        owner_unit_id: { type: string }
+        monitors: { type: array, items: { type: string }, description: Volcano IDs }
+        network_code: { type: string, description: Stations only }
+        code: { type: string, description: "FDSN station code, stations only" }
+        disciplines: { type: array, items: { type: string } }
+        plan: { $ref: "#/components/schemas/RoomPlan" }
+        classification: { $ref: "#/components/schemas/Classification" }
+        planned_only: { type: boolean }
+        retired_at: { type: string, format: date-time, description: "Set when the place is no longer in use" }
+        retired_reason: { type: string }
+        placement: { $ref: "#/components/schemas/Placement" }
+    Placement:
+      type: object
+      description: |
+        Where an object is. Only the fields for its kind are set: geo (WGS 84 lon, lat, elevation in metres),
+        local (metres east and north of the site origin), room (metres from the room's south-west corner, with
+        rotation), storage (a named store). Callers who may not read the precise location see kind redacted, with no coordinates,
+        for restricted objects.
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [geo, local, room, storage, redacted] }
+        lon: { type: number, minimum: -180, maximum: 180 }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        elevation_m: { type: number }
+        x: { type: number }
+        y: { type: number }
+        rotation_deg: { type: number }
+        floor: { type: string }
+        store: { type: string }
+    SiteCreate:
+      type: object
+      required: [kind, display_name]
+      description: |
+        Stations need network_code and code (the instrument-host role is added). Rooms need parent_id (an office,
+        post or depot) and plan, and are placed with x and y on the parent's plan. Other sites need lon and lat.
+      properties:
+        kind: { $ref: "#/components/schemas/SiteKind" }
+        display_name: { type: string }
+        roles: { type: array, items: { $ref: "#/components/schemas/SiteRole" } }
+        parent_id: { type: string }
+        owner_unit_id: { type: string }
+        monitors: { type: array, items: { type: string } }
+        network_code: { type: string, maxLength: 2 }
+        code: { type: string, maxLength: 5 }
+        disciplines: { type: array, items: { type: string } }
+        lon: { type: number, minimum: -180, maximum: 180 }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        elevation_m: { type: number }
+        x: { type: number }
+        y: { type: number }
+        plan: { $ref: "#/components/schemas/RoomPlan" }
+        classification: { $ref: "#/components/schemas/Classification", description: Defaults to restricted }
+        planned_only: { type: boolean }
+    SitePatch:
+      type: object
+      description: Only the fields present are changed.
+      properties:
+        display_name: { type: string }
+        roles: { type: array, items: { $ref: "#/components/schemas/SiteRole" } }
+        disciplines: { type: array, items: { type: string } }
+        monitors: { type: array, items: { type: string } }
+        lon: { type: number }
+        lat: { type: number }
+        elevation_m: { type: number }
+        classification: { $ref: "#/components/schemas/Classification" }
+        planned_only: { type: boolean }
+    LinkKind:
+      type: string
+      enum: [radio, cellular, satellite, fibre, lan]
+    LinkProbe:
+      type: object
+      description: How the gateways check the link. Shown only to precise_location_readers of the places it connects.
+      properties:
+        target: { type: string, description: "host:port reached through the link" }
+        snmp: { type: string, description: "optional host:port of the radio's SNMP agent" }
+        oids: { type: object, additionalProperties: { type: string }, description: "Signal levels to read over SNMP, by name (e.g. rssi_dbm)" }
+    Link:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: Full resource name }
+        kind: { $ref: "#/components/schemas/LinkKind" }
+        from_site_id: { type: string }
+        to_site_id: { type: string }
+        probe: { $ref: "#/components/schemas/LinkProbe" }
+    Reason:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, description: Why. Recorded in the change log. }
+    Asset:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: Full resource name }
+        asset_tag: { type: string }
+        kind: { type: string }
+        model: { type: string }
+        serial: { type: string }
+        lifecycle:
+          type: string
+          enum: [in_stock, installed, in_repair, decommissioned]
+        site_id: { type: string, description: A room is a site }
+        placement: { $ref: "#/components/schemas/Placement" }
+        os: { $ref: "#/components/schemas/AssetOS" }
+    AssetOS:
+      type: string
+      description: The operating system of a computer. Only assets of kind edge-computer have one.
+      enum: [linux, windows, other]
+    AssetPatch:
+      type: object
+      description: Only the fields present are changed. An empty os clears it.
+      properties:
+        model: { type: string }
+        serial: { type: string }
+        os: { type: string, enum: [linux, windows, other, ""] }
+    AcquisitionMethod:
+      type: string
+      description: >-
+        agent-driver (a built-in driver, configured), agent-program (an edge SDK program beside an agent), gateway
+        (a Scream! gateway), legacy-script (not managed by the platform yet).
+      enum: [agent-driver, agent-program, gateway, legacy-script]
+    AcquisitionProtocol:
+      type: string
+      enum: [modbus-tcp, modbus-rtu-tcp, sdi12, serial, tcp, http, scream, other]
+    AcquisitionOutput:
+      type: string
+      description: platform (through the agent or gateway), database (a legacy direct write) or file.
+      enum: [platform, database, file]
+    AcquisitionState:
+      type: string
+      description: migrating means the old and new readers run side by side.
+      enum: [planned, legacy, migrating, managed, retired]
+    Acquisition:
+      type: object
+      description: |
+        How an instrument's data reaches the platform: what reads it, on which computer, over which links, and where
+        the data goes. Legacy scripts are recorded too, so every reader is known before it is migrated.
+
+        A legacy script is planned, legacy, migrating or retired, never managed. An agent or gateway writes to the
+        platform and reports as a station, so it needs a station code. Until it is retired, its computer must be
+        placed at a site and not decommissioned, its instruments and station must not be at retired places, and the
+        things it uses cannot be removed or retired. Shown to viewers of it (a viewer of its station or its
+        computer's place is one), and to others when the computer's place and all its instruments' places are
+        visible to them.
+      required: [id, display_name, instrument_ids, host_asset_id, method, protocol, output, state]
+      properties:
+        id: { type: string }
+        name: { type: string, description: Full resource name }
+        display_name: { type: string, maxLength: 120 }
+        instrument_ids: { type: array, minItems: 1, items: { type: string } }
+        host_asset_id: { type: string, description: "The computer that runs it: an edge-computer asset, whose site is where it runs." }
+        method: { $ref: "#/components/schemas/AcquisitionMethod" }
+        station_code: { type: string, maxLength: 5, description: "The code of a station in use; required except for legacy scripts." }
+        protocol: { $ref: "#/components/schemas/AcquisitionProtocol" }
+        endpoint: { type: string, description: "The device's address, host:port or serial:/dev/… (or serial:COMn), with no credentials. Shown only to precise_location_readers of the computer's place or of the station." }
+        link_ids: { type: array, items: { type: string } }
+        output: { $ref: "#/components/schemas/AcquisitionOutput" }
+        output_detail: { type: string, description: "For legacy: the database and table, or the path." }
+        software: { type: string, description: The script or program and its version }
+        state: { $ref: "#/components/schemas/AcquisitionState" }
+        notes: { type: string }
+    Gateway:
+      type: object
+      description: |
+        An acquisition gateway: a program in an office that reads data servers on the office network (its sources)
+        and delivers their streams to the platform. The mapping here reaches it through its desired state; its own
+        file keeps only its id, its sources' addresses and its local paths. Each platform stream is written by one
+        source stream only. Shown with its computer's place; one with no computer only to viewers of the platform.
+      required: [id, display_name, sources]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,63}$", description: "The gateway's device id (principal device:{id})" }
+        display_name: { type: string, maxLength: 120 }
+        host_asset_id: { type: string, description: The edge-computer asset it runs on }
+        canary_sid: { type: string, description: The synthetic stream it writes to prove the path end to end }
+        link_ids: { type: array, items: { type: string }, description: Links it probes at their probe addresses }
+        sources: { type: array, items: { $ref: "#/components/schemas/GatewaySource" } }
+    GatewaySourceKind:
+      type: string
+      enum: [scream, seedlink]
+    GatewaySource:
+      type: object
+      required: [id, kind, streams]
+      properties:
+        id: { type: string, description: "Matches the source of the same id in the gateway's file, where its address is" }
+        kind: { $ref: "#/components/schemas/GatewaySourceKind" }
+        streams: { type: array, items: { $ref: "#/components/schemas/GatewayStream" } }
+        seedlink: { $ref: "#/components/schemas/GatewaySeedLink" }
+    GatewaySeedLink:
+      type: object
+      description: What a seedlink source asks its server for, one connection for all its stations. Required for a seedlink source only.
+      required: [stations]
+      properties:
+        stations: { type: array, minItems: 1, items: { type: string, pattern: "^[A-Z0-9]{1,2}_[A-Z0-9]{1,5}$" }, description: NET_STA codes without wildcards }
+        select: { type: array, items: { type: string }, description: "SeedLink selectors for every station: [LL]CCC[.T], ? as a wildcard, ! to exclude" }
+        begin: { type: string, format: date-time, description: Where a station starts the first time it is read; empty for live data only }
+    GatewayStream:
+      type: object
+      description: "One source stream and the platform stream it becomes. A Scream! stream is named by system_id and stream_id; a SeedLink stream by network, station, location and channel."
+      required: [sid]
+      properties:
+        system_id: { type: string, maxLength: 8 }
+        stream_id: { type: string, maxLength: 8 }
+        network: { type: string, maxLength: 2 }
+        station: { type: string, maxLength: 5 }
+        location: { type: string, maxLength: 2 }
+        channel: { type: string, maxLength: 3 }
+        sid: { type: string, description: FDSN Source Identifier }
+    AcquisitionCreate:
+      type: object
+      required: [display_name, instrument_ids, host_asset_id, method, protocol]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,63}$", description: Made from display_name when omitted }
+        display_name: { type: string, maxLength: 120 }
+        instrument_ids: { type: array, minItems: 1, items: { type: string } }
+        host_asset_id: { type: string }
+        method: { $ref: "#/components/schemas/AcquisitionMethod" }
+        station_code: { type: string }
+        protocol: { $ref: "#/components/schemas/AcquisitionProtocol" }
+        endpoint: { type: string }
+        link_ids: { type: array, items: { type: string } }
+        output: { $ref: "#/components/schemas/AcquisitionOutput", description: Defaults to platform except for legacy scripts }
+        output_detail: { type: string }
+        software: { type: string }
+        state: { $ref: "#/components/schemas/AcquisitionState", description: Defaults to planned }
+        notes: { type: string }
+    AcquisitionPatch:
+      type: object
+      description: Only the fields present are changed. Setting state to retired needs a reason.
+      properties:
+        display_name: { type: string, maxLength: 120 }
+        instrument_ids: { type: array, minItems: 1, items: { type: string } }
+        host_asset_id: { type: string }
+        method: { $ref: "#/components/schemas/AcquisitionMethod" }
+        station_code: { type: string }
+        protocol: { $ref: "#/components/schemas/AcquisitionProtocol" }
+        endpoint: { type: string }
+        link_ids: { type: array, items: { type: string } }
+        output: { $ref: "#/components/schemas/AcquisitionOutput" }
+        output_detail: { type: string }
+        software: { type: string }
+        state: { $ref: "#/components/schemas/AcquisitionState" }
+        notes: { type: string }
+        reason: { type: string, description: Why it is retired. Recorded in the change log. }
+    AssetCreate:
+      type: object
+      required: [kind, model]
+      properties:
+        asset_tag: { type: string, description: Generated when omitted }
+        kind: { type: string }
+        model: { type: string }
+        serial: { type: string }
+        site_id: { type: string, description: "A room is a site; positions are room metres in a room, local metres elsewhere" }
+        x: { type: number }
+        y: { type: number }
+        store: { type: string, description: Required when the asset is not placed at a site }
+        os: { $ref: "#/components/schemas/AssetOS" }
+    Transition:
+      type: object
+      required: [to]
+      description: |
+        Allowed moves: in_stock to installed or decommissioned; installed to in_repair, in_stock or decommissioned;
+        in_repair to installed or decommissioned. Decommissioned is final.
+      properties:
+        to:
+          type: string
+          enum: [installed, in_stock, in_repair, decommissioned]
+        site_id: { type: string, description: Required for installed (a room is a site) }
+        x: { type: number }
+        y: { type: number }
+        store: { type: string, description: Required for in_stock }
+        note: { type: string }
+    ObjectEvent:
+      type: object
+      description: One entry in the hash-chained change log. Entries are never edited.
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        actor: { type: string }
+        object_type: { type: string }
+        object_id: { type: string }
+        object_name: { type: string, description: "The object's full resource name; not part of the hash" }
+        kind: { type: string, description: "created, updated, transition, visit, maintenance, note, withdrawn, attachment, attachment_removed, dataset, retired, restored, deleted, removed" }
+        summary: { type: string }
+        detail: { type: string }
+        attachment_ids: { type: array, items: { type: string } }
+        corrects: { type: string, description: "The earlier visit, maintenance or note entry this one replaces." }
+        performed_at: { type: string, format: date-time, description: "When the work was done; at is when it was written." }
+        concerns: { type: string, description: "The instrument, asset or room of the object the work was on." }
+        work_type: { $ref: "#/components/schemas/WorkType" }
+        performed_by: { type: string, description: "Who did the work: a person, team or contractor." }
+        site_id: { type: string, description: "On an asset's entries: where the asset was. Set by the registry; empty for callers who may not see that place." }
+        prev_hash: { type: string }
+        hash: { type: string }
+    WorkType:
+      type: string
+      description: Maintenance only.
+      enum: [inspection, repair, replacement, calibration, cleaning, renovation, installation, other]
+    EventCreate:
+      type: object
+      required: [kind, summary]
+      properties:
+        kind:
+          type: string
+          enum: [visit, maintenance, note, withdrawn]
+          description: "withdrawn marks the entry named in corrects as a mistake; its summary says why."
+        summary: { type: string }
+        detail: { type: string }
+        attachment_ids: { type: array, items: { type: string } }
+        corrects:
+          type: string
+          description: >-
+            An earlier visit, maintenance or note entry on the same object that this one corrects (or withdraws). Each
+            entry is corrected at most once; correct the latest version.
+        performed_at: { type: string, format: date-time, description: "When the work was done; not in the future." }
+        concerns: { type: string, description: "For a place: one of its instruments, its rooms, or equipment there." }
+        work_type: { $ref: "#/components/schemas/WorkType" }
+        performed_by: { type: string }
+    Attachment:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: Full resource name }
+        object_type: { type: string }
+        object_id: { type: string }
+        kind: { type: string, enum: [photo, video, survey, document] }
+        filename: { type: string }
+        content_type: { type: string }
+        size: { type: integer }
+        sha256: { type: string, description: Blank for callers who may not download the file }
+        captured_at: { type: string, format: date-time }
+        uploaded: { type: string, format: date-time }
+        uploader: { type: string }
+        classification: { $ref: "#/components/schemas/Classification" }
+        metadata_stripped: { type: boolean, description: True when location and camera metadata were removed }
+    Dataset:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: Full resource name }
+        kind: { type: string, enum: [edm, radar, gbinsar, seismic_derived, manual, other] }
+        title: { type: string }
+        site_id: { type: string }
+        instrument_id: { type: string }
+        captured_from: { type: string, format: date-time }
+        captured_to: { type: string, format: date-time }
+        processing_level: { type: string, enum: [raw, processed, derived] }
+        derived_from: { type: array, items: { type: string } }
+        processor: { type: string }
+        attachment_ids: { type: array, items: { type: string } }
+        recorded: { type: string, format: date-time }
+        recorder: { type: string }
+        notes: { type: string }
+    DatasetCreate:
+      type: object
+      required: [kind, title, captured_from, captured_to, processing_level]
+      description: |
+        A processed or derived dataset must name its inputs in derived_from. The capture window must end after it starts.
+      properties:
+        kind: { type: string, enum: [edm, radar, gbinsar, seismic_derived, manual, other] }
+        title: { type: string }
+        site_id: { type: string }
+        instrument_id: { type: string }
+        captured_from: { type: string, format: date-time }
+        captured_to: { type: string, format: date-time }
+        processing_level: { type: string, enum: [raw, processed, derived] }
+        derived_from: { type: array, items: { type: string } }
+        processor: { type: string }
+        attachment_ids: { type: array, items: { type: string } }
+        notes: { type: string }
+    Instrument:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: Full resource name }
+        site_id: { type: string }
+        kind: { type: string, description: "seismometer, tiltmeter, gnss, gas, weather, digitizer, radio, battery, solar, camera" }
+        model: { type: string }
+        serial: { type: string }
+        placement: { $ref: "#/components/schemas/Placement" }
+    SensorChannel:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: "The full name of the stream it records, when its code is an FDSN channel code" }
+        instrument_id: { type: string }
+        location: { type: string, description: "FDSN location code, for example \"00\"" }
+        code: { type: string, description: "FDSN channel code, for example HHZ" }
+        unit: { type: string, description: UCUM code }
+        telemetry_channel_id: { type: string, description: The channel_id on the telemetry stream }
+        sample_rate_hz: { type: number }
+    Organization:
+      type: object
+      properties:
+        id: { type: string }
+        display_name: { type: string }
+    OrgUnit:
+      type: object
+      properties:
+        id: { type: string }
+        display_name: { type: string }
+        kind: { type: string, description: observatory }
+        organization_id: { type: string }
+        volcano_ids: { type: array, items: { type: string } }
+    Volcano:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: Full resource name }
+        display_name: { type: string }
+        gvp_number: { type: string, description: Smithsonian Global Volcanism Program number }
+        country: { type: string }
+        type: { type: string }
+        placement: { $ref: "#/components/schemas/Placement" }
+        classification: { $ref: "#/components/schemas/Classification" }
+    Network:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, description: Full resource name }
+        code: { type: string, description: FDSN network code }
+        display_name: { type: string }
+        organization_id: { type: string }
+        volcano_ids: { type: array, items: { type: string } }
+        classification: { $ref: "#/components/schemas/Classification" }
+    ManualObservation:
+      type: object
+      properties:
+        id: { type: string }
+        site_id: { type: string }
+        observed_from_site_id: { type: string }
+        parameter: { type: string }
+        value: { type: number }
+        unit: { type: string }
+        method: { type: string }
+        observer: { type: string }
+        observed_at: { type: string, format: date-time }
+        recorded: { type: string, format: date-time }
+        recorder: { type: string }
+        notes: { type: string }
+    NetworkDocument:
+      type: object
+      description: The whole topology, filtered to what the caller may see.
+      properties:
+        organization: { $ref: "#/components/schemas/Organization" }
+        units: { type: array, items: { $ref: "#/components/schemas/OrgUnit" } }
+        volcanoes: { type: array, items: { $ref: "#/components/schemas/Volcano" } }
+        networks: { type: array, items: { $ref: "#/components/schemas/Network" } }
+        sites: { type: array, items: { $ref: "#/components/schemas/Site" } }
+        instruments: { type: array, items: { $ref: "#/components/schemas/Instrument" } }
+        sensor_channels: { type: array, items: { $ref: "#/components/schemas/SensorChannel" } }
+        links: { type: array, items: { $ref: "#/components/schemas/Link" } }
+        assets: { type: array, items: { $ref: "#/components/schemas/Asset" } }
+        acquisitions: { type: array, items: { $ref: "#/components/schemas/Acquisition" } }
+        gateways: { type: array, items: { $ref: "#/components/schemas/Gateway" } }
+        events: { type: array, items: { $ref: "#/components/schemas/ObjectEvent" } }
+        attachments: { type: array, items: { $ref: "#/components/schemas/Attachment" } }
+        datasets: { type: array, items: { $ref: "#/components/schemas/Dataset" } }
+        manual_observations: { type: array, items: { $ref: "#/components/schemas/ManualObservation" } }
+    ManualObservationCreate:
+      type: object
+      required: [site_id, parameter, value, unit, observed_at]
+      properties:
+        site_id: { type: string, description: The site the value is about }
+        observed_from_site_id:
+          type: string
+          description: Where the observer was, for example an observation post. It needs the visual-observation or staffed-post role.
+        parameter: { type: string }
+        value: { type: number }
+        unit: { type: string, description: UCUM code }
+        method: { type: string }
+        observer: { type: string }
+        observed_at: { type: string, format: date-time, description: Must not be in the future }
+        notes: { type: string }
+paths:
+  /v1/network:
+    get:
+      operationId: getNetwork
+      x-permission: registry.network.read
+      summary: Topology the caller may see
+      responses:
+        "200":
+          description: The network document, with restricted placements redacted for callers who are no precise_location_reader of the place.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkDocument" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/sites:
+    post:
+      operationId: createSite
+      x-permission: registry.sites.create
+      summary: Create a field site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SiteCreate" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/sites/{id}:
+    patch:
+      operationId: updateSite
+      x-permission: registry.sites.update
+      summary: Update a field site
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SitePatch" }
+      responses:
+        "200":
+          description: The updated site. The change log names the fields changed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteSite
+      x-permission: registry.sites.delete
+      summary: Delete a place registered by mistake
+      description: >-
+        Only a place with nothing recorded against it: no rooms, instruments, equipment, links, log entries, files,
+        surveys or readings. Any other place is retired instead, so its record stays.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Reason" }
+      responses:
+        "204": { description: Deleted. The change log keeps who deleted it and why. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/sites/{id}/retire:
+    post:
+      operationId: retireSite
+      x-permission: registry.sites.update
+      summary: Retire a place no longer in use
+      description: >-
+        The place stays, with its instruments, log, files and readings. Its rooms are retired with it and its links
+        are removed. Refused while equipment is installed or in repair there.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Reason" }
+      responses:
+        "200":
+          description: The retired place.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/sites/{id}/restore:
+    post:
+      operationId: restoreSite
+      x-permission: registry.sites.update
+      summary: Put a retired place back in use
+      description: Rooms retired with it come back too. Links are not restored.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The place, in use again.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Site" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/links:
+    post:
+      operationId: createLink
+      x-permission: registry.links.create
+      summary: Add a communications link between two places
+      description: Neither end may be a room or retired. The same kind of link between the same places is refused.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, from_site_id, to_site_id]
+              properties:
+                kind: { $ref: "#/components/schemas/LinkKind" }
+                from_site_id: { type: string }
+                to_site_id: { type: string }
+                probe: { $ref: "#/components/schemas/LinkProbe" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Link" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/links/{id}:
+    patch:
+      operationId: updateLink
+      x-permission: registry.links.update
+      summary: Change a link's kind, ends or probe
+      description: Fields left out are kept. "probe" set to null removes the probe.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind: { $ref: "#/components/schemas/LinkKind" }
+                from_site_id: { type: string }
+                to_site_id: { type: string }
+                probe:
+                  oneOf:
+                    - { $ref: "#/components/schemas/LinkProbe" }
+                    - { type: "null" }
+      responses:
+        "200":
+          description: The updated link.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Link" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: removeLink
+      x-permission: registry.links.delete
+      summary: Remove a link
+      description: A link is configuration, so it is removed rather than retired. The change log keeps what it joined.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Reason" }
+      responses:
+        "204": { description: Removed. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/acquisitions:
+    post:
+      operationId: createAcquisition
+      x-permission: registry.acquisitions.create
+      summary: Record how an instrument's data is read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AcquisitionCreate" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Acquisition" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/acquisitions/{id}:
+    patch:
+      operationId: updateAcquisition
+      x-permission: registry.acquisitions.update
+      summary: Change an acquisition, or retire it
+      description: >-
+        Fields left out are kept. An acquisition that ran is ended by setting its state to retired, with a reason;
+        the record stays.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AcquisitionPatch" }
+      responses:
+        "200":
+          description: The updated acquisition.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Acquisition" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteAcquisition
+      x-permission: registry.acquisitions.delete
+      summary: Delete an acquisition recorded by mistake
+      description: >-
+        Only a planned or legacy record that was never retired. Any other is retired instead, so its record stays.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Reason" }
+      responses:
+        "204": { description: Deleted. The change log keeps who deleted it and why. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/gateways:
+    post:
+      operationId: createGateway
+      x-permission: registry.gateways.create
+      summary: Add a gateway
+      description: >-
+        Needs operator where the gateway's computer is (its site), or of the platform for a gateway with no computer.
+        Sources may be given now or set one by one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Gateway" }
+      responses:
+        "201":
+          description: The gateway.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Gateway" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/gateways/{id}:
+    patch:
+      operationId: updateGateway
+      x-permission: registry.gateways.update
+      summary: Change a gateway's name, computer, canary or probed links
+      description: Fields left out are kept. Moving it to another computer needs registry.gateways.create there too.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name: { type: string, maxLength: 120 }
+                host_asset_id: { type: string }
+                canary_sid: { type: string }
+                link_ids: { type: array, items: { type: string } }
+      responses:
+        "200":
+          description: The updated gateway.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Gateway" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteGateway
+      x-permission: registry.gateways.delete
+      summary: Delete a gateway
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Reason" }
+      responses:
+        "204": { description: Deleted. The change log keeps who deleted it and why. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/gateways/{id}/sources/{source}:
+    put:
+      operationId: putGatewaySource
+      x-permission: registry.gateways.update
+      summary: Set one source of a gateway and its whole stream mapping
+      description: >-
+        Adds the source when the gateway has none of that id. The gateway receives the change through its desired
+        state and applies it without a restart; blocks it kept from streams that are now mapped are delivered.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: source, in: path, required: true, schema: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,63}$" } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, streams]
+              properties:
+                kind: { $ref: "#/components/schemas/GatewaySourceKind" }
+                streams: { type: array, items: { $ref: "#/components/schemas/GatewayStream" } }
+                seedlink: { $ref: "#/components/schemas/GatewaySeedLink" }
+      responses:
+        "200":
+          description: The updated gateway.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Gateway" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteGatewaySource
+      x-permission: registry.gateways.update
+      summary: Remove a source from a gateway
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: source, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The updated gateway.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Gateway" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/instruments:
+    post:
+      operationId: createInstrument
+      x-permission: registry.instruments.create
+      summary: Install an instrument at a site
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site_id, kind, model, serial]
+              properties:
+                site_id: { type: string }
+                kind: { type: string }
+                model: { type: string }
+                serial: { type: string }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Instrument" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/assets:
+    post:
+      operationId: createAsset
+      x-permission: registry.assets.create
+      summary: Register an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssetCreate" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Asset" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/assets/{id}:
+    patch:
+      operationId: updateAsset
+      x-permission: registry.assets.update
+      summary: Change an asset's model, serial or operating system
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssetPatch" }
+      responses:
+        "200":
+          description: The updated asset.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Asset" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteAsset
+      x-permission: registry.assets.delete
+      summary: Delete an asset registered by mistake
+      description: >-
+        Only an asset still in stock with no history, log entries or files. Any other asset is decommissioned
+        instead, so its record stays.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, description: Why. Recorded in the change log. }
+      responses:
+        "204": { description: Deleted. The change log keeps who deleted it and why. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/assets/{id}/transitions:
+    post:
+      operationId: transitionAsset
+      x-permission: registry.assets.update
+      summary: Change an asset's lifecycle state
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Transition" }
+      responses:
+        "200":
+          description: The asset after the transition. The change log records from and to.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Asset" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/objects/{type}/{id}/events:
+    get:
+      operationId: listObjectEvents
+      x-permission: registry.network.read
+      summary: Change log for one object, newest first
+      parameters:
+        - $ref: "#/components/parameters/ObjectType"
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Entries.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items: { $ref: "#/components/schemas/ObjectEvent" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: addObjectEvent
+      x-permission: registry.records.write
+      summary: Add a visit, maintenance record or note
+      parameters:
+        - $ref: "#/components/parameters/ObjectType"
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventCreate" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ObjectEvent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/attachments:
+    post:
+      operationId: uploadAttachment
+      x-permission: registry.records.write
+      summary: Upload a photo, video, survey or document
+      description: |
+        The body is the file. Its bytes are checked against the declared type. Photos have their location and
+        camera metadata removed before storage. Video is refused unless the operator has allowed unsanitised video.
+        Size limits: photo 25 MB, video 2 GB, survey 500 MB, document 100 MB.
+      parameters:
+        - name: object_type
+          in: query
+          required: true
+          schema: { $ref: "#/components/parameters/ObjectType/schema" }
+        - name: object_id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: kind
+          in: query
+          required: true
+          schema: { type: string, enum: [photo, video, survey, document] }
+        - name: filename
+          in: query
+          required: true
+          schema: { type: string }
+        - name: captured_at
+          in: query
+          schema: { type: string, format: date-time }
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          video/mp4: { schema: { type: string, format: binary } }
+          application/pdf: { schema: { type: string, format: binary } }
+          text/csv: { schema: { type: string, format: binary } }
+          application/json: { schema: { type: string, format: binary } }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Attachment" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/attachments/{id}:
+    get:
+      operationId: getAttachment
+      x-permission: registry.network.read
+      summary: Attachment metadata
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The record.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Attachment" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: removeAttachment
+      x-permission: registry.records.write
+      summary: Remove a photo, video or file
+      description: >-
+        Takes the file off its object and erases its content unless another attachment holds the same bytes. The
+        change log keeps who removed it and why. Refused for a file a dataset cites.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, description: Why. Recorded in the change log. }
+      responses:
+        "204": { description: Removed. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/attachments/{id}/content:
+    get:
+      operationId: getAttachmentContent
+      x-permission: registry.network.read
+      summary: Download the file
+      description: Served as an attachment with nosniff. Restricted files need precise_location_reader on the place they are about.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The file.
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/datasets:
+    post:
+      operationId: createDataset
+      x-permission: registry.datasets.create
+      summary: Record a survey or processed product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DatasetCreate" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dataset" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/manual-observations:
+    post:
+      operationId: createManualObservation
+      x-permission: registry.records.write
+      summary: Record a value read by a person
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ManualObservationCreate" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualObservation" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/regions:
+    get:
+      operationId: listRegions
+      x-permission: registry.replicas.read
+      summary: Other regions this registry follows, with how far each copy has come
+      description: Needs precise_location_reader on the platform, since copies hold restricted locations as their home region has them.
+      responses:
+        "200":
+          description: One entry per followed region.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  regions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        region: { type: string }
+                        sequence: { type: integer }
+                        event_at: { type: string, format: date-time }
+                        applied_at: { type: string, format: date-time }
+                        kafka_offset: { type: integer }
+                        objects: { type: integer }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/regions/{region}/objects:
+    get:
+      operationId: listRegionObjects
+      x-permission: registry.replicas.read
+      summary: A followed region's objects, read-only, as its home region last described them
+      parameters:
+        - name: region
+          in: path
+          required: true
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Current objects of the region.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  objects:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        region: { type: string }
+                        type: { type: string }
+                        id: { type: string }
+                        sequence: { type: integer }
+                        event_id: { type: string }
+                        at: { type: string, format: date-time }
+                        object: { type: object }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/changes:
+    get:
+      operationId: listChanges
+      x-permission: registry.network.read
+      summary: Change log, newest first
+      parameters:
+        - name: object_id
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+        - name: offset
+          in: query
+          description: Entries to skip, for the next page.
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: q
+          in: query
+          description: Text in the summary, actor, object type, object id or kind (case-insensitive).
+          schema: { type: string }
+        - name: since
+          in: query
+          description: Only entries at or after this time.
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: One page of the entries the caller may see.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items: { $ref: "#/components/schemas/ObjectEvent" }
+                  total: { type: integer, description: "Entries matching the filters, across every page." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/changes/verify:
+    get:
+      operationId: verifyChanges
+      x-permission: registry.changes.verify
+      summary: Check the hash chain of the change log
+      responses:
+        "200":
+          description: Whether the chain is intact, and where it breaks if not.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  intact: { type: boolean }
+                  first_broken_index: { type: integer }
+                  detail: { type: string }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/inventory:
+    get:
+      operationId: getInventory
+      x-permission: registry.inventory.read
+      summary: The stream inventory that ingest, the data API, FDSN web services, QC and health follow
+      description: |
+        Networks, stations and stream epochs by FDSN Source Identifier, with every federated region's stations merged
+        under this region's own (each tagged home_region). The ETag changes with every write; a request with
+        If-None-Match that still matches gets 304, so followers poll cheaply.
+      responses:
+        "200":
+          description: The inventory, and each document's current version.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  source: { type: string }
+                  networks: { type: array, items: { type: object } }
+                  versions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        version: { type: integer }
+                        updated_by: { type: string }
+                        updated_at: { type: string, format: date-time }
+                        note: { type: string }
+        "304": { description: Not changed since the ETag sent. }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/inventory/export:
+    get:
+      operationId: exportInventory
+      x-permission: registry.inventory.read
+      summary: Every inventory document, as a file to keep in Git or carry to another observatory
+      responses:
+        "200":
+          description: "{kind: registry.inventory, exported_at, scopes: {scope: doc}}; import it back with format=export."
+          content:
+            application/json:
+              schema: { type: object }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/inventory/networks/{code}:
+    put:
+      operationId: putInventoryNetwork
+      x-permission: registry.inventory.update
+      summary: Write a network's next version (a null doc removes the network)
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, doc]
+              properties:
+                version: { type: integer, description: The version edited (0 for a new network). }
+                doc: { type: [object, "null"] }
+                note: { type: string }
+      responses:
+        "200":
+          description: The version written.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InventoryVersion" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/inventory/networks/{code}/history:
+    get:
+      operationId: inventoryNetworkHistory
+      x-permission: registry.inventory.read
+      summary: A network's versions, newest first
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The versions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  versions: { type: array, items: { $ref: "#/components/schemas/InventoryVersion" } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/inventory/networks/{code}/rollback:
+    post:
+      operationId: rollbackInventoryNetwork
+      x-permission: registry.inventory.update
+      summary: Write an earlier version of a network again, as its next version
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to, version]
+              properties:
+                to: { type: integer, description: The version to restore. }
+                version: { type: integer, description: The current version. }
+                note: { type: string }
+      responses:
+        "200":
+          description: The version written.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InventoryVersion" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/inventory/regions/{region}:
+    put:
+      operationId: putInventoryRegion
+      x-permission: registry.inventory.update
+      summary: Replace a federated region's stations (federate inventory, in the national region)
+      parameters:
+        - { name: region, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                networks: { type: array, items: { type: object } }
+      responses:
+        "200":
+          description: The current version (unchanged when the stations are the same).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InventoryVersion" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/inventory/import:
+    post:
+      operationId: importInventory
+      x-permission: registry.inventory.update
+      summary: Import a SeisComP inventory, FDSN StationXML, the inventory JSON or an export
+      description: |
+        Replaces the networks the file holds, all in one transaction; networks it does not name are kept. With
+        dry_run=true nothing is written and the response lists what would change, station and stream epoch by epoch.
+      parameters:
+        - { name: format, in: query, required: true, schema: { type: string, enum: [seiscomp, stationxml, json, export] } }
+        - { name: name, in: query, schema: { type: string }, description: The file's name, kept in the version note. }
+        - { name: dry_run, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        "200":
+          description: What changes (or would change), per network.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  applied: { type: boolean }
+                  format: { type: string }
+                  warnings: { type: array, items: { type: string } }
+                  networks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        status: { type: string, enum: [added, changed, unchanged] }
+                        version: { type: integer, description: The current version the change applies on. }
+                        stations:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              code: { type: string }
+                              start: { type: string, format: date-time }
+                              status: { type: string, enum: [added, removed, changed] }
+                              fields: { type: array, items: { type: string } }
+                        epochs:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              sid: { type: string }
+                              station: { type: string }
+                              start: { type: string, format: date-time }
+                              status: { type: string, enum: [added, removed, changed] }
+                              fields: { type: array, items: { type: string } }
+                              old: { type: object }
+                              new: { type: object }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }

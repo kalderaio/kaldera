@@ -1,0 +1,949 @@
+openapi: 3.1.0
+info:
+  title: kaldera alarms API
+  version: 0.1.0
+  description: |
+    The platform's alarm system and on-call rota: one place where an alarm is raised, routed to whoever is on duty,
+    escalated when nobody acknowledges it, and closed with a record. Alarm management follows ISA-18.2 and
+    EEMUA 191 where they fit: four priorities, shelving, and reports on alarm rates, chattering and standing alarms.
+
+    Sources. The owning services keep their own thresholds and rules; this service only routes what they report.
+    It polls, as its own principal, the health service's open incidents (consumer-group lag among them), the lahar
+    service's river alarm states (watch, warning, flow), the aviation service's volcanoes whose VONA is overdue for
+    re-issue, the twin's open station forecasts and the gas service's conditions above its thresholds. It follows the events service's activity-alert transitions on
+    Kafka (alert.activity.v1) as they happen, and polls its firing alerts to reconcile. A source's conditions are
+    raised each poll and the open alarms of the source it no longer reports are cleared; a failed poll changes no
+    alarm (GET /v1/sources shows each source's last success and error). Services without a stream of their own push
+    signals (POST /v1/signals). People raise alarms by hand (POST /v1/alarms).
+
+    Lifecycle. An alarm is raised, acknowledged by a person, then resolved by a person (with a note) or cleared when
+    its source stops reporting the condition. One alarm stands per dedup key (source:key): while it is open a new
+    report refreshes it (a changed priority is recorded in its timeline). An alarm cleared and reported again within
+    the flap window (10 minutes by default) is reopened, counted as a flap, and pages nobody again. An alarm resolved
+    while its condition still holds stays resolved until the condition clears; a later report raises a new alarm.
+    Only a raised alarm can be acknowledged, only an open one shelved or resolved (409).
+
+    Shelving. An open alarm may be shelved for 5 minutes to 7 days with a reason: it leaves the active list, does not
+    escalate, and returns when the shelving ends (by hand or when it expires). Each alarm keeps a timeline of every
+    raise, routing, page, acknowledgement, shelving, note and closure.
+
+    Routing. Rules are tried in order; the first enabled one whose sources, subject kinds and lowest priority match
+    names the team (rules may also name particular subjects, such as one river). The team's primary on duty becomes the assignee. A rule with notify false routes without paging.
+    An alarm no rule matches is unrouted.
+
+    Rota. A team's rotation hands the primary duty from one member to the next every shift_hours from an anchor time;
+    shift n starts at anchor + n·shift_hours. The secondary is the next person in the rotation, the duty head is named
+    on the team. An override puts another member on primary duty for up to 31 days (the newest one wins where they
+    overlap); a swap exchanges two shifts of two different people as a pair of overrides, deleted together. A handover
+    note belongs to a shift and is written during or after it.
+
+    Escalation. A team's ladder has 1 to 6 levels, each a number of minutes after the raise (or re-raise, or the end
+    of a shelving) and a target: primary, secondary or head. While an alarm is raised, routed with notify, and not
+    shelved, each level pages its target when due, through Broadcast's internal pages (POST /v1/pages on Broadcast:
+    no approval, no quiet hours, only contacts with the person's email). Acknowledging, shelving, resolving or
+    clearing stops the ladder. Each step records who was paged and how it went: sent, failed, no_one (nobody holds
+    the role) or no_contact (no Broadcast contact has the email).
+
+    Times are RFC 3339. Every resource carries its full name, such as //alarms.kaldera.io/alarms/al-x. Routes
+    marked x-permission need that permission on the platform; the actor of every change is the caller.
+
+    Criteria. Each volcano's multi-parameter rules are one versioned settings document (scope: the volcano id) in
+    this service's database, with who, when and why per version, and rollback. A rule combines one to eight
+    conditions on the owning services' products: hourly event counts (events), RSAM and reduced displacement per
+    station (derived streams on fdsnws), daily SO2 flux (gas), radial tilt (deformation), repeating-event family
+    rate (similarity) and dv/v (forecast). A condition takes a measure over the window ending at the evaluation time:
+    count (events in the window), mean, max, min, last, rate (least-squares slope per day) or ratio (window mean over
+    the mean of the baseline before it, four windows by default), and compares it with a value. A rule fires when all,
+    any or at least n of its conditions hold, continuously for hold_h hours. Every poll the service evaluates each
+    enabled rule; a firing rule is an alarm with source criteria, key criteria:<volcano>.<rule>, the rule's priority
+    and the condition values in its detail. A rule whose inputs could not all be read keeps its alarm as it was. A
+    back-test (POST /v1/criteria-backtest) replays a rule, saved or draft, over up to 366 days and reports where it
+    would have fired.
+
+    Errors are JSON: {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Team: { name: team, in: query, schema: { type: string } }
+  responses:
+    BadRequest: { description: Invalid body, field or parameter., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NoContent: { description: Done. }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    ResourceName: { type: string, description: "A resource's full name, //alarms.kaldera.io/<collection>/<id>." }
+    Severity: { type: string, enum: [critical, high, medium, low], description: "The priority, highest first." }
+    Source: { type: string, enum: [events, health, lahar, aviation, twin, gas, similarity, criteria, manual, signal] }
+    SubjectKind: { type: string, enum: [station, stream, post, gateway, acquisition-server, service, application, consumer-group, river, volcano, catalogue, other] }
+    Target: { type: string, enum: [primary, secondary, head] }
+    PageChannel: { type: string, enum: [email, sms, telegram] }
+    Subject:
+      type: object
+      description: The thing the alarm concerns, for placing it on the board.
+      properties:
+        kind: { $ref: "#/components/schemas/SubjectKind" }
+        id: { type: string }
+        label: { type: string }
+    Step:
+      type: object
+      properties:
+        level: { type: integer }
+        target: { $ref: "#/components/schemas/Target" }
+        email: { type: string }
+        at: { type: string, format: date-time }
+        status: { type: string, enum: [sending, sent, failed, no_one, no_contact] }
+        broadcast_id: { type: string }
+        detail: { type: string }
+    Entry:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        kind: { type: string, enum: [raised, reraised, severity, routed, unrouted, paging, escalated, paged, page_failed, acknowledged, shelved, unshelved, note, resolved, cleared, returned] }
+        by: { type: string }
+        note: { type: string }
+        severity: { $ref: "#/components/schemas/Severity" }
+        email: { type: string }
+        level: { type: integer }
+    LadderRung:
+      type: object
+      properties:
+        level: { type: integer }
+        target: { $ref: "#/components/schemas/Target" }
+        after_minutes: { type: number }
+        due_at: { type: [string, "null"], format: date-time }
+        email: { type: string, description: Who was paged, or who the level would reach now. }
+        state: { type: string, enum: [reached, next, waiting, stopped] }
+        step: { oneOf: [{ $ref: "#/components/schemas/Step" }, { type: "null" }] }
+    Alarm:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        dedup_key: { type: string }
+        source: { $ref: "#/components/schemas/Source" }
+        source_ref: { type: string, description: The source's own name for the condition. }
+        severity: { $ref: "#/components/schemas/Severity" }
+        title: { type: string }
+        detail: { type: string }
+        subject: { $ref: "#/components/schemas/Subject" }
+        state: { type: string, enum: [raised, acknowledged, resolved, cleared] }
+        active: { type: boolean, description: The source still reports the condition. }
+        raised_at: { type: string, format: date-time }
+        last_seen: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        acknowledged_at: { type: [string, "null"], format: date-time }
+        acknowledged_by: { type: string }
+        closed_at: { type: [string, "null"], format: date-time }
+        closed_by: { type: string }
+        shelf:
+          oneOf:
+            - type: "null"
+            - type: object
+              properties:
+                until: { type: string, format: date-time }
+                reason: { type: string }
+                by: { type: string }
+                at: { type: string, format: date-time }
+        shelved: { type: boolean }
+        count: { type: integer, description: Times raised, re-raises included. }
+        flaps: { type: integer }
+        rule_id: { type: string }
+        team_id: { type: string }
+        team_name: { type: string }
+        notify: { type: boolean }
+        assignee: { type: string }
+        steps: { type: array, items: { $ref: "#/components/schemas/Step" } }
+        escalate_from: { type: string, format: date-time }
+        ladder: { type: array, items: { $ref: "#/components/schemas/LadderRung" } }
+        timeline: { type: array, items: { $ref: "#/components/schemas/Entry" } }
+    Member:
+      type: object
+      required: [email, display_name]
+      properties: { email: { type: string }, display_name: { type: string } }
+    Level:
+      type: object
+      required: [after_minutes, target]
+      properties:
+        after_minutes: { type: number, minimum: 0, maximum: 1440, description: "0, or at least 0.25; each level later than the one before." }
+        target: { $ref: "#/components/schemas/Target" }
+    TeamInput:
+      type: object
+      required: [display_name, members, head, rotation, escalation]
+      properties:
+        display_name: { type: string, maxLength: 120, description: Unique, case ignored (409). }
+        description: { type: string }
+        members: { type: array, minItems: 1, maxItems: 50, items: { $ref: "#/components/schemas/Member" } }
+        head: { type: string, description: The duty head's email; a member. }
+        rotation:
+          type: object
+          required: [anchor, shift_hours, order]
+          properties:
+            anchor: { type: string, format: date-time }
+            shift_hours: { type: integer, enum: [4, 6, 8, 12, 24, 48, 72, 168] }
+            order: { type: array, minItems: 1, items: { type: string }, description: Members' emails in rotation order. }
+        escalation: { type: array, minItems: 1, maxItems: 6, items: { $ref: "#/components/schemas/Level" } }
+        channels: { type: array, items: { $ref: "#/components/schemas/PageChannel" }, description: "How pages go; default email and sms." }
+    Duty:
+      type: object
+      properties:
+        primary: { type: string }
+        secondary: { type: string }
+        head: { type: string }
+        shift: { type: integer }
+        shift_start: { type: string, format: date-time }
+        shift_end: { type: string, format: date-time }
+        override_id: { type: string }
+        until: { type: string, format: date-time, description: When the primary duty next changes hands or a shift ends. }
+    Handoff:
+      type: [object, "null"]
+      properties:
+        at: { type: string, format: date-time }
+        from: { type: string }
+        to: { type: string }
+    Team:
+      allOf:
+        - $ref: "#/components/schemas/TeamInput"
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            on_duty: { $ref: "#/components/schemas/Duty" }
+            next_handover: { $ref: "#/components/schemas/Handoff" }
+            updated_at: { type: string, format: date-time }
+            updated_by: { type: string }
+    Segment:
+      type: object
+      properties:
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        email: { type: string }
+        kind: { type: string, enum: [rotation, override, swap] }
+        override_id: { type: string }
+        shift: { type: integer }
+    Override:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        team_id: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        email: { type: string }
+        replaces: { type: string, description: Who was on duty at the start. }
+        kind: { type: string, enum: [override, swap] }
+        swap_id: { type: string }
+        reason: { type: string }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string }
+    Handover:
+      type: object
+      properties:
+        id: { type: string }
+        team_id: { type: string }
+        shift: { type: integer }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        email: { type: string, description: Who was on primary duty in the shift. }
+        note: { type: string }
+        by: { type: string }
+        at: { type: string, format: date-time }
+    RuleInput:
+      type: object
+      required: [display_name, order, min_severity, team_id]
+      properties:
+        display_name: { type: string, maxLength: 120 }
+        order: { type: integer, minimum: 0, maximum: 10000 }
+        sources: { type: array, items: { $ref: "#/components/schemas/Source" }, description: Empty matches every source. }
+        subject_kinds: { type: array, items: { $ref: "#/components/schemas/SubjectKind" }, description: Empty matches every kind. }
+        subject_ids: { type: array, maxItems: 100, items: { type: string }, description: "Particular things, such as a river or a station; empty matches every one." }
+        min_severity: { $ref: "#/components/schemas/Severity" }
+        team_id: { type: string }
+        notify: { type: boolean, description: "Page and escalate; default true." }
+        enabled: { type: boolean, description: "Default true." }
+    Rule:
+      allOf:
+        - $ref: "#/components/schemas/RuleInput"
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            updated_at: { type: string, format: date-time }
+            updated_by: { type: string }
+    SourceStatus:
+      type: object
+      properties:
+        source: { $ref: "#/components/schemas/Source" }
+        mode: { type: string, enum: [poll, kafka, push] }
+        last_ok: { type: [string, "null"], format: date-time }
+        last_error: { type: string }
+        error_at: { type: [string, "null"], format: date-time }
+    CriteriaInput:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [event_rate, rsam, dr, so2_flux, tilt, family_rate, dvv] }
+        station: { type: string, description: "NET.STA for rsam and dr (required); the tiltmeter for tilt (default the first)." }
+        types: { type: array, maxItems: 20, items: { type: string }, description: "event_rate: the event types counted; default every type." }
+        family: { type: string, description: "family_rate: one family; default every family." }
+        pair: { type: string, description: "dvv: one station pair; default the volcano's combined series." }
+        wave: { type: string, enum: [surface, body], description: "dr: surface-wave (DR.UXS, the default) or body-wave (DR.UXB) reduced displacement." }
+    CriteriaCondition:
+      type: object
+      required: [input, measure, window_h, op, value]
+      properties:
+        input: { $ref: "#/components/schemas/CriteriaInput" }
+        measure: { type: string, enum: [count, mean, max, min, last, rate, ratio], description: "count only for event_rate and family_rate; rate is per day." }
+        window_h: { type: number, minimum: 0.25, maximum: 2160 }
+        baseline_h: { type: number, description: "ratio only: the baseline before the window, window_h to 8760; default four windows." }
+        op: { type: string, enum: [">", ">=", "<", "<="] }
+        value: { type: number }
+    Criterion:
+      type: object
+      required: [id, display_name, conditions]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,47}$" }
+        display_name: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 1000 }
+        enabled: { type: boolean }
+        severity: { $ref: "#/components/schemas/Severity", description: Default high. }
+        match: { type: string, enum: [all, any, at_least], description: Default all. }
+        at_least: { type: integer, minimum: 1, description: match at_least only; at most the number of conditions. }
+        hold_h: { type: number, minimum: 0, maximum: 72, description: How long the conditions must hold before the rule fires. }
+        conditions: { type: array, minItems: 1, maxItems: 8, items: { $ref: "#/components/schemas/CriteriaCondition" } }
+    CriteriaDoc:
+      type: object
+      required: [rules]
+      properties:
+        rules: { type: array, maxItems: 50, items: { $ref: "#/components/schemas/Criterion" } }
+    CriteriaEntry:
+      type: object
+      properties:
+        scope: { type: string, description: The volcano id. }
+        version: { type: integer }
+        doc: { $ref: "#/components/schemas/CriteriaDoc" }
+        updated_by: { type: string }
+        updated_at: { type: string, format: date-time }
+        note: { type: string }
+    ConditionState:
+      type: object
+      properties:
+        value: { type: [number, "null"] }
+        met: { type: boolean }
+        no_data: { type: boolean }
+        error: { type: string }
+    CriteriaSeries:
+      type: object
+      properties:
+        t: { type: array, items: { type: string, format: date-time } }
+        v: { type: array, items: { type: number } }
+        unit: { type: string }
+        bin_s: { type: integer, description: "Above 0: events per bin starting at t." }
+    SignalInput:
+      type: object
+      required: [key, state]
+      properties:
+        source: { $ref: "#/components/schemas/Source", description: "Default signal; never manual." }
+        key: { type: string, maxLength: 200, description: "The condition's key within the source; the dedup key is source:key." }
+        state: { type: string, enum: [raise, clear] }
+        severity: { $ref: "#/components/schemas/Severity", description: Required to raise. }
+        title: { type: string, maxLength: 200, description: Required to raise. }
+        detail: { type: string, maxLength: 2000 }
+        source_ref: { type: string, maxLength: 300 }
+        subject: { $ref: "#/components/schemas/Subject" }
+paths:
+  /v1/alarms:
+    get:
+      operationId: listAlarms
+      x-permission: alarms.alarms.read
+      summary: Alarms, open ones first by priority, then newest
+      parameters:
+        - { name: state, in: query, schema: { type: string, enum: [active, shelved, closed, all] }, description: "Default active: open and not shelved." }
+        - { name: source, in: query, schema: { $ref: "#/components/schemas/Source" } }
+        - { name: severity, in: query, schema: { $ref: "#/components/schemas/Severity" } }
+        - { $ref: "#/components/parameters/Team" }
+        - { name: mine, in: query, schema: { type: boolean }, description: Only alarms assigned to the caller or that paged them. }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      operationId: raiseAlarm
+      x-permission: alarms.alarms.raise
+      summary: Raise an alarm by hand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, severity]
+              properties:
+                title: { type: string, maxLength: 200 }
+                severity: { $ref: "#/components/schemas/Severity" }
+                detail: { type: string, maxLength: 2000 }
+                subject: { $ref: "#/components/schemas/Subject", description: "id is required unless kind is other." }
+      responses:
+        "201": { description: Raised and routed., content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/alarms/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getAlarm
+      x-permission: alarms.alarms.read
+      summary: An alarm with its ladder and timeline
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/alarms/{id}/acknowledge:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: acknowledgeAlarm
+      x-permission: alarms.alarms.respond
+      summary: Acknowledge a raised alarm; the ladder stops
+      requestBody: { content: { application/json: { schema: { type: object, properties: { note: { type: string, maxLength: 1000 } } } } } }
+      responses:
+        "200": { description: Acknowledged., content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/alarms/{id}/shelve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: shelveAlarm
+      x-permission: alarms.alarms.respond
+      summary: Shelve an open alarm for a while, with a reason
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [minutes, reason]
+              properties:
+                minutes: { type: number, minimum: 5, maximum: 10080 }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        "200": { description: Shelved., content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/alarms/{id}/unshelve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: unshelveAlarm
+      x-permission: alarms.alarms.respond
+      summary: End a shelving; the ladder's timers restart
+      requestBody: { content: { application/json: { schema: { type: object, properties: { note: { type: string, maxLength: 1000 } } } } } }
+      responses:
+        "200": { description: Unshelved., content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/alarms/{id}/resolve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: resolveAlarm
+      x-permission: alarms.alarms.respond
+      summary: Close an open alarm with a note
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [note], properties: { note: { type: string, maxLength: 2000 } } } } } }
+      responses:
+        "200": { description: Resolved., content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/alarms/{id}/notes:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: addAlarmNote
+      x-permission: alarms.alarms.respond
+      summary: Add a note to an alarm's timeline
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [note], properties: { note: { type: string, maxLength: 2000 } } } } } }
+      responses:
+        "200": { description: Added., content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/signals:
+    post:
+      operationId: postSignal
+      x-permission: alarms.signals.write
+      summary: Raise or clear a condition from a service
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SignalInput" } } } }
+      responses:
+        "200":
+          description: The alarm the signal raised, refreshed or cleared; null when a clear matched nothing.
+          content: { application/json: { schema: { type: object, properties: { alarm: { oneOf: [{ $ref: "#/components/schemas/Alarm" }, { type: "null" }] } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/summary:
+    get:
+      operationId: getSummary
+      x-permission: alarms.alarms.read
+      summary: Active alarms by priority, source and subject; who is on duty; how the sources are doing
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  active: { type: object, additionalProperties: { type: integer }, description: Open, unshelved alarms per priority. }
+                  unacknowledged: { type: integer }
+                  acknowledged: { type: integer }
+                  shelved: { type: integer }
+                  standing: { type: integer, description: Open for more than 24 hours. }
+                  unrouted: { type: integer }
+                  mine: { type: integer }
+                  by_source: { type: object, additionalProperties: { type: integer } }
+                  by_subject_kind: { type: object, additionalProperties: { type: integer } }
+                  raised_24h: { type: integer }
+                  duty:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        team_id: { type: string }
+                        display_name: { type: string }
+                        on_duty: { $ref: "#/components/schemas/Duty" }
+                        next_handover: { $ref: "#/components/schemas/Handoff" }
+                        members: { type: array, items: { $ref: "#/components/schemas/Member" } }
+                  sources: { type: array, items: { $ref: "#/components/schemas/SourceStatus" } }
+  /v1/sources:
+    get:
+      operationId: listSources
+      x-permission: alarms.alarms.read
+      summary: Each source's last success and error
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { sources: { type: array, items: { $ref: "#/components/schemas/SourceStatus" } } } } } } }
+  /v1/analytics:
+    get:
+      operationId: getAnalytics
+      x-permission: alarms.alarms.read
+      summary: Alarm-system performance over the last days (EEMUA 191 measures)
+      description: >-
+        Raises (re-raises included) per hour with their priorities, the average and peak hourly rate against the
+        manageable rate (6 per hour) and floods (more than 10 in an hour), the chattering alarms (raised at least three
+        times in the window, most first, top 10), the standing alarms (open more than 24 hours), raises per source, and
+        how fast alarms raised in the window were acknowledged.
+      parameters: [{ name: days, in: query, schema: { type: integer, minimum: 1, maximum: 30, default: 7 } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  days: { type: integer }
+                  hours:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        hour: { type: string, format: date-time }
+                        count: { type: integer }
+                        by_severity: { type: object, additionalProperties: { type: integer } }
+                  total: { type: integer }
+                  per_hour: { type: number }
+                  peak_hour: { type: integer }
+                  flood_hours: { type: integer }
+                  chattering:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        alarm_id: { type: string }
+                        dedup_key: { type: string }
+                        title: { type: string }
+                        source: { $ref: "#/components/schemas/Source" }
+                        subject: { $ref: "#/components/schemas/Subject" }
+                        severity: { $ref: "#/components/schemas/Severity" }
+                        raises: { type: integer }
+                        flaps: { type: integer }
+                        last: { type: string, format: date-time }
+                  standing:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        alarm_id: { type: string }
+                        title: { type: string }
+                        source: { $ref: "#/components/schemas/Source" }
+                        subject: { $ref: "#/components/schemas/Subject" }
+                        severity: { $ref: "#/components/schemas/Severity" }
+                        state: { type: string }
+                        raised_at: { type: string, format: date-time }
+                        hours: { type: number }
+                        shelved: { type: boolean }
+                  by_source: { type: object, additionalProperties: { type: integer } }
+                  acknowledged: { type: integer }
+                  acknowledged_within_10m: { type: integer }
+                  mean_minutes_to_acknowledge: { type: [number, "null"] }
+                  benchmarks: { type: object, additionalProperties: { type: number } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/teams:
+    get:
+      operationId: listTeams
+      x-permission: alarms.rota.read
+      summary: Teams with who is on duty now and the next handover
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { teams: { type: array, items: { $ref: "#/components/schemas/Team" } } } } } } }
+    post:
+      operationId: createTeam
+      x-permission: alarms.settings.update
+      summary: Add a team
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TeamInput" } } } }
+      responses:
+        "201": { description: Added., content: { application/json: { schema: { $ref: "#/components/schemas/Team" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/teams/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getTeam
+      x-permission: alarms.rota.read
+      summary: A team
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Team" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateTeam
+      x-permission: alarms.settings.update
+      summary: Change a team (its whole definition)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TeamInput" } } } }
+      responses:
+        "200": { description: Changed., content: { application/json: { schema: { $ref: "#/components/schemas/Team" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteTeam
+      x-permission: alarms.settings.update
+      summary: Remove a team and its overrides; refused while a rule routes to it (409)
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/rota:
+    get:
+      operationId: getRota
+      x-permission: alarms.rota.read
+      summary: Who holds the primary duty, as segments, with handover notes, per team
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time }, description: Default 12 hours ago. }
+        - { name: to, in: query, schema: { type: string, format: date-time }, description: "Default 7 days ahead; at most 62 days after from." }
+        - { $ref: "#/components/parameters/Team" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  now: { type: string, format: date-time }
+                  teams:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        team_id: { type: string }
+                        display_name: { type: string }
+                        members: { type: array, items: { $ref: "#/components/schemas/Member" } }
+                        head: { type: string }
+                        shift_hours: { type: integer }
+                        on_duty: { $ref: "#/components/schemas/Duty" }
+                        next_handover: { $ref: "#/components/schemas/Handoff" }
+                        segments: { type: array, items: { $ref: "#/components/schemas/Segment" } }
+                        handovers: { type: array, items: { $ref: "#/components/schemas/Handover" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/overrides:
+    get:
+      operationId: listOverrides
+      x-permission: alarms.rota.read
+      summary: Overrides that ended at most 7 days ago, by start
+      parameters: [{ $ref: "#/components/parameters/Team" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { overrides: { type: array, items: { $ref: "#/components/schemas/Override" } } } } } } }
+    post:
+      operationId: createOverride
+      x-permission: alarms.rota.update
+      summary: Put a member on primary duty for a while
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [team_id, email, start, end]
+              properties:
+                team_id: { type: string }
+                email: { type: string, description: A member who is not already on duty at the start. }
+                start: { type: string, format: date-time }
+                end: { type: string, format: date-time, description: "In the future; at most 31 days after start." }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        "201": { description: Added., content: { application/json: { schema: { $ref: "#/components/schemas/Override" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/overrides/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    delete:
+      operationId: deleteOverride
+      x-permission: alarms.rota.update
+      summary: Remove an override (both sides of a swap)
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/swaps:
+    post:
+      operationId: swapShifts
+      x-permission: alarms.rota.update
+      summary: Swap two shifts of two different people
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [team_id, shift_a, shift_b]
+              properties:
+                team_id: { type: string }
+                shift_a: { type: integer }
+                shift_b: { type: integer }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        "201": { description: The two overrides., content: { application/json: { schema: { type: object, properties: { overrides: { type: array, items: { $ref: "#/components/schemas/Override" } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/handovers:
+    get:
+      operationId: listHandovers
+      x-permission: alarms.rota.read
+      summary: Handover notes, newest shift first (100 at most)
+      parameters: [{ $ref: "#/components/parameters/Team" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { handovers: { type: array, items: { $ref: "#/components/schemas/Handover" } } } } } } }
+  /v1/handovers/{team}/{shift}:
+    parameters:
+      - { name: team, in: path, required: true, schema: { type: string } }
+      - { name: shift, in: path, required: true, schema: { type: integer } }
+    put:
+      operationId: writeHandover
+      x-permission: alarms.rota.update
+      summary: Write a shift's handover note, during or after the shift
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [note], properties: { note: { type: string, maxLength: 4000 } } } } } }
+      responses:
+        "200": { description: Written., content: { application/json: { schema: { $ref: "#/components/schemas/Handover" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/rules:
+    get:
+      operationId: listRules
+      x-permission: alarms.rota.read
+      summary: Routing rules, in order
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { rules: { type: array, items: { $ref: "#/components/schemas/Rule" } } } } } } }
+    post:
+      operationId: createRule
+      x-permission: alarms.settings.update
+      summary: Add a routing rule
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RuleInput" } } } }
+      responses:
+        "201": { description: Added., content: { application/json: { schema: { $ref: "#/components/schemas/Rule" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/rules/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      operationId: updateRule
+      x-permission: alarms.settings.update
+      summary: Change a routing rule
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RuleInput" } } } }
+      responses:
+        "200": { description: Changed., content: { application/json: { schema: { $ref: "#/components/schemas/Rule" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteRule
+      x-permission: alarms.settings.update
+      summary: Remove a routing rule
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/criteria:
+    get:
+      operationId: listCriteria
+      x-permission: alarms.alarms.read
+      summary: Every volcano's current criteria document
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scopes: { type: array, items: { $ref: "#/components/schemas/CriteriaEntry" } } } } } } }
+  /v1/criteria/export:
+    get:
+      operationId: exportCriteria
+      x-permission: alarms.alarms.read
+      summary: Every document as one file ({kind alarms.criteria, exported_at, scopes}), to keep or import elsewhere
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+  /v1/criteria/import:
+    post:
+      operationId: importCriteria
+      x-permission: alarms.settings.update
+      summary: Read an export; every changed volcano becomes a new version (dry_run=true only reports the diff)
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: A volcano's document changed meanwhile. }
+  /v1/criteria/{scope}:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: getCriteria
+      x-permission: alarms.alarms.read
+      summary: One volcano's current document
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CriteriaEntry" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: putCriteria
+      x-permission: alarms.settings.update
+      summary: Write the volcano's next version on top of the version edited (0 for a new one); a null doc removes it
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [version], properties: { version: { type: integer }, doc: { oneOf: [{ $ref: "#/components/schemas/CriteriaDoc" }, { type: "null" }] }, note: { type: string } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CriteriaEntry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: Someone saved another version first. }
+  /v1/criteria/{scope}/history:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: criteriaHistory
+      x-permission: alarms.alarms.read
+      summary: The volcano's versions, newest first, with who, when and why
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { $ref: "#/components/schemas/CriteriaEntry" } } } } } } }
+  /v1/criteria/{scope}/rollback:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: rollbackCriteria
+      x-permission: alarms.settings.update
+      summary: Write an earlier version again as the next version
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CriteriaEntry" } } } }
+        "409": { description: Someone saved another version first. }
+  /v1/criteria-inputs:
+    get:
+      operationId: criteriaInputs
+      x-permission: alarms.alarms.read
+      summary: "What a rule for the volcano can read: the input kinds, its stations, tiltmeters, dv/v pairs, event types and families, and each source's state"
+      parameters: [{ name: volcano, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kinds:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: { type: string }
+                        unit: { type: string, description: "The series' unit; an event series is events per bin (events/h)." }
+                        source: { type: string }
+                        station: { type: string, enum: [required, optional, none] }
+                        count: { type: boolean, description: The series holds events per bin, so the count measure sums them. }
+                        bin_s: { type: integer, description: "An event series' bin length in seconds." }
+                        waves: { type: array, items: { type: string, enum: [surface, body] }, description: "The wave types the input reads (dr)." }
+                  stations: { type: array, items: { type: string } }
+                  tilt_stations: { type: array, items: { type: string } }
+                  pairs: { type: array, items: { type: string }, description: The volcano's dv/v station pairs. }
+                  event_types: { type: array, items: { type: string } }
+                  families: { type: array, items: { type: string } }
+                  sources: { type: object, additionalProperties: { type: string, enum: [ok, unavailable, not_configured] } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/criteria-state:
+    get:
+      operationId: criteriaState
+      x-permission: alarms.alarms.read
+      summary: Every rule (of one volcano, or all) evaluated now, enabled or not
+      parameters: [{ name: volcano, in: query, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  at: { type: string, format: date-time }
+                  rules:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        volcano: { type: string }
+                        rule: { $ref: "#/components/schemas/Criterion" }
+                        firing: { type: boolean }
+                        incomplete: { type: boolean, description: An input could not be read. }
+                        at: { type: string, format: date-time }
+                        last_fired_at: { type: [string, "null"], format: date-time, description: "Now while the rule fires, else the last time its alarm saw it fire; null if never." }
+                        conditions: { type: array, items: { $ref: "#/components/schemas/ConditionState" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/criteria-backtest:
+    post:
+      operationId: backtestCriterion
+      x-permission: alarms.alarms.read
+      summary: Replay a rule (saved or draft) over past data and report where it would have fired
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [volcano, rule]
+              properties:
+                volcano: { type: string }
+                rule: { $ref: "#/components/schemas/Criterion" }
+                start: { type: string, format: date-time, description: Default 30 days before end. }
+                end: { type: string, format: date-time, description: Default now; at most 366 days after start. }
+                step_s: { type: integer, minimum: 300, maximum: 86400, description: "Default 3600; at most 20 000 steps." }
+      responses:
+        "200":
+          description: The replay. Values and met are per step; series is each condition's input, thinned to 4000 samples.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  start: { type: string, format: date-time }
+                  end: { type: string, format: date-time }
+                  step_s: { type: integer }
+                  times: { type: array, items: { type: string, format: date-time } }
+                  fired: { type: array, items: { type: boolean } }
+                  episodes: { type: array, items: { type: object, properties: { start: { type: string, format: date-time }, end: { type: [string, "null"], format: date-time }, steps: { type: integer }, peak: { type: integer } } } }
+                  conditions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        values: { type: array, items: { type: [number, "null"] } }
+                        met: { type: array, items: { type: boolean } }
+                        series: { $ref: "#/components/schemas/CriteriaSeries" }
+                        error: { type: string }
+                  summary: { type: object, properties: { episodes: { type: integer }, hours_firing: { type: number }, first_fired_at: { type: [string, "null"], format: date-time }, last_fired_at: { type: [string, "null"], format: date-time } } }
+        "400": { $ref: "#/components/responses/BadRequest" }

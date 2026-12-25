@@ -1,0 +1,22 @@
+name: similarity
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  events: { stream: "/v1/events/stream" } # located events in main
+  streams: { from: volcano similarity stations } # read through FDSN dataselect
+outputs:
+  http: { port: 8121, api: contracts/openapi/similarity.yaml }
+  events: { write: /v1/events } # template detections: AUTO, automatic, preliminary; merged with the detectors'
+permissions:
+  [
+    events.catalogues.get,
+    events.eventTypes.list,
+    events.events.create,
+    events.events.get,
+    events.events.update,
+    fdsnws.stations.read,
+    fdsnws.streams.read,
+  ]
+freshness: 1m

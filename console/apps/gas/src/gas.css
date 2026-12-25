@@ -1,0 +1,31 @@
+/* Gas colours: an SO2 column ramp (light to dense) validated against both surfaces, and one hue per gas. */
+:root {
+  --gs-col-1: #fde7a8;
+  --gs-col-2: #f9c74f;
+  --gs-col-3: #f39c35;
+  --gs-col-4: #d9622b;
+  --gs-col-5: #a33a1f;
+  --gs-plume: rgb(232 160 40 / 0.28);
+  --gs-plume-edge: #c9811c;
+  --gs-so2: #d9822b;
+  --gs-co2: #4c7bd9;
+  --gs-h2s: #8a5cc7;
+  --gs-h2o: #2a9d8f;
+  --gs-ground: #c9b89a;
+  --gs-sky: rgb(76 123 217 / 0.06);
+}
+.dark {
+  --gs-col-1: #5c3d12;
+  --gs-col-2: #8a5a17;
+  --gs-col-3: #c07a1c;
+  --gs-col-4: #ec9a3a;
+  --gs-col-5: #ffd07a;
+  --gs-plume: rgb(240 170 60 / 0.22);
+  --gs-plume-edge: #e8a341;
+  --gs-so2: #eb9a45;
+  --gs-co2: #7aa2f0;
+  --gs-h2s: #b28ef0;
+  --gs-h2o: #49c2b2;
+  --gs-ground: #5a4f3e;
+  --gs-sky: rgb(122 162 240 / 0.07);
+}

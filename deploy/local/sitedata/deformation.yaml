@@ -1,0 +1,117 @@
+area: deformation
+kind: deformation.network
+locations: included # precise station coordinates; reading them needs the precise-location permission
+restricted:
+  - scopes.*.stations[].lon
+  - scopes.*.stations[].lat
+  - scopes.*.stations[].height_m
+  - scopes.*.edm[].benchmark.lon
+  - scopes.*.edm[].benchmark.lat
+  - scopes.*.edm[].benchmark.height_m
+  - scopes.*.edm[].reflector.lon
+  - scopes.*.edm[].reflector.lat
+  - scopes.*.edm[].reflector.height_m
+scopes:
+  volcano1:
+    edm:
+      - benchmark:
+          name: Charlie
+          site_id: site-pos-charlie
+        id: cha-rf1
+        interval_days: 14
+        reflector:
+          height_m: 2250
+          lat: -7.559
+          lon: 100.4415
+          name: RF1 (south flank)
+          site_id: site-rf1
+        title: Charlie – RF1
+      - benchmark:
+          name: Echo
+          site_id: site-pos-echo
+        id: ech-rf2
+        interval_days: 21
+        reflector:
+          height_m: 2300
+          lat: -7.5265
+          lon: 100.456
+          name: RF2 (north-east flank)
+          site_id: site-rf2
+        title: Echo – RF2
+      - benchmark:
+          name: Alpha
+          site_id: site-pos-alpha
+        id: alp-rf3
+        interval_days: 14
+        reflector:
+          height_m: 2200
+          lat: -7.538
+          lon: 100.427
+          name: RF3 (west flank)
+          site_id: site-rf3
+        title: Alpha – RF3
+      - benchmark:
+          name: Bravo
+          site_id: site-pos-bravo
+        id: bra-rf4
+        interval_days: 28
+        reflector:
+          height_m: 2250
+          lat: -7.523
+          lon: 100.44
+          name: RF4 (north flank)
+          site_id: site-rf4
+        title: Bravo – RF4
+    reference: REF1
+    stations:
+      - antenna: Demo choke ring CR-2
+        code: ST01
+        receiver: Demo geodetic receiver G5
+        role: monitoring
+        segments: FDSN:XX_ST01_GN_R_Y_X
+        site_id: site-st01
+      - antenna: Demo choke ring CR-2
+        code: ST02
+        receiver: Demo geodetic receiver G5
+        role: monitoring
+        segments: FDSN:XX_ST02_GN_R_Y_X
+        site_id: site-st02
+      - antenna: Demo choke ring CR-3
+        code: ST03
+        receiver: Demo geodetic receiver G5
+        role: monitoring
+        segments: FDSN:XX_ST03_GN_R_Y_X
+        site_id: site-st03
+      - antenna: Demo choke ring CR-2
+        code: ST04
+        receiver: Demo geodetic receiver G4
+        role: monitoring
+        segments: FDSN:XX_ST04_GN_R_Y_X
+        site_id: site-st04
+      - antenna: Demo choke ring CR-2
+        code: ST05
+        receiver: Demo geodetic receiver G4
+        role: monitoring
+        segments: FDSN:XX_ST05_GN_R_Y_X
+        site_id: site-st05
+      - antenna: Demo choke ring CR-2
+        code: ST06
+        receiver: Demo geodetic receiver G4
+        role: monitoring
+        segments: FDSN:XX_ST06_GN_R_Y_X
+        site_id: site-st06
+      - antenna: Demo choke ring CR-3
+        code: REF1
+        height_m: 160
+        lat: -7.7
+        lon: 100.3
+        receiver: Demo geodetic receiver G5
+        role: reference
+    tilt:
+      - azimuth_x_deg: 30
+        station: ST01
+        temperature: tilt-temperature
+        x: tilt-x
+        "y": tilt-y
+      - azimuth_x_deg: 0
+        station: ST03

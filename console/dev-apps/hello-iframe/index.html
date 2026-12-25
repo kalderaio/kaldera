@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hello iframe app</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 20px; color: #0f141a; background: #fff; }
+      body.dark { color: #e8ecf1; background: #141a22; }
+      button { font: inherit; font-weight: 600; border-radius: 999px; padding: 4px 16px; border: 2px solid #0b5cad; background: transparent; color: #0b5cad; cursor: pointer; margin-right: 8px; }
+      pre { background: rgba(127, 127, 127, 0.12); padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1 style="font-size: 18px; margin: 0 0 4px">Hello from a sandboxed app</h1>
+    <p style="margin: 0 0 16px">This page runs in an iframe with an opaque origin. It reaches the console only through the bridge.</p>
+    <p>
+      <button id="notify" type="button">Send a notification</button>
+      <button id="token" type="button">Ask for a token</button>
+      <button id="go" type="button">Open Stations</button>
+    </p>
+    <pre id="out">Connecting to the console…</pre>
+    <script src="app.js"></script>
+  </body>
+</html>

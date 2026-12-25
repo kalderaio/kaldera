@@ -1,0 +1,1126 @@
+openapi: 3.1.0
+info:
+  title: kaldera broadcast API
+  version: 0.1.0
+  description: |
+    Contacts the observatory warns and informs, and the messages broadcast to them over WhatsApp, email, SMS and
+    Telegram.
+
+    Contacts belong to organisations (agencies, villages, schools, newsrooms) and to groups. A group is either a list
+    filled by hand (kind static) or a segment whose members follow rules (kind dynamic): every rule set must match,
+    and within a rule any of its values. Each contact records consent per channel (opted in or out, when and how). A
+    contact is left out of a channel when they have no valid address there, are on the suppression list, opted out,
+    or the channel requires an opt-in (WhatsApp always does) that is not recorded. Opt-outs are respected for every
+    priority, emergencies included. A reply carrying a stop keyword opts the contact out of that channel at once.
+
+    Templates hold reviewed wording per language (id, en) and per channel, with {{variables}}: name, first_name,
+    organisation, role and region are filled from each contact, any other from the broadcast's variables. Changing a
+    template makes a new version, sets it back to draft and resets the WhatsApp approval of each language whose
+    WhatsApp text changed. Review is a two-person rule: the last editor cannot approve. WhatsApp only delivers
+    business-initiated messages from templates it approved, so each language's WhatsApp text is submitted to WhatsApp
+    separately (pending, then approved or rejected, with a reason).
+
+    A broadcast has a priority (routine, advisory, warning, emergency). Priorities listed in the sending policy's
+    approval_priorities need approval by someone other than the submitter before sending. Warnings and emergencies
+    carry CAP (Common Alerting Protocol 1.2) details: event, area and an expiry in the future are required. Routine
+    messages and advisories due in the quiet hours wait until they end (held_until); warnings and emergencies go out at
+    any hour. Sending checks, in this order of importance: channels chosen and connected; a message in every language
+    in use for every channel; WhatsApp only from the broadcast's template, approved by WhatsApp and unchanged; every
+    broadcast variable filled; CAP details for warnings and emergencies; a schedule not in the past; at least one
+    reachable recipient; and, when sent now, each channel's remaining daily quota covering its messages (SMS counts
+    segments). Failing checks are refused with 422 naming each failed check.
+
+    Sending takes a snapshot of the recipients: one recipient per contact and channel, the exclusions with their
+    reason, and, with fallback_sms, an SMS to each contact whose WhatsApp or Telegram message fails. Messages leave at
+    each channel's rate_per_minute, within its daily_quota (what does not fit waits for the next day), and routine
+    messages and advisories still queued when quiet hours begin wait for them to end. A contact who opted out after
+    the snapshot (a STOP reply) is not sent what is still queued: that message is cancelled. A recipient moves
+    queued → sent → delivered → read (opened, for email; SMS has no read receipts) or ends failed with a reason that
+    is temporary (retryable) or permanent. Providers without delivery receipts (an SMTP relay, the Telegram Bot API)
+    count a message they accepted as delivered; a sent message that gets no receipt within a day counts as settled.
+    Cancelling stops what has not left. Retrying sends the temporary failures again. Status is derived: scheduled until the start, sending while
+    any recipient has not settled, then sent, failed (every message failed) or cancelled. With request_ack, agency
+    staff are asked to reply; acknowledgement keywords count as acknowledged.
+
+    Each channel is sent by a provider (Channel.provider): simulated, which delivers nothing and plays realistic
+    delivery, failures, reads and replies (for demos and tests), or a real one (SMTP, the WhatsApp Business Cloud API,
+    a Twilio-style SMS gateway, the Telegram Bot API) chosen by the deployment. Providers report receipts and replies
+    to /v1/webhooks/{provider}, each verified by the provider's signature or shared secret.
+
+    Every resource carries its full name (name), such as //broadcast.kaldera.io/contacts/c-1001. Routes marked
+    x-permission need that permission on the platform. Errors are JSON objects {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Channel: { name: channel, in: path, required: true, schema: { $ref: "#/components/schemas/ChannelKind" } }
+  responses:
+    Invalid: { description: The request breaks a rule; error says which., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Not allowed in the resource's current state., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: Missing permission, or the two-person rule forbids it., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NoContent: { description: Done. }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    ResourceName: { type: string, description: "A resource's full name, //broadcast.kaldera.io/<collection>/<id>." }
+    ChannelKind: { type: string, enum: [whatsapp, email, sms, telegram] }
+    Language: { type: string, enum: [id, en] }
+    Priority: { type: string, enum: [routine, advisory, warning, emergency] }
+    OrgType: { type: string, enum: [disaster_management, local_government, village, school, police, health, media, observatory, community, other] }
+    GroupColour: { type: string, enum: [slate, red, orange, amber, green, teal, blue, violet, pink] }
+    Purpose: { type: string, enum: [activity_level, ashfall, road_closure, evacuation, drill, meeting, general] }
+    ConsentSource: { type: string, enum: [form, import, verbal, written, web_form, keyword_stop, keyword_start, manual] }
+    Timezone: { type: string, enum: [Asia/Jakarta, Asia/Makassar, Asia/Jayapura, UTC] }
+    Consent:
+      type: object
+      required: [status, at, source]
+      properties:
+        status: { type: string, enum: [opted_in, opted_out] }
+        at: { type: string, format: date-time }
+        source: { $ref: "#/components/schemas/ConsentSource" }
+    ConsentMap:
+      type: object
+      description: Per channel; a channel absent has no consent recorded.
+      properties:
+        whatsapp: { $ref: "#/components/schemas/Consent" }
+        email: { $ref: "#/components/schemas/Consent" }
+        sms: { $ref: "#/components/schemas/Consent" }
+        telegram: { $ref: "#/components/schemas/Consent" }
+    Phone:
+      type: object
+      required: [label, number]
+      properties:
+        label: { type: string, enum: [mobile, work, home, other] }
+        number: { type: string, description: "E.164. Input also accepts local forms (0812…, 62812…, spaces and dashes)." }
+    Email:
+      type: object
+      required: [label, address]
+      properties:
+        label: { type: string, enum: [work, personal, other] }
+        address: { type: string, format: email, description: Stored in lower case. }
+    ContactInput:
+      type: object
+      required: [display_name]
+      properties:
+        display_name: { type: string, maxLength: 200 }
+        organisation_id: { type: [string, "null"], description: An existing organisation. }
+        role: { type: string, maxLength: 200 }
+        region: { type: string, maxLength: 200, description: Region or village, used by segment rules. }
+        language: { $ref: "#/components/schemas/Language" }
+        phones: { type: array, items: { $ref: "#/components/schemas/Phone" } }
+        emails: { type: array, items: { $ref: "#/components/schemas/Email" } }
+        whatsapp: { type: string, description: A phone number, or empty. }
+        telegram: { type: string, description: "@username (5–32 letters, digits, _) or a numeric chat id, or empty." }
+        notes: { type: string, maxLength: 4000 }
+        groups: { type: array, items: { type: string }, description: Static groups only; a segment's members follow its rules. }
+        consent:
+          type: object
+          description: "Create only (changing consent later uses the consent route). Stamped with the time of the request."
+          additionalProperties:
+            type: object
+            required: [status]
+            properties:
+              status: { type: string, enum: [opted_in, opted_out] }
+              source: { $ref: "#/components/schemas/ConsentSource" }
+    Contact:
+      allOf:
+        - $ref: "#/components/schemas/ContactInput"
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            organisation_name: { type: string }
+            consent: { $ref: "#/components/schemas/ConsentMap" }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+            updated_by: { type: string }
+    Activity:
+      type: object
+      description: One event in a contact's history, newest first. Message and reply events come from broadcasts.
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        kind: { type: string, enum: [created, updated, consent, merged, message, reply] }
+        actor: { type: string }
+        fields: { type: array, items: { type: string }, description: "updated: the fields that changed." }
+        channel: { oneOf: [{ $ref: "#/components/schemas/ChannelKind" }, { type: "null" }] }
+        status: { type: string, description: "consent: opted_in or opted_out; message: the recipient status; reply: the reply kind." }
+        source: { type: string, description: "consent: the source; created/updated: import when it came from an import; message: the failure reason." }
+        broadcast_id: { type: string }
+        broadcast_title: { type: string }
+        text: { type: string, description: "reply: its text; merged: the names merged in; consent: the note." }
+    Duplicate:
+      type: object
+      properties:
+        contacts: { type: array, items: { type: string }, minItems: 2 }
+        reasons: { type: array, items: { type: string, enum: [same_email, same_phone, similar_name] } }
+    ImportRow:
+      type: object
+      required: [display_name]
+      properties:
+        row: { type: integer, description: The row number in the caller's file, echoed in errors. }
+        display_name: { type: string }
+        organisation_name: { type: string, description: Matched by name (case-insensitive); a new organisation of type other is created when none matches. }
+        role: { type: string }
+        region: { type: string }
+        language: { $ref: "#/components/schemas/Language" }
+        phones: { type: array, items: { $ref: "#/components/schemas/Phone" } }
+        emails: { type: array, items: { $ref: "#/components/schemas/Email" } }
+        whatsapp: { type: string }
+        telegram: { type: string }
+        notes: { type: string }
+        group_names: { type: array, items: { type: string }, description: Matched by name; a new static group is created when none matches; a segment's name is refused. }
+    ImportResult:
+      type: object
+      properties:
+        created: { type: integer }
+        updated: { type: integer }
+        skipped: { type: integer }
+        errors: { type: array, items: { type: object, properties: { row: { type: integer }, error: { type: string } } } }
+    OrganisationInput:
+      type: object
+      required: [display_name]
+      properties:
+        display_name: { type: string, maxLength: 200, description: Unique, ignoring case. }
+        type: { $ref: "#/components/schemas/OrgType" }
+        region: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        website: { type: string }
+        notes: { type: string, maxLength: 4000 }
+    Organisation:
+      allOf:
+        - $ref: "#/components/schemas/OrganisationInput"
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            contact_count: { type: integer }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+    SegmentRules:
+      type: object
+      description: Every non-empty rule must match; within a rule, any value. An empty rule set is refused.
+      properties:
+        regions: { type: array, items: { type: string } }
+        org_types: { type: array, items: { $ref: "#/components/schemas/OrgType" } }
+        organisations: { type: array, items: { type: string } }
+        languages: { type: array, items: { $ref: "#/components/schemas/Language" } }
+        groups: { type: array, items: { type: string }, description: Static groups; member of any. }
+        has_channel: { type: array, items: { $ref: "#/components/schemas/ChannelKind" }, description: A valid address on every listed channel. }
+    GroupInput:
+      type: object
+      required: [display_name]
+      properties:
+        display_name: { type: string, maxLength: 100, description: Unique, ignoring case. }
+        description: { type: string, maxLength: 500 }
+        colour: { $ref: "#/components/schemas/GroupColour" }
+        kind: { type: string, enum: [static, dynamic], description: Cannot change after creation. }
+        rules: { oneOf: [{ $ref: "#/components/schemas/SegmentRules" }, { type: "null" }], description: Required for dynamic. }
+    Group:
+      allOf:
+        - $ref: "#/components/schemas/GroupInput"
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            member_count: { type: integer }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+    Suppression:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        channel: { $ref: "#/components/schemas/ChannelKind" }
+        address: { type: string, description: Normalised (E.164 phone, lower-case email). }
+        reason: { type: string, enum: [hard_bounce, complaint, invalid_number, manual] }
+        note: { type: string }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string, description: A person, or system for automatic entries. }
+    Channel:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { $ref: "#/components/schemas/ChannelKind" }
+        status: { type: string, enum: [connected, not_configured, error] }
+        status_detail: { type: string }
+        sender: { type: string, description: What recipients see as the sender. }
+        provider: { type: string, enum: [simulated, smtp, whatsapp_cloud, sms_http, telegram_bot], description: "Who sends the channel's messages; simulated delivers nothing." }
+        config:
+          type: object
+          additionalProperties: { type: string }
+          description: |
+            Non-secret settings. whatsapp: phone_number, display_name, phone_number_id, business_account_id;
+            email: from_name, from_address, reply_to (optional), smtp_host, smtp_port, smtp_username; sms: provider,
+            sender_id; telegram: bot_username.
+        secrets_set: { type: array, items: { type: string }, description: "Names of the stored secrets (whatsapp access_token, email smtp_password, sms api_key, telegram bot_token). Values are never returned." }
+        daily_quota: { type: integer }
+        used_today: { type: integer, description: Messages sent since local midnight (Asia/Jakarta). }
+        rate_per_minute: { type: integer }
+        cost_per_message: { type: number, description: Per message; per segment for SMS. }
+        currency: { type: string }
+        requires_opt_in: { type: boolean, description: Always true for WhatsApp. }
+        last_test: { type: [object, "null"], properties: { at: { type: string, format: date-time }, to: { type: string }, ok: { type: boolean }, detail: { type: string } } }
+        updated_at: { type: string, format: date-time }
+    ChannelUpdate:
+      type: object
+      required: [config, daily_quota, rate_per_minute]
+      properties:
+        config: { type: object, additionalProperties: { type: string } }
+        secrets: { type: object, additionalProperties: { type: string }, description: "Write-only, stored encrypted. Or a reference to where the secret store keeps it, ref:env:BROADCAST_NAME or ref:file:NAME (a file in the service's secrets directory). An empty or absent value keeps the stored secret." }
+        daily_quota: { type: integer, minimum: 0, maximum: 1000000 }
+        rate_per_minute: { type: integer, minimum: 1, maximum: 6000 }
+        requires_opt_in: { type: boolean, description: false is refused for WhatsApp. }
+    TestResult:
+      type: object
+      properties: { ok: { type: boolean }, detail: { type: string }, at: { type: string, format: date-time } }
+    Settings:
+      type: object
+      required: [quiet_hours, approval_priorities, default_timezone, retention_days, stop_keywords, ack_keywords]
+      properties:
+        quiet_hours:
+          type: object
+          required: [enabled, start, end, timezone]
+          properties:
+            enabled: { type: boolean }
+            start: { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" }
+            end: { type: string, pattern: "^([01]\\d|2[0-3]):[0-5]\\d$", description: May be earlier than start (the window spans midnight). }
+            timezone: { $ref: "#/components/schemas/Timezone" }
+        approval_priorities: { type: array, items: { $ref: "#/components/schemas/Priority" } }
+        default_timezone: { $ref: "#/components/schemas/Timezone" }
+        retention_days: { type: integer, minimum: 30, maximum: 3650, description: Delivery records and replies are deleted after this. }
+        stop_keywords: { type: array, minItems: 1, items: { type: string }, description: Stored in upper case. }
+        ack_keywords: { type: array, items: { type: string } }
+    VariantInput:
+      type: object
+      required: [language]
+      description: One language's message per channel; an empty text means the channel is not used. An email needs both subject and body; at least one channel must be written.
+      properties:
+        language: { $ref: "#/components/schemas/Language" }
+        email_subject: { type: string, maxLength: 200 }
+        email_body: { type: string, maxLength: 20000 }
+        whatsapp_body: { type: string, maxLength: 1024 }
+        sms_body: { type: string, maxLength: 918 }
+        telegram_body: { type: string, maxLength: 4096 }
+    Variant:
+      allOf:
+        - $ref: "#/components/schemas/VariantInput"
+        - type: object
+          properties:
+            whatsapp_approval: { type: string, enum: [not_submitted, pending, approved, rejected] }
+            whatsapp_reason: { type: string, description: "Why WhatsApp rejected it: promotional, url_insecure, …" }
+    Review:
+      type: object
+      properties:
+        by: { type: string }
+        at: { type: string, format: date-time }
+        comment: { type: string }
+        decision: { type: string, enum: [approved, rejected] }
+    TemplateInput:
+      type: object
+      required: [display_name, variants]
+      properties:
+        display_name: { type: string, maxLength: 120 }
+        purpose: { $ref: "#/components/schemas/Purpose" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        variants: { type: array, minItems: 1, items: { $ref: "#/components/schemas/VariantInput" }, description: One per language. }
+        note: { type: string, maxLength: 200, description: What changed, kept with the version. }
+    Template:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        display_name: { type: string }
+        purpose: { $ref: "#/components/schemas/Purpose" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        status: { type: string, enum: [draft, in_review, approved, rejected] }
+        version: { type: integer }
+        variants: { type: array, items: { $ref: "#/components/schemas/Variant" } }
+        variables: { type: array, items: { type: string }, description: Every variable used, contact variables first. }
+        review: { oneOf: [{ $ref: "#/components/schemas/Review" }, { type: "null" }] }
+        versions: { type: array, items: { type: object, properties: { version: { type: integer }, at: { type: string, format: date-time }, by: { type: string }, note: { type: string } } } }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: string }
+    Cap:
+      type: object
+      properties:
+        event: { type: string }
+        severity: { type: string, enum: [extreme, severe, moderate, minor, unknown] }
+        urgency: { type: string, enum: [immediate, expected, future, past, unknown] }
+        certainty: { type: string, enum: [observed, likely, possible, unlikely, unknown] }
+        area: { type: string }
+        expires: { type: [string, "null"], format: date-time }
+        instruction: { type: string }
+    Audience:
+      type: object
+      description: Members of any group or segment, people of any organisation, and named contacts; minus exclude.
+      properties:
+        groups: { type: array, items: { type: string } }
+        organisations: { type: array, items: { type: string } }
+        contacts: { type: array, items: { type: string } }
+        exclude: { type: array, items: { type: string } }
+    BroadcastInput:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 200 }
+        priority: { $ref: "#/components/schemas/Priority" }
+        cap: { oneOf: [{ $ref: "#/components/schemas/Cap" }, { type: "null" }] }
+        audience: { $ref: "#/components/schemas/Audience" }
+        channels: { type: array, items: { $ref: "#/components/schemas/ChannelKind" } }
+        fallback_sms: { type: boolean }
+        template_id: { type: [string, "null"] }
+        language_mode: { type: string, enum: [auto, id, en], description: auto sends each contact the variant in their language (else the first). }
+        content: { type: array, items: { $ref: "#/components/schemas/VariantInput" }, description: The message per language; may be empty for a draft. }
+        variables: { type: object, additionalProperties: { type: string } }
+        request_ack: { type: boolean }
+        scheduled_at: { type: [string, "null"], format: date-time, description: Absent or null sends at once. }
+        timezone: { $ref: "#/components/schemas/Timezone" }
+    Stats:
+      type: object
+      description: Cumulative like a funnel; sent includes delivered, read and failed.
+      properties:
+        total: { type: integer }
+        queued: { type: integer }
+        sent: { type: integer }
+        delivered: { type: integer }
+        read: { type: integer }
+        failed: { type: integer }
+        cancelled: { type: integer }
+        excluded: { type: integer }
+    Broadcast:
+      allOf:
+        - $ref: "#/components/schemas/BroadcastInput"
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            status: { type: string, enum: [draft, pending_approval, approved, scheduled, sending, sent, cancelled, failed] }
+            content: { type: array, items: { $ref: "#/components/schemas/Variant" } }
+            template_version: { type: [integer, "null"] }
+            held_until: { type: [string, "null"], format: date-time, description: Set when quiet hours moved the start. }
+            created_at: { type: string, format: date-time }
+            created_by: { type: string }
+            updated_at: { type: string, format: date-time }
+            submitted_at: { type: [string, "null"], format: date-time }
+            submitted_by: { type: string }
+            review: { oneOf: [{ $ref: "#/components/schemas/Review" }, { type: "null" }] }
+            sent_at: { type: [string, "null"], format: date-time, description: When it was sent or scheduled. }
+            sent_by: { type: string }
+            cancelled_at: { type: [string, "null"], format: date-time }
+            cancelled_by: { type: string }
+            recipient_count: { type: integer }
+            stats: { type: object, additionalProperties: { $ref: "#/components/schemas/Stats" }, description: Per channel. }
+            totals: { $ref: "#/components/schemas/Stats" }
+            acknowledged: { type: integer }
+            replies: { type: integer }
+            page:
+              type: object
+              description: Set on an internal page (POST /v1/pages).
+              properties:
+                ref: { type: string, description: The sender's reference, such as the alarm the page is about. }
+                unmatched: { type: array, items: { type: string }, description: Emails no contact has. }
+    Recipient:
+      type: object
+      properties:
+        id: { type: string }
+        contact_id: { type: string }
+        display_name: { type: string }
+        organisation_name: { type: string }
+        channel: { $ref: "#/components/schemas/ChannelKind" }
+        address: { type: string }
+        language: { $ref: "#/components/schemas/Language" }
+        status: { type: string, enum: [queued, sent, delivered, read, failed, cancelled] }
+        reason: { type: string, description: "When failed: not_on_whatsapp, undeliverable, rate_limited, mailbox_not_found, mailbox_full, spam_blocked, unreachable, invalid_number, carrier_rejected, bot_blocked, chat_not_found, provider_auth." }
+        retryable: { type: boolean }
+        attempt: { type: integer }
+        fallback_of: { oneOf: [{ $ref: "#/components/schemas/ChannelKind" }, { type: "null" }] }
+        acknowledged_at: { type: [string, "null"], format: date-time }
+        updated_at: { type: [string, "null"], format: date-time }
+        events: { type: array, items: { type: object, properties: { at: { type: string, format: date-time }, status: { type: string, description: "queued, sent, delivered, read, failed, cancelled, acknowledged" }, detail: { type: string, description: "retry, fallback, or a failure reason" } } } }
+    Exclusion:
+      type: object
+      properties:
+        contact_id: { type: string }
+        display_name: { type: string }
+        channel: { $ref: "#/components/schemas/ChannelKind" }
+        reason: { type: string, enum: [no_address, opted_out, no_opt_in, suppressed] }
+    ChannelReach:
+      type: object
+      properties:
+        reachable: { type: integer }
+        no_address: { type: integer }
+        opted_out: { type: integer }
+        no_opt_in: { type: integer }
+        suppressed: { type: integer }
+        quota_remaining: { type: integer }
+        messages: { type: integer, description: Counting SMS segments of each contact's variant. }
+        cost: { type: number }
+    AudiencePreview:
+      type: object
+      properties:
+        contacts: { type: integer }
+        languages: { type: object, properties: { id: { type: integer }, en: { type: integer } } }
+        channels: { type: object, additionalProperties: { $ref: "#/components/schemas/ChannelReach" } }
+        unreachable: { type: integer, description: Contacts reachable on none of the channels. }
+        recipients: { type: integer }
+        currency: { type: string }
+        sample: { type: array, items: { type: object, properties: { id: { type: string }, display_name: { type: string } } } }
+    Reply:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        broadcast_id: { type: string }
+        broadcast_title: { type: string }
+        contact_id: { type: string }
+        display_name: { type: string }
+        channel: { $ref: "#/components/schemas/ChannelKind" }
+        text: { type: string }
+        kind: { type: string, enum: [ack, stop, question, other], description: "ack and stop by keyword; acknowledgements arrive handled." }
+        received_at: { type: string, format: date-time }
+        handled: { type: boolean }
+        handled_by: { type: string }
+        handled_at: { type: [string, "null"], format: date-time }
+    Summary:
+      type: object
+      properties:
+        contacts: { type: integer }
+        organisations: { type: integer }
+        missing_consent: { type: integer, description: Contacts with an address on a channel but no consent recorded there. }
+        missing_address: { type: integer }
+        opted_out: { type: integer, description: Contacts opted out of at least one channel. }
+        pending_approval: { type: integer }
+        unhandled_replies: { type: integer }
+        broadcasts_30d: { type: integer }
+        delivery_rate_30d: { type: number, description: Delivered out of sent (cancelled left out), 0–1. }
+        daily: { type: array, description: The last 14 days (UTC), oldest first., items: { type: object, properties: { day: { type: string, format: date }, sent: { type: integer }, failed: { type: integer } } } }
+    Comment:
+      type: object
+      properties: { comment: { type: string, maxLength: 1000, description: Required when rejecting. } }
+paths:
+  /v1/summary:
+    get:
+      operationId: getSummary
+      x-permission: broadcast.messages.list
+      summary: Counts for the overview
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Summary" } } } }
+  /v1/contacts:
+    get:
+      operationId: listContacts
+      x-permission: broadcast.contacts.list
+      summary: Every contact
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { contacts: { type: array, items: { $ref: "#/components/schemas/Contact" } } } } } } }
+    post:
+      operationId: createContact
+      x-permission: broadcast.contacts.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ContactInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/contacts/duplicates:
+    get:
+      operationId: listDuplicates
+      x-permission: broadcast.contacts.list
+      summary: Probable duplicates
+      description: Contacts sharing an email or a phone number (any phone or WhatsApp), or with nearly the same name (titles ignored) in the same organisation, joined into clusters. Dismissed pairs are left out.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { duplicates: { type: array, items: { $ref: "#/components/schemas/Duplicate" } } } } } } }
+  /v1/contacts/duplicates/dismiss:
+    post:
+      operationId: dismissDuplicate
+      x-permission: broadcast.contacts.update
+      summary: Mark contacts as different people
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [contacts], properties: { contacts: { type: array, minItems: 2, items: { type: string } } } } } } }
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/contacts/import:
+    post:
+      operationId: importContacts
+      x-permission: broadcast.contacts.update
+      summary: Import rows parsed from a CSV file
+      description: Each row is checked like a new contact; a row that fails is reported and the others still import. A row is a duplicate when a phone number or email matches an existing contact.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contacts]
+              properties:
+                contacts: { type: array, maxItems: 5000, items: { $ref: "#/components/schemas/ImportRow" } }
+                on_duplicate: { type: string, enum: [skip, update, create], default: skip, description: "update adds new phones, emails and groups and fills empty fields; nothing is removed." }
+                consent: { type: object, properties: { channels: { type: array, items: { $ref: "#/components/schemas/ChannelKind" } }, source: { $ref: "#/components/schemas/ConsentSource" } }, description: Opt-ins recorded for every imported contact; an existing contact's own decisions win. }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ImportResult" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/contacts/batch-update:
+    post:
+      operationId: batchUpdateContacts
+      x-permission: broadcast.contacts.update
+      summary: Add or remove groups on many contacts
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string } }, add_groups: { type: array, items: { type: string } }, remove_groups: { type: array, items: { type: string } } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { updated: { type: integer } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { description: A group is unknown or a segment. }
+  /v1/contacts/batch-delete:
+    post:
+      operationId: batchDeleteContacts
+      x-permission: broadcast.contacts.delete
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string } } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { deleted: { type: integer } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/contacts/merge:
+    post:
+      operationId: mergeContacts
+      x-permission: broadcast.contacts.update
+      summary: Merge contacts into one
+      description: The primary takes every phone, email and group of the others, fills its empty fields from them, appends their notes and their history. On each channel the most recent consent decision wins. The others are deleted.
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [primary, others], properties: { primary: { type: string }, others: { type: array, minItems: 1, items: { type: string } } } } } } }
+      responses:
+        "200": { description: The merged contact., content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/contacts/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getContact
+      x-permission: broadcast.contacts.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateContact
+      x-permission: broadcast.contacts.update
+      description: Replaces the contact's fields; consent is not changed here.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ContactInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteContact
+      x-permission: broadcast.contacts.delete
+      description: Sent broadcasts keep their recipient records.
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/contacts/{id}/activity:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getContactActivity
+      x-permission: broadcast.contacts.list
+      summary: The contact's history, newest first
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { activity: { type: array, items: { $ref: "#/components/schemas/Activity" } } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/contacts/{id}/consent/{channel}:
+    parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/Channel" }]
+    put:
+      operationId: setConsent
+      x-permission: broadcast.contacts.update
+      summary: Record an opt-in or opt-out
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [status], properties: { status: { type: string, enum: [opted_in, opted_out] }, source: { $ref: "#/components/schemas/ConsentSource" }, note: { type: string, maxLength: 500 } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/organisations:
+    get:
+      operationId: listOrganisations
+      x-permission: broadcast.contacts.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { organisations: { type: array, items: { $ref: "#/components/schemas/Organisation" } } } } } } }
+    post:
+      operationId: createOrganisation
+      x-permission: broadcast.contacts.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/OrganisationInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Organisation" } } } }
+        "409": { description: The name is taken. }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/organisations/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getOrganisation
+      x-permission: broadcast.contacts.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Organisation" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateOrganisation
+      x-permission: broadcast.contacts.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/OrganisationInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Organisation" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The name is taken. }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteOrganisation
+      x-permission: broadcast.contacts.delete
+      description: Its contacts are kept, without an organisation.
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/groups:
+    get:
+      operationId: listGroups
+      x-permission: broadcast.contacts.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { groups: { type: array, items: { $ref: "#/components/schemas/Group" } } } } } } }
+    post:
+      operationId: createGroup
+      x-permission: broadcast.contacts.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GroupInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Group" } } } }
+        "409": { description: The name is taken. }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/groups/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getGroup
+      x-permission: broadcast.contacts.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Group" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateGroup
+      x-permission: broadcast.contacts.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GroupInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Group" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The name is taken. }
+        "422": { description: Invalid, or the kind changed. }
+    delete:
+      operationId: deleteGroup
+      x-permission: broadcast.contacts.delete
+      description: Contacts lose the group; sent broadcasts are unchanged.
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: A segment's rules use this group. }
+  /v1/suppressions:
+    get:
+      operationId: listSuppressions
+      x-permission: broadcast.contacts.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { suppressions: { type: array, items: { $ref: "#/components/schemas/Suppression" } } } } } } }
+    post:
+      operationId: addSuppression
+      x-permission: broadcast.contacts.update
+      summary: Never send to an address on a channel
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [channel, address], properties: { channel: { $ref: "#/components/schemas/ChannelKind" }, address: { type: string }, reason: { type: string, enum: [hard_bounce, complaint, invalid_number, manual], default: manual }, note: { type: string, maxLength: 500 } } } } } }
+      responses:
+        "201": { description: Added., content: { application/json: { schema: { $ref: "#/components/schemas/Suppression" } } } }
+        "409": { description: Already suppressed. }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/suppressions/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    delete:
+      operationId: removeSuppression
+      x-permission: broadcast.contacts.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/channels:
+    get:
+      operationId: listChannels
+      x-permission: broadcast.channels.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { channels: { type: array, items: { $ref: "#/components/schemas/Channel" } } } } } } }
+  /v1/channels/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { $ref: "#/components/schemas/ChannelKind" } }]
+    put:
+      operationId: updateChannel
+      x-permission: broadcast.channels.update
+      description: Replaces the non-secret config, keeps stored secrets not given again. The channel is connected when every required setting and secret is present, else not configured with the missing names in status_detail.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ChannelUpdate" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Channel" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/channels/{id}/test:
+    parameters: [{ name: id, in: path, required: true, schema: { $ref: "#/components/schemas/ChannelKind" } }]
+    post:
+      operationId: testChannel
+      x-permission: broadcast.channels.update
+      summary: Send a test message to one address
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to], properties: { to: { type: string } } } } } }
+      responses:
+        "200": { description: Sent; recorded as the channel's last test., content: { application/json: { schema: { $ref: "#/components/schemas/TestResult" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The channel is not connected. }
+        "422": { description: Not an address of this channel. }
+  /v1/settings:
+    get:
+      operationId: getSettings
+      x-permission: broadcast.channels.list
+      summary: The sending policy
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+    put:
+      operationId: updateSettings
+      x-permission: broadcast.channels.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/templates:
+    get:
+      operationId: listTemplates
+      x-permission: broadcast.templates.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { templates: { type: array, items: { $ref: "#/components/schemas/Template" } } } } } } }
+    post:
+      operationId: createTemplate
+      x-permission: broadcast.templates.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TemplateInput" } } } }
+      responses:
+        "201": { description: Created as a draft, version 1., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/templates/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getTemplate
+      x-permission: broadcast.templates.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateTemplate
+      x-permission: broadcast.templates.update
+      description: Makes a new version, back to draft; resets the WhatsApp approval of each language whose WhatsApp text changed.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TemplateInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The template is in review. }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteTemplate
+      x-permission: broadcast.templates.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: An unsent broadcast uses it. }
+  /v1/templates/{id}/submit:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: submitTemplate
+      x-permission: broadcast.templates.update
+      summary: Send a draft or returned template for review
+      responses:
+        "200": { description: In review., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/templates/{id}/approve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: approveTemplate
+      x-permission: broadcast.templates.approve
+      requestBody: { required: false, content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
+      responses:
+        "200": { description: Approved., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "403": { description: The caller is the template's last editor. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Not in review. }
+  /v1/templates/{id}/reject:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: rejectTemplate
+      x-permission: broadcast.templates.approve
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
+      responses:
+        "200": { description: Returned (status rejected)., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "403": { description: The caller is the template's last editor. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Not in review. }
+        "422": { description: No comment. }
+  /v1/templates/{id}/whatsapp-submit:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: submitTemplateToWhatsApp
+      x-permission: broadcast.templates.update
+      summary: Submit one language's WhatsApp text to WhatsApp for approval
+      description: The language becomes pending; WhatsApp's decision arrives later (approved, or rejected with a reason).
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [language], properties: { language: { $ref: "#/components/schemas/Language" } } } } } }
+      responses:
+        "200": { description: Pending., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "404": { description: No such template or language. }
+        "502": { description: WhatsApp refused the submission (with a live WhatsApp provider). }
+        "409": { description: Already pending or approved. }
+        "422": { description: The language has no WhatsApp text. }
+  /v1/pages:
+    post:
+      operationId: sendPage
+      x-step-up: true
+      x-permission: broadcast.pages.send
+      summary: Page named staff at once
+      description: >-
+        An internal page: a short message to the contacts with the given emails, sent at once by email, SMS or
+        Telegram. Pages need no approval and are not held by quiet hours, so they reach only contacts named by email:
+        never groups or organisations, and never WhatsApp, which needs an approved template. Consent and suppressions
+        apply as for any broadcast. The page is kept as a broadcast with its recipients and deliveries.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, text, emails]
+              properties:
+                title: { type: string, maxLength: 200 }
+                text: { type: string, maxLength: 1000 }
+                emails: { type: array, minItems: 1, maxItems: 20, items: { type: string } }
+                channels: { type: array, items: { type: string, enum: [email, sms, telegram] }, description: "Default email and sms." }
+                ref: { type: string, maxLength: 300 }
+      responses:
+        "201": { description: Sending., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "422": { description: No email matches a contact, a field is not valid, or a send check fails. }
+  /v1/audience/preview:
+    post:
+      operationId: previewAudience
+      x-permission: broadcast.messages.create
+      summary: Who a broadcast would reach, per channel, now
+      description: The message may be partly written; languages with no text yet (and an email with only a subject or only a body) are left out of the count.
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { audience: { $ref: "#/components/schemas/Audience" }, channels: { type: array, items: { $ref: "#/components/schemas/ChannelKind" } }, content: { type: array, items: { $ref: "#/components/schemas/VariantInput" } }, language_mode: { type: string, enum: [auto, id, en] } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AudiencePreview" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/broadcasts:
+    get:
+      operationId: listBroadcasts
+      x-permission: broadcast.messages.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { broadcasts: { type: array, items: { $ref: "#/components/schemas/Broadcast" } } } } } } }
+    post:
+      operationId: createBroadcast
+      x-permission: broadcast.messages.create
+      summary: Save a draft
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BroadcastInput" } } } }
+      responses:
+        "201": { description: Draft created., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "404": { description: The template does not exist. }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/broadcasts/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getBroadcast
+      x-permission: broadcast.messages.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateBroadcast
+      x-permission: broadcast.messages.create
+      description: Only before sending. A broadcast awaiting approval or approved goes back to draft and needs approval again.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BroadcastInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Already sent or scheduled. }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteBroadcast
+      x-permission: broadcast.messages.create
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Sent or scheduled broadcasts are kept; cancel instead. }
+  /v1/broadcasts/{id}/recipients:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: listRecipients
+      x-permission: broadcast.messages.list
+      summary: Every recipient with its delivery history, and who was left out
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { recipients: { type: array, items: { $ref: "#/components/schemas/Recipient" } }, excluded: { type: array, items: { $ref: "#/components/schemas/Exclusion" } } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/broadcasts/{id}/submit:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: submitBroadcast
+      x-permission: broadcast.messages.create
+      summary: Ask for approval
+      description: Only a draft whose priority needs approval. The send checks apply, except the daily quota (checked again when sending).
+      responses:
+        "200": { description: Awaiting approval., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Not a draft, or its priority needs no approval. }
+        "422": { description: A send check fails. }
+  /v1/broadcasts/{id}/approve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: approveBroadcast
+      x-permission: broadcast.messages.approve
+      requestBody: { required: false, content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
+      responses:
+        "200": { description: Approved., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "403": { description: The caller submitted it. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Not awaiting approval. }
+  /v1/broadcasts/{id}/reject:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: rejectBroadcast
+      x-permission: broadcast.messages.approve
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
+      responses:
+        "200": { description: Back to draft with the review., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "403": { description: The caller submitted it. }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Not awaiting approval. }
+        "422": { description: No comment. }
+  /v1/broadcasts/{id}/send:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: sendBroadcast
+      x-step-up: true
+      x-permission: broadcast.messages.send
+      summary: Send now, or schedule for scheduled_at
+      description: Takes the recipient snapshot. Quiet hours may move the start (held_until).
+      responses:
+        "200": { description: Sending or scheduled., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Already sent, awaiting approval, or its priority needs approval it does not have. }
+        "422": { description: A send check fails. }
+  /v1/broadcasts/{id}/test:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: testBroadcast
+      x-permission: broadcast.messages.create
+      summary: Send the message to one address, to check it
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [channel, to], properties: { channel: { $ref: "#/components/schemas/ChannelKind" }, to: { type: string } } } } } }
+      responses:
+        "200": { description: Sent., content: { application/json: { schema: { $ref: "#/components/schemas/TestResult" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The channel is not connected. }
+        "422": { description: The broadcast does not use the channel, or the address is not valid. }
+  /v1/broadcasts/{id}/cancel:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: cancelBroadcast
+      x-permission: broadcast.messages.send
+      description: While scheduled nothing is sent; while sending, what has not left is cancelled. The broadcast is kept.
+      responses:
+        "200": { description: Cancelled., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Neither scheduled nor sending. }
+  /v1/broadcasts/{id}/retry:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: retryBroadcast
+      x-permission: broadcast.messages.send
+      summary: Send the temporary failures again
+      responses:
+        "200": { description: Retrying., content: { application/json: { schema: { type: object, properties: { retried: { type: integer }, broadcast: { $ref: "#/components/schemas/Broadcast" } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Not sent, nothing retryable, or a channel involved is not connected. }
+  /v1/replies:
+    get:
+      operationId: listReplies
+      x-permission: broadcast.messages.list
+      summary: Replies to broadcasts, newest first
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { replies: { type: array, items: { $ref: "#/components/schemas/Reply" } } } } } } }
+  /v1/replies/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      operationId: updateReply
+      x-permission: broadcast.messages.create
+      summary: Mark a reply handled or open
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [handled], properties: { handled: { type: boolean } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Reply" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/webhooks/simulated:
+    post:
+      operationId: simulatedCallback
+      summary: A simulated provider's receipt or reply (tests and demos)
+      description: |
+        Signed with the service's simulated-callback secret: X-Signature-256: sha256=<hex HMAC-SHA256 of the body>.
+        A reply is matched to the contact's latest message on that channel (or the message ref names); a stop keyword
+        opts the contact out of the channel at once. A status applies to the message ref names. Off without a secret.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { type: string, enum: [reply, status] }
+                channel: { $ref: "#/components/schemas/ChannelKind" }
+                from: { type: string, description: The sender's address on the channel. }
+                text: { type: string }
+                ref: { type: string, description: The provider's message id. }
+                status: { type: string, enum: [sent, delivered, read, failed] }
+                reason: { type: string }
+      responses:
+        "200": { description: Taken; matched tells whether a contact or message was found., content: { application/json: { schema: { type: object, properties: { matched: { type: boolean } } } } } }
+        "401": { description: Bad signature. }
+        "404": { description: Simulated callbacks are not enabled. }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/webhooks/whatsapp:
+    get:
+      operationId: whatsappVerify
+      summary: The WhatsApp Cloud API's subscription handshake
+      description: Answers hub.challenge when hub.verify_token is the configured verify token.
+      security: []
+      parameters:
+        - { name: hub.mode, in: query, schema: { type: string } }
+        - { name: hub.verify_token, in: query, schema: { type: string } }
+        - { name: hub.challenge, in: query, schema: { type: string } }
+      responses:
+        "200": { description: The challenge., content: { text/plain: { schema: { type: string } } } }
+        "403": { description: Verification failed. }
+    post:
+      operationId: whatsappCallback
+      summary: WhatsApp message statuses and incoming messages
+      description: Verified by X-Hub-Signature-256 (HMAC-SHA256 of the body with the Meta app secret).
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: Taken. }
+        "401": { description: Bad signature. }
+        "404": { description: WhatsApp callbacks are not enabled. }
+  /v1/webhooks/sms:
+    post:
+      operationId: smsCallback
+      summary: The SMS gateway's status callbacks and incoming messages (Twilio-style form posts)
+      description: Verified by X-Twilio-Signature (base64 HMAC-SHA1 of the public URL and the sorted form fields, with the SMS channel's api_key).
+      security: []
+      requestBody: { required: true, content: { application/x-www-form-urlencoded: { schema: { type: object } } } }
+      responses:
+        "200": { description: Taken (an empty TwiML response)., content: { text/xml: { schema: { type: string } } } }
+        "401": { description: Bad signature. }
+        "404": { description: SMS callbacks are not enabled. }
+  /v1/webhooks/telegram:
+    post:
+      operationId: telegramCallback
+      summary: Telegram updates (messages to the bot)
+      description: Verified by X-Telegram-Bot-Api-Secret-Token, the secret_token given to setWebhook.
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: Taken. }
+        "401": { description: Bad secret. }
+        "404": { description: Telegram callbacks are not enabled. }

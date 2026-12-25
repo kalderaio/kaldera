@@ -1,0 +1,111 @@
+# Leases are created by the replicas, not kept in Git: ArgoCD would undo every renewal.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infrasound
+  labels: { app.kubernetes.io/name: infrasound, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: infrasound-leader
+  labels: { app.kubernetes.io/name: infrasound, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [infrasound], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: infrasound-leader
+  labels: { app.kubernetes.io/name: infrasound, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: infrasound-leader }
+subjects:
+  - { kind: ServiceAccount, name: infrasound }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infrasound
+  labels: { app.kubernetes.io/name: infrasound, app.kubernetes.io/part-of: kaldera }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector:
+    matchLabels: { app.kubernetes.io/name: infrasound }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: infrasound, app.kubernetes.io/part-of: kaldera }
+    spec:
+      serviceAccountName: infrasound
+      automountServiceAccountToken: true # for its Lease, through the API server
+      terminationGracePeriodSeconds: 40
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: { type: RuntimeDefault } }
+      topologySpreadConstraints:
+      - { maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway,
+          labelSelector: { matchLabels: { app.kubernetes.io/name: infrasound } } }
+      containers:
+      - name: infrasound
+        image: kaldera/infrasound
+        imagePullPolicy: IfNotPresent
+        args: ["serve"]
+        ports: [{ name: http, containerPort: 8126 }]
+        env:
+        - { name: KALDERA_ENV, value: production }
+        - { name: LOG_FORMAT, value: json }
+        - { name: SHUTDOWN_DRAIN_DELAY, value: "10" }
+        - { name: INFRASOUND_ADDR, value: ":8126" }
+        - { name: INFRASOUND_MIGRATE, value: check }
+        - { name: INFRASOUND_IAM_URL, value: "http://iam" }
+        - { name: LEADER_LEASE, value: infrasound }
+        - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+        - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+        - { name: KALDERA_FDSN_URL, value: "http://fdsnws" }
+        - { name: KALDERA_EVENTS_URL, value: "http://events" }
+        - { name: KALDERA_DATA_URL, value: "http://dataapi" }
+        - { name: KALDERA_REGISTRY_URL, value: "http://registry" }
+        - { name: MPLCONFIGDIR, value: /tmp/matplotlib }
+        - { name: HOME, value: /tmp }
+        - name: KALDERA_TOKEN
+          valueFrom: { secretKeyRef: { name: infrasound-service-token, key: token } }
+        - name: INFRASOUND_DATABASE_URL
+          valueFrom: { secretKeyRef: { name: infrasound-database, key: url } }
+        volumeMounts: [{ name: tmp, mountPath: /tmp }]
+        resources:
+          requests: { cpu: "200m", memory: "384Mi" }
+          # A block holds up to an hour of every element of an array, and a camera's two newest stills.
+          limits: { cpu: "2", memory: "1Gi" }
+        readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 5, failureThreshold: 2 }
+        livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10, failureThreshold: 3 }
+        startupProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 2, failureThreshold: 60 }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+      volumes:
+      - { name: tmp, emptyDir: { sizeLimit: "256Mi" } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: infrasound
+  labels: { app.kubernetes.io/name: infrasound, app.kubernetes.io/part-of: kaldera }
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: infrasound }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: infrasound
+  labels: { app.kubernetes.io/name: infrasound, app.kubernetes.io/part-of: kaldera }
+spec:
+  selector:
+    app.kubernetes.io/name: infrasound
+  ports:
+  - name: http
+    port: 80
+    targetPort: http

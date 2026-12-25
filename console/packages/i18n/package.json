@@ -1,0 +1,17 @@
+{
+  "name": "@kalderaio/i18n",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Internationalisation for the console: ICU message catalogs (English, Bahasa Indonesia) and Intl formatting.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "dependencies": {
+    "intl-messageformat": "^12.2.1"
+  }
+}

@@ -1,0 +1,100 @@
+openapi: 3.1.0
+info:
+  title: kaldera wavearchive API
+  version: 0.1.0
+  description: |
+    Status of the waveform archiver, which consumes waveform.mseed.v1 and stores records in the
+    SDS or S3 archive. Both endpoints need a bearer token whose principal has viewer on the platform
+    (wavearchive.archive.read). When the authorization service cannot be reached, they answer 503.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  responses:
+    Unauthorized:
+      description: No valid bearer token.
+    Forbidden:
+      description: The caller's principal lacks viewer on the platform.
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    ArchiveStats:
+      type: object
+      description: Counters since start. The field names are Go's (no JSON tags).
+      properties:
+        Added: { type: integer }
+        Duplicates: { type: integer }
+        Conflicts: { type: integer }
+        Truncated: { type: integer, description: "SDS only: torn tails repaired on open" }
+        Objects: { type: integer, description: "S3 only: objects written" }
+    Watermark:
+      type: object
+      properties:
+        sid: { type: string }
+        records: { type: integer }
+        samples: { type: integer }
+        last_end: { type: string, format: date-time }
+        last_arrival: { type: string, format: date-time }
+        latency_seconds: { type: number }
+        rejected: { type: integer }
+    Usage:
+      type: object
+      properties:
+        backend: { type: string, enum: [sds, s3] }
+        bytes: { type: integer }
+        files: { type: integer, description: Day files (sds) or objects (s3) }
+        by_network: { type: object, additionalProperties: { type: integer } }
+        by_day: { type: object, additionalProperties: { type: integer }, description: '"2026-11-28" to bytes' }
+        disk:
+          type: object
+          description: The filesystem the archive is on; absent for s3.
+          properties:
+            free: { type: integer }
+            total: { type: integer }
+paths:
+  /v1/watermarks:
+    get:
+      operationId: getArchiveWatermarks
+      x-permission: wavearchive.archive.read
+      summary: Per-stream archive watermarks and archive counters
+      responses:
+        "200":
+          description: Watermarks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hop: { type: string, const: archive }
+                  archive: { $ref: "#/components/schemas/ArchiveStats" }
+                  streams: { type: array, items: { $ref: "#/components/schemas/Watermark" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/usage:
+    get:
+      operationId: getArchiveUsage
+      x-permission: wavearchive.archive.read
+      summary: Archive size by network and by day
+      description: Measured at most every ten minutes.
+      responses:
+        "200":
+          description: Usage.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usage" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503":
+          description: The archive could not be measured.
+          content:
+            text/plain:
+              schema: { type: string }

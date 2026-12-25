@@ -1,0 +1,7 @@
+**
+!LICENSE
+!THIRD_PARTY.md
+!platform/sdk/python/kaldera/**
+!services/deformation/app.py
+!services/deformation/deformation/**
+**/__pycache__/**

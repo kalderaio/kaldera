@@ -1,0 +1,85 @@
+# Local demo relationships, seeded by scripts/local/demo.sh (idempotent).
+tuples:
+  # Containment
+  - { user: "platform:kaldera", relation: parent, object: "volcano:volcano1" }
+  - { user: "volcano:volcano1", relation: parent, object: "station:ST01" }
+  - { user: "volcano:volcano1", relation: parent, object: "station:ST02" }
+  - { user: "volcano:volcano1", relation: parent, object: "station:ST03" }
+  - { user: "volcano:volcano1", relation: parent, object: "station:ST04" }
+  - { user: "volcano:volcano1", relation: parent, object: "station:ST05" }
+  - { user: "volcano:volcano1", relation: parent, object: "station:ST06" }
+  - { user: "platform:kaldera", relation: parent, object: "station:GWA" }
+  - { user: "platform:kaldera", relation: parent, object: "station:GWB" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01_00_H_H_E" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01_00_H_H_N" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01_00_H_H_Z" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01__L_O_G" }
+  - { user: "station:ST02", relation: parent, object: "stream:XX_ST02_00_H_H_E" }
+  - { user: "station:ST02", relation: parent, object: "stream:XX_ST02_00_H_H_N" }
+  - { user: "station:ST02", relation: parent, object: "stream:XX_ST02_00_H_H_Z" }
+  - { user: "station:ST02", relation: parent, object: "stream:XX_ST02__L_O_G" }
+  - { user: "station:ST03", relation: parent, object: "stream:XX_ST03_00_H_H_E" }
+  - { user: "station:ST03", relation: parent, object: "stream:XX_ST03_00_H_H_N" }
+  - { user: "station:ST03", relation: parent, object: "stream:XX_ST03_00_H_H_Z" }
+  - { user: "station:ST03", relation: parent, object: "stream:XX_ST03__L_O_G" }
+  - { user: "station:ST04", relation: parent, object: "stream:XX_ST04_00_H_H_E" }
+  - { user: "station:ST04", relation: parent, object: "stream:XX_ST04_00_H_H_N" }
+  - { user: "station:ST04", relation: parent, object: "stream:XX_ST04_00_H_H_Z" }
+  - { user: "station:ST04", relation: parent, object: "stream:XX_ST04__L_O_G" }
+  - { user: "station:ST05", relation: parent, object: "stream:XX_ST05_00_H_H_E" }
+  - { user: "station:ST05", relation: parent, object: "stream:XX_ST05_00_H_H_N" }
+  - { user: "station:ST05", relation: parent, object: "stream:XX_ST05_00_H_H_Z" }
+  - { user: "station:ST05", relation: parent, object: "stream:XX_ST05__L_O_G" }
+  - { user: "station:ST06", relation: parent, object: "stream:XX_ST06_00_H_H_E" }
+  - { user: "station:ST06", relation: parent, object: "stream:XX_ST06_00_H_H_N" }
+  - { user: "station:ST06", relation: parent, object: "stream:XX_ST06_00_H_H_Z" }
+  - { user: "station:ST06", relation: parent, object: "stream:XX_ST06__L_O_G" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01_GN_R_Y_X" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01_CM_Y_I_V" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01_CM_Y_I_T" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01_CM_Y_V_V" }
+  - { user: "station:GWA", relation: parent, object: "stream:XX_GWA__L_Y_C" }
+  - { user: "station:GWB", relation: parent, object: "stream:XX_GWB__L_Y_C" }
+
+  # People
+  - { user: "user:admin@kaldera.local", relation: admin, object: "platform:kaldera" }
+  - { user: "user:operator", relation: admin, object: "platform:kaldera" }
+  - { user: "user:viewer@kaldera.local", relation: viewer, object: "volcano:volcano1" }
+  - { user: "user:viewer@kaldera.local", relation: viewer, object: "catalogue:main" }
+  - { user: "user:viewer@kaldera.local", relation: app_user, object: "platform:kaldera" }
+
+  # Station agents
+  - { user: "device:ST01", relation: device, object: "station:ST01" }
+  - { user: "device:ST02", relation: device, object: "station:ST02" }
+  - { user: "device:ST03", relation: device, object: "station:ST03" }
+  - { user: "device:ST04", relation: device, object: "station:ST04" }
+  - { user: "device:ST05", relation: device, object: "station:ST05" }
+  - { user: "device:ST06", relation: device, object: "station:ST06" }
+  - { user: "device:*", relation: downloader, object: "platform:kaldera" }
+
+  # Gateways
+  - { user: "device:gw-dev-a", relation: writer, object: "station:ST01" }
+  - { user: "device:gw-dev-a", relation: writer, object: "station:ST02" }
+  - { user: "device:gw-dev-a", relation: writer, object: "station:ST03" }
+  - { user: "device:gw-dev-a", relation: writer, object: "station:ST04" }
+  - { user: "device:gw-dev-a", relation: writer, object: "station:ST05" }
+  - { user: "device:gw-dev-a", relation: writer, object: "station:ST06" }
+  - { user: "device:gw-dev-a", relation: writer, object: "station:GWA" }
+  - { user: "device:gw-dev-b", relation: writer, object: "station:ST01" }
+  - { user: "device:gw-dev-b", relation: writer, object: "station:ST02" }
+  - { user: "device:gw-dev-b", relation: writer, object: "station:ST03" }
+  - { user: "device:gw-dev-b", relation: writer, object: "station:ST04" }
+  - { user: "device:gw-dev-b", relation: writer, object: "station:ST05" }
+  - { user: "device:gw-dev-b", relation: writer, object: "station:ST06" }
+  - { user: "device:gw-dev-b", relation: writer, object: "station:GWB" }
+
+  # Built-in services' grants are written by iam authz bootstrap. A sample tenant app reads one station.
+  - { user: "service:sample-app", relation: viewer, object: "station:ST01" }
+
+  # Federation
+  - { user: "service:federation-id-obs1", relation: writer, object: "platform:kaldera" }
+
+  # Reads two stations only (scripts/e2e/twin.sh).
+  - { user: "user:restricted@kaldera.local", relation: viewer, object: "station:ST01" }
+  - { user: "user:restricted@kaldera.local", relation: viewer, object: "station:ST04" }
+  - { user: "user:restricted@kaldera.local", relation: viewer, object: "catalogue:main" }

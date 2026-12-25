@@ -1,0 +1,2466 @@
+{
+ "/api/iam/v1/me": {
+  "principal": "user:admin@kaldera.local",
+  "name": "//iam.kaldera.io/users/admin@kaldera.local",
+  "subject": "admin@kaldera.local",
+  "kind": "user",
+  "expires_at": "2026-11-28T02:52:40Z",
+  "groups": [],
+  "apps": [
+   "*"
+  ]
+ },
+ "/api/iam/v1/users": {
+  "users": [
+   {
+    "email": "admin@kaldera.local",
+    "display_name": "Administrator",
+    "disabled": false,
+    "created_at": "2026-11-28T01:42:52.885102+07:00",
+    "principal": "user:admin@kaldera.local",
+    "name": "//iam.kaldera.io/users/admin@kaldera.local"
+   }
+  ]
+ },
+ "/api/iam/v1/audit": {
+  "events": [
+   {
+    "at": "2026-11-28T01:42:52.885102+07:00",
+    "actor": "bootstrap",
+    "action": "user.create",
+    "target": "admin@kaldera.local",
+    "detail": "admin,geo:restricted,read:*"
+   },
+   {
+    "at": "2026-11-28T02:10:00+07:00",
+    "actor": "admin@kaldera.local",
+    "via": "service:assistant",
+    "action": "token.create",
+    "target": "admin@kaldera.local",
+    "detail": ""
+   }
+  ]
+ },
+ "/api/registry/v1/network": {
+  "organization": {
+   "id": "org-national-agency",
+   "display_name": "National Volcano Agency (development seed)"
+  },
+  "units": [
+   {
+    "id": "unit-observatory",
+    "kind": "observatory",
+    "organization_id": "org-national-agency",
+    "volcano_ids": [
+     "volcano1"
+    ],
+    "display_name": "Sample Observatory"
+   }
+  ],
+  "volcanoes": [
+   {
+    "id": "volcano1",
+    "gvp_number": "999999",
+    "country": "Indonesia",
+    "type": "Stratovolcano",
+    "placement": {
+     "kind": "geo",
+     "lon": 100.4457,
+     "lat": -7.5407,
+     "elevation_m": 2930
+    },
+    "classification": "public",
+    "display_name": "Volcano 1",
+    "name": "//registry.kaldera.io/volcanoes/volcano1"
+   }
+  ],
+  "networks": [
+   {
+    "id": "net-volcano1",
+    "code": "XX",
+    "organization_id": "org-national-agency",
+    "volcano_ids": [
+     "volcano1"
+    ],
+    "classification": "internal",
+    "display_name": "Volcano 1 development network",
+    "name": "//registry.kaldera.io/networks/net-volcano1"
+   }
+  ],
+  "sites": [
+   {
+    "id": "site-kantor-main",
+    "kind": "office",
+    "roles": [
+     "operations-centre",
+     "data-centre",
+     "edge-compute",
+     "depot"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.38,
+     "lat": -7.78,
+     "elevation_m": 120
+    },
+    "classification": "internal",
+    "planned_only": false,
+    "display_name": "Kantor Utama (Main City)",
+    "name": "//registry.kaldera.io/sites/site-kantor-main"
+   },
+   {
+    "id": "site-kantor-ops",
+    "kind": "room",
+    "roles": [],
+    "parent_id": "site-kantor-main",
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "plan": {
+     "floor": "1",
+     "width_m": 10,
+     "depth_m": 7,
+     "use": "operations"
+    },
+    "placement": {
+     "kind": "room",
+     "floor": "1"
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Operations room",
+    "name": "//registry.kaldera.io/sites/site-kantor-ops"
+   },
+   {
+    "id": "site-kantor-server",
+    "kind": "room",
+    "roles": [],
+    "parent_id": "site-kantor-main",
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "plan": {
+     "floor": "1",
+     "width_m": 4,
+     "depth_m": 7,
+     "use": "server"
+    },
+    "placement": {
+     "kind": "room",
+     "x": 10,
+     "floor": "1"
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Server room",
+    "name": "//registry.kaldera.io/sites/site-kantor-server"
+   },
+   {
+    "id": "site-kantor-store",
+    "kind": "room",
+    "roles": [],
+    "parent_id": "site-kantor-main",
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "plan": {
+     "floor": "1",
+     "width_m": 6,
+     "depth_m": 4,
+     "use": "store"
+    },
+    "placement": {
+     "kind": "room",
+     "y": 7,
+     "floor": "1"
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Equipment store",
+    "name": "//registry.kaldera.io/sites/site-kantor-store"
+   },
+   {
+    "id": "site-pos-charlie",
+    "kind": "post",
+    "roles": [
+     "staffed-post",
+     "visual-observation",
+     "instrument-host",
+     "telemetry-hub",
+     "edge-compute",
+     "shelter"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "disciplines": [
+     "visual",
+     "seismic"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.43,
+     "lat": -7.6,
+     "elevation_m": 900
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Pos Pengamatan Charlie",
+    "name": "//registry.kaldera.io/sites/site-pos-charlie"
+   },
+   {
+    "id": "site-pos-delta",
+    "kind": "post",
+    "roles": [
+     "staffed-post",
+     "visual-observation",
+     "instrument-host",
+     "telemetry-hub",
+     "edge-compute",
+     "shelter"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "disciplines": [
+     "visual",
+     "seismic"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.35,
+     "lat": -7.6,
+     "elevation_m": 700
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Pos Pengamatan Delta",
+    "name": "//registry.kaldera.io/sites/site-pos-delta"
+   },
+   {
+    "id": "site-pos-alpha",
+    "kind": "post",
+    "roles": [
+     "staffed-post",
+     "visual-observation",
+     "instrument-host",
+     "telemetry-hub",
+     "edge-compute",
+     "shelter"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "disciplines": [
+     "visual",
+     "seismic"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.38,
+     "lat": -7.53,
+     "elevation_m": 1250
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Pos Pengamatan Alpha",
+    "name": "//registry.kaldera.io/sites/site-pos-alpha"
+   },
+   {
+    "id": "site-pos-bravo",
+    "kind": "post",
+    "roles": [
+     "staffed-post",
+     "visual-observation",
+     "instrument-host",
+     "telemetry-hub",
+     "edge-compute",
+     "shelter"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "disciplines": [
+     "visual",
+     "seismic"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.42,
+     "lat": -7.48,
+     "elevation_m": 1300
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Pos Pengamatan Bravo",
+    "name": "//registry.kaldera.io/sites/site-pos-bravo"
+   },
+   {
+    "id": "site-pos-echo",
+    "kind": "post",
+    "roles": [
+     "staffed-post",
+     "visual-observation",
+     "instrument-host",
+     "telemetry-hub",
+     "edge-compute",
+     "shelter"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "disciplines": [
+     "visual",
+     "seismic"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.47,
+     "lat": -7.5,
+     "elevation_m": 1600
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Pos Pengamatan Echo",
+    "name": "//registry.kaldera.io/sites/site-pos-echo"
+   },
+   {
+    "id": "site-st01",
+    "kind": "station",
+    "roles": [
+     "instrument-host"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "network_code": "XX",
+    "code": "ST01",
+    "disciplines": [
+     "seismic",
+     "deformation"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.4368,
+     "lat": -7.5462,
+     "elevation_m": 2410
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Summit west",
+    "name": "//registry.kaldera.io/sites/site-st01",
+    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST01"
+   },
+   {
+    "id": "site-st02",
+    "kind": "station",
+    "roles": [
+     "instrument-host"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "network_code": "XX",
+    "code": "ST02",
+    "disciplines": [
+     "seismic"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.4621,
+     "lat": -7.5216,
+     "elevation_m": 2280
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Summit east",
+    "name": "//registry.kaldera.io/sites/site-st02",
+    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST02"
+   },
+   {
+    "id": "site-st03",
+    "kind": "station",
+    "roles": [
+     "instrument-host"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "network_code": "XX",
+    "code": "ST03",
+    "disciplines": [
+     "deformation"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.471,
+     "lat": -7.559,
+     "elevation_m": 1900
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Southern flank",
+    "name": "//registry.kaldera.io/sites/site-st03",
+    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST03"
+   },
+   {
+    "id": "site-st04",
+    "kind": "station",
+    "roles": [
+     "instrument-host"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "network_code": "XX",
+    "code": "ST04",
+    "disciplines": [
+     "weather"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.429,
+     "lat": -7.5105,
+     "elevation_m": 1750
+    },
+    "classification": "internal",
+    "planned_only": false,
+    "display_name": "Northern flank",
+    "name": "//registry.kaldera.io/sites/site-st04",
+    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST04"
+   },
+   {
+    "id": "site-st05",
+    "kind": "station",
+    "roles": [
+     "instrument-host"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "network_code": "XX",
+    "code": "ST05",
+    "disciplines": [
+     "seismic"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.455,
+     "lat": -7.585,
+     "elevation_m": 1150
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Gamma valley",
+    "name": "//registry.kaldera.io/sites/site-st05",
+    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST05"
+   },
+   {
+    "id": "site-st06",
+    "kind": "station",
+    "roles": [
+     "instrument-host"
+    ],
+    "owner_unit_id": "unit-observatory",
+    "monitors": [
+     "volcano1"
+    ],
+    "network_code": "XX",
+    "code": "ST06",
+    "disciplines": [
+     "seismic"
+    ],
+    "placement": {
+     "kind": "geo",
+     "lon": 100.41,
+     "lat": -7.575,
+     "elevation_m": 1100
+    },
+    "classification": "restricted",
+    "planned_only": false,
+    "display_name": "Beta valley",
+    "name": "//registry.kaldera.io/sites/site-st06",
+    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST06"
+   }
+  ],
+  "instruments": [
+   {
+    "id": "ins-st01-seis",
+    "site_id": "site-st01",
+    "kind": "seismometer",
+    "model": "Demo broadband 120 s",
+    "serial": "BB-0101",
+    "placement": {
+     "kind": "local"
+    },
+    "name": "//registry.kaldera.io/instruments/ins-st01-seis"
+   },
+   {
+    "id": "ins-st01-tilt",
+    "site_id": "site-st01",
+    "kind": "tiltmeter",
+    "model": "Demo two-axis tilt",
+    "serial": "TL-0101",
+    "placement": {
+     "kind": "local",
+     "x": 1.5
+    },
+    "name": "//registry.kaldera.io/instruments/ins-st01-tilt"
+   },
+   {
+    "id": "ins-st01-batt",
+    "site_id": "site-st01",
+    "kind": "battery",
+    "model": "Demo 24 V monitor",
+    "serial": "PW-0101",
+    "placement": {
+     "kind": "local",
+     "y": 2
+    },
+    "name": "//registry.kaldera.io/instruments/ins-st01-batt"
+   },
+   {
+    "id": "ins-st02-seis",
+    "site_id": "site-st02",
+    "kind": "seismometer",
+    "model": "Demo short-period",
+    "serial": "SP-0201",
+    "placement": {
+     "kind": "local"
+    },
+    "name": "//registry.kaldera.io/instruments/ins-st02-seis"
+   },
+   {
+    "id": "ins-st02-batt",
+    "site_id": "site-st02",
+    "kind": "battery",
+    "model": "Demo 24 V monitor",
+    "serial": "PW-0201",
+    "placement": {
+     "kind": "local",
+     "y": 2
+    },
+    "name": "//registry.kaldera.io/instruments/ins-st02-batt"
+   }
+  ],
+  "sensor_channels": [
+   {
+    "id": "ch-st01-hhz",
+    "instrument_id": "ins-st01-seis",
+    "location": "00",
+    "code": "HHZ",
+    "unit": "count",
+    "telemetry_channel_id": "seismic-rms",
+    "sample_rate_hz": 100
+   },
+   {
+    "id": "ch-st01-lx",
+    "instrument_id": "ins-st01-tilt",
+    "location": "00",
+    "code": "LX",
+    "unit": "urad",
+    "telemetry_channel_id": "tilt-x",
+    "sample_rate_hz": 1
+   },
+   {
+    "id": "ch-st01-ly",
+    "instrument_id": "ins-st01-tilt",
+    "location": "00",
+    "code": "LY",
+    "unit": "urad",
+    "telemetry_channel_id": "tilt-y",
+    "sample_rate_hz": 1
+   },
+   {
+    "id": "ch-st01-bat",
+    "instrument_id": "ins-st01-batt",
+    "location": "00",
+    "code": "BAT",
+    "unit": "V",
+    "telemetry_channel_id": "battery-v",
+    "sample_rate_hz": 0.1
+   },
+   {
+    "id": "ch-st02-hhz",
+    "instrument_id": "ins-st02-seis",
+    "location": "00",
+    "code": "EHZ",
+    "unit": "count",
+    "telemetry_channel_id": "seismic-rms",
+    "sample_rate_hz": 100
+   },
+   {
+    "id": "ch-st02-bat",
+    "instrument_id": "ins-st02-batt",
+    "location": "00",
+    "code": "BAT",
+    "unit": "V",
+    "telemetry_channel_id": "battery-v",
+    "sample_rate_hz": 0.1
+   }
+  ],
+  "links": [
+   {
+    "id": "link-st01",
+    "kind": "radio",
+    "from_site_id": "site-st01",
+    "to_site_id": "site-pos-alpha",
+    "name": "//registry.kaldera.io/links/link-st01"
+   },
+   {
+    "id": "link-st02",
+    "kind": "radio",
+    "from_site_id": "site-st02",
+    "to_site_id": "site-pos-echo",
+    "name": "//registry.kaldera.io/links/link-st02"
+   },
+   {
+    "id": "link-st03",
+    "kind": "radio",
+    "from_site_id": "site-st03",
+    "to_site_id": "site-pos-charlie",
+    "name": "//registry.kaldera.io/links/link-st03"
+   },
+   {
+    "id": "link-st04",
+    "kind": "radio",
+    "from_site_id": "site-st04",
+    "to_site_id": "site-pos-alpha",
+    "name": "//registry.kaldera.io/links/link-st04"
+   },
+   {
+    "id": "link-st05",
+    "kind": "radio",
+    "from_site_id": "site-st05",
+    "to_site_id": "site-pos-charlie",
+    "name": "//registry.kaldera.io/links/link-st05"
+   },
+   {
+    "id": "link-st06",
+    "kind": "radio",
+    "from_site_id": "site-st06",
+    "to_site_id": "site-pos-delta",
+    "name": "//registry.kaldera.io/links/link-st06"
+   },
+   {
+    "id": "link-charlie",
+    "kind": "radio",
+    "from_site_id": "site-pos-charlie",
+    "to_site_id": "site-kantor-main",
+    "name": "//registry.kaldera.io/links/link-charlie"
+   },
+   {
+    "id": "link-delta",
+    "kind": "cellular",
+    "from_site_id": "site-pos-delta",
+    "to_site_id": "site-kantor-main",
+    "name": "//registry.kaldera.io/links/link-delta"
+   },
+   {
+    "id": "link-alpha",
+    "kind": "radio",
+    "from_site_id": "site-pos-alpha",
+    "to_site_id": "site-kantor-main",
+    "name": "//registry.kaldera.io/links/link-alpha"
+   },
+   {
+    "id": "link-bravo",
+    "kind": "radio",
+    "from_site_id": "site-pos-bravo",
+    "to_site_id": "site-kantor-main",
+    "name": "//registry.kaldera.io/links/link-bravo"
+   },
+   {
+    "id": "link-echo",
+    "kind": "cellular",
+    "from_site_id": "site-pos-echo",
+    "to_site_id": "site-kantor-main",
+    "name": "//registry.kaldera.io/links/link-echo"
+   }
+  ],
+  "assets": [
+   {
+    "id": "ast-srv-01",
+    "asset_tag": "AST-0001",
+    "kind": "server",
+    "model": "Demo 2U compute",
+    "serial": "SRV-771",
+    "lifecycle": "installed",
+    "site_id": "site-kantor-server",
+    "placement": {
+     "kind": "room",
+     "x": 1,
+     "y": 1
+    },
+    "name": "//registry.kaldera.io/assets/ast-srv-01"
+   },
+   {
+    "id": "ast-radio-01",
+    "asset_tag": "AST-0002",
+    "kind": "radio_base",
+    "model": "Demo base radio",
+    "serial": "RB-330",
+    "lifecycle": "installed",
+    "site_id": "site-kantor-server",
+    "placement": {
+     "kind": "room",
+     "x": 2.5,
+     "y": 4
+    },
+    "name": "//registry.kaldera.io/assets/ast-radio-01"
+   },
+   {
+    "id": "ast-mon-01",
+    "asset_tag": "AST-0003",
+    "kind": "monitor",
+    "model": "Demo 27 inch display",
+    "serial": "MN-118",
+    "lifecycle": "installed",
+    "site_id": "site-kantor-ops",
+    "placement": {
+     "kind": "room",
+     "x": 2,
+     "y": 5
+    },
+    "name": "//registry.kaldera.io/assets/ast-mon-01"
+   },
+   {
+    "id": "ast-mon-02",
+    "asset_tag": "AST-0004",
+    "kind": "monitor",
+    "model": "Demo 27 inch display",
+    "serial": "MN-119",
+    "lifecycle": "installed",
+    "site_id": "site-kantor-ops",
+    "placement": {
+     "kind": "room",
+     "x": 5,
+     "y": 5
+    },
+    "name": "//registry.kaldera.io/assets/ast-mon-02"
+   },
+   {
+    "id": "ast-spare-seis",
+    "asset_tag": "AST-0005",
+    "kind": "seismometer",
+    "model": "Demo broadband 120 s",
+    "serial": "BB-0102",
+    "lifecycle": "in_stock",
+    "placement": {
+     "kind": "storage",
+     "store": "Store B"
+    },
+    "name": "//registry.kaldera.io/assets/ast-spare-seis"
+   },
+   {
+    "id": "ast-tilt-st01",
+    "asset_tag": "AST-0006",
+    "kind": "tiltmeter",
+    "model": "Demo two-axis tilt",
+    "serial": "TL-0101",
+    "lifecycle": "installed",
+    "site_id": "site-st01",
+    "placement": {
+     "kind": "local",
+     "x": 1.5
+    },
+    "name": "//registry.kaldera.io/assets/ast-tilt-st01"
+   },
+   {
+    "id": "ast-cam-alpha",
+    "asset_tag": "AST-0007",
+    "kind": "camera",
+    "model": "Demo crater camera",
+    "serial": "CM-0301",
+    "lifecycle": "installed",
+    "site_id": "site-pos-alpha",
+    "placement": {
+     "kind": "local",
+     "x": 3,
+     "y": 1
+    },
+    "name": "//registry.kaldera.io/assets/ast-cam-alpha"
+   }
+  ]
+ },
+ "/api/registry/v1/changes": {
+  "events": []
+ },
+ "/api/registry/v1/changes/verify": {
+  "intact": true
+ },
+ "/api/data/v1/catalog": {
+  "apps": [
+   {
+    "name": "rsam",
+    "owner": "observatory-analysts",
+    "language": "python",
+    "entry": "app.py",
+    "layer": "applications",
+    "inputs": {
+     "streams": [
+      {
+       "channel": "HHZ"
+      }
+     ]
+    },
+    "outputs": {
+     "streams": [
+      {
+       "location": "RS",
+       "channel": "UXZ"
+      }
+     ]
+    },
+    "permissions": [
+     "fdsnws.stations.read",
+     "fdsnws.streams.read",
+     "ingest.streams.append"
+    ],
+    "freshness": "3m",
+    "source": "services/rsam/service.yaml"
+   }
+  ]
+ },
+ "/api/device/v1/stations/status": {
+  "checked_at": "2026-11-27T18:52:34.287899Z",
+  "stations": [
+   {
+    "station_id": "ST01",
+    "status": "online",
+    "last_seen": "2026-11-27T18:52:32.305376Z",
+    "pending_bytes": 569,
+    "agent_version": "0.1.0",
+    "desired_version": 1,
+    "channels": [
+     {
+      "id": "tilt-x",
+      "unit": "urad"
+     },
+     {
+      "id": "tilt-y",
+      "unit": "urad"
+     },
+     {
+      "id": "battery-v",
+      "unit": "V"
+     },
+     {
+      "id": "seismic-rms",
+      "unit": "count"
+     }
+    ],
+    "sample_interval_ms": 500,
+    "name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST01"
+   },
+   {
+    "station_id": "ST02",
+    "status": "never_seen",
+    "last_seen": "0001-01-01T00:00:00Z",
+    "pending_bytes": 0,
+    "desired_version": 0,
+    "channels": [
+     {
+      "id": "tilt-x",
+      "unit": "urad"
+     },
+     {
+      "id": "tilt-y",
+      "unit": "urad"
+     },
+     {
+      "id": "battery-v",
+      "unit": "V"
+     },
+     {
+      "id": "seismic-rms",
+      "unit": "count"
+     }
+    ],
+    "sample_interval_ms": 1000,
+    "name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST02"
+   }
+  ]
+ },
+ "/api/device/v1/gateways": {
+  "gateways": [
+   {
+    "id": "gw-dev-a",
+    "received_at": "2026-11-27T18:52:31.977826Z",
+    "online": true,
+    "status": {
+     "gateway_id": "gw-dev-a",
+     "scream_addr": "127.0.0.1:15670",
+     "scream_name": "screamsim",
+     "conditions": [
+      {
+       "type": "PlatformReachable",
+       "status": true,
+       "since": "2026-11-27T18:51:06.483625Z"
+      },
+      {
+       "type": "ScreamConnected",
+       "status": true,
+       "since": "2026-11-27T18:47:11.956455Z"
+      }
+     ],
+     "counters": {
+      "packets_live": 6235,
+      "packets_recovered": 61,
+      "duplicate_live": 0,
+      "decode_errors": 0,
+      "status_blocks": 224,
+      "other_blocks": 0,
+      "unmapped_blocks": 319,
+      "records_buffered": 5979,
+      "records_uploaded": 5969,
+      "gaps_detected": 60,
+      "blocks_lost": 0,
+      "sequence_resets": 1,
+      "upload_failures": 2,
+      "reconnects": 0,
+      "canary_records": 34
+     },
+     "pending_recovery": 1,
+     "last_live_seq": 6360,
+     "buffer_pending_bytes": 2871,
+     "streams": [
+      {
+       "sid": "FDSN:XX_GWA__L_Y_C",
+       "records": 34,
+       "samples": 340,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.142378Z",
+       "latency_seconds": 1.142378
+      },
+      {
+       "sid": "FDSN:XX_ST01_00_H_H_E",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.896725Z",
+       "latency_seconds": -0.093275
+      },
+      {
+       "sid": "FDSN:XX_ST01_00_H_H_N",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:30.895884Z",
+       "latency_seconds": -0.094116
+      },
+      {
+       "sid": "FDSN:XX_ST01_00_H_H_Z",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.888856Z",
+       "latency_seconds": -0.101144
+      },
+      {
+       "sid": "FDSN:XX_ST01__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.161967Z",
+       "latency_seconds": 1.161967
+      },
+      {
+       "sid": "FDSN:XX_ST02_00_H_H_E",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.92177Z",
+       "latency_seconds": -0.06823
+      },
+      {
+       "sid": "FDSN:XX_ST02_00_H_H_N",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.91378Z",
+       "latency_seconds": -0.07622
+      },
+      {
+       "sid": "FDSN:XX_ST02_00_H_H_Z",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.903749Z",
+       "latency_seconds": -0.086251
+      },
+      {
+       "sid": "FDSN:XX_ST02__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.167383Z",
+       "latency_seconds": 1.167383
+      },
+      {
+       "sid": "FDSN:XX_ST03_00_H_H_E",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.948852Z",
+       "latency_seconds": -0.041148
+      },
+      {
+       "sid": "FDSN:XX_ST03_00_H_H_N",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.940663Z",
+       "latency_seconds": -0.049337
+      },
+      {
+       "sid": "FDSN:XX_ST03_00_H_H_Z",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.933753Z",
+       "latency_seconds": -0.056247
+      },
+      {
+       "sid": "FDSN:XX_ST03__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.174896Z",
+       "latency_seconds": 1.174896
+      },
+      {
+       "sid": "FDSN:XX_ST04_00_H_H_E",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.976185Z",
+       "latency_seconds": -0.013815
+      },
+      {
+       "sid": "FDSN:XX_ST04_00_H_H_N",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.966648Z",
+       "latency_seconds": -0.023352
+      },
+      {
+       "sid": "FDSN:XX_ST04_00_H_H_Z",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.956947Z",
+       "latency_seconds": -0.033053
+      },
+      {
+       "sid": "FDSN:XX_ST04__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.19935Z",
+       "latency_seconds": 1.19935
+      },
+      {
+       "sid": "FDSN:XX_ST05_00_H_H_E",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.011897Z",
+       "latency_seconds": 0.021897
+      },
+      {
+       "sid": "FDSN:XX_ST05_00_H_H_N",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.005872Z",
+       "latency_seconds": 0.015872
+      },
+      {
+       "sid": "FDSN:XX_ST05_00_H_H_Z",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:30.993851Z",
+       "latency_seconds": 0.003851
+      },
+      {
+       "sid": "FDSN:XX_ST05__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.20372Z",
+       "latency_seconds": 1.2037200000000001
+      },
+      {
+       "sid": "FDSN:XX_ST06_00_H_H_E",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.037896Z",
+       "latency_seconds": 0.047896
+      },
+      {
+       "sid": "FDSN:XX_ST06_00_H_H_N",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.030781Z",
+       "latency_seconds": 0.040781
+      },
+      {
+       "sid": "FDSN:XX_ST06_00_H_H_Z",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.022836Z",
+       "latency_seconds": 0.032836
+      },
+      {
+       "sid": "FDSN:XX_ST06__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.218347Z",
+       "latency_seconds": 1.218347
+      }
+     ],
+     "unmapped": [
+      {
+       "system_id": "DL2499",
+       "stream_id": "XTRA00",
+       "kind": "status",
+       "sample_rate": 0,
+       "blocks": 32,
+       "first": "2026-11-27T18:47:19Z",
+       "last": "2026-11-27T18:52:29Z"
+      },
+      {
+       "system_id": "DL2499",
+       "stream_id": "XTRAZ2",
+       "kind": "data",
+       "sample_rate": 100,
+       "blocks": 319,
+       "first": "2026-11-27T18:47:12Z",
+       "last": "2026-11-27T18:52:30Z"
+      }
+     ],
+     "status_text": {
+      "DL2401": "screamsim status DL2401 second 320: GPS locked",
+      "DL2402": "screamsim status DL2402 second 320: GPS locked",
+      "DL2403": "screamsim status DL2403 second 320: GPS locked",
+      "DL2404": "screamsim status DL2404 second 320: GPS locked",
+      "DL2405": "screamsim status DL2405 second 320: GPS locked",
+      "DL2406": "screamsim status DL2406 second 320: GPS locked",
+      "DL2499": "screamsim status DL2499 second 320: GPS locked"
+     }
+    },
+    "name": "//device.kaldera.io/gateways/gw-dev-a"
+   },
+   {
+    "id": "gw-dev-b",
+    "received_at": "2026-11-27T18:52:31.98281Z",
+    "online": true,
+    "status": {
+     "gateway_id": "gw-dev-b",
+     "scream_addr": "127.0.0.1:15670",
+     "scream_name": "screamsim",
+     "conditions": [
+      {
+       "type": "PlatformReachable",
+       "status": true,
+       "since": "2026-11-27T18:51:06.488636Z"
+      },
+      {
+       "type": "ScreamConnected",
+       "status": true,
+       "since": "2026-11-27T18:47:11.965758Z"
+      }
+     ],
+     "counters": {
+      "packets_live": 6233,
+      "packets_recovered": 62,
+      "duplicate_live": 0,
+      "decode_errors": 0,
+      "status_blocks": 224,
+      "other_blocks": 0,
+      "unmapped_blocks": 319,
+      "records_buffered": 5978,
+      "records_uploaded": 5970,
+      "gaps_detected": 60,
+      "blocks_lost": 0,
+      "sequence_resets": 1,
+      "upload_failures": 2,
+      "reconnects": 0,
+      "canary_records": 34
+     },
+     "pending_recovery": 0,
+     "last_live_seq": 6358,
+     "buffer_pending_bytes": 2871,
+     "streams": [
+      {
+       "sid": "FDSN:XX_GWB__L_Y_C",
+       "records": 34,
+       "samples": 340,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.108405Z",
+       "latency_seconds": 1.108405
+      },
+      {
+       "sid": "FDSN:XX_ST01_00_H_H_E",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.90085Z",
+       "latency_seconds": -0.08915
+      },
+      {
+       "sid": "FDSN:XX_ST01_00_H_H_N",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.963359Z",
+       "latency_seconds": -0.026641
+      },
+      {
+       "sid": "FDSN:XX_ST01_00_H_H_Z",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.892777Z",
+       "latency_seconds": -0.097223
+      },
+      {
+       "sid": "FDSN:XX_ST01__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.112675Z",
+       "latency_seconds": 1.112675
+      },
+      {
+       "sid": "FDSN:XX_ST02_00_H_H_E",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.92579Z",
+       "latency_seconds": -0.06421
+      },
+      {
+       "sid": "FDSN:XX_ST02_00_H_H_N",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.91776Z",
+       "latency_seconds": -0.07224
+      },
+      {
+       "sid": "FDSN:XX_ST02_00_H_H_Z",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.910656Z",
+       "latency_seconds": -0.079344
+      },
+      {
+       "sid": "FDSN:XX_ST02__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.121456Z",
+       "latency_seconds": 1.121456
+      },
+      {
+       "sid": "FDSN:XX_ST03_00_H_H_E",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.953042Z",
+       "latency_seconds": -0.036958
+      },
+      {
+       "sid": "FDSN:XX_ST03_00_H_H_N",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.944805Z",
+       "latency_seconds": -0.045195
+      },
+      {
+       "sid": "FDSN:XX_ST03_00_H_H_Z",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.937794Z",
+       "latency_seconds": -0.052206
+      },
+      {
+       "sid": "FDSN:XX_ST03__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.145391Z",
+       "latency_seconds": 1.145391
+      },
+      {
+       "sid": "FDSN:XX_ST04_00_H_H_E",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:30.973862Z",
+       "latency_seconds": -0.016138
+      },
+      {
+       "sid": "FDSN:XX_ST04_00_H_H_N",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:30.965814Z",
+       "latency_seconds": -0.024186
+      },
+      {
+       "sid": "FDSN:XX_ST04_00_H_H_Z",
+       "records": 320,
+       "samples": 32000,
+       "last_end": "2026-11-27T18:52:31.99Z",
+       "last_arrival": "2026-11-27T18:52:31.969163Z",
+       "latency_seconds": -0.020837
+      },
+      {
+       "sid": "FDSN:XX_ST04__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.153409Z",
+       "latency_seconds": 1.153409
+      },
+      {
+       "sid": "FDSN:XX_ST05_00_H_H_E",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.008836Z",
+       "latency_seconds": 0.018836
+      },
+      {
+       "sid": "FDSN:XX_ST05_00_H_H_N",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:30.997896Z",
+       "latency_seconds": 0.007896
+      },
+      {
+       "sid": "FDSN:XX_ST05_00_H_H_Z",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:30.985794Z",
+       "latency_seconds": -0.004206
+      },
+      {
+       "sid": "FDSN:XX_ST05__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.160595Z",
+       "latency_seconds": 1.160595
+      },
+      {
+       "sid": "FDSN:XX_ST06_00_H_H_E",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.041816Z",
+       "latency_seconds": 0.051816
+      },
+      {
+       "sid": "FDSN:XX_ST06_00_H_H_N",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.02684Z",
+       "latency_seconds": 0.03684
+      },
+      {
+       "sid": "FDSN:XX_ST06_00_H_H_Z",
+       "records": 319,
+       "samples": 31900,
+       "last_end": "2026-11-27T18:52:30.99Z",
+       "last_arrival": "2026-11-27T18:52:31.015907Z",
+       "latency_seconds": 0.025907
+      },
+      {
+       "sid": "FDSN:XX_ST06__L_O_G",
+       "records": 32,
+       "samples": 0,
+       "last_end": "2026-11-27T18:52:29Z",
+       "last_arrival": "2026-11-27T18:52:30.180368Z",
+       "latency_seconds": 1.180368
+      }
+     ],
+     "unmapped": [
+      {
+       "system_id": "DL2499",
+       "stream_id": "XTRA00",
+       "kind": "status",
+       "sample_rate": 0,
+       "blocks": 32,
+       "first": "2026-11-27T18:47:19Z",
+       "last": "2026-11-27T18:52:29Z"
+      },
+      {
+       "system_id": "DL2499",
+       "stream_id": "XTRAZ2",
+       "kind": "data",
+       "sample_rate": 100,
+       "blocks": 319,
+       "first": "2026-11-27T18:47:12Z",
+       "last": "2026-11-27T18:52:30Z"
+      }
+     ],
+     "status_text": {
+      "DL2401": "screamsim status DL2401 second 320: GPS locked",
+      "DL2402": "screamsim status DL2402 second 320: GPS locked",
+      "DL2403": "screamsim status DL2403 second 320: GPS locked",
+      "DL2404": "screamsim status DL2404 second 320: GPS locked",
+      "DL2405": "screamsim status DL2405 second 320: GPS locked",
+      "DL2406": "screamsim status DL2406 second 320: GPS locked",
+      "DL2499": "screamsim status DL2499 second 320: GPS locked"
+     }
+    },
+    "name": "//device.kaldera.io/gateways/gw-dev-b"
+   }
+  ]
+ },
+ "/api/device/v1/stations/ST01/desired-state": {
+  "station_id": "ST01",
+  "version": 1,
+  "sample_interval_ms": 500,
+  "channels": [
+   {
+    "id": "tilt-x",
+    "unit": "urad"
+   },
+   {
+    "id": "tilt-y",
+    "unit": "urad"
+   },
+   {
+    "id": "battery-v",
+    "unit": "V"
+   },
+   {
+    "id": "seismic-rms",
+    "unit": "count"
+   }
+  ],
+  "name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST01"
+ },
+ "/api/fdsnws/v1/streams": {
+  "streams": [
+   {
+    "sid": "FDSN:XX_GWA__L_Y_C",
+    "network": "XX",
+    "station": "GWA",
+    "location": "",
+    "channel": "LYC",
+    "kind": "waveform",
+    "sample_rate": 1,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_GWB__L_Y_C",
+    "network": "XX",
+    "station": "GWB",
+    "location": "",
+    "channel": "LYC",
+    "kind": "waveform",
+    "sample_rate": 1,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_E",
+    "network": "XX",
+    "station": "ST01",
+    "location": "00",
+    "channel": "HHE",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_N",
+    "network": "XX",
+    "station": "ST01",
+    "location": "00",
+    "channel": "HHN",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_Z",
+    "network": "XX",
+    "station": "ST01",
+    "location": "00",
+    "channel": "HHZ",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST01_RS_U_X_Z",
+    "network": "XX",
+    "station": "ST01",
+    "location": "RS",
+    "channel": "UXZ",
+    "kind": "scalar",
+    "sample_rate": 0.016666666666666666,
+    "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)"
+   },
+   {
+    "sid": "FDSN:XX_ST01__L_O_G",
+    "network": "XX",
+    "station": "ST01",
+    "location": "",
+    "channel": "LOG",
+    "kind": "log",
+    "sample_rate": 0,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_E",
+    "network": "XX",
+    "station": "ST02",
+    "location": "00",
+    "channel": "HHE",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_N",
+    "network": "XX",
+    "station": "ST02",
+    "location": "00",
+    "channel": "HHN",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_Z",
+    "network": "XX",
+    "station": "ST02",
+    "location": "00",
+    "channel": "HHZ",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST02_RS_U_X_Z",
+    "network": "XX",
+    "station": "ST02",
+    "location": "RS",
+    "channel": "UXZ",
+    "kind": "scalar",
+    "sample_rate": 0.016666666666666666,
+    "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)"
+   },
+   {
+    "sid": "FDSN:XX_ST02__L_O_G",
+    "network": "XX",
+    "station": "ST02",
+    "location": "",
+    "channel": "LOG",
+    "kind": "log",
+    "sample_rate": 0,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_E",
+    "network": "XX",
+    "station": "ST03",
+    "location": "00",
+    "channel": "HHE",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_N",
+    "network": "XX",
+    "station": "ST03",
+    "location": "00",
+    "channel": "HHN",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_Z",
+    "network": "XX",
+    "station": "ST03",
+    "location": "00",
+    "channel": "HHZ",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST03_RS_U_X_Z",
+    "network": "XX",
+    "station": "ST03",
+    "location": "RS",
+    "channel": "UXZ",
+    "kind": "scalar",
+    "sample_rate": 0.016666666666666666,
+    "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)"
+   },
+   {
+    "sid": "FDSN:XX_ST03__L_O_G",
+    "network": "XX",
+    "station": "ST03",
+    "location": "",
+    "channel": "LOG",
+    "kind": "log",
+    "sample_rate": 0,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_E",
+    "network": "XX",
+    "station": "ST04",
+    "location": "00",
+    "channel": "HHE",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_N",
+    "network": "XX",
+    "station": "ST04",
+    "location": "00",
+    "channel": "HHN",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_Z",
+    "network": "XX",
+    "station": "ST04",
+    "location": "00",
+    "channel": "HHZ",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST04_RS_U_X_Z",
+    "network": "XX",
+    "station": "ST04",
+    "location": "RS",
+    "channel": "UXZ",
+    "kind": "scalar",
+    "sample_rate": 0.016666666666666666,
+    "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)"
+   },
+   {
+    "sid": "FDSN:XX_ST04__L_O_G",
+    "network": "XX",
+    "station": "ST04",
+    "location": "",
+    "channel": "LOG",
+    "kind": "log",
+    "sample_rate": 0,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_E",
+    "network": "XX",
+    "station": "ST05",
+    "location": "00",
+    "channel": "HHE",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_N",
+    "network": "XX",
+    "station": "ST05",
+    "location": "00",
+    "channel": "HHN",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_Z",
+    "network": "XX",
+    "station": "ST05",
+    "location": "00",
+    "channel": "HHZ",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST05_RS_U_X_Z",
+    "network": "XX",
+    "station": "ST05",
+    "location": "RS",
+    "channel": "UXZ",
+    "kind": "scalar",
+    "sample_rate": 0.016666666666666666,
+    "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)"
+   },
+   {
+    "sid": "FDSN:XX_ST05__L_O_G",
+    "network": "XX",
+    "station": "ST05",
+    "location": "",
+    "channel": "LOG",
+    "kind": "log",
+    "sample_rate": 0,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_E",
+    "network": "XX",
+    "station": "ST06",
+    "location": "00",
+    "channel": "HHE",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_N",
+    "network": "XX",
+    "station": "ST06",
+    "location": "00",
+    "channel": "HHN",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_Z",
+    "network": "XX",
+    "station": "ST06",
+    "location": "00",
+    "channel": "HHZ",
+    "kind": "waveform",
+    "sample_rate": 100,
+    "sensor": ""
+   }
+  ]
+ },
+ "/api/health/v1/health": {
+  "at": "2026-11-27T18:52:29.010907Z",
+  "healthy": true,
+  "incidents": [],
+  "incidents_by_layer": {},
+  "streams": [
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_Z",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_N",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_E",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_Z",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_N",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_E",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_Z",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_N",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_E",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_Z",
+    "gateway_last_end": "2026-11-27T18:52:21.99Z",
+    "ingest_last_end": "2026-11-27T18:52:28.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_N",
+    "gateway_last_end": "2026-11-27T18:52:20.99Z",
+    "ingest_last_end": "2026-11-27T18:52:27.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_E",
+    "gateway_last_end": "2026-11-27T18:52:20.99Z",
+    "ingest_last_end": "2026-11-27T18:52:27.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_Z",
+    "gateway_last_end": "2026-11-27T18:52:20.99Z",
+    "ingest_last_end": "2026-11-27T18:52:27.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_N",
+    "gateway_last_end": "2026-11-27T18:52:20.99Z",
+    "ingest_last_end": "2026-11-27T18:52:27.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_E",
+    "gateway_last_end": "2026-11-27T18:52:20.99Z",
+    "ingest_last_end": "2026-11-27T18:52:27.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_Z",
+    "gateway_last_end": "2026-11-27T18:52:20.99Z",
+    "ingest_last_end": "2026-11-27T18:52:27.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_N",
+    "gateway_last_end": "2026-11-27T18:52:20.99Z",
+    "ingest_last_end": "2026-11-27T18:52:27.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_E",
+    "gateway_last_end": "2026-11-27T18:52:20.99Z",
+    "ingest_last_end": "2026-11-27T18:52:27.99Z",
+    "archive_last_end": "2026-11-27T18:52:27.99Z"
+   }
+  ],
+  "open": []
+ },
+ "/api/health/v1/incidents/history": {
+  "incidents": []
+ },
+ "/api/ingest/v1/waveforms/watermarks": {
+  "hop": "ingest",
+  "streams": [
+   {
+    "sid": "FDSN:XX_GWA__L_Y_C",
+    "records": 9,
+    "samples": 90,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.167783Z",
+    "latency_seconds": 1.167783,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_GWB__L_Y_C",
+    "records": 9,
+    "samples": 90,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.139116Z",
+    "latency_seconds": 1.139116,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_E",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_N",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_Z",
+    "records": 832,
+    "samples": 83200,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01_RS_U_X_Z",
+    "records": 1,
+    "samples": 1,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:42.840452Z",
+    "latency_seconds": 162.840452,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01__L_O_G",
+    "records": 18,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.139116Z",
+    "latency_seconds": 1.139116,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_E",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_N",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_Z",
+    "records": 832,
+    "samples": 83200,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02_RS_U_X_Z",
+    "records": 1,
+    "samples": 1,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:42.854714Z",
+    "latency_seconds": 162.854714,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02__L_O_G",
+    "records": 18,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.139116Z",
+    "latency_seconds": 1.139116,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_E",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_N",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_Z",
+    "records": 832,
+    "samples": 83200,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03_RS_U_X_Z",
+    "records": 1,
+    "samples": 1,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:42.866952Z",
+    "latency_seconds": 162.866952,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03__L_O_G",
+    "records": 18,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.17163Z",
+    "latency_seconds": 1.17163,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_E",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_N",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_Z",
+    "records": 832,
+    "samples": 83200,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04_RS_U_X_Z",
+    "records": 1,
+    "samples": 1,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:42.881579Z",
+    "latency_seconds": 162.881579,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04__L_O_G",
+    "records": 18,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.17163Z",
+    "latency_seconds": 1.17163,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_E",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.037076Z",
+    "latency_seconds": 0.047076,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_N",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006183Z",
+    "latency_seconds": 0.016183,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_Z",
+    "records": 832,
+    "samples": 83200,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.006247Z",
+    "latency_seconds": 0.016247,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05_RS_U_X_Z",
+    "records": 1,
+    "samples": 1,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:42.896726Z",
+    "latency_seconds": 162.896726,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05__L_O_G",
+    "records": 18,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.17163Z",
+    "latency_seconds": 1.17163,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_E",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.076902Z",
+    "latency_seconds": 0.086902,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_N",
+    "records": 180,
+    "samples": 18000,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.049985Z",
+    "latency_seconds": 0.059985,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_Z",
+    "records": 832,
+    "samples": 83200,
+    "last_end": "2026-11-27T18:52:33.99Z",
+    "last_arrival": "2026-11-27T18:52:34.049985Z",
+    "latency_seconds": 0.059985,
+    "rejected": 0
+   }
+  ]
+ },
+ "/api/wavearchive/v1/watermarks": {
+  "archive": {
+   "Added": 6981,
+   "Duplicates": 9005,
+   "Conflicts": 0,
+   "Truncated": 0
+  },
+  "hop": "archive",
+  "streams": [
+   {
+    "sid": "FDSN:XX_GWA__L_Y_C",
+    "records": 34,
+    "samples": 340,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.854382Z",
+    "latency_seconds": 1.854382,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_GWB__L_Y_C",
+    "records": 34,
+    "samples": 340,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.854382Z",
+    "latency_seconds": 1.854382,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_E",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_N",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01_00_H_H_Z",
+    "records": 1294,
+    "samples": 129400,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01_RS_U_X_Z",
+    "records": 4,
+    "samples": 4,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:43.711216Z",
+    "latency_seconds": 163.711216,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST01__L_O_G",
+    "records": 64,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.854382Z",
+    "latency_seconds": 1.854382,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_E",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_N",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02_00_H_H_Z",
+    "records": 1294,
+    "samples": 129400,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02_RS_U_X_Z",
+    "records": 4,
+    "samples": 4,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:43.711216Z",
+    "latency_seconds": 163.711216,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST02__L_O_G",
+    "records": 64,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.854382Z",
+    "latency_seconds": 1.854382,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_E",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_N",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03_00_H_H_Z",
+    "records": 1294,
+    "samples": 129400,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03_RS_U_X_Z",
+    "records": 4,
+    "samples": 4,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:43.711216Z",
+    "latency_seconds": 163.711216,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST03__L_O_G",
+    "records": 64,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.854382Z",
+    "latency_seconds": 1.854382,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_E",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_N",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04_00_H_H_Z",
+    "records": 1294,
+    "samples": 129400,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04_RS_U_X_Z",
+    "records": 4,
+    "samples": 4,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:43.711216Z",
+    "latency_seconds": 163.711216,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST04__L_O_G",
+    "records": 64,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.854382Z",
+    "latency_seconds": 1.854382,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_E",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_N",
+    "records": 642,
+    "samples": 64200,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05_00_H_H_Z",
+    "records": 1294,
+    "samples": 129400,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05_RS_U_X_Z",
+    "records": 4,
+    "samples": 4,
+    "last_end": "2026-11-27T18:49:00Z",
+    "last_arrival": "2026-11-27T18:51:43.711216Z",
+    "latency_seconds": 163.711216,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST05__L_O_G",
+    "records": 64,
+    "samples": 0,
+    "last_end": "2026-11-27T18:52:29Z",
+    "last_arrival": "2026-11-27T18:52:30.854382Z",
+    "latency_seconds": 1.854382,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_E",
+    "records": 646,
+    "samples": 64600,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_N",
+    "records": 644,
+    "samples": 64400,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   },
+   {
+    "sid": "FDSN:XX_ST06_00_H_H_Z",
+    "records": 1294,
+    "samples": 129400,
+    "last_end": "2026-11-27T18:52:32.99Z",
+    "last_arrival": "2026-11-27T18:52:33.765266Z",
+    "latency_seconds": 0.775266,
+    "rejected": 0
+   }
+  ]
+ },
+ "/api/data/v1/channels/ST01/tilt-x/gaps": {
+  "channel_id": "tilt-x",
+  "count": 1130,
+  "max_seq": 41298,
+  "min_seq": 40169,
+  "missing": 0,
+  "station_id": "ST01"
+ }
+}

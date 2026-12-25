@@ -1,0 +1,133 @@
+# The assistant's reviewed allowlist, one entry per route. contractgen resolves each op (<contract>.<operationId>)
+# in contracts/openapi and writes platform/internal/assistant/tools_gen.json.
+#
+# read:   tools the model calls with the person's delegated token. GET only, never x-step-up, and the permission
+#         must be delegable and declared by the app.
+#   profile    how a result is trimmed before the model sees it (profiles below)
+#   cite       console route for the whole result; {param} is a route parameter, and a pair whose value is absent
+#              is left out
+#   items      pointer to the listed items in the result; item_cite is each item's route, {@field} a field of it
+#   untrusted  operator-written text, wrapped as quoted data and cut to text.chars
+#   drop       never sent to the model
+#   clamp      the most a parameter may ask for
+#   description  for the model, where the operation has no summary
+# views:  tools that place a block; the input is the block's schema in assistant.yaml without kind, id, hash, open and
+#         readOnly fields. use is a console route the block's action opens, filled from its fields.
+# drafts: what propose_draft may draft. The model never calls these routes: only a person's "Save as draft" click
+#         calls create (or update), and a kind without create only opens the owning app's form. saved is the
+#         console route of what a save made.
+app: assistant
+
+# Declared by the app beyond the tools: map blocks re-query positions in the browser.
+also_declared: [registry.network.readPreciseLocation]
+
+profiles:
+  list: { items: 25 }
+  record: {}
+  event: {}
+  series: { points: 50 }
+  envelope: { buckets: 200 }
+  text: {}
+
+text: { chars: 1000 }
+
+# Key names dropped from every result wherever they appear.
+deny: [token, secret, password, api_key, key, phone, email, msisdn, contacts, recipients, webhook]
+
+read:
+  # Catalogue
+  - { op: events.listEvents, profile: list, items: /events, cite: "/picker/events?volcano={volcano}&catalogue={catalogue}&type={type}", item_cite: "/picker/events/{@id}", untrusted: [/events/*/note] }
+  - { op: events.getEvent, profile: event, cite: "/picker/events/{id}", untrusted: [/note] }
+  - { op: events.listEventRevisions, profile: list, items: /revisions, cite: "/picker/events/{id}", drop: [/revisions/*/document] }
+  - { op: events.getSeismicity, profile: record, cite: "/picker/seismicity?volcano={volcano}&catalogue={catalogue}" }
+  - { op: events.getSeismicityStatistics, profile: record, cite: "/picker/seismicity?volcano={volcano}&catalogue={catalogue}" }
+  - { op: events.listHypocenters, profile: list, items: /rows, cite: "/picker/hypocentres?catalogue={catalogue}", item_cite: "/picker/events/{@id}" }
+  - { op: events.listEventTypes, profile: list, items: /types, cite: "/help/events", item_cite: "/help/events/{@code}" }
+  - { op: events.listVolcanoes, profile: list, items: /volcanoes, cite: "/settings/volcanoes", item_cite: "/network/volcanoes/{@id}" }
+  - { op: events.listCatalogues, profile: list, items: /catalogues, cite: "/picker/catalogues", item_cite: "/picker/catalogues/{@id}", drop: [/catalogues/*/members] }
+  # Alerts and levels
+  - { op: events.listAlerts, profile: list, items: /alerts, cite: "/picker/alerts" }
+  - { op: events.listAssessments, profile: list, items: /assessments, cite: "/assessment/reports", item_cite: "/assessment/reports/{@id}", untrusted: [/assessments/*/summary_en, /assessments/*/summary_id, /assessments/*/interpretation_en, /assessments/*/interpretation_id, /assessments/*/recommendations_en, /assessments/*/recommendations_id] }
+  - { op: events.getAssessment, profile: text, cite: "/assessment/reports/{id}", untrusted: [/summary_en, /summary_id, /interpretation_en, /interpretation_id, /recommendations_en, /recommendations_id] }
+  - { op: events.getActivityLevels, profile: record, cite: "/assessment" }
+  # Alarms
+  - { op: alarms.listAlarms, profile: list, items: /alarms, cite: "/alarms", item_cite: "/alarms/a/{@id}" }
+  - { op: alarms.getAlarm, profile: record, cite: "/alarms/a/{id}", drop: [/steps] }
+  - { op: alarms.getSummary, profile: record, cite: "/alarms" }
+  - { op: alarms.getAnalytics, profile: record, cite: "/alarms/analytics" }
+  - { op: alarms.criteriaState, profile: record, cite: "/alarms" }
+  # Waveform-derived
+  - { op: fdsnws.getSeries, profile: series, cite: "/rsam?sid={sid}&start={start}&end={end}", clamp: { max_points: 500 } }
+  - { op: fdsnws.getEnvelopeChart, profile: envelope, cite: "/live?sid={sid}&start={start}&end={end}" }
+  - { op: fdsnws.listStreams, profile: list, items: /streams, cite: "/stream-health", item_cite: "/stream-health?sid={@sid}" }
+  - { op: classifier.measure, profile: record, cite: "/picker?volcano={volcano}&start={start}&end={end}&channels={channels}" }
+  # Similarity
+  - { op: similarity.getEvent, profile: record, cite: "/picker/events/{id}" }
+  - { op: similarity.listFamilies, profile: list, items: /families, cite: "/similarity", item_cite: "/similarity/families/{@id}" }
+  - { op: similarity.getFamily, profile: record, cite: "/similarity/families/{id}", untrusted: [/note] }
+  - { op: similarity.getFamilyRate, profile: series, cite: "/similarity/families/{id}" }
+  - { op: similarity.getSummary, profile: record, cite: "/similarity" }
+  # Gas
+  - { op: gas.getOverview, profile: record, cite: "/gas" }
+  - { op: gas.getDailyFlux, description: "A volcano's daily SO2 flux", profile: series, cite: "/gas/doas" }
+  - { op: gas.listReadings, profile: list, items: /readings, cite: "/gas/multigas" }
+  - { op: gas.getTrends, description: "A volcano's gas trends beside seismicity, RSAM and tilt", profile: series, cite: "/gas/trends?volcano={volcano}&days={days}" }
+  - { op: gas.listAlarms, profile: list, items: /alarms, cite: "/gas" }
+  # Deformation
+  - { op: deformation.getSummary, profile: record, cite: "/deformation" }
+  - { op: deformation.listVelocities, profile: list, items: /velocities, cite: "/deformation/gnss" }
+  - { op: deformation.getBaselineSeries, profile: series, cite: "/deformation/baselines" }
+  - { op: deformation.getTiltSeries, profile: series, cite: "/deformation/tilt?station={station}&start={from}&end={to}" }
+  - { op: deformation.listEvents, profile: list, items: /events, cite: "/deformation/events", untrusted: [/events/*/notes] }
+  # Infrasound, lahar, thermal, ASL
+  - { op: infrasound.listDetections, profile: list, items: /detections, cite: "/infrasound" }
+  - { op: infrasound.listAlarms, profile: list, items: /alarms, cite: "/infrasound" }
+  - { op: lahar.getOverview, profile: record, cite: "/lahar" }
+  - { op: lahar.listFlowEvents, profile: list, items: /events, cite: "/lahar/events", item_cite: "/lahar/flow/events/{@id}" }
+  - { op: lahar.getRainSeries, profile: series, cite: "/lahar/rain" }
+  - { op: thermal.getOverview, profile: record, cite: "/thermal" }
+  - { op: thermal.listHotspots, profile: list, items: /hotspots, cite: "/thermal/hotspots" }
+  - { op: thermal.listAlarms, description: "A volcano's thermal alarms and their history", profile: list, items: /alarms, cite: "/thermal" }
+  - { op: asl.getSummary, profile: record, cite: "/rsam/sources" }
+  - { op: asl.listLocations, profile: list, items: /locations, cite: "/rsam/sources" }
+  # Forecast
+  - { op: forecast.listInputs, profile: record, cite: "/forecast" }
+  - { op: forecast.listFits, profile: list, items: /fits, cite: "/forecast/ffm", untrusted: [/fits/*/note] }
+  - { op: forecast.getDvvSeries, profile: series, cite: "/forecast/dvv" }
+  # Network and health
+  - { op: health.getHealth, profile: record, cite: "/services" }
+  - { op: health.listIncidentHistory, profile: list, items: /incidents, cite: "/services" }
+  - { op: platform.getStationStatus, profile: list, items: /stations, cite: "/stations", item_cite: "/stations/{@station_id}" }
+  - { op: platform.listGateways, profile: list, items: /gateways, cite: "/gateways", item_cite: "/gateways/{@id}" }
+  - { op: platform.getGateway, profile: record, cite: "/gateways/{id}" }
+  - { op: platform.getChannelGaps, profile: record, cite: "/data?station={station}&channel={channel}" }
+  - { op: platform.getSegmentCompleteness, profile: record, cite: "/stream-health?sid={sid}&start={from}&end={to}" }
+  - { op: qc.listQCStreams, profile: list, items: /streams, cite: "/stream-health", item_cite: "/stream-health?sid={@sid}" }
+  - { op: qc.listQCSOH, profile: series, cite: "/stations/{station}" }
+  - { op: qc.getQCReport, profile: list, items: /streams, cite: "/stream-health" }
+  - { op: registry.getNetwork, profile: record, cite: "/network" }
+  # Obslog and notices
+  - { op: obslog.listEntries, profile: list, items: /entries, cite: "/obslog/log", item_cite: "/obslog/log/entries/{@id}", untrusted: [/entries/*/notes, /entries/*/activity/*/place] }
+  - { op: obslog.listReports, profile: list, items: /reports, cite: "/obslog/reports", item_cite: "/obslog/reports/{@id}" }
+  - { op: obslog.getReport, description: "One activity report: narrative, recommendations, data and status", profile: text, cite: "/obslog/reports/{id}", untrusted: [/narrative, /recommendations, /return_comment, /correction_note] }
+  - { op: obslog.listShifts, profile: list, items: /shifts, cite: "/obslog/log", item_cite: "/obslog/shifts/{@id}" }
+  - { op: aviation.listNotices, profile: list, items: /notices, cite: "/aviation/notices", item_cite: "/aviation/notices/{@id}", untrusted: [/notices/*/remarks] }
+  - { op: aviation.getNotice, profile: text, cite: "/aviation/notices/{id}", untrusted: [/remarks, /activity] }
+  - { op: aviation.listObservations, profile: list, items: /observations, cite: "/aviation/observations" }
+  - { op: broadcast.listBroadcasts, description: "Broadcast messages and their status", profile: list, items: /broadcasts, cite: "/broadcast/broadcasts", item_cite: "/broadcast/broadcasts/{@id}", drop: [/broadcasts/*/audience] }
+  - { op: broadcast.getBroadcast, description: "One broadcast: its content per language and channel, and its status", profile: text, cite: "/broadcast/broadcasts/{id}", untrusted: [/content/*/email_body, /content/*/whatsapp_body, /content/*/sms_body, /content/*/telegram_body], drop: [/audience] }
+  - { op: broadcast.listTemplates, description: "The site's broadcast templates", profile: list, items: /templates, cite: "/broadcast/templates", item_cite: "/broadcast/templates/{@id}" }
+
+views:
+  - { name: show_table, block: TableBlock, description: "Show rows from a tool result of this turn, or from an allowlisted query, as a table." }
+  - { name: show_chart, block: ChartBlock, description: "Show up to 8 series from a tool result of this turn, or from an allowlisted query, as a chart, with a text summary." }
+  - { name: show_event_list, block: EventListBlock, description: "Show catalogue events from a tool result of this turn, or from an allowlisted query, as a list." }
+  - { name: show_map, block: MapBlock, description: "Show stations, events, hotspots or points on a map; positions are queried again in the person's browser." }
+  - { name: show_classification, block: ClassificationBlock, use: "/picker?volcano={volcano}&event={event}&start={start}&end={end}&type={type}", description: "Suggest event types for the picker's event or window, after classification_evidence: the site's codes ranked with a likelihood, an overall confidence, and evidence bullets each citing handles. The analyst decides and saves; this never sets the type." }
+
+drafts:
+  - { kind: vona, by: person, create: aviation.createNotice, update: aviation.updateNotice, open: "/aviation/compose?assistantDraft={draft}", saved: "/aviation/compose/{id}" }
+  - { kind: broadcast, by: person, create: broadcast.createBroadcast, update: broadcast.updateBroadcast, open: "/broadcast/compose?assistantDraft={draft}", saved: "/broadcast/compose/{id}" }
+  - { kind: assessment, by: person, create: events.createAssessment, update: events.updateAssessment, open: "/assessment/new?assistantDraft={draft}", saved: "/assessment/reports/{id}" }
+  - { kind: obslog_report, by: person, create: obslog.createReport, update: obslog.updateReport, open: "/obslog/reports?assistantDraft={draft}", saved: "/obslog/reports/{id}" }
+  - { kind: obslog_entry, by: person, schema: obslog.createEntry, open: "/obslog/log/new?assistantDraft={draft}" }

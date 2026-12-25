@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ingress-nginx
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "-2" }
+spec:
+  project: kaldera
+  source:
+    repoURL: harbor.local/charts
+    chart: ingress-nginx
+    targetRevision: PINNED # replaced by the version in images.lock.yaml when the pilot pins it
+    helm:
+      valuesObject: { controller: { service: { type: LoadBalancer, annotations: { metallb.io/loadBalancerIPs: 10.20.0.60 } } } }
+  destination: { server: https://kubernetes.default.svc, namespace: ingress-nginx }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

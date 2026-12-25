@@ -1,0 +1,19 @@
+<!--
+  Local development only: ClickHouse's own monitoring logs. On a laptop they cost more CPU (constant background
+  merges of metric_log, asynchronous_metric_log, trace_log and others) than the platform's whole workload, and
+  slow every other container. Production (deploy/data) keeps its defaults. query_log stays, for debugging.
+-->
+<clickhouse>
+    <metric_log remove="1"/>
+    <asynchronous_metric_log remove="1"/>
+    <trace_log remove="1"/>
+    <processors_profile_log remove="1"/>
+    <part_log remove="1"/>
+    <text_log remove="1"/>
+    <latency_log remove="1"/>
+    <error_log remove="1"/>
+    <query_metric_log remove="1"/>
+    <opentelemetry_span_log remove="1"/>
+    <session_log remove="1"/>
+    <query_views_log remove="1"/>
+</clickhouse>

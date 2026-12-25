@@ -1,0 +1,6 @@
+# The assistant's provider is an on-site model server in the cluster. The site's overlay patches the namespace and
+# port below to its server's.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - network-policy.yaml

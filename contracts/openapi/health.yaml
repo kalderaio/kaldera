@@ -1,0 +1,399 @@
+openapi: 3.1.0
+info:
+  title: kaldera health API
+  version: 0.1.0
+  description: |
+    Fault location by layer (field infrastructure, connectivity, acquisition, streams, data services,
+    applications), with Kafka and storage views. The service evaluates on a poll interval and serves the
+    latest result; nothing here triggers a measurement.
+
+    Every report covers the whole platform, so it needs health.platform.read (viewer) on it; a token exchanged
+    for an app needs the app to have declared it. Workers send their heartbeats with health.heartbeats.report. Errors from this service are plain text.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  responses:
+    Unauthorized:
+      description: No valid bearer token.
+      content:
+        text/plain:
+          schema: { type: string }
+    Forbidden:
+      description: The caller does not hold health.platform.read on the platform.
+      content:
+        text/plain:
+          schema: { type: string }
+    Unavailable:
+      description: The authorization service is unavailable.
+      content:
+        text/plain:
+          schema: { type: string }
+  schemas:
+    Layer:
+      type: string
+      enum: [field-infrastructure, connectivity, acquisition, streams, data-services, applications]
+    Resource:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { type: string, description: "service, gateway, acquisition-server, station, post, stream, application, consumer-group" }
+        layer: { $ref: "#/components/schemas/Layer" }
+    Incident:
+      type: object
+      description: One root cause and what it impacts.
+      properties:
+        root: { $ref: "#/components/schemas/Resource" }
+        reason: { type: string }
+        evidence: { type: array, items: { type: string } }
+        impacted: { type: array, items: { $ref: "#/components/schemas/Resource" } }
+    TrackedIncident:
+      description: An incident with its lifecycle.
+      allOf:
+        - $ref: "#/components/schemas/Incident"
+        - type: object
+          properties:
+            key: { type: string }
+            owner: { type: string, description: "The owning team, by layer, when configured" }
+            opened_at: { type: string, format: date-time }
+            last_seen: { type: string, format: date-time }
+            resolved_at: { type: string, format: date-time, description: History only }
+    QCFinding:
+      type: object
+      properties:
+        sid: { type: string }
+        station: { type: string, description: "NET_STA, for station-level (state of health) findings" }
+        kind: { type: string, description: "flatline, dead, clipping, gps-unlocked, incomplete, latency, noise-high" }
+        severity: { type: string, enum: [fault, warning, info] }
+        since: { type: string, format: date-time }
+        detail: { type: string }
+    StreamHops:
+      type: object
+      description: Per-hop view of one stream.
+      properties:
+        sid: { type: string }
+        gateway_last_end: { type: string, format: date-time }
+        ingest_last_end: { type: string, format: date-time }
+        archive_last_end: { type: string, format: date-time }
+        stops_at: { type: string, enum: [gateway, ingest, archive], description: The first stale hop }
+        root_cause: { type: string }
+        quality: { type: array, items: { $ref: "#/components/schemas/QCFinding" }, description: QC flags of a stream whose data does arrive }
+    Point:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        v: { type: number }
+    KafkaView:
+      type: object
+      properties:
+        configured: { type: boolean, description: False when the service has no Kafka brokers configured }
+        at: { type: string, format: date-time, description: The latest good sample }
+        checked_at: { type: string, format: date-time, description: The latest attempt }
+        error: { type: string, description: Why the latest attempt failed }
+        interval_seconds: { type: number }
+        brokers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              host: { type: string }
+              rack: { type: string }
+              controller: { type: boolean }
+        topics:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              partitions: { type: integer }
+              replication_factor: { type: integer }
+              under_replicated: { type: integer }
+              offline: { type: integer }
+              retention_ms: { type: integer, format: int64 }
+              retention_bytes: { type: integer, format: int64 }
+              cleanup_policy: { type: string }
+              retained: { type: integer, format: int64, description: Messages kept now }
+              written: { type: integer, format: int64, description: Messages ever written (sum of end offsets) }
+              rate: { type: [number, "null"], description: Messages per second over the last minute; null until two samples }
+              series: { type: array, items: { $ref: "#/components/schemas/Point" }, description: Messages per second between samples }
+        groups:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              state: { type: string }
+              members: { type: integer }
+              topics:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    topic: { type: string }
+                    lag: { type: integer, format: int64, description: Messages written but not yet committed }
+                    lag_seconds: { type: [number, "null"], description: Lag at the topic's write rate; null when unknown }
+                    rate: { type: [number, "null"], description: Messages committed per second over the last minute }
+                    uncommitted: { type: integer, description: Partitions the group has never committed }
+                    expired: { type: integer, format: int64, description: Messages deleted by retention before the group read them }
+                    series: { type: array, items: { $ref: "#/components/schemas/Point" }, description: Lag at each sample }
+    Store:
+      type: object
+      description: One place data is kept.
+      properties:
+        id: { type: string, enum: [archive, clickhouse, segments, registry, postgres] }
+        configured: { type: boolean }
+        error: { type: string }
+        bytes: { type: integer, format: int64 }
+        items: { type: integer, format: int64, description: "Rows, files, objects or databases, by store" }
+        growth_per_day: { type: [number, "null"], description: Bytes per day over the last full days; null when unknown }
+        disk:
+          type: object
+          description: The capacity it can grow into, where known.
+          properties:
+            name: { type: string }
+            free: { type: integer, format: int64 }
+            total: { type: integer, format: int64 }
+        by_day:
+          type: array
+          description: Bytes per UTC day of data, the last 30 days, oldest first.
+          items:
+            type: object
+            properties:
+              day: { type: string, format: date }
+              bytes: { type: integer, format: int64 }
+        parts:
+          type: array
+          description: |
+            Components, largest first: ClickHouse tables, archive networks, registry attachment kinds, PostgreSQL
+            databases. For segments, parts are groups of file formats: camera-stills (jpeg, png), camera-clips (mp4),
+            gnss (rinex*); any other format is its own part.
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              bytes: { type: integer, format: int64 }
+              items: { type: integer, format: int64 }
+              uncompressed: { type: integer, format: int64, description: ClickHouse only }
+              partitions: { type: integer, format: int64 }
+              ttl: { type: string, description: "ClickHouse only: the table's TTL expression" }
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      x-permission: health.platform.read
+      summary: The latest evaluation, with open incidents
+      responses:
+        "200":
+          description: The latest report.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  at: { type: string, format: date-time }
+                  healthy: { type: boolean }
+                  incidents: { type: array, items: { $ref: "#/components/schemas/Incident" } }
+                  incidents_by_layer: { type: object, additionalProperties: { type: integer } }
+                  streams: { type: array, items: { $ref: "#/components/schemas/StreamHops" } }
+                  open: { type: array, items: { $ref: "#/components/schemas/TrackedIncident" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503":
+          description: The first evaluation has not finished, or the authorization service is unavailable.
+          content:
+            text/plain:
+              schema: { type: string }
+  /v1/health/versions:
+    get:
+      operationId: getVersions
+      x-permission: health.platform.read
+      summary: The build every service last reported, against the platform release; every service the app registry declares is listed
+      description: >-
+        The platform release is the one most services report. A service on it with another build than most is an image
+        carried forward unchanged from an earlier release (carried); one on another release is skewed.
+      responses:
+        "200":
+          description: The latest readings.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [at, release, services]
+                properties:
+                  at: { type: string, format: date-time }
+                  release: { type: string, description: Empty when no service answered }
+                  services:
+                    type: array
+                    items:
+                      type: object
+                      required: [service, layer, release, commit, inputs, answered, state]
+                      properties:
+                        service: { type: string }
+                        layer: { type: string, enum: [data-services, applications] }
+                        release: { type: string }
+                        commit: { type: string }
+                        inputs: { type: string, description: Hash of the build inputs; empty when read from /readyz }
+                        details:
+                          type: object
+                          description: What the service adds on /version, such as the assistant's mode and models; absent when it adds nothing
+                          additionalProperties: { type: string }
+                        read_at: { type: string, format: date-time, description: The last answer or heartbeat; absent if it never answered }
+                        answered: { type: boolean, description: Whether it answered the latest read, or sent a heartbeat within the last 2 minutes }
+                        state:
+                          type: string
+                          enum: [current, carried, skewed, unreachable, unknown]
+                          description: unknown is a service the app registry declares that health has no address for and no heartbeat from
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503":
+          description: The first evaluation has not finished, or the authorization service is unavailable.
+          content:
+            text/plain:
+              schema: { type: string }
+  /v1/health/heartbeats:
+    post:
+      operationId: reportHeartbeat
+      x-permission: health.heartbeats.report
+      summary: A worker's build, sent every 30 s by a service that health has no address to read
+      description: >-
+        The service is the token's service:<name>, which the app registry must declare. The latest heartbeat of each
+        instance is kept; an instance not heard from for 2 minutes no longer answers in /v1/health/versions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [instance, release, started_at]
+              properties:
+                instance: { type: string, maxLength: 253, description: The pod or host it runs on }
+                release: { type: string }
+                commit: { type: string }
+                inputs: { type: string }
+                started_at: { type: string, format: date-time }
+      responses:
+        "204": { description: Kept. }
+        "400": { description: Not a heartbeat. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: The token is not a service the app registry declares, or does not hold health.heartbeats.report. }
+        "503": { description: The heartbeat could not be kept, or the authorization service is unavailable. }
+  /v1/incidents/history:
+    get:
+      operationId: listIncidentHistory
+      x-permission: health.platform.read
+      summary: Resolved incidents, newest first
+      description: A bounded in-memory history; it starts empty when the service restarts.
+      responses:
+        "200":
+          description: Resolved incidents.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  incidents: { type: array, items: { $ref: "#/components/schemas/TrackedIncident" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/streams:
+    get:
+      operationId: getKafkaStreams
+      x-permission: health.platform.read
+      summary: Kafka as a whole, topics with write rates and consumer groups with lag
+      description: Without configured brokers, configured is false and the lists are empty. Kafka being down is reported in error.
+      responses:
+        "200":
+          description: The latest sample.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KafkaView" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/storage:
+    get:
+      operationId: getStorage
+      x-permission: health.platform.read
+      summary: Where data is kept, with size, growth and capacity per store
+      responses:
+        "200":
+          description: The latest measurement. Stores are listed archive, clickhouse, segments, registry, postgres.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  at: { type: string, format: date-time, description: Absent before the first measurement }
+                  interval_seconds: { type: number }
+                  stores: { type: array, items: { $ref: "#/components/schemas/Store" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/settings:
+    get:
+      operationId: listSettings
+      x-permission: health.settings.read
+      summary: 'Every scope''s current settings document: the health rules, one "platform" scope (staleness, owners, Kafka lag limits, derived-product freshness); gateway canaries are in the registry'
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scopes: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/settings/export:
+    get:
+      operationId: exportSettings
+      x-permission: health.settings.read
+      summary: Every document as one file ({kind, exported_at, scopes}), to keep or import elsewhere
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+  /v1/settings/import:
+    post:
+      operationId: importSettings
+      x-permission: health.settings.update
+      summary: Read an export; every changed scope becomes a new version (dry_run=true only reports the diff)
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { applied: { type: boolean }, scopes: { type: array, items: { type: object, properties: { scope: { type: string }, status: { type: string, enum: [added, changed, unchanged] }, version: { type: integer }, changes: { type: array, items: { type: object, properties: { path: { type: string }, old: {}, new: {} } } } } } } } } } } }
+        "400": { description: Not an export of this kind, or a document does not validate. }
+        "409": { description: A scope changed meanwhile. }
+  /v1/settings/{scope}:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: getSettings
+      x-permission: health.settings.read
+      summary: One scope's current document
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "404": { description: No such scope. }
+    put:
+      operationId: putSettings
+      x-permission: health.settings.update
+      summary: Write the scope's next version on top of the version edited (0 for a new scope); a null doc removes it
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [version], properties: { version: { type: integer }, doc: { type: object, nullable: true }, note: { type: string } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "400": { description: The document does not validate. }
+        "409": { description: Someone saved another version first. }
+  /v1/settings/{scope}/history:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: settingsHistory
+      x-permission: health.settings.read
+      summary: The scope's versions, newest first, with who, when and why
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/settings/{scope}/rollback:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: rollbackSettings
+      x-permission: health.settings.update
+      summary: Write an earlier version again as the next version
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "409": { description: Someone saved another version first. }

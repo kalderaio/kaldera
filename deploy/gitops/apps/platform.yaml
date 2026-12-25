@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "1" }
+spec:
+  project: kaldera
+  source: { repoURL: https://forgejo.office.kaldera.lan/kaldera/kaldera.git, targetRevision: main, path: deploy/k8s/overlays/office }
+  destination: { server: https://kubernetes.default.svc, namespace: kaldera-platform }
+  # Replica counts set by the autoscalers are not drift.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      managedFieldsManagers: [kube-controller-manager]
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true, RespectIgnoreDifferences=true]

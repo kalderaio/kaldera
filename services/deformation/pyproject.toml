@@ -1,0 +1,41 @@
+[project]
+name = "kaldera-deformation"
+version = "0.1.0"
+description = "Ground deformation: daily GNSS positions (PRIDE PPP-AR), velocities, baselines, tilt, EDM and Mogi source models"
+license = {text = "AGPL-3.0-only"}
+requires-python = ">=3.10"
+dependencies = ["kaldera", "numpy>=1.26", "scipy>=1.11", "psycopg[binary]>=3.2", "hatanaka>=2.8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["deformation"]
+
+[tool.setuptools.package-data]
+deformation = ["migrations/*.sql"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "ANN", "A", "C4", "RET", "RUF", "D1"]
+ignore = ["D105", "D107", "RUF001", "RUF002", "RUF003", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D1", "ANN401"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["app.py", "deformation", "tests"]
+mypy_path = "../../platform/sdk/python"
+
+[[tool.mypy.overrides]]
+module = ["obspy", "obspy.*", "scipy", "scipy.*", "hatanaka", "hatanaka.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = [".", "../../platform/sdk/python"]

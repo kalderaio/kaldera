@@ -1,0 +1,908 @@
+openapi: 3.1.0
+info:
+  title: kaldera planner API
+  version: 0.2.0
+  description: |
+    The observatory's work plan: everyday tasks, field survey plans with their approval and pages, recurring
+    maintenance of the registry's stations, places and equipment, the people work is assigned to, and each person's
+    saved views and notifications.
+
+    Tasks. A task has a kind, a status (todo, in_progress, blocked, done), a priority, assignees and watchers (emails
+    from the people directory), optional start and due days (YYYY-MM-DD, calendar days in the service's time zone),
+    the registry's stations (codes), places (site ids) and equipment (asset or instrument ids) it is about, which the
+    service checks against the registry (400 for one it does not know, 503 when the registry cannot be reached), a
+    checklist, links, comments, a time log and an activity history the service writes. A task may belong to a survey
+    plan, to a maintenance schedule, or to a parent task (one level of subtasks). depends_on lists the tasks it waits
+    for; a dependency that would make a cycle is refused (409). A task cannot be marked done while a task it waits for
+    or one of its subtasks is open (409). Leaving blocked clears blocked_reason. When a recurring task is marked done
+    the service creates its next occurrence (due moved by the interval, start kept the same distance before it,
+    checklist unticked) and the completed one stops recurring. When a task made from a maintenance schedule is marked
+    done, the service records the visit on the schedule (see below). Newly added assignees are told (notification
+    "assigned") and start watching; a comment tells the people it mentions (@ followed by the part of their email before
+    the @, or the whole email) and every other watcher and assignee; the commenter starts watching. Bulk edits are all
+    or nothing. A task may start from a task template (template_id on create): the template's kind, priority,
+    description, checklist, estimate and repetition fill what the body leaves out (repetition only with a due day).
+
+    Survey plans. A plan moves draft → proposed (submit) → approved (approve) → in_progress (start) → done (complete);
+    reject returns a proposed plan to draft and needs a comment; cancel stops any plan that is not done and needs a
+    comment; reopen turns a cancelled plan back into a draft and clears its approval. Submitting needs objectives and a
+    team member with the lead role. A reviewer cannot approve a plan they submitted themselves (403). Approving records
+    who and when and sets the baseline to the plan's current dates; later date changes keep the baseline, so slip shows.
+    Completing a plan with open tasks needs force: true (409 otherwise). A done or cancelled plan cannot be edited, and
+    tasks cannot be added to it. Only a draft or cancelled plan can be deleted; its tasks are deleted with it. Every
+    workflow step is kept in reviews with its comment. A plan created from a template gets the template's tasks (dates
+    from their offsets, dependencies wired), equipment and risks. Progress (top-level tasks, done, overdue, estimated
+    and logged hours) is computed when served. The service tells the holders of planner.plans.approve when a plan is
+    submitted (the people IAM lists with roles on the platform, and the directory, checked against the authorization
+    model), and the plan's author and leads of every later decision.
+
+    Pages. A plan has pages (Markdown): a briefing, a method statement, a trip report. Saving names the version it
+    was edited from; a page saved by someone else since is refused (409) so no edit is lost. The last 30 versions are
+    kept. Pages can be written to on closed plans (reports come after the work). A page tells the people it newly
+    mentions (doc_mention).
+
+    Maintenance. A schedule repeats a piece of work at one place of the registry (a station by its code, or any site
+    by its id) and optionally on one asset or instrument there, every N days, weeks or months. A station's site and a
+    station site's code are filled in from each other; an asset must be at the schedule's place. next_due is the last
+    visit plus the interval; state is overdue (next_due before today), due_soon (within 14 days), ok, or never (no visit
+    recorded). Recording a visit (done) keeps the day, who, notes, the checklist results, the due date it answered and
+    whether it was on time (day ≤ due), sets last_done and closes the schedule's open task. The visit is then added to
+    the registry's maintenance record of the asset (or of the place, naming the instrument), as the caller: the registry
+    decides whether they may write there and names them in its change log. registry_status says what happened
+    (recorded, forbidden, unavailable, failed, or skipped when the schedule names no registry place or the caller
+    asked not to); the visit stands either way. A schedule has at most one open task; creating it copies the checklist
+    and default assignee and makes it high priority when overdue. With auto_open_days, the service opens that task
+    itself once the next visit is that close. A place cannot have two schedules with the same title.
+
+    People. The directory comes from the identity provider with each person's team, title, weekly capacity and
+    absences (leave, field duty, training, sickness); it always includes the caller. The planner keeps the profile:
+    people join it when IAM lists them with a role on the platform, or when they first change something.
+
+    Activity. Every change to a task, plan, schedule or page is in the activity feed, newest first.
+
+    Every resource carries its full name, such as //planner.kaldera.io/tasks/t-1. Routes marked x-permission need
+    that permission on the platform; planner.me.manage needs only a valid sign-in and acts on the caller's own views
+    (and reads the views others share) and notifications. The actor of every change (created_by, comments, activity,
+    reviews, visits, pages) is the caller, read from the token.
+
+    Errors are JSON: {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Email: { name: email, in: path, required: true, schema: { type: string, format: email } }
+    Plan: { name: plan, in: path, required: true, schema: { type: string } }
+  responses:
+    BadRequest: { description: Invalid body or field., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: Not allowed., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NoContent: { description: Done. }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    ResourceName:
+      type: string
+      description: A resource's full name, //planner.kaldera.io/<collection>/<id>.
+    Day: { type: string, format: date, description: "A calendar day, YYYY-MM-DD." }
+    TaskStatus: { type: string, enum: [todo, in_progress, blocked, done] }
+    TaskKind: { type: string, enum: [task, field_survey, maintenance, inspection, installation, repair, data_processing, admin] }
+    Priority: { type: string, enum: [low, normal, high, urgent] }
+    IntervalUnit: { type: string, enum: [day, week, month] }
+    PlanKind: { type: string, enum: [gnss, edm, gas_sampling, geology_mapping, deformation, gravity, thermal, other] }
+    PlanStatus: { type: string, enum: [draft, proposed, approved, in_progress, done, cancelled] }
+    TeamRole: { type: string, enum: [lead, surveyor, technician, driver, safety, analyst] }
+    WorkType: { type: string, enum: [inspection, repair, replacement, calibration, cleaning, renovation, installation, other], description: The kind of work, as the registry's maintenance record names it. }
+    Recurrence:
+      type: object
+      required: [every, unit]
+      properties:
+        every: { type: integer, minimum: 1, maximum: 365 }
+        unit: { $ref: "#/components/schemas/IntervalUnit" }
+    ChecklistItem:
+      type: object
+      required: [id, text, done]
+      properties:
+        id: { type: string, description: Empty or absent in a request for a new item. }
+        text: { type: string, maxLength: 300 }
+        done: { type: boolean }
+    Link:
+      type: object
+      required: [id, title, url]
+      properties:
+        id: { type: string }
+        title: { type: string, maxLength: 200, description: Defaults to the URL. }
+        url: { type: string, format: uri, description: http or https only. }
+    Comment:
+      type: object
+      properties:
+        id: { type: string }
+        by: { type: string, format: email }
+        at: { type: string, format: date-time }
+        body: { type: string, maxLength: 4000 }
+        mentions: { type: array, items: { type: string, format: email } }
+    Activity:
+      type: object
+      description: "kind: created, status, assignees (to: comma-separated emails), due, priority, title, comment, time (to: hours), recurred (from: the completed task's id)."
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        by: { type: string, format: email }
+        kind: { type: string }
+        from: { type: string }
+        to: { type: string }
+    TimeEntry:
+      type: object
+      properties:
+        id: { type: string }
+        by: { type: string, format: email }
+        at: { type: string, format: date-time }
+        day: { $ref: "#/components/schemas/Day" }
+        hours: { type: number }
+        note: { type: string }
+    Task:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        title: { type: string, maxLength: 200 }
+        description: { type: string }
+        kind: { $ref: "#/components/schemas/TaskKind" }
+        status: { $ref: "#/components/schemas/TaskStatus" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        assignees: { type: array, items: { type: string, format: email } }
+        watchers: { type: array, items: { type: string, format: email } }
+        start: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+        due: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+        stations: { type: array, items: { type: string }, description: Station codes, such as ST01. }
+        sites: { type: array, items: { type: string }, description: Registry site ids of places that are not stations, such as an observation post. }
+        assets: { type: array, items: { type: string }, description: Registry asset or instrument ids. }
+        plan_id: { type: string, description: Empty when the task is in no plan. }
+        schedule_id: { type: string, description: The maintenance schedule the task was made from, or empty. }
+        parent_id: { type: string, description: The parent task of a subtask, or empty. }
+        depends_on: { type: array, items: { type: string } }
+        milestone: { type: boolean }
+        estimate_hours: { type: number, minimum: 0, maximum: 1000 }
+        logged_hours: { type: number, description: Sum of time_entries. }
+        time_entries: { type: array, items: { $ref: "#/components/schemas/TimeEntry" } }
+        checklist: { type: array, items: { $ref: "#/components/schemas/ChecklistItem" } }
+        links: { type: array, items: { $ref: "#/components/schemas/Link" } }
+        comments: { type: array, items: { $ref: "#/components/schemas/Comment" } }
+        activity: { type: array, items: { $ref: "#/components/schemas/Activity" } }
+        recurrence: { oneOf: [{ $ref: "#/components/schemas/Recurrence" }, { type: "null" }] }
+        blocked_reason: { type: string }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string, format: email }
+        updated_at: { type: string, format: date-time }
+        completed_at: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+    TaskInput:
+      type: object
+      additionalProperties: false
+      description: Every field is optional on PATCH; title is required on POST. Unknown fields are refused. A recurring task needs a due day; start may not be after due.
+      properties:
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 10000 }
+        kind: { $ref: "#/components/schemas/TaskKind" }
+        status: { $ref: "#/components/schemas/TaskStatus" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        assignees: { type: array, items: { type: string, format: email }, description: People in the directory. }
+        watchers: { type: array, items: { type: string, format: email } }
+        start: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+        due: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+        stations: { type: array, items: { type: string }, description: Station codes the registry knows. }
+        sites: { type: array, items: { type: string }, description: Site ids the registry knows. }
+        assets: { type: array, items: { type: string }, description: Asset or instrument ids the registry knows. }
+        plan_id: { type: string }
+        schedule_id: { type: string }
+        parent_id: { type: string }
+        depends_on: { type: array, items: { type: string } }
+        milestone: { type: boolean }
+        estimate_hours: { type: number, minimum: 0, maximum: 1000 }
+        checklist: { type: array, maxItems: 100, items: { type: object, required: [text], properties: { id: { type: string }, text: { type: string, maxLength: 300 }, done: { type: boolean } } } }
+        links: { type: array, maxItems: 50, items: { type: object, required: [url], properties: { id: { type: string }, title: { type: string }, url: { type: string } } } }
+        recurrence: { oneOf: [{ $ref: "#/components/schemas/Recurrence" }, { type: "null" }] }
+        blocked_reason: { type: string, maxLength: 1000 }
+        template_id: { type: string, description: "POST only: a task template whose fields fill what the body leaves out." }
+    TaskTemplate:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        title: { type: string, maxLength: 200 }
+        kind: { $ref: "#/components/schemas/TaskKind" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        description: { type: string, maxLength: 10000 }
+        checklist: { type: array, maxItems: 100, items: { type: string } }
+        estimate_hours: { type: number, minimum: 0, maximum: 1000 }
+        recurrence: { oneOf: [{ $ref: "#/components/schemas/Recurrence" }, { type: "null" }] }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string, format: email }
+    TaskTemplateInput:
+      type: object
+      additionalProperties: false
+      required: [title]
+      description: Names are unique, ignoring case; at most 200 templates.
+      properties:
+        title: { type: string, maxLength: 200 }
+        kind: { $ref: "#/components/schemas/TaskKind" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        description: { type: string, maxLength: 10000 }
+        checklist: { type: array, maxItems: 100, items: { type: string } }
+        estimate_hours: { type: number, minimum: 0, maximum: 1000 }
+        recurrence: { oneOf: [{ $ref: "#/components/schemas/Recurrence" }, { type: "null" }] }
+    FeedEntry:
+      type: object
+      description: "kind: created, updated, deleted, status, assignees, due, priority, title, comment, recurred, visit, plan_<action>, doc_created, doc_updated, doc_deleted."
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        by: { type: string }
+        kind: { type: string }
+        object_type: { type: string, enum: [task, plan, schedule, doc] }
+        object_id: { type: string }
+        plan_id: { type: string, description: The plan the object is in, or empty. }
+        title: { type: string, description: The object's title when it changed. }
+        from: { type: string }
+        to: { type: string }
+    Doc:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        plan_id: { type: string }
+        title: { type: string, maxLength: 200 }
+        body: { type: string, description: Markdown, at most 200 000 characters. }
+        version: { type: integer, description: 1 for a new page, one more at every save that changes it. }
+        pinned: { type: boolean }
+        revisions: { type: array, description: "Earlier versions, newest first (the last 30); empty in a list.", items: { type: object, properties: { version: { type: integer }, at: { type: string, format: date-time }, by: { type: string }, title: { type: string }, body: { type: string } } } }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string, format: email }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: string, format: email }
+    DocInput:
+      type: object
+      additionalProperties: false
+      description: title is required on POST. On PATCH, version is the one the edit started from.
+      properties:
+        title: { type: string, maxLength: 200 }
+        body: { type: string, maxLength: 200000 }
+        pinned: { type: boolean }
+        version: { type: integer, minimum: 1 }
+    TeamMember:
+      type: object
+      required: [email, role]
+      properties:
+        email: { type: string, format: email }
+        role: { $ref: "#/components/schemas/TeamRole" }
+    Equipment:
+      type: object
+      required: [item]
+      properties:
+        id: { type: string }
+        item: { type: string, maxLength: 200 }
+        quantity: { type: integer, minimum: 1, default: 1 }
+        packed: { type: boolean }
+    Risk:
+      type: object
+      required: [title, likelihood, impact]
+      properties:
+        id: { type: string }
+        title: { type: string, maxLength: 300 }
+        likelihood: { type: integer, minimum: 1, maximum: 5 }
+        impact: { type: integer, minimum: 1, maximum: 5 }
+        mitigation: { type: string, maxLength: 2000 }
+        owner: { type: string, description: An email from the directory, or empty. }
+        status: { type: string, enum: [open, mitigated, closed], default: open }
+    Review:
+      type: object
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        by: { type: string, format: email }
+        action: { type: string, enum: [submit, approve, reject, start, complete, cancel, reopen] }
+        from: { $ref: "#/components/schemas/PlanStatus" }
+        to: { $ref: "#/components/schemas/PlanStatus" }
+        comment: { type: string }
+    PlanProgress:
+      type: object
+      description: Over the plan's top-level tasks.
+      properties:
+        tasks: { type: integer }
+        done: { type: integer }
+        overdue: { type: integer }
+        estimate_hours: { type: number }
+        logged_hours: { type: number }
+    Plan:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        title: { type: string }
+        kind: { $ref: "#/components/schemas/PlanKind" }
+        status: { $ref: "#/components/schemas/PlanStatus" }
+        objectives: { type: string }
+        start: { $ref: "#/components/schemas/Day" }
+        end: { $ref: "#/components/schemas/Day" }
+        baseline_start: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }], description: Set on approval. }
+        baseline_end: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+        team: { type: array, items: { $ref: "#/components/schemas/TeamMember" } }
+        stations: { type: array, items: { type: string } }
+        equipment: { type: array, items: { $ref: "#/components/schemas/Equipment" } }
+        logistics: { type: string }
+        risks: { type: array, items: { $ref: "#/components/schemas/Risk" } }
+        reviews: { type: array, items: { $ref: "#/components/schemas/Review" } }
+        approved_by: { type: string }
+        approved_at: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+        template_id: { type: string }
+        progress: { $ref: "#/components/schemas/PlanProgress" }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string, format: email }
+        updated_at: { type: string, format: date-time }
+    PlanInput:
+      type: object
+      additionalProperties: false
+      description: title, start and end are required on POST (start defaults to today and end to start plus the template's duration when a template is given). end may not be before start, and a plan spans at most a year. A new plan's team is the caller as lead unless given.
+      properties:
+        title: { type: string, maxLength: 200 }
+        kind: { $ref: "#/components/schemas/PlanKind" }
+        objectives: { type: string, maxLength: 10000 }
+        start: { $ref: "#/components/schemas/Day" }
+        end: { $ref: "#/components/schemas/Day" }
+        team: { type: array, items: { $ref: "#/components/schemas/TeamMember" }, description: Each person once, from the directory. }
+        stations: { type: array, items: { type: string } }
+        equipment: { type: array, maxItems: 200, items: { $ref: "#/components/schemas/Equipment" } }
+        logistics: { type: string, maxLength: 10000 }
+        risks: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/Risk" } }
+        template_id: { type: string, description: POST only. }
+    PlanActionInput:
+      type: object
+      properties:
+        comment: { type: string, maxLength: 4000, description: Required for reject and cancel. }
+        force: { type: boolean, description: complete only, to close a plan with open tasks. }
+    TemplateTask:
+      type: object
+      properties:
+        key: { type: string }
+        title: { type: string }
+        kind: { $ref: "#/components/schemas/TaskKind" }
+        offset_days: { type: integer }
+        duration_days: { type: integer }
+        estimate_hours: { type: number }
+        milestone: { type: boolean }
+        depends_on: { type: array, items: { type: string }, description: Keys of other template tasks. }
+    Template:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        title: { type: string }
+        kind: { $ref: "#/components/schemas/PlanKind" }
+        description: { type: string }
+        duration_days: { type: integer }
+        tasks: { type: array, items: { $ref: "#/components/schemas/TemplateTask" } }
+        equipment: { type: array, items: { type: string } }
+        risks: { type: array, items: { type: string } }
+    MaintenanceLog:
+      type: object
+      properties:
+        id: { type: string }
+        day: { $ref: "#/components/schemas/Day" }
+        by: { type: string, format: email }
+        at: { type: string, format: date-time }
+        notes: { type: string }
+        due: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }], description: The due day the visit answered; null for the first visit. }
+        on_time: { type: boolean }
+        results: { type: array, items: { type: object, properties: { text: { type: string }, ok: { type: boolean } } } }
+        task_id: { type: string, description: The task the visit closed or came from, or empty. }
+        registry_status: { type: string, enum: [recorded, skipped, forbidden, unavailable, failed, pending], description: What became of the visit's entry in the registry's maintenance record. }
+        registry_event_id: { type: string, description: The registry's change-log entry, when recorded. }
+    Schedule:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        station: { type: string, description: The station's code; empty when the place is not a station. }
+        site_id: { type: string, description: The registry place the work is at. }
+        asset_id: { type: string, description: The registry asset or instrument the work is on, or empty. }
+        title: { type: string }
+        description: { type: string }
+        every: { type: integer, minimum: 1, maximum: 365 }
+        unit: { $ref: "#/components/schemas/IntervalUnit" }
+        checklist: { type: array, items: { type: string } }
+        default_assignee: { type: string }
+        estimate_hours: { type: number }
+        auto_open_days: { type: integer, minimum: 0, maximum: 90, description: "Open the visit's task this many days before it is due; 0: only by hand." }
+        work_type: { $ref: "#/components/schemas/WorkType" }
+        last_done: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+        next_due: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+        state: { type: string, enum: [overdue, due_soon, ok, never] }
+        open_task_id: { type: string }
+        log: { type: array, items: { $ref: "#/components/schemas/MaintenanceLog" }, description: Newest first. }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ScheduleInput:
+      type: object
+      additionalProperties: false
+      description: title, every and the place (station or site_id) are required on POST.
+      properties:
+        station: { type: string, maxLength: 50 }
+        site_id: { type: string, maxLength: 100 }
+        asset_id: { type: string, maxLength: 100, description: Empty clears it. }
+        auto_open_days: { type: integer, minimum: 0, maximum: 90 }
+        work_type: { $ref: "#/components/schemas/WorkType" }
+        title: { type: string, maxLength: 200 }
+        description: { type: string, maxLength: 4000 }
+        every: { type: integer, minimum: 1, maximum: 365 }
+        unit: { $ref: "#/components/schemas/IntervalUnit" }
+        checklist: { type: array, maxItems: 50, items: { type: string } }
+        default_assignee: { type: string }
+        estimate_hours: { type: number, minimum: 0, maximum: 1000 }
+        last_done: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }], description: Not in the future. }
+    Absence:
+      type: object
+      required: [kind, from, to]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [leave, field, training, sick] }
+        from: { $ref: "#/components/schemas/Day" }
+        to: { $ref: "#/components/schemas/Day" }
+        note: { type: string, maxLength: 300 }
+    Person:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        email: { type: string, format: email }
+        display_name: { type: string }
+        team: { type: string }
+        title: { type: string }
+        capacity_hours: { type: number, description: Hours a week the person gives to planned work. }
+        absences: { type: array, items: { $ref: "#/components/schemas/Absence" } }
+    PersonInput:
+      type: object
+      additionalProperties: false
+      properties:
+        display_name: { type: string, minLength: 1, maxLength: 120 }
+        team: { type: string, maxLength: 120 }
+        title: { type: string, maxLength: 120 }
+        capacity_hours: { type: number, minimum: 0, maximum: 80 }
+    View:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string, maxLength: 80 }
+        query: { type: string, maxLength: 2000, description: "The task filters as a query string: q, status, kind, priority, assignee (an email, me or none), station, plan, due (overdue, today, week, next7, month, none), group, sort." }
+        owner: { type: string, format: email }
+        shared: { type: boolean, description: Shown to everyone, who may use it but not delete it. }
+        created_at: { type: string, format: date-time }
+    Notification:
+      type: object
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        kind: { type: string, enum: [assigned, mention, comment, plan_submitted, plan_approve, plan_reject, plan_start, plan_complete, plan_cancel, plan_reopen, doc_mention] }
+        by: { type: string, format: email }
+        task_id: { type: string }
+        plan_id: { type: string }
+        doc_id: { type: string }
+        title: { type: string, description: The task's or plan's title when it was sent. }
+        read: { type: boolean }
+paths:
+  /v1/tasks:
+    get:
+      operationId: listTasks
+      x-permission: planner.tasks.list
+      summary: Tasks, filtered
+      description: Repeated parameters match any of their values.
+      parameters:
+        - { name: status, in: query, schema: { type: array, items: { $ref: "#/components/schemas/TaskStatus" } }, style: form, explode: true }
+        - { name: kind, in: query, schema: { type: array, items: { $ref: "#/components/schemas/TaskKind" } }, style: form, explode: true }
+        - { name: priority, in: query, schema: { type: array, items: { $ref: "#/components/schemas/Priority" } }, style: form, explode: true }
+        - { name: assignee, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: station, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: site, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: asset, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: plan, in: query, schema: { type: string } }
+        - { name: schedule, in: query, schema: { type: string } }
+        - { name: parent, in: query, schema: { type: string } }
+        - { name: due_from, in: query, schema: { $ref: "#/components/schemas/Day" } }
+        - { name: due_to, in: query, schema: { $ref: "#/components/schemas/Day" } }
+        - { name: q, in: query, schema: { type: string }, description: Words in the title, description or station codes. }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { tasks: { type: array, items: { $ref: "#/components/schemas/Task" } } } } } } }
+    post:
+      operationId: createTask
+      x-permission: planner.tasks.create
+      summary: Create a task
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TaskInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: The plan, schedule, parent, a dependency or the task template does not exist. }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { description: The registry cannot be reached to check stations, places and equipment. }
+  /v1/tasks/bulk:
+    post:
+      operationId: bulkUpdateTasks
+      x-permission: planner.tasks.update
+      summary: Change status, priority, assignees, due or kind of several tasks at once (all or nothing)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, patch]
+              properties:
+                ids: { type: array, minItems: 1, maxItems: 200, items: { type: string } }
+                patch:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    status: { $ref: "#/components/schemas/TaskStatus" }
+                    priority: { $ref: "#/components/schemas/Priority" }
+                    assignees: { type: array, items: { type: string, format: email } }
+                    due: { oneOf: [{ $ref: "#/components/schemas/Day" }, { type: "null" }] }
+                    kind: { $ref: "#/components/schemas/TaskKind" }
+      responses:
+        "200": { description: The changed tasks., content: { application/json: { schema: { type: object, properties: { tasks: { type: array, items: { $ref: "#/components/schemas/Task" } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/tasks/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getTask
+      x-permission: planner.tasks.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateTask
+      x-permission: planner.tasks.update
+      summary: Change a task; only the fields given change
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TaskInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteTask
+      x-permission: planner.tasks.delete
+      summary: Delete a task and its subtasks
+      description: Other tasks stop depending on them; a schedule whose open task it was has none.
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/tasks/{id}/comments:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: commentOnTask
+      x-permission: planner.tasks.update
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [body], properties: { body: { type: string, minLength: 1, maxLength: 4000 } } } } } }
+      responses:
+        "201": { description: The task with the comment., content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/tasks/{id}/time:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: logTime
+      x-permission: planner.tasks.update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hours]
+              properties:
+                hours: { type: number, minimum: 0.25, maximum: 24 }
+                day: { $ref: "#/components/schemas/Day", description: Defaults to today; not in the future. }
+                note: { type: string, maxLength: 500 }
+      responses:
+        "201": { description: The task with the entry., content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/plans:
+    get:
+      operationId: listPlans
+      x-permission: planner.plans.list
+      parameters:
+        - { name: status, in: query, schema: { type: array, items: { $ref: "#/components/schemas/PlanStatus" } }, style: form, explode: true }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { plans: { type: array, items: { $ref: "#/components/schemas/Plan" } } } } } } }
+    post:
+      operationId: createPlan
+      x-permission: planner.plans.create
+      summary: Create a draft plan, blank or from a template
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PlanInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: No such template. }
+  /v1/plans/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getPlan
+      x-permission: planner.plans.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updatePlan
+      x-permission: planner.plans.update
+      summary: Change a plan that is not done or cancelled
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PlanInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deletePlan
+      x-permission: planner.plans.update
+      summary: Delete a draft or cancelled plan and its tasks
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/plans/{id}/submit:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post: { operationId: submitPlan, x-permission: planner.plans.update, summary: "draft → proposed", requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/PlanActionInput" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+  /v1/plans/{id}/approve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post: { operationId: approvePlan, x-permission: planner.plans.approve, summary: "proposed → approved; sets the baseline", requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/PlanActionInput" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }, "403": { description: The caller submitted the plan. }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+  /v1/plans/{id}/reject:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post: { operationId: rejectPlan, x-permission: planner.plans.approve, summary: "proposed → draft, with a reason", requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PlanActionInput" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }, "400": { description: No reason given. }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+  /v1/plans/{id}/start:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post: { operationId: startPlan, x-permission: planner.plans.update, summary: "approved → in_progress", requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/PlanActionInput" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+  /v1/plans/{id}/complete:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post: { operationId: completePlan, x-permission: planner.plans.update, summary: "in_progress → done", requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/PlanActionInput" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }, "404": { $ref: "#/components/responses/NotFound" }, "409": { description: Open tasks and no force, or not in progress. } } }
+  /v1/plans/{id}/cancel:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post: { operationId: cancelPlan, x-permission: planner.plans.update, summary: "any open status → cancelled, with a reason", requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PlanActionInput" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }, "400": { description: No reason given. }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+  /v1/plans/{id}/reopen:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post: { operationId: reopenPlan, x-permission: planner.plans.update, summary: "cancelled → draft; clears the approval", requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/PlanActionInput" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+  /v1/templates:
+    get:
+      operationId: listTemplates
+      x-permission: planner.plans.list
+      summary: Plan templates
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { templates: { type: array, items: { $ref: "#/components/schemas/Template" } } } } } } }
+  /v1/maintenance:
+    get:
+      operationId: listSchedules
+      x-permission: planner.maintenance.list
+      parameters:
+        - { name: station, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: site, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: asset, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { schedules: { type: array, items: { $ref: "#/components/schemas/Schedule" } } } } } } }
+    post:
+      operationId: createSchedule
+      x-permission: planner.maintenance.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ScheduleInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: The place already has a schedule with this title. }
+        "503": { description: The registry cannot be reached to check the place and equipment. }
+  /v1/maintenance/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getSchedule
+      x-permission: planner.maintenance.list
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateSchedule
+      x-permission: planner.maintenance.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ScheduleInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteSchedule
+      x-permission: planner.maintenance.update
+      summary: Delete a schedule and its visit history; its tasks stay, unlinked
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/maintenance/{id}/done:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: recordVisit
+      x-permission: planner.maintenance.record
+      summary: Record a visit
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                day: { $ref: "#/components/schemas/Day", description: Defaults to today; not in the future nor before last_done. }
+                notes: { type: string, maxLength: 4000 }
+                results: { type: array, items: { type: object, required: [text], properties: { text: { type: string, maxLength: 300 }, ok: { type: boolean } } } }
+                record_in_registry: { type: boolean, default: true, description: Add the visit to the registry's maintenance record. }
+      responses:
+        "200": { description: The schedule with the visit., content: { application/json: { schema: { $ref: "#/components/schemas/Schedule" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/maintenance/{id}/task:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: createScheduleTask
+      x-permission: planner.maintenance.record
+      summary: Create the schedule's task for its next visit
+      responses:
+        "201": { description: The new task., content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The schedule already has an open task. }
+  /v1/people:
+    get:
+      operationId: listPeople
+      x-permission: planner.people.list
+      summary: The people directory, with the caller
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { people: { type: array, items: { $ref: "#/components/schemas/Person" } } } } } } }
+  /v1/people/{email}:
+    parameters: [{ $ref: "#/components/parameters/Email" }]
+    patch:
+      operationId: updatePerson
+      x-permission: planner.people.update
+      summary: Change a person's name, team, title or weekly capacity
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PersonInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/people/{email}/absences:
+    parameters: [{ $ref: "#/components/parameters/Email" }]
+    post:
+      operationId: addAbsence
+      x-permission: planner.people.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Absence" } } } }
+      responses:
+        "201": { description: The person with the absence., content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/people/{email}/absences/{id}:
+    parameters: [{ $ref: "#/components/parameters/Email" }, { $ref: "#/components/parameters/Id" }]
+    delete:
+      operationId: removeAbsence
+      x-permission: planner.people.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/views:
+    get:
+      operationId: listViews
+      x-permission: planner.me.manage
+      summary: The caller's saved task views, and the views others share
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { views: { type: array, items: { $ref: "#/components/schemas/View" } } } } } } }
+    post:
+      operationId: saveView
+      x-permission: planner.me.manage
+      summary: Save a view (at most 30, names unique per person, ignoring case)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [title], properties: { title: { type: string, maxLength: 80 }, query: { type: string, maxLength: 2000 }, shared: { type: boolean } } } } } }
+      responses:
+        "201": { description: Saved., content: { application/json: { schema: { $ref: "#/components/schemas/View" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/views/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    delete:
+      operationId: deleteView
+      x-permission: planner.me.manage
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { description: No such view of the caller's. }
+  /v1/notifications:
+    get:
+      operationId: listNotifications
+      x-permission: planner.me.manage
+      summary: The caller's latest 100 notifications, newest first
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { notifications: { type: array, items: { $ref: "#/components/schemas/Notification" } }, unread: { type: integer } } } } } }
+  /v1/notifications/read:
+    post:
+      operationId: markNotificationsRead
+      x-permission: planner.me.manage
+      summary: Mark the given notifications read, or all of them without ids
+      requestBody: { content: { application/json: { schema: { type: object, properties: { ids: { type: array, items: { type: string } } } } } } }
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+  /v1/task-templates:
+    get:
+      operationId: listTaskTemplates
+      x-permission: planner.tasks.list
+      summary: Task templates, by name
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { task_templates: { type: array, items: { $ref: "#/components/schemas/TaskTemplate" } } } } } } }
+    post:
+      operationId: createTaskTemplate
+      x-permission: planner.tasks.create
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TaskTemplateInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/TaskTemplate" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: A template with that name exists. }
+  /v1/task-templates/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    delete:
+      operationId: deleteTaskTemplate
+      x-permission: planner.tasks.delete
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/activity:
+    get:
+      operationId: listActivity
+      x-permission: planner.tasks.list
+      summary: The activity feed, newest first
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: before, in: query, schema: { type: string }, description: The next value of the previous page. }
+        - { name: plan, in: query, schema: { type: string }, description: Only the changes in this plan. }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { activity: { type: array, items: { $ref: "#/components/schemas/FeedEntry" } }, next: { type: string, description: Empty on the last page. } } } } } }
+  /v1/plans/{plan}/docs:
+    parameters: [{ $ref: "#/components/parameters/Plan" }]
+    get:
+      operationId: listDocs
+      x-permission: planner.plans.list
+      summary: A plan's pages, pinned first, without their earlier versions
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { docs: { type: array, items: { $ref: "#/components/schemas/Doc" } } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: createDoc
+      x-permission: planner.docs.update
+      summary: Add a page to a plan (at most 100)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DocInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Doc" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/plans/{plan}/docs/{id}:
+    parameters: [{ $ref: "#/components/parameters/Plan" }, { $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getDoc
+      x-permission: planner.plans.list
+      summary: A page with its earlier versions
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Doc" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateDoc
+      x-permission: planner.docs.update
+      summary: Save a new version of a page
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DocInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Doc" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Someone saved another version since the one the edit started from. }
+    delete:
+      operationId: deleteDoc
+      x-permission: planner.plans.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }

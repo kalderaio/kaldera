@@ -1,0 +1,570 @@
+openapi: 3.1.0
+info:
+  title: kaldera aviation API
+  version: 0.1.0
+  description: |
+    Volcano Observatory Notices for Aviation (VONA) in the ICAO template (PANS-MET Table A7-1): drafting, the
+    two-person rule, numbering, the text exactly as sent, delivery, the aviation colour code each volcano's notices
+    set, ash and plume observations, recipients and settings.
+
+    Notices. A notice holds the template's elements (NoticeFields). It moves draft → pending_approval (submit) →
+    sent (approve), or draft → sent (send) when the two-person rule is off. With the rule on, send is refused (409);
+    with it off, submit is refused (409). Submitting or sending checks the elements (422 naming each broken rule as
+    field (code), for example cloud_kind (cloudNeedsEruption): an ash-cloud height needs an eruption reported) and
+    needs at least one active recipient (422). It then fixes the time of origin (DTG), the number and the previous
+    colour code, and renders the text and the subject line, so the approver approves exactly what is sent. One notice
+    per volcano can await approval (409). The person who submitted a notice can neither approve nor return it (403);
+    returning needs a comment (422) and clears the number, time of origin and text. Only a draft can be changed or
+    deleted (409).
+
+    Immutability. A sent notice is never written again, by any client: the database refuses every UPDATE and DELETE of
+    it. A correction is a new notice: correct (on a sent notice only, 409 otherwise) creates a draft that points at the
+    old one (corrects), copies its elements and prefixes its remarks with CORRECTS VONA <number>; calling it again
+    returns the open correction (200). Once a correction is sent the old notice shows it in corrected_by and cannot be
+    corrected again (409). Each notice's history (created, edited, submitted, returned, approved, sent, corrected,
+    retried) is append-only and outlives a deleted draft.
+
+    Numbering. NOTICE NR is the year and the volcano's sequence that year (2026/4): one past the highest number the
+    volcano's submitted or sent notices with the same status indicator hold, or past the number carried over from an
+    earlier system (settings.numbering.carry_over). Test and exercise notices (status_indicator TEST, EXER) are
+    numbered apart and do not change the colour code. The previous colour code is that of the volcano's last sent
+    operational notice, or UNASSIGNED.
+
+    Colour code and due notices. GET /v1/volcanoes gives, for each volcano with notices, the code its last sent
+    operational notice set, the history of code changes, the open draft or pending notice, and when the next notice
+    is due under the re-issue policy: the interval for the current code (ICAO minimum: YELLOW 14 days, ORANGE 7 days,
+    RED 24 hours), eruption_hours while the last notice reported ERUPTION ONGOING, and the time a notice promised in
+    NXT NOTICE when honour_next_by is set; the earliest wins. state is overdue past it, soon within the smaller of
+    24 hours and a quarter of the interval, ok before, none without a notice.
+
+    Delivery. Sending records a delivery per active recipient. AFTN recipients go to the AFTN gateway, which is a
+    stub: the delivery is recorded as sent (reason gateway_stub), or failed (aftn_disabled, retryable) when AFTN is
+    off. Email recipients go through the Broadcast service as one broadcast per notice, to the Broadcast contacts the
+    recipients are linked to (broadcast_contact_id) or whose email matches: subject and bulletin unchanged, the
+    configured priority, CAP details for warning and emergency. The service drafts, submits and sends as its own
+    principal; when Broadcast's policy wants an approval, it is given with the token of the person approving or
+    sending the notice, so Broadcast's own two-person rule and audit hold. A recipient without a contact fails
+    (no_contact); a Broadcast that cannot be reached fails the email (broadcast_unavailable) and a refusal fails it
+    (broadcast_refused); an approval Broadcast does not accept leaves it pending (broadcast_approval). The notice is
+    sent either way. Reading the deliveries folds in Broadcast's per-recipient states. Retrying hands over again every
+    retryable delivery and every one without a contact (409 when there is none).
+
+    Observations. An ash or plume observation has a time (not more than 5 minutes ahead), a height in metres (above
+    sea level or above the vent; null when not seen), drift direction, source, colour, notes and up to 6 camera frames
+    from the data API. An observation cited by a submitted or sent notice cannot be deleted (409); a draft's citation
+    goes with it.
+
+    Every resource carries its full name, such as //aviation.kaldera.io/notices/vona-1. Routes marked x-permission
+    need that permission on the platform. The actor of every change is the caller, read from the token.
+
+    Errors are JSON: {"error": "..."}. 400 is a body that is not a JSON object; 422 a field or rule.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+  responses:
+    BadRequest: { description: The body is not a JSON object., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Invalid: { description: A field or rule is broken., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: Not allowed., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NoContent: { description: Done. }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    ResourceName:
+      type: string
+      description: A resource's full name, //aviation.kaldera.io/<collection>/<id>.
+    NullableTime: { oneOf: [{ type: string, format: date-time }, { type: "null" }] }
+    NullableNumber: { oneOf: [{ type: number }, { type: "null" }] }
+    NullableString: { oneOf: [{ type: string }, { type: "null" }] }
+    ColourCode: { type: string, enum: [green, yellow, orange, red, unassigned, nil], description: "nil: no colour code applies (NIL in the notice)." }
+    Activity: { type: string, enum: [eruption_occurred, eruption_ongoing, heightened_unrest, decreased_unrest, last_va_emission, resuspended_va, unknown, nil] }
+    Movement: { type: string, enum: [N, NE, E, SE, S, SW, W, NW, vertical, obscd, unknown, no_cloud] }
+    NoticeStatus: { type: string, enum: [draft, pending_approval, sent] }
+    NoticeFields:
+      type: object
+      description: |
+        The template's elements. In a request every element is optional and keeps its value (or the default) when
+        absent; volcano is required on create and fixed afterwards. Free text is limited to the template's lengths
+        when the notice is issued (volcano_name 19, area 32, svo 256, height_source 32, contacts 128, remarks 256).
+      properties:
+        volcano: { type: string, description: The registry's volcano id. }
+        status_indicator: { type: string, enum: ["", TEST, EXER] }
+        volcano_name: { type: string }
+        volcano_number: { type: string, description: The six-digit IAVCEI number, or empty. }
+        lat: { $ref: "#/components/schemas/NullableNumber" }
+        lon: { $ref: "#/components/schemas/NullableNumber" }
+        area: { type: string }
+        source_elev_m: { allOf: [{ $ref: "#/components/schemas/NullableNumber" }], description: "Metres; negative below sea level; null: UNKNOWN." }
+        source_elev_unit: { type: string, enum: [M, FT] }
+        current_code: { $ref: "#/components/schemas/ColourCode" }
+        svo: { type: string }
+        activity: { $ref: "#/components/schemas/Activity" }
+        last_emission_at: { $ref: "#/components/schemas/NullableTime" }
+        onset_kind: { type: string, enum: [time, unknown, nil] }
+        onset_at: { $ref: "#/components/schemas/NullableTime" }
+        duration_kind: { type: string, enum: [min, hr, day, ongoing_episodic, ongoing_cons, unknown, nil] }
+        duration_value: { $ref: "#/components/schemas/NullableNumber" }
+        cloud_kind: { type: string, enum: [height, unknown, none] }
+        cloud_height_m: { allOf: [{ $ref: "#/components/schemas/NullableNumber" }], description: Metres above cloud_ref. }
+        cloud_unit: { type: string, enum: [M, KM, FT], description: The unit the notice states the height in. }
+        cloud_ref: { type: string, enum: [amsl, abv_source] }
+        cloud_above: { type: boolean, description: "ABV: the top is hidden, the height is a lower bound." }
+        height_source: { type: string }
+        movement: { $ref: "#/components/schemas/Movement" }
+        contacts: { type: string }
+        remarks: { type: string }
+        next_kind: { type: string, enum: [conditional, by] }
+        next_at: { $ref: "#/components/schemas/NullableTime" }
+    NoticeInput:
+      allOf:
+        - { $ref: "#/components/schemas/NoticeFields" }
+        - type: object
+          properties:
+            observation_ids: { type: array, items: { type: string }, description: Observations the notice cites; each must exist (422). }
+    HistoryEntry:
+      type: object
+      required: [at, by, action, comment]
+      properties:
+        at: { type: string, format: date-time }
+        by: { type: string }
+        action: { type: string, enum: [created, edited, submitted, returned, approved, sent, corrected, retried] }
+        comment: { type: string }
+    DeliveryTotals:
+      type: object
+      required: [total, delivered, pending, failed]
+      properties:
+        total: { type: integer }
+        delivered: { type: integer }
+        pending: { type: integer }
+        failed: { type: integer }
+    Notice:
+      allOf:
+        - { $ref: "#/components/schemas/NoticeFields" }
+        - type: object
+          required: [name, id, status, number, issued_at, previous_code, text, subject, corrects, corrected_by, observation_ids, created_at, created_by, updated_at, history]
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            status: { $ref: "#/components/schemas/NoticeStatus" }
+            number: { allOf: [{ $ref: "#/components/schemas/NullableString" }], description: "yyyy/n, from submission (or sending)." }
+            issued_at: { allOf: [{ $ref: "#/components/schemas/NullableTime" }], description: The time of origin (DTG). }
+            previous_code: { oneOf: [{ $ref: "#/components/schemas/ColourCode" }, { type: "null" }] }
+            text: { allOf: [{ $ref: "#/components/schemas/NullableString" }], description: The bulletin exactly as sent. }
+            subject: { $ref: "#/components/schemas/NullableString" }
+            corrects: { $ref: "#/components/schemas/NullableString" }
+            corrected_by: { $ref: "#/components/schemas/NullableString" }
+            observation_ids: { type: array, items: { type: string } }
+            created_at: { type: string, format: date-time }
+            created_by: { type: string }
+            updated_at: { type: string, format: date-time }
+            submitted_by: { type: string }
+            approved_by: { type: string }
+            sent_at: { $ref: "#/components/schemas/NullableTime" }
+            sent_by: { type: string }
+            return_comment: { type: string }
+            broadcast_id: { allOf: [{ $ref: "#/components/schemas/NullableString" }], description: The Broadcast broadcast that carries the email. }
+            delivery: { oneOf: [{ $ref: "#/components/schemas/DeliveryTotals" }, { type: "null" }] }
+            history: { type: array, items: { $ref: "#/components/schemas/HistoryEntry" } }
+    Delivery:
+      type: object
+      required: [notice_id, recipient_id, recipient_name, kind, channel, address, contact_id, status, reason, retryable, updated_at, events]
+      properties:
+        notice_id: { type: string }
+        recipient_id: { type: string }
+        recipient_name: { type: string }
+        kind: { type: string }
+        channel: { type: string, enum: [email, aftn] }
+        address: { type: string }
+        contact_id: { allOf: [{ $ref: "#/components/schemas/NullableString" }], description: The Broadcast contact the email went to. }
+        broadcast_id: { $ref: "#/components/schemas/NullableString" }
+        status: { type: string, enum: [pending, queued, sent, delivered, read, failed, excluded, cancelled] }
+        reason: { type: string, description: "gateway_stub, aftn_disabled, no_contact, broadcast_approval, broadcast_unavailable: …, broadcast_refused: …, or Broadcast's own reason." }
+        retryable: { type: boolean }
+        updated_at: { $ref: "#/components/schemas/NullableTime" }
+        events:
+          type: array
+          items:
+            type: object
+            required: [at, status, detail]
+            properties: { at: { type: string, format: date-time }, status: { type: string }, detail: { type: string } }
+    Due:
+      type: object
+      required: [state, due_at, reason]
+      properties:
+        state: { type: string, enum: [none, ok, soon, overdue] }
+        due_at: { $ref: "#/components/schemas/NullableTime" }
+        reason: { oneOf: [{ type: string, enum: [interval, eruption, next_by] }, { type: "null" }] }
+    VolcanoState:
+      type: object
+      required: [volcano, colour_code, previous_code, since, last_notice, open, due, history]
+      properties:
+        volcano: { type: string }
+        colour_code: { $ref: "#/components/schemas/ColourCode" }
+        previous_code: { oneOf: [{ $ref: "#/components/schemas/ColourCode" }, { type: "null" }] }
+        since: { $ref: "#/components/schemas/NullableTime" }
+        last_notice:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, number, sent_at, current_code, activity, cloud_height_m, cloud_ref, movement]
+              properties:
+                id: { type: string }
+                number: { type: string }
+                sent_at: { type: string, format: date-time }
+                current_code: { $ref: "#/components/schemas/ColourCode" }
+                activity: { $ref: "#/components/schemas/Activity" }
+                cloud_height_m: { $ref: "#/components/schemas/NullableNumber" }
+                cloud_ref: { type: string, enum: [amsl, abv_source] }
+                movement: { $ref: "#/components/schemas/Movement" }
+        open:
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [id, status]
+              properties: { id: { type: string }, status: { $ref: "#/components/schemas/NoticeStatus" } }
+        due: { $ref: "#/components/schemas/Due" }
+        history:
+          type: array
+          items:
+            type: object
+            required: [code, since, notice_id]
+            properties: { code: { $ref: "#/components/schemas/ColourCode" }, since: { type: string, format: date-time }, notice_id: { type: string } }
+    Frame:
+      type: object
+      required: [sid, sha256, start]
+      properties:
+        sid: { type: string, description: The image stream in the data API. }
+        sha256: { type: string }
+        start: { type: string }
+        station: { type: string }
+    ObservationInput:
+      type: object
+      required: [volcano, observed_at]
+      properties:
+        volcano: { type: string }
+        observed_at: { type: string, format: date-time }
+        height_m: { oneOf: [{ type: number, exclusiveMinimum: 0, maximum: 40000 }, { type: "null" }] }
+        height_ref: { type: string, enum: [amsl, abv_source], default: amsl }
+        top_obscured: { type: boolean }
+        direction: { type: string, enum: [N, NE, E, SE, S, SW, W, NW, vertical, unknown], default: unknown }
+        source: { type: string, enum: [visual, camera, pilot, satellite, radar, other], default: visual }
+        colour: { type: string, enum: [white, grey, dark, unknown], default: unknown }
+        notes: { type: string, maxLength: 2000 }
+        frames: { type: array, maxItems: 6, items: { $ref: "#/components/schemas/Frame" } }
+    Observation:
+      allOf:
+        - { $ref: "#/components/schemas/ObservationInput" }
+        - type: object
+          required: [name, id, created_by, created_at, updated_at]
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            created_by: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+    RecipientInput:
+      type: object
+      required: [display_name, kind, channel, address]
+      properties:
+        display_name: { type: string, maxLength: 200 }
+        kind: { type: string, enum: [vaac, acc, mwo, ais, airline, airport, other] }
+        channel: { type: string, enum: [email, aftn] }
+        address: { type: string, description: "An email address, or an AFTN address of 8 letters. A channel's address is held by one recipient (409)." }
+        broadcast_contact_id: { allOf: [{ $ref: "#/components/schemas/NullableString" }], description: "Email only: the Broadcast contact; null matches by address." }
+        active: { type: boolean, default: true }
+        notes: { type: string, maxLength: 1000 }
+    Recipient:
+      allOf:
+        - { $ref: "#/components/schemas/RecipientInput" }
+        - type: object
+          required: [name, id]
+          properties: { name: { $ref: "#/components/schemas/ResourceName" }, id: { type: string } }
+    Settings:
+      type: object
+      required: [svo, contacts, cloud_unit, elev_unit, reissue, two_person_rule, broadcast_priority, aftn]
+      properties:
+        svo: { type: string, maxLength: 256, description: The SVO element of new notices. }
+        contacts: { type: string, maxLength: 128, description: The CTC element of new notices. }
+        cloud_unit: { type: string, enum: [M, KM, FT] }
+        elev_unit: { type: string, enum: [M, FT] }
+        numbering:
+          type: object
+          properties:
+            carry_over:
+              type: array
+              items:
+                type: object
+                required: [volcano, year, last_number]
+                properties: { volcano: { type: string }, year: { type: integer }, last_number: { type: integer, minimum: 0 } }
+        reissue:
+          type: object
+          description: Whole numbers, or null for no scheduled re-issue.
+          properties:
+            yellow_days: { oneOf: [{ type: integer, minimum: 1, maximum: 90 }, { type: "null" }] }
+            orange_days: { oneOf: [{ type: integer, minimum: 1, maximum: 90 }, { type: "null" }] }
+            red_hours: { oneOf: [{ type: integer, minimum: 1, maximum: 240 }, { type: "null" }] }
+            eruption_hours: { oneOf: [{ type: integer, minimum: 1, maximum: 168 }, { type: "null" }] }
+            honour_next_by: { type: boolean, default: true }
+        two_person_rule: { type: boolean }
+        broadcast_priority: { type: string, enum: [routine, advisory, warning, emergency] }
+        aftn:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            originator: { type: string, description: Eight letters; required when enabled. }
+            priority: { type: string, enum: [FF, GG] }
+        eruption_types: { type: array, items: { type: string }, description: The event catalogue's types that count as eruptions when prefilling. }
+        updated_at: { allOf: [{ $ref: "#/components/schemas/NullableTime" }], readOnly: true }
+        updated_by: { type: string, readOnly: true }
+paths:
+  /v1/volcanoes:
+    get:
+      operationId: listVolcanoStates
+      x-permission: aviation.notices.list
+      summary: Each volcano's colour code, its history, its open notice and when the next notice is due
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { volcanoes: { type: array, items: { $ref: "#/components/schemas/VolcanoState" } } } } } } }
+  /v1/notices:
+    get:
+      operationId: listNotices
+      x-permission: aviation.notices.list
+      summary: Notices, newest first
+      parameters:
+        - { name: volcano, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/NoticeStatus" } }
+        - { name: code, in: query, schema: { $ref: "#/components/schemas/ColourCode" } }
+        - { name: from, in: query, schema: { type: string, format: date-time }, description: Time of origin (or last change) at or after. }
+        - { name: to, in: query, schema: { type: string, format: date-time }, description: Before. }
+        - { name: q, in: query, schema: { type: string }, description: Words in the number, volcano name, remarks, text or subject. }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { notices: { type: array, items: { $ref: "#/components/schemas/Notice" } } } } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+    post:
+      operationId: createNotice
+      x-permission: aviation.notices.create
+      summary: Draft a notice
+      description: Elements left out take their defaults; svo, contacts and the units come from the settings.
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/NoticeInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/notices/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getNotice
+      x-permission: aviation.notices.list
+      summary: A notice
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateNotice
+      x-permission: aviation.notices.create
+      summary: Change a draft
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/NoticeInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteNotice
+      x-permission: aviation.notices.create
+      summary: Delete a draft
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/notices/{id}/submit:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: submitNotice
+      x-permission: aviation.notices.create
+      summary: Submit a draft for approval (two-person rule on); fixes the time of origin, number and text
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/notices/{id}/return:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: returnNotice
+      x-permission: aviation.notices.approve
+      summary: Return a pending notice to its drafter with a comment
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [comment], properties: { comment: { type: string, minLength: 1, maxLength: 1000 } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/notices/{id}/approve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: approveNotice
+      x-permission: aviation.notices.approve
+      summary: Approve a pending notice, which sends it
+      responses:
+        "200": { description: The sent notice., content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/notices/{id}/send:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: sendNotice
+      x-step-up: true
+      x-permission: aviation.notices.send
+      summary: Send a draft directly (two-person rule off)
+      responses:
+        "200": { description: The sent notice., content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/notices/{id}/correct:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: correctNotice
+      x-permission: aviation.notices.create
+      summary: Start the correction of a sent notice, as a new draft
+      responses:
+        "200": { description: The correction already open., content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "201": { description: The new correction., content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/notices/{id}/deliveries:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: listDeliveries
+      x-permission: aviation.notices.list
+      summary: The notice's delivery to each recipient, with Broadcast's latest states folded in
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { deliveries: { type: array, items: { $ref: "#/components/schemas/Delivery" } } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/notices/{id}/deliveries/retry:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: retryDeliveries
+      x-permission: aviation.notices.send
+      summary: Hand over again every retryable delivery and every one without a contact
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deliveries: { type: array, items: { $ref: "#/components/schemas/Delivery" } }
+                  retried: { type: integer }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/observations:
+    get:
+      operationId: listObservations
+      x-permission: aviation.observations.list
+      summary: Observations, newest first
+      parameters:
+        - { name: volcano, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { observations: { type: array, items: { $ref: "#/components/schemas/Observation" } } } } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+    post:
+      operationId: createObservation
+      x-permission: aviation.observations.update
+      summary: Record an observation
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ObservationInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Observation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/observations/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getObservation
+      x-permission: aviation.observations.list
+      summary: An observation
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Observation" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateObservation
+      x-permission: aviation.observations.update
+      summary: Replace an observation
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ObservationInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Observation" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteObservation
+      x-permission: aviation.observations.update
+      summary: Delete an observation
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/recipients:
+    get:
+      operationId: listRecipients
+      x-permission: aviation.settings.read
+      summary: Recipients of every notice
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { recipients: { type: array, items: { $ref: "#/components/schemas/Recipient" } } } } } } }
+    post:
+      operationId: createRecipient
+      x-permission: aviation.settings.update
+      summary: Add a recipient
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RecipientInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Recipient" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/recipients/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      operationId: updateRecipient
+      x-permission: aviation.settings.update
+      summary: Replace a recipient
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RecipientInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Recipient" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteRecipient
+      x-permission: aviation.settings.update
+      summary: Remove a recipient (deliveries already made keep its name and address)
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/settings:
+    get:
+      operationId: getSettings
+      x-permission: aviation.settings.read
+      summary: The settings; defaults (the ICAO minimum re-issue policy, two-person rule on) until first saved
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+    put:
+      operationId: updateSettings
+      x-permission: aviation.settings.update
+      summary: Replace the settings
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Invalid" }

@@ -1,0 +1,164 @@
+# Labelled demo events: the classifier's stored suggestion and features, the similar events' reviewed types
+# with their correlation, and the analyst's final type. Synthetic demo data; real exports stay on site.
+volcano: demo
+cases:
+  - id: d00
+    analyst: VTB
+    classifier: { suggested_type: VTB, confidence: 0.7, probabilities: { VTB: 0.7, VTA: 0.3 }, features: { fi: -0.45, peak_hz: 5.8, snr: 15.4 } }
+    neighbours: [{ type: VTB, cc: 0.65 }, { type: VTB, cc: 0.95 }]
+  - id: d01
+    analyst: MP
+    classifier: { suggested_type: MP, confidence: 0.78, probabilities: { MP: 0.78, LF: 0.22 }, features: { fi: -0.92, peak_hz: 3.5, snr: 16.2 } }
+    neighbours: [{ type: MP, cc: 0.78 }, { type: MP, cc: 0.85 }, { type: MP, cc: 0.78 }, { type: VTA, cc: 0.84 }, { type: MP, cc: 0.89 }, { type: MP, cc: 0.89 }, { type: MP, cc: 0.64 }, { type: MP, cc: 0.65 }, { type: RF, cc: 0.92 }, { type: MP, cc: 0.67 }]
+  - id: d02
+    analyst: VTB
+    classifier: { suggested_type: VTB, confidence: 0.89, probabilities: { VTB: 0.89, VTA: 0.11 }, features: { fi: -0.23, peak_hz: 5.5, snr: 19.8 } }
+    neighbours: [{ type: VTB, cc: 0.91 }, { type: VTB, cc: 0.74 }, { type: VTB, cc: 0.67 }, { type: VTB, cc: 0.8 }, { type: VTB, cc: 0.74 }]
+  - id: d03
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.76, probabilities: { LF: 0.76, MP: 0.24 }, features: { fi: -1.35, peak_hz: 1.4, snr: 20.9 } }
+    neighbours: [{ type: LF, cc: 0.89 }, { type: RF, cc: 0.69 }, { type: LF, cc: 0.62 }, { type: LF, cc: 0.71 }, { type: LF, cc: 0.74 }, { type: MP, cc: 0.68 }]
+  - id: d04
+    analyst: VTA
+    classifier: { suggested_type: VTA, confidence: 0.86, probabilities: { VTA: 0.86, VTB: 0.14 }, features: { fi: -0.08, peak_hz: 8.2, snr: 14.0 } }
+    neighbours: [{ type: VTA, cc: 0.88 }, { type: VTA, cc: 0.9 }, { type: VTA, cc: 0.92 }]
+  - id: d05
+    analyst: VTA
+    classifier: { suggested_type: VTA, confidence: 0.67, probabilities: { VTA: 0.67, VTB: 0.33 }, features: { fi: -0.13, peak_hz: 8.5, snr: 23.6 } }
+    neighbours: []
+  - id: d06
+    analyst: RF
+    classifier: { suggested_type: RF, confidence: 0.87, probabilities: { RF: 0.87, VTA: 0.13 }, features: { fi: 0.06, peak_hz: 8.1, snr: 3.9 } }
+    neighbours: [{ type: RF, cc: 0.67 }, { type: RF, cc: 0.68 }, { type: LF, cc: 0.75 }, { type: RF, cc: 0.87 }, { type: RF, cc: 0.94 }, { type: RF, cc: 0.9 }]
+  - id: d07
+    analyst: RF
+    classifier: { suggested_type: RF, confidence: 0.69, probabilities: { RF: 0.69, VTA: 0.31 }, features: { fi: 0.17, peak_hz: 7.6, snr: 22.3 } }
+    neighbours: [{ type: RF, cc: 0.65 }, { type: RF, cc: 0.78 }, { type: RF, cc: 0.67 }, { type: RF, cc: 0.81 }, { type: RF, cc: 0.66 }]
+  - id: d08
+    analyst: MP
+    classifier: { suggested_type: MP, confidence: 0.88, probabilities: { MP: 0.88, LF: 0.12 }, features: { fi: -0.9, peak_hz: 3.6, snr: 23.4 } }
+    neighbours: [{ type: MP, cc: 0.69 }, { type: MP, cc: 0.66 }, { type: MP, cc: 0.85 }, { type: MP, cc: 0.63 }, { type: MP, cc: 0.76 }]
+  - id: d09
+    analyst: RF
+    classifier: { suggested_type: VTA, confidence: 0.64, probabilities: { VTA: 0.64, VTB: 0.36 }, features: { fi: 0.32, peak_hz: 7.9, snr: 23.0 } }
+    neighbours: [{ type: RF, cc: 0.79 }, { type: RF, cc: 0.83 }, { type: RF, cc: 0.82 }, { type: LF, cc: 0.93 }, { type: VTB, cc: 0.83 }, { type: RF, cc: 0.76 }]
+  - id: d10
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.8, probabilities: { LF: 0.8, MP: 0.2 }, features: { fi: -1.09, peak_hz: 1.4, snr: 13.7 } }
+    neighbours: [{ type: LF, cc: 0.83 }, { type: LF, cc: 0.78 }, { type: LF, cc: 0.81 }]
+  - id: d11
+    analyst: MP
+    classifier: { suggested_type: LF, confidence: 0.67, probabilities: { LF: 0.67, MP: 0.33 }, features: { fi: -0.81, peak_hz: 3.4, snr: 10.3 } }
+    neighbours: [{ type: MP, cc: 0.89 }, { type: MP, cc: 0.74 }, { type: MP, cc: 0.78 }, { type: MP, cc: 0.9 }, { type: MP, cc: 0.64 }, { type: MP, cc: 0.71 }, { type: MP, cc: 0.66 }, { type: LF, cc: 0.95 }]
+  - id: d12
+    analyst: MP
+    classifier: { suggested_type: MP, confidence: 0.65, probabilities: { MP: 0.65, LF: 0.35 }, features: { fi: -0.85, peak_hz: 3.0, snr: 5.9 } }
+    neighbours: [{ type: MP, cc: 0.7 }, { type: RF, cc: 0.79 }]
+  - id: d13
+    analyst: VTA
+    classifier: { suggested_type: VTA, confidence: 0.81, probabilities: { VTA: 0.81, VTB: 0.19 }, features: { fi: -0.11, peak_hz: 7.1, snr: 4.0 } }
+    neighbours: [{ type: VTA, cc: 0.76 }, { type: VTA, cc: 0.92 }, { type: VTA, cc: 0.68 }, { type: VTA, cc: 0.65 }, { type: VTA, cc: 0.84 }, { type: VTA, cc: 0.81 }, { type: VTA, cc: 0.74 }, { type: VTA, cc: 0.73 }, { type: VTA, cc: 0.92 }, { type: LF, cc: 0.95 }]
+  - id: d14
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.85, probabilities: { LF: 0.85, MP: 0.15 }, features: { fi: -1.36, peak_hz: 1.6, snr: 24.1 } }
+    neighbours: [{ type: LF, cc: 0.92 }, { type: RF, cc: 0.73 }, { type: LF, cc: 0.7 }]
+  - id: d15
+    analyst: VTA
+    classifier: { suggested_type: VTA, confidence: 0.58, probabilities: { VTA: 0.58, VTB: 0.42 }, features: { fi: 0.22, peak_hz: 9.0, snr: 18.1 } }
+    neighbours: [{ type: VTA, cc: 0.69 }, { type: VTA, cc: 0.8 }]
+  - id: d16
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.65, probabilities: { LF: 0.65, MP: 0.35 }, features: { fi: -1.41, peak_hz: 1.8, snr: 14.8 } }
+    neighbours: [{ type: LF, cc: 0.81 }, { type: VTB, cc: 0.93 }, { type: LF, cc: 0.73 }, { type: LF, cc: 0.68 }, { type: LF, cc: 0.64 }, { type: RF, cc: 0.84 }]
+  - id: d17
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.94, probabilities: { LF: 0.94, MP: 0.06 }, features: { fi: -1.27, peak_hz: 1.5, snr: 6.6 } }
+    neighbours: [{ type: RF, cc: 0.68 }, { type: LF, cc: 0.93 }, { type: LF, cc: 0.78 }, { type: RF, cc: 0.88 }, { type: LF, cc: 0.89 }]
+  - id: d18
+    analyst: MP
+    classifier: { suggested_type: MP, confidence: 0.6, probabilities: { MP: 0.6, LF: 0.4 }, features: { fi: -0.89, peak_hz: 3.6, snr: 14.5 } }
+    neighbours: [{ type: MP, cc: 0.91 }, { type: MP, cc: 0.72 }, { type: MP, cc: 0.63 }, { type: VTA, cc: 0.65 }, { type: MP, cc: 0.81 }]
+  - id: d19
+    analyst: RF
+    classifier: { suggested_type: VTA, confidence: 0.53, probabilities: { VTA: 0.53, VTB: 0.47 }, features: { fi: 0.14, peak_hz: 7.9, snr: 13.1 } }
+    neighbours: [{ type: RF, cc: 0.82 }, { type: RF, cc: 0.95 }, { type: RF, cc: 0.93 }, { type: RF, cc: 0.78 }, { type: RF, cc: 0.7 }, { type: RF, cc: 0.73 }]
+  - id: d20
+    analyst: VTA
+    classifier: { suggested_type: VTB, confidence: 0.73, probabilities: { VTB: 0.73, VTA: 0.27 }, features: { fi: -0.11, peak_hz: 9.3, snr: 14.8 } }
+    neighbours: [{ type: LF, cc: 0.64 }, { type: RF, cc: 0.74 }, { type: VTA, cc: 0.81 }, { type: VTA, cc: 0.83 }, { type: MP, cc: 0.86 }, { type: VTA, cc: 0.71 }, { type: LF, cc: 0.75 }, { type: VTA, cc: 0.84 }]
+  - id: d21
+    analyst: VTB
+    classifier: { suggested_type: VTB, confidence: 0.84, probabilities: { VTB: 0.84, VTA: 0.16 }, features: { fi: -0.25, peak_hz: 6.1, snr: 16.6 } }
+    neighbours: [{ type: VTB, cc: 0.84 }, { type: VTB, cc: 0.81 }, { type: VTB, cc: 0.79 }]
+  - id: d22
+    analyst: VTA
+    classifier: { suggested_type: VTA, confidence: 0.87, probabilities: { VTA: 0.87, VTB: 0.13 }, features: { fi: 0.27, peak_hz: 9.2, snr: 21.4 } }
+    neighbours: [{ type: VTA, cc: 0.67 }, { type: VTA, cc: 0.93 }, { type: VTA, cc: 0.62 }, { type: VTA, cc: 0.89 }, { type: VTA, cc: 0.63 }, { type: VTA, cc: 0.63 }, { type: VTA, cc: 0.72 }, { type: VTA, cc: 0.63 }, { type: VTA, cc: 0.72 }, { type: VTA, cc: 0.7 }]
+  - id: d23
+    analyst: RF
+    classifier: { suggested_type: RF, confidence: 0.74, probabilities: { RF: 0.74, VTA: 0.26 }, features: { fi: 0.3, peak_hz: 6.3, snr: 17.1 } }
+    neighbours: [{ type: RF, cc: 0.94 }, { type: MP, cc: 0.79 }, { type: RF, cc: 0.84 }, { type: RF, cc: 0.88 }, { type: RF, cc: 0.93 }, { type: RF, cc: 0.64 }, { type: RF, cc: 0.84 }, { type: LF, cc: 0.64 }, { type: RF, cc: 0.85 }, { type: RF, cc: 0.75 }]
+  - id: d24
+    analyst: RF
+    classifier: { suggested_type: RF, confidence: 0.87, probabilities: { RF: 0.87, VTA: 0.13 }, features: { fi: 0.38, peak_hz: 8.3, snr: 19.7 } }
+    neighbours: [{ type: RF, cc: 0.85 }, { type: RF, cc: 0.89 }, { type: RF, cc: 0.91 }, { type: MP, cc: 0.67 }, { type: VTB, cc: 0.84 }, { type: RF, cc: 0.73 }, { type: RF, cc: 0.91 }, { type: RF, cc: 0.92 }]
+  - id: d25
+    analyst: RF
+    classifier: { suggested_type: RF, confidence: 0.59, probabilities: { RF: 0.59, VTA: 0.41 }, features: { fi: 0.02, peak_hz: 6.3, snr: 19.0 } }
+    neighbours: [{ type: RF, cc: 0.93 }, { type: RF, cc: 0.93 }, { type: RF, cc: 0.84 }, { type: LF, cc: 0.85 }, { type: RF, cc: 0.71 }, { type: RF, cc: 0.95 }]
+  - id: d26
+    analyst: VTA
+    classifier: { suggested_type: VTB, confidence: 0.6, probabilities: { VTB: 0.6, VTA: 0.4 }, features: { fi: -0.11, peak_hz: 6.5, snr: 9.7 } }
+    neighbours: [{ type: VTA, cc: 0.66 }, { type: VTA, cc: 0.93 }, { type: MP, cc: 0.82 }, { type: VTA, cc: 0.8 }, { type: VTB, cc: 0.63 }, { type: VTA, cc: 0.85 }, { type: VTA, cc: 0.73 }, { type: VTA, cc: 0.91 }, { type: VTA, cc: 0.68 }, { type: VTA, cc: 0.77 }]
+  - id: d27
+    analyst: VTA
+    classifier: { suggested_type: VTA, confidence: 0.69, probabilities: { VTA: 0.69, VTB: 0.31 }, features: { fi: 0.25, peak_hz: 6.9, snr: 6.2 } }
+    neighbours: [{ type: VTA, cc: 0.78 }, { type: VTA, cc: 0.78 }, { type: VTA, cc: 0.78 }, { type: VTA, cc: 0.87 }, { type: RF, cc: 0.94 }, { type: VTA, cc: 0.79 }, { type: VTA, cc: 0.75 }, { type: VTA, cc: 0.78 }]
+  - id: d28
+    analyst: RF
+    classifier: { suggested_type: RF, confidence: 0.83, probabilities: { RF: 0.83, VTA: 0.17 }, features: { fi: 0.32, peak_hz: 8.1, snr: 29.6 } }
+    neighbours: [{ type: RF, cc: 0.81 }, { type: RF, cc: 0.66 }, { type: RF, cc: 0.72 }]
+  - id: d29
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.82, probabilities: { LF: 0.82, MP: 0.18 }, features: { fi: -1.46, peak_hz: 1.3, snr: 6.3 } }
+    neighbours: [{ type: VTA, cc: 0.92 }, { type: LF, cc: 0.86 }, { type: LF, cc: 0.76 }, { type: LF, cc: 0.68 }, { type: LF, cc: 0.83 }, { type: LF, cc: 0.72 }]
+  - id: d30
+    analyst: VTB
+    classifier: { suggested_type: VTB, confidence: 0.68, probabilities: { VTB: 0.68, VTA: 0.32 }, features: { fi: -0.38, peak_hz: 4.7, snr: 16.9 } }
+    neighbours: [{ type: VTB, cc: 0.76 }, { type: VTB, cc: 0.63 }]
+  - id: d31
+    analyst: RF
+    classifier: { suggested_type: RF, confidence: 0.59, probabilities: { RF: 0.59, VTA: 0.41 }, features: { fi: 0.19, peak_hz: 7.5, snr: 14.3 } }
+    neighbours: [{ type: RF, cc: 0.73 }, { type: RF, cc: 0.68 }, { type: RF, cc: 0.81 }, { type: RF, cc: 0.9 }, { type: RF, cc: 0.66 }, { type: RF, cc: 0.73 }, { type: RF, cc: 0.85 }, { type: RF, cc: 0.88 }]
+  - id: d32
+    analyst: VTB
+    classifier: { suggested_type: VTA, confidence: 0.68, probabilities: { VTA: 0.68, VTB: 0.32 }, features: { fi: -0.09, peak_hz: 4.7, snr: 28.9 } }
+    neighbours: [{ type: VTB, cc: 0.71 }, { type: VTB, cc: 0.84 }]
+  - id: d33
+    analyst: VTA
+    classifier: { suggested_type: VTB, confidence: 0.58, probabilities: { VTB: 0.58, VTA: 0.42 }, features: { fi: -0.08, peak_hz: 7.6, snr: 3.3 } }
+    neighbours: [{ type: VTA, cc: 0.67 }, { type: VTA, cc: 0.89 }, { type: VTA, cc: 0.86 }]
+  - id: d34
+    analyst: VTA
+    classifier: { suggested_type: VTB, confidence: 0.56, probabilities: { VTB: 0.56, VTA: 0.44 }, features: { fi: 0.06, peak_hz: 8.7, snr: 29.9 } }
+    neighbours: [{ type: VTA, cc: 0.83 }, { type: VTA, cc: 0.91 }, { type: VTA, cc: 0.65 }, { type: VTA, cc: 0.94 }, { type: VTA, cc: 0.92 }, { type: VTA, cc: 0.78 }, { type: VTA, cc: 0.92 }, { type: VTA, cc: 0.92 }, { type: VTA, cc: 0.63 }, { type: LF, cc: 0.83 }]
+  - id: d35
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.8, probabilities: { LF: 0.8, MP: 0.2 }, features: { fi: -1.51, peak_hz: 1.9, snr: 26.5 } }
+    neighbours: [{ type: LF, cc: 0.78 }, { type: RF, cc: 0.63 }, { type: LF, cc: 0.65 }, { type: LF, cc: 0.89 }, { type: LF, cc: 0.91 }, { type: RF, cc: 0.74 }]
+  - id: d36
+    analyst: VTB
+    classifier: { suggested_type: VTB, confidence: 0.66, probabilities: { VTB: 0.66, VTA: 0.34 }, features: { fi: -0.54, peak_hz: 4.5, snr: 19.5 } }
+    neighbours: [{ type: VTA, cc: 0.68 }, { type: VTB, cc: 0.75 }, { type: VTB, cc: 0.71 }, { type: LF, cc: 0.91 }, { type: VTB, cc: 0.87 }, { type: VTB, cc: 0.82 }, { type: LF, cc: 0.67 }, { type: VTB, cc: 0.86 }]
+  - id: d37
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.67, probabilities: { LF: 0.67, MP: 0.33 }, features: { fi: -1.21, peak_hz: 1.5, snr: 15.0 } }
+    neighbours: [{ type: LF, cc: 0.63 }, { type: LF, cc: 0.86 }, { type: LF, cc: 0.66 }, { type: LF, cc: 0.86 }, { type: LF, cc: 0.73 }, { type: LF, cc: 0.86 }]
+  - id: d38
+    analyst: RF
+    classifier: { suggested_type: RF, confidence: 0.85, probabilities: { RF: 0.85, VTA: 0.15 }, features: { fi: 0.26, peak_hz: 5.7, snr: 12.0 } }
+    neighbours: [{ type: RF, cc: 0.8 }, { type: RF, cc: 0.71 }, { type: RF, cc: 0.84 }, { type: LF, cc: 0.91 }, { type: RF, cc: 0.62 }, { type: RF, cc: 0.85 }, { type: RF, cc: 0.8 }, { type: VTA, cc: 0.66 }]
+  - id: d39
+    analyst: LF
+    classifier: { suggested_type: LF, confidence: 0.8, probabilities: { LF: 0.8, MP: 0.2 }, features: { fi: -1.27, peak_hz: 1.5, snr: 11.6 } }
+    neighbours: [{ type: LF, cc: 0.81 }, { type: LF, cc: 0.77 }, { type: LF, cc: 0.86 }, { type: RF, cc: 0.92 }, { type: LF, cc: 0.9 }, { type: MP, cc: 0.79 }, { type: LF, cc: 0.89 }, { type: LF, cc: 0.82 }, { type: LF, cc: 0.8 }, { type: VTB, cc: 0.89 }]

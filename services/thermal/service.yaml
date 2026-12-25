@@ -1,0 +1,14 @@
+name: thermal
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  segments: { streams: thermal camera stills } # radiometric or palette frames through the data API
+  registry: { network: true } # volcano summits, the station sites cameras stand at
+  files: { hotspots: FIRMS CSV, insar: GeoTIFF or ZIP of GeoTIFFs } # uploaded; the FIRMS fetcher is optional
+outputs:
+  http: { port: 8125, api: contracts/openapi/thermal.yaml }
+  objects: { bucket: thermal } # InSAR rasters and their reduced grids
+permissions: [registry.network.read, dataapi.segments.read]
+freshness: 5m

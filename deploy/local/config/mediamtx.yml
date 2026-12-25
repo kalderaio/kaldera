@@ -1,0 +1,33 @@
+# Camera paths are written by the live service through the control API.
+logLevel: warn
+
+authMethod: http
+authHTTPAddress: http://127.0.0.1:8096/v1/relay/auth?key=dev-live-hook-key-00000000000001
+authHTTPExclude: []
+
+api: true
+apiAddress: 127.0.0.1:9997
+
+rtsp: true
+rtspAddress: 127.0.0.1:8554
+rtspTransports: [tcp]
+rtmp: false
+hls: true
+hlsAddress: 127.0.0.1:8888
+hlsVariant: lowLatency
+hlsSegmentCount: 7
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+srt: false
+moq: false
+metrics: false
+playback: false
+
+webrtc: true
+webrtcAddress: 127.0.0.1:8889
+webrtcLocalUDPAddress: :8189
+webrtcIPsFromInterfaces: true
+
+paths:
+  "~^sim/.+$":
+    source: publisher

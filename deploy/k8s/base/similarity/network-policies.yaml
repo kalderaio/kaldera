@@ -1,0 +1,92 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-similarity
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: similarity }
+      ports:
+        - { protocol: TCP, port: 8121 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-alarms-similarity
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: alarms }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: similarity }
+      ports:
+        - { protocol: TCP, port: 8121 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-similarity
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: similarity }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [console, alarms] }
+      ports:
+        - { protocol: TCP, port: 8121 }
+---
+# An overlay may narrow the API server rule to its ipBlock.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-similarity
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [similarity, similarity-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: fdsnws }
+      ports:
+        - { protocol: TCP, port: 8088 }
+    - ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-similarity
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [events, fdsnws] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: similarity }
+      ports:
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8088 }

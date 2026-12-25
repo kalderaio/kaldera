@@ -1,0 +1,475 @@
+openapi: 3.1.0
+info:
+  title: kaldera asl API
+  version: 0.1.0
+  description: |
+    Amplitude source location (ASL) and reduced displacement (DR) per volcano. Sources without clear onsets
+    (rockfalls, pyroclastic density currents, lahars, tremor) are located from how amplitude decays across stations.
+    All science is done by the service; clients only display results.
+
+    Settings. Each volcano's asl block in the events service's settings document (Settings → Volcanoes): enabled,
+    stations (default the volcano's), channel, band_hz, window_s, step_s, lag_s, wave (surface or body), q,
+    speed_km_s, grid (half_width_km, spacing_m), min_stations, site_factors (per NET.STA, default 1) and dr
+    (enabled, alarm_cm2, alarm_minutes). The grid is centred on location.summit.
+
+    Amplitudes. Each station's channel is corrected for its instrument response to velocity, band-passed (zero-phase
+    Butterworth, order 4) in band_hz; displacement is its band-passed integral. A window's amplitude is the RMS of its
+    samples (µm/s), kept when at least 90 % of the window has data.
+
+    Location. A square grid of half_width_km around the summit, nodes spacing_m apart, with heights from the twin's
+    elevation model (terrain dem) or, without one, a cone through the summit and the stations (terrain cone). The
+    model is A_i = A0 · S_i · exp(−B r) / r^n, r the slant distance from node to station (km in the spreading term),
+    n = 0.5 for surface waves or 1 for body waves, B = π f / (Q β) with f the band's geometric centre and β
+    speed_km_s, S_i the site factor. For each window, A0 at a node is the mean of the stations' log residuals and the
+    misfit their sum of squares about it; the best node is the location. misfit is the RMS of the log10 residuals.
+    The ellipse is the 1-sigma covariance of east and north over all nodes weighted by exp(−(SSR − SSR_min) / 2σ²),
+    σ² the best node's residual variance (at least 0.05²). A window with fewer than min_stations amplitudes is not
+    located; a best node on the grid's border is flagged at_edge. a0 is the amplitude at 1 km without attenuation.
+
+    Reduced displacement, per station and minute, RMS form in cm² (Aki and Koyanagi's peak-to-peak / 2√2 for a
+    sinusoid): body waves DR = A·r, surface waves DR = A·√(r·λ), λ = β / f, A the RMS displacement and r the slant
+    distance to that minute's located source when it was inside the grid, else to the summit. Published as each
+    station's derived streams FDSN:NET_STA_DR_U_X_B (body) and FDSN:NET_STA_DR_U_X_S (surface) in units of 0.01 cm²,
+    where they are registered.
+
+    Calibration. Site factors by coda normalisation from chosen located events: the coda window starts lapse_factor
+    times the S travel time to the farthest station after the origin (at least min_lapse_s, S speed from the
+    location settings) and lasts window_s; log A_ij = c_j + s_i is solved by least squares with the mean s_i at zero,
+    so the factors have a geometric mean of 1. A reviewer accepts or rejects the result; accepted factors are written
+    to the volcano's asl.site_factors through the events service's settings.
+
+    Alarm. With dr.alarm_cm2 above zero, the median over the last alarm_minutes of each minute's station median DR
+    (in the form wave names) at or above it stands as a dr_high alarm (needs at least half of those minutes).
+
+    Times are RFC 3339 UTC. 400 for invalid parameters or bodies, 403 without the permission, 404 for an unknown
+    volcano or calibration.
+servers:
+  - url: http://localhost:8122
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Volcano: { name: volcano, in: query, description: "Volcano id; optional when only one has ASL or DR on", schema: { type: string } }
+    Start: { name: start, in: query, schema: { type: string, format: date-time } }
+    End: { name: end, in: query, description: Default now; the range is at most 31 days., schema: { type: string, format: date-time } }
+  responses:
+    BadRequest: { description: Invalid parameter or body., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: The caller lacks the permission., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: Not found., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unprocessable: { description: The volcano has no summit or no usable stations., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Not in a state that allows it., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    Summit:
+      type: object
+      properties: { lat: { type: number }, lon: { type: number }, elevation_m: { type: number } }
+    Settings:
+      type: object
+      properties:
+        volcano: { type: string }
+        enabled: { type: boolean }
+        stations: { type: array, items: { type: string } }
+        channel: { type: string }
+        band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        window_s: { type: integer }
+        step_s: { type: integer }
+        lag_s: { type: integer }
+        wave: { type: string, enum: [surface, body] }
+        q: { type: number }
+        speed_km_s: { type: number }
+        grid:
+          type: object
+          properties: { half_width_km: { type: number }, spacing_m: { type: number }, side: { type: integer, description: Nodes per side } }
+        min_stations: { type: integer }
+        site_factors: { type: object, additionalProperties: { type: number } }
+        dr:
+          type: object
+          properties: { enabled: { type: boolean }, alarm_cm2: { type: number }, alarm_minutes: { type: integer } }
+        summit: { oneOf: [{ $ref: "#/components/schemas/Summit" }, { type: "null" }] }
+        vs_km_s: { type: number, description: S speed from the location settings, for the coda lapse time }
+        signature: { type: string, description: Hash of the settings the grid and model depend on }
+    Location:
+      type: object
+      required: [time, lat, lon, misfit]
+      properties:
+        time: { type: string, format: date-time, description: Window start }
+        window_s: { type: integer }
+        lat: { type: number }
+        lon: { type: number }
+        e_m: { type: number, description: East of the summit }
+        n_m: { type: number, description: North of the summit }
+        elevation_m: { type: number }
+        a0: { type: [number, "null"], description: "Amplitude at 1 km without attenuation, µm/s" }
+        misfit: { type: [number, "null"], description: RMS of the log10 amplitude residuals }
+        stations: { type: integer }
+        semi_major_m: { type: number }
+        semi_minor_m: { type: number }
+        azimuth_deg: { type: number, description: Of the major axis, clockwise from north, 0 to 180 }
+        at_edge: { type: boolean }
+        amplitudes: { type: object, additionalProperties: { type: number }, description: "µm/s per station; with amplitudes=true" }
+    Alarm:
+      type: object
+      properties:
+        name: { type: string, examples: ["//asl.kaldera.io/alarms/volcano1.dr_high"] }
+        id: { type: string }
+        volcano_id: { type: string }
+        kind: { type: string, enum: [dr_high] }
+        level: { type: string, enum: [warning] }
+        value: { type: number, description: cm² }
+        threshold: { type: number }
+        minutes: { type: integer }
+        wave: { type: string, enum: [surface, body] }
+        detail: { type: string }
+    StationFactor:
+      type: object
+      properties:
+        factor: { type: number }
+        scatter_log10: { type: number }
+        events: { type: integer }
+    Calibration:
+      type: object
+      required: [name, id, volcano, status, review]
+      properties:
+        name: { type: string, examples: ["//asl.kaldera.io/calibrations/cal-1"] }
+        id: { type: string }
+        volcano: { type: string }
+        events: { type: integer }
+        params:
+          type: object
+          properties: { lapse_factor: { type: number }, min_lapse_s: { type: number }, window_s: { type: number } }
+        status: { type: string, enum: [queued, running, done, failed] }
+        review: { type: string, enum: [pending, accepted, rejected] }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        finished_at: { type: [string, "null"], format: date-time }
+        reviewed_by: { type: string }
+        reviewed_at: { type: [string, "null"], format: date-time }
+        note: { type: string }
+        error: { type: string }
+        factors: { type: object, additionalProperties: { $ref: "#/components/schemas/StationFactor" } }
+        previous: { type: object, additionalProperties: { type: number }, description: The site factors in force when it was queued }
+        event_ids: { type: array, items: { type: string }, description: In the full form only }
+        per_event:
+          type: array
+          description: In the full form only.
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              time: { type: [string, "null"], format: date-time }
+              magnitude: { type: [number, "null"] }
+              lapse_s: { type: number }
+              amplitudes: { type: object, additionalProperties: { type: number }, description: "Coda RMS, µm/s" }
+              used: { type: boolean }
+              reason: { type: string }
+paths:
+  /v1/volcanoes:
+    get:
+      operationId: listVolcanoes
+      x-permission: asl.sources.read
+      summary: Every volcano with its ASL and DR settings
+      responses:
+        "200":
+          description: The volcanoes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcanoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        display_name: { type: string }
+                        active: { type: boolean, description: ASL or DR on, with a summit and stations }
+                        summit: { oneOf: [{ $ref: "#/components/schemas/Summit" }, { type: "null" }] }
+                        settings: { $ref: "#/components/schemas/Settings" }
+                        last_location: { type: [string, "null"], format: date-time }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/volcanoes/{id}/grid:
+    get:
+      operationId: getGrid
+      x-permission: asl.sources.read
+      summary: The grid, terrain source, stations and amplitude model as the service uses them
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The grid.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  summit: { $ref: "#/components/schemas/Summit" }
+                  side: { type: integer }
+                  spacing_m: { type: number }
+                  half_width_m: { type: number }
+                  terrain: { type: string, enum: [dem, cone] }
+                  elevation_range_m: { type: array, items: { type: number } }
+                  stations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        lat: { type: number }
+                        lon: { type: number }
+                        elevation_m: { type: number }
+                        e_m: { type: number }
+                        n_m: { type: number }
+                        site_factor: { type: number }
+                  model:
+                    type: object
+                    properties:
+                      wave: { type: string }
+                      spreading: { type: number }
+                      q: { type: number }
+                      speed_km_s: { type: number }
+                      frequency_hz: { type: number }
+                      attenuation_per_km: { type: number }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+        "503": { description: Stations or terrain not readable now., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /v1/summary:
+    get:
+      operationId: getSummary
+      x-permission: asl.sources.read
+      summary: The latest source, the last hour at a glance, the latest DR per station and the alarms
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The summary.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  enabled: { type: boolean }
+                  dr_enabled: { type: boolean }
+                  latest: { oneOf: [{ $ref: "#/components/schemas/Location" }, { type: "null" }] }
+                  hour:
+                    type: object
+                    properties:
+                      windows: { type: integer }
+                      inside: { type: integer }
+                      median_misfit: { type: [number, "null"] }
+                      max_a0: { type: [number, "null"] }
+                  dr:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        station: { type: string }
+                        time: { type: string, format: date-time }
+                        body_cm2: { type: [number, "null"] }
+                        surface_cm2: { type: [number, "null"] }
+                  alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/locations:
+    get:
+      operationId: listLocations
+      x-permission: asl.sources.read
+      summary: The source track in a range (default the last 6 hours), thinned evenly to at most 5000 windows
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Start" }
+        - { $ref: "#/components/parameters/End" }
+        - { name: max_misfit, in: query, schema: { type: number } }
+        - { name: edge, in: query, description: "true keeps windows whose best node is on the border", schema: { type: boolean } }
+        - { name: amplitudes, in: query, description: "true adds each window's station amplitudes", schema: { type: boolean } }
+      responses:
+        "200":
+          description: The track, oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  start: { type: string, format: date-time }
+                  end: { type: string, format: date-time }
+                  total: { type: integer, description: Windows matching before thinning }
+                  locations: { type: array, items: { $ref: "#/components/schemas/Location" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/surface:
+    get:
+      operationId: getSurface
+      x-permission: asl.sources.read
+      summary: The misfit at every node for the window at or just before time
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: time, in: query, description: Default now, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: The misfit surface, row by row from the south-west corner.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  time: { type: string, format: date-time }
+                  side: { type: integer }
+                  spacing_m: { type: number }
+                  e0_m: { type: number }
+                  n0_m: { type: number }
+                  best: { type: [integer, "null"] }
+                  misfit: { type: array, items: { type: [number, "null"] } }
+                  location: { $ref: "#/components/schemas/Location" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/dr:
+    get:
+      operationId: listDr
+      x-permission: asl.sources.read
+      summary: Each station's reduced displacement and the network median per minute (default the last 24 hours)
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Start" }
+        - { $ref: "#/components/parameters/End" }
+        - { name: station, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: The series.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  wave: { type: string, enum: [surface, body] }
+                  start: { type: string, format: date-time }
+                  end: { type: string, format: date-time }
+                  stations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        station: { type: string }
+                        t: { type: array, items: { type: string, format: date-time } }
+                        body_cm2: { type: array, items: { type: [number, "null"] } }
+                        surface_cm2: { type: array, items: { type: [number, "null"] } }
+                        distance_m: { type: [number, "null"], description: To the source of the last minute }
+                        located_share: { type: number, description: Share of minutes measured from a located source }
+                  network:
+                    type: object
+                    properties:
+                      t: { type: array, items: { type: string, format: date-time } }
+                      body_cm2: { type: array, items: { type: [number, "null"] } }
+                      surface_cm2: { type: array, items: { type: [number, "null"] } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/calibrations:
+    get:
+      operationId: listCalibrations
+      x-permission: asl.sources.read
+      summary: Site-factor calibrations, newest first (without their per-event detail)
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The calibrations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  calibrations: { type: array, items: { $ref: "#/components/schemas/Calibration" } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: createCalibration
+      x-permission: asl.calibrations.run
+      summary: Queue a coda-normalisation calibration from chosen located events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              additionalProperties: false
+              properties:
+                volcano: { type: string }
+                events: { type: array, items: { type: string }, minItems: 2, maxItems: 200, description: Event ids; duplicates are dropped }
+                lapse_factor: { type: number, minimum: 1.5, maximum: 10, default: 2 }
+                min_lapse_s: { type: number, minimum: 0, maximum: 120, default: 10 }
+                window_s: { type: number, minimum: 1, maximum: 60, default: 5 }
+      responses:
+        "202":
+          description: Queued.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Calibration" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/calibrations/{id}:
+    get:
+      operationId: getCalibration
+      x-permission: asl.sources.read
+      summary: One calibration with its per-event coda amplitudes
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The calibration.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Calibration" } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/calibrations/{id}/review:
+    post:
+      operationId: reviewCalibration
+      x-permission: asl.calibrations.run
+      summary: Accept or reject a finished calibration
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [accepted, rejected] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        "200":
+          description: Reviewed.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Calibration" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/alarms:
+    get:
+      operationId: listAlarms
+      x-permission: asl.sources.read
+      summary: The alarms standing now (polled by the alarm system)
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The alarms.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }

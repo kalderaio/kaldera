@@ -1,0 +1,53 @@
+area: infrasound
+kind: infrasound.arrays
+locations: included # precise station coordinates; reading them needs the precise-location permission
+restricted:
+  - scopes.*.arrays[].elements[].lon
+  - scopes.*.arrays[].elements[].lat
+  - scopes.*.arrays[].elements[].elevation_m
+scopes:
+  volcano1:
+    alarm:
+      warning_reduced_pa: 50
+      watch_reduced_pa: 5
+      window_min: 30
+    arrays:
+      - channel: BDF
+        elements:
+          - elevation_m: 1180
+            lat: -7.575
+            lon: 100.41
+            station: XX.IS01
+          - elevation_m: 1172
+            lat: -7.5753
+            lon: 100.4114
+            station: XX.IS02
+          - elevation_m: 1195
+            lat: -7.5736
+            lon: 100.4105
+            station: XX.IS03
+          - elevation_m: 1168
+            lat: -7.5761
+            lon: 100.4091
+            station: XX.IS04
+          - elevation_m: 1181
+            lat: -7.5749
+            lon: 100.4103
+            station: XX.IS05
+        id: IS-SW
+        name: South-west array (sample, simulated)
+        seismic: XX.ST06..HHZ
+    detection:
+      baz_tolerance_deg: 10
+      explosion_min_reduced_pa: 1
+      min_correlation: 0.6
+      velocity_m_s:
+        - 280
+        - 450
+    processing:
+      band_hz:
+        - 0.5
+        - 5
+      lag_s: 120
+      step_s: 10
+      window_s: 30

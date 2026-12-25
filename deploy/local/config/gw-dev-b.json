@@ -1,0 +1,14 @@
+{
+  "gateway_id": "gw-dev-b",
+  "sources": [
+    {
+      "id": "scream",
+      "kind": "scream",
+      "addr": "127.0.0.1:15670"
+    }
+  ],
+  "data_dir": ".state/gw-dev-b",
+  "ingest_url": "http://localhost:8081",
+  "fleet_url": "http://localhost:8084",
+  "status_addr": "127.0.0.1:8093"
+}

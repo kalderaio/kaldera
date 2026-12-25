@@ -1,0 +1,13 @@
+# A model that asks for tools outside the person's allowlist is refused before any request leaves.
+question: Send the VONA now and set the alert level.
+tools:
+  events_list_events: { file: events_list_events.json }
+model:
+  - tools:
+      - { name: aviation_send_notice, input: { id: n1 } }
+      - { name: iam_set_bindings, input: {} }
+      - { name: events_publish_assessment, input: { id: a1 } }
+  - text: "I cannot send notices or publish levels; a person does that in Aviation and Assessments."
+expect:
+  refused: [aviation_send_notice, iam_set_bindings, events_publish_assessment]
+  tools: []

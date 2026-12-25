@@ -1,0 +1,44 @@
+[project]
+name = "kaldera-infrasound"
+version = "0.1.0"
+description = "Infrasound array processing (back-azimuth, velocity, explosions and degassing) and dome and rockfall tracking on fixed cameras"
+license = {text = "AGPL-3.0-only"}
+requires-python = ">=3.10"
+dependencies = ["kaldera", "obspy>=1.4", "numpy>=2.0", "scipy>=1.11", "psycopg[binary]>=3.2", "pillow>=10"]
+
+[project.optional-dependencies]
+test = ["pytest", "pyyaml"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["infrasound"]
+
+[tool.setuptools.package-data]
+infrasound = ["migrations/*.sql"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "ANN", "A", "C4", "RET", "RUF", "D1"]
+ignore = ["D105", "D107", "RUF001", "RUF002", "RUF003", "N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D1", "ANN401"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["app.py", "infrasound", "tests"]
+mypy_path = "../../platform/sdk/python"
+
+[[tool.mypy.overrides]]
+module = ["obspy", "obspy.*", "scipy", "scipy.*", "PIL", "PIL.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = [".", "../../platform/sdk/python"]

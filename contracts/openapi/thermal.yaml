@@ -1,0 +1,534 @@
+openapi: 3.1.0
+info:
+  title: kaldera thermal API
+  version: 0.1.0
+  description: |
+    Thermal remote sensing of a volcano: thermal cameras with regions of interest, satellite hotspots with volcanic
+    radiative power, and InSAR products imported in batches.
+
+    Cameras are the platform's image streams that are thermal (a sensor named thermal, a channel ending in T) or that
+    have a camera document here; each belongs to the volcano its station's site monitors, unless its document names
+    one. The service reads every new frame through the data API as its own principal. Radiometric frames (16-bit
+    PGM or TIFF counts, scale and offset from the camera document, 0.01 K per count by default; float TIFF in °C)
+    give temperatures directly. Palette frames (JPEG) are mapped back through the palette (ironbow, white_hot,
+    black_hot) onto the span in the frame's comment ("kal-thermal palette=ironbow min=0 max=600") or the document's
+    span_c, after a 3 × 3 median. A frame is processed once; one that gives no temperatures is recorded as failed.
+
+    Regions of interest are polygons in fractions of the image's width and height (0..1, 3 to 64 points). The whole
+    frame is the implicit ROI "frame". For each frame and ROI the service keeps the maximum, mean and 95th
+    percentile. The ROI's metric (p95 by default) is judged against the median of the previous baseline_h hours with
+    the scaled median absolute deviation (at least 0.5 °C): anomalous at anomaly_z deviations, once the baseline
+    holds min_baseline samples.
+
+    Hotspots come from FIRMS CSV files (MODIS or VIIRS, archive or near-real-time), imported by a person, or from the
+    optional online fetcher (off by default). A record belongs to the nearest volcano whose radius holds it and
+    whose confidence floor it passes (VIIRS l/n/h; MODIS below 30 % low, below 80 % nominal, else high). Records are
+    identified by instrument, satellite, time and position, so an overlapping file adds nothing twice. The VRP of an
+    overpass is the sum of its pixels' FRP; daily rows give the peak and mean VRP and the radiated energy so far (the
+    trapezoid integral of the daily peak).
+
+    InSAR: a GeoTIFF, or a ZIP of GeoTIFFs on one grid, on a geographic WGS 84 grid (EPSG:4326). Each file's name
+    gives its date (YYYYMMDD) or an interferogram's two dates (YYYYMMDD_YYYYMMDD); a single file may take its date
+    from the date parameter. Originals go to object storage with a reduced grid (block means, at most 256 cells on
+    the long side) that grids, profiles and point series are read from.
+
+    Alarms (GET /v1/alarms, polled by the alarm system): roi_threshold (warning) when an ROI's latest fresh sample is
+    at or above its threshold_c; roi_anomaly (watch) when it is anomalous; hotspot (watch, warning at
+    warning_vrp_mw) when hotspots were acquired near the volcano within new_within_h hours. Every minute the service
+    records when each began and ended.
+
+    Settings are versioned documents: one per volcano (hotspots and camera defaults) and one per camera (input and
+    ROIs). A change names the version it is made on (0 for the first; 409 when no longer current); a null document
+    removes it. Times are RFC 3339. Every resource carries its full name, such as
+    //thermal.kaldera.io/insar/insar-1a2b3c4d5e. Errors are JSON: {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  parameters:
+    Volcano: { name: volcano, in: query, description: A registry volcano id; all volcanoes when absent., schema: { type: string } }
+    VolcanoDefault: { name: volcano, in: query, description: A registry volcano id; the first volcano when absent., schema: { type: string } }
+    From: { name: from, in: query, schema: { type: string, format: date-time } }
+    To: { name: to, in: query, description: Now by default., schema: { type: string, format: date-time } }
+    Sid: { name: sid, in: path, required: true, description: The camera's stream id, URL-encoded., schema: { type: string } }
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+  responses:
+    BadRequest: { description: Invalid request., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: Not found., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: The version is no longer current., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unavailable: { description: Object storage did not answer., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error: { type: object, properties: { error: { type: string } }, required: [error] }
+    Sample:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        max_c: { type: number }
+        mean_c: { type: number }
+        p95_c: { type: number }
+        baseline_c: { type: [number, "null"] }
+        spread_c: { type: [number, "null"] }
+        z: { type: [number, "null"] }
+        anomalous: { type: boolean }
+        frame_sha256: { type: string }
+    Roi:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        kind: { type: string, enum: [dome, crater, lava_front, vent, fumarole, other] }
+        polygon: { type: array, items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 } }
+        metric: { type: string, enum: [max, p95, mean] }
+        threshold_c: { type: [number, "null"] }
+    Frame:
+      type: object
+      properties:
+        sha256: { type: string }
+        at: { type: string, format: date-time }
+        status: { type: string, enum: [ok, failed] }
+        source: { type: string, enum: [radiometric, palette, ""] }
+        t_min: { type: [number, "null"] }
+        t_max: { type: [number, "null"] }
+        error: { type: string }
+    Camera:
+      type: object
+      properties:
+        sid: { type: string }
+        station: { type: string }
+        sensor: { type: string }
+        format: { type: string }
+        segment_seconds: { type: integer }
+        volcano_id: { type: [string, "null"] }
+        label: { type: string }
+        enabled: { type: boolean }
+        input: { type: string, enum: [auto, radiometric, palette] }
+        settings_version: { type: integer }
+        latest_frame: { oneOf: [{ $ref: "#/components/schemas/Frame" }, { type: "null" }] }
+        rois:
+          type: array
+          description: The frame first, then the camera's ROIs; spark is the last 24 hours of the metric, at most 96 points.
+          items:
+            allOf:
+              - $ref: "#/components/schemas/Roi"
+              - type: object
+                properties:
+                  latest: { oneOf: [{ $ref: "#/components/schemas/Sample" }, { type: "null" }] }
+                  spark: { type: array, items: { type: array, prefixItems: [{ type: string, format: date-time }, { type: number }] } }
+    Alarm:
+      type: object
+      properties:
+        name: { type: string }
+        id: { type: string }
+        volcano_id: { type: string }
+        kind: { type: string, enum: [roi_threshold, roi_anomaly, hotspot] }
+        level: { type: string, enum: [watch, warning] }
+        value: { type: number }
+        threshold: { type: [number, "null"] }
+        at: { type: string, format: date-time }
+        camera: { type: [string, "null"] }
+        roi: { type: [string, "null"] }
+        detail: { type: string }
+    AlarmRecord:
+      type: object
+      properties:
+        id: { type: string }
+        key: { type: string }
+        volcano_id: { type: string }
+        kind: { type: string }
+        subject: { type: string }
+        peak: { type: number }
+        since: { type: string, format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+    SettingsEntry:
+      type: object
+      properties:
+        kind: { type: string, enum: [volcano, camera] }
+        scope: { type: string }
+        version: { type: integer, description: 0 while no document exists. }
+        doc: { type: [object, "null"] }
+        updated_by: { type: [string, "null"] }
+        updated_at: { type: [string, "null"], format: date-time }
+        note: { type: string }
+    SettingsChange:
+      type: object
+      required: [version]
+      properties:
+        version: { type: integer, description: The version the change is made on. }
+        doc: { type: [object, "null"], description: "VolcanoDocument or CameraDocument; null removes it." }
+        note: { type: string, maxLength: 500 }
+    VolcanoDocument:
+      type: object
+      properties:
+        hotspots:
+          type: object
+          properties:
+            radius_km: { type: number, minimum: 0.5, maximum: 100, default: 10 }
+            min_confidence: { type: string, enum: [low, nominal, high], default: nominal }
+            alarm:
+              type: object
+              properties:
+                enabled: { type: boolean, default: true }
+                new_within_h: { type: number, default: 24 }
+                warning_vrp_mw: { type: number, default: 50 }
+        cameras:
+          type: object
+          properties:
+            baseline_h: { type: number, default: 72 }
+            anomaly_z: { type: number, default: 4 }
+            min_baseline: { type: integer, default: 12 }
+            stale_after_min: { type: number, default: 60 }
+    CameraDocument:
+      type: object
+      properties:
+        enabled: { type: boolean, default: true }
+        volcano: { type: [string, "null"] }
+        label: { type: string, maxLength: 80 }
+        input: { type: string, enum: [auto, radiometric, palette], default: auto }
+        palette: { type: string, enum: [ironbow, white_hot, black_hot], default: ironbow }
+        span_c: { type: [array, "null"], items: { type: number }, minItems: 2, maxItems: 2 }
+        scale: { type: number, default: 0.01 }
+        offset: { type: number, default: -273.15 }
+        baseline_h: { type: [number, "null"] }
+        anomaly_z: { type: [number, "null"] }
+        rois: { type: array, maxItems: 24, items: { $ref: "#/components/schemas/Roi" } }
+    Hotspot:
+      type: object
+      properties:
+        name: { type: string }
+        id: { type: string }
+        source: { type: string, enum: [MODIS, VIIRS] }
+        satellite: { type: string }
+        acquired_at: { type: string, format: date-time }
+        lat: { type: number }
+        lon: { type: number }
+        distance_km: { type: number }
+        brightness_k: { type: [number, "null"] }
+        frp_mw: { type: [number, "null"] }
+        confidence: { type: string, enum: [low, nominal, high] }
+        daynight: { type: string }
+    Import:
+      type: object
+      properties:
+        id: { type: string }
+        origin: { type: string, enum: [file, fetch] }
+        filename: { type: string }
+        rows: { type: integer }
+        matched: { type: integer }
+        inserted: { type: integer }
+        duplicates: { type: integer }
+        rejected: { type: integer }
+        errors: { type: array, items: { type: string }, description: The first 20 refused rows. }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+    Dataset:
+      type: object
+      properties:
+        name: { type: string }
+        id: { type: string }
+        volcano_id: { type: string }
+        title: { type: string }
+        kind: { type: string, enum: [displacement, interferogram, velocity, coherence] }
+        unit: { type: string, enum: [mm, cm, m, rad, mm/yr, ""] }
+        direction: { type: string, enum: [ascending, descending, ""] }
+        heading_deg: { type: [number, "null"] }
+        incidence_deg: { type: [number, "null"] }
+        bbox: { type: array, items: { type: number }, description: "West, south, east, north." }
+        width: { type: integer }
+        height: { type: integer }
+        grid_width: { type: integer }
+        grid_height: { type: integer }
+        notes: { type: string }
+        filename: { type: string }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        epochs:
+          type: array
+          items:
+            type: object
+            properties:
+              idx: { type: integer }
+              primary_date: { type: [string, "null"], format: date }
+              date: { type: string, format: date }
+              min: { type: [number, "null"] }
+              max: { type: [number, "null"] }
+              p02: { type: [number, "null"] }
+              p98: { type: [number, "null"] }
+              valid: { type: number, description: Fraction of the original cells with data. }
+paths:
+  /v1/overview:
+    get:
+      operationId: getOverview
+      x-permission: thermal.data.read
+      summary: A volcano's cameras with ROI temperatures, its recent hotspots and standing alarms
+      parameters: [{ $ref: "#/components/parameters/VolcanoDefault" }]
+      responses:
+        "200":
+          description: The overview.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano_id: { type: string }
+                  cameras: { type: array, items: { $ref: "#/components/schemas/Camera" } }
+                  hotspots:
+                    type: object
+                    properties:
+                      radius_km: { type: number }
+                      count_24h: { type: integer }
+                      count_7d: { type: integer }
+                      last_at: { type: [string, "null"], format: date-time }
+                      peak_vrp_24h_mw: { type: [number, "null"] }
+                      peak_vrp_7d_mw: { type: [number, "null"] }
+                  insar_datasets: { type: integer }
+                  alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/volcanoes:
+    get:
+      operationId: listVolcanoes
+      x-permission: thermal.data.read
+      summary: The registry's volcanoes with their tuning
+      responses:
+        "200": { description: Volcanoes., content: { application/json: { schema: { type: object, properties: { volcanoes: { type: array, items: { type: object } } } } } } }
+  /v1/volcanoes/{id}/settings:
+    get:
+      operationId: getVolcanoSettings
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: The document., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: putVolcanoSettings
+      x-permission: thermal.settings.update
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SettingsChange" } } } }
+      responses:
+        "200": { description: The new version with the changed leaves., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/volcanoes/{id}/settings/history:
+    get:
+      operationId: getVolcanoSettingsHistory
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Versions, newest first., content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { $ref: "#/components/schemas/SettingsEntry" } } } } } } }
+  /v1/cameras:
+    get:
+      operationId: listCameras
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: Thermal cameras., content: { application/json: { schema: { type: object, properties: { cameras: { type: array, items: { $ref: "#/components/schemas/Camera" } } } } } } }
+  /v1/cameras/{sid}:
+    get:
+      operationId: getCamera
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Sid" }]
+      responses:
+        "200": { description: The camera., content: { application/json: { schema: { $ref: "#/components/schemas/Camera" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/cameras/{sid}/series:
+    get:
+      operationId: getCameraSeries
+      x-permission: thermal.data.read
+      summary: ROI temperatures over a window (24 hours by default), at most 1500 points per ROI (the hottest, or anomalous, per bucket)
+      parameters: [{ $ref: "#/components/parameters/Sid" }, { $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }, { name: roi, in: query, schema: { type: string } }]
+      responses:
+        "200":
+          description: One series per ROI.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sid: { type: string }
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  series:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        roi: { type: string }
+                        label: { type: string }
+                        metric: { type: string }
+                        threshold_c: { type: [number, "null"] }
+                        count: { type: integer }
+                        anomalies: { type: integer }
+                        samples: { type: array, items: { $ref: "#/components/schemas/Sample" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/cameras/{sid}/frames:
+    get:
+      operationId: listCameraFrames
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Sid" }, { $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }, { name: limit, in: query, schema: { type: integer, maximum: 2000 } }]
+      responses:
+        "200": { description: Frames looked at, newest first., content: { application/json: { schema: { type: object, properties: { frames: { type: array, items: { $ref: "#/components/schemas/Frame" } } } } } } }
+  /v1/cameras/{sid}/settings:
+    get:
+      operationId: getCameraSettings
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Sid" }]
+      responses:
+        "200": { description: The document and the input settings in effect., content: { application/json: { schema: { allOf: [{ $ref: "#/components/schemas/SettingsEntry" }, { type: object, properties: { effective: { type: object } } }] } } } }
+    put:
+      operationId: putCameraSettings
+      x-permission: thermal.cameras.update
+      parameters: [{ $ref: "#/components/parameters/Sid" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SettingsChange" } } } }
+      responses:
+        "200": { description: The new version., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/cameras/{sid}/settings/history:
+    get:
+      operationId: getCameraSettingsHistory
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Sid" }]
+      responses:
+        "200": { description: Versions, newest first., content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { $ref: "#/components/schemas/SettingsEntry" } } } } } } }
+  /v1/hotspots:
+    get:
+      operationId: listHotspots
+      x-permission: thermal.data.read
+      summary: Hotspots near a volcano over a window (30 days by default)
+      parameters: [{ $ref: "#/components/parameters/VolcanoDefault" }, { $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200":
+          description: The volcano with its radius, and its hotspots oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: object, properties: { id: { type: string }, display_name: { type: string }, lon: { type: number }, lat: { type: number }, radius_km: { type: number } } }
+                  hotspots: { type: array, items: { $ref: "#/components/schemas/Hotspot" } }
+  /v1/hotspots/vrp:
+    get:
+      operationId: getVrp
+      x-permission: thermal.data.read
+      summary: Volcanic radiative power per overpass and per day (90 days by default)
+      parameters: [{ $ref: "#/components/parameters/VolcanoDefault" }, { $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200":
+          description: Overpasses and days.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano_id: { type: string }
+                  overpasses:
+                    type: array
+                    items: { type: object, properties: { at: { type: string, format: date-time }, satellite: { type: string }, source: { type: string }, pixels: { type: integer }, vrp_mw: { type: [number, "null"] }, max_frp_mw: { type: [number, "null"] }, max_brightness_k: { type: [number, "null"] } } }
+                  daily:
+                    type: array
+                    items: { type: object, properties: { day: { type: string, format: date }, overpasses: { type: integer }, vrp_max_mw: { type: [number, "null"] }, vrp_mean_mw: { type: [number, "null"] }, energy_j: { type: number } } }
+  /v1/hotspots/imports:
+    get:
+      operationId: listHotspotImports
+      x-permission: thermal.data.read
+      responses:
+        "200": { description: The latest imports and the fetcher's state., content: { application/json: { schema: { type: object, properties: { imports: { type: array, items: { $ref: "#/components/schemas/Import" } }, fetcher: { type: object, properties: { enabled: { type: boolean }, last: { type: [object, "null"] } } } } } } } }
+  /v1/hotspots/import:
+    post:
+      operationId: importHotspots
+      x-permission: thermal.hotspots.import
+      summary: Import a FIRMS CSV file (the request body)
+      parameters: [{ name: filename, in: query, schema: { type: string } }, { name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody: { required: true, content: { text/csv: { schema: { type: string } } } }
+      responses:
+        "200": { description: Dry run., content: { application/json: { schema: { $ref: "#/components/schemas/Import" } } } }
+        "201": { description: Imported., content: { application/json: { schema: { $ref: "#/components/schemas/Import" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "413": { description: Larger than the upload limit. }
+  /v1/insar/datasets:
+    get:
+      operationId: listInsarDatasets
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: Datasets, newest first., content: { application/json: { schema: { type: object, properties: { datasets: { type: array, items: { $ref: "#/components/schemas/Dataset" } } } } } } }
+  /v1/insar/import:
+    post:
+      operationId: importInsar
+      x-permission: thermal.insar.import
+      summary: Import a GeoTIFF or a ZIP of GeoTIFFs (the request body) as one dataset
+      parameters:
+        - { $ref: "#/components/parameters/VolcanoDefault" }
+        - { name: filename, in: query, schema: { type: string } }
+        - { name: title, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: kind, in: query, schema: { type: string, enum: [displacement, interferogram, velocity, coherence], default: displacement } }
+        - { name: unit, in: query, schema: { type: string, enum: [mm, cm, m, rad, mm/yr], description: "mm by default; rad for an interferogram." } }
+        - { name: direction, in: query, schema: { type: string, enum: [ascending, descending] } }
+        - { name: heading_deg, in: query, schema: { type: number } }
+        - { name: incidence_deg, in: query, schema: { type: number } }
+        - { name: date, in: query, description: The date of a single file whose name has none., schema: { type: string, format: date } }
+        - { name: notes, in: query, schema: { type: string, maxLength: 1000 } }
+      requestBody: { required: true, content: { image/tiff: { schema: { type: string, format: binary } }, application/zip: { schema: { type: string, format: binary } } } }
+      responses:
+        "201": { description: The dataset., content: { application/json: { schema: { $ref: "#/components/schemas/Dataset" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "413": { description: Larger than the upload limit. }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/insar/datasets/{id}:
+    get:
+      operationId: getInsarDataset
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: The dataset., content: { application/json: { schema: { $ref: "#/components/schemas/Dataset" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteInsarDataset
+      x-permission: thermal.insar.import
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Removed with its rasters. }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/insar/datasets/{id}/epochs/{idx}/grid:
+    get:
+      operationId: getInsarGrid
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Id" }, { name: idx, in: path, required: true, schema: { type: integer } }]
+      responses:
+        "200":
+          description: The reduced grid, row by row from the north-west corner; null where there is no data.
+          content: { application/json: { schema: { type: object, properties: { width: { type: integer }, height: { type: integer }, bbox: { type: array, items: { type: number } }, unit: { type: string }, values: { type: array, items: { type: [number, "null"] } } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/insar/datasets/{id}/profile:
+    get:
+      operationId: getInsarProfile
+      x-permission: thermal.data.read
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: from, in: query, required: true, description: "lon,lat", schema: { type: string } }
+        - { name: to, in: query, required: true, description: "lon,lat", schema: { type: string } }
+        - { name: n, in: query, schema: { type: integer, minimum: 2, maximum: 1000, default: 120 } }
+      responses:
+        "200":
+          description: Every epoch's values along the line.
+          content: { application/json: { schema: { type: object, properties: { distance_km: { type: array, items: { type: number } }, lon: { type: array, items: { type: number } }, lat: { type: array, items: { type: number } }, dates: { type: array, items: { type: string, format: date } }, unit: { type: string }, values: { type: array, items: { type: array, items: { type: [number, "null"] } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/insar/datasets/{id}/point:
+    get:
+      operationId: getInsarPoint
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Id" }, { name: lon, in: query, required: true, schema: { type: number } }, { name: lat, in: query, required: true, schema: { type: number } }]
+      responses:
+        "200":
+          description: The median of the 3 × 3 cells around the position in every epoch.
+          content: { application/json: { schema: { type: object, properties: { lon: { type: number }, lat: { type: number }, inside: { type: boolean }, unit: { type: string }, points: { type: array, items: { type: object, properties: { date: { type: string, format: date }, primary_date: { type: [string, "null"], format: date }, value: { type: [number, "null"] } } } } } } } }
+  /v1/alarms:
+    get:
+      operationId: listAlarms
+      x-permission: thermal.data.read
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: Standing alarms and the recorded onsets and ends., content: { application/json: { schema: { type: object, properties: { alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } }, history: { type: array, items: { $ref: "#/components/schemas/AlarmRecord" } } } } } } }

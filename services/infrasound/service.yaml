@@ -1,0 +1,23 @@
+name: infrasound
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  streams: { from: volcano infrasound arrays } # read through FDSN dataselect and station, with responses
+  stills: { from: camera image segments } # dome profiles and rockfall detection
+outputs:
+  http: { port: 8126, api: contracts/openapi/infrasound.yaml }
+  events: { write: /v1/events } # explosions: automatic, preliminary
+permissions:
+  [
+    dataapi.segments.read,
+    events.catalogues.get,
+    events.eventTypes.list,
+    events.events.create,
+    events.events.get,
+    events.events.update,
+    fdsnws.stations.read,
+    fdsnws.streams.read,
+  ]
+freshness: 3m

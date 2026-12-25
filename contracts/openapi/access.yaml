@@ -1,0 +1,413 @@
+openapi: 3.1.0
+info:
+  title: kaldera access API
+  version: 0.1.0
+  description: |
+    Remote access to servers with short-lived SSH certificates. A person signed in sends a public key, a reason and a
+    duration; the service signs a certificate through OpenBao and records the grant. The principal (kaladmin), the
+    key ID ("<email> <grant id>") and the extensions (permit-pty, permit-port-forwarding) are fixed by the service.
+    Private keys never reach it.
+
+    A revoked grant's certificate is put on an OpenSSH key revocation list that servers fetch every minute.
+
+    Station sessions open one station to the private network for 5 minutes to 2 hours: the certificate is for
+    kalstation (role station-admin), the grant's target is station:<id>, and the request goes to the station in its
+    desired state (session ID and end time only). The station's agent then fetches a one-time join key with its own
+    device token. A session ends at its end time by itself, or early with "end".
+
+    Grants, station sessions and targets are named by their full names (name), such as
+    //access.kaldera.io/grants/ag-5a78c683f98636f2. Routes marked x-permission need that permission (see the
+    permissions table of the authorization model): asking for a certificate needs remote_access_requester on the
+    target, opening or ending a station session the same on the station, revoking a grant owner on what it opens, and
+    listing grants and sessions owner of the platform. Certificates are only for a person who signed in within the
+    fresh-session window. When OpenFGA cannot be reached, those routes answer 503.
+
+    Errors are plain text.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  responses:
+    BadRequest:
+      description: The request breaks a rule. The message says which rule.
+      content:
+        text/plain:
+          schema: { type: string }
+    Unauthorized:
+      description: No valid bearer token.
+    Forbidden:
+      description: The caller lacks the permission.
+    Unavailable:
+      description: The grant store is unavailable.
+      content:
+        text/plain:
+          schema: { type: string }
+  schemas:
+    Grant:
+      type: object
+      required: [name, id, subject, target, reason, fingerprint, serial, key_id, principal, issued_at, expires_at, revoked_at]
+      properties:
+        name: { type: string, description: "Full name, //access.kaldera.io/grants/<id>" }
+        id: { type: string, pattern: "^ag-[0-9a-f]{16}$" }
+        subject: { type: string, description: Who asked; the email of a person signed in }
+        target: { type: string }
+        reason: { type: string }
+        fingerprint: { type: string, description: "The public key's SHA256 fingerprint (SHA256:…)" }
+        serial: { type: string, pattern: "^[0-9a-f]{16}$", description: The certificate's serial in hexadecimal }
+        key_id: { type: string, description: "<subject> <id>; written to the server's log for every session" }
+        principal: { type: string, enum: [kaladmin, kalstation] }
+        issued_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        revoked_at:
+          oneOf:
+            - { type: string, format: date-time }
+            - { type: "null" }
+        revoked_by: { type: string }
+    Target:
+      type: object
+      required: [name, id, label, hosts]
+      properties:
+        name: { type: string, description: "Full name, //access.kaldera.io/targets/<id>" }
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{1,62}$" }
+        label: { type: string }
+        hosts:
+          type: array
+          description: Host names on the private network.
+          items: { type: string }
+        domains:
+          type: array
+          description: Domains the servers are named under; the host CA is trusted for *.<domain> and the hosts only.
+          items: { type: string }
+        note: { type: string }
+    CertificateRequest:
+      type: object
+      required: [public_key, reason]
+      additionalProperties: false
+      properties:
+        target: { type: string, default: platform-servers }
+        public_key: { type: string, description: "One OpenSSH Ed25519 public key line (ssh-ed25519 AAAA… comment)" }
+        reason: { type: string, minLength: 8, maxLength: 500 }
+        duration_minutes: { type: integer, minimum: 15, maximum: 480, default: 60 }
+    CertificateResult:
+      type: object
+      required: [grant, certificate, known_hosts_line, ssh_command, login, hosts, expires_at]
+      properties:
+        grant: { $ref: "#/components/schemas/Grant" }
+        certificate: { type: string, description: "The signed certificate (save as <key>-cert.pub). Shown once; not stored." }
+        known_hosts_line:
+          type: string
+          description: "@cert-authority <the target's *.<domain> and host names> <host CA public key>"
+        ssh_command: { type: string }
+        login: { type: string, const: kaladmin }
+        hosts: { type: array, items: { type: string } }
+        expires_at: { type: string, format: date-time }
+    StationSession:
+      type: object
+      required: [name, id, station, grant_id, subject, reason, hostname, created_at, until, ended_at, joins, last_join_at,
+        join_key_ids, cleaned_at, state]
+      properties:
+        name: { type: string, description: "Full name, //access.kaldera.io/stationSessions/<id>" }
+        id: { type: string, pattern: "^ss-[0-9a-f]{16}$" }
+        station: { type: string }
+        grant_id: { type: string, description: The grant of the session's certificate }
+        subject: { type: string }
+        reason: { type: string }
+        hostname: { type: string, description: "The station's name on the private network, station-<id> in lower case" }
+        created_at: { type: string, format: date-time }
+        until: { type: string, format: date-time }
+        ended_at:
+          oneOf:
+            - { type: string, format: date-time }
+            - { type: "null" }
+        ended_by: { type: string }
+        joins: { type: integer, description: Join keys minted for the station }
+        last_join_at:
+          oneOf:
+            - { type: string, format: date-time }
+            - { type: "null" }
+        join_key_ids:
+          type: array
+          description: Headscale's IDs of the minted keys (not the keys)
+          items: { type: string }
+        cleaned_at:
+          description: When the desired state was cleared and the station's node removed, after the end
+          oneOf:
+            - { type: string, format: date-time }
+            - { type: "null" }
+        state: { type: string, enum: [active, ended, expired] }
+    StationSessionRequest:
+      type: object
+      required: [station, public_key, reason]
+      additionalProperties: false
+      properties:
+        station: { type: string }
+        public_key: { type: string, description: "One OpenSSH Ed25519 public key line" }
+        reason: { type: string, minLength: 8, maxLength: 500 }
+        duration_minutes: { type: integer, minimum: 5, maximum: 120, default: 30 }
+    StationSessionResult:
+      type: object
+      required: [session, grant, certificate, known_hosts_line, ssh_command, login, hostname, expires_at]
+      properties:
+        session: { $ref: "#/components/schemas/StationSession" }
+        grant: { $ref: "#/components/schemas/Grant" }
+        certificate: { type: string, description: "The signed certificate for kalstation. Shown once; not stored." }
+        known_hosts_line:
+          type: string
+          description: |
+            "station-<id>[,station-<id>.<private network domain>] <host key>": the host key the station's agent
+            reported with its own device credentials. Empty when it has reported none; then check the key by hand.
+        ssh_command: { type: string, example: "ssh -i ~/.ssh/id_ed25519 -o CertificateFile=~/.ssh/id_ed25519-cert.pub kalstation@station-st01" }
+        login: { type: string, const: kalstation }
+        hostname: { type: string }
+        expires_at: { type: string, format: date-time }
+    RemoteAccessJoin:
+      type: object
+      required: [auth_key, login_server, hostname, until]
+      properties:
+        auth_key: { type: string, description: "Single-use, for an ephemeral node tagged tag:station, expiring at until" }
+        login_server: { type: string }
+        hostname: { type: string }
+        until: { type: string, format: date-time }
+paths:
+  /v1/access/ssh-certificates:
+    post:
+      operationId: grantSSHCertificate
+      x-step-up: true
+      summary: Sign a certificate for the caller's public key and record the grant
+      description: |
+        Only a person signed in within the last 15 minutes (ACCESS_FRESH_SESSION) may ask; an older sign-in gets 401
+        with WWW-Authenticate error="insufficient_user_authentication". Service tokens are refused; static tokens are
+        accepted outside production only. The certificate is checked against the request before it is returned.
+      x-permission: access.certificates.create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CertificateRequest" }
+      responses:
+        "201":
+          description: Signed and recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CertificateResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401":
+          description: No valid token, or the sign-in is too old. Sign in again.
+          content:
+            text/plain:
+              schema: { type: string }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { description: The grant could not be recorded, so the certificate was not issued. }
+        "502": { description: OpenBao could not be reached, refused, or signed something other than what was asked. }
+  /v1/access/grants:
+    get:
+      operationId: listGrants
+      summary: Grants, newest first
+      x-permission: access.grants.list
+      parameters:
+        - { name: active, in: query, schema: { type: boolean }, description: "true: not revoked and not expired" }
+        - { name: subject, in: query, schema: { type: string } }
+        - { name: target, in: query, schema: { type: string } }
+        - { name: since, in: query, schema: { type: string, format: date-time }, description: Issued at or after, or still valid then }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        "200":
+          description: The grants.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [grants]
+                properties:
+                  grants:
+                    type: array
+                    items: { $ref: "#/components/schemas/Grant" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/access/grants/{id}/revoke:
+    post:
+      operationId: revokeGrant
+      summary: Revoke a grant
+      description: Puts the certificate on the revocation list. Revoking again returns the grant unchanged.
+      x-permission: access.grants.revoke
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Revoked.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [grant]
+                properties:
+                  grant: { $ref: "#/components/schemas/Grant" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: No such grant. }
+        "409": { description: The certificate has already expired. }
+  /v1/access/revoked-keys:
+    get:
+      operationId: revokedKeys
+      summary: The OpenSSH key revocation list (sshd RevokedKeys)
+      description: |
+        Binary KRL listing every revoked certificate not yet expired (and for ten minutes after), by serial and by
+        key ID, for certificates from any CA. Public and read-only: it reveals only revoked serials and key IDs.
+        Equal lists give equal bytes on every replica; send If-None-Match with the ETag to get 304. Servers fetch it
+        every minute; when it is unavailable they keep the last one. Check a certificate with
+        `ssh-keygen -Q -f <list> <cert>`.
+      security: []
+      responses:
+        "200":
+          description: The list.
+          headers:
+            ETag: { schema: { type: string } }
+            Cache-Control: { schema: { type: string, example: "public, max-age=30" } }
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "304": { description: Unchanged since the ETag sent. }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/access/targets:
+    get:
+      operationId: listTargets
+      summary: What access can be asked for
+      x-permission: access.targets.list
+      responses:
+        "200":
+          description: The targets the caller may ask for, and the fixed rules.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [targets, principal, duration_minutes, fresh_session_minutes]
+                properties:
+                  targets:
+                    type: array
+                    items: { $ref: "#/components/schemas/Target" }
+                  principal: { type: string, const: kaladmin }
+                  duration_minutes:
+                    type: object
+                    properties:
+                      min: { type: integer }
+                      max: { type: integer }
+                      default: { type: integer }
+                  fresh_session_minutes: { type: integer }
+                  stations:
+                    type: object
+                    properties:
+                      enabled: { type: boolean, description: Station sessions are configured }
+                      principal: { type: string, const: kalstation }
+                      duration_minutes:
+                        type: object
+                        properties:
+                          min: { type: integer }
+                          max: { type: integer }
+                          default: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/access/station-sessions:
+    post:
+      operationId: openStationSession
+      x-step-up: true
+      summary: Open a time-limited remote access session to a station
+      description: |
+        As for certificates, only a person signed in recently may ask. The station must be known to the device
+        service and have no active session. The service signs the certificate, records the grant and the session and
+        sets the station's desired state; if the desired state cannot be set, the session is ended and nothing opens.
+      x-permission: access.stationSessions.create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StationSessionRequest" }
+      responses:
+        "201":
+          description: Opened; the station joins within a heartbeat.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StationSessionResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { description: No valid token, or the sign-in is too old. }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: No such station. }
+        "409": { description: The station already has an active session. }
+        "502": { description: The device service or OpenBao could not be reached or refused. }
+        "503": { description: Station sessions are not configured, or the store is unavailable. }
+    get:
+      operationId: listStationSessions
+      summary: Station sessions, newest first (at most 200)
+      description: One station's sessions (?station=) to those who may open a session there; every station's to the platform's owners.
+      x-permission: access.stationSessions.list on the station, or access.grants.list without one
+      parameters:
+        - { name: station, in: query, schema: { type: string } }
+        - { name: active, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: The sessions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                  sessions:
+                    type: array
+                    items: { $ref: "#/components/schemas/StationSession" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { description: Station sessions are not configured, or the store is unavailable. }
+  /v1/access/station-sessions/{id}/join:
+    post:
+      operationId: joinStationSession
+      x-permission: access.stationSessions.join
+      summary: The station's agent fetches a one-time key to join the private network
+      description: |
+        Only the device credentials of the session's station (device:<id>). Every call mints a new single-use key
+        while the session is active; the keys are never stored or logged, only Headscale's IDs for them.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RemoteAccessJoin" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: Not that station's device credentials. }
+        "404": { description: No such session. }
+        "409": { description: The session has ended or expired. }
+        "502": { description: Headscale could not be reached or refused. }
+  /v1/access/station-sessions/{id}/end:
+    post:
+      operationId: endStationSession
+      summary: End a session now
+      description: |
+        Records the end, revokes the certificate, clears the station's desired state and removes its node from
+        Headscale. Ending again returns the session unchanged; cleanup that fails is retried in the background.
+      x-permission: access.stationSessions.create
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Ended.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [session]
+                properties:
+                  session: { $ref: "#/components/schemas/StationSession" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: No such session. }
+        "409": { description: The session has already expired. }

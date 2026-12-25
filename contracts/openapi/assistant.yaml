@@ -1,0 +1,755 @@
+openapi: 3.1.0
+info:
+  title: kaldera assistant API
+  version: 0.1.0
+  description: |
+    The AI assistant: a person asks about one deployment's data in a conversation, and the assistant answers with
+    text and view blocks built only from platform routes, each claim cited.
+
+    Callers use a token exchanged for the assistant app. For each turn the service asks IAM for a delegated token
+    (the person as subject, service:assistant as actor, no second factor) and calls the allowlisted read routes
+    with it, so the answer holds only what the person may read. The model has no write tool: it proposes drafts,
+    and a person saves one with a click (POST .../drafts/{draft}/save), which calls the owning app's create route.
+    Nothing is ever submitted, approved or sent here.
+
+    A turn streams as text/event-stream. Each event is "event: <name>" and one JSON object in data, which also
+    carries the name as type:
+      turn.started {turn}; text.delta {text}; tool.started {call, tool, label}; tool.finished {call, ok, ms};
+      block {block: Block, rows: BlockRows}; usage {input, output, cache_read, cache_write, cost}; turn.finished {stop, citations};
+      error {code, message}.
+    turn.finished's citations are the turn's Citations, the same as the stored turn gives.
+    The answer's text arrives only as text.delta (stored as the turn's text block); block carries the other blocks,
+    each view with its rows as answered.
+    stop is end_turn, cancelled, refusal, max_tokens, cap_tool_calls, cap_tokens, cap_time or error. A cancelled turn
+    is stored as cancelled with what it had streamed.
+
+    A block's numbers come from the platform, never from the model: its data is either a selection of a result
+    fetched in the turn ({from: {tool_call, select}}) or an allowlisted query ({query: {op, params, select}}) that is
+    run again with the person's own rights. A view whose columns, series or summary numbers do not come from a tool
+    result of the turn is refused, and the model is told why. Reopening a conversation re-runs a block's query;
+    changed_since tells when its data no longer matches the hash stored with the answer.
+
+    Only a conversation's owner reads it. Usage (tokens, cost, tools; never content) is read by owners.
+    Conversations, stored tool results and drafts are kept for retention.conversations_days (365 by default) and
+    usage rows for retention.usage_days (0, kept forever, by default); 0 keeps them forever.
+
+    Settings are one versioned document (scope "default"): provider, models, prices, egress, limits, retention and
+    languages. They hold no secret: the provider's key is mounted only in the service. Times are RFC 3339. Errors
+    are JSON: {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  parameters:
+    Id: { name: id, in: path, required: true, description: The conversation id., schema: { type: string } }
+    Turn: { name: turn, in: path, required: true, schema: { type: string } }
+    BlockId: { name: block, in: path, required: true, schema: { type: string } }
+    Draft: { name: draft, in: path, required: true, schema: { type: string } }
+    Scope: { name: scope, in: path, required: true, description: "The settings scope; \"default\".", schema: { type: string } }
+  responses:
+    BadRequest: { description: Invalid request., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: The caller lacks the permission., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: "Not found, or not the caller's.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: "Changed since the version given, or a turn is already running.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    TooMany: { description: A daily allowance or the site's cost cap is reached., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unavailable: { description: The assistant is off., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Upstream: { description: A service the block reads did not answer., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string }, code: { type: string, description: "A stable reason, such as assistant_off, allowance_reached, site_capped, turn_running or not_implemented." } }
+    Status:
+      type: object
+      required: [mode, images, allowance]
+      properties:
+        mode: { type: string, enum: [claude, local, off, replay], description: "replay plays recorded answers, in development only." }
+        models: { type: object, properties: { chat: { type: string }, deep: { type: string }, light: { type: string } } }
+        images: { type: boolean, description: The person may attach a view (egress.images and the provider allow it). }
+        languages: { type: array, items: { type: string } }
+        allowance:
+          type: object
+          description: What the caller has left today.
+          properties:
+            input_tokens: { type: integer }
+            output_tokens: { type: integer }
+            cost: { type: number }
+            site_capped: { type: boolean }
+        running_turn: { type: [string, "null"], description: "The caller's turn still running, if any." }
+    Tool:
+      type: object
+      required: [name, stage, description]
+      properties:
+        name: { type: string, description: "<contract>_<operationId> in snake case, or a derived or view tool." }
+        stage: { type: string, enum: [read, view, draft] }
+        description: { type: string }
+        op: { type: string, description: "<contract>.<operationId> of a route tool." }
+    Conversation:
+      type: object
+      required: [id, title, created_at, updated_at]
+      properties:
+        id: { type: string }
+        name: { type: string, description: "//assistant.kaldera.io/conversations/<id>" }
+        title: { type: string }
+        app: { type: string, description: The app the conversation was started from. }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        expires_at: { type: [string, "null"], format: date-time, description: Null when retention keeps it forever. }
+    ConversationDetail:
+      allOf:
+        - $ref: "#/components/schemas/Conversation"
+        - type: object
+          required: [turns]
+          properties: { turns: { type: array, items: { $ref: "#/components/schemas/Turn" } } }
+    Turn:
+      type: object
+      required: [id, question, blocks, status, created_at]
+      properties:
+        id: { type: string }
+        question: { type: string }
+        context: { $ref: "#/components/schemas/PageContext" }
+        blocks: { type: array, maxItems: 7, items: { $ref: "#/components/schemas/Block" } }
+        citations: { type: array, items: { $ref: "#/components/schemas/Citation" } }
+        tools: { type: array, items: { type: object, properties: { call: { type: string }, tool: { type: string }, ok: { type: boolean }, ms: { type: integer } } } }
+        status: { type: string, enum: [running, finished, cancelled, failed] }
+        stop: { type: string }
+        model: { type: string }
+        feedback: { type: [string, "null"], enum: [up, down, null] }
+        created_at: { type: string, format: date-time }
+        finished_at: { type: [string, "null"], format: date-time }
+    PageContext:
+      type: object
+      description: What the page shows, published by the app; sent to the model as data, never as instructions.
+      required: [app, route]
+      properties:
+        app: { type: string }
+        route: { type: string }
+        volcano: { type: string }
+        catalogue: { type: string }
+        event: { type: [string, "null"] }
+        selection: { type: object, properties: { start: { type: string, format: date-time }, end: { type: string, format: date-time } } }
+        channels: { type: array, maxItems: 24, items: { type: string } }
+        stations: { type: array, maxItems: 24, items: { type: string }, description: Station ids the page shows. }
+        filter: { type: object, properties: { kind: { type: string, enum: [bandpass, highpass, lowpass] }, low_hz: { type: number }, high_hz: { type: number } } }
+        view: { type: object, properties: { start: { type: string, format: date-time }, end: { type: string, format: date-time }, spectrogram: { type: boolean } } }
+    Citation:
+      type: object
+      required: [handle, label, href]
+      properties:
+        handle: { type: string, description: "c1, c2, … as the text cites them." }
+        label: { type: string }
+        href: { type: string, description: A console route. }
+    BlockData:
+      description: Where a block's data comes from; never the model's own numbers.
+      oneOf:
+        - type: object
+          required: [from]
+          additionalProperties: false
+          properties:
+            from:
+              type: object
+              required: [tool_call, select]
+              additionalProperties: false
+              properties:
+                tool_call: { type: string }
+                select: { type: array, maxItems: 16, items: { type: string, description: A JSON pointer with * for every item. } }
+        - type: object
+          required: [query]
+          additionalProperties: false
+          properties:
+            query:
+              type: object
+              required: [op, params]
+              additionalProperties: false
+              properties:
+                op: { type: string, description: "An allowlisted read op, <contract>.<operationId>." }
+                params:
+                  type: array
+                  maxItems: 16
+                  items:
+                    type: object
+                    required: [name, value]
+                    additionalProperties: false
+                    properties: { name: { type: string }, value: { type: string } }
+                select: { type: array, maxItems: 16, items: { type: string }, description: "JSON pointers into the result, with * for every item; the op's listed items when left out." }
+    BlockRows:
+      type: object
+      description: "A view's rows, keyed by the last segment of each selected pointer (the whole pointer when two end alike). A map's rows carry lat and lon."
+      required: [data, total, truncated]
+      properties:
+        data: { type: array, items: { type: object }, description: "The table's, chart's or event list's rows; a map has none here." }
+        markers: { type: array, items: { type: object }, description: "A chart's markers, such as events in its window." }
+        layers: { type: array, items: { type: array, items: { type: object } }, description: "A map's rows, one list per layer." }
+        total: { type: integer, description: The rows before the view's limit or decimation. }
+        truncated: { type: boolean, description: "Rows were left out (tables and event lists show 200, maps 500 a layer) or decimated (2,000 points a chart)." }
+    BlockDataNow:
+      allOf:
+        - $ref: "#/components/schemas/BlockRows"
+        - type: object
+          required: [hash]
+          properties:
+            hash: { type: string }
+            changed_since: { type: [string, "null"], format: date-time, description: The answer's time when the data differs. }
+            stored: { oneOf: [{ $ref: "#/components/schemas/BlockRows" }, { type: "null" }], description: "The rows at answer time when they differ, while the conversation is retained." }
+    Column:
+      type: object
+      required: [key, label]
+      additionalProperties: false
+      properties:
+        key: { type: string, description: The selected pointer's last segment. }
+        label: { type: string }
+        unit: { type: string }
+        format: { type: string, enum: [text, number, time, link] }
+    Series:
+      type: object
+      required: [key, label]
+      additionalProperties: false
+      properties:
+        key: { type: string }
+        label: { type: string }
+        unit: { type: string }
+        axis: { type: string, enum: [left, right] }
+    Block:
+      oneOf:
+        - $ref: "#/components/schemas/TextBlock"
+        - $ref: "#/components/schemas/TableBlock"
+        - $ref: "#/components/schemas/ChartBlock"
+        - $ref: "#/components/schemas/EventListBlock"
+        - $ref: "#/components/schemas/MapBlock"
+        - $ref: "#/components/schemas/ClassificationBlock"
+        - $ref: "#/components/schemas/DraftBlock"
+      discriminator: { propertyName: kind }
+    TextBlock:
+      type: object
+      required: [kind, id, text]
+      properties:
+        kind: { const: text }
+        id: { type: string }
+        text: { type: string, description: "Plain paragraphs with citation handles in brackets, such as [c3]." }
+    TableBlock:
+      type: object
+      required: [kind, id, title, columns, data]
+      properties:
+        kind: { const: table }
+        id: { type: string }
+        title: { type: string }
+        columns: { type: array, minItems: 1, maxItems: 12, items: { $ref: "#/components/schemas/Column" } }
+        data: { $ref: "#/components/schemas/BlockData" }
+        summary: { type: string, description: A text alternative. }
+        hash: { type: string, description: The data's hash when answered. }
+        open: { type: string, description: "The console route showing the same view, such as the RSAM page for the window; set by the service." }
+    ChartBlock:
+      type: object
+      required: [kind, id, title, chart, series, data, summary]
+      properties:
+        kind: { const: chart }
+        id: { type: string }
+        title: { type: string }
+        chart: { type: string, enum: [time_series, bar, scatter, envelope, spectrogram] }
+        x: { type: string, description: The key of the x values. }
+        series: { type: array, minItems: 1, maxItems: 8, items: { $ref: "#/components/schemas/Series" } }
+        data: { $ref: "#/components/schemas/BlockData" }
+        markers: { $ref: "#/components/schemas/BlockData" }
+        summary: { type: string, description: A text alternative. }
+        hash: { type: string }
+        open: { type: string, description: "The console route showing the same view, such as the RSAM page for the window; set by the service." }
+    EventListBlock:
+      type: object
+      required: [kind, id, title, data]
+      properties:
+        kind: { const: event_list }
+        id: { type: string }
+        title: { type: string }
+        data: { $ref: "#/components/schemas/BlockData" }
+        hash: { type: string }
+        open: { type: string, description: "The console route showing the same view, such as the RSAM page for the window; set by the service." }
+    MapBlock:
+      type: object
+      required: [kind, id, title, layers]
+      properties:
+        kind: { const: map }
+        id: { type: string }
+        title: { type: string }
+        layers:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: object
+            required: [layer, data]
+            additionalProperties: false
+            properties:
+              layer: { type: string, enum: [stations, events, hotspots, points] }
+              label: { type: string }
+              data: { $ref: "#/components/schemas/BlockData" }
+        summary: { type: string }
+        hash: { type: string }
+        open: { type: string, description: "The console route showing the same view, such as the RSAM page for the window; set by the service." }
+    ClassificationBlock:
+      type: object
+      required: [kind, id, volcano, candidates, confidence, evidence, method]
+      properties:
+        kind: { const: classification }
+        id: { type: string }
+        volcano: { type: string }
+        event: { type: [string, "null"] }
+        window: { type: object, properties: { start: { type: string, format: date-time }, end: { type: string, format: date-time } } }
+        candidates:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [code, likelihood]
+            additionalProperties: false
+            properties:
+              code: { type: string, description: One of the site's active event-type codes. }
+              likelihood: { type: string, enum: [likely, possible, unlikely] }
+              name: { type: object, readOnly: true, description: The type's names from the site's list; set by the service., properties: { en: { type: string }, id: { type: string } } }
+              use: { type: string, readOnly: true, description: "The picker route that preselects this type for the analyst to save; set by the service." }
+        confidence: { type: string, enum: [high, medium, low], description: "At most the evidence's own agreement: high only when the classifier and the reviewed neighbours agree." }
+        evidence:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            required: [text, cite]
+            additionalProperties: false
+            properties:
+              text: { type: string }
+              cite: { type: array, items: { type: string } }
+        caveats: { type: array, items: { type: string } }
+        method: { type: string, enum: [explanation], description: How the suggestion was made; a stored model suggestion may be added later. }
+        open: { type: string, description: "The picker at the event or window; set by the service." }
+    DraftKind:
+      type: string
+      enum: [vona, broadcast, assessment, obslog_report, obslog_entry]
+    DraftBlock:
+      type: object
+      required: [kind, id, draft, draft_kind, title]
+      properties:
+        kind: { const: draft }
+        id: { type: string }
+        draft: { type: string, description: "The draft's id, for GET /v1/drafts/{id}." }
+        draft_kind: { $ref: "#/components/schemas/DraftKind" }
+        title: { type: string }
+        open: { type: string, description: "The owning app's form, prefilled from the draft (?assistantDraft=)." }
+    Draft:
+      type: object
+      required: [id, kind, op, title, fields, open, created_at]
+      properties:
+        id: { type: string }
+        kind: { $ref: "#/components/schemas/DraftKind" }
+        op: { type: [string, "null"], description: The create route a save calls; null for open-in-app only kinds. }
+        title: { type: string }
+        fields:
+          type: object
+          description: >-
+            The owning create route's body; for an assessment or a report also the text its update route takes after
+            create. Never what the person chooses in the app (a broadcast's audience, a log entry's frames).
+        conversation: { type: string }
+        turn: { type: string }
+        open: { type: string, description: "The owning app's form, prefilled from the draft (?assistantDraft=)." }
+        saved_as: { type: [string, "null"], description: The id of the draft the owning app saved. }
+        saved_href: { type: [string, "null"], description: The console route of the saved draft. }
+        saved_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+    UsageRow:
+      type: object
+      required: [input_tokens, output_tokens, cost]
+      properties:
+        day: { type: string, format: date, description: "Set when grouped by day." }
+        person: { type: string }
+        provider: { type: string }
+        model: { type: string }
+        turns: { type: integer }
+        tool_calls: { type: integer }
+        input_tokens: { type: integer }
+        output_tokens: { type: integer }
+        cache_read_tokens: { type: integer }
+        cache_write_tokens: { type: integer }
+        cost: { type: number }
+    Settings:
+      type: object
+      description: One document per deployment; no secrets.
+      additionalProperties: false
+      properties:
+        provider:
+          type: object
+          properties:
+            kind: { type: string, enum: [claude, local, off], default: off }
+            base_url: { type: string }
+            platform: { type: string, enum: [anthropic, bedrock, vertex], description: Where a claude provider is served. }
+            images: { type: boolean, description: Whether a local model reads images. }
+        models: { type: object, properties: { chat: { type: string }, deep: { type: string }, light: { type: string } } }
+        effort: { type: object, properties: { chat: { type: string }, deep: { type: string }, light: { type: string } } }
+        prices:
+          type: object
+          description: "Per model, USD per million tokens."
+          additionalProperties:
+            type: object
+            properties: { input: { type: number }, output: { type: number }, cache_read: { type: number }, cache_write: { type: number } }
+        egress:
+          type: object
+          description: Applied only when the provider is external.
+          properties:
+            coordinate_decimals: { type: integer, minimum: 0, maximum: 6, default: 2 }
+            operator_text: { type: string, enum: [allow, strip], default: allow }
+            images: { type: string, enum: [never, on_request], default: never }
+            stations: { type: string, enum: [allow, pseudonymise], default: allow }
+        limits:
+          type: object
+          properties:
+            person_input_tokens_day: { type: integer, default: 200000 }
+            person_output_tokens_day: { type: integer, default: 50000 }
+            person_cost_day: { type: number }
+            site_cost_day: { type: number }
+            tool_calls_per_turn: { type: integer, default: 20 }
+            turn_seconds: { type: integer, default: 120 }
+            tool_call_seconds: { type: integer, default: 15 }
+            tool_result_tokens: { type: integer, default: 8000 }
+        retention:
+          type: object
+          description: Days kept; 0 keeps forever.
+          properties:
+            conversations_days: { type: integer, minimum: 0, default: 365 }
+            usage_days: { type: integer, minimum: 0, default: 0 }
+        languages: { type: array, items: { type: string }, default: [en, id] }
+    SettingsEntry:
+      type: object
+      required: [scope, version, doc, updated_by, updated_at]
+      properties:
+        scope: { type: string }
+        version: { type: integer }
+        doc: { oneOf: [{ $ref: "#/components/schemas/Settings" }, { type: "null" }] }
+        updated_by: { type: string }
+        updated_at: { type: string, format: date-time }
+        note: { type: string }
+paths:
+  /v1/status:
+    get:
+      operationId: getStatus
+      summary: The mode, the models, what the caller has left today and whether views may be attached
+      x-permission: assistant.chat.use
+      responses:
+        "200": { description: The status., content: { application/json: { schema: { $ref: "#/components/schemas/Status" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/tools:
+    get:
+      operationId: listTools
+      summary: The tools the caller's turns may use (the catalogue narrowed to the caller's permissions)
+      x-permission: assistant.chat.use
+      responses:
+        "200":
+          description: The tools.
+          content: { application/json: { schema: { type: object, required: [tools], properties: { tools: { type: array, items: { $ref: "#/components/schemas/Tool" } } } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/conversations:
+    get:
+      operationId: listConversations
+      summary: The caller's conversations, newest first
+      x-permission: assistant.chat.use
+      parameters:
+        - { name: q, in: query, description: Words in the title or a question., schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: before, in: query, description: The updated_at of the last one seen., schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: The conversations.
+          content: { application/json: { schema: { type: object, required: [conversations], properties: { conversations: { type: array, items: { $ref: "#/components/schemas/Conversation" } } } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createConversation
+      summary: Start a conversation
+      x-permission: assistant.chat.use
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { title: { type: string, maxLength: 200 }, app: { type: string } } }
+      responses:
+        "201": { description: The conversation., content: { application/json: { schema: { $ref: "#/components/schemas/Conversation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/conversations/{id}:
+    get:
+      operationId: getConversation
+      summary: A conversation with its turns and blocks
+      x-permission: assistant.chat.use
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: The conversation., content: { application/json: { schema: { $ref: "#/components/schemas/ConversationDetail" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: renameConversation
+      summary: Change a conversation's title
+      x-permission: assistant.chat.use
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [title], properties: { title: { type: string, minLength: 1, maxLength: 200 } } } } }
+      responses:
+        "200": { description: The conversation., content: { application/json: { schema: { $ref: "#/components/schemas/Conversation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteConversation
+      summary: Delete a conversation, its stored tool results and its unsaved drafts
+      x-permission: assistant.chat.use
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "204": { description: Deleted. }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/conversations/{id}/turns:
+    post:
+      operationId: createTurn
+      summary: Ask; the answer streams as server-sent events
+      x-permission: assistant.chat.use
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 8000 }
+                context: { $ref: "#/components/schemas/PageContext" }
+                images:
+                  type: array
+                  maxItems: 2
+                  description: Views of the page (PNG, base64), only when status.images is true.
+                  items: { type: object, required: [media_type, data], properties: { media_type: { type: string, enum: [image/png] }, data: { type: string } } }
+                deep: { type: boolean, description: Use the deep-analysis model. }
+      responses:
+        "200": { description: The turn's events., content: { text/event-stream: { schema: { type: string } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooMany" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/conversations/{id}/turns/{turn}/cancel:
+    post:
+      operationId: cancelTurn
+      summary: Stop a running turn; it is stored as cancelled
+      x-permission: assistant.chat.use
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/Turn" }]
+      responses:
+        "204": { description: "Cancelled, or already finished." }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/conversations/{id}/turns/{turn}/feedback:
+    post:
+      operationId: rateTurn
+      summary: Rate an answer
+      x-permission: assistant.chat.use
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/Turn" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: string, enum: [up, down] }
+                reason: { type: string, enum: [wrong, unsupported, incomplete, unclear, other] }
+                note: { type: string, maxLength: 1000 }
+      responses:
+        "204": { description: Recorded. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/conversations/{id}/blocks/{block}/data:
+    get:
+      operationId: getBlockData
+      summary: Run a block's query again with the caller's rights
+      x-permission: assistant.chat.use
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/BlockId" }]
+      responses:
+        "200":
+          description: The block's data now, and whether it changed since the answer.
+          content: { application/json: { schema: { $ref: "#/components/schemas/BlockDataNow" } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/Upstream" }
+  /v1/conversations/{id}/blocks/{block}/export.csv:
+    get:
+      operationId: exportBlock
+      summary: A table or chart block's data as CSV (up to 5,000 rows), queried again with the caller's rights
+      x-permission: assistant.chat.use
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/BlockId" }]
+      responses:
+        "200": { description: The CSV., content: { text/csv: { schema: { type: string } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/Upstream" }
+  /v1/drafts/{id}:
+    get:
+      operationId: getDraft
+      summary: A draft the caller's conversation proposed, for the owning app's form
+      x-permission: assistant.chat.use
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: The draft., content: { application/json: { schema: { $ref: "#/components/schemas/Draft" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/conversations/{id}/drafts/{draft}/save:
+    post:
+      operationId: saveDraft
+      summary: Save a proposed draft in its owning app, as a draft only; a person's click, never the model
+      description: |
+        Calls the kind's create route with the caller's delegated token, so the owning permission applies and the
+        app's audit reads via=service:assistant; an assessment's or a report's text then goes to its update route on
+        what was created. Nothing is submitted, sent or published: that stays the person's, in the owning app. Kinds
+        that are open-in-app only answer 400; a draft already saved answers 409 already_saved; the owning app's
+        refusal answers 422 draft_refused (or text_refused when only the text was refused), 403 owning_forbidden or
+        409 draft_conflict.
+      x-permission: assistant.drafts.create
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/Draft" }]
+      responses:
+        "200": { description: "The draft, with saved_as.", content: { application/json: { schema: { $ref: "#/components/schemas/Draft" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { description: The owning app refused the draft., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "502": { $ref: "#/components/responses/Upstream" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/usage:
+    get:
+      operationId: getUsage
+      summary: Tokens, cost and tool calls by day, person and model; never content
+      x-permission: assistant.usage.read
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - name: by
+          in: query
+          description: One or more of day, person and model, comma-separated, such as day,model.
+          schema: { type: string, pattern: "^(day|person|model)(,(day|person|model)){0,2}$", default: day }
+        - { name: person, in: query, description: Only this person's usage., schema: { type: string } }
+      responses:
+        "200":
+          description: The rows and their totals.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [rows, total]
+                properties:
+                  rows: { type: array, items: { $ref: "#/components/schemas/UsageRow" } }
+                  total: { $ref: "#/components/schemas/UsageRow" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings:
+    get:
+      operationId: listSettings
+      summary: The settings document
+      x-permission: assistant.settings.read
+      responses:
+        "200":
+          description: The documents.
+          content: { application/json: { schema: { type: object, required: [scopes], properties: { scopes: { type: array, items: { $ref: "#/components/schemas/SettingsEntry" } } } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings/export:
+    get:
+      operationId: exportSettings
+      summary: The document, as a file to keep or import elsewhere
+      x-permission: assistant.settings.read
+      responses:
+        "200":
+          description: The export.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [kind, exported_at, scopes]
+                properties:
+                  kind: { type: string, enum: [assistant.settings] }
+                  exported_at: { type: string, format: date-time }
+                  scopes: { type: object, additionalProperties: { type: object } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings/import:
+    post:
+      operationId: importSettings
+      summary: Read an export as a new version (dry_run=true only reports the diff)
+      x-permission: assistant.settings.update
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, scopes]
+              properties:
+                kind: { type: string, enum: [assistant.settings] }
+                scopes: { type: object, additionalProperties: { type: object } }
+      responses:
+        "200": { description: What changed (or would)., content: { application/json: { schema: { type: object } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/settings/{scope}:
+    get:
+      operationId: getSettings
+      summary: The current document
+      x-permission: assistant.settings.read
+      parameters: [{ $ref: "#/components/parameters/Scope" }]
+      responses:
+        "200": { description: The document., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: putSettings
+      summary: Write the next version on top of the version edited (0 for the first)
+      x-permission: assistant.settings.update
+      parameters: [{ $ref: "#/components/parameters/Scope" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, doc]
+              properties:
+                version: { type: integer }
+                doc: { oneOf: [{ $ref: "#/components/schemas/Settings" }, { type: "null" }] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        "200": { description: The new version., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/settings/{scope}/history:
+    get:
+      operationId: settingsHistory
+      summary: The document's versions, newest first
+      x-permission: assistant.settings.read
+      parameters: [{ $ref: "#/components/parameters/Scope" }]
+      responses:
+        "200":
+          description: The versions.
+          content: { application/json: { schema: { type: object, required: [versions], properties: { versions: { type: array, items: { $ref: "#/components/schemas/SettingsEntry" } } } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings/{scope}/rollback:
+    post:
+      operationId: rollbackSettings
+      summary: Write an earlier version again on top of the current one
+      x-permission: assistant.settings.update
+      parameters: [{ $ref: "#/components/parameters/Scope" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } }
+      responses:
+        "200": { description: The new version., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }

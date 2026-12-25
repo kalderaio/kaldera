@@ -1,0 +1,24 @@
+# Static pod for /etc/kubernetes/manifests on each control-plane node. Set the interface to the servers' LAN interface.
+apiVersion: v1
+kind: Pod
+metadata: { name: kube-vip, namespace: kube-system }
+spec:
+  hostNetwork: true
+  containers:
+    - name: kube-vip
+      image: harbor.local/mirror-ghcr.io/kube-vip/kube-vip
+      args: [manager]
+      env:
+        - { name: vip_arp, value: "true" }
+        - { name: port, value: "6443" }
+        - { name: vip_interface, value: "eno1" }
+        - { name: address, value: "10.20.0.50" }
+        - { name: cp_enable, value: "true" }
+        - { name: vip_leaderelection, value: "true" }
+      securityContext:
+        capabilities: { add: [NET_ADMIN, NET_RAW] }
+      volumeMounts:
+        - { name: kubeconfig, mountPath: /etc/kubernetes/admin.conf }
+  volumes:
+    - name: kubeconfig
+      hostPath: { path: /etc/kubernetes/super-admin.conf }

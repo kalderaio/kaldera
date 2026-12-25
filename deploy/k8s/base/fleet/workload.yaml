@@ -1,0 +1,177 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fleet
+  labels:
+    app.kubernetes.io/name: fleet
+    app.kubernetes.io/part-of: kaldera
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fleet
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fleet
+        app.kubernetes.io/part-of: kaldera
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: fleet
+      containers:
+      - name: fleet
+        image: kaldera/fleet
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8100
+        env:
+        - name: KALDERA_ENV
+          value: production
+        - name: LOG_FORMAT
+          value: json
+        - name: SHUTDOWN_DRAIN_DELAY
+          value: "10s"
+        - name: SHUTDOWN_TIMEOUT
+          value: "25s"
+        - name: FLEET_ADDR
+          value: ":8100"
+        - name: SIGNING_PUBLIC_KEYS_FILE
+          value: /var/run/secrets/iam-keys/public-keys.json
+        - name: AUTHZ_URL
+          value: "http://openfga:8080"
+        - name: AUTHZ_TOKEN_FILE
+          value: /var/run/secrets/openfga/key
+        - name: FLEET_MIGRATE
+          value: check
+        - name: FLEET_DATABASE_URL
+          valueFrom: { secretKeyRef: { name: fleet-database, key: url } }
+        - name: FLEET_RELEASE_KEYS
+          value: /etc/kaldera/release-keys/keys
+        - name: FLEET_DEVICE_URL
+          value: http://device
+        - name: FLEET_DEVICE_TOKEN
+          valueFrom: { secretKeyRef: { name: fleet-device-token, key: token } }
+        - name: FLEET_BLOB_BACKEND
+          value: s3
+        - name: S3_ENDPOINT
+          valueFrom: { secretKeyRef: { name: releases-s3, key: endpoint } }
+        - name: S3_BUCKET
+          value: kaldera-releases
+        - name: S3_ACCESS_KEY
+          valueFrom: { secretKeyRef: { name: releases-s3, key: access-key } }
+        - name: S3_SECRET_KEY
+          valueFrom: { secretKeyRef: { name: releases-s3, key: secret-key } }
+        - name: S3_TLS
+          value: "true"
+        - name: S3_CA_FILE
+          value: /var/run/secrets/region-ca/ca.crt
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: signing-public-keys
+          mountPath: /var/run/secrets/iam-keys
+          readOnly: true
+        - name: openfga-key
+          mountPath: /var/run/secrets/openfga
+          readOnly: true
+        - name: release-keys
+          mountPath: /etc/kaldera/release-keys
+          readOnly: true
+        - name: region-ca
+          mountPath: /var/run/secrets/region-ca
+          readOnly: true
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 2
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 60
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: "1Gi"
+      - name: signing-public-keys
+        secret:
+          secretName: iam-signing-public-keys
+          defaultMode: 288
+      - name: openfga-key
+        secret:
+          secretName: openfga-preshared-key
+          defaultMode: 288
+      - name: release-keys
+        secret:
+          secretName: fleet-release-keys
+          defaultMode: 292
+      - name: region-ca
+        secret:
+          secretName: region-ca
+          defaultMode: 292
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fleet
+  labels:
+    app.kubernetes.io/name: fleet
+    app.kubernetes.io/part-of: kaldera
+spec:
+  selector:
+    app.kubernetes.io/name: fleet
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fleet
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fleet

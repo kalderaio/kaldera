@@ -1,0 +1,7810 @@
+{
+ "recorded_at": "2026-12-05T14:52:51Z",
+ "volcanoes": [
+  {
+   "id": "volcano1",
+   "display_name": "Volcano 1",
+   "timezone": "Asia/Jakarta"
+  }
+ ],
+ "posts": [
+  {
+   "name": "//obslog.kaldera.io/posts/post-2cagqncvgz",
+   "id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "display_name": "Sample post N (example)",
+   "lat": -7.4776,
+   "lon": 100.4457,
+   "elevation_m": 1172,
+   "view_azimuth_deg": 180,
+   "distance_km": 7,
+   "camera_sid": "",
+   "active": true,
+   "notes": "Sample post for the demo: not a real observation post.",
+   "created_at": "2026-12-05T14:16:08.299799Z",
+   "updated_at": "2026-12-05T14:16:08.299799Z",
+   "updated_by": "sample.observer@example.org",
+   "sample": true,
+   "current_shift": {
+    "id": "sh-post-2cagqncvgz-20261205-1800",
+    "post_id": "post-2cagqncvgz",
+    "volcano": "volcano1",
+    "start": "2026-12-05T11:00:00Z",
+    "end": "2026-12-05T17:00:00Z",
+    "status": "open",
+    "observers": [
+     "sample.observer@example.org"
+    ],
+    "entry_count": 1,
+    "opened_at": "2026-12-05T12:35:00Z",
+    "signed_by": "",
+    "signed_at": null,
+    "sign_comment": ""
+   }
+  },
+  {
+   "name": "//obslog.kaldera.io/posts/post-s23wxa8y25",
+   "id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "display_name": "Sample post S (example)",
+   "lat": -7.6173,
+   "lon": 100.4457,
+   "elevation_m": 1172,
+   "view_azimuth_deg": 0,
+   "distance_km": 8.5,
+   "camera_sid": "",
+   "active": true,
+   "notes": "Sample post for the demo: not a real observation post.",
+   "created_at": "2026-12-05T14:16:08.299799Z",
+   "updated_at": "2026-12-05T14:16:08.299799Z",
+   "updated_by": "sample.observer@example.org",
+   "sample": true,
+   "current_shift": {
+    "id": "sh-post-s23wxa8y25-20261205-1800",
+    "post_id": "post-s23wxa8y25",
+    "volcano": "volcano1",
+    "start": "2026-12-05T11:00:00Z",
+    "end": "2026-12-05T17:00:00Z",
+    "status": "open",
+    "observers": [],
+    "entry_count": 0,
+    "opened_at": "0001-01-01T00:00:00Z",
+    "signed_by": "",
+    "signed_at": null,
+    "sign_comment": ""
+   }
+  },
+  {
+   "name": "//obslog.kaldera.io/posts/post-wh79kx3me6",
+   "id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "display_name": "Sample post W (example)",
+   "lat": -7.5407,
+   "lon": 100.3594,
+   "elevation_m": 1172,
+   "view_azimuth_deg": 90,
+   "distance_km": 9.5,
+   "camera_sid": "",
+   "active": true,
+   "notes": "Sample post for the demo: not a real observation post.",
+   "created_at": "2026-12-05T14:16:08.299799Z",
+   "updated_at": "2026-12-05T14:16:08.299799Z",
+   "updated_by": "sample.observer@example.org",
+   "sample": true,
+   "current_shift": {
+    "id": "sh-post-wh79kx3me6-20261205-1800",
+    "post_id": "post-wh79kx3me6",
+    "volcano": "volcano1",
+    "start": "2026-12-05T11:00:00Z",
+    "end": "2026-12-05T17:00:00Z",
+    "status": "open",
+    "observers": [
+     "sample.observer@example.org"
+    ],
+    "entry_count": 1,
+    "opened_at": "2026-12-05T12:50:00Z",
+    "signed_by": "",
+    "signed_at": null,
+    "sign_comment": ""
+   }
+  }
+ ],
+ "entries": [
+  {
+   "name": "//obslog.kaldera.io/entries/obs-c4kwqpwv9w",
+   "id": "obs-c4kwqpwv9w",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261205-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T12:50:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": false,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T12:50:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T12:50:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-d7mq4ibwdd",
+   "id": "obs-d7mq4ibwdd",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T12:35:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 200,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 1300,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "weak",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": false,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T12:35:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T12:35:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-6h3z5fy2j2",
+   "id": "obs-6h3z5fy2j2",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T08:33:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T08:33:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T08:33:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-t2kxzrwdva",
+   "id": "obs-t2kxzrwdva",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T08:32:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T08:32:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T08:32:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-c7rr3dg49r",
+   "id": "obs-c7rr3dg49r",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T08:09:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 50,
+    "drift": "W"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "SW",
+     "runout_m": 1300,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T08:09:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T08:09:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-iahynuc789",
+   "id": "obs-iahynuc789",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T07:08:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T07:08:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T07:08:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-p23ksw74jf",
+   "id": "obs-p23ksw74jf",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T06:34:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 150,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 600,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T06:34:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T06:34:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-6qsie2w2e2",
+   "id": "obs-6qsie2w2e2",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T06:32:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 200,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 800,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 2000,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T06:32:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T06:32:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-tz9wbkm82y",
+   "id": "obs-tz9wbkm82y",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T05:20:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T05:20:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T05:20:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-k5a8ykft5f",
+   "id": "obs-k5a8ykft5f",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T05:12:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T05:12:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T05:12:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-tpztmyqrn8",
+   "id": "obs-tpztmyqrn8",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T05:04:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 100,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 1300,
+     "count": 2,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 1000,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T05:04:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T05:04:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-sq8fcezq5g",
+   "id": "obs-sq8fcezq5g",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T03:58:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T03:58:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T03:58:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-7dn536fuam",
+   "id": "obs-7dn536fuam",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T03:48:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 400,
+    "drift": "SW"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "S",
+     "runout_m": 500,
+     "count": 2,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 1300,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T03:48:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T03:48:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-2w3kyubgeg",
+   "id": "obs-2w3kyubgeg",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T02:28:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T02:28:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T02:28:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-d7xvw9i9n5",
+   "id": "obs-d7xvw9i9n5",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T02:13:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 50,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "SE",
+     "runout_m": 1100,
+     "count": 1,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 1900,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T02:13:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T02:13:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-tcqvt8dwcb",
+   "id": "obs-tcqvt8dwcb",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T02:07:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T02:07:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T02:07:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-84qtgrz7us",
+   "id": "obs-84qtgrz7us",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T01:00:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T01:00:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T01:00:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-jx93znc6si",
+   "id": "obs-jx93znc6si",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-05T00:53:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 50,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 900,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1300,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-05T00:53:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-05T00:53:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-uxy5wcmbh4",
+   "id": "obs-uxy5wcmbh4",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T23:34:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 200,
+    "drift": "vertical"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "W",
+     "runout_m": 1800,
+     "count": 3,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T23:34:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T23:34:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-q4fxyecpkn",
+   "id": "obs-q4fxyecpkn",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T23:06:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T23:06:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T23:06:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-vq4yjmw89n",
+   "id": "obs-vq4yjmw89n",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T22:02:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "moderate",
+    "height_m": 400,
+    "drift": "SW"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "S",
+     "runout_m": 1600,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 500,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T22:02:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T22:02:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-whwzbkvtas",
+   "id": "obs-whwzbkvtas",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261205-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T21:53:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T21:53:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T21:53:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-rnaq4thxd3",
+   "id": "obs-rnaq4thxd3",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261205-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T20:23:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T20:23:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T20:23:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-36qah5tpmn",
+   "id": "obs-36qah5tpmn",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T20:21:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "moderate",
+    "height_m": 300,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 600,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "moderate",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T20:21:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T20:21:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-54yh5n7uin",
+   "id": "obs-54yh5n7uin",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261205-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T19:00:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 50,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1300,
+     "count": 3,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T19:00:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T19:00:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-ea4zcgyjtg",
+   "id": "obs-ea4zcgyjtg",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261205-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T18:44:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thick",
+    "height_m": 100,
+    "drift": "SW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 1800,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "moderate",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T18:44:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T18:44:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-ta9b8rk8sg",
+   "id": "obs-ta9b8rk8sg",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261205-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T17:16:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 100,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "S",
+     "runout_m": 1300,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "SE",
+     "runout_m": 1500,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T17:16:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T17:16:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-7546azyeru",
+   "id": "obs-7546azyeru",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T16:03:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T16:03:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T16:03:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-6u5qbfmsqf",
+   "id": "obs-6u5qbfmsqf",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T15:36:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T15:36:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T15:36:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-3dptcmqc9w",
+   "id": "obs-3dptcmqc9w",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T14:39:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "moderate",
+    "height_m": 300,
+    "drift": "W"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 700,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "moderate",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T14:39:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T14:39:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-hd48nuaks6",
+   "id": "obs-hd48nuaks6",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T14:34:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 350,
+    "drift": "SW"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "SW",
+     "runout_m": 2000,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "SW",
+     "runout_m": 800,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T14:34:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T14:34:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-2ubaf5y98r",
+   "id": "obs-2ubaf5y98r",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T14:08:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T14:08:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T14:08:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-b8zaxp2ea3",
+   "id": "obs-b8zaxp2ea3",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T12:44:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T12:44:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T12:44:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-jygfw8dqbz",
+   "id": "obs-jygfw8dqbz",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T12:42:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 150,
+    "drift": "vertical"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T12:42:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T12:42:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-h8spwthv2a",
+   "id": "obs-h8spwthv2a",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T12:39:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 300,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 1700,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T12:39:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T12:39:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-8eu42d268v",
+   "id": "obs-8eu42d268v",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T11:27:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T11:27:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T11:27:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-9mtusee5ra",
+   "id": "obs-9mtusee5ra",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T10:04:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 50,
+    "drift": "E"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T10:04:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T10:04:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-3inp26tgti",
+   "id": "obs-3inp26tgti",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T09:46:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 300,
+    "drift": "vertical"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T09:46:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T09:46:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-ez4exjuhyf",
+   "id": "obs-ez4exjuhyf",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T08:06:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 400,
+    "drift": "W"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1900,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T08:06:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T08:06:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-7zcnrgr9k3",
+   "id": "obs-7zcnrgr9k3",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T06:59:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thick",
+    "height_m": 200,
+    "drift": "vertical"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 1700,
+     "count": 1,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "SW",
+     "runout_m": 1200,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T06:59:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T06:59:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-exy4vz3e25",
+   "id": "obs-exy4vz3e25",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T05:34:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T05:34:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T05:34:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-axpx36zdpn",
+   "id": "obs-axpx36zdpn",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T05:24:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 250,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 1400,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T05:24:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T05:24:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-uvw3ck68in",
+   "id": "obs-uvw3ck68in",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T05:01:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 200,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "SW",
+     "runout_m": 1000,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T05:01:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T05:01:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-qk38sugu2f",
+   "id": "obs-qk38sugu2f",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T03:55:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T03:55:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T03:55:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-qxanjivgtr",
+   "id": "obs-qxanjivgtr",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T03:49:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T03:49:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T03:49:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-6h22ie97i5",
+   "id": "obs-6h22ie97i5",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T02:27:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 100,
+    "drift": "vertical"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "SW",
+     "runout_m": 1300,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T02:27:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T02:27:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-tsyqbhqd8n",
+   "id": "obs-tsyqbhqd8n",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T02:14:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T02:14:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T02:14:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-xer8bvwh9j",
+   "id": "obs-xer8bvwh9j",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T02:06:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 350,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1800,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "W",
+     "runout_m": 1200,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T02:06:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T02:06:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-t6nx72e67k",
+   "id": "obs-t6nx72e67k",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T00:34:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 300,
+    "drift": "vertical"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "S",
+     "runout_m": 1700,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-04T00:34:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-04T00:34:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-bppcfjfkuu",
+   "id": "obs-bppcfjfkuu",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T23:37:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 100,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 1500,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 1500,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T23:37:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T23:37:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-wuy3ny74pv",
+   "id": "obs-wuy3ny74pv",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T23:07:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 300,
+    "drift": "vertical"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T23:07:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T23:07:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-h5w7sdz34a",
+   "id": "obs-h5w7sdz34a",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T22:04:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T22:04:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T22:04:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-szd5hxkukz",
+   "id": "obs-szd5hxkukz",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T20:32:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 350,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 2000,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1900,
+     "count": 3,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T20:32:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T20:32:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-dcam87369c",
+   "id": "obs-dcam87369c",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T20:32:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 50,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 1800,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T20:32:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T20:32:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-nrq5vmmm38",
+   "id": "obs-nrq5vmmm38",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261204-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T20:20:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T20:20:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T20:20:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-zbzwk4pjye",
+   "id": "obs-zbzwk4pjye",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261204-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T18:53:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T18:53:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T18:53:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-qhhpmxvwqe",
+   "id": "obs-qhhpmxvwqe",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T18:52:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T18:52:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T18:52:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-ktes5k6dxp",
+   "id": "obs-ktes5k6dxp",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261204-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T17:02:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T17:02:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T17:02:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-mpwqx2date",
+   "id": "obs-mpwqx2date",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T14:27:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 150,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 500,
+     "count": 3,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T14:27:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T14:27:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-24x5qcsyus",
+   "id": "obs-24x5qcsyus",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T14:02:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T14:02:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T14:02:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-jsh2ahx5ib",
+   "id": "obs-jsh2ahx5ib",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T12:46:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 350,
+    "drift": "SW"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T12:46:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T12:46:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-c5ga8ycnsd",
+   "id": "obs-c5ga8ycnsd",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T12:46:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 300,
+    "drift": "SW"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T12:46:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T12:46:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-mwubsb6gmz",
+   "id": "obs-mwubsb6gmz",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T12:43:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 250,
+    "drift": "SW"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "W",
+     "runout_m": 1200,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 600,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "weak",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T12:43:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T12:43:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-nn523a9xuh",
+   "id": "obs-nn523a9xuh",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T11:35:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "moderate",
+    "height_m": 100,
+    "drift": "W"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 2000,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "weak",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T11:35:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T11:35:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-n6iv99echb",
+   "id": "obs-n6iv99echb",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T11:11:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 300,
+    "drift": "W"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 500,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 2000,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "weak",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T11:11:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T11:11:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-vbf6hg8u2r",
+   "id": "obs-vbf6hg8u2r",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T08:35:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 350,
+    "drift": "E"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T08:35:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T08:35:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-ihjwe6ktff",
+   "id": "obs-ihjwe6ktff",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T08:30:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T08:30:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T08:30:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-htvmk494p2",
+   "id": "obs-htvmk494p2",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T08:25:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T08:25:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T08:25:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-iif993cd4h",
+   "id": "obs-iif993cd4h",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T07:00:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thick",
+    "height_m": 150,
+    "drift": "vertical"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T07:00:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T07:00:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-mqz6gkahyq",
+   "id": "obs-mqz6gkahyq",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T05:35:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "moderate",
+    "height_m": 150,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 1600,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "SE",
+     "runout_m": 600,
+     "count": 3,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T05:35:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T05:35:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-cviw84nnkw",
+   "id": "obs-cviw84nnkw",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T05:31:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 50,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "W",
+     "runout_m": 1800,
+     "count": 2,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 1700,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T05:31:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T05:31:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-iz6e7gajxq",
+   "id": "obs-iz6e7gajxq",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-1200",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T05:29:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T05:29:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T05:29:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-m94hebfnnm",
+   "id": "obs-m94hebfnnm",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T04:09:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 300,
+    "drift": "W"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "S",
+     "runout_m": 700,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 1300,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T04:09:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T04:09:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-bmj356ibw2",
+   "id": "obs-bmj356ibw2",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T03:54:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thick",
+    "height_m": 150,
+    "drift": "vertical"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1400,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "S",
+     "runout_m": 1500,
+     "count": 3,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T03:54:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T03:54:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-kk5ehhzjvv",
+   "id": "obs-kk5ehhzjvv",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T03:38:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 200,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "W",
+     "runout_m": 1300,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T03:38:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T03:38:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-x76kntfh44",
+   "id": "obs-x76kntfh44",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T02:38:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T02:38:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T02:38:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-fepsbiv362",
+   "id": "obs-fepsbiv362",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T02:35:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "moderate",
+    "height_m": 350,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "SE",
+     "runout_m": 700,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "SE",
+     "runout_m": 900,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T02:35:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T02:35:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-u79shenkuj",
+   "id": "obs-u79shenkuj",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T01:01:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thick",
+    "height_m": 50,
+    "drift": "W"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "W",
+     "runout_m": 500,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T01:01:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T01:01:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-ewzxj22kte",
+   "id": "obs-ewzxj22kte",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T00:51:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T00:51:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T00:51:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-w4fi3najge",
+   "id": "obs-w4fi3najge",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T00:45:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-03T00:45:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-03T00:45:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-38ycm94358",
+   "id": "obs-38ycm94358",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T23:36:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 350,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "SW",
+     "runout_m": 1000,
+     "count": 1,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 1700,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T23:36:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T23:36:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-jq3e7a2rxy",
+   "id": "obs-jq3e7a2rxy",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T23:30:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thin",
+    "height_m": 300,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1200,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 1200,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T23:30:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T23:30:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-qp77rs69vx",
+   "id": "obs-qp77rs69vx",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-0600",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T23:01:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "moderate",
+    "height_m": 100,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 1400,
+     "count": 4,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "S",
+     "runout_m": 1800,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T23:01:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T23:01:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-eqykpncneu",
+   "id": "obs-eqykpncneu",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T21:57:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 350,
+    "drift": "E"
+   },
+   "activity": [],
+   "incandescence": "weak",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T21:57:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T21:57:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-42k2x5mczz",
+   "id": "obs-42k2x5mczz",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T21:43:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 250,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SE",
+     "runout_m": 500,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "SE",
+     "runout_m": 800,
+     "count": 1,
+     "place": ""
+    }
+   ],
+   "incandescence": "moderate",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T21:43:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T21:43:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-nf465ttm4k",
+   "id": "obs-nf465ttm4k",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T20:38:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T20:38:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T20:38:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-rkwg82ea4c",
+   "id": "obs-rkwg82ea4c",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T20:01:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 250,
+    "drift": "NW"
+   },
+   "activity": [],
+   "incandescence": "weak",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T20:01:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T20:01:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-2sjrnhvsa3",
+   "id": "obs-2sjrnhvsa3",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T19:07:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T19:07:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T19:07:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-irja4j9edf",
+   "id": "obs-irja4j9edf",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T19:05:00Z",
+   "weather": "partly_cloudy",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 400,
+    "drift": "SW"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T19:05:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T19:05:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-s9j53ry8ip",
+   "id": "obs-s9j53ry8ip",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T18:34:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T18:34:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T18:34:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-498q285g2q",
+   "id": "obs-498q285g2q",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T17:39:00Z",
+   "weather": "fog",
+   "visibility": "nil",
+   "visibility_km": null,
+   "summit": "covered",
+   "plume": {
+    "observed": false,
+    "colour": "",
+    "intensity": "",
+    "height_m": null,
+    "drift": ""
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T17:39:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T17:39:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-3fxnheppfh",
+   "id": "obs-3fxnheppfh",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T17:37:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thick",
+    "height_m": 50,
+    "drift": "E"
+   },
+   "activity": [
+    {
+     "kind": "rockfall",
+     "direction": "SW",
+     "runout_m": 2000,
+     "count": 2,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1600,
+     "count": 3,
+     "place": ""
+    }
+   ],
+   "incandescence": "moderate",
+   "sounds": [],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T17:37:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T17:37:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-wpz4f5buky",
+   "id": "obs-wpz4f5buky",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261203-0000",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T17:20:00Z",
+   "weather": "rain",
+   "visibility": "poor",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "grey",
+    "intensity": "thick",
+    "height_m": 150,
+    "drift": "SW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 600,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "rockfall",
+     "direction": "SE",
+     "runout_m": 1500,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T17:20:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T17:20:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-ewyjkfij5s",
+   "id": "obs-ewyjkfij5s",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261202-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T15:43:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "thin",
+    "height_m": 50,
+    "drift": "NW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 1700,
+     "count": 2,
+     "place": ""
+    }
+   ],
+   "incandescence": "moderate",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T15:43:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T15:43:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-3tu5hzbdtw",
+   "id": "obs-3tu5hzbdtw",
+   "post_id": "post-s23wxa8y25",
+   "shift_id": "sh-post-s23wxa8y25-20261202-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T15:42:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 200,
+    "drift": "W"
+   },
+   "activity": [],
+   "incandescence": "none",
+   "sounds": [
+    "rumble"
+   ],
+   "notes": "Sample observation from Sample post S (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T15:42:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T15:42:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-nc39er33br",
+   "id": "obs-nc39er33br",
+   "post_id": "post-wh79kx3me6",
+   "shift_id": "sh-post-wh79kx3me6-20261202-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T14:20:00Z",
+   "weather": "clear",
+   "visibility": "good",
+   "visibility_km": null,
+   "summit": "clear",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 400,
+    "drift": "SW"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "W",
+     "runout_m": 1400,
+     "count": 3,
+     "place": ""
+    },
+    {
+     "kind": "avalanche",
+     "direction": "S",
+     "runout_m": 2000,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "moderate",
+   "sounds": [],
+   "notes": "Sample observation from Sample post W (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T14:20:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T14:20:00Z"
+  },
+  {
+   "name": "//obslog.kaldera.io/entries/obs-ygcuf3wr84",
+   "id": "obs-ygcuf3wr84",
+   "post_id": "post-2cagqncvgz",
+   "shift_id": "sh-post-2cagqncvgz-20261202-1800",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-02T14:09:00Z",
+   "weather": "overcast",
+   "visibility": "moderate",
+   "visibility_km": null,
+   "summit": "partly_covered",
+   "plume": {
+    "observed": true,
+    "colour": "white",
+    "intensity": "moderate",
+    "height_m": 350,
+    "drift": "vertical"
+   },
+   "activity": [
+    {
+     "kind": "avalanche",
+     "direction": "SW",
+     "runout_m": 1500,
+     "count": 4,
+     "place": ""
+    }
+   ],
+   "incandescence": "none",
+   "sounds": [],
+   "notes": "Sample observation from Sample post N (example).",
+   "frames": [],
+   "signed": true,
+   "created_by": "sample.observer@example.org",
+   "created_at": "2026-12-02T14:09:00Z",
+   "updated_by": "sample.observer@example.org",
+   "updated_at": "2026-12-02T14:09:00Z"
+  }
+ ],
+ "shifts": [
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-1800",
+   "id": "sh-post-wh79kx3me6-20261205-1800",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-05T11:00:00Z",
+   "end": "2026-12-05T17:00:00Z",
+   "status": "open",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 1,
+   "opened_at": "2026-12-05T12:50:00Z",
+   "signed_by": "",
+   "signed_at": null,
+   "sign_comment": ""
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261205-1800",
+   "id": "sh-post-2cagqncvgz-20261205-1800",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-05T11:00:00Z",
+   "end": "2026-12-05T17:00:00Z",
+   "status": "open",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 1,
+   "opened_at": "2026-12-05T12:35:00Z",
+   "signed_by": "",
+   "signed_at": null,
+   "sign_comment": ""
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-1200",
+   "id": "sh-post-wh79kx3me6-20261205-1200",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-05T05:00:00Z",
+   "end": "2026-12-05T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-05T05:12:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-05T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261205-1200",
+   "id": "sh-post-s23wxa8y25-20261205-1200",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-05T05:00:00Z",
+   "end": "2026-12-05T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-05T05:04:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-05T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261205-1200",
+   "id": "sh-post-2cagqncvgz-20261205-1200",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-05T05:00:00Z",
+   "end": "2026-12-05T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-05T05:20:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-05T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-0600",
+   "id": "sh-post-wh79kx3me6-20261205-0600",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-04T23:00:00Z",
+   "end": "2026-12-05T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 1,
+   "opened_at": "2026-12-05T02:28:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-05T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261205-0600",
+   "id": "sh-post-s23wxa8y25-20261205-0600",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-04T23:00:00Z",
+   "end": "2026-12-05T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 4,
+   "opened_at": "2026-12-04T23:06:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-05T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261205-0600",
+   "id": "sh-post-2cagqncvgz-20261205-0600",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-04T23:00:00Z",
+   "end": "2026-12-05T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 4,
+   "opened_at": "2026-12-04T23:34:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-05T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-0000",
+   "id": "sh-post-wh79kx3me6-20261205-0000",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-04T17:00:00Z",
+   "end": "2026-12-04T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-04T17:16:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261205-0000",
+   "id": "sh-post-s23wxa8y25-20261205-0000",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-04T17:00:00Z",
+   "end": "2026-12-04T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-04T18:44:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261205-0000",
+   "id": "sh-post-2cagqncvgz-20261205-0000",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-04T17:00:00Z",
+   "end": "2026-12-04T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 1,
+   "opened_at": "2026-12-04T19:00:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261204-1800",
+   "id": "sh-post-wh79kx3me6-20261204-1800",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-04T11:00:00Z",
+   "end": "2026-12-04T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-04T12:42:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261204-1800",
+   "id": "sh-post-s23wxa8y25-20261204-1800",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-04T11:00:00Z",
+   "end": "2026-12-04T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-04T11:27:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261204-1800",
+   "id": "sh-post-2cagqncvgz-20261204-1800",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-04T11:00:00Z",
+   "end": "2026-12-04T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-04T12:39:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261204-1200",
+   "id": "sh-post-wh79kx3me6-20261204-1200",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-04T05:00:00Z",
+   "end": "2026-12-04T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 2,
+   "opened_at": "2026-12-04T05:01:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261204-1200",
+   "id": "sh-post-s23wxa8y25-20261204-1200",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-04T05:00:00Z",
+   "end": "2026-12-04T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-04T05:24:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261204-1200",
+   "id": "sh-post-2cagqncvgz-20261204-1200",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-04T05:00:00Z",
+   "end": "2026-12-04T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 2,
+   "opened_at": "2026-12-04T05:34:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261204-0600",
+   "id": "sh-post-wh79kx3me6-20261204-0600",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-03T23:00:00Z",
+   "end": "2026-12-04T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 4,
+   "opened_at": "2026-12-03T23:07:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261204-0600",
+   "id": "sh-post-s23wxa8y25-20261204-0600",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-03T23:00:00Z",
+   "end": "2026-12-04T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-03T23:37:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261204-0600",
+   "id": "sh-post-2cagqncvgz-20261204-0600",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-03T23:00:00Z",
+   "end": "2026-12-04T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 1,
+   "opened_at": "2026-12-04T02:27:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-04T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261204-0000",
+   "id": "sh-post-wh79kx3me6-20261204-0000",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-03T17:00:00Z",
+   "end": "2026-12-03T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 1,
+   "opened_at": "2026-12-03T20:20:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261204-0000",
+   "id": "sh-post-s23wxa8y25-20261204-0000",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-03T17:00:00Z",
+   "end": "2026-12-03T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-03T18:53:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261204-0000",
+   "id": "sh-post-2cagqncvgz-20261204-0000",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-03T17:00:00Z",
+   "end": "2026-12-03T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-03T17:02:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261203-1800",
+   "id": "sh-post-wh79kx3me6-20261203-1800",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-03T11:00:00Z",
+   "end": "2026-12-03T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 2,
+   "opened_at": "2026-12-03T12:46:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261203-1800",
+   "id": "sh-post-s23wxa8y25-20261203-1800",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-03T11:00:00Z",
+   "end": "2026-12-03T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 2,
+   "opened_at": "2026-12-03T11:11:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261203-1800",
+   "id": "sh-post-2cagqncvgz-20261203-1800",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-03T11:00:00Z",
+   "end": "2026-12-03T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-03T11:35:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261203-1200",
+   "id": "sh-post-wh79kx3me6-20261203-1200",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-03T05:00:00Z",
+   "end": "2026-12-03T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 2,
+   "opened_at": "2026-12-03T05:35:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261203-1200",
+   "id": "sh-post-s23wxa8y25-20261203-1200",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-03T05:00:00Z",
+   "end": "2026-12-03T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-03T05:31:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261203-1200",
+   "id": "sh-post-2cagqncvgz-20261203-1200",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-03T05:00:00Z",
+   "end": "2026-12-03T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 2,
+   "opened_at": "2026-12-03T05:29:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T11:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261203-0600",
+   "id": "sh-post-wh79kx3me6-20261203-0600",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-02T23:00:00Z",
+   "end": "2026-12-03T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 4,
+   "opened_at": "2026-12-02T23:36:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261203-0600",
+   "id": "sh-post-s23wxa8y25-20261203-0600",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-02T23:00:00Z",
+   "end": "2026-12-03T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 4,
+   "opened_at": "2026-12-02T23:01:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261203-0600",
+   "id": "sh-post-2cagqncvgz-20261203-0600",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-02T23:00:00Z",
+   "end": "2026-12-03T05:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-02T23:30:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-03T05:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261203-0000",
+   "id": "sh-post-wh79kx3me6-20261203-0000",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-02T17:00:00Z",
+   "end": "2026-12-02T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 2,
+   "opened_at": "2026-12-02T17:39:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-02T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261203-0000",
+   "id": "sh-post-s23wxa8y25-20261203-0000",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-02T17:00:00Z",
+   "end": "2026-12-02T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 4,
+   "opened_at": "2026-12-02T17:37:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-02T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261203-0000",
+   "id": "sh-post-2cagqncvgz-20261203-0000",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-02T17:00:00Z",
+   "end": "2026-12-02T23:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 4,
+   "opened_at": "2026-12-02T17:20:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-02T23:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261202-1800",
+   "id": "sh-post-wh79kx3me6-20261202-1800",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-02T11:00:00Z",
+   "end": "2026-12-02T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 2,
+   "opened_at": "2026-12-02T14:20:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-02T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261202-1800",
+   "id": "sh-post-s23wxa8y25-20261202-1800",
+   "post_id": "post-s23wxa8y25",
+   "volcano": "volcano1",
+   "start": "2026-12-02T11:00:00Z",
+   "end": "2026-12-02T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 1,
+   "opened_at": "2026-12-02T15:42:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-02T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  },
+  {
+   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261202-1800",
+   "id": "sh-post-2cagqncvgz-20261202-1800",
+   "post_id": "post-2cagqncvgz",
+   "volcano": "volcano1",
+   "start": "2026-12-02T11:00:00Z",
+   "end": "2026-12-02T17:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 1,
+   "opened_at": "2026-12-02T14:09:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-02T17:05:00Z",
+   "sign_comment": "Sample shift handover."
+  }
+ ],
+ "shift_details": {
+  "sh-post-wh79kx3me6-20261205-1200": {
+   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-1200",
+   "id": "sh-post-wh79kx3me6-20261205-1200",
+   "post_id": "post-wh79kx3me6",
+   "volcano": "volcano1",
+   "start": "2026-12-05T05:00:00Z",
+   "end": "2026-12-05T11:00:00Z",
+   "status": "signed",
+   "observers": [
+    "sample.observer@example.org"
+   ],
+   "entry_count": 3,
+   "opened_at": "2026-12-05T05:12:00Z",
+   "signed_by": "sample.observer@example.org",
+   "signed_at": "2026-12-05T11:05:00Z",
+   "sign_comment": "Sample shift handover.",
+   "entries": [
+    {
+     "name": "//obslog.kaldera.io/entries/obs-k5a8ykft5f",
+     "id": "obs-k5a8ykft5f",
+     "post_id": "post-wh79kx3me6",
+     "shift_id": "sh-post-wh79kx3me6-20261205-1200",
+     "volcano": "volcano1",
+     "observed_at": "2026-12-05T05:12:00Z",
+     "weather": "overcast",
+     "visibility": "moderate",
+     "visibility_km": null,
+     "summit": "covered",
+     "plume": {
+      "observed": false,
+      "colour": "",
+      "intensity": "",
+      "height_m": null,
+      "drift": ""
+     },
+     "activity": [],
+     "incandescence": "none",
+     "sounds": [],
+     "notes": "Sample observation from Sample post W (example).",
+     "frames": [],
+     "signed": true,
+     "created_by": "sample.observer@example.org",
+     "created_at": "2026-12-05T05:12:00Z",
+     "updated_by": "sample.observer@example.org",
+     "updated_at": "2026-12-05T05:12:00Z"
+    },
+    {
+     "name": "//obslog.kaldera.io/entries/obs-6qsie2w2e2",
+     "id": "obs-6qsie2w2e2",
+     "post_id": "post-wh79kx3me6",
+     "shift_id": "sh-post-wh79kx3me6-20261205-1200",
+     "volcano": "volcano1",
+     "observed_at": "2026-12-05T06:32:00Z",
+     "weather": "overcast",
+     "visibility": "moderate",
+     "visibility_km": null,
+     "summit": "partly_covered",
+     "plume": {
+      "observed": true,
+      "colour": "white",
+      "intensity": "moderate",
+      "height_m": 200,
+      "drift": "NW"
+     },
+     "activity": [
+      {
+       "kind": "avalanche",
+       "direction": "SW",
+       "runout_m": 800,
+       "count": 3,
+       "place": ""
+      },
+      {
+       "kind": "avalanche",
+       "direction": "SW",
+       "runout_m": 2000,
+       "count": 4,
+       "place": ""
+      }
+     ],
+     "incandescence": "none",
+     "sounds": [],
+     "notes": "Sample observation from Sample post W (example).",
+     "frames": [],
+     "signed": true,
+     "created_by": "sample.observer@example.org",
+     "created_at": "2026-12-05T06:32:00Z",
+     "updated_by": "sample.observer@example.org",
+     "updated_at": "2026-12-05T06:32:00Z"
+    },
+    {
+     "name": "//obslog.kaldera.io/entries/obs-6h3z5fy2j2",
+     "id": "obs-6h3z5fy2j2",
+     "post_id": "post-wh79kx3me6",
+     "shift_id": "sh-post-wh79kx3me6-20261205-1200",
+     "volcano": "volcano1",
+     "observed_at": "2026-12-05T08:33:00Z",
+     "weather": "fog",
+     "visibility": "nil",
+     "visibility_km": null,
+     "summit": "covered",
+     "plume": {
+      "observed": false,
+      "colour": "",
+      "intensity": "",
+      "height_m": null,
+      "drift": ""
+     },
+     "activity": [],
+     "incandescence": "none",
+     "sounds": [],
+     "notes": "Sample observation from Sample post W (example).",
+     "frames": [],
+     "signed": true,
+     "created_by": "sample.observer@example.org",
+     "created_at": "2026-12-05T08:33:00Z",
+     "updated_by": "sample.observer@example.org",
+     "updated_at": "2026-12-05T08:33:00Z"
+    }
+   ]
+  }
+ },
+ "reports": [
+  {
+   "name": "//obslog.kaldera.io/reports/rpt-ketbku5hsb",
+   "id": "rpt-ketbku5hsb",
+   "volcano": "volcano1",
+   "volcano_name": "Volcano 1",
+   "kind": "daily",
+   "period_start": "2026-12-04T17:00:00Z",
+   "period_end": "2026-12-05T17:00:00Z",
+   "timezone": "Asia/Jakarta",
+   "version": 1,
+   "corrects": null,
+   "correction_note": "",
+   "status": "draft",
+   "narrative": "",
+   "recommendations": "",
+   "data": {
+    "computed_at": "2026-12-05T14:16:09.335407Z",
+    "bin": "hour",
+    "bins": [
+     "2026-12-04T17:00:00Z",
+     "2026-12-04T18:00:00Z",
+     "2026-12-04T19:00:00Z",
+     "2026-12-04T20:00:00Z",
+     "2026-12-04T21:00:00Z",
+     "2026-12-04T22:00:00Z",
+     "2026-12-04T23:00:00Z",
+     "2026-12-05T00:00:00Z",
+     "2026-12-05T01:00:00Z",
+     "2026-12-05T02:00:00Z",
+     "2026-12-05T03:00:00Z",
+     "2026-12-05T04:00:00Z",
+     "2026-12-05T05:00:00Z",
+     "2026-12-05T06:00:00Z",
+     "2026-12-05T07:00:00Z",
+     "2026-12-05T08:00:00Z",
+     "2026-12-05T09:00:00Z",
+     "2026-12-05T10:00:00Z",
+     "2026-12-05T11:00:00Z",
+     "2026-12-05T12:00:00Z",
+     "2026-12-05T13:00:00Z",
+     "2026-12-05T14:00:00Z",
+     "2026-12-05T15:00:00Z",
+     "2026-12-05T16:00:00Z"
+    ],
+    "seismicity": {
+     "status": "ok",
+     "types": [
+      "AUTO"
+     ],
+     "counts": {
+      "AUTO": [
+       0,
+       5,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       15,
+       15,
+       21,
+       18,
+       14,
+       0,
+       0,
+       16,
+       16,
+       19,
+       17,
+       3,
+       0,
+       0
+      ]
+     },
+     "total": [
+      0,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      15,
+      15,
+      21,
+      18,
+      14,
+      0,
+      0,
+      16,
+      16,
+      19,
+      17,
+      3,
+      0,
+      0
+     ],
+     "totals": {
+      "AUTO": 159
+     },
+     "events": 159,
+     "energy_j": 0
+    },
+    "rsam": {
+     "status": "ok",
+     "stations": [
+      {
+       "station": "ST01",
+       "sid": "FDSN:XX_ST01_RS_U_X_Z",
+       "level": [
+        276.5,
+        277,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        280,
+        277,
+        278,
+        277.5,
+        277,
+        276.5,
+        null,
+        null,
+        277.5,
+        276.5,
+        276.5,
+        277.5,
+        null,
+        null,
+        null
+       ],
+       "peak": [
+        4648,
+        1177,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        931,
+        8811,
+        2642,
+        4663,
+        4313,
+        2573,
+        null,
+        null,
+        3305,
+        3827,
+        5977,
+        1849,
+        null,
+        null,
+        null
+       ]
+      },
+      {
+       "station": "ST02",
+       "sid": "FDSN:XX_ST02_RS_U_X_Z",
+       "level": [
+        277,
+        275.5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        277,
+        277,
+        277.5,
+        277.5,
+        277,
+        277,
+        null,
+        null,
+        275.5,
+        278.5,
+        277,
+        276.5,
+        null,
+        null,
+        null
+       ],
+       "peak": [
+        2294,
+        919,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        588,
+        3714,
+        2048,
+        3755,
+        2019,
+        1586,
+        null,
+        null,
+        2918,
+        3575,
+        4238,
+        1623,
+        null,
+        null,
+        null
+       ]
+      },
+      {
+       "station": "ST03",
+       "sid": "FDSN:XX_ST03_RS_U_X_Z",
+       "level": [
+        276,
+        278,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        275,
+        277,
+        277.5,
+        276.5,
+        277,
+        277.5,
+        null,
+        null,
+        277,
+        277,
+        277.5,
+        276,
+        null,
+        null,
+        null
+       ],
+       "peak": [
+        1881,
+        585,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        584,
+        2793,
+        1582,
+        3369,
+        1711,
+        1523,
+        null,
+        null,
+        2145,
+        2362,
+        3551,
+        1122,
+        null,
+        null,
+        null
+       ]
+      },
+      {
+       "station": "ST04",
+       "sid": "FDSN:XX_ST04_RS_U_X_Z",
+       "level": [
+        276.5,
+        276.5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        277,
+        277,
+        277,
+        276.5,
+        276,
+        276.5,
+        null,
+        null,
+        278.5,
+        276.5,
+        277,
+        277,
+        null,
+        null,
+        null
+       ],
+       "peak": [
+        1014,
+        443,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        395,
+        1674,
+        724,
+        1266,
+        911,
+        657,
+        null,
+        null,
+        1042,
+        1437,
+        1594,
+        595,
+        null,
+        null,
+        null
+       ]
+      },
+      {
+       "station": "ST05",
+       "sid": "FDSN:XX_ST05_RS_U_X_Z",
+       "level": [
+        278,
+        277.5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        278,
+        276.5,
+        276.5,
+        278,
+        275.5,
+        277.5,
+        null,
+        null,
+        277.5,
+        277,
+        277.5,
+        277.5,
+        null,
+        null,
+        null
+       ],
+       "peak": [
+        1436,
+        510,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        472,
+        2121,
+        1048,
+        2075,
+        1297,
+        990,
+        null,
+        null,
+        1474,
+        1718,
+        2445,
+        774,
+        null,
+        null,
+        null
+       ]
+      },
+      {
+       "station": "ST06",
+       "sid": "FDSN:XX_ST06_RS_U_X_Z",
+       "level": [
+        277.5,
+        276.5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        278,
+        277.5,
+        277.5,
+        278,
+        276,
+        277.5,
+        null,
+        null,
+        277.5,
+        276,
+        277.5,
+        276.5,
+        null,
+        null,
+        null
+       ],
+       "peak": [
+        1377,
+        560,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        436,
+        2143,
+        904,
+        1702,
+        1223,
+        929,
+        null,
+        null,
+        1296,
+        1615,
+        2145,
+        689,
+        null,
+        null,
+        null
+       ]
+      }
+     ]
+    },
+    "deformation": {
+     "status": "ok",
+     "window_from": "2026-11-06T00:00:00+07:00",
+     "window_to": "2026-12-06T00:00:00+07:00",
+     "baselines": [
+      {
+       "id": "ST01-ST03",
+       "a": "ST01",
+       "b": "ST03",
+       "length_m": 4063.018,
+       "change_mm": 8.4,
+       "rate": 109.61,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST03-ST04",
+       "a": "ST03",
+       "b": "ST04",
+       "length_m": 7089.85,
+       "change_mm": 6.32,
+       "rate": 82.43,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST02-ST03",
+       "a": "ST02",
+       "b": "ST03",
+       "length_m": 4267.46,
+       "change_mm": 5.63,
+       "rate": 73.48,
+       "n_epochs": 27
+      },
+      {
+       "id": "ST03-REF1",
+       "a": "ST03",
+       "b": "REF1",
+       "length_m": 24540.234,
+       "change_mm": 4.8,
+       "rate": 62.6,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST02-REF1",
+       "a": "ST02",
+       "b": "REF1",
+       "length_m": 26714.019,
+       "change_mm": 4.79,
+       "rate": 62.48,
+       "n_epochs": 27
+      },
+      {
+       "id": "ST01-ST05",
+       "a": "ST01",
+       "b": "ST05",
+       "length_m": 4901.855,
+       "change_mm": 3.88,
+       "rate": 50.66,
+       "n_epochs": 28
+      },
+      {
+       "id": "ST02-ST05",
+       "a": "ST02",
+       "b": "ST05",
+       "length_m": 7143.987,
+       "change_mm": 3.34,
+       "rate": 43.59,
+       "n_epochs": 26
+      },
+      {
+       "id": "ST04-REF1",
+       "a": "ST04",
+       "b": "REF1",
+       "length_m": 25382.179,
+       "change_mm": 3.26,
+       "rate": 42.56,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST01-ST02",
+       "a": "ST01",
+       "b": "ST02",
+       "length_m": 3900.196,
+       "change_mm": 2.62,
+       "rate": 34.22,
+       "n_epochs": 27
+      },
+      {
+       "id": "ST01-REF1",
+       "a": "ST01",
+       "b": "REF1",
+       "length_m": 22851.509,
+       "change_mm": 2.53,
+       "rate": 33.02,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST04-ST05",
+       "a": "ST04",
+       "b": "ST05",
+       "length_m": 8743.783,
+       "change_mm": 2.51,
+       "rate": 32.79,
+       "n_epochs": 28
+      },
+      {
+       "id": "ST03-ST06",
+       "a": "ST03",
+       "b": "ST06",
+       "length_m": 7006.229,
+       "change_mm": 2.39,
+       "rate": 37.97,
+       "n_epochs": 24
+      },
+      {
+       "id": "ST06-REF1",
+       "a": "ST06",
+       "b": "REF1",
+       "length_m": 18419.737,
+       "change_mm": 2.06,
+       "rate": 32.75,
+       "n_epochs": 24
+      },
+      {
+       "id": "ST05-REF1",
+       "a": "ST05",
+       "b": "REF1",
+       "length_m": 21337.075,
+       "change_mm": 1.66,
+       "rate": 21.69,
+       "n_epochs": 28
+      },
+      {
+       "id": "ST01-ST04",
+       "a": "ST01",
+       "b": "ST04",
+       "length_m": 4093.812,
+       "change_mm": 1.5,
+       "rate": 19.62,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST03-ST05",
+       "a": "ST03",
+       "b": "ST05",
+       "length_m": 3456.226,
+       "change_mm": 1.01,
+       "rate": 13.19,
+       "n_epochs": 28
+      },
+      {
+       "id": "ST02-ST04",
+       "a": "ST02",
+       "b": "ST04",
+       "length_m": 3889.797,
+       "change_mm": 0.68,
+       "rate": 8.92,
+       "n_epochs": 27
+      },
+      {
+       "id": "ST05-ST06",
+       "a": "ST05",
+       "b": "ST06",
+       "length_m": 5087.942,
+       "change_mm": -0.66,
+       "rate": -10.91,
+       "n_epochs": 23
+      },
+      {
+       "id": "ST02-ST06",
+       "a": "ST02",
+       "b": "ST06",
+       "length_m": 8325.597,
+       "change_mm": 0.56,
+       "rate": 8.89,
+       "n_epochs": 23
+      },
+      {
+       "id": "ST04-ST06",
+       "a": "ST04",
+       "b": "ST06",
+       "length_m": 7462.232,
+       "change_mm": 0.44,
+       "rate": 6.96,
+       "n_epochs": 24
+      },
+      {
+       "id": "ST01-ST06",
+       "a": "ST01",
+       "b": "ST06",
+       "length_m": 4539.231,
+       "change_mm": 0.41,
+       "rate": 6.5,
+       "n_epochs": 24
+      }
+     ],
+     "tilt": [
+      {
+       "station": "ST01",
+       "t": [
+        "2026-11-06T12:00:00Z",
+        "2026-11-07T12:00:00Z",
+        "2026-11-08T12:00:00Z",
+        "2026-11-09T12:00:00Z",
+        "2026-11-10T12:00:00Z",
+        "2026-11-11T12:00:00Z",
+        "2026-11-12T12:00:00Z",
+        "2026-11-13T12:00:00Z",
+        "2026-11-14T12:00:00Z",
+        "2026-11-15T12:00:00Z",
+        "2026-11-16T12:00:00Z",
+        "2026-11-17T12:00:00Z",
+        "2026-11-18T12:00:00Z",
+        "2026-11-19T12:00:00Z",
+        "2026-11-20T12:00:00Z",
+        "2026-11-21T12:00:00Z",
+        "2026-11-22T12:00:00Z",
+        "2026-11-23T12:00:00Z",
+        "2026-11-24T12:00:00Z",
+        "2026-11-25T12:00:00Z",
+        "2026-11-26T12:00:00Z",
+        "2026-11-27T12:00:00Z",
+        "2026-11-28T12:00:00Z",
+        "2026-11-29T12:00:00Z",
+        "2026-11-30T12:00:00Z",
+        "2026-12-01T12:00:00Z",
+        "2026-12-02T12:00:00Z",
+        "2026-12-03T12:00:00Z",
+        "2026-12-04T12:00:00Z"
+       ],
+       "radial": [
+        4.458,
+        4.447,
+        4.587,
+        4.617,
+        5.002,
+        4.907,
+        5.08,
+        5.018,
+        5.348,
+        5.068,
+        4.892,
+        5.483,
+        5.148,
+        5.6,
+        5.69,
+        5.655,
+        6.104,
+        5.866,
+        6.168,
+        6.163,
+        6.45,
+        6.266,
+        6.606,
+        6.605,
+        6.572,
+        6.815,
+        6.806,
+        6.959,
+        7.19
+       ],
+       "change_urad": 2.73
+      },
+      {
+       "station": "ST03",
+       "t": [
+        "2026-11-06T12:00:00Z",
+        "2026-11-07T12:00:00Z",
+        "2026-11-08T12:00:00Z",
+        "2026-11-09T12:00:00Z",
+        "2026-11-10T12:00:00Z",
+        "2026-11-11T12:00:00Z",
+        "2026-11-12T12:00:00Z",
+        "2026-11-13T12:00:00Z",
+        "2026-11-14T12:00:00Z",
+        "2026-11-15T12:00:00Z",
+        "2026-11-17T12:00:00Z",
+        "2026-11-18T12:00:00Z",
+        "2026-11-19T12:00:00Z",
+        "2026-11-20T12:00:00Z",
+        "2026-11-21T12:00:00Z",
+        "2026-11-22T12:00:00Z",
+        "2026-11-23T12:00:00Z",
+        "2026-11-24T12:00:00Z",
+        "2026-11-25T12:00:00Z",
+        "2026-11-26T12:00:00Z",
+        "2026-11-27T12:00:00Z",
+        "2026-11-28T12:00:00Z",
+        "2026-11-29T12:00:00Z",
+        "2026-12-01T12:00:00Z",
+        "2026-12-02T12:00:00Z",
+        "2026-12-03T12:00:00Z",
+        "2026-12-04T12:00:00Z"
+       ],
+       "radial": [
+        2.07,
+        2.184,
+        2.427,
+        2.274,
+        2.665,
+        2.352,
+        2.599,
+        2.66,
+        2.649,
+        2.592,
+        2.835,
+        2.708,
+        2.859,
+        2.923,
+        2.888,
+        3.05,
+        3.002,
+        3.134,
+        3.131,
+        3.193,
+        3.274,
+        3.272,
+        3.484,
+        3.594,
+        3.598,
+        3.384,
+        3.561
+       ],
+       "change_urad": 1.49
+      }
+     ]
+    },
+    "lahar": {
+     "status": "ok",
+     "rain": [
+      {
+       "river": "gamma",
+       "display_name": "Gamma",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.7,
+        29.1,
+        43.6,
+        8.4,
+        0.5,
+        null,
+        null
+       ],
+       "total_mm": 83.3
+      },
+      {
+       "river": "omicron",
+       "display_name": "Omicron",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.3,
+        19.6,
+        30.3,
+        6.4,
+        0.5,
+        null,
+        null
+       ],
+       "total_mm": 58.1
+      },
+      {
+       "river": "kappa",
+       "display_name": "Kappa",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.9,
+        13.3,
+        20.9,
+        5.4,
+        0.5,
+        null,
+        null
+       ],
+       "total_mm": 41
+      },
+      {
+       "river": "beta",
+       "display_name": "Beta",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.6,
+        11,
+        20.9,
+        5.4,
+        0.5,
+        null,
+        null
+       ],
+       "total_mm": 38.4
+      },
+      {
+       "river": "pi",
+       "display_name": "Pi",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.6,
+        8.6,
+        16.1,
+        4.7,
+        0.5,
+        null,
+        null
+       ],
+       "total_mm": 30.5
+      }
+     ],
+     "flow_events": [
+      {
+       "id": "fe-gamma-now",
+       "river_id": "gamma",
+       "detected_at": "2026-12-05T12:17:00Z",
+       "status": "pending"
+      }
+     ],
+     "lahars": []
+    },
+    "aviation": {
+     "status": "ok",
+     "notices": []
+    },
+    "observations": {
+     "status": "ok",
+     "entries": 27,
+     "posts": [
+      "post-2cagqncvgz",
+      "post-s23wxa8y25",
+      "post-wh79kx3me6"
+     ],
+     "plume_height_m": [
+      100,
+      100,
+      50,
+      300,
+      null,
+      400,
+      200,
+      50,
+      null,
+      50,
+      400,
+      null,
+      100,
+      200,
+      null,
+      50,
+      null,
+      null,
+      null,
+      200,
+      null,
+      null,
+      null,
+      null
+     ],
+     "events": [
+      6,
+      1,
+      3,
+      2,
+      0,
+      5,
+      3,
+      5,
+      0,
+      3,
+      6,
+      0,
+      3,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     "incandescence": [
+      0,
+      2,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+     ],
+     "max_runout_m": 2000,
+     "by_direction": [
+      {
+       "direction": "SE",
+       "count": 16,
+       "max_runout_m": 1800
+      },
+      {
+       "direction": "S",
+       "count": 13,
+       "max_runout_m": 1900
+      },
+      {
+       "direction": "SW",
+       "count": 14,
+       "max_runout_m": 2000
+      },
+      {
+       "direction": "W",
+       "count": 11,
+       "max_runout_m": 1800
+      }
+     ],
+     "summit_seen": 14,
+     "shifts": 11,
+     "shifts_signed": 9,
+     "items": [
+      {
+       "id": "obs-ta9b8rk8sg",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T17:16:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thin",
+        "height_m": 100,
+        "drift": "NW"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "S",
+         "runout_m": 1300,
+         "count": 4,
+         "place": ""
+        },
+        {
+         "kind": "rockfall",
+         "direction": "SE",
+         "runout_m": 1500,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-ea4zcgyjtg",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T18:44:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thick",
+        "height_m": 100,
+        "drift": "SW"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SE",
+         "runout_m": 1800,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "moderate",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-54yh5n7uin",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-04T19:00:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thin",
+        "height_m": 50,
+        "drift": "NW"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "W",
+         "runout_m": 1300,
+         "count": 3,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-36qah5tpmn",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T20:21:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "moderate",
+        "height_m": 300,
+        "drift": "E"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SW",
+         "runout_m": 600,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "moderate",
+       "sounds": [
+        "rumble"
+       ],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-rnaq4thxd3",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T20:23:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-whwzbkvtas",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T21:53:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-vq4yjmw89n",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T22:02:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "moderate",
+        "height_m": 400,
+        "drift": "SW"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "S",
+         "runout_m": 1600,
+         "count": 4,
+         "place": ""
+        },
+        {
+         "kind": "avalanche",
+         "direction": "S",
+         "runout_m": 500,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-q4fxyecpkn",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T23:06:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-uxy5wcmbh4",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-04T23:34:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 200,
+        "drift": "vertical"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "W",
+         "runout_m": 1800,
+         "count": 3,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-jx93znc6si",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-05T00:53:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thin",
+        "height_m": 50,
+        "drift": "NW"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SE",
+         "runout_m": 900,
+         "count": 4,
+         "place": ""
+        },
+        {
+         "kind": "avalanche",
+         "direction": "W",
+         "runout_m": 1300,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-84qtgrz7us",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-05T01:00:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-tcqvt8dwcb",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-05T02:07:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-d7xvw9i9n5",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-05T02:13:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thick",
+        "height_m": 50,
+        "drift": "E"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "SE",
+         "runout_m": 1100,
+         "count": 1,
+         "place": ""
+        },
+        {
+         "kind": "avalanche",
+         "direction": "S",
+         "runout_m": 1900,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-2w3kyubgeg",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-05T02:28:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-7dn536fuam",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-05T03:48:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 400,
+        "drift": "SW"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "S",
+         "runout_m": 500,
+         "count": 2,
+         "place": ""
+        },
+        {
+         "kind": "avalanche",
+         "direction": "SE",
+         "runout_m": 1300,
+         "count": 4,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [
+        "rumble"
+       ],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-sq8fcezq5g",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-05T03:58:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-tpztmyqrn8",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-05T05:04:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thin",
+        "height_m": 100,
+        "drift": "E"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SE",
+         "runout_m": 1300,
+         "count": 2,
+         "place": ""
+        },
+        {
+         "kind": "avalanche",
+         "direction": "SW",
+         "runout_m": 1000,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-k5a8ykft5f",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-05T05:12:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-tz9wbkm82y",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-05T05:20:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-6qsie2w2e2",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-05T06:32:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 200,
+        "drift": "NW"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SW",
+         "runout_m": 800,
+         "count": 3,
+         "place": ""
+        },
+        {
+         "kind": "avalanche",
+         "direction": "SW",
+         "runout_m": 2000,
+         "count": 4,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-p23ksw74jf",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-05T06:34:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 150,
+        "drift": "E"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "W",
+         "runout_m": 600,
+         "count": 4,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-iahynuc789",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-05T07:08:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-c7rr3dg49r",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-05T08:09:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 50,
+        "drift": "W"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "SW",
+         "runout_m": 1300,
+         "count": 4,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-t2kxzrwdva",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-05T08:32:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-6h3z5fy2j2",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-05T08:33:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-d7mq4ibwdd",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-05T12:35:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thick",
+        "height_m": 200,
+        "drift": "NW"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SE",
+         "runout_m": 1300,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "weak",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-c4kwqpwv9w",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-05T12:50:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      }
+     ]
+    },
+    "level": {
+     "status": "ok",
+     "at_start": null,
+     "at_end": null,
+     "changes": [],
+     "assessments": []
+    }
+   },
+   "created_by": "sample.analyst@example.org",
+   "created_at": "2026-12-05T14:16:08.299799Z",
+   "updated_at": "2026-12-05T14:16:08.299799Z",
+   "submitted_by": "",
+   "submitted_at": null,
+   "signed_by": "",
+   "signed_at": null,
+   "return_comment": "",
+   "corrected_by": null,
+   "publication": null,
+   "history": [
+    {
+     "at": "2026-12-05T14:16:08.299799Z",
+     "by": "sample.analyst@example.org",
+     "action": "created",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//obslog.kaldera.io/reports/rpt-amxgdb6nnd",
+   "id": "rpt-amxgdb6nnd",
+   "volcano": "volcano1",
+   "volcano_name": "Volcano 1",
+   "kind": "daily",
+   "period_start": "2026-12-03T17:00:00Z",
+   "period_end": "2026-12-04T17:00:00Z",
+   "timezone": "Asia/Jakarta",
+   "version": 1,
+   "corrects": null,
+   "correction_note": "",
+   "status": "signed",
+   "narrative": "Sample report. The summit was mostly clear in the morning; a white plume of low to moderate intensity rose up to a few hundred metres and drifted with the wind. Avalanches were seen on the south-west and west flanks.",
+   "recommendations": "Sample text. Keep the activity level unchanged; keep away from the active flanks within the hazard radius.",
+   "data": {
+    "computed_at": "2026-12-05T14:16:08.510959Z",
+    "bin": "hour",
+    "bins": [
+     "2026-12-03T17:00:00Z",
+     "2026-12-03T18:00:00Z",
+     "2026-12-03T19:00:00Z",
+     "2026-12-03T20:00:00Z",
+     "2026-12-03T21:00:00Z",
+     "2026-12-03T22:00:00Z",
+     "2026-12-03T23:00:00Z",
+     "2026-12-04T00:00:00Z",
+     "2026-12-04T01:00:00Z",
+     "2026-12-04T02:00:00Z",
+     "2026-12-04T03:00:00Z",
+     "2026-12-04T04:00:00Z",
+     "2026-12-04T05:00:00Z",
+     "2026-12-04T06:00:00Z",
+     "2026-12-04T07:00:00Z",
+     "2026-12-04T08:00:00Z",
+     "2026-12-04T09:00:00Z",
+     "2026-12-04T10:00:00Z",
+     "2026-12-04T11:00:00Z",
+     "2026-12-04T12:00:00Z",
+     "2026-12-04T13:00:00Z",
+     "2026-12-04T14:00:00Z",
+     "2026-12-04T15:00:00Z",
+     "2026-12-04T16:00:00Z"
+    ],
+    "seismicity": {
+     "status": "ok",
+     "types": [],
+     "counts": {},
+     "total": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "totals": {},
+     "events": 0,
+     "energy_j": 0
+    },
+    "rsam": {
+     "status": "ok",
+     "stations": [
+      {
+       "station": "ST01",
+       "sid": "FDSN:XX_ST01_RS_U_X_Z",
+       "level": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        290,
+        281.5
+       ],
+       "peak": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        924,
+        2009
+       ]
+      },
+      {
+       "station": "ST02",
+       "sid": "FDSN:XX_ST02_RS_U_X_Z",
+       "level": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        297,
+        281.5
+       ],
+       "peak": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1065,
+        1765
+       ]
+      },
+      {
+       "station": "ST03",
+       "sid": "FDSN:XX_ST03_RS_U_X_Z",
+       "level": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        303,
+        281
+       ],
+       "peak": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1348,
+        1232
+       ]
+      },
+      {
+       "station": "ST04",
+       "sid": "FDSN:XX_ST04_RS_U_X_Z",
+       "level": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        283,
+        280.5
+       ],
+       "peak": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        476,
+        858
+       ]
+      },
+      {
+       "station": "ST05",
+       "sid": "FDSN:XX_ST05_RS_U_X_Z",
+       "level": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        292,
+        281
+       ],
+       "peak": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        775,
+        1118
+       ]
+      },
+      {
+       "station": "ST06",
+       "sid": "FDSN:XX_ST06_RS_U_X_Z",
+       "level": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        285,
+        281
+       ],
+       "peak": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        608,
+        1061
+       ]
+      }
+     ]
+    },
+    "deformation": {
+     "status": "ok",
+     "window_from": "2026-11-05T00:00:00+07:00",
+     "window_to": "2026-12-05T00:00:00+07:00",
+     "baselines": [
+      {
+       "id": "ST01-ST03",
+       "a": "ST01",
+       "b": "ST03",
+       "length_m": 4063.023,
+       "change_mm": 8.17,
+       "rate": 102.93,
+       "n_epochs": 30
+      },
+      {
+       "id": "ST03-ST04",
+       "a": "ST03",
+       "b": "ST04",
+       "length_m": 7089.851,
+       "change_mm": 6.44,
+       "rate": 81.08,
+       "n_epochs": 30
+      },
+      {
+       "id": "ST02-ST03",
+       "a": "ST02",
+       "b": "ST03",
+       "length_m": 4267.462,
+       "change_mm": 5.74,
+       "rate": 72.33,
+       "n_epochs": 28
+      },
+      {
+       "id": "ST02-REF1",
+       "a": "ST02",
+       "b": "REF1",
+       "length_m": 26714.022,
+       "change_mm": 4.65,
+       "rate": 58.58,
+       "n_epochs": 28
+      },
+      {
+       "id": "ST01-ST05",
+       "a": "ST01",
+       "b": "ST05",
+       "length_m": 4901.853,
+       "change_mm": 4.2,
+       "rate": 52.87,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST03-REF1",
+       "a": "ST03",
+       "b": "REF1",
+       "length_m": 24540.242,
+       "change_mm": 3.97,
+       "rate": 50.05,
+       "n_epochs": 30
+      },
+      {
+       "id": "ST02-ST05",
+       "a": "ST02",
+       "b": "ST05",
+       "length_m": 7143.986,
+       "change_mm": 3.83,
+       "rate": 48.26,
+       "n_epochs": 27
+      },
+      {
+       "id": "ST01-ST02",
+       "a": "ST01",
+       "b": "ST02",
+       "length_m": 3900.195,
+       "change_mm": 3.05,
+       "rate": 38.4,
+       "n_epochs": 28
+      },
+      {
+       "id": "ST04-ST05",
+       "a": "ST04",
+       "b": "ST05",
+       "length_m": 8743.78,
+       "change_mm": 2.85,
+       "rate": 35.84,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST04-REF1",
+       "a": "ST04",
+       "b": "REF1",
+       "length_m": 25382.184,
+       "change_mm": 2.36,
+       "rate": 29.75,
+       "n_epochs": 30
+      },
+      {
+       "id": "ST03-ST06",
+       "a": "ST03",
+       "b": "ST06",
+       "length_m": 7006.232,
+       "change_mm": 2.17,
+       "rate": 33.06,
+       "n_epochs": 25
+      },
+      {
+       "id": "ST01-REF1",
+       "a": "ST01",
+       "b": "REF1",
+       "length_m": 22851.512,
+       "change_mm": 1.88,
+       "rate": 23.69,
+       "n_epochs": 30
+      },
+      {
+       "id": "ST01-ST04",
+       "a": "ST01",
+       "b": "ST04",
+       "length_m": 4093.81,
+       "change_mm": 1.8,
+       "rate": 22.72,
+       "n_epochs": 30
+      },
+      {
+       "id": "ST06-REF1",
+       "a": "ST06",
+       "b": "REF1",
+       "length_m": 18419.74,
+       "change_mm": 1.7,
+       "rate": 25.89,
+       "n_epochs": 25
+      },
+      {
+       "id": "ST02-ST04",
+       "a": "ST02",
+       "b": "ST04",
+       "length_m": 3889.792,
+       "change_mm": 1.34,
+       "rate": 16.89,
+       "n_epochs": 28
+      },
+      {
+       "id": "ST03-ST05",
+       "a": "ST03",
+       "b": "ST05",
+       "length_m": 3456.227,
+       "change_mm": 1.19,
+       "rate": 14.94,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST05-REF1",
+       "a": "ST05",
+       "b": "REF1",
+       "length_m": 21337.078,
+       "change_mm": 0.98,
+       "rate": 12.28,
+       "n_epochs": 29
+      },
+      {
+       "id": "ST02-ST06",
+       "a": "ST02",
+       "b": "ST06",
+       "length_m": 8325.596,
+       "change_mm": 0.75,
+       "rate": 11.47,
+       "n_epochs": 24
+      },
+      {
+       "id": "ST05-ST06",
+       "a": "ST05",
+       "b": "ST06",
+       "length_m": 5087.938,
+       "change_mm": -0.19,
+       "rate": -2.96,
+       "n_epochs": 24
+      },
+      {
+       "id": "ST04-ST06",
+       "a": "ST04",
+       "b": "ST06",
+       "length_m": 7462.234,
+       "change_mm": -0.16,
+       "rate": -2.43,
+       "n_epochs": 25
+      },
+      {
+       "id": "ST01-ST06",
+       "a": "ST01",
+       "b": "ST06",
+       "length_m": 4539.23,
+       "change_mm": 0.08,
+       "rate": 1.25,
+       "n_epochs": 25
+      }
+     ],
+     "tilt": [
+      {
+       "station": "ST01",
+       "t": [
+        "2026-11-05T12:00:00Z",
+        "2026-11-06T12:00:00Z",
+        "2026-11-07T12:00:00Z",
+        "2026-11-08T12:00:00Z",
+        "2026-11-09T12:00:00Z",
+        "2026-11-10T12:00:00Z",
+        "2026-11-11T12:00:00Z",
+        "2026-11-12T12:00:00Z",
+        "2026-11-13T12:00:00Z",
+        "2026-11-14T12:00:00Z",
+        "2026-11-15T12:00:00Z",
+        "2026-11-16T12:00:00Z",
+        "2026-11-17T12:00:00Z",
+        "2026-11-18T12:00:00Z",
+        "2026-11-19T12:00:00Z",
+        "2026-11-20T12:00:00Z",
+        "2026-11-21T12:00:00Z",
+        "2026-11-22T12:00:00Z",
+        "2026-11-23T12:00:00Z",
+        "2026-11-24T12:00:00Z",
+        "2026-11-25T12:00:00Z",
+        "2026-11-26T12:00:00Z",
+        "2026-11-27T12:00:00Z",
+        "2026-11-28T12:00:00Z",
+        "2026-11-29T12:00:00Z",
+        "2026-11-30T12:00:00Z",
+        "2026-12-01T12:00:00Z",
+        "2026-12-02T12:00:00Z",
+        "2026-12-03T12:00:00Z",
+        "2026-12-04T12:00:00Z"
+       ],
+       "radial": [
+        4.299,
+        4.458,
+        4.447,
+        4.587,
+        4.617,
+        5.002,
+        4.907,
+        5.08,
+        5.018,
+        5.348,
+        5.068,
+        4.892,
+        5.483,
+        5.148,
+        5.6,
+        5.69,
+        5.655,
+        6.104,
+        5.866,
+        6.168,
+        6.163,
+        6.45,
+        6.266,
+        6.606,
+        6.605,
+        6.572,
+        6.815,
+        6.806,
+        6.959,
+        7.19
+       ],
+       "change_urad": 2.89
+      },
+      {
+       "station": "ST03",
+       "t": [
+        "2026-11-05T12:00:00Z",
+        "2026-11-06T12:00:00Z",
+        "2026-11-07T12:00:00Z",
+        "2026-11-08T12:00:00Z",
+        "2026-11-09T12:00:00Z",
+        "2026-11-10T12:00:00Z",
+        "2026-11-11T12:00:00Z",
+        "2026-11-12T12:00:00Z",
+        "2026-11-13T12:00:00Z",
+        "2026-11-14T12:00:00Z",
+        "2026-11-15T12:00:00Z",
+        "2026-11-17T12:00:00Z",
+        "2026-11-18T12:00:00Z",
+        "2026-11-19T12:00:00Z",
+        "2026-11-20T12:00:00Z",
+        "2026-11-21T12:00:00Z",
+        "2026-11-22T12:00:00Z",
+        "2026-11-23T12:00:00Z",
+        "2026-11-24T12:00:00Z",
+        "2026-11-25T12:00:00Z",
+        "2026-11-26T12:00:00Z",
+        "2026-11-27T12:00:00Z",
+        "2026-11-28T12:00:00Z",
+        "2026-11-29T12:00:00Z",
+        "2026-12-01T12:00:00Z",
+        "2026-12-02T12:00:00Z",
+        "2026-12-03T12:00:00Z",
+        "2026-12-04T12:00:00Z"
+       ],
+       "radial": [
+        2.154,
+        2.07,
+        2.184,
+        2.427,
+        2.274,
+        2.665,
+        2.352,
+        2.599,
+        2.66,
+        2.649,
+        2.592,
+        2.835,
+        2.708,
+        2.859,
+        2.923,
+        2.888,
+        3.05,
+        3.002,
+        3.134,
+        3.131,
+        3.193,
+        3.274,
+        3.272,
+        3.484,
+        3.594,
+        3.598,
+        3.384,
+        3.561
+       ],
+       "change_urad": 1.41
+      }
+     ]
+    },
+    "lahar": {
+     "status": "ok",
+     "rain": [
+      {
+       "river": "gamma",
+       "display_name": "Gamma",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        13.7,
+        16.6,
+        1.6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "total_mm": 32.9
+      },
+      {
+       "river": "omicron",
+       "display_name": "Omicron",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.8,
+        12.4,
+        15,
+        1.4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "total_mm": 29.6
+      },
+      {
+       "river": "kappa",
+       "display_name": "Kappa",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.8,
+        11.3,
+        13.7,
+        1.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "total_mm": 27.3
+      },
+      {
+       "river": "beta",
+       "display_name": "Beta",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.6,
+        9.5,
+        11.5,
+        1.1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "total_mm": 22.7
+      },
+      {
+       "river": "pi",
+       "display_name": "Pi",
+       "mm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.6,
+        10.5,
+        12.8,
+        1.2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "total_mm": 25.1
+      }
+     ],
+     "flow_events": [],
+     "lahars": []
+    },
+    "aviation": {
+     "status": "ok",
+     "notices": []
+    },
+    "observations": {
+     "status": "ok",
+     "entries": 31,
+     "posts": [
+      "post-2cagqncvgz",
+      "post-s23wxa8y25",
+      "post-wh79kx3me6"
+     ],
+     "plume_height_m": [
+      null,
+      null,
+      null,
+      350,
+      null,
+      null,
+      300,
+      300,
+      null,
+      350,
+      null,
+      null,
+      250,
+      200,
+      null,
+      400,
+      300,
+      50,
+      null,
+      300,
+      null,
+      350,
+      null,
+      null
+     ],
+     "events": [
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      5,
+      2,
+      0,
+      7,
+      0,
+      0,
+      4,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      5,
+      0,
+      0
+     ],
+     "incandescence": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     "max_runout_m": 2000,
+     "by_direction": [
+      {
+       "direction": "SE",
+       "count": 3,
+       "max_runout_m": 1800
+      },
+      {
+       "direction": "S",
+       "count": 9,
+       "max_runout_m": 2000
+      },
+      {
+       "direction": "SW",
+       "count": 13,
+       "max_runout_m": 2000
+      },
+      {
+       "direction": "W",
+       "count": 10,
+       "max_runout_m": 1900
+      }
+     ],
+     "summit_seen": 17,
+     "shifts": 12,
+     "shifts_signed": 12,
+     "items": [
+      {
+       "id": "obs-ktes5k6dxp",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-03T17:02:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-qhhpmxvwqe",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-03T18:52:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-zbzwk4pjye",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-03T18:53:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-nrq5vmmm38",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-03T20:20:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-dcam87369c",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-03T20:32:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thick",
+        "height_m": 50,
+        "drift": "NW"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SE",
+         "runout_m": 1800,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-szd5hxkukz",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-03T20:32:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 350,
+        "drift": "NW"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "S",
+         "runout_m": 2000,
+         "count": 3,
+         "place": ""
+        },
+        {
+         "kind": "avalanche",
+         "direction": "W",
+         "runout_m": 1900,
+         "count": 3,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [
+        "rumble"
+       ],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-h5w7sdz34a",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-03T22:04:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-wuy3ny74pv",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-03T23:07:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thin",
+        "height_m": 300,
+        "drift": "vertical"
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-bppcfjfkuu",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-03T23:37:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thin",
+        "height_m": 100,
+        "drift": "E"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SW",
+         "runout_m": 1500,
+         "count": 3,
+         "place": ""
+        },
+        {
+         "kind": "avalanche",
+         "direction": "S",
+         "runout_m": 1500,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [
+        "rumble"
+       ],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-t6nx72e67k",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T00:34:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 300,
+        "drift": "vertical"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "S",
+         "runout_m": 1700,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-xer8bvwh9j",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T02:06:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thick",
+        "height_m": 350,
+        "drift": "NW"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "W",
+         "runout_m": 1800,
+         "count": 4,
+         "place": ""
+        },
+        {
+         "kind": "rockfall",
+         "direction": "W",
+         "runout_m": 1200,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-tsyqbhqd8n",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T02:14:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-6h22ie97i5",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-04T02:27:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 100,
+        "drift": "vertical"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "SW",
+         "runout_m": 1300,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [
+        "rumble"
+       ],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-qxanjivgtr",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T03:49:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-qk38sugu2f",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T03:55:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-uvw3ck68in",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T05:01:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 200,
+        "drift": "E"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "SW",
+         "runout_m": 1000,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [
+        "rumble"
+       ],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-axpx36zdpn",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T05:24:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thin",
+        "height_m": 250,
+        "drift": "E"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "S",
+         "runout_m": 1400,
+         "count": 2,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-exy4vz3e25",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-04T05:34:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-7zcnrgr9k3",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T06:59:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thick",
+        "height_m": 200,
+        "drift": "vertical"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SE",
+         "runout_m": 1700,
+         "count": 1,
+         "place": ""
+        },
+        {
+         "kind": "rockfall",
+         "direction": "SW",
+         "runout_m": 1200,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [
+        "rumble"
+       ],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-ez4exjuhyf",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T08:06:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "moderate",
+        "height_m": 400,
+        "drift": "W"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "W",
+         "runout_m": 1900,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-3inp26tgti",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-04T09:46:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thin",
+        "height_m": 300,
+        "drift": "vertical"
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-9mtusee5ra",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T10:04:00Z",
+       "summit": "partly_covered",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thick",
+        "height_m": 50,
+        "drift": "E"
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-8eu42d268v",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T11:27:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-h8spwthv2a",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-04T12:39:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "white",
+        "intensity": "thick",
+        "height_m": 300,
+        "drift": "E"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "SW",
+         "runout_m": 1700,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [
+        "rumble"
+       ],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-jygfw8dqbz",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T12:42:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thin",
+        "height_m": 150,
+        "drift": "vertical"
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-b8zaxp2ea3",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T12:44:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-2ubaf5y98r",
+       "post_id": "post-s23wxa8y25",
+       "observed_at": "2026-12-04T14:08:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post S (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-hd48nuaks6",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-04T14:34:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "thin",
+        "height_m": 350,
+        "drift": "SW"
+       },
+       "activity": [
+        {
+         "kind": "rockfall",
+         "direction": "SW",
+         "runout_m": 2000,
+         "count": 3,
+         "place": ""
+        },
+        {
+         "kind": "rockfall",
+         "direction": "SW",
+         "runout_m": 800,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-3dptcmqc9w",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T14:39:00Z",
+       "summit": "clear",
+       "plume": {
+        "observed": true,
+        "colour": "grey",
+        "intensity": "moderate",
+        "height_m": 300,
+        "drift": "W"
+       },
+       "activity": [
+        {
+         "kind": "avalanche",
+         "direction": "W",
+         "runout_m": 700,
+         "count": 1,
+         "place": ""
+        }
+       ],
+       "incandescence": "moderate",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-6u5qbfmsqf",
+       "post_id": "post-2cagqncvgz",
+       "observed_at": "2026-12-04T15:36:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post N (example).",
+       "frames": []
+      },
+      {
+       "id": "obs-7546azyeru",
+       "post_id": "post-wh79kx3me6",
+       "observed_at": "2026-12-04T16:03:00Z",
+       "summit": "covered",
+       "plume": {
+        "observed": false,
+        "colour": "",
+        "intensity": "",
+        "height_m": null,
+        "drift": ""
+       },
+       "activity": [],
+       "incandescence": "none",
+       "sounds": [],
+       "notes": "Sample observation from Sample post W (example).",
+       "frames": []
+      }
+     ]
+    },
+    "level": {
+     "status": "ok",
+     "at_start": null,
+     "at_end": null,
+     "changes": [],
+     "assessments": []
+    }
+   },
+   "created_by": "sample.analyst@example.org",
+   "created_at": "2026-12-05T14:16:08.299799Z",
+   "updated_at": "2026-12-05T14:16:08.299799Z",
+   "submitted_by": "sample.analyst@example.org",
+   "submitted_at": "2026-12-05T12:16:08.299799Z",
+   "signed_by": "sample.reviewer@example.org",
+   "signed_at": "2026-12-05T13:16:08.299799Z",
+   "return_comment": "",
+   "corrected_by": null,
+   "publication": null,
+   "history": [
+    {
+     "at": "2026-12-05T14:16:08.299799Z",
+     "by": "sample.analyst@example.org",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-12-05T14:16:08.299799Z",
+     "by": "sample.analyst@example.org",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-12-05T14:16:08.299799Z",
+     "by": "sample.reviewer@example.org",
+     "action": "signed",
+     "comment": ""
+    }
+   ]
+  }
+ ],
+ "settings": {
+  "shift_hours": 6,
+  "shift_start_hour": 0,
+  "broadcast_groups": [],
+  "broadcast_priority": "routine",
+  "updated_at": null,
+  "updated_by": ""
+ }
+}

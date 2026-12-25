@@ -1,0 +1,913 @@
+openapi: 3.1.0
+info:
+  title: kaldera deformation API
+  version: 0.1.0
+  description: |
+    Ground deformation of a volcano from its geodetic network: daily GNSS positions and the products computed from
+    them (velocities, trajectory fits, baselines), tilt, EDM line lengths, the event annotations every fit respects,
+    Mogi source-model runs and a summary that answers whether the volcano is inflating, deflating or stable. All
+    science is done by the service; clients only display results.
+
+    Units. Positions and displacements in mm, rates in mm/yr (tilt in µrad and µrad/day, EDM rates in mm/day),
+    distances and lengths in m, depths and offsets from the summit in km, volume change in m³/yr. Uncertainties are
+    1-sigma. Times are RFC 3339 UTC; daily solutions are stamped at 12:00 UTC of their day. Positions are east, north
+    and up in the local frame of each station's reference coordinates.
+
+    GNSS positions. Each station's daily RINEX (from the platform's GNSS segment streams) is processed with PRIDE
+    PPP-AR in static mode over 24-hour sessions (kinematic may follow), with precise orbits, clocks and phase biases
+    from an IGS analysis centre (mirrorable for offline operation), in IGS20. A day is first solved with rapid
+    products and re-processed when the final products arrive, about two weeks later; the final solution replaces the
+    rapid one. Every series reports, per epoch, the products used (product), the share of ambiguities fixed
+    (fix_rate), the phase residual RMS (rms_mm), satellites and 30-second epochs used, and the processing provenance.
+    A platform without real GNSS data (such as a demo) may serve simulated solutions instead: processing.simulated
+    says so, and engine is "simulation".
+
+    Reference. reference=IGS20 returns positions in the global frame (with plate motion); a station code returns
+    positions relative to that station (common epochs only, sigmas combined), which removes plate motion and
+    network-common noise. The default is REF1, the network's reference station. 400 for an unknown reference.
+
+    Window. from and to (RFC 3339) select the window; to defaults to now and from to 90 days before to. from must be
+    before to and the window may span at most 1100 days (400 otherwise). Series are zeroed at their first epoch in
+    the window (the first epoch not flagged as an outlier).
+
+    Trajectory model. Per component the service fits, by weighted least squares, an offset, a linear rate, annual and
+    semi-annual sine and cosine terms (only when the data span at least 0.9 years) and a step at every event marked
+    step: true that concerns the station (or the reference station, or every station when it names none) and has
+    data on both sides. Outliers are epochs more than five scaled median absolute deviations from a 15-day running
+    median in any component; they stay in the series, flagged, and are left out of every fit. A rate's uncertainty
+    is the formal one scaled by the square root of the reduced chi-square (when above 1) and by 3 for time-correlated
+    noise. A velocity needs at least 30 days spanned and 18 epochs; /solutions may also take parts of the fitted model
+    out (remove=trend,seasonal,steps) and always returns the fitted trajectory with the same parts removed.
+
+    Baselines. Every station pair; the length is the 3-D distance between the stations' positions (global frame, so
+    independent of the reference); the series is its change in mm since the window's first common epoch with the
+    sigma projected on the baseline. Rate and change come from a trajectory fit without seasonal terms, with steps
+    for events at either station and robust outliers left out. Ids are "<a>-<b>" in network order.
+
+    Tilt. Daily means of each tiltmeter in its X and Y axes after the temperature effect (a fitted coefficient,
+    reported per station) and instrument offsets are removed; also resolved east/north, and radial (positive down
+    away from the summit, the inflation sense) and tangential (clockwise). radial_rate is the linear rate of the
+    radial component over the window, µrad/day. The raw 1 Hz channels stay in the data API (station channels named
+    by live).
+
+    EDM. Lines from a benchmark (a registry site, usually an observation post) to a reflector. Measurements are slope
+    distances corrected for the instrument and reflector constants, with optional temperature and pressure. A line's
+    rate is a weighted linear fit over the window's measurements (three or more), mm/day; change_mm is the last minus
+    the first in the window (two or more). Field readings recorded in the registry (manual observations from a
+    line's benchmark site to its reflector site, an EDM or slope-distance parameter in m) are taken in as measurements
+    with source registry; deleting one keeps it out. Recording refuses a distance more than 0.5 m from the line's last
+    length (422) and a second measurement on the same line in the same minute (409); measured_at cannot be in the
+    future.
+
+    Events. Annotations of what happened to the network or the volcano: kind antenna_change, receiver_change,
+    maintenance, earthquake, eruption, data_gap or other; at (not in the future, 1 h tolerance); stations (empty:
+    every station); title (1–120 characters); notes (≤ 2000); step (estimate an offset at this time in every fit that
+    concerns it). Two step events on the same UTC day at a shared station are refused (409): a daily fit cannot tell
+    them apart. A change to events changes every derived product at once. Events and model runs belong to the volcano
+    the request names (?volcano=); each volcano has its own preferred run, and another volcano's event or run is 404.
+    Every other read (stations, solutions, velocities, baselines, tiltmeters, EDM lines, the summary) is of that
+    volcano's network too; a tiltmeter, line or station of another volcano is 404.
+
+    Models. A run fits a Mogi point source (elastic half-space, Poisson's ratio 0.25) to the velocities of the chosen
+    stations (default: every monitoring station; the reference is left out) over a window of at least 30 days, in a
+    reference frame: a grid search over position (±6 km around the summit) and depth (depth_min_km–depth_max_km,
+    within 0.2–20 km, at least 0.5 km apart; default 0.5–10) with the volume change solved by weighted least squares at
+    each node, refined on a finer grid around the best node; parameter sigmas from the linearised covariance scaled by
+    the reduced chi-square. 422 when fewer than three stations have a velocity. A run keeps its inputs, the observed
+    and modelled velocities, the residuals (observed − modelled, and the RMS of the sigma-normalised residuals) and
+    the fit's weighted RMS, reduced chi-square and variance reduction. One run is preferred: the one the summary and
+    reports quote. The preferred run cannot be deleted (409); preferring a run unsets the previous one.
+
+    Summary. For the window and reference: each monitoring station's horizontal velocity resolved away from the
+    summit, averaged with inverse-variance weights. Inflating when that mean exceeds twice its sigma and 3 mm/yr,
+    deflating when below minus both, stable otherwise, unknown with fewer than three stations. The same for the
+    previous window of equal length gives previous_state. Also the fastest uplift, the fastest-changing baseline
+    between monitoring stations (extension, or shortening when deflating), the first tiltmeter's radial rate, the
+    fastest-shortening EDM line (lengthening when deflating), station freshness (reporting: a solution within 2 days;
+    late: within 7; stopped: older) and what changed: the state or a rate change beyond twice the combined sigma,
+    stations late or stopped, the window's latest four events and a preferred model chosen in the window. The window
+    must span at least 30 days.
+
+    Every resource carries its full name, such as //deformation.kaldera.io/stations/ST01. Routes marked
+    x-permission need that permission on the platform. The actor of every change (created_by, recorded_by) is the
+    caller.
+
+    Errors are JSON: {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Volcano: { name: volcano, in: query, description: "The volcano id (default: the first volcano with a network)", schema: { type: string } }
+    From: { name: from, in: query, description: "RFC 3339; default 90 days before to", schema: { type: string, format: date-time } }
+    To: { name: to, in: query, description: "RFC 3339; default now", schema: { type: string, format: date-time } }
+    Reference: { name: reference, in: query, description: "IGS20, or a station code (default REF1)", schema: { type: string, default: REF1 } }
+  responses:
+    BadRequest: { description: Invalid parameter or body., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: Not allowed., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unprocessable: { description: The input cannot give a result (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NoContent: { description: Done. }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    ResourceName:
+      type: string
+      description: Full resource name, //deformation.kaldera.io/...
+    Numbers: { type: array, items: { type: number } }
+    Times: { type: array, items: { type: string, format: date-time } }
+    Processing:
+      type: object
+      required: [engine, engine_version, mode, session_hours, products, reference_frame, processed_at, simulated]
+      properties:
+        engine: { type: string, examples: ["PRIDE PPP-AR", simulation] }
+        engine_version: { type: string }
+        mode: { type: string, enum: [static, kinematic] }
+        session_hours: { type: number, examples: [24] }
+        products:
+          type: object
+          description: Products of the newest solution in the response (older days may already be final).
+          required: [orbits, clocks, biases, source]
+          properties:
+            orbits: { type: string, examples: [final, rapid] }
+            clocks: { type: string }
+            biases: { type: string }
+            source: { type: string, description: The analysis centre or local mirror the products came from }
+        reference_frame: { type: string, examples: [IGS20] }
+        processed_at: { type: string, format: date-time }
+        simulated:
+          type: boolean
+          description: The solutions are synthetic (a platform without real GNSS data, such as a demo), not processed RINEX
+    Volcano:
+      type: object
+      required: [id, lon, lat, elevation_m]
+      properties: { id: { type: string }, lon: { type: number }, lat: { type: number }, elevation_m: { type: number } }
+    Station:
+      type: object
+      required: [name, code, role, lon, lat, height_m, receiver, antenna, first_epoch, last_epoch, state]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        code: { type: string }
+        role: { type: string, enum: [monitoring, reference] }
+        lon: { type: number }
+        lat: { type: number }
+        height_m: { type: number }
+        receiver: { type: string }
+        antenna: { type: string }
+        first_epoch: { type: string, format: date-time }
+        last_epoch: { type: [string, "null"], format: date-time }
+        state: { type: string, enum: [reporting, late, stopped] }
+    Step:
+      type: object
+      required: [event_id, at, e, n, u]
+      description: An offset estimated at an event, mm.
+      properties: { event_id: { type: string }, at: { type: string, format: date-time }, e: { type: number }, n: { type: number }, u: { type: number } }
+    Solutions:
+      type: object
+      required: [name, station, reference, sampling, processing, removed, fitted_e, fitted_n, fitted_u, steps, t, e, n, u, se, sn, su, outlier, product, fix_rate, rms_mm, satellites, epochs]
+      description: Daily positions as parallel arrays, one element per epoch.
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        station: { type: string }
+        reference: { type: string }
+        sampling: { type: string, enum: [daily] }
+        processing: { $ref: "#/components/schemas/Processing" }
+        removed: { type: array, items: { type: string, enum: [trend, seasonal, steps] } }
+        t: { $ref: "#/components/schemas/Times" }
+        e: { $ref: "#/components/schemas/Numbers" }
+        n: { $ref: "#/components/schemas/Numbers" }
+        u: { $ref: "#/components/schemas/Numbers" }
+        se: { $ref: "#/components/schemas/Numbers" }
+        sn: { $ref: "#/components/schemas/Numbers" }
+        su: { $ref: "#/components/schemas/Numbers" }
+        fitted_e: { $ref: "#/components/schemas/Numbers" }
+        fitted_n: { $ref: "#/components/schemas/Numbers" }
+        fitted_u: { $ref: "#/components/schemas/Numbers" }
+        steps: { type: array, items: { $ref: "#/components/schemas/Step" } }
+        outlier: { type: array, items: { type: boolean } }
+        product: { type: array, items: { type: string, enum: [final, rapid] } }
+        fix_rate: { $ref: "#/components/schemas/Numbers" }
+        rms_mm: { $ref: "#/components/schemas/Numbers" }
+        satellites: { type: array, items: { type: integer } }
+        epochs: { type: array, items: { type: integer } }
+    Velocity:
+      type: object
+      required: [name, station, ve, vn, vu, se, sn, su, corr_en, radial, tangential, n_epochs, coverage, wrms_e, wrms_n, wrms_u, steps]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        station: { type: string }
+        ve: { type: number, description: mm/yr }
+        vn: { type: number }
+        vu: { type: number }
+        se: { type: number }
+        sn: { type: number }
+        su: { type: number }
+        corr_en: { type: number, description: Correlation of the east and north residuals, for the error ellipse }
+        radial: { type: number, description: Horizontal rate away from the summit, mm/yr }
+        tangential: { type: number }
+        n_epochs: { type: integer }
+        coverage: { type: number, description: Epochs over days in the window, 0–1 }
+        wrms_e: { type: number, description: Weighted RMS of the residuals, mm }
+        wrms_n: { type: number }
+        wrms_u: { type: number }
+        steps: { type: array, items: { $ref: "#/components/schemas/Step" } }
+    Velocities:
+      type: object
+      required: [processing, from, to, reference, seasonal, velocities, skipped]
+      properties:
+        processing: { $ref: "#/components/schemas/Processing" }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        reference: { type: string }
+        seasonal: { type: boolean }
+        velocities: { type: array, items: { $ref: "#/components/schemas/Velocity" } }
+        skipped:
+          type: array
+          items:
+            type: object
+            required: [station, reason]
+            properties: { station: { type: string }, reason: { type: string, enum: [too_few_epochs, reference_station, no_data] } }
+    Baseline:
+      type: object
+      required: [name, id, a, b, length_m, rate, rate_sigma, change_mm, n_epochs]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        a: { type: string }
+        b: { type: string }
+        length_m: { type: number }
+        rate: { type: number, description: mm/yr, positive is extension }
+        rate_sigma: { type: number }
+        change_mm: { type: number, description: Fitted change over the window }
+        n_epochs: { type: integer }
+    BaselineSeries:
+      type: object
+      required: [name, id, a, b, length_m, t, dl, sdl]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        a: { type: string }
+        b: { type: string }
+        length_m: { type: number, description: At the first epoch }
+        t: { $ref: "#/components/schemas/Times" }
+        dl: { $ref: "#/components/schemas/Numbers" }
+        sdl: { $ref: "#/components/schemas/Numbers" }
+    TiltStation:
+      type: object
+      required: [name, station, azimuth_x_deg, radial_azimuth_deg, distance_m, temperature_coefficient, live]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        station: { type: string }
+        azimuth_x_deg: { type: number, description: Azimuth of the X axis, degrees clockwise from north }
+        radial_azimuth_deg: { type: number, description: Azimuth from the summit to the station }
+        distance_m: { type: number }
+        temperature_coefficient: { type: number, description: µrad/°C removed by the service }
+        live:
+          type: [object, "null"]
+          description: The data API channels of the raw record
+          required: [x, y]
+          properties: { x: { type: string }, y: { type: string } }
+    TiltSeries:
+      type: object
+      required: [name, station, t, x, y, east, north, radial, tangential, temperature, radial_rate, radial_rate_sigma]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        station: { type: string }
+        t: { $ref: "#/components/schemas/Times" }
+        x: { $ref: "#/components/schemas/Numbers" }
+        y: { $ref: "#/components/schemas/Numbers" }
+        east: { $ref: "#/components/schemas/Numbers" }
+        north: { $ref: "#/components/schemas/Numbers" }
+        radial: { $ref: "#/components/schemas/Numbers" }
+        tangential: { $ref: "#/components/schemas/Numbers" }
+        temperature: { type: array, items: { type: [number, "null"] }, description: "°C; null where the tiltmeter reports no temperature" }
+        radial_rate: { type: number, description: µrad/day }
+        radial_rate_sigma: { type: number }
+    EdmPoint:
+      type: object
+      required: [site_id, name, lon, lat, height_m]
+      properties: { site_id: { type: string, description: Registry site }, name: { type: string }, lon: { type: number }, lat: { type: number }, height_m: { type: number } }
+    EdmLine:
+      type: object
+      required: [name, id, title, benchmark, reflector, length_m, azimuth_deg, last_measured_at, measurements, change_mm, rate_mm_per_day]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        title: { type: string }
+        benchmark: { $ref: "#/components/schemas/EdmPoint" }
+        reflector: { $ref: "#/components/schemas/EdmPoint" }
+        length_m: { type: number, description: Latest measured length }
+        azimuth_deg: { type: number }
+        last_measured_at: { type: [string, "null"], format: date-time }
+        measurements: { type: integer, description: In the window }
+        change_mm: { type: [number, "null"] }
+        rate_mm_per_day: { type: [number, "null"] }
+    EdmMeasurement:
+      type: object
+      required: [name, id, line_id, measured_at, distance_m, sigma_mm, temperature_c, pressure_hpa, campaign, notes, recorded_by, source]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        line_id: { type: string }
+        measured_at: { type: string, format: date-time }
+        distance_m: { type: number }
+        sigma_mm: { type: number }
+        temperature_c: { type: [number, "null"] }
+        pressure_hpa: { type: [number, "null"] }
+        campaign: { type: string }
+        notes: { type: string }
+        recorded_by: { type: string }
+        source:
+          type: string
+          enum: [manual, registry, simulation]
+          description: "manual: recorded through this API; registry: a field reading taken from the registry; simulation: synthetic"
+    MeasurementInput:
+      type: object
+      required: [measured_at, distance_m]
+      properties:
+        measured_at: { type: string, format: date-time }
+        distance_m: { type: number, exclusiveMinimum: 0 }
+        sigma_mm: { type: number, minimum: 0.1, maximum: 50, default: 3 }
+        temperature_c: { type: [number, "null"], minimum: -20, maximum: 50 }
+        pressure_hpa: { type: [number, "null"], minimum: 500, maximum: 1100 }
+        campaign: { type: string, maxLength: 40, description: "Default: the month, YYYY-MM" }
+        notes: { type: string, maxLength: 2000 }
+    EventKind: { type: string, enum: [antenna_change, receiver_change, maintenance, earthquake, eruption, data_gap, other] }
+    Event:
+      type: object
+      required: [name, id, volcano, kind, at, stations, title, notes, step, created_by, created_at, updated_at]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        volcano: { type: string }
+        kind: { $ref: "#/components/schemas/EventKind" }
+        at: { type: string, format: date-time }
+        stations: { type: array, items: { type: string }, description: Empty for every station }
+        title: { type: string }
+        notes: { type: string }
+        step: { type: boolean }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    EventInput:
+      type: object
+      properties:
+        kind: { $ref: "#/components/schemas/EventKind" }
+        at: { type: string, format: date-time }
+        stations: { type: array, items: { type: string } }
+        title: { type: string, minLength: 1, maxLength: 120 }
+        notes: { type: string, maxLength: 2000 }
+        step: { type: boolean, default: false }
+    ModelInput:
+      type: object
+      required: [from, to]
+      properties:
+        title: { type: string, maxLength: 120, description: "Default: Mogi <from> – <to>" }
+        notes: { type: string, maxLength: 2000 }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        reference: { type: string, default: REF1 }
+        stations: { type: array, items: { type: string }, description: "Default: every monitoring station" }
+        depth_min_km: { type: number, default: 0.5 }
+        depth_max_km: { type: number, default: 10 }
+    Vector:
+      type: object
+      required: [station, ve, vn, vu]
+      properties: { station: { type: string }, ve: { type: number }, vn: { type: number }, vu: { type: number } }
+    ModelRun:
+      type: object
+      required: [name, id, volcano, title, notes, kind, method, engine_version, from, to, reference, stations, depth_min_km, depth_max_km, source, fit, observed, predicted, residuals, preferred, created_by, created_at]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        volcano: { type: string }
+        title: { type: string }
+        notes: { type: string }
+        kind: { type: string, enum: [mogi] }
+        method: { type: string, description: The method, in words, for the record }
+        engine_version: { type: string }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        reference: { type: string }
+        stations: { type: array, items: { type: string }, description: Stations whose velocities were fitted }
+        depth_min_km: { type: number }
+        depth_max_km: { type: number }
+        source:
+          type: object
+          required: [lon, lat, east_km, north_km, depth_km, dv_m3_per_yr, sigma]
+          properties:
+            lon: { type: number }
+            lat: { type: number }
+            east_km: { type: number, description: East of the summit }
+            north_km: { type: number }
+            depth_km: { type: number, description: Below the summit }
+            dv_m3_per_yr: { type: number }
+            sigma:
+              type: object
+              required: [east_km, north_km, depth_km, dv_m3_per_yr]
+              properties: { east_km: { type: number }, north_km: { type: number }, depth_km: { type: number }, dv_m3_per_yr: { type: number } }
+        fit:
+          type: object
+          required: [wrms_mm_yr, chi2r, variance_reduction]
+          properties: { wrms_mm_yr: { type: number }, chi2r: { type: number }, variance_reduction: { type: number, description: "1 − weighted residual power / weighted observed power" } }
+        observed:
+          type: array
+          items:
+            allOf:
+              - { $ref: "#/components/schemas/Vector" }
+              - type: object
+                required: [se, sn, su]
+                properties: { se: { type: number }, sn: { type: number }, su: { type: number } }
+        predicted: { type: array, items: { $ref: "#/components/schemas/Vector" } }
+        residuals:
+          type: array
+          items:
+            allOf:
+              - { $ref: "#/components/schemas/Vector" }
+              - type: object
+                required: [normalised]
+                properties: { normalised: { type: number } }
+        preferred: { type: boolean }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+    Change:
+      type: object
+      required: [kind, station, value, previous, event_id, title, at]
+      properties:
+        kind: { type: string, enum: [state_changed, rate_up, rate_down, event, station_stopped, station_late, model_preferred] }
+        station: { type: [string, "null"] }
+        value: { type: [number, "null"], description: "The radial rate (mm/yr) or the model's volume rate (m³/yr)" }
+        previous: { type: [number, "null"] }
+        event_id: { type: [string, "null"] }
+        title: { type: [string, "null"] }
+        at: { type: [string, "null"], format: date-time }
+    State: { type: string, enum: [inflating, deflating, stable, unknown] }
+    Summary:
+      type: object
+      required: [from, to, reference, state, previous_state, radial_rate, radial_sigma, uplift, extension, tilt, edm, stations, latest_epoch, changes]
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        reference: { type: string }
+        state: { $ref: "#/components/schemas/State" }
+        previous_state: { $ref: "#/components/schemas/State" }
+        radial_rate: { type: [number, "null"] }
+        radial_sigma: { type: [number, "null"] }
+        uplift:
+          type: [object, "null"]
+          required: [station, rate, sigma]
+          properties: { station: { type: string }, rate: { type: number }, sigma: { type: number } }
+        extension:
+          type: [object, "null"]
+          required: [baseline, a, b, rate, sigma]
+          properties: { baseline: { type: string }, a: { type: string }, b: { type: string }, rate: { type: number }, sigma: { type: number } }
+        tilt:
+          type: [object, "null"]
+          required: [station, rate, sigma]
+          properties: { station: { type: string }, rate: { type: number, description: µrad/day }, sigma: { type: number } }
+        edm:
+          type: [object, "null"]
+          required: [line, rate_mm_per_day]
+          properties: { line: { type: string }, rate_mm_per_day: { type: number } }
+        stations:
+          type: object
+          required: [total, reporting, late, stopped]
+          properties: { total: { type: integer }, reporting: { type: integer }, late: { type: integer }, stopped: { type: integer } }
+        latest_epoch: { type: [string, "null"], format: date-time }
+        changes: { type: array, items: { $ref: "#/components/schemas/Change" } }
+paths:
+  /v1/stations:
+    get:
+      operationId: listStations
+      x-permission: deformation.solutions.read
+      summary: The GNSS stations the service processes, with the volcano they surround
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+      responses:
+        "200":
+          description: The network.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [volcano, stations]
+                properties:
+                  volcano: { $ref: "#/components/schemas/Volcano" }
+                  stations: { type: array, items: { $ref: "#/components/schemas/Station" } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/solutions:
+    get:
+      operationId: getSolutions
+      x-permission: deformation.solutions.read
+      summary: One station's daily positions, quality and fitted trajectory over a window
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: station, in: query, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/Reference" }
+        - { name: remove, in: query, description: "Comma-separated parts of the fitted model to take out: trend, seasonal, steps", schema: { type: string } }
+      responses:
+        "200": { description: The series., content: { application/json: { schema: { $ref: "#/components/schemas/Solutions" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/velocities:
+    get:
+      operationId: listVelocities
+      x-permission: deformation.solutions.read
+      summary: Every station's velocity over a window (at least 30 days)
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/Reference" }
+        - { name: seasonal, in: query, description: Fit annual and semi-annual terms (over windows of 0.9 years or more), schema: { type: boolean, default: false } }
+      responses:
+        "200": { description: The velocities., content: { application/json: { schema: { $ref: "#/components/schemas/Velocities" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/baselines:
+    get:
+      operationId: listBaselines
+      x-permission: deformation.solutions.read
+      summary: Every station pair's length, rate and change over a window
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+      responses:
+        "200":
+          description: The baselines.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, baselines]
+                properties:
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  baselines: { type: array, items: { $ref: "#/components/schemas/Baseline" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/baselines/{id}/series:
+    get:
+      operationId: getBaselineSeries
+      x-permission: deformation.solutions.read
+      summary: One baseline's length change through a window
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+      responses:
+        "200": { description: The series., content: { application/json: { schema: { $ref: "#/components/schemas/BaselineSeries" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/tilt/stations:
+    get:
+      operationId: listTiltStations
+      x-permission: deformation.solutions.read
+      summary: The tiltmeters with a daily product
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+      responses:
+        "200":
+          description: The tiltmeters.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stations]
+                properties: { stations: { type: array, items: { $ref: "#/components/schemas/TiltStation" } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/tilt/series:
+    get:
+      operationId: getTiltSeries
+      x-permission: deformation.solutions.read
+      summary: One tiltmeter's daily tilt over a window
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: station, in: query, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+      responses:
+        "200": { description: The series., content: { application/json: { schema: { $ref: "#/components/schemas/TiltSeries" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/edm/lines:
+    get:
+      operationId: listEdmLines
+      x-permission: deformation.solutions.read
+      summary: The EDM lines with their change and rate over a window
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+      responses:
+        "200":
+          description: The lines.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [from, to, lines]
+                properties:
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  lines: { type: array, items: { $ref: "#/components/schemas/EdmLine" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/edm/lines/{id}/measurements:
+    get:
+      operationId: listEdmMeasurements
+      x-permission: deformation.solutions.read
+      summary: One line's measurements in a window, oldest first
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+      responses:
+        "200":
+          description: The measurements.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [line_id, measurements]
+                properties:
+                  line_id: { type: string }
+                  measurements: { type: array, items: { $ref: "#/components/schemas/EdmMeasurement" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: recordEdmMeasurement
+      x-permission: deformation.surveys.record
+      summary: Records a measured slope distance
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MeasurementInput" } } }
+      responses:
+        "201": { description: Recorded., content: { application/json: { schema: { $ref: "#/components/schemas/EdmMeasurement" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/edm/lines/{id}/measurements/{measurement}:
+    delete:
+      operationId: deleteEdmMeasurement
+      x-permission: deformation.surveys.record
+      summary: Deletes a measurement
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+        - { name: measurement, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/events:
+    get:
+      operationId: listEvents
+      x-permission: deformation.solutions.read
+      summary: Events, oldest first
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: from, in: query, description: With to, only events in the window, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: station, in: query, description: Only events naming this station or every station, schema: { type: string } }
+      responses:
+        "200":
+          description: The events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events]
+                properties: { events: { type: array, items: { $ref: "#/components/schemas/Event" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createEvent
+      x-permission: deformation.annotations.update
+      summary: Records an event
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/EventInput" }
+                - { required: [kind, at, title] }
+      responses:
+        "201": { description: Recorded., content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/events/{id}:
+    patch:
+      operationId: updateEvent
+      x-permission: deformation.annotations.update
+      summary: Changes an event (fields not sent stay)
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/EventInput" } } }
+      responses:
+        "200": { description: The event., content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteEvent
+      x-permission: deformation.annotations.update
+      summary: Deletes an event (its offset leaves every fit)
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/models:
+    get:
+      operationId: listModels
+      x-permission: deformation.solutions.read
+      summary: Model runs, newest first
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+      responses:
+        "200":
+          description: The runs.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [models]
+                properties: { models: { type: array, items: { $ref: "#/components/schemas/ModelRun" } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: runModel
+      x-permission: deformation.models.run
+      summary: Fits a Mogi source to the velocities of a window and keeps the run
+      description: Synchronous; a run takes seconds. A later version may answer 202 with a run in a pending state.
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ModelInput" } } }
+      responses:
+        "201": { description: The run., content: { application/json: { schema: { $ref: "#/components/schemas/ModelRun" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+  /v1/models/{id}:
+    get:
+      operationId: getModel
+      x-permission: deformation.solutions.read
+      summary: One model run
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200": { description: The run., content: { application/json: { schema: { $ref: "#/components/schemas/ModelRun" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateModel
+      x-permission: deformation.models.run
+      summary: Changes a run's title or notes (its inputs and results never change)
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { title: { type: string, minLength: 1, maxLength: 120 }, notes: { type: string, maxLength: 2000 } }
+      responses:
+        "200": { description: The run., content: { application/json: { schema: { $ref: "#/components/schemas/ModelRun" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteModel
+      x-permission: deformation.models.run
+      summary: Deletes a run that is not the preferred one
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/models/{id}/prefer:
+    post:
+      operationId: preferModel
+      x-permission: deformation.models.prefer
+      summary: Makes a run the preferred one, the one the summary and reports quote
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/Id" }
+      responses:
+        "200": { description: The run, now preferred., content: { application/json: { schema: { $ref: "#/components/schemas/ModelRun" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/summary:
+    get:
+      operationId: getSummary
+      x-permission: deformation.solutions.read
+      summary: Is the volcano inflating? The state, its numbers and what changed over a window (at least 30 days)
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/Reference" }
+      responses:
+        "200": { description: The summary., content: { application/json: { schema: { $ref: "#/components/schemas/Summary" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings:
+    get:
+      operationId: listSettings
+      x-permission: deformation.settings.read
+      summary: 'Every scope''s current settings document: one geodetic network per volcano (scope: the volcano id): reference station, stations, tiltmeters, EDM lines'
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scopes: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/settings/export:
+    get:
+      operationId: exportSettings
+      x-permission: deformation.settings.read
+      summary: Every document as one file ({kind, exported_at, scopes}), to keep or import elsewhere
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+  /v1/settings/import:
+    post:
+      operationId: importSettings
+      x-permission: deformation.settings.update
+      summary: Read an export; every changed scope becomes a new version (dry_run=true only reports the diff)
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { applied: { type: boolean }, scopes: { type: array, items: { type: object, properties: { scope: { type: string }, status: { type: string, enum: [added, changed, unchanged] }, version: { type: integer }, changes: { type: array, items: { type: object, properties: { path: { type: string }, old: {}, new: {} } } } } } } } } } } }
+        "400": { description: Not an export of this kind, or a document does not validate. }
+        "409": { description: A scope changed meanwhile. }
+  /v1/settings/{scope}:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: getSettings
+      x-permission: deformation.settings.read
+      summary: One scope's current document
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "404": { description: No such scope. }
+    put:
+      operationId: putSettings
+      x-permission: deformation.settings.update
+      summary: Write the scope's next version on top of the version edited (0 for a new scope); a null doc removes it
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [version], properties: { version: { type: integer }, doc: { type: object, nullable: true }, note: { type: string } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "400": { description: The document does not validate. }
+        "409": { description: Someone saved another version first. }
+  /v1/settings/{scope}/history:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: settingsHistory
+      x-permission: deformation.settings.read
+      summary: The scope's versions, newest first, with who, when and why
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/settings/{scope}/rollback:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: rollbackSettings
+      x-permission: deformation.settings.update
+      summary: Write an earlier version again as the next version
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "409": { description: Someone saved another version first. }

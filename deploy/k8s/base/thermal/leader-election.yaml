@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: thermal
+  labels: { app.kubernetes.io/name: thermal, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: thermal-leader
+  labels: { app.kubernetes.io/name: thermal, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [thermal], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: thermal-leader
+  labels: { app.kubernetes.io/name: thermal, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: thermal-leader }
+subjects:
+  - { kind: ServiceAccount, name: thermal }

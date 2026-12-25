@@ -1,0 +1,27 @@
+{
+  "kind": "deformation.network",
+  "scopes": {
+    "volcano1": {
+      "reference": "REF1",
+      "stations": [
+        {"code": "ST01", "site_id": "site-st01", "role": "monitoring", "receiver": "Demo geodetic receiver G5", "antenna": "Demo choke ring CR-2", "segments": "FDSN:XX_ST01_GN_R_Y_X"},
+        {"code": "ST02", "site_id": "site-st02", "role": "monitoring", "receiver": "Demo geodetic receiver G5", "antenna": "Demo choke ring CR-2", "segments": "FDSN:XX_ST02_GN_R_Y_X"},
+        {"code": "ST03", "site_id": "site-st03", "role": "monitoring", "receiver": "Demo geodetic receiver G5", "antenna": "Demo choke ring CR-3", "segments": "FDSN:XX_ST03_GN_R_Y_X"},
+        {"code": "ST04", "site_id": "site-st04", "role": "monitoring", "receiver": "Demo geodetic receiver G4", "antenna": "Demo choke ring CR-2", "segments": "FDSN:XX_ST04_GN_R_Y_X"},
+        {"code": "ST05", "site_id": "site-st05", "role": "monitoring", "receiver": "Demo geodetic receiver G4", "antenna": "Demo choke ring CR-2", "segments": "FDSN:XX_ST05_GN_R_Y_X"},
+        {"code": "ST06", "site_id": "site-st06", "role": "monitoring", "receiver": "Demo geodetic receiver G4", "antenna": "Demo choke ring CR-2", "segments": "FDSN:XX_ST06_GN_R_Y_X"},
+        {"code": "REF1", "role": "reference", "lon": 100.3, "lat": -7.7, "height_m": 160, "receiver": "Demo geodetic receiver G5", "antenna": "Demo choke ring CR-3"}
+      ],
+      "tilt": [
+        {"station": "ST01", "azimuth_x_deg": 30, "x": "tilt-x", "y": "tilt-y", "temperature": "tilt-temperature"},
+        {"station": "ST03", "azimuth_x_deg": 0}
+      ],
+      "edm": [
+        {"id": "cha-rf1", "title": "Charlie – RF1", "interval_days": 14, "benchmark": {"site_id": "site-pos-charlie", "name": "Charlie"}, "reflector": {"site_id": "site-rf1", "name": "RF1 (south flank)", "lon": 100.4415, "lat": -7.559, "height_m": 2250}},
+        {"id": "ech-rf2", "title": "Echo – RF2", "interval_days": 21, "benchmark": {"site_id": "site-pos-echo", "name": "Echo"}, "reflector": {"site_id": "site-rf2", "name": "RF2 (north-east flank)", "lon": 100.456, "lat": -7.5265, "height_m": 2300}},
+        {"id": "alp-rf3", "title": "Alpha – RF3", "interval_days": 14, "benchmark": {"site_id": "site-pos-alpha", "name": "Alpha"}, "reflector": {"site_id": "site-rf3", "name": "RF3 (west flank)", "lon": 100.427, "lat": -7.538, "height_m": 2200}},
+        {"id": "bra-rf4", "title": "Bravo – RF4", "interval_days": 28, "benchmark": {"site_id": "site-pos-bravo", "name": "Bravo"}, "reflector": {"site_id": "site-rf4", "name": "RF4 (north flank)", "lon": 100.44, "lat": -7.523, "height_m": 2250}}
+      ]
+    }
+  }
+}

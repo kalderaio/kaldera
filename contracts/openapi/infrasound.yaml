@@ -1,0 +1,649 @@
+openapi: 3.1.0
+info:
+  title: kaldera infrasound API
+  version: 0.1.0
+  description: |
+    Infrasound arrays at a volcano, and dome and rockfall tracking on its fixed cameras. All science is done by the
+    service; clients only display results.
+
+    Arrays. Each volcano's arrays are a versioned settings document kept by this service (scope: the volcano id): the
+    arrays (id unique across volcanoes, name, channel such as BDF or HDF, 3 to 30 elements as NET.STA with an optional
+    location and coordinates, and an optional seismic channel NET.STA.LOC.CHA for the acoustic-seismic ratio), the
+    vent (default: the registry's volcano), processing (band_hz, window_s, step_s, lag_s), detection (min_correlation,
+    velocity_m_s, baz_tolerance_deg, max_residual_s, gap_s, explosion_max_s, explosion_min_reduced_pa,
+    degassing_min_s) and alarm (window_min, watch_reduced_pa, warning_reduced_pa). An element without coordinates
+    takes its channel's position from FDSN station metadata. Samples are divided by each channel's overall
+    sensitivity, so pressures are in Pa.
+
+    Processing. Each array's data is processed lag_s behind real time in sliding windows (window_s long, every
+    step_s, on a grid aligned to the epoch), band-passed (zero-phase Butterworth, order 4). In each window the delay
+    between every pair of elements is the peak of their normalised cross-correlation (sub-sample by a parabola),
+    within the delay the slowest allowed velocity takes across the aperture; pairs below 0.2 are dropped. The
+    slowness vector is the weighted least-squares fit to the delays (PMCC-like); it gives the back-azimuth (where
+    the wave comes from, degrees clockwise from north), the apparent velocity, the mean pair correlation and the RMS
+    delay residual. Windows are kept for a retention period (30 days by default).
+
+    Detections. Consecutive windows whose correlation, velocity, residual and back-azimuth (within baz_tolerance_deg
+    of the vent's azimuth from the array centre) all pass, joined across gaps of at most gap_s, form an arrival. Its
+    onset, duration and peak come from the envelope of the delay-and-sum beam. The pressure is reduced to 1 km from
+    the vent (peak × distance in km). An explosion is an arrival of at most explosion_max_s with a reduced pressure of
+    at least explosion_min_reduced_pa; degassing is an arrival of at least degassing_min_s; others are not kept. An
+    arrival still open at the end of the data waits for more. The origin time is the onset less the travel time from
+    the vent at the arrival's velocity. Where the array names a seismic channel, the acoustic-seismic ratio is the
+    peak pressure over the peak ground velocity (same band) from 5 s before the origin to 5 s after the arrival.
+    Explosions are reported to the catalogue as automatic preliminary AUTO events (method infrasound-array-v1) at the
+    origin time, merged into an overlapping automatic event; an overlapping reviewed event is matched and left alone.
+
+    Alarm. Per volcano, while an explosion was detected in the last window_min with a reduced pressure of at least
+    watch_reduced_pa (warning from warning_reduced_pa). The alarm system polls GET /v1/alarms.
+
+    Cameras. Any still stream the service can read may be tracked. Per camera: volcano, label, kind (visible or
+    thermal), the dome's baseline (its foot, in image fractions) and how far above it to search, which class is the
+    sky (bright or dark), the distance to the dome and the horizontal field of view (they give metres per pixel),
+    regions (rockfall or incandescence, rectangles in image fractions), levels and how often a profile is made. Each
+    new still is checked for rockfall (the change since the previous still above levels.change, after removing the
+    region's overall brightness change, in blobs, over at least levels.min_changed of the region) and incandescence
+    (at least levels.min_hot_px pixels glowing at levels.glow or more: brightness on thermal, red over blue on
+    visible). Every profile_every_min, the dome profile: each column along the baseline is followed upward until the
+    sky (one Otsu threshold over the band), giving heights above the foot; the volume is that of the profile turned
+    about its centroid, so its changes matter, not its value. Profiles with a quality under 0.15 are not kept.
+    Rockfall detections are linked to the nearest catalogue event within link_window_s.
+
+    Times are RFC 3339 UTC; columnar series give times in epoch milliseconds. 400 for invalid parameters or bodies,
+    403 without the permission, 404 for an unknown array, detection, camera or scope, 409 when a change was made on
+    top of a version that is no longer current.
+servers:
+  - url: http://localhost:8126
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Sid: { name: sid, in: path, required: true, description: "The camera's still stream, e.g. FDSN:XX_ST01_CM_Y_I_V (URL-encoded)", schema: { type: string } }
+    Scope: { name: scope, in: path, required: true, description: Volcano id, schema: { type: string } }
+    Volcano: { name: volcano, in: query, schema: { type: string } }
+    From: { name: from, in: query, schema: { type: string, format: date-time } }
+    To: { name: to, in: query, description: Default now, schema: { type: string, format: date-time } }
+  responses:
+    BadRequest: { description: Invalid parameter or body., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: The caller lacks the permission., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: Not found., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Changed since the version given., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    LonLat:
+      type: object
+      required: [lon, lat]
+      properties: { lon: { type: number }, lat: { type: number } }
+    Detection:
+      type: object
+      required: [name, id, volcano, array_id, kind, onset, origin, duration_s, baz_deg, baz_dev_deg, velocity_m_s, correlation, peak_pa, reduced_pa, distance_km, simulated]
+      properties:
+        name: { type: string, description: "//infrasound.kaldera.io/detections/{id}" }
+        id: { type: string }
+        volcano: { type: string }
+        array_id: { type: string }
+        kind: { type: string, enum: [explosion, degassing] }
+        onset: { type: string, format: date-time }
+        origin: { type: string, format: date-time }
+        duration_s: { type: number }
+        baz_deg: { type: number }
+        baz_dev_deg: { type: number, description: From the vent's azimuth }
+        velocity_m_s: { type: number }
+        correlation: { type: number }
+        peak_pa: { type: number }
+        reduced_pa: { type: number, description: Peak pressure reduced to 1 km from the vent }
+        distance_km: { type: number }
+        asr: { type: [number, "null"], description: Acoustic-seismic ratio, Pa per m/s }
+        seismic_um_s: { type: [number, "null"] }
+        event_id: { type: [string, "null"] }
+        catalogue: { type: string, enum: ["", created, merged, matched, failed] }
+        simulated: { type: boolean }
+    Array:
+      type: object
+      required: [name, id, volcano, label, channel, elements, missing, aperture_m, simulated, counts_24h, processing]
+      properties:
+        name: { type: string, description: "//infrasound.kaldera.io/arrays/{id}" }
+        id: { type: string }
+        volcano: { type: string }
+        label: { type: string }
+        channel: { type: string }
+        seismic: { type: [string, "null"] }
+        centre: { oneOf: [{ $ref: "#/components/schemas/LonLat" }, { type: "null" }] }
+        aperture_m: { type: number }
+        elements:
+          type: array
+          items:
+            type: object
+            required: [sid, lon, lat, elevation_m, x_m, y_m]
+            properties:
+              sid: { type: string, description: NET.STA.LOC.CHA }
+              lon: { type: number }
+              lat: { type: number }
+              elevation_m: { type: number }
+              x_m: { type: number, description: East of the centre }
+              y_m: { type: number, description: North of the centre }
+        missing: { type: array, items: { type: string }, description: Elements without a position }
+        vent:
+          oneOf:
+            - type: object
+              required: [azimuth_deg, distance_km]
+              properties: { azimuth_deg: { type: number }, distance_km: { type: number } }
+            - type: "null"
+        processed_to: { type: [string, "null"], format: date-time }
+        error: { type: string }
+        simulated: { type: boolean }
+        counts_24h:
+          type: object
+          properties: { explosion: { type: integer }, degassing: { type: integer } }
+        last_detection: { oneOf: [{ $ref: "#/components/schemas/Detection" }, { type: "null" }] }
+        processing:
+          type: object
+          properties:
+            band_hz: { type: array, items: { type: number } }
+            window_s: { type: number }
+            step_s: { type: number }
+            min_correlation: { type: number }
+            velocity_m_s: { type: array, items: { type: number } }
+            baz_tolerance_deg: { type: number }
+    Alarm:
+      type: object
+      required: [name, id, volcano_id, kind, level, value, threshold, count, window_min, array_id, since, detail]
+      properties:
+        name: { type: string, description: "//infrasound.kaldera.io/alarms/{volcano}.explosion" }
+        id: { type: string }
+        volcano_id: { type: string }
+        kind: { type: string, enum: [explosion] }
+        level: { type: string, enum: [watch, warning] }
+        value: { type: number, description: Largest reduced pressure, Pa at 1 km }
+        threshold: { type: number }
+        count: { type: integer }
+        window_min: { type: integer }
+        array_id: { type: string }
+        since: { type: string, format: date-time }
+        detail: { type: string }
+    Region:
+      type: object
+      required: [id, kind, x, y, w, h]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [rockfall, incandescence] }
+        x: { type: number, minimum: 0, maximum: 1 }
+        y: { type: number, minimum: 0, maximum: 1 }
+        w: { type: number, minimum: 0.01, maximum: 1 }
+        h: { type: number, minimum: 0.01, maximum: 1 }
+    CameraSettings:
+      type: object
+      required: [volcano]
+      properties:
+        volcano: { type: string }
+        label: { type: string, maxLength: 80 }
+        kind: { type: string, enum: [visible, thermal], default: visible }
+        enabled: { type: boolean, default: true }
+        baseline:
+          oneOf:
+            - type: object
+              required: [x0, y0, x1, y1]
+              properties:
+                x0: { type: number }
+                y0: { type: number }
+                x1: { type: number }
+                y1: { type: number }
+                search: { type: number, minimum: 0.05, maximum: 1, default: 0.4 }
+            - type: "null"
+        sky: { type: string, enum: [bright, dark], description: "Default: bright on visible, dark on thermal" }
+        distance_m: { type: number, minimum: 50, maximum: 100000, default: 5000 }
+        hfov_deg: { type: number, minimum: 1, maximum: 170, default: 45 }
+        rois: { type: array, maxItems: 12, items: { $ref: "#/components/schemas/Region" } }
+        levels:
+          type: object
+          properties:
+            change: { type: number, default: 25 }
+            min_changed: { type: number, default: 0.004 }
+            glow: { type: number, default: 200 }
+            min_hot_px: { type: number, default: 20 }
+        profile_every_min: { type: integer, minimum: 1, maximum: 1440, default: 10 }
+        link_window_s: { type: number, minimum: 5, maximum: 3600, default: 60 }
+    Camera:
+      allOf:
+        - $ref: "#/components/schemas/CameraSettings"
+        - type: object
+          required: [name, sid, version, updated_by]
+          properties:
+            name: { type: string, description: "//infrasound.kaldera.io/cameras/{sid}" }
+            sid: { type: string }
+            version: { type: integer }
+            updated_by: { type: string }
+            updated_at: { type: [string, "null"], format: date-time }
+            processed_to: { type: [string, "null"], format: date-time }
+            error: { type: string }
+            latest_profile:
+              oneOf:
+                - type: object
+                  properties:
+                    time: { type: string, format: date-time }
+                    height_m: { type: number }
+                    volume_m3: { type: number }
+                    quality: { type: number }
+                - type: "null"
+    SettingsEntry:
+      type: object
+      required: [scope, version, doc, updated_by, updated_at]
+      properties:
+        scope: { type: string }
+        version: { type: integer }
+        doc: { type: [object, "null"] }
+        updated_by: { type: string }
+        updated_at: { type: string, format: date-time }
+        note: { type: string }
+paths:
+  /v1/arrays:
+    get:
+      operationId: listArrays
+      summary: Every array as placed, with its vent bearing, processing state and last day's counts
+      x-permission: infrasound.arrays.read
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The volcanoes and their arrays.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [volcanoes, arrays]
+                properties:
+                  volcanoes:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, display_name]
+                      properties:
+                        id: { type: string }
+                        display_name: { type: string }
+                        vent: { oneOf: [{ $ref: "#/components/schemas/LonLat" }, { type: "null" }] }
+                  arrays: { type: array, items: { $ref: "#/components/schemas/Array" } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/arrays/{id}/windows:
+    get:
+      operationId: arrayWindows
+      summary: An array's coherent windows as columns (default the last 6 hours, at most 7 days)
+      x-permission: infrasound.arrays.read
+      parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200":
+          description: Windows with an estimate, oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [array_id, from, to, step_s, window_s, t, baz_deg, velocity_m_s, correlation, rms_pa]
+                properties:
+                  array_id: { type: string }
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  step_s: { type: number }
+                  window_s: { type: number }
+                  t: { type: array, items: { type: integer }, description: Window centres, epoch ms }
+                  baz_deg: { type: array, items: { type: number } }
+                  velocity_m_s: { type: array, items: { type: number } }
+                  correlation: { type: array, items: { type: number } }
+                  rms_pa: { type: array, items: { type: number } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/detections:
+    get:
+      operationId: listDetections
+      summary: Explosions and degassing, newest first (default the last 7 days, at most 92)
+      x-permission: infrasound.arrays.read
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: array, in: query, schema: { type: string } }
+        - { name: kind, in: query, schema: { type: string, enum: [explosion, degassing] } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 5000, default: 1000 } }
+      responses:
+        "200":
+          description: The detections.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [detections]
+                properties: { detections: { type: array, items: { $ref: "#/components/schemas/Detection" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/detections/{id}:
+    get:
+      operationId: getDetection
+      summary: One detection
+      x-permission: infrasound.arrays.read
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: The detection., content: { application/json: { schema: { $ref: "#/components/schemas/Detection" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/alarms:
+    get:
+      operationId: listAlarms
+      summary: The explosion alarms standing now (polled by the alarm system)
+      x-permission: infrasound.arrays.read
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The standing alarms.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [alarms]
+                properties: { alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/cameras:
+    get:
+      operationId: listCameras
+      summary: The tracked cameras, and the still streams that could be (null when the data API could not be read)
+      x-permission: infrasound.dome.read
+      responses:
+        "200":
+          description: Cameras and streams.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cameras, streams]
+                properties:
+                  cameras: { type: array, items: { $ref: "#/components/schemas/Camera" } }
+                  streams:
+                    type: [array, "null"]
+                    items:
+                      type: object
+                      required: [sid, station, configured]
+                      properties:
+                        sid: { type: string }
+                        station: { type: string }
+                        sensor: { type: string }
+                        format: { type: string }
+                        configured: { type: boolean }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/cameras/{sid}:
+    put:
+      operationId: putCamera
+      summary: Start tracking a camera (version 0) or change its settings (the current version)
+      x-permission: infrasound.cameras.update
+      parameters: [{ $ref: "#/components/parameters/Sid" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/CameraSettings"
+                - type: object
+                  required: [version]
+                  properties: { version: { type: integer } }
+      responses:
+        "200": { description: Changed., content: { application/json: { schema: { $ref: "#/components/schemas/Camera" } } } }
+        "201": { description: Tracked., content: { application/json: { schema: { $ref: "#/components/schemas/Camera" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteCamera
+      summary: Stop tracking a camera; its series stay
+      x-permission: infrasound.cameras.update
+      parameters:
+        - { $ref: "#/components/parameters/Sid" }
+        - { name: version, in: query, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: No longer tracked. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/cameras/{sid}/profiles:
+    get:
+      operationId: cameraProfiles
+      summary: Dome profiles (default the last 7 days, at most 92), with the outline for some of them
+      x-permission: infrasound.dome.read
+      parameters:
+        - { $ref: "#/components/parameters/Sid" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { name: points, in: query, description: "Which profiles carry their outline: all, none, or a count spread evenly (default 8, at most 200)", schema: { type: string } }
+      responses:
+        "200":
+          description: Profiles, oldest first; volume changes are from the first in the span.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sid, from, to, reference, profiles]
+                properties:
+                  sid: { type: string }
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  reference: { type: [string, "null"], format: date-time }
+                  profiles:
+                    type: array
+                    items:
+                      type: object
+                      required: [time, height_m, area_m2, volume_m3, volume_change_m3, quality]
+                      properties:
+                        time: { type: string, format: date-time }
+                        height_m: { type: number }
+                        area_m2: { type: number }
+                        volume_m3: { type: number }
+                        volume_change_m3: { type: number }
+                        quality: { type: number }
+                        x_m: { type: array, items: { type: number }, description: Along the baseline from its middle }
+                        h_m: { type: array, items: { type: number }, description: Above the baseline }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/cameras/{sid}/detections:
+    get:
+      operationId: cameraDetections
+      summary: Rockfall and incandescence detections, oldest first (default the last 24 hours)
+      x-permission: infrasound.dome.read
+      parameters: [{ $ref: "#/components/parameters/Sid" }, { $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200":
+          description: The detections.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [detections]
+                properties:
+                  detections:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, sid, volcano, time, roi_id, kind, value]
+                      properties:
+                        id: { type: string }
+                        sid: { type: string }
+                        volcano: { type: string }
+                        time: { type: string, format: date-time }
+                        roi_id: { type: string }
+                        kind: { type: string, enum: [rockfall, incandescence] }
+                        value: { type: number, description: Changed share of the region, or hot pixels }
+                        event_id: { type: [string, "null"] }
+                        event_type: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/cameras/{sid}/counts:
+    get:
+      operationId: cameraCounts
+      summary: Per hour, stills with rockfall and incandescence, rockfalls linked to an event, and the seismic rockfall count
+      x-permission: infrasound.dome.read
+      parameters: [{ $ref: "#/components/parameters/Sid" }, { $ref: "#/components/parameters/From" }, { $ref: "#/components/parameters/To" }]
+      responses:
+        "200":
+          description: Hourly counts (default the last 48 hours, at most 31 days).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sid, bin_s, t, rockfall, incandescence, linked, seismic, seismic_type]
+                properties:
+                  sid: { type: string }
+                  bin_s: { type: integer }
+                  t: { type: array, items: { type: integer }, description: Hour starts, epoch ms }
+                  rockfall: { type: array, items: { type: integer } }
+                  incandescence: { type: array, items: { type: integer } }
+                  linked: { type: array, items: { type: integer } }
+                  seismic: { type: [array, "null"], items: { type: integer }, description: "Events of the volcano's rockfall type; null when the catalogue could not be read" }
+                  seismic_type: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/settings:
+    get:
+      operationId: listSettings
+      summary: Every volcano's current arrays document
+      x-permission: infrasound.settings.read
+      responses:
+        "200":
+          description: The documents.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scopes]
+                properties: { scopes: { type: array, items: { $ref: "#/components/schemas/SettingsEntry" } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings/export:
+    get:
+      operationId: exportSettings
+      summary: Every document, as a file to keep or import elsewhere
+      x-permission: infrasound.settings.read
+      responses:
+        "200":
+          description: The export.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [kind, exported_at, scopes]
+                properties:
+                  kind: { type: string, enum: [infrasound.arrays] }
+                  exported_at: { type: string, format: date-time }
+                  scopes: { type: object, additionalProperties: { type: object } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings/import:
+    post:
+      operationId: importSettings
+      summary: Read an export; every scope it holds becomes a new version (dry_run=true only reports the diff)
+      x-permission: infrasound.settings.update
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, scopes]
+              properties:
+                kind: { type: string, enum: [infrasound.arrays] }
+                scopes: { type: object, additionalProperties: { type: object } }
+      responses:
+        "200":
+          description: What changed (or would).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [applied, scopes]
+                properties:
+                  applied: { type: boolean }
+                  scopes:
+                    type: array
+                    items:
+                      type: object
+                      required: [scope, status, version, changes]
+                      properties:
+                        scope: { type: string }
+                        status: { type: string, enum: [added, changed, unchanged] }
+                        version: { type: integer }
+                        changes:
+                          type: array
+                          items: { type: object, properties: { path: { type: string }, old: {}, new: {} } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/settings/{scope}:
+    get:
+      operationId: getSettings
+      summary: One volcano's current document
+      x-permission: infrasound.settings.read
+      parameters: [{ $ref: "#/components/parameters/Scope" }]
+      responses:
+        "200": { description: The document., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: putSettings
+      summary: Write a volcano's next version on top of the version edited (0 for a new volcano); a null doc removes it
+      x-permission: infrasound.settings.update
+      parameters: [{ $ref: "#/components/parameters/Scope" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, doc]
+              properties:
+                version: { type: integer }
+                doc: { type: [object, "null"] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        "200": { description: The new version., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/settings/{scope}/history:
+    get:
+      operationId: settingsHistory
+      summary: A volcano's versions, newest first
+      x-permission: infrasound.settings.read
+      parameters: [{ $ref: "#/components/parameters/Scope" }]
+      responses:
+        "200":
+          description: The versions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [versions]
+                properties: { versions: { type: array, items: { $ref: "#/components/schemas/SettingsEntry" } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings/{scope}/rollback:
+    post:
+      operationId: rollbackSettings
+      summary: Write an earlier version again on top of the current one
+      x-permission: infrasound.settings.update
+      parameters: [{ $ref: "#/components/parameters/Scope" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to, version]
+              properties: { to: { type: integer }, version: { type: integer } }
+      responses:
+        "200": { description: The new version., content: { application/json: { schema: { $ref: "#/components/schemas/SettingsEntry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }

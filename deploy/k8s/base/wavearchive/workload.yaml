@@ -1,0 +1,200 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wavearchive
+  labels:
+    app.kubernetes.io/name: wavearchive
+    app.kubernetes.io/part-of: kaldera
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wavearchive
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wavearchive
+        app.kubernetes.io/part-of: kaldera
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: wavearchive
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: wavearchive
+      containers:
+      - name: wavearchive
+        image: kaldera/wavearchive
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8087
+        env:
+        - name: KALDERA_ENV
+          value: production
+        - name: LOG_FORMAT
+          value: json
+        - name: SHUTDOWN_DRAIN_DELAY
+          value: "10s"
+        - name: SHUTDOWN_TIMEOUT
+          value: "25s"
+        - name: WAVEARCHIVE_ADDR
+          value: ":8087"
+        - name: SIGNING_PUBLIC_KEYS_FILE
+          value: /var/run/secrets/iam-keys/public-keys.json
+        - name: AUTHZ_URL
+          value: "http://openfga:8080"
+        - name: AUTHZ_TOKEN_FILE
+          value: /var/run/secrets/openfga/key
+        - name: KAFKA_BROKERS
+          value: "kaldera-kafka-bootstrap.kaldera-streaming.svc:9093"
+        - name: KAFKA_TLS_CA_FILE
+          value: /var/run/secrets/kafka-ca/ca.crt
+        - name: KAFKA_TLS_CERT_FILE
+          value: /var/run/secrets/kafka/user.crt
+        - name: KAFKA_TLS_KEY_FILE
+          value: /var/run/secrets/kafka/user.key
+        - name: ARCHIVE_BACKEND
+          value: s3
+        - name: S3_ENDPOINT
+          valueFrom: { secretKeyRef: { name: archive-s3, key: endpoint } }
+        - name: S3_BUCKET
+          value: kaldera-waveforms
+        - name: S3_ACCESS_KEY
+          valueFrom: { secretKeyRef: { name: archive-s3, key: access-key } }
+        - name: S3_SECRET_KEY
+          valueFrom: { secretKeyRef: { name: archive-s3, key: secret-key } }
+        - name: S3_TLS
+          value: "true"
+        - name: S3_CA_FILE
+          value: /var/run/secrets/region-ca/ca.crt
+        - name: CLICKHOUSE_URL
+          value: http://clickhouse-kaldera.kaldera-data.svc:8123
+        - name: CLICKHOUSE_USER
+          value: kaldera
+        - name: CLICKHOUSE_PASSWORD
+          valueFrom: { secretKeyRef: { name: clickhouse-kaldera, key: password } }
+        - name: CLICKHOUSE_MIGRATE
+          value: check # projector-migrate applies the index migrations
+        - name: FLUSH_INTERVAL
+          value: "30s"
+        - name: FLUSH_MAX
+          value: "20000"
+        volumeMounts:
+        - name: region-ca
+          mountPath: /var/run/secrets/region-ca
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: signing-public-keys
+          mountPath: /var/run/secrets/iam-keys
+          readOnly: true
+        - name: openfga-key
+          mountPath: /var/run/secrets/openfga
+          readOnly: true
+        - name: kafka-user
+          mountPath: /var/run/secrets/kafka
+          readOnly: true
+        - name: kafka-ca
+          mountPath: /var/run/secrets/kafka-ca
+          readOnly: true
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            memory: "1Gi"
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 2
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 60
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: region-ca
+        secret:
+          secretName: region-ca
+          defaultMode: 292
+      - name: tmp
+        emptyDir:
+          sizeLimit: "256Mi"
+      - name: signing-public-keys
+        secret:
+          secretName: iam-signing-public-keys
+          defaultMode: 288
+      - name: openfga-key
+        secret:
+          secretName: openfga-preshared-key
+          defaultMode: 288
+      - name: kafka-user
+        secret:
+          secretName: kafka-user-wavearchive
+          defaultMode: 288
+      - name: kafka-ca
+        secret:
+          secretName: kafka-cluster-ca
+          defaultMode: 292
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: wavearchive
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wavearchive
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wavearchive
+  labels:
+    app.kubernetes.io/name: wavearchive
+    app.kubernetes.io/part-of: kaldera
+spec:
+  selector:
+    app.kubernetes.io/name: wavearchive
+  ports:
+  - name: http
+    port: 80
+    targetPort: http

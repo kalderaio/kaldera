@@ -1,0 +1,179 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: device
+  labels:
+    app.kubernetes.io/name: device
+    app.kubernetes.io/part-of: kaldera
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: device
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: device
+        app.kubernetes.io/part-of: kaldera
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: device
+      containers:
+      - name: device
+        image: kaldera/device
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8084
+        - name: mtls
+          containerPort: 8443
+        env:
+        - name: KALDERA_ENV
+          value: production
+        - name: LOG_FORMAT
+          value: json
+        - name: SHUTDOWN_DRAIN_DELAY
+          value: "10s"
+        - name: SHUTDOWN_TIMEOUT
+          value: "25s"
+        - name: DEVICE_ADDR
+          value: ":8084"
+        - name: DEVICE_MTLS_ADDR
+          value: ":8443"
+        - name: DEVICE_TLS_CERT
+          value: /var/run/secrets/mtls/tls.crt
+        - name: DEVICE_TLS_KEY
+          value: /var/run/secrets/mtls/tls.key
+        - name: DEVICE_CLIENT_CA
+          value: /var/run/secrets/device-ca/tls.crt
+        - name: AUTH_CERT_ONLY_DEVICES
+          value: "gw-*"
+        - name: SIGNING_PUBLIC_KEYS_FILE
+          value: /var/run/secrets/iam-keys/public-keys.json
+        - name: AUTHZ_URL
+          value: http://openfga:8080
+        - name: AUTHZ_TOKEN_FILE
+          value: /var/run/secrets/openfga/key
+        - name: STATIONS_REGISTRY_URL
+          value: http://registry
+        - name: STATIONS_REGISTRY_TOKEN
+          valueFrom: { secretKeyRef: { name: stations-registry-token, key: token } }
+        - name: DEVICE_MIGRATE
+          value: check
+        - name: DEVICE_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: device-database
+              key: url
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: mtls
+          mountPath: /var/run/secrets/mtls
+          readOnly: true
+        - name: device-ca
+          mountPath: /var/run/secrets/device-ca
+          readOnly: true
+        - name: signing-public-keys
+          mountPath: /var/run/secrets/iam-keys
+          readOnly: true
+        - name: openfga-key
+          mountPath: /var/run/secrets/openfga
+          readOnly: true
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 2
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 60
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: "256Mi"
+      - name: mtls
+        secret:
+          secretName: device-mtls-tls
+          defaultMode: 288
+      - name: device-ca
+        secret:
+          secretName: kaldera-device-ca
+          defaultMode: 292
+          items:
+          - key: tls.crt
+            path: tls.crt
+      - name: signing-public-keys
+        secret:
+          secretName: iam-signing-public-keys
+          defaultMode: 288
+      - name: openfga-key
+        secret:
+          secretName: openfga-preshared-key
+          defaultMode: 288
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: device
+  labels:
+    app.kubernetes.io/name: device
+    app.kubernetes.io/part-of: kaldera
+spec:
+  selector:
+    app.kubernetes.io/name: device
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: device
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: device

@@ -1,0 +1,21 @@
+name: mlpicker
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  streams: { channel: "HH?", via: seedlink } # realtime, from the platform's SeedLink server: P and S picks from PhaseNet
+outputs:
+  events: { write: /v1/events } # automatic, preliminary; merged with the detector's
+permissions:
+  [
+    events.catalogues.get,
+    events.eventTypes.list,
+    events.events.create,
+    events.events.update,
+    fdsnws.stations.read,
+    fdsnws.streams.read,
+    health.heartbeats.report,
+    seedlink.streams.read,
+  ]
+freshness: 1m

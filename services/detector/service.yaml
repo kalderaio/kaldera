@@ -1,0 +1,21 @@
+name: detector
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  streams: { channel: HHZ, via: seedlink } # realtime, from the platform's SeedLink server
+outputs:
+  events: { write: /v1/events } # type AUTO, automatic, preliminary
+permissions:
+  [
+    events.catalogues.get,
+    events.eventTypes.list,
+    events.events.create,
+    events.events.update,
+    fdsnws.stations.read,
+    fdsnws.streams.read,
+    health.heartbeats.report,
+    seedlink.streams.read,
+  ]
+freshness: 1m

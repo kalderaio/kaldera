@@ -1,0 +1,145 @@
+name: Catalogues, events and the applications that work on them
+model_file: ./model.fga
+tuples:
+  - { user: "user:root@x.test", relation: admin, object: "platform:kaldera" }
+  - { user: "platform:kaldera", relation: parent, object: "catalogue:main" }
+  - { user: "platform:kaldera", relation: parent, object: "catalogue:swarm-study" }
+  - { user: "platform:kaldera", relation: parent, object: "catalogue:training" }
+  - { user: "platform:kaldera", relation: parent, object: "catalogue:open-data" }
+
+  # Default catalogue
+  - { user: "user:*", relation: shared_editing, object: "catalogue:main" }
+  - { user: "service:*", relation: shared_editing, object: "catalogue:main" }
+  - { user: "platform:kaldera", relation: measure_enabled, object: "catalogue:main" }
+  - { user: "platform:kaldera", relation: locate_enabled, object: "catalogue:main" }
+  - { user: "platform:kaldera", relation: classify_enabled, object: "catalogue:main" }
+  - { user: "user:ana@x.test", relation: analyst, object: "catalogue:main" }
+  - { user: "user:rita@x.test", relation: reviewer, object: "catalogue:main" }
+  - { user: "user:val@x.test", relation: viewer, object: "catalogue:main" }
+  - { user: "service:detector", relation: analyst, object: "catalogue:main" }
+  - { user: "service:magnitude", relation: measurer, object: "platform:kaldera" }
+  - { user: "service:locator", relation: locator, object: "platform:kaldera" }
+  - { user: "service:classifier", relation: classifier, object: "platform:kaldera" }
+
+  # Research catalogue: measuring only; pickers edit only their own events.
+  - { user: "platform:kaldera", relation: measure_enabled, object: "catalogue:swarm-study" }
+  - { user: "user:olga@x.test", relation: owner, object: "catalogue:swarm-study" }
+  - { user: "user:res@x.test", relation: member, object: "group:researchers" }
+  - { user: "user:res2@x.test", relation: member, object: "group:researchers" }
+  - { user: "group:researchers#member", relation: analyst, object: "catalogue:swarm-study" }
+
+  - { user: "user:*", relation: viewer, object: "catalogue:open-data" }
+
+  - { user: "catalogue:main", relation: parent, object: "event:e-auto" }
+  - { user: "service:detector", relation: author, object: "event:e-auto" }
+  - { user: "catalogue:main", relation: parent, object: "event:e-ana" }
+  - { user: "user:ana@x.test", relation: author, object: "event:e-ana" }
+  - { user: "catalogue:swarm-study", relation: parent, object: "event:e-res" }
+  - { user: "user:res@x.test", relation: author, object: "event:e-res" }
+  - { user: "catalogue:training", relation: parent, object: "event:e-train" }
+
+tests:
+  - name: in the default catalogue an analyst picks and edits any event, a reviewer reviews
+    check:
+      - user: "user:ana@x.test"
+        object: "catalogue:main"
+        assertions: { viewer: true, analyst: true, reviewer: false, owner: false, edits_any: true }
+      - user: "user:ana@x.test"
+        object: "event:e-auto"
+        assertions: { viewer: true, editor: true, reviewer: false, measurer: false }
+      - user: "user:rita@x.test"
+        object: "event:e-ana"
+        assertions: { editor: true, reviewer: true }
+      - user: "user:val@x.test"
+        object: "event:e-ana"
+        assertions: { viewer: true, editor: false }
+      - user: "service:detector"
+        object: "event:e-ana"
+        assertions: { editor: true, reviewer: false }
+
+  - name: outside the default catalogue an analyst edits only their own events
+    check:
+      - user: "user:res@x.test"
+        object: "event:e-res"
+        assertions: { viewer: true, editor: true, reviewer: false }
+      - user: "user:res2@x.test"
+        object: "event:e-res"
+        assertions: { viewer: true, editor: false }
+      - user: "user:olga@x.test"
+        object: "event:e-res"
+        assertions: { editor: true, reviewer: true, owner: true }
+      - user: "user:res@x.test"
+        object: "catalogue:swarm-study"
+        assertions: { analyst: true, owner: false, edits_any: false }
+
+  - name: platform roles do not open a catalogue; only ownership is inherited
+    tuples:
+      - { user: "user:paul@x.test", relation: viewer, object: "platform:kaldera" }
+      - { user: "user:pam@x.test", relation: analyst, object: "platform:kaldera" }
+    check:
+      - user: "user:paul@x.test"
+        object: "catalogue:swarm-study"
+        assertions: { viewer: false }
+      - user: "user:pam@x.test"
+        object: "catalogue:main"
+        assertions: { viewer: false, analyst: false }
+      - user: "user:ana@x.test"
+        object: "event:e-res"
+        assertions: { viewer: false }
+      - user: "user:root@x.test"
+        object: "catalogue:swarm-study"
+        assertions: { owner: true, reviewer: true, analyst: true, viewer: true, measurer: true, locator: true, classifier: true }
+      - user: "user:root@x.test"
+        object: "event:e-train"
+        assertions: { editor: true, reviewer: true, measurer: true }
+
+  - name: a catalogue open to everyone signed in is read-only for them
+    check:
+      - user: "user:anyone@x.test"
+        object: "catalogue:open-data"
+        assertions: { viewer: true, analyst: false }
+      - user: "service:magnitude"
+        object: "catalogue:open-data"
+        assertions: { viewer: false }
+    list_objects:
+      - user: "user:anyone@x.test"
+        type: catalogue
+        assertions:
+          viewer: ["catalogue:open-data"]
+      - user: "user:res@x.test"
+        type: catalogue
+        assertions:
+          viewer: ["catalogue:open-data", "catalogue:swarm-study"]
+
+  - name: applications do only their own task, and only where the catalogue turns it on
+    check:
+      - user: "service:magnitude"
+        object: "event:e-auto"
+        assertions: { measurer: true, locator: false, classifier: false, editor: false, viewer: true }
+      - user: "service:magnitude"
+        object: "event:e-res"
+        assertions: { measurer: true, viewer: true, editor: false }
+      - user: "service:magnitude"
+        object: "event:e-train"
+        assertions: { measurer: false, viewer: false }
+      - user: "service:locator"
+        object: "event:e-auto"
+        assertions: { locator: true, measurer: false, editor: false }
+      - user: "service:locator"
+        object: "event:e-res"
+        assertions: { locator: false, viewer: false }
+      - user: "service:classifier"
+        object: "event:e-auto"
+        assertions: { classifier: true, measurer: false }
+      - user: "service:detector"
+        object: "event:e-res"
+        assertions: { viewer: false, editor: false }
+    list_objects:
+      - user: "service:magnitude"
+        type: catalogue
+        assertions:
+          measurer: ["catalogue:main", "catalogue:swarm-study"]
+      - user: "service:locator"
+        type: catalogue
+        assertions:
+          locator: ["catalogue:main"]

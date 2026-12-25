@@ -1,0 +1,22 @@
+name: magnitude
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  events: { stream: "/v1/events/stream?catalogue=*" } # main, and catalogues that turn measuring on
+  streams: { from: volcano magnitude streams } # read through FDSN dataselect and station
+outputs:
+  events: { write: "/v1/events/{id}/measurements" }
+permissions:
+  [
+    events.catalogues.get,
+    events.catalogues.list,
+    events.eventTypes.list,
+    events.events.get,
+    events.events.measure,
+    fdsnws.stations.read,
+    fdsnws.streams.read,
+    health.heartbeats.report,
+  ]
+freshness: 1m

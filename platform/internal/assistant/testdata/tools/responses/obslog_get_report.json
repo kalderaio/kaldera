@@ -1,0 +1,15 @@
+{
+ "name": "reports/r1",
+ "id": "r1",
+ "volcano": "v1",
+ "volcano_name": "Volcano One",
+ "kind": "daily",
+ "period_start": "2026-12-18T00:00:00Z",
+ "period_end": "2026-12-19T00:00:00Z",
+ "status": "draft",
+ "created_by": "user:obs@example.org",
+ "narrative": "Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. ",
+ "recommendations": "Keep the 3 km zone.",
+ "return_comment": "",
+ "correction_note": ""
+}

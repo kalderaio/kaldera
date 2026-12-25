@@ -1,0 +1,5 @@
+**
+!LICENSE
+!THIRD_PARTY.md
+!deploy/notebooks/hub/kaldera_hub.py
+!deploy/notebooks/hub/jupyterhub_config.py

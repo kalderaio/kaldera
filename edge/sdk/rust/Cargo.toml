@@ -1,0 +1,11 @@
+[package]
+name = "kaldera-edge"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+license = "Apache-2.0"
+description = "Hand readings and files to the kaldera station agent from a program on the station."
+publish = false
+
+# No dependencies: it builds offline, for any device target.
+[dependencies]

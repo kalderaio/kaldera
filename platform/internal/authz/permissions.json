@@ -1,0 +1,1110 @@
+{
+  "access.certificates.create": {
+    "type": "access_target",
+    "relation": "remote_access_requester",
+    "delegable": false
+  },
+  "access.grants.list": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "access.grants.revoke": {
+    "type": "*",
+    "relation": "owner",
+    "delegable": false
+  },
+  "access.stationSessions.create": {
+    "type": "station",
+    "relation": "remote_access_requester",
+    "delegable": false
+  },
+  "access.stationSessions.join": {
+    "type": "station",
+    "relation": "device",
+    "delegable": false
+  },
+  "access.stationSessions.list": {
+    "type": "station",
+    "relation": "remote_access_requester",
+    "delegable": false
+  },
+  "access.targets.list": {
+    "type": "access_target",
+    "relation": "remote_access_requester"
+  },
+  "alarms.alarms.raise": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "alarms.alarms.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "alarms.alarms.respond": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "alarms.rota.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "alarms.rota.update": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "alarms.settings.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "alarms.signals.write": {
+    "type": "platform",
+    "relation": "writer",
+    "delegable": false
+  },
+  "asl.calibrations.run": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "asl.sources.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "assistant.chat.use": {
+    "type": "platform",
+    "relation": "assistant_user"
+  },
+  "assistant.drafts.create": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "assistant.settings.read": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "assistant.settings.update": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "assistant.usage.read": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "aviation.notices.approve": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
+  "aviation.notices.create": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "aviation.notices.list": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "aviation.notices.send": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
+  "aviation.observations.list": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "aviation.observations.update": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "aviation.settings.read": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "aviation.settings.update": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "broadcast.channels.list": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "broadcast.channels.update": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "broadcast.contacts.delete": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "broadcast.contacts.list": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "broadcast.contacts.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "broadcast.messages.approve": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
+  "broadcast.messages.create": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "broadcast.messages.list": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "broadcast.messages.send": {
+    "type": "platform",
+    "relation": "operator",
+    "delegable": false
+  },
+  "broadcast.pages.send": {
+    "type": "platform",
+    "relation": "operator",
+    "delegable": false
+  },
+  "broadcast.templates.approve": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
+  "broadcast.templates.list": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "broadcast.templates.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "classifier.measures.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "dataapi.apps.list": {
+    "authenticated": true
+  },
+  "dataapi.observations.read": {
+    "type": "station",
+    "relation": "viewer"
+  },
+  "dataapi.segments.read": {
+    "type": "stream",
+    "relation": "viewer"
+  },
+  "deformation.annotations.update": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "deformation.models.prefer": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "deformation.models.run": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "deformation.settings.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "deformation.settings.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "deformation.solutions.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "deformation.surveys.record": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "device.desiredState.get": {
+    "type": "station",
+    "relation": "desired_state_reader"
+  },
+  "device.desiredState.update": {
+    "type": "station",
+    "relation": "operator",
+    "delegable": false
+  },
+  "device.gateways.getDesiredState": {
+    "type": "device",
+    "relation": "self",
+    "delegable": false
+  },
+  "device.gateways.reportStatus": {
+    "type": "device",
+    "relation": "self",
+    "delegable": false
+  },
+  "device.heartbeats.create": {
+    "type": "station",
+    "relation": "device",
+    "delegable": false
+  },
+  "device.stations.getStatus": {
+    "type": "station",
+    "relation": "viewer"
+  },
+  "device.status.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "events.alertRouting.test": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "events.alerts.acknowledge": {
+    "type": "catalogue",
+    "relation": "analyst"
+  },
+  "events.alerts.read": {
+    "type": "catalogue",
+    "relation": "viewer"
+  },
+  "events.assessments.publishOwn": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "events.assessments.read": {
+    "type": "catalogue",
+    "relation": "viewer"
+  },
+  "events.assessments.review": {
+    "type": "catalogue",
+    "relation": "reviewer"
+  },
+  "events.assessments.write": {
+    "type": "catalogue",
+    "relation": "analyst"
+  },
+  "events.catalogues.create": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "events.catalogues.createForOthers": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "events.catalogues.get": {
+    "type": "catalogue",
+    "relation": "viewer"
+  },
+  "events.catalogues.list": {
+    "type": "catalogue",
+    "relation": "viewer"
+  },
+  "events.catalogues.readMembers": {
+    "type": "catalogue",
+    "relation": "owner"
+  },
+  "events.catalogues.review": {
+    "type": "catalogue",
+    "relation": "reviewer"
+  },
+  "events.catalogues.update": {
+    "type": "catalogue",
+    "relation": "owner"
+  },
+  "events.eventTypes.list": {
+    "authenticated": true
+  },
+  "events.eventTypes.manage": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "events.events.classify": {
+    "type": "event",
+    "relation": "classifier"
+  },
+  "events.events.create": {
+    "type": "catalogue",
+    "relation": "analyst"
+  },
+  "events.events.get": {
+    "type": "event",
+    "relation": "viewer"
+  },
+  "events.events.locate": {
+    "type": "event",
+    "relation": "locator"
+  },
+  "events.events.measure": {
+    "type": "event",
+    "relation": "measurer"
+  },
+  "events.events.momentTensor": {
+    "type": "event",
+    "relation": "measurer"
+  },
+  "events.events.propose": {
+    "type": "event",
+    "relation": "reviewer"
+  },
+  "events.events.review": {
+    "type": "event",
+    "relation": "reviewer"
+  },
+  "events.events.update": {
+    "type": "event",
+    "relation": "editor"
+  },
+  "events.relocations.run": {
+    "type": "catalogue",
+    "relation": "reviewer"
+  },
+  "events.relocations.work": {
+    "type": "catalogue",
+    "relation": "locator"
+  },
+  "events.routing.read": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
+  "events.routing.update": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "events.settings.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "events.settings.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "fdsnws.stations.read": {
+    "type": "station",
+    "relation": "viewer"
+  },
+  "fdsnws.stations.readPreciseLocation": {
+    "type": "station",
+    "relation": "precise_location_reader"
+  },
+  "fdsnws.streams.read": {
+    "type": "stream",
+    "relation": "viewer"
+  },
+  "fleet.assignments.update": {
+    "type": "station",
+    "relation": "operator",
+    "delegable": false
+  },
+  "fleet.programs.publish": {
+    "type": "program",
+    "relation": "operator",
+    "delegable": false
+  },
+  "fleet.releases.create": {
+    "type": "platform",
+    "relation": "operator",
+    "delegable": false
+  },
+  "fleet.releases.delete": {
+    "type": "release",
+    "relation": "operator",
+    "delegable": false
+  },
+  "fleet.releases.download": {
+    "type": "release",
+    "relation": "downloader",
+    "delegable": false
+  },
+  "fleet.releases.list": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "fleet.rollouts.create": {
+    "type": "platform",
+    "relation": "operator",
+    "delegable": false
+  },
+  "fleet.rollouts.list": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "fleet.rollouts.update": {
+    "type": "rollout",
+    "relation": "operator",
+    "delegable": false
+  },
+  "forecast.data.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "forecast.fits.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "forecast.settings.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "gas.data.import": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "gas.data.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "gas.data.review": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "gas.readings.write": {
+    "type": "platform",
+    "relation": "writer",
+    "delegable": false
+  },
+  "gas.samples.update": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "gas.settings.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "health.heartbeats.report": {
+    "type": "platform",
+    "relation": "viewer",
+    "delegable": false
+  },
+  "health.platform.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "health.settings.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "health.settings.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "iam.apps.get": {
+    "authenticated": true
+  },
+  "iam.apps.manage": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.apps.use": {
+    "type": "app",
+    "relation": "app_user"
+  },
+  "iam.apps.useAll": {
+    "type": "platform",
+    "relation": "app_user"
+  },
+  "iam.audit.read": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.avatars.get": {
+    "authenticated": true
+  },
+  "iam.bindings.list": {
+    "type": "*",
+    "relation": "viewer",
+    "delegable": false
+  },
+  "iam.bindings.set": {
+    "type": "*",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.checks.other": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.groups.create": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.groups.delete": {
+    "type": "group",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.groups.get": {
+    "type": "group",
+    "relation": "viewer",
+    "delegable": false
+  },
+  "iam.groups.list": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.groups.update": {
+    "type": "group",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.mfa.manage": {
+    "authenticated": true,
+    "delegable": false
+  },
+  "iam.permissions.read": {
+    "authenticated": true
+  },
+  "iam.presets.list": {
+    "authenticated": true
+  },
+  "iam.profile.update": {
+    "authenticated": true,
+    "delegable": false
+  },
+  "iam.serviceTokens.create": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.serviceTokens.list": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.serviceTokens.revoke": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.settings.read": {
+    "authenticated": true
+  },
+  "iam.settings.update": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.tokens.delegate": {
+    "type": "app",
+    "relation": "delegator",
+    "delegable": false
+  },
+  "iam.users.create": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.users.list": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.users.mfaReset": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.users.update": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "infrasound.arrays.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "infrasound.cameras.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "infrasound.dome.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "infrasound.settings.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "infrasound.settings.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "ingest.batches.create": {
+    "type": "station",
+    "relation": "device",
+    "delegable": false
+  },
+  "ingest.streams.append": {
+    "type": "stream",
+    "relation": "writer",
+    "delegable": false
+  },
+  "ingest.watermarks.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "lahar.alarms.acknowledge": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "lahar.detections.review": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "lahar.lahars.update": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "lahar.readings.write": {
+    "type": "platform",
+    "relation": "writer",
+    "delegable": false
+  },
+  "lahar.settings.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "lahar.status.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "lahar.warnings.record": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "live.feeds.create": {
+    "type": "site",
+    "relation": "operator"
+  },
+  "live.feeds.manage": {
+    "type": "feed",
+    "relation": "operator"
+  },
+  "live.feeds.offline": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "live.feeds.watch": {
+    "type": "feed",
+    "relation": "viewer"
+  },
+  "live.feeds.watchRestricted": {
+    "type": "site",
+    "relation": "precise_location_reader"
+  },
+  "live.recordings.manage": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "live.recordings.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "live.recordings.request": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "live.settings.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "live.settings.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "logs.lines.push": {
+    "type": "station",
+    "relation": "device",
+    "delegable": false
+  },
+  "logs.lines.read": {
+    "type": "platform",
+    "relation": "log_reader"
+  },
+  "logs.stations.list": {
+    "type": "station",
+    "relation": "viewer"
+  },
+  "logs.stations.request": {
+    "type": "station",
+    "relation": "operator",
+    "delegable": false
+  },
+  "momenttensor.runs.create": {
+    "type": "catalogue",
+    "relation": "analyst"
+  },
+  "momenttensor.runs.read": {
+    "type": "catalogue",
+    "relation": "viewer"
+  },
+  "obslog.log.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "obslog.log.write": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "obslog.posts.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "obslog.reports.publish": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
+  "obslog.reports.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "obslog.reports.sign": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
+  "obslog.reports.write": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "planner.docs.update": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "planner.maintenance.list": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "planner.maintenance.record": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "planner.maintenance.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "planner.me.manage": {
+    "authenticated": true
+  },
+  "planner.people.list": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "planner.people.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "planner.plans.approve": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
+  "planner.plans.create": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "planner.plans.list": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "planner.plans.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "planner.tasks.create": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "planner.tasks.delete": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "planner.tasks.list": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "planner.tasks.update": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "qc.noise.backfill": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "qc.reports.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "qc.settings.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "qc.settings.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "qc.stations.read": {
+    "type": "station",
+    "relation": "viewer"
+  },
+  "qc.streams.read": {
+    "type": "stream",
+    "relation": "viewer"
+  },
+  "registry.acquisitions.create": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.acquisitions.delete": {
+    "type": "acquisition",
+    "relation": "operator",
+    "delegable": false
+  },
+  "registry.acquisitions.get": {
+    "type": "acquisition",
+    "relation": "viewer"
+  },
+  "registry.acquisitions.update": {
+    "type": "acquisition",
+    "relation": "operator"
+  },
+  "registry.assets.create": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.assets.delete": {
+    "type": "asset",
+    "relation": "operator",
+    "delegable": false
+  },
+  "registry.assets.get": {
+    "type": "asset",
+    "relation": "viewer"
+  },
+  "registry.assets.update": {
+    "type": "asset",
+    "relation": "operator"
+  },
+  "registry.changes.verify": {
+    "type": "platform",
+    "relation": "owner"
+  },
+  "registry.datasets.create": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.datasets.get": {
+    "type": "dataset",
+    "relation": "viewer"
+  },
+  "registry.gateways.create": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.gateways.delete": {
+    "type": "*",
+    "relation": "operator",
+    "delegable": false
+  },
+  "registry.gateways.update": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.instruments.create": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.instruments.get": {
+    "type": "instrument",
+    "relation": "viewer"
+  },
+  "registry.inventory.read": {
+    "type": "platform",
+    "relation": "precise_location_reader"
+  },
+  "registry.inventory.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "registry.links.create": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.links.delete": {
+    "type": "link",
+    "relation": "operator",
+    "delegable": false
+  },
+  "registry.links.get": {
+    "type": "link",
+    "relation": "viewer"
+  },
+  "registry.links.update": {
+    "type": "link",
+    "relation": "operator"
+  },
+  "registry.network.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "registry.network.readPreciseLocation": {
+    "type": "platform",
+    "relation": "precise_location_reader"
+  },
+  "registry.records.write": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.replicas.read": {
+    "type": "platform",
+    "relation": "precise_location_reader"
+  },
+  "registry.sites.create": {
+    "type": "*",
+    "relation": "operator"
+  },
+  "registry.sites.delete": {
+    "type": "site",
+    "relation": "operator",
+    "delegable": false
+  },
+  "registry.sites.get": {
+    "type": "site",
+    "relation": "viewer"
+  },
+  "registry.sites.readPreciseLocation": {
+    "type": "site",
+    "relation": "precise_location_reader"
+  },
+  "registry.sites.update": {
+    "type": "site",
+    "relation": "operator"
+  },
+  "registry.stations.get": {
+    "type": "station",
+    "relation": "viewer"
+  },
+  "registry.stations.readPreciseLocation": {
+    "type": "station",
+    "relation": "precise_location_reader"
+  },
+  "registry.volcanoes.get": {
+    "type": "volcano",
+    "relation": "viewer"
+  },
+  "registry.volcanoes.readPreciseLocation": {
+    "type": "volcano",
+    "relation": "precise_location_reader"
+  },
+  "seedlink.streams.read": {
+    "type": "stream",
+    "relation": "viewer"
+  },
+  "similarity.detections.retract": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "similarity.families.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "similarity.families.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "similarity.templates.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "thermal.cameras.update": {
+    "type": "platform",
+    "relation": "analyst"
+  },
+  "thermal.data.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "thermal.hotspots.import": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "thermal.insar.import": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "thermal.settings.update": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "twin.assets.read": {
+    "type": "asset",
+    "relation": "viewer"
+  },
+  "twin.forecasts.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "twin.forwardRuns.list": {
+    "type": "volcano",
+    "relation": "viewer"
+  },
+  "twin.forwardRuns.update": {
+    "type": "volcano",
+    "relation": "analyst"
+  },
+  "twin.impact.simulate": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "twin.links.read": {
+    "type": "link",
+    "relation": "viewer"
+  },
+  "twin.predictions.update": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "twin.scenarios.list": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "twin.scenarios.update": {
+    "type": "platform",
+    "relation": "contributor"
+  },
+  "twin.sites.read": {
+    "type": "site",
+    "relation": "viewer"
+  },
+  "twin.state.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "twin.stations.read": {
+    "type": "station",
+    "relation": "viewer"
+  },
+  "twin.volcanoes.read": {
+    "type": "volcano",
+    "relation": "viewer"
+  },
+  "wavearchive.archive.read": {
+    "type": "platform",
+    "relation": "viewer"
+  }
+}

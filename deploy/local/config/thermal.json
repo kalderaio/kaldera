@@ -1,0 +1,21 @@
+{
+  "kind": "thermal.settings",
+  "volcanoes": {
+    "volcano1": {
+      "hotspots": { "radius_km": 10, "min_confidence": "nominal", "alarm": { "enabled": true, "new_within_h": 24, "warning_vrp_mw": 50 } },
+      "cameras": { "baseline_h": 72, "anomaly_z": 4, "min_baseline": 12, "stale_after_min": 30 }
+    }
+  },
+  "cameras": {
+    "FDSN:XX_ST01_CM_Y_I_T": {
+      "label": "Crater thermal",
+      "input": "auto",
+      "palette": "ironbow",
+      "rois": [
+        { "id": "dome", "label": "Lava dome", "kind": "dome", "metric": "p95", "threshold_c": 650, "polygon": [[0.45, 0.27], [0.55, 0.27], [0.56, 0.36], [0.53, 0.43], [0.47, 0.43], [0.44, 0.36]] },
+        { "id": "summit", "label": "Summit and crater rim", "kind": "crater", "metric": "max", "polygon": [[0.38, 0.33], [0.62, 0.33], [0.64, 0.5], [0.36, 0.5]] },
+        { "id": "plume", "label": "Plume above the crater", "kind": "other", "metric": "mean", "polygon": [[0.42, 0.05], [0.7, 0.05], [0.7, 0.3], [0.42, 0.3]] }
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package kaldera.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/kalderaio/kaldera/contracts/go/gen/kaldera/v1;kalderav1";
+
+// Placement positions an object. Only the fields for its kind are set.
+// Mirrors wire.Placement.
+message Placement {
+  string kind = 1;                      // geo, local, room, storage; "redacted" for callers without geo:restricted
+  double lon = 2;                       // WGS 84
+  double lat = 3;
+  double elevation_m = 4;               // metres above the ellipsoid
+  double x = 5;                         // local or room metres
+  double y = 6;
+  double rotation_deg = 7;
+  string floor = 8;
+  string store = 9;                     // a named store, for kind storage
+}
+
+// Asset is any tracked physical item. Its placement says where it is: a site
+// (a room is a site) or a store. Mirrors wire.Asset, as the registry serves it.
+message Asset {
+  // 2 was an AssetKind enum; kind is now an open string. 5 to 7 predate the registry.
+  reserved 2, 5, 6, 7;
+  reserved "firmware", "station_id", "status";
+
+  string id = 1;
+  string model = 3;
+  string serial = 4;
+  string lifecycle = 8;                 // in_stock, installed, in_repair, decommissioned
+  string site_id = 9;
+  Placement placement = 10;
+  string asset_tag = 11;
+  string kind = 12;                     // seismometer, digitizer, radio, battery, solar, camera, gateway, ...
+}
+
+// ObjectEvent is one entry in the append-only, hash-chained change log of an
+// object (a site, asset, instrument, network, unit, volcano or dataset): a
+// visit, maintenance, lifecycle transition or note. Corrections are new
+// entries that name the old one in corrects. Mirrors wire.ObjectEvent.
+message ObjectEvent {
+  string id = 1;
+  google.protobuf.Timestamp at = 2;     // when the entry was written
+  string actor = 3;                     // user or service that recorded it
+  string object_type = 4;
+  string object_id = 5;
+  string kind = 6;                      // created, updated, transition, visit, maintenance, note, withdrawn, attachment, ...
+  string summary = 7;
+  string detail = 8;
+  repeated string attachment_ids = 9;   // photos and documents in object storage
+  string corrects = 10;
+  google.protobuf.Timestamp performed_at = 11;  // when the work was done; may be before at
+  string concerns = 12;                 // what the work was on, when not the object itself
+  string work_type = 13;                // maintenance only: inspection, repair, replacement, calibration, ...
+  string performed_by = 14;             // a person, team or contractor
+  string site_id = 15;                  // on an asset's entries: where the asset was
+  string prev_hash = 16;
+  string hash = 17;                     // SHA-256 over the entry with hash empty
+}

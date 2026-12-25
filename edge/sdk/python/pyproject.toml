@@ -1,0 +1,37 @@
+[project]
+name = "kaldera-edge"
+version = "0.1.0"
+description = "Hand readings and files to the kaldera station agent from a program on the station."
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = []  # standard library only
+
+[project.optional-dependencies]
+dev = ["ruff>=0.15", "mypy>=1.15", "pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+kaldera_edge = ["py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "ANN", "A", "C4", "RET", "RUF", "D1"]
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D1", "ANN"]
+"examples/*" = ["D1"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["kaldera_edge", "tests", "examples"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

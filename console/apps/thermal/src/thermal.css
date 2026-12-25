@@ -1,0 +1,19 @@
+/* Thermal colours: an ironbow ramp for temperatures and frames, and the hotspot ages. */
+:root {
+  --th-ramp-1: #2b1a5e;
+  --th-ramp-2: #7a1f8a;
+  --th-ramp-3: #c8324f;
+  --th-ramp-4: #ee7a22;
+  --th-ramp-5: #fbd15b;
+  --th-frame-bg: #17112b;
+  --th-roi: #38bdf8;
+  --th-hot-new: #d9341f;
+  --th-hot-old: #e8a23a;
+  --th-radius: rgb(56 189 248 / 0.08);
+}
+.dark {
+  --th-roi: #7dd3fc;
+  --th-hot-new: #ff6b4f;
+  --th-hot-old: #f2b45a;
+  --th-radius: rgb(125 211 252 / 0.08);
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Fetch the SSH revocation list from the access service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/kaldera/remote-access.env
+ExecStart=/usr/local/lib/kaldera/fetch-revoked-keys.sh
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/ssh
+PrivateTmp=yes
+ProtectHome=yes

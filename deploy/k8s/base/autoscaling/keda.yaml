@@ -1,0 +1,83 @@
+# maxReplicaCount stays at or below the topic's partition count (24): extra replicas would sit idle.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: kafka-keda
+  labels: { app.kubernetes.io/name: keda, app.kubernetes.io/part-of: kaldera }
+spec:
+  secretTargetRef:
+    - { parameter: ca, name: kafka-cluster-ca, key: ca.crt }
+    - { parameter: cert, name: kafka-user-keda, key: user.crt }
+    - { parameter: key, name: kafka-user-keda, key: user.key }
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: projector
+  labels: { app.kubernetes.io/name: projector, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { name: projector }
+  minReplicaCount: 2
+  maxReplicaCount: 6
+  pollingInterval: 15
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+        scaleDown:
+          stabilizationWindowSeconds: 300
+          policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+  triggers:
+    - type: kafka
+      authenticationRef: { name: kafka-keda }
+      metadata:
+        bootstrapServers: kaldera-kafka-bootstrap.kaldera-streaming.svc:9093
+        consumerGroup: projector
+        topic: telemetry.v1
+        lagThreshold: "5000"
+        offsetResetPolicy: earliest
+        allowIdleConsumers: "false"
+        tls: enable
+    - type: kafka
+      authenticationRef: { name: kafka-keda }
+      metadata:
+        bootstrapServers: kaldera-kafka-bootstrap.kaldera-streaming.svc:9093
+        consumerGroup: projector-segments
+        topic: segment.meta.v1
+        lagThreshold: "500"
+        offsetResetPolicy: earliest
+        allowIdleConsumers: "false"
+        tls: enable
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: wavearchive
+  labels: { app.kubernetes.io/name: wavearchive, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { name: wavearchive }
+  minReplicaCount: 2
+  maxReplicaCount: 8
+  pollingInterval: 15
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+        scaleDown:
+          stabilizationWindowSeconds: 300
+          policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+  triggers:
+    - type: kafka
+      authenticationRef: { name: kafka-keda }
+      metadata:
+        bootstrapServers: kaldera-kafka-bootstrap.kaldera-streaming.svc:9093
+        consumerGroup: wavearchive
+        topic: waveform.mseed.v1
+        lagThreshold: "20000"
+        offsetResetPolicy: earliest
+        allowIdleConsumers: "false"
+        tls: enable

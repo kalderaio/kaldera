@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: storage-classes
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "-3" }
+spec:
+  project: kaldera
+  source: { repoURL: https://forgejo.office.kaldera.lan/kaldera/kaldera.git, targetRevision: main, path: deploy/openstack/storage }
+  destination: { server: https://kubernetes.default.svc, namespace: kube-system }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

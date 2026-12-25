@@ -1,0 +1,356 @@
+openapi: 3.1.0
+info:
+  title: kaldera forecast API
+  version: 0.1.0
+  description: |
+    Forecasting tools for a volcano: the failure forecast method on an accelerating precursor, and relative seismic
+    velocity changes (dv/v) from ambient noise. Every result is decision support: a forecast from one precursor's
+    trend, not a prediction to act on alone. The service reads the platform as its own principal and keeps its
+    results in its own database.
+
+    Failure forecasts. A precursor accelerating towards failure follows rate = k (tf − t)^(−p) (Voight 1988;
+    Kilburn 2003), p = 1/(α − 1); for α = 2 (p = 1) the inverse rate falls on a straight line that reaches zero at
+    the failure time tf. The input is hourly event counts (events, optionally of some types), RSAM or reduced
+    displacement of one station (derived streams on fdsnws; DR is the surface-wave form), or the daily rate of radial tilt (deformation), which
+    stands for the strain rate. The series over [start, end) is binned (bin_h hours; counts summed and divided by
+    bin_h, values averaged) and fitted from fit_start (default start) by:
+    linear, least squares of 1/rate on time, tf where the line reaches zero, its 95 % interval from the delta
+    method on the regression's covariance (bins with no events are left out); mle, maximum likelihood of the rate
+    law with p fitted (0.5 to 2) unless given, with event counts a Poisson process whose expected count per bin is
+    the integral of the rate (Bell, Naylor and Main 2011) and amplitudes lognormal about the law, the 95 % interval
+    where the profile log-likelihood is within 1.92 of its best (hi null when beyond the horizon, three spans after
+    the data). A fit is not ok when the inverse rate is not falling, there is too little data, the best failure time
+    is beyond the horizon (not accelerating), or it is already past. A hindcast refits at eight cut times spread over
+    the second half of the fit window and is scored against observed_tf when given (coverage: share of hindcast
+    intervals containing it; median error; the lead of the first hindcast whose interval contains it) or against the
+    final forecast. A window spans at most 366 days and 5000 bins. A preview computes without storing; a fit is
+    stored with a label and a note.
+
+    dv/v. Each volcano's "noise" settings (the events service's volcano settings) name pairs "NET.A-NET.B"
+    (cross-correlated) and single stations "NET.A" (autocorrelated), the channel, the band, the lag, the coda window,
+    the moving-stack length, the reference days and the lookback window. Every complete day of the lookback window a
+    pair lacks is correlated once: each station's day is detrended, band-passed, decimated to the working rate (five
+    samples per period of the band's top, at least 10 Hz), clipped at 3 RMS then one-bit, whitened in the band, cut
+    into 30-minute windows correlated in the frequency domain and stacked, and kept to ±max_lag_s as compressed
+    float16 (about a kilobyte per pair-day). A day still missing data two days after it ended is stored empty. The
+    dv/v series of a pair with new days is measured again by stretching (Sens-Schönfelder and Wegler 2006): the
+    reference (the first reference_days days, or all) stretched over trial values within ±max_stretch and correlated
+    with each day's moving stack in the coda window (both sides for a pair, positive lags for one station); the best
+    trial, refined by a parabola, is dv/v, its correlation the coherence, its error from Weaver et al. (2011).
+    Values are percent. The combined series averages the pairs of each day weighted by 1/err². A change of channel,
+    band or lag starts a fresh set of correlations; a recompute makes them again from a day.
+
+    Times are RFC 3339 UTC; daily values are stamped at 12:00 UTC of their day. Routes marked x-permission need that
+    permission on the platform. Errors are JSON: {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Volcano: { name: volcano, in: query, required: true, schema: { type: string } }
+    Pair: { name: pair, in: query, schema: { type: string }, description: One of the volcano's pairs. }
+    Start: { name: start, in: query, schema: { type: string }, description: "A date or RFC 3339 time; default the lookback window (at least 30 days) before end." }
+    End: { name: end, in: query, schema: { type: string }, description: A date or RFC 3339 time; default today. }
+  responses:
+    BadRequest: { description: Invalid body, field or parameter., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    SourceFailed: { description: The input series could not be read from the platform., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    Input:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [event_rate, rsam, dr, tilt_rate] }
+        station: { type: string, description: "NET.STA for rsam and dr (required); the tiltmeter for tilt_rate (default the first)." }
+        types: { type: array, maxItems: 20, items: { type: string }, description: "event_rate only, the event types counted; default every type." }
+    FitInput:
+      type: object
+      required: [volcano, input]
+      properties:
+        volcano: { type: string }
+        input: { $ref: "#/components/schemas/Input" }
+        start: { type: string, format: date-time, description: Default 30 days before end. }
+        end: { type: string, format: date-time, description: Default now; not in the future. }
+        bin_h: { type: number, minimum: 0.25, maximum: 48, description: "Default 6 (24 for tilt_rate)." }
+        methods: { type: array, items: { type: string, enum: [linear, mle] }, description: Default both. }
+        p: { type: [number, "null"], minimum: 0.5, maximum: 2, description: "The exponent for mle; null fits it." }
+        fit_start: { type: [string, "null"], format: date-time, description: "The fit uses the bins from here; within [start, end)." }
+        observed_tf: { type: [string, "null"], format: date-time, description: A known failure time to score the hindcast against. }
+    Fit:
+      type: object
+      properties:
+        method: { type: string, enum: [linear, mle] }
+        ok: { type: boolean }
+        reason: { type: string, description: Why it is not ok, or a caveat. }
+        tf: { type: [string, "null"], format: date-time }
+        lo: { type: [string, "null"], format: date-time, description: The 95 % interval's start. }
+        hi: { type: [string, "null"], format: date-time, description: "The 95 % interval's end; null when beyond the horizon." }
+        tf_h: { type: [number, "null"], description: Hours from reference_time. }
+        lo_h: { type: [number, "null"] }
+        hi_h: { type: [number, "null"] }
+        p: { type: [number, "null"] }
+        k: { type: [number, "null"] }
+        slope: { type: [number, "null"], description: "linear, d(1/rate)/dt per hour" }
+        intercept: { type: [number, "null"] }
+        r2: { type: [number, "null"] }
+        loglik: { type: [number, "null"] }
+        n: { type: integer }
+    Skill:
+      type: object
+      properties:
+        reference: { type: string, enum: [observed, final] }
+        coverage: { type: [number, "null"] }
+        median_error_h: { type: [number, "null"] }
+        spread_h: { type: [number, "null"], description: The spread of the hindcast forecasts in the last half. }
+        first_hit_lead_h: { type: [number, "null"] }
+        hindcasts:
+          type: array
+          items:
+            type: object
+            properties:
+              cut: { type: string, format: date-time }
+              tf: { type: [string, "null"], format: date-time }
+              lo: { type: [string, "null"], format: date-time }
+              hi: { type: [string, "null"], format: date-time }
+    Result:
+      type: object
+      properties:
+        label: { type: string, description: The decision-support notice to show with the result. }
+        reference_time: { type: string, format: date-time }
+        fit_from: { type: string, format: date-time }
+        unit: { type: string }
+        counts: { type: boolean }
+        bins:
+          type: object
+          properties:
+            t: { type: array, items: { type: string, format: date-time } }
+            rate: { type: array, items: { type: [number, "null"] }, description: Per hour for counts. }
+            inverse: { type: array, items: { type: [number, "null"] } }
+        fits: { type: object, additionalProperties: { $ref: "#/components/schemas/Fit" } }
+        curves:
+          type: object
+          description: Per method, the fitted inverse rate from fit_from to tf.
+          additionalProperties:
+            type: object
+            properties:
+              t: { type: array, items: { type: string, format: date-time } }
+              inverse: { type: array, items: { type: [number, "null"] } }
+        skill: { type: object, additionalProperties: { $ref: "#/components/schemas/Skill" } }
+        observed_tf: { type: [string, "null"], format: date-time }
+        warnings: { type: array, items: { type: string } }
+        computed_at: { type: string, format: date-time }
+    StoredFit:
+      type: object
+      properties:
+        name: { type: string, description: "//forecast.kaldera.io/fits/{id}" }
+        id: { type: string }
+        volcano: { type: string }
+        label: { type: string }
+        input: { $ref: "#/components/schemas/Input" }
+        params: { type: object }
+        result: { $ref: "#/components/schemas/Result" }
+        note: { type: string }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+    NoiseSettings:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        pairs: { type: array, items: { type: string } }
+        channel: { type: string }
+        band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        max_lag_s: { type: number }
+        coda_s: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        stack_days: { type: integer }
+        reference_days: { type: integer, description: 0 is every stored day. }
+        max_stretch: { type: number }
+        lookback_days: { type: integer }
+        signature: { type: string }
+        sample_rate_hz: { type: number }
+    Pair:
+      type: object
+      properties:
+        pair: { type: string }
+        kind: { type: string, enum: [cross, auto] }
+        days: { type: integer }
+        first_day: { type: [string, "null"], format: date }
+        last_day: { type: [string, "null"], format: date }
+        latest: { oneOf: [{ type: "null" }, { type: object, properties: { day: { type: string, format: date }, dvv: { type: number }, cc: { type: number }, err: { type: number } } }] }
+paths:
+  /v1/volcanoes:
+    get:
+      operationId: listVolcanoes
+      x-permission: forecast.data.read
+      summary: Every volcano with its noise settings, its pairs' coverage, how many fits it has and the last noise pass
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcanoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        display_name: { type: string }
+                        noise: { $ref: "#/components/schemas/NoiseSettings" }
+                        pairs: { type: array, items: { $ref: "#/components/schemas/Pair" } }
+                        fits: { type: integer }
+                        last_pass: { type: [object, "null"], properties: { days: { type: integer }, empty: { type: integer }, seconds: { type: number } } }
+  /v1/inputs:
+    get:
+      operationId: listInputs
+      x-permission: forecast.data.read
+      summary: The series a failure forecast can be fitted to, and the methods
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kinds: { type: array, items: { type: object, properties: { kind: { type: string }, unit: { type: string }, counts: { type: boolean }, station: { type: string, enum: [required, optional, none] } } } }
+                  methods: { type: array, items: { type: string } }
+  /v1/ffm/preview:
+    post:
+      operationId: previewFit
+      x-permission: forecast.data.read
+      summary: Compute a failure forecast without storing it
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/FitInput" } } } }
+      responses:
+        "200":
+          description: The forecast.
+          content: { application/json: { schema: { type: object, properties: { volcano: { type: string }, input: { $ref: "#/components/schemas/Input" }, params: { type: object }, result: { $ref: "#/components/schemas/Result" } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/SourceFailed" }
+  /v1/ffm/fits:
+    get:
+      operationId: listFits
+      x-permission: forecast.data.read
+      summary: The stored fits, newest first, without their series and hindcasts
+      parameters: [{ name: volcano, in: query, schema: { type: string } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { fits: { type: array, items: { $ref: "#/components/schemas/StoredFit" } } } } } } }
+    post:
+      operationId: createFit
+      x-permission: forecast.fits.update
+      summary: Compute a failure forecast and keep it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/FitInput" }
+                - { type: object, required: [label], properties: { label: { type: string, maxLength: 120 }, note: { type: string, maxLength: 2000 } } }
+      responses:
+        "201": { description: Stored., content: { application/json: { schema: { $ref: "#/components/schemas/StoredFit" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/SourceFailed" }
+  /v1/ffm/fits/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getFit
+      x-permission: forecast.data.read
+      summary: One fit with its series, curves and hindcasts
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/StoredFit" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteFit
+      x-permission: forecast.fits.update
+      summary: Remove a fit
+      responses:
+        "204": { description: Removed. }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/dvv/pairs:
+    get:
+      operationId: listPairs
+      x-permission: forecast.data.read
+      summary: The volcano's noise settings and pairs, with their coverage and latest value
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { volcano: { type: string }, noise: { $ref: "#/components/schemas/NoiseSettings" }, pairs: { type: array, items: { $ref: "#/components/schemas/Pair" } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/dvv/series:
+    get:
+      operationId: getDvvSeries
+      x-permission: forecast.data.read
+      summary: dv/v (percent), coherence and error by day, of one pair or every pair combined, with each pair's own series
+      parameters: [{ $ref: "#/components/parameters/Volcano" }, { $ref: "#/components/parameters/Pair" }, { $ref: "#/components/parameters/Start" }, { $ref: "#/components/parameters/End" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  pair: { type: [string, "null"] }
+                  stack_days: { type: integer }
+                  t: { type: array, items: { type: string, format: date-time } }
+                  dvv: { type: array, items: { type: number } }
+                  cc: { type: array, items: { type: number } }
+                  err: { type: array, items: { type: number } }
+                  pairs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        pair: { type: string }
+                        t: { type: array, items: { type: string, format: date-time } }
+                        dvv: { type: array, items: { type: number } }
+                        cc: { type: array, items: { type: number } }
+                        err: { type: array, items: { type: number } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/dvv/ccf:
+    get:
+      operationId: getCorrelations
+      x-permission: forecast.data.read
+      summary: A pair's daily correlations as a matrix (days × at most 600 lags), each day scaled to its peak
+      parameters: [{ $ref: "#/components/parameters/Volcano" }, { name: pair, in: query, required: true, schema: { type: string } }, { $ref: "#/components/parameters/Start" }, { $ref: "#/components/parameters/End" }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  pair: { type: string }
+                  lags_s: { type: array, items: { type: number } }
+                  coda_s: { type: array, items: { type: number } }
+                  days: { type: array, items: { type: string, format: date } }
+                  windows: { type: array, items: { type: integer }, description: Windows stacked; 0 for an empty day. }
+                  matrix: { type: array, items: { type: [array, "null"], items: { type: number } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/dvv/recompute:
+    post:
+      operationId: recomputeCorrelations
+      x-permission: forecast.settings.update
+      summary: Make a volcano's correlations again from a day (default the lookback start), on the next pass
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [volcano], properties: { volcano: { type: string }, from: { type: string, format: date } } } } } }
+      responses:
+        "202": { description: Requested., content: { application/json: { schema: { type: object, properties: { volcano: { type: string }, from: { type: string, format: date }, requested_by: { type: string } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }

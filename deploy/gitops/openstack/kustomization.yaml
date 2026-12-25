@@ -1,0 +1,57 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../apps
+  - openstack-cloud-controller-manager.yaml
+  - cinder-csi.yaml
+  - storage-classes.yaml
+components:
+  - ../../openstack/profile
+  # - ../../openstack/amphora # with Octavia's amphora provider (also in deploy/openstack/platform)
+patches:
+  - patch: |-
+      $patch: delete
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata: { name: metallb, namespace: argocd }
+  - patch: |-
+      $patch: delete
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata: { name: cluster-config, namespace: argocd }
+  - patch: |-
+      $patch: delete
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata: { name: rook-ceph-operator, namespace: argocd }
+  - patch: |-
+      $patch: delete
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata: { name: rook-ceph, namespace: argocd }
+  - target: { kind: Application, name: data }
+    patch: |-
+      - { op: replace, path: /spec/source/path, value: deploy/openstack/data }
+  - target: { kind: Application, name: streaming }
+    patch: |-
+      - { op: replace, path: /spec/source/path, value: deploy/openstack/streaming }
+  - target: { kind: Application, name: platform }
+    patch: |-
+      - { op: replace, path: /spec/source/path, value: deploy/openstack/platform }
+  - target: { kind: Application, name: remote-access }
+    patch: |-
+      - { op: replace, path: /spec/source/path, value: deploy/openstack/remote-access }
+  - target: { kind: Application, name: secrets }
+    patch: |-
+      - { op: replace, path: /spec/source/path, value: deploy/openstack/secrets }
+  - target: { kind: Application, name: ingress-nginx }
+    patch: |-
+      - op: add
+        path: /spec/source/helm/valuesObject/controller/service/annotations
+        value:
+          service.beta.kubernetes.io/openstack-internal-load-balancer: "true"
+          loadbalancer.openstack.org/timeout-client-data: "1800000"
+          loadbalancer.openstack.org/timeout-member-data: "1800000"
+      - op: add
+        path: /spec/source/helm/valuesObject/controller/service/externalTrafficPolicy
+        value: Local

@@ -1,0 +1,94 @@
+# Admin commands: kubectl exec deploy/headscale -- headscale ...
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: headscale
+  labels: { app.kubernetes.io/name: headscale, app.kubernetes.io/part-of: kaldera }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: headscale }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: headscale, app.kubernetes.io/part-of: kaldera }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: headscale
+          image: docker.io/headscale/headscale:0.29.7
+          imagePullPolicy: IfNotPresent
+          args: ["serve"]
+          ports:
+            - { name: https, containerPort: 8443, protocol: TCP }
+            - { name: stun, containerPort: 3478, protocol: UDP }
+            - { name: metrics, containerPort: 9090, protocol: TCP }
+          volumeMounts:
+            - { name: config, mountPath: /etc/headscale, readOnly: true }
+            - { name: tls, mountPath: /etc/headscale-tls, readOnly: true }
+            - { name: data, mountPath: /var/lib/headscale }
+            - { name: run, mountPath: /var/run/headscale }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: https, scheme: HTTPS }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: https, scheme: HTTPS }
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+      volumes:
+        - { name: config, configMap: { name: headscale-config } }
+        - { name: tls, secret: { secretName: headscale-tls } }
+        - { name: data, persistentVolumeClaim: { claimName: headscale-data } }
+        - { name: run, emptyDir: { sizeLimit: 1Mi } }
+---
+# Lose it and every machine must enrol again.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: headscale-data
+  labels: { app.kubernetes.io/name: headscale, app.kubernetes.io/part-of: kaldera }
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ceph-block
+  resources:
+    requests: { storage: 1Gi }
+---
+# Placeholder address; the router forwards the public address (derp.server.ipv4 in config.yaml) to it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: headscale
+  labels: { app.kubernetes.io/name: headscale, app.kubernetes.io/part-of: kaldera }
+  annotations: { metallb.io/loadBalancerIPs: 10.20.0.66 }
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector: { app.kubernetes.io/name: headscale }
+  ports:
+    - { name: https, port: 443, targetPort: https, protocol: TCP }
+    - { name: stun, port: 3478, targetPort: stun, protocol: UDP }
+---
+# Clients check this against their system trust store: install the internal CA, or use an issuer they already trust.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: headscale-tls
+spec:
+  secretName: headscale-tls
+  dnsNames: [headscale.office.kaldera.lan, headscale.kaldera-remote-access.svc]
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
+  issuerRef: { name: kaldera-internal-ca, kind: ClusterIssuer }

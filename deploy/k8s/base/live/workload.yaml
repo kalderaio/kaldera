@@ -1,0 +1,207 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: live
+  labels:
+    app.kubernetes.io/name: live
+    app.kubernetes.io/part-of: kaldera
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: live
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: live
+        app.kubernetes.io/part-of: kaldera
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: live
+      containers:
+      - name: live
+        image: kaldera/live
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8096
+        env:
+        - name: KALDERA_ENV
+          value: production
+        - name: LOG_FORMAT
+          value: json
+        - name: SHUTDOWN_DRAIN_DELAY
+          value: "10s"
+        - name: SHUTDOWN_TIMEOUT
+          value: "25s"
+        - name: LIVE_ADDR
+          value: ":8096"
+        - name: SIGNING_PUBLIC_KEYS_FILE
+          value: /var/run/secrets/iam-keys/public-keys.json
+        - name: AUTHZ_URL
+          value: "http://openfga:8080"
+        - name: AUTHZ_TOKEN_FILE
+          value: /var/run/secrets/openfga/key
+        - name: LIVE_MIGRATE
+          value: check
+        - name: REGISTRY_URL
+          value: http://registry
+        - name: LIVE_RELAY_API
+          value: http://live-relay:9997
+        - name: LIVE_RELAY_USER
+          value: relay
+        - name: LIVE_RELAY_PASSWORD
+          valueFrom: { secretKeyRef: { name: live-relay-password, key: password } }
+        - name: LIVE_HOOK_KEY
+          valueFrom: { secretKeyRef: { name: live-hook-key, key: key } }
+        - name: LIVE_SECRET_KEY
+          valueFrom: { secretKeyRef: { name: live-secret-key, key: key } }
+        - name: LIVE_DATABASE_URL
+          valueFrom: { secretKeyRef: { name: live-database, key: url } }
+        - name: LIVE_RETENTION_FILE
+          value: /etc/kaldera/camera-retention/camera-retention.json
+        - name: LIVE_SERVICE_TOKEN_FILE
+          value: /var/run/secrets/live/token
+        - name: LIVE_DEVICE_URL
+          value: http://device
+        - name: LIVE_EVENTS_URL
+          value: http://events
+        - name: LIVE_ALARMS_URL
+          value: http://alarms
+        - name: CLICKHOUSE_URL
+          value: "http://clickhouse-kaldera.kaldera-data.svc:8123"
+        - name: CLICKHOUSE_USER
+          valueFrom: { secretKeyRef: { name: clickhouse-credentials, key: user } }
+        - name: CLICKHOUSE_PASSWORD
+          valueFrom: { secretKeyRef: { name: clickhouse-credentials, key: password } }
+        - name: SEGMENTS_BACKEND
+          value: s3
+        - name: S3_ENDPOINT
+          valueFrom: { secretKeyRef: { name: segments-s3, key: endpoint } }
+        - name: S3_BUCKET
+          value: kaldera-segments
+        - name: SEGMENTS_COLD_BUCKET
+          value: kaldera-segments-cold
+        - name: S3_ACCESS_KEY
+          valueFrom: { secretKeyRef: { name: segments-s3, key: access-key } }
+        - name: S3_SECRET_KEY
+          valueFrom: { secretKeyRef: { name: segments-s3, key: secret-key } }
+        - name: S3_TLS
+          value: "true"
+        - name: S3_CA_FILE
+          value: /var/run/secrets/region-ca/ca.crt
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: signing-public-keys
+          mountPath: /var/run/secrets/iam-keys
+          readOnly: true
+        - name: openfga-key
+          mountPath: /var/run/secrets/openfga
+          readOnly: true
+        - name: camera-retention
+          mountPath: /etc/kaldera/camera-retention
+          readOnly: true
+        - name: service-token
+          mountPath: /var/run/secrets/live
+          readOnly: true
+        - name: region-ca
+          mountPath: /var/run/secrets/region-ca
+          readOnly: true
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 2
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 2
+          failureThreshold: 60
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: "64Mi"
+      - name: signing-public-keys
+        secret:
+          secretName: iam-signing-public-keys
+          defaultMode: 288
+      - name: openfga-key
+        secret:
+          secretName: openfga-preshared-key
+          defaultMode: 288
+      - name: camera-retention
+        configMap:
+          name: camera-retention
+      - name: service-token
+        secret:
+          secretName: live-service-token
+          defaultMode: 288
+      - name: region-ca
+        secret:
+          secretName: region-ca
+          defaultMode: 292
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: live
+  labels:
+    app.kubernetes.io/name: live
+    app.kubernetes.io/part-of: kaldera
+spec:
+  selector:
+    app.kubernetes.io/name: live
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: live
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: live

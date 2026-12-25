@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Logs and local env
+*.log
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.DS_Store
+.vite/
+*.local
+
+# TypeScript incremental build state
+*.tsbuildinfo

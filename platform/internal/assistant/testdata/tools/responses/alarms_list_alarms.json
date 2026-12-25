@@ -1,0 +1,40 @@
+{
+ "alarms": [
+  {
+   "id": "al1",
+   "title": "RSAM above threshold at ST01",
+   "severity": "high",
+   "source": "events",
+   "state": "closed",
+   "active": false,
+   "raised_at": "2026-12-18T03:00:00Z",
+   "closed_at": "2026-12-18T05:00:00Z",
+   "dedup_key": "rsam:ST01",
+   "steps": [
+    {
+     "email": "duty@example.org"
+    }
+   ]
+  },
+  {
+   "id": "al2",
+   "title": "Station ST02 silent",
+   "severity": "medium",
+   "source": "health",
+   "state": "open",
+   "active": true,
+   "raised_at": "2026-12-18T09:00:00Z",
+   "closed_at": null
+  },
+  {
+   "id": "al3",
+   "title": "Old alarm",
+   "severity": "low",
+   "source": "health",
+   "state": "closed",
+   "active": false,
+   "raised_at": "2026-12-15T00:00:00Z",
+   "closed_at": "2026-12-16T00:00:00Z"
+  }
+ ]
+}

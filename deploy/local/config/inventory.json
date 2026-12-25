@@ -1,0 +1,2703 @@
+{
+  "source": "synthetic development network (codes and coordinates are not real)",
+  "networks": [
+    {
+      "code": "XX",
+      "description": "Development network",
+      "stations": [
+        {
+          "code": "ST01",
+          "name": "Dev station 1",
+          "latitude": -7.5462,
+          "longitude": 100.4368,
+          "elevation_m": 2410,
+          "start": "2020-01-01T00:00:00Z",
+          "restricted": false,
+          "streams": [
+            {
+              "sid": "FDSN:XX_ST01_00_H_H_Z",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHZ",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST01_00_H_H_N",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHN",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST01_00_H_H_E",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHE",
+              "sample_rate": 100,
+              "azimuth_deg": 90,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST01__L_O_G",
+              "kind": "log",
+              "location": "",
+              "channel": "LOG",
+              "sample_rate": 0,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_RS_U_X_Z",
+              "kind": "scalar",
+              "location": "RS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_0",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX0",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 0, 0.25-0.333 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_1",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX1",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 1, 0.333-0.445 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_2",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX2",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 2, 0.445-0.593 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_3",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX3",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 3, 0.593-0.791 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_4",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX4",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 4, 0.791-1.05 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_5",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX5",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 5, 1.05-1.41 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_6",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX6",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 6, 1.41-1.87 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_7",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX7",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 7, 1.87-2.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_8",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX8",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 8, 2.5-3.33 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_9",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX9",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 9, 3.33-4.45 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_A",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXA",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band A, 4.45-5.93 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_B",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band B, 5.93-7.91 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_C",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXC",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band C, 7.91-10.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_D",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXD",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band D, 10.5-14.1 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_E",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXE",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band E, 14.1-18.7 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_SS_U_X_F",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXF",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band F, 18.7-25 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_FI_U_X_Z",
+              "kind": "scalar",
+              "location": "FI",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "LOG10_RATIO",
+              "sensor": "Frequency Index (log10 of mean amplitude 10-20 Hz over 1-2 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_DS_U_X_Z",
+              "kind": "scalar",
+              "location": "DS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "RATIO",
+              "sensor": "DSAR (median displacement amplitude 4.5-8 Hz over 8-16 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_DR_U_X_B",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, body waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_DR_U_X_S",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXS",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, surface waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_GN_R_Y_X",
+              "kind": "file",
+              "location": "GN",
+              "channel": "RYX",
+              "sample_rate": 0,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "segment_seconds": 3600,
+              "format": "rinex3-obs",
+              "sensor": "GNSS receiver (RINEX 3, hourly)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST01_CM_Y_I_V",
+              "kind": "image",
+              "location": "CM",
+              "channel": "YIV",
+              "segment_seconds": 30,
+              "format": "jpeg",
+              "sensor": "Crater camera, visible",
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "sample_rate": 0
+            },
+            {
+              "sid": "FDSN:XX_ST01_CM_Y_I_T",
+              "kind": "image",
+              "location": "CM",
+              "channel": "YIT",
+              "segment_seconds": 60,
+              "format": "jpeg",
+              "sensor": "Crater camera, thermal",
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "sample_rate": 0
+            },
+            {
+              "sid": "FDSN:XX_ST01_CM_Y_V_V",
+              "kind": "video",
+              "location": "CM",
+              "channel": "YVV",
+              "segment_seconds": 300,
+              "format": "mp4",
+              "sensor": "Crater camera, recorded clips",
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "sample_rate": 0
+            }
+          ]
+        },
+        {
+          "code": "ST02",
+          "name": "Dev station 2",
+          "latitude": -7.5216,
+          "longitude": 100.4621,
+          "elevation_m": 2280,
+          "start": "2020-01-01T00:00:00Z",
+          "restricted": false,
+          "streams": [
+            {
+              "sid": "FDSN:XX_ST02_00_H_H_Z",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHZ",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST02_00_H_H_N",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHN",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST02_00_H_H_E",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHE",
+              "sample_rate": 100,
+              "azimuth_deg": 90,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST02__L_O_G",
+              "kind": "log",
+              "location": "",
+              "channel": "LOG",
+              "sample_rate": 0,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_RS_U_X_Z",
+              "kind": "scalar",
+              "location": "RS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_0",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX0",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 0, 0.25-0.333 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_1",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX1",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 1, 0.333-0.445 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_2",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX2",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 2, 0.445-0.593 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_3",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX3",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 3, 0.593-0.791 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_4",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX4",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 4, 0.791-1.05 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_5",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX5",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 5, 1.05-1.41 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_6",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX6",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 6, 1.41-1.87 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_7",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX7",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 7, 1.87-2.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_8",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX8",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 8, 2.5-3.33 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_9",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX9",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 9, 3.33-4.45 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_A",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXA",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band A, 4.45-5.93 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_B",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band B, 5.93-7.91 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_C",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXC",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band C, 7.91-10.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_D",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXD",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band D, 10.5-14.1 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_E",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXE",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band E, 14.1-18.7 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_SS_U_X_F",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXF",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band F, 18.7-25 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_FI_U_X_Z",
+              "kind": "scalar",
+              "location": "FI",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "LOG10_RATIO",
+              "sensor": "Frequency Index (log10 of mean amplitude 10-20 Hz over 1-2 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_DS_U_X_Z",
+              "kind": "scalar",
+              "location": "DS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "RATIO",
+              "sensor": "DSAR (median displacement amplitude 4.5-8 Hz over 8-16 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_DR_U_X_B",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, body waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST02_DR_U_X_S",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXS",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, surface waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "code": "ST03",
+          "name": "Dev station 3",
+          "latitude": -7.559,
+          "longitude": 100.471,
+          "elevation_m": 1900,
+          "start": "2020-01-01T00:00:00Z",
+          "restricted": false,
+          "streams": [
+            {
+              "sid": "FDSN:XX_ST03_00_H_H_Z",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHZ",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST03_00_H_H_N",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHN",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST03_00_H_H_E",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHE",
+              "sample_rate": 100,
+              "azimuth_deg": 90,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S",
+              "response": {
+                "input_units": "M/S",
+                "sensitivity": 800000000.0,
+                "frequency": 1,
+                "stages": [
+                  {
+                    "kind": "paz",
+                    "name": "Broadband 120 s (sample)",
+                    "input_units": "M/S",
+                    "output_units": "V",
+                    "gain": 754.3,
+                    "gain_frequency": 1,
+                    "transfer": "LAPLACE (RADIANS/SECOND)",
+                    "normalization_factor": 98656.828,
+                    "normalization_frequency": 1,
+                    "zeros": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0,
+                        0
+                      ]
+                    ],
+                    "poles": [
+                      [
+                        -0.037,
+                        0.037
+                      ],
+                      [
+                        -0.037,
+                        -0.037
+                      ],
+                      [
+                        -222.1,
+                        222.1
+                      ],
+                      [
+                        -222.1,
+                        -222.1
+                      ]
+                    ]
+                  },
+                  {
+                    "kind": "coefficients",
+                    "name": "Datalogger",
+                    "input_units": "V",
+                    "output_units": "COUNTS",
+                    "gain": 1060585.974,
+                    "gain_frequency": 1,
+                    "decimation": {
+                      "input_sample_rate": 100,
+                      "factor": 1,
+                      "offset": 0,
+                      "delay": 0,
+                      "correction": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "sid": "FDSN:XX_ST03__L_O_G",
+              "kind": "log",
+              "location": "",
+              "channel": "LOG",
+              "sample_rate": 0,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_RS_U_X_Z",
+              "kind": "scalar",
+              "location": "RS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_0",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX0",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 0, 0.25-0.333 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_1",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX1",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 1, 0.333-0.445 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_2",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX2",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 2, 0.445-0.593 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_3",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX3",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 3, 0.593-0.791 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_4",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX4",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 4, 0.791-1.05 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_5",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX5",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 5, 1.05-1.41 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_6",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX6",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 6, 1.41-1.87 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_7",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX7",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 7, 1.87-2.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_8",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX8",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 8, 2.5-3.33 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_9",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX9",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 9, 3.33-4.45 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_A",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXA",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band A, 4.45-5.93 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_B",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band B, 5.93-7.91 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_C",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXC",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band C, 7.91-10.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_D",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXD",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band D, 10.5-14.1 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_E",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXE",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band E, 14.1-18.7 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_SS_U_X_F",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXF",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band F, 18.7-25 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_FI_U_X_Z",
+              "kind": "scalar",
+              "location": "FI",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "LOG10_RATIO",
+              "sensor": "Frequency Index (log10 of mean amplitude 10-20 Hz over 1-2 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_DS_U_X_Z",
+              "kind": "scalar",
+              "location": "DS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "RATIO",
+              "sensor": "DSAR (median displacement amplitude 4.5-8 Hz over 8-16 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_DR_U_X_B",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, body waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST03_DR_U_X_S",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXS",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, surface waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "code": "ST04",
+          "name": "Dev station 4",
+          "latitude": -7.5105,
+          "longitude": 100.429,
+          "elevation_m": 1750,
+          "start": "2020-01-01T00:00:00Z",
+          "restricted": false,
+          "streams": [
+            {
+              "sid": "FDSN:XX_ST04_00_H_H_Z",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHZ",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST04_00_H_H_N",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHN",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST04_00_H_H_E",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHE",
+              "sample_rate": 100,
+              "azimuth_deg": 90,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST04__L_O_G",
+              "kind": "log",
+              "location": "",
+              "channel": "LOG",
+              "sample_rate": 0,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_RS_U_X_Z",
+              "kind": "scalar",
+              "location": "RS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_0",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX0",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 0, 0.25-0.333 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_1",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX1",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 1, 0.333-0.445 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_2",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX2",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 2, 0.445-0.593 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_3",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX3",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 3, 0.593-0.791 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_4",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX4",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 4, 0.791-1.05 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_5",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX5",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 5, 1.05-1.41 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_6",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX6",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 6, 1.41-1.87 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_7",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX7",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 7, 1.87-2.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_8",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX8",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 8, 2.5-3.33 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_9",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX9",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 9, 3.33-4.45 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_A",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXA",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band A, 4.45-5.93 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_B",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band B, 5.93-7.91 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_C",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXC",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band C, 7.91-10.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_D",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXD",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band D, 10.5-14.1 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_E",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXE",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band E, 14.1-18.7 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_SS_U_X_F",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXF",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band F, 18.7-25 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_FI_U_X_Z",
+              "kind": "scalar",
+              "location": "FI",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "LOG10_RATIO",
+              "sensor": "Frequency Index (log10 of mean amplitude 10-20 Hz over 1-2 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_DS_U_X_Z",
+              "kind": "scalar",
+              "location": "DS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "RATIO",
+              "sensor": "DSAR (median displacement amplitude 4.5-8 Hz over 8-16 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_DR_U_X_B",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, body waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST04_DR_U_X_S",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXS",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, surface waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "code": "ST05",
+          "name": "Dev station 5",
+          "latitude": -7.585,
+          "longitude": 100.455,
+          "elevation_m": 1150,
+          "start": "2020-01-01T00:00:00Z",
+          "restricted": false,
+          "streams": [
+            {
+              "sid": "FDSN:XX_ST05_00_H_H_Z",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHZ",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST05_00_H_H_N",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHN",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST05_00_H_H_E",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHE",
+              "sample_rate": 100,
+              "azimuth_deg": 90,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST05__L_O_G",
+              "kind": "log",
+              "location": "",
+              "channel": "LOG",
+              "sample_rate": 0,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_RS_U_X_Z",
+              "kind": "scalar",
+              "location": "RS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_0",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX0",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 0, 0.25-0.333 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_1",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX1",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 1, 0.333-0.445 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_2",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX2",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 2, 0.445-0.593 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_3",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX3",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 3, 0.593-0.791 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_4",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX4",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 4, 0.791-1.05 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_5",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX5",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 5, 1.05-1.41 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_6",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX6",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 6, 1.41-1.87 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_7",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX7",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 7, 1.87-2.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_8",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX8",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 8, 2.5-3.33 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_9",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX9",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 9, 3.33-4.45 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_A",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXA",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band A, 4.45-5.93 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_B",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band B, 5.93-7.91 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_C",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXC",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band C, 7.91-10.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_D",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXD",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band D, 10.5-14.1 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_E",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXE",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band E, 14.1-18.7 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_SS_U_X_F",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXF",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band F, 18.7-25 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_FI_U_X_Z",
+              "kind": "scalar",
+              "location": "FI",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "LOG10_RATIO",
+              "sensor": "Frequency Index (log10 of mean amplitude 10-20 Hz over 1-2 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_DS_U_X_Z",
+              "kind": "scalar",
+              "location": "DS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "RATIO",
+              "sensor": "DSAR (median displacement amplitude 4.5-8 Hz over 8-16 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_DR_U_X_B",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, body waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST05_DR_U_X_S",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXS",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, surface waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "code": "ST06",
+          "name": "Dev station 6",
+          "latitude": -7.575,
+          "longitude": 100.41,
+          "elevation_m": 1100,
+          "start": "2020-01-01T00:00:00Z",
+          "restricted": false,
+          "streams": [
+            {
+              "sid": "FDSN:XX_ST06_00_H_H_Z",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHZ",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST06_00_H_H_N",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHN",
+              "sample_rate": 100,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST06_00_H_H_E",
+              "kind": "waveform",
+              "location": "00",
+              "channel": "HHE",
+              "sample_rate": 100,
+              "azimuth_deg": 90,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z",
+              "gain": 800000000.0,
+              "gain_frequency": 1.0,
+              "gain_unit": "M/S"
+            },
+            {
+              "sid": "FDSN:XX_ST06__L_O_G",
+              "kind": "log",
+              "location": "",
+              "channel": "LOG",
+              "sample_rate": 0,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_RS_U_X_Z",
+              "kind": "scalar",
+              "location": "RS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "RSAM (1-minute mean absolute amplitude of HHZ, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_0",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX0",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 0, 0.25-0.333 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_1",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX1",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 1, 0.333-0.445 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_2",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX2",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 2, 0.445-0.593 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_3",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX3",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 3, 0.593-0.791 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_4",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX4",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 4, 0.791-1.05 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_5",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX5",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 5, 1.05-1.41 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_6",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX6",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 6, 1.41-1.87 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_7",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX7",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 7, 1.87-2.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_8",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX8",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 8, 2.5-3.33 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_9",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UX9",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band 9, 3.33-4.45 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_A",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXA",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band A, 4.45-5.93 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_B",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band B, 5.93-7.91 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_C",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXC",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band C, 7.91-10.5 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_D",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXD",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band D, 10.5-14.1 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_E",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXE",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band E, 14.1-18.7 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_SS_U_X_F",
+              "kind": "scalar",
+              "location": "SS",
+              "channel": "UXF",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain_unit": "COUNTS",
+              "sensor": "SSAM band F, 18.7-25 Hz (1-minute mean absolute amplitude of HHZ in the band, derived)",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_FI_U_X_Z",
+              "kind": "scalar",
+              "location": "FI",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "LOG10_RATIO",
+              "sensor": "Frequency Index (log10 of mean amplitude 10-20 Hz over 1-2 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_DS_U_X_Z",
+              "kind": "scalar",
+              "location": "DS",
+              "channel": "UXZ",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 1000.0,
+              "gain_unit": "RATIO",
+              "sensor": "DSAR (median displacement amplitude 4.5-8 Hz over 8-16 Hz of HHZ, 1-minute, derived); stored x1000, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_DR_U_X_B",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXB",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, body waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            },
+            {
+              "sid": "FDSN:XX_ST06_DR_U_X_S",
+              "kind": "scalar",
+              "location": "DR",
+              "channel": "UXS",
+              "sample_rate": 0.016666666666666666,
+              "azimuth_deg": 0,
+              "dip_deg": -90,
+              "depth_m": 0,
+              "gain": 100.0,
+              "gain_unit": "CM2",
+              "sensor": "Reduced displacement, surface waves (1-minute RMS of response-corrected HHZ displacement in the ASL band, derived); stored x100, divide by the gain",
+              "start": "2020-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "code": "GWA",
+          "name": "Gateway A canary",
+          "latitude": 0,
+          "longitude": 0,
+          "elevation_m": 0,
+          "start": "2020-01-01T00:00:00Z",
+          "restricted": false,
+          "streams": [
+            {
+              "sid": "FDSN:XX_GWA__L_Y_C",
+              "kind": "waveform",
+              "location": "",
+              "channel": "LYC",
+              "sample_rate": 1,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "code": "GWB",
+          "name": "Gateway B canary",
+          "latitude": 0,
+          "longitude": 0,
+          "elevation_m": 0,
+          "start": "2020-01-01T00:00:00Z",
+          "restricted": false,
+          "streams": [
+            {
+              "sid": "FDSN:XX_GWB__L_Y_C",
+              "kind": "waveform",
+              "location": "",
+              "channel": "LYC",
+              "sample_rate": 1,
+              "azimuth_deg": 0,
+              "dip_deg": 0,
+              "depth_m": 0,
+              "start": "2020-01-01T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

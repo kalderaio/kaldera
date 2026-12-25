@@ -1,0 +1,7 @@
+**
+!LICENSE
+!THIRD_PARTY.md
+!platform/sdk/python/kaldera/**
+!services/forecast/app.py
+!services/forecast/forecast/**
+**/__pycache__/**

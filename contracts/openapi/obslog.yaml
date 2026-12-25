@@ -1,0 +1,676 @@
+openapi: 3.1.0
+info:
+  title: kaldera observation log and periodic reports API
+  version: 0.1.0
+  description: |
+    The observation log (visual observations written by shift observers at observation posts) and the periodic
+    reports (6-hourly, daily, weekly and the monthly evaluation) drafted from the platform's data.
+
+    Posts. An observation post belongs to a volcano and has a place (lat, lon, elevation_m), the bearing from the post
+    to the summit (view_azimuth_deg, used to draw what the post sees), its distance, an optional camera stream
+    (camera_sid) and whether it is active. A post with entries cannot be deleted or moved to another volcano (409);
+    set it inactive instead. An inactive post takes no new entries (409).
+
+    Shifts. Each post's day is cut into shifts of settings.shift_hours (4, 6, 8, 12 or 24) starting at
+    settings.shift_start_hour, in the volcano's time zone as the events service names it (UTC when unknown). An entry
+    goes into the shift that holds its observed_at; the shift is opened by its first entry (id sh-<post>-<YYYYMMDD-HHMM>
+    of its local start) and removed again if its last open entry is deleted. GET /v1/posts gives each post's current
+    shift. Signing a shift (any contributor on it) needs at least one entry (422) and a started shift (409) and freezes
+    the shift and every entry in it: the database refuses every UPDATE and DELETE of them, and new entries for its
+    hours are refused (409).
+
+    Entries. An entry has observed_at (not more than 5 minutes ahead, 422), weather, visibility (and visibility_km),
+    summit visibility, the plume (observed; colour required when observed; intensity; height in metres above the
+    summit, at most 20 000; drift), activity (at most 30 runs of avalanches, rockfalls or pyroclastic flows, each with
+    a direction on the 8-point compass, run-out in metres, count 1–500 and an optional place), incandescence, sounds,
+    notes (at most 2000 characters) and up to 6 camera frames from the data API. A plume not observed carries no other
+    plume field.
+
+    Reports. POST /v1/reports drafts a report for a volcano, kind and period: six_hourly starts at slot × 6 hours on
+    the date (slots 0–3: 00, 06, 12, 18 local), daily is the local date, weekly the seven days from the date, monthly
+    the calendar month holding the date. A period that has not started is refused (422); a period that already has a
+    first version gets 409 with existing_id. The draft's data is read at once from the services that own it, as the
+    service's own principal, and is never copied elsewhere: event counts per type and the seismicity summary (events),
+    RSAM per station (the waveform archive's RS streams of the stations that monitor the volcano), deformation
+    (line-length changes and radial tilt over the period, or the 30 days before its end when the period is shorter
+    than 7 days), rain per river, flow detections and lahars (lahar), aviation notices sent (aviation), the alert
+    level at the start and end, its changes and the published assessments (events), and the period's observation log.
+    Hourly bins for six_hourly and daily reports, daily bins for weekly and monthly. Each section has a status: ok,
+    unavailable (its service failed), forbidden (the service principal may not read it) or not_configured.
+
+    Workflow and the two-person rule. A report moves draft → submitted (submit: the narrative is required, and a
+    correction's note, 422) → signed (sign), or back to draft (return, with a comment, 422). refresh re-reads the data
+    of a draft. Only a draft can be edited or deleted (409). Signing needs the period to have ended (409) and is
+    refused to the report's author and to whoever submitted it (403): a second person signs. A signed report is
+    immutable: the database refuses every UPDATE and DELETE of it.
+
+    Corrections. correct (on a signed report, 409 otherwise) creates a new draft version (version + 1) that names
+    the report it corrects (corrects), copies its text, re-reads the data and records the note saying what changes.
+    A report has at most one correction (409 with existing_id); correct the newest version. The corrected report shows
+    it in corrected_by. Each report's history (created, refreshed, submitted, returned, signed, published,
+    correction_started, deleted) is append-only and outlives a deleted draft.
+
+    Publishing. publish (on a signed report, once; 409 otherwise) hands it to the Broadcast service as one email
+    broadcast to the groups in settings.broadcast_groups (409 when none), at settings.broadcast_priority, in
+    Indonesian and English (the narrative as written). The service drafts, submits and sends as its own principal;
+    when Broadcast's policy wants an approval it is given with the publisher's token. The publication records sent,
+    awaiting_approval (Broadcast did not accept the approval) or failed (broadcast_unavailable, broadcast_refused); the
+    last two are retryable through deliveries/retry. GET /v1/reports/{id}/deliveries folds in Broadcast's
+    per-recipient states.
+
+    Every resource carries its full name, such as //obslog.kaldera.io/reports/rpt-1. Routes marked x-permission
+    need that permission on the platform. The actor of every change is the caller, read from the token.
+
+    Errors are JSON: {"error": "..."}. 400 is a body that is not a JSON object; 422 a field or rule.
+servers:
+  - url: https://platform.kaldera.internal/api/obslog
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Volcano: { name: volcano, in: query, schema: { type: string } }
+    From: { name: from, in: query, schema: { type: string, format: date-time } }
+    To: { name: to, in: query, schema: { type: string, format: date-time } }
+  responses:
+    BadRequest: { description: The body is not a JSON object., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Invalid: { description: A field or rule is broken., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: Not allowed., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Duplicate:
+      description: The resource exists already.
+      content: { application/json: { schema: { type: object, required: [error, existing_id], properties: { error: { type: string }, existing_id: { type: string } } } } }
+    NoContent: { description: Done. }
+    Report: { description: The report with its data and history., content: { application/json: { schema: { $ref: "#/components/schemas/Report" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    ResourceName: { type: string, description: "A resource's full name, //obslog.kaldera.io/<collection>/<id>." }
+    NullableTime: { oneOf: [{ type: string, format: date-time }, { type: "null" }] }
+    NullableNumber: { oneOf: [{ type: number }, { type: "null" }] }
+    Direction: { type: string, enum: [N, NE, E, SE, S, SW, W, NW] }
+    Volcano:
+      type: object
+      properties: { id: { type: string }, display_name: { type: string }, timezone: { type: string } }
+    PostInput:
+      type: object
+      properties:
+        volcano: { type: string }
+        display_name: { type: string, maxLength: 80 }
+        lat: { $ref: "#/components/schemas/NullableNumber" }
+        lon: { $ref: "#/components/schemas/NullableNumber" }
+        elevation_m: { $ref: "#/components/schemas/NullableNumber" }
+        view_azimuth_deg: { type: number, minimum: 0, exclusiveMaximum: 360, description: Bearing from the post to the summit. }
+        distance_km: { $ref: "#/components/schemas/NullableNumber" }
+        camera_sid: { type: string }
+        active: { type: boolean }
+        notes: { type: string, maxLength: 2000 }
+    Post:
+      allOf:
+        - { $ref: "#/components/schemas/PostInput" }
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            sample: { type: boolean, description: Written by the dev seed; not a real post. }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+            updated_by: { type: string }
+            current_shift: { oneOf: [{ $ref: "#/components/schemas/Shift" }, { type: "null" }], description: In the post list and a single post. }
+    Shift:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        post_id: { type: string }
+        volcano: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        status: { type: string, enum: [open, signed] }
+        observers: { type: array, items: { type: string } }
+        entry_count: { type: integer }
+        opened_at: { type: string, format: date-time }
+        signed_by: { type: string }
+        signed_at: { $ref: "#/components/schemas/NullableTime" }
+        sign_comment: { type: string }
+        entries: { type: array, items: { $ref: "#/components/schemas/Entry" }, description: Only on a single shift, oldest first. }
+    Plume:
+      type: object
+      properties:
+        observed: { type: boolean }
+        colour: { type: string, enum: ["", white, grey, dark_grey, black] }
+        intensity: { type: string, enum: ["", thin, moderate, thick] }
+        height_m: { $ref: "#/components/schemas/NullableNumber" }
+        drift: { type: string, enum: ["", N, NE, E, SE, S, SW, W, NW, vertical] }
+    Activity:
+      type: object
+      required: [kind, direction]
+      properties:
+        kind: { type: string, enum: [avalanche, rockfall, pyroclastic_flow] }
+        direction: { $ref: "#/components/schemas/Direction" }
+        runout_m: { $ref: "#/components/schemas/NullableNumber" }
+        count: { type: integer, minimum: 1, maximum: 500, default: 1 }
+        place: { type: string, maxLength: 80 }
+    Frame:
+      type: object
+      required: [sid, sha256, start]
+      properties: { sid: { type: string }, sha256: { type: string }, start: { type: string }, station: { type: string } }
+    EntryInput:
+      type: object
+      properties:
+        post_id: { type: string, description: Required on create; an entry stays at its post. }
+        observed_at: { type: string, format: date-time }
+        weather: { type: string, enum: [clear, partly_cloudy, overcast, fog, drizzle, rain, heavy_rain, storm] }
+        visibility: { type: string, enum: [good, moderate, poor, nil] }
+        visibility_km: { $ref: "#/components/schemas/NullableNumber" }
+        summit: { type: string, enum: [clear, partly_covered, covered] }
+        plume: { $ref: "#/components/schemas/Plume" }
+        activity: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/Activity" } }
+        incandescence: { type: string, enum: [none, weak, moderate, strong], default: none }
+        sounds: { type: array, items: { type: string, enum: [rumble, booming, explosion, roar] } }
+        notes: { type: string, maxLength: 2000 }
+        frames: { type: array, maxItems: 6, items: { $ref: "#/components/schemas/Frame" } }
+    Entry:
+      allOf:
+        - { $ref: "#/components/schemas/EntryInput" }
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            shift_id: { type: string }
+            volcano: { type: string }
+            signed: { type: boolean, description: The shift was signed; the entry is frozen. }
+            created_by: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_by: { type: string }
+            updated_at: { type: string, format: date-time }
+    Settings:
+      type: object
+      properties:
+        shift_hours: { type: integer, enum: [4, 6, 8, 12, 24] }
+        shift_start_hour: { type: integer, minimum: 0, maximum: 23 }
+        broadcast_groups: { type: array, maxItems: 50, items: { type: string }, description: Broadcast group ids a signed report is published to. }
+        broadcast_priority: { type: string, enum: [routine, advisory], description: "A warning needs a CAP alert, which a periodic report is not." }
+        updated_at: { $ref: "#/components/schemas/NullableTime" }
+        updated_by: { type: string }
+    Section:
+      type: object
+      properties:
+        status: { type: string, enum: [ok, unavailable, forbidden, not_configured] }
+        error: { type: string }
+    Snapshot:
+      type: object
+      description: The report's data, frozen with the report when it is signed. Series are per bin.
+      properties:
+        computed_at: { type: string, format: date-time }
+        bin: { type: string, enum: [hour, day] }
+        bins: { type: array, items: { type: string, format: date-time } }
+        seismicity:
+          allOf:
+            - { $ref: "#/components/schemas/Section" }
+            - type: object
+              properties:
+                types: { type: array, items: { type: string } }
+                counts: { type: object, additionalProperties: { type: array, items: { type: number } } }
+                total: { type: array, items: { type: number } }
+                totals: { type: object, additionalProperties: { type: integer } }
+                events: { type: integer }
+                energy_j: { type: number }
+        rsam:
+          allOf:
+            - { $ref: "#/components/schemas/Section" }
+            - type: object
+              properties:
+                stations:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      station: { type: string }
+                      sid: { type: string }
+                      level: { type: array, items: { $ref: "#/components/schemas/NullableNumber" }, description: Median of the bin's low values. }
+                      peak: { type: array, items: { $ref: "#/components/schemas/NullableNumber" } }
+        deformation:
+          allOf:
+            - { $ref: "#/components/schemas/Section" }
+            - type: object
+              properties:
+                window_from: { type: string, format: date-time }
+                window_to: { type: string, format: date-time }
+                baselines:
+                  type: array
+                  description: Largest change first.
+                  items: { type: object, properties: { id: { type: string }, a: { type: string }, b: { type: string }, length_m: { type: number }, change_mm: { type: number }, rate: { type: number }, n_epochs: { type: integer } } }
+                tilt:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      station: { type: string }
+                      t: { type: array, items: { type: string, format: date-time } }
+                      radial: { type: array, items: { $ref: "#/components/schemas/NullableNumber" } }
+                      change_urad: { $ref: "#/components/schemas/NullableNumber" }
+        lahar:
+          allOf:
+            - { $ref: "#/components/schemas/Section" }
+            - type: object
+              properties:
+                rain:
+                  type: array
+                  items: { type: object, properties: { river: { type: string }, display_name: { type: string }, mm: { type: array, items: { $ref: "#/components/schemas/NullableNumber" } }, total_mm: { type: number } } }
+                flow_events:
+                  type: array
+                  items: { type: object, properties: { id: { type: string }, river_id: { type: string }, detected_at: { type: string, format: date-time }, status: { type: string } } }
+                lahars:
+                  type: array
+                  items: { type: object, properties: { id: { type: string }, river_id: { type: string }, started_at: { type: string, format: date-time }, ended_at: { $ref: "#/components/schemas/NullableTime" }, furthest_km: { $ref: "#/components/schemas/NullableNumber" }, volume_m3: { $ref: "#/components/schemas/NullableNumber" } } }
+        aviation:
+          allOf:
+            - { $ref: "#/components/schemas/Section" }
+            - type: object
+              properties:
+                notices:
+                  type: array
+                  items: { type: object, properties: { id: { type: string }, number: { type: [string, "null"] }, sent_at: { $ref: "#/components/schemas/NullableTime" }, current_code: { type: string }, previous_code: { type: [string, "null"] }, cloud_height_m: { $ref: "#/components/schemas/NullableNumber" } } }
+        observations:
+          allOf:
+            - { $ref: "#/components/schemas/Section" }
+            - type: object
+              properties:
+                entries: { type: integer }
+                posts: { type: array, items: { type: string } }
+                plume_height_m: { type: array, items: { $ref: "#/components/schemas/NullableNumber" }, description: Highest plume above the summit per bin. }
+                events: { type: array, items: { type: integer }, description: Avalanches, rockfalls and flows seen per bin. }
+                incandescence: { type: array, items: { type: integer }, description: "Strongest glow per bin: 0 none, 1 weak, 2 moderate, 3 strong." }
+                max_runout_m: { $ref: "#/components/schemas/NullableNumber" }
+                by_direction:
+                  type: array
+                  items: { type: object, properties: { direction: { $ref: "#/components/schemas/Direction" }, count: { type: integer }, max_runout_m: { $ref: "#/components/schemas/NullableNumber" } } }
+                summit_seen: { type: integer }
+                shifts: { type: integer }
+                shifts_signed: { type: integer }
+                items: { type: array, maxItems: 300, items: { type: object, description: "An entry as the report keeps it: id, post_id, observed_at, summit, plume, activity, incandescence, sounds, notes, frames." } }
+        level:
+          allOf:
+            - { $ref: "#/components/schemas/Section" }
+            - type: object
+              properties:
+                at_start: { type: [string, "null"] }
+                at_end: { type: [string, "null"] }
+                changes: { type: array, items: { type: object, properties: { level: { type: string }, previous: { type: [string, "null"] }, at: { type: string, format: date-time } } } }
+                assessments:
+                  type: array
+                  items: { type: object, properties: { id: { type: string }, kind: { type: string }, level: { type: [string, "null"] }, period_start: { type: string, format: date-time }, period_end: { type: string, format: date-time }, published_at: { $ref: "#/components/schemas/NullableTime" }, summary_en: { type: string }, summary_id: { type: string } } }
+    Publication:
+      type: object
+      properties:
+        report_id: { type: string }
+        status: { type: string, enum: [pending, sent, awaiting_approval, failed] }
+        broadcast_id: { type: [string, "null"] }
+        groups: { type: array, items: { type: string } }
+        reason: { type: string }
+        retryable: { type: boolean }
+        published_by: { type: string }
+        published_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        totals: { type: object, properties: { total: { type: integer }, delivered: { type: integer }, pending: { type: integer }, failed: { type: integer } } }
+        events: { type: array, items: { type: object, properties: { at: { type: string, format: date-time }, status: { type: string }, detail: { type: string } } } }
+    Report:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        volcano: { type: string }
+        volcano_name: { type: string }
+        kind: { type: string, enum: [six_hourly, daily, weekly, monthly] }
+        period_start: { type: string, format: date-time }
+        period_end: { type: string, format: date-time }
+        timezone: { type: string }
+        version: { type: integer }
+        corrects: { type: [string, "null"] }
+        correction_note: { type: string }
+        corrected_by: { type: [string, "null"] }
+        status: { type: string, enum: [draft, submitted, signed] }
+        narrative: { type: string }
+        recommendations: { type: string }
+        data: { $ref: "#/components/schemas/Snapshot", description: Only on a single report. }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        submitted_by: { type: string }
+        submitted_at: { $ref: "#/components/schemas/NullableTime" }
+        signed_by: { type: string }
+        signed_at: { $ref: "#/components/schemas/NullableTime" }
+        return_comment: { type: string }
+        publication: { oneOf: [{ $ref: "#/components/schemas/Publication" }, { type: "null" }] }
+        history:
+          type: array
+          description: Only on a single report, oldest first.
+          items: { type: object, properties: { at: { type: string, format: date-time }, by: { type: string }, action: { type: string }, comment: { type: string } } }
+    Comment:
+      type: object
+      properties: { comment: { type: string, maxLength: 2000 } }
+paths:
+  /v1/volcanoes:
+    get:
+      operationId: listVolcanoes
+      x-permission: obslog.reports.read
+      summary: The volcanoes the events service knows, with their time zones, and any other volcano a post names
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { volcanoes: { type: array, items: { $ref: "#/components/schemas/Volcano" } }, source_error: { type: string } } } } } }
+  /v1/settings:
+    get:
+      operationId: getSettings
+      x-permission: obslog.reports.read
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+    put:
+      operationId: updateSettings
+      x-permission: obslog.posts.update
+      summary: Shift length and start, and where and how signed reports are published
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/posts:
+    get:
+      operationId: listPosts
+      x-permission: obslog.log.read
+      summary: Observation posts, by name, with their current shift
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { posts: { type: array, items: { $ref: "#/components/schemas/Post" } } } } } } }
+    post:
+      operationId: createPost
+      x-permission: obslog.posts.update
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PostInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/posts/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getPost
+      x-permission: obslog.log.read
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updatePost
+      x-permission: obslog.posts.update
+      summary: Change the fields given
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PostInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deletePost
+      x-permission: obslog.posts.update
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/shifts:
+    get:
+      operationId: listShifts
+      x-permission: obslog.log.read
+      summary: Shifts, newest first
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: post, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [open, signed] } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { shifts: { type: array, items: { $ref: "#/components/schemas/Shift" } } } } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/shifts/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getShift
+      x-permission: obslog.log.read
+      summary: One shift with its entries
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Shift" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/shifts/{id}/sign:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: signShift
+      x-permission: obslog.log.write
+      summary: Sign the shift, freezing it and its entries
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
+      responses:
+        "200": { description: The signed shift with its entries., content: { application/json: { schema: { $ref: "#/components/schemas/Shift" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/entries:
+    get:
+      operationId: listEntries
+      x-permission: obslog.log.read
+      summary: Entries, newest first
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: post, in: query, schema: { type: string } }
+        - { name: shift, in: query, schema: { type: string } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { entries: { type: array, items: { $ref: "#/components/schemas/Entry" } } } } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+    post:
+      operationId: createEntry
+      x-permission: obslog.log.write
+      summary: Record an observation in the post's shift for its time
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EntryInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/entries/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getEntry
+      x-permission: obslog.log.read
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateEntry
+      x-permission: obslog.log.write
+      summary: Change the fields given while the shift is open; a new time may move the entry to another open shift
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EntryInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteEntry
+      x-permission: obslog.log.write
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/reports:
+    get:
+      operationId: listReports
+      x-permission: obslog.reports.read
+      summary: Reports without their data, newest period first (versions of a period newest first)
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: kind, in: query, schema: { type: string, enum: [six_hourly, daily, weekly, monthly] } }
+        - { name: status, in: query, description: Comma-separated statuses., schema: { type: string } }
+        - { name: from, in: query, description: Only periods ending after., schema: { type: string, format: date-time } }
+        - { name: to, in: query, description: Only periods starting before., schema: { type: string, format: date-time } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { reports: { type: array, items: { $ref: "#/components/schemas/Report" } }, total: { type: integer } } } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+    post:
+      operationId: createReport
+      x-permission: obslog.reports.write
+      summary: Draft a report for a period, its data read from the owning services
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [volcano, kind, period_start]
+              properties:
+                volcano: { type: string }
+                kind: { type: string, enum: [six_hourly, daily, weekly, monthly] }
+                period_start: { type: string, format: date, description: The local date (YYYY-MM-DD). }
+                slot: { type: integer, minimum: 0, maximum: 3, description: "six_hourly only: 0 for 00–06 local, 1 for 06–12, 2 for 12–18, 3 for 18–24." }
+      responses:
+        "201": { $ref: "#/components/responses/Report" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Duplicate" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/reports/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getReport
+      x-permission: obslog.reports.read
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateReport
+      x-permission: obslog.reports.write
+      summary: Write a draft's narrative, recommendations and (for a correction) its note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                narrative: { type: string, maxLength: 20000 }
+                recommendations: { type: string, maxLength: 20000 }
+                correction_note: { type: string, maxLength: 2000 }
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteReport
+      x-permission: obslog.reports.write
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/reports/{id}/refresh:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: refreshReport
+      x-permission: obslog.reports.write
+      summary: Re-read a draft's data from the owning services
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/reports/{id}/submit:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: submitReport
+      x-permission: obslog.reports.write
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/reports/{id}/return:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: returnReport
+      x-permission: obslog.reports.sign
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/reports/{id}/sign:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: signReport
+      x-permission: obslog.reports.sign
+      summary: Sign a submitted report (a second person); it becomes immutable
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/reports/{id}/correct:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: correctReport
+      x-permission: obslog.reports.write
+      summary: Start a correction of a signed report as a new draft version
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [note], properties: { note: { type: string, maxLength: 2000 } } } } }
+      responses:
+        "201": { $ref: "#/components/responses/Report" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Duplicate" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/reports/{id}/publish:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: publishReport
+      x-permission: obslog.reports.publish
+      summary: Publish a signed report through Broadcast
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/reports/{id}/deliveries:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getDeliveries
+      x-permission: obslog.reports.read
+      summary: The publication and Broadcast's per-recipient states
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  publication: { oneOf: [{ $ref: "#/components/schemas/Publication" }, { type: "null" }] }
+                  recipients:
+                    type: array
+                    items: { type: object, properties: { contact_id: { type: string }, channel: { type: string }, status: { type: string }, reason: { type: string } } }
+                  broadcast_status: { type: string, description: "The broadcast's state in Broadcast, e.g. scheduled while its quiet hours hold a routine message; empty when unknown." }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/reports/{id}/deliveries/retry:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: retryPublication
+      x-permission: obslog.reports.publish
+      summary: Hand a failed or unapproved publication to Broadcast again
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }

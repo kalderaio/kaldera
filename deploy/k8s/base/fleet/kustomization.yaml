@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# The release private key is never in the cluster: builds are signed offline (fleet release sign).
+resources:
+- migrate-job.yaml
+- workload.yaml

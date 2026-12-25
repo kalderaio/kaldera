@@ -1,0 +1,18 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaUser
+metadata:
+  name: mirror-national
+  labels:
+    strimzi.io/cluster: kaldera
+spec:
+  authentication:
+    type: tls
+  authorization:
+    type: simple
+    acls:
+      - resource: { type: topic, name: resource.events., patternType: prefix }
+        operations: [Read, Describe, DescribeConfigs]
+      - resource: { type: group, name: mirrormaker2-, patternType: prefix }
+        operations: [Read, Describe]
+      - resource: { type: cluster }
+        operations: [Describe]

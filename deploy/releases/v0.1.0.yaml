@@ -1,0 +1,49 @@
+# Platform release 0.1.0, planned: not built yet, so no digests.
+# Harbor holds them at harbor.local/kaldera/<name>:<built_in>; the component in v0.1.0/ pins a site to them.
+version: "0.1.0"
+commit: ""
+source: ""
+images:
+  - { name: access, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: alarms, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: asl, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: assistant, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: aviation, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: broadcast, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: classifier, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: console, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: dataapi, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: deformation, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: detector, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: device, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: events, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: fdsnws, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: federate, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: fleet, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: forecast, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: gas, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: health, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: iam, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: infrasound, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: ingest, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: lahar, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: live, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: locator, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: logs, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: magnitude, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: mlpicker, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: momenttensor, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: notebook, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: notebook-hub, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: obslog, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: planner, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: projector, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: qc, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: registry, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: rsam, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: seedlink, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: similarity, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: spectral, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: thermal, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: twin, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: wavearchive, digest: "", inputs: "", built_in: "0.1.0", carried: false }

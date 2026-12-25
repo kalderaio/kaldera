@@ -1,0 +1,94 @@
+# Every third-party image and chart, mirrored into Harbor. mirror.sh refuses to run while any entry is unpinned.
+images:
+  - { upstream: registry.k8s.io/kube-apiserver, tag: "" }
+  - { upstream: registry.k8s.io/kube-controller-manager, tag: "" }
+  - { upstream: registry.k8s.io/kube-scheduler, tag: "" }
+  - { upstream: registry.k8s.io/kube-proxy, tag: "" }
+  - { upstream: registry.k8s.io/etcd, tag: "" }
+  - { upstream: registry.k8s.io/coredns/coredns, tag: "" }
+  - { upstream: registry.k8s.io/pause, tag: "" }
+  - { upstream: ghcr.io/kube-vip/kube-vip, tag: "" }
+  # Pod network (to use Calico, add its images instead)
+  - { upstream: quay.io/cilium/cilium, tag: "" }
+  - { upstream: quay.io/cilium/operator-generic, tag: "" }
+  - { upstream: quay.io/cilium/cilium-envoy, tag: "" }
+  - { upstream: quay.io/cilium/hubble-relay, tag: "" }
+  - { upstream: quay.io/metallb/controller, tag: "" }
+  - { upstream: quay.io/metallb/speaker, tag: "" }
+  - { upstream: quay.io/jetstack/cert-manager-controller, tag: "" }
+  - { upstream: quay.io/jetstack/cert-manager-webhook, tag: "" }
+  - { upstream: quay.io/jetstack/cert-manager-cainjector, tag: "" }
+  - { upstream: docker.io/rook/ceph, tag: "" }
+  - { upstream: quay.io/ceph/ceph, tag: "" }
+  - { upstream: quay.io/strimzi/operator, tag: "" }
+  - { upstream: quay.io/strimzi/kafka, tag: "" }
+  - { upstream: ghcr.io/cloudnative-pg/cloudnative-pg, tag: "" }
+  - { upstream: ghcr.io/cloudnative-pg/postgresql, tag: "" }
+  - { upstream: docker.io/altinity/clickhouse-operator, tag: "" }
+  - { upstream: docker.io/clickhouse/clickhouse-server, tag: "" }
+  - { upstream: ghcr.io/external-secrets/external-secrets, tag: "" }
+  - { upstream: docker.io/openbao/openbao, tag: "" }
+  - { upstream: registry.k8s.io/ingress-nginx/controller, tag: "" }
+  - { upstream: quay.io/argoproj/argocd, tag: "" }
+  - { upstream: docker.io/nginxinc/nginx-unprivileged, tag: "" }
+  # Live video relay
+  - { upstream: docker.io/bluenviron/mediamtx, tag: "1.21.4" }
+  # Authorization
+  - { upstream: docker.io/openfga/openfga, tag: "v1.22.1" }
+  # Logs
+  - { upstream: docker.io/grafana/loki, tag: "3.7.11" }
+  - { upstream: docker.io/grafana/alloy, tag: "v1.21.3" }
+  - { upstream: quay.io/prometheus-operator/prometheus-config-reloader, tag: "" }
+  # Remote access
+  - { upstream: docker.io/headscale/headscale, tag: "0.29.7" }
+  - { upstream: docker.io/library/golang, tag: "" }
+  - { upstream: docker.io/library/node, tag: "" }
+  - { upstream: docker.io/library/python, tag: "" }
+  - { upstream: gcr.io/distroless/static-debian12, tag: "" }
+  # OpenStack profile
+  - { upstream: registry.k8s.io/provider-os/openstack-cloud-controller-manager, tag: "" }
+  - { upstream: registry.k8s.io/provider-os/cinder-csi-plugin, tag: "" }
+  - { upstream: registry.k8s.io/sig-storage/csi-attacher, tag: "" }
+  - { upstream: registry.k8s.io/sig-storage/csi-provisioner, tag: "" }
+  - { upstream: registry.k8s.io/sig-storage/csi-resizer, tag: "" }
+  - { upstream: registry.k8s.io/sig-storage/csi-snapshotter, tag: "" }
+  - { upstream: registry.k8s.io/sig-storage/csi-node-driver-registrar, tag: "" }
+  - { upstream: registry.k8s.io/sig-storage/livenessprobe, tag: "" }
+  - { upstream: registry.k8s.io/cluster-api/cluster-api-controller, tag: "" }
+  - { upstream: registry.k8s.io/cluster-api/kubeadm-bootstrap-controller, tag: "" }
+  - { upstream: registry.k8s.io/cluster-api/kubeadm-control-plane-controller, tag: "" }
+  - { upstream: registry.k8s.io/capi-openstack/capi-openstack-controller, tag: "" }
+  - { upstream: quay.io/orc/openstack-resource-controller, tag: "" }
+  - { upstream: registry.k8s.io/autoscaling/cluster-autoscaler, tag: "" }
+  # Autoscaling
+  - { upstream: registry.k8s.io/metrics-server/metrics-server, tag: "" }
+  - { upstream: ghcr.io/kedacore/keda, tag: "" }
+  - { upstream: ghcr.io/kedacore/keda-metrics-apiserver, tag: "" }
+  - { upstream: ghcr.io/kedacore/keda-admission-webhooks, tag: "" }
+charts:
+  - { repo: https://helm.cilium.io, name: cilium, version: "" }
+  - { repo: https://charts.jetstack.io, name: cert-manager, version: "" }
+  - { repo: https://charts.rook.io/release, name: rook-ceph, version: "" }
+  - { repo: https://strimzi.io/charts, name: strimzi-kafka-operator, version: "" }
+  - { repo: https://cloudnative-pg.github.io/charts, name: cloudnative-pg, version: "" }
+  - { repo: https://docs.altinity.com/clickhouse-operator, name: altinity-clickhouse-operator, version: "" }
+  - { repo: https://charts.external-secrets.io, name: external-secrets, version: "" }
+  - { repo: https://openbao.github.io/openbao-helm, name: openbao, version: "" }
+  - { repo: https://metallb.github.io/metallb, name: metallb, version: "" }
+  - { repo: https://kubernetes.github.io/ingress-nginx, name: ingress-nginx, version: "" }
+  - { repo: https://argoproj.github.io/argo-helm, name: argo-cd, version: "" }
+  - { repo: https://grafana.github.io/helm-charts, name: loki, version: "" }
+  - { repo: https://grafana.github.io/helm-charts, name: alloy, version: "" }
+  - { repo: https://kubernetes.github.io/cloud-provider-openstack, name: openstack-cloud-controller-manager, version: "" }
+  - { repo: https://kubernetes.github.io/cloud-provider-openstack, name: openstack-cinder-csi, version: "" }
+  - { repo: https://kubernetes-sigs.github.io/metrics-server, name: metrics-server, version: "" }
+  - { repo: https://kedacore.github.io/charts, name: keda, version: "" }
+# Release manifests for Cluster API, pushed to Harbor as OCI artifacts. {version} is the pinned version.
+manifests:
+  - { name: cluster-api-core, url: "https://github.com/kubernetes-sigs/cluster-api/releases/download/{version}/core-components.yaml", version: "" }
+  - { name: cluster-api-bootstrap-kubeadm, url: "https://github.com/kubernetes-sigs/cluster-api/releases/download/{version}/bootstrap-components.yaml", version: "" }
+  - { name: cluster-api-control-plane-kubeadm, url: "https://github.com/kubernetes-sigs/cluster-api/releases/download/{version}/control-plane-components.yaml", version: "" }
+  - { name: cluster-api-metadata, url: "https://github.com/kubernetes-sigs/cluster-api/releases/download/{version}/metadata.yaml", version: "" }
+  - { name: capo-infrastructure, url: "https://github.com/kubernetes-sigs/cluster-api-provider-openstack/releases/download/{version}/infrastructure-components.yaml", version: "" }
+  - { name: capo-metadata, url: "https://github.com/kubernetes-sigs/cluster-api-provider-openstack/releases/download/{version}/metadata.yaml", version: "" }
+  - { name: orc, url: "https://github.com/k-orc/openstack-resource-controller/releases/download/{version}/install.yaml", version: "" }

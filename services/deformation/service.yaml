@@ -1,0 +1,13 @@
+name: deformation
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  segments: { stream: "FDSN:{net}_{station}_GN_R_Y_X" } # hourly RINEX 3 from each GNSS receiver
+  observations: { channels: [tilt-x, tilt-y, tilt-temperature] } # 1 Hz tilt and the sensor's temperature
+  registry: { network: true } # station and site positions, manual EDM readings
+outputs:
+  http: { port: 8113, api: contracts/openapi/deformation.yaml }
+permissions: [registry.network.read, dataapi.observations.read, dataapi.segments.read]
+freshness: 26h

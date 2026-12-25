@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package kaldera.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/kalderaio/kaldera/contracts/go/gen/kaldera/v1;kalderav1";
+
+// Observation is one measured value from one channel. It is the canonical
+// record for low-rate telemetry; waveforms travel as miniSEED blocks instead.
+// Mirrors wire.Observation; (station_id, channel_id, seq) identifies it.
+message Observation {
+  reserved 8;
+  reserved "calibration_id";
+
+  string station_id = 1;
+  string channel_id = 2;
+  uint64 seq = 3;                       // per-channel and strictly increasing: a missing seq is a gap, a repeat a duplicate
+  google.protobuf.Timestamp time = 4;   // GPS- or NTP-disciplined
+  double value = 5;
+  string unit = 6;                      // UCUM code, e.g. "mm", "degC", "V"
+  uint32 quality = 7;                   // bit flags
+}
+
+// ObservationBatch is what the edge uplink sends to the ingest front door
+// (POST /v1/batches). Mirrors wire.Batch. Items may repeat after a retry; the
+// store deduplicates.
+message ObservationBatch {
+  reserved 2;
+  reserved "batch_seq";
+
+  string station_id = 1;
+  repeated Observation items = 3;
+  string batch_id = 4;                  // chosen by the agent, for tracing retries
+}
+
+// BatchResult is the ingest response to a batch or an upload. Mirrors wire.BatchResult.
+message BatchResult {
+  int64 accepted = 1;
+  int64 rejected = 2;                   // dead-lettered, not lost
+}

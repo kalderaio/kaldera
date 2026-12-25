@@ -1,0 +1,121 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kaldera-platform
+
+resources:
+  - namespace.yaml
+  - network-policies
+  # Device mTLS
+  - pki
+  # Authorization and identity
+  - openfga
+  - iam
+  # Data path
+  - ingest
+  - wavearchive
+  - fdsnws
+  - seedlink
+  # Stream quality
+  - qc
+  - health
+  # Telemetry path
+  - projector
+  - dataapi
+  - device
+  # Registry and applications
+  - registry
+  - rsam
+  - spectral
+  - notebooks
+  # Events
+  - events
+  - magnitude
+  - classifier
+  - locator
+  - detector
+  - mlpicker
+  # Live video
+  - live
+  - live-relay
+  - fleet
+  - logs
+  - access
+  - planner
+  - deformation
+  - twin
+  - broadcast
+  - aviation
+  - lahar
+  - obslog
+  - alarms
+  - gas
+  - similarity
+  - momenttensor
+  - asl
+  - forecast
+  - infrasound
+  - thermal
+  - assistant
+  - console
+  - leader-election
+  - autoscaling
+
+patches:
+  # Spread replicas over nodes
+  - target: { kind: Deployment }
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: any }
+      spec:
+        template:
+          spec:
+            topologySpreadConstraints:
+              - maxSkew: 1
+                topologyKey: kubernetes.io/hostname
+                whenUnsatisfiable: ScheduleAnyway
+                labelSelector: { matchExpressions: [{ key: app.kubernetes.io/name, operator: Exists }] }
+                matchLabelKeys: [app.kubernetes.io/name]
+  - target: { kind: Deployment }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: AUTH_REVOCATIONS_URL, value: "http://iam/v1/revocations" }
+  - target: { kind: StatefulSet }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: AUTH_REVOCATIONS_URL, value: "http://iam/v1/revocations" }
+# Services that check app tokens list external apps with the service:apps-reader token.
+  - target: { kind: "(Deployment|StatefulSet)", name: "^(access|dataapi|device|events|fdsnws|fleet|health|ingest|live|logs|qc|registry|seedlink|wavearchive)$" }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: AUTHZ_APPS_URL, value: "http://iam" }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: AUTHZ_APPS_TOKEN_FILE, value: /var/run/secrets/iam-apps/token }
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: { name: iam-apps-token, mountPath: /var/run/secrets/iam-apps, readOnly: true }
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: { name: iam-apps-token, secret: { secretName: iam-apps-reader-token, defaultMode: 288 } }
+  # Sync waves within the platform, after the PreSync migrations: OpenFGA (-2), then the authorization model and IAM
+  # (-1), then the data path and the registry it reads its inventory from (0), then every application (1).
+  - target: { kind: Deployment, labelSelector: "app.kubernetes.io/name in (iam)" }
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: any, annotations: { argocd.argoproj.io/sync-wave: "-1" } }
+  - target: { kind: Deployment, labelSelector: "app.kubernetes.io/name in (registry,ingest,projector,wavearchive,seedlink,fdsnws,dataapi)" }
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: any, annotations: { argocd.argoproj.io/sync-wave: "0" } }
+  - target: { kind: Deployment, labelSelector: "app.kubernetes.io/name notin (openfga,iam,registry,ingest,projector,wavearchive,seedlink,fdsnws,dataapi)" }
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: any, annotations: { argocd.argoproj.io/sync-wave: "1" } }

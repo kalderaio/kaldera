@@ -1,0 +1,28 @@
+{
+ "result": {
+  "cite": "c1",
+  "correction_note": "",
+  "created_by": "user:obs@example.org",
+  "id": "r1",
+  "kind": "daily",
+  "name": "reports/r1",
+  "narrative": {
+   "author": "user:obs@example.org",
+   "cut": true,
+   "source": "obslog_get_report narrative of r1",
+   "untrusted_text": "Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was steady. Activity was "
+  },
+  "period_end": "2026-12-19T00:00:00Z",
+  "period_start": "2026-12-18T00:00:00Z",
+  "recommendations": {
+   "author": "user:obs@example.org",
+   "source": "obslog_get_report recommendations of r1",
+   "untrusted_text": "Keep the 3 km zone."
+  },
+  "return_comment": "",
+  "status": "draft",
+  "volcano": "v1",
+  "volcano_name": "Volcano One"
+ },
+ "tool": "obslog_get_report"
+}

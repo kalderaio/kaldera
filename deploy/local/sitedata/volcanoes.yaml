@@ -1,0 +1,262 @@
+area: volcanoes
+kind: events.volcanoes
+scopes:
+  volcano1:
+    alerts:
+      rules:
+        - display_name: VT swarm
+          id: vt-swarm
+          measure: count
+          severity: warning
+          threshold: 5
+          types:
+            - VTA
+            - VTB
+          window_s: 3600
+        - display_name: Automatic detections
+          id: detections
+          measure: count
+          severity: info
+          threshold: 15
+          types:
+            - AUTO
+          window_s: 3600
+        - display_name: Daily seismic energy
+          id: energy-day
+          measure: energy_j
+          severity: warning
+          threshold: 5e+09
+          types:
+            - VTA
+            - VTB
+            - MP
+          window_s: 86400
+        - display_name: Pyroclastic density current
+          id: pdc
+          measure: count
+          severity: critical
+          threshold: 1
+          types:
+            - AWANPANAS
+          window_s: 600
+    asl:
+      band_hz:
+        - 5
+        - 10
+      channel: HHZ
+      dr:
+        alarm_cm2: 2
+        alarm_minutes: 10
+        enabled: true
+      enabled: true
+      grid:
+        half_width_km: 6
+        spacing_m: 120
+      lag_s: 120
+      min_stations: 4
+      q: 50
+      site_factors: {}
+      speed_km_s: 1.5
+      stations: []
+      step_s: 60
+      wave: surface
+      window_s: 60
+    classification:
+      lag_s: 60
+      mapping:
+        hybrid: MP
+        lp: LF
+        pyroclastic_flow: AWANPANAS
+        rockfall: ROCKFALL
+        tectonic: TECT
+        tremor: TREMOR
+        vt: VTB
+      mode: rules
+    detector:
+      band_hz:
+        - 1
+        - 15
+      channel: HHZ
+      enabled: true
+      lta_s: 30
+      min_stations: 3
+      sta_s: 1
+      trigger_off: 1.5
+      trigger_on: 3.5
+    display_name: Volcano 1
+    location:
+      corrections:
+        enabled: false
+      max_depth_km: 15
+      method: nonlinloc
+      model:
+        calibrated: false
+        layers:
+          - top_km: -3
+            vp_km_s: 2.5
+            vp_vs: 1.73
+          - top_km: -1.5
+            vp_km_s: 3.2
+            vp_vs: 1.73
+          - top_km: 0
+            vp_km_s: 4
+            vp_vs: 1.73
+          - top_km: 2
+            vp_km_s: 5
+            vp_vs: 1.73
+          - top_km: 4
+            vp_km_s: 5.6
+            vp_vs: 1.73
+          - top_km: 8
+            vp_km_s: 6
+            vp_vs: 1.73
+          - top_km: 14
+            vp_km_s: 6.5
+            vp_vs: 1.73
+        name: generic-andesitic
+        version: 1
+      preference:
+        - manual
+        - relocated
+        - absolute
+        - homogeneous
+      radius_km: 10
+      relocation:
+        bootstrap: 30
+        filter_hz:
+          - 2
+          - 15
+        max_neighbours: 20
+        max_pair_km: 2
+        min_cc: 0.7
+        p_window_s:
+          - -0.1
+          - 0.4
+        s_window_s:
+          - -0.2
+          - 0.8
+      search:
+        grid_km: 0.1
+        timeout_s: 60
+      summit:
+        elevation_m: 2930
+        lat: -7.5407
+        lon: 100.4457
+      vp_km_s: 2.5
+      vp_vs: 1.73
+    magnitude:
+      md:
+        a: -0.87
+        b: 2
+        c: 0.0035
+        calibrated: false
+        k: 2
+        max_s: 300
+        note: Lee, Bennett and Meagher (1972) general coefficients; uncalibrated for this volcano
+      ml_constant: 1.4
+      order:
+        - ML
+        - Md
+      pre_filter:
+        - 0.5
+        - 1
+        - 45
+        - 50
+      streams:
+        - FDSN:XX_ST01_00_H_H_Z
+        - FDSN:XX_ST02_00_H_H_Z
+        - FDSN:XX_ST03_00_H_H_Z
+        - FDSN:XX_ST04_00_H_H_Z
+        - FDSN:XX_ST05_00_H_H_Z
+        - FDSN:XX_ST06_00_H_H_Z
+      types:
+        - VTA
+        - VTB
+        - MP
+        - LF
+        - TECT
+      water_level: 60
+    mlpicker:
+      channels: HH?
+      enabled: true
+      min_stations: 3
+    noise:
+      band_hz:
+        - 0.5
+        - 2
+      channel: HHZ
+      coda_s:
+        - 5
+        - 25
+      enabled: true
+      lookback_days: 14
+      max_lag_s: 30
+      max_stretch: 0.02
+      pairs:
+        - XX.ST01-XX.ST02
+        - XX.ST01-XX.ST03
+        - XX.ST02-XX.ST03
+        - XX.ST01
+      reference_days: 0
+      stack_days: 5
+    rsam:
+      enabled: true
+      input_channel: HHZ
+      lag_s: 90
+    similarity:
+      alarm:
+        baseline_days: 7
+        factor: 4
+        min_events: 5
+        window_h: 6
+      band_hz:
+        - 2
+        - 10
+      cc_threshold: 0.8
+      channel: HHZ
+      enabled: true
+      lookback_days: 30
+      match:
+        lag_s: 120
+        mad_multiplier: 9
+        min_stations: 2
+      max_lag_s: 0.5
+      min_stations: 2
+      phase: P
+      post_s: 4
+      pre_s: 0.5
+      stations:
+        - XX.ST01
+        - XX.ST02
+        - XX.ST03
+        - XX.ST04
+    spectral:
+      dsar:
+        denominator:
+          - 8
+          - 16
+        numerator:
+          - 4.5
+          - 8
+      enabled: true
+      fi:
+        lower:
+          - 1
+          - 2
+        upper:
+          - 10
+          - 20
+      input_channel: HHZ
+      lag_s: 90
+      ssam:
+        bands: 16
+        high_hz: 25
+        low_hz: 0.25
+    stations:
+      - XX.ST01
+      - XX.ST02
+      - XX.ST03
+      - XX.ST04
+      - XX.ST05
+      - XX.ST06
+    timezone: Asia/Jakarta

@@ -1,0 +1,34 @@
+# Copy to terraform.tfvars (kept out of git) and fill in the data centre's values. No credentials here: they come
+# from clouds.yaml (cloud) or the OS_* environment.
+cloud        = "kaldera"
+cluster_name = "kaldera-office"
+
+# Either an existing provider network and subnet...
+# existing_network_id = "..."
+# existing_subnet_id  = "..."
+# ...or a new tenant network (with a router when external_network_id is set).
+network_cidr    = "10.30.0.0/24"
+allocation_pool = { start = "10.30.0.100", end = "10.30.0.250" }
+dns_nameservers = ["10.20.0.2"]
+
+admin_cidrs = ["10.20.0.0/16"]
+
+cni          = "cilium"
+cni_overhead = 50
+
+image_name           = "ubuntu-2404-kube-v1.33"
+control_plane_flavor = "m1.large"
+worker_flavor        = "m1.2xlarge"
+worker_count         = 3
+availability_zones   = ["az1", "az2", "az3"]
+keypair              = "kaldera-admin"
+
+api_vip_address  = "10.30.0.50"
+octavia_provider = "ovn"
+
+harbor_host     = "harbor.local"
+internal_ca_pem = <<-EOT
+  -----BEGIN CERTIFICATE-----
+  (the internal CA certificate)
+  -----END CERTIFICATE-----
+EOT

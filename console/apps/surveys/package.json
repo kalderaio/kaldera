@@ -1,0 +1,18 @@
+{
+  "name": "@kalderaio/app-surveys",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Survey campaigns, processed datasets and manual readings.",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@kalderaio/app-sdk": "0.1.0",
+    "@kalderaio/sdk": "0.1.0",
+    "@kalderaio/ui": "0.1.0",
+    "react": "^19.3.1",
+    "@kalderaio/registry": "0.1.0"
+  }
+}

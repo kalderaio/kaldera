@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: data
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "0" }
+spec:
+  project: kaldera
+  source: { repoURL: https://forgejo.office.kaldera.lan/kaldera/kaldera.git, targetRevision: main, path: deploy/data }
+  destination: { server: https://kubernetes.default.svc, namespace: kaldera-data }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

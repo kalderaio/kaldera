@@ -1,0 +1,73 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# National region (id-nat1): the same platform plus federation.
+# Secret federation-remotes: remotes.json {"<region>": {"url", "token"}} and ca.crt. Secret federate-registry-token:
+# token, of a principal with registry.inventory.update (federate-inventory writes the regions' stations).
+namespace: kaldera-platform
+
+resources:
+  - ../../base
+  - federation.yaml
+  - camera-egress.yaml
+
+components:
+  # The platform release: change this line to upgrade, revert it to roll back.
+  - ../../../releases/v0.1.0
+  # Crisis mode: uncomment the next line and push; remove it when the surge is over.
+  # - ../../components/crisis
+  # The assistant's model provider (without one it runs off): one of
+  # - ../../components/assistant-claude
+  # - ../../components/assistant-local-llm
+
+labels:
+  - pairs:
+      environment: national
+    includeSelectors: false
+
+configMapGenerator:
+  - name: stream-inventory
+    files: [inventory.json=config/inventory-base.json]
+  - name: registry-seed
+    files: [config/network.json]
+  - name: health-config
+    files: [config/health.json]
+  - name: camera-retention
+    files: [config/camera-retention.json]
+
+patches:
+  - target: { kind: Deployment, name: registry }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: REGISTRY_REGION, value: id-nat1 }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: REGISTRY_REPLICATE_KAFKA, value: "kaldera-kafka-bootstrap.kaldera-streaming.svc:9093" }
+  - target: { kind: Deployment, name: fdsnws }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: FDSNWS_REGION, value: id-nat1 }
+  - target: { kind: Deployment, name: events }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: EVENTS_REGION, value: id-nat1 }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: FDSNWS_REMOTES, value: /etc/kaldera/federation/remotes.json }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: FDSNWS_REMOTE_CA, value: /etc/kaldera/federation/ca.crt }
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: { name: federation, mountPath: /etc/kaldera/federation, readOnly: true }
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0
+        value: { name: KALDERA_ENV, value: production }
+  - target: { kind: Deployment, name: fdsnws }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: { name: federation, secret: { secretName: federation-remotes, defaultMode: 288 } }

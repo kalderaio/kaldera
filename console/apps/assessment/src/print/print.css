@@ -1,0 +1,40 @@
+/* The printed report: A4, only the report, colours kept (the level's colour carries meaning). */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #assessment-report,
+  #assessment-report * {
+    visibility: visible;
+  }
+  #assessment-report {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 210mm;
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .report-block {
+    break-inside: avoid;
+  }
+}
+
+/* The chart's own theme tokens follow the console theme; on the white page they must stay dark on light. */
+#assessment-report .print-chart .fill-fg-muted,
+#assessment-report .print-chart .fill-fg-subtle {
+  fill: #555;
+}
+#assessment-report .print-chart .stroke-line {
+  stroke: #ddd;
+}

@@ -1,0 +1,104 @@
+openapi: 3.1.0
+info:
+  title: kaldera seedlink API
+  version: 0.1.0
+  description: |
+    The HTTP side of the realtime waveform server. The service's main interface is SeedLink 3.1 and 4
+    over TCP, not described here: port 18000 on the observatory LAN (no authentication), and an optional TLS
+    listener (convention 18500) for other regions that requires "AUTH JWT <token>" and shows only the streams the
+    token's principal may read (seedlink.streams.read: viewer on the stream, its station, volcano or the platform).
+    Access is checked at AUTH and again every minute while the session runs; streams that become unreadable stop.
+
+    GET /v1/live serves the same ring to browsers as Server-Sent Events with a bearer token. GET /v1/stats is
+    unauthenticated.
+servers:
+  - url: https://platform.kaldera.internal
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    LiveRecord:
+      type: object
+      description: The data of one "record" event, the samples of one stored record.
+      properties:
+        seq: { type: integer }
+        sid: { type: string }
+        start: { type: string, format: date-time }
+        sample_rate: { type: number }
+        samples: { type: array, items: { type: integer } }
+paths:
+  /v1/stats:
+    get:
+      operationId: getSeedlinkStats
+      summary: Ring counters
+      security: []
+      responses:
+        "200":
+          description: Counters since start.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  packets_added: { type: integer }
+                  records_rejected: { type: integer }
+                  stations: { type: integer, description: Stations in the ring }
+  /v1/live:
+    get:
+      operationId: streamLive
+      x-permission: seedlink.streams.read
+      summary: Realtime records as Server-Sent Events
+      description: |
+        EventSource cannot send a bearer token, so clients read the stream with fetch. Events:
+
+            event: record   data: LiveRecord JSON
+            event: lost     data: {"packets":N}   the client fell behind the ring; the view has a gap
+            : ping          every 15 s
+
+        At most 200 concurrent feeds per instance (SEEDLINK_LIVE_MAX); a client that cannot take one event in 30 s
+        is dropped. Access is checked again every minute; the feed ends when the caller can no longer read one of
+        its streams.
+      security:
+        - bearer: []
+      parameters:
+        - name: sid
+          in: query
+          required: true
+          description: 1 to 48 FDSN source identifiers; the caller must be able to read every one.
+          style: form
+          explode: true
+          schema: { type: array, items: { type: string }, minItems: 1, maxItems: 48 }
+        - name: backfill
+          in: query
+          description: Seconds of recent data to send first.
+          schema: { type: integer, minimum: 0, maximum: 600, default: 0 }
+      responses:
+        "200":
+          description: The event stream. Cache-Control no-store.
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "400":
+          description: Wrong number of sid parameters, a bad sid, or a bad backfill.
+          content:
+            text/plain:
+              schema: { type: string }
+        "401": { description: No valid bearer token. }
+        "403":
+          description: The caller may not read one of the streams; the message names it.
+          content:
+            text/plain:
+              schema: { type: string }
+        "503":
+          description: Too many live feeds (Retry-After says when to try again), or the authorization service is unavailable.
+          headers:
+            Retry-After:
+              schema: { type: integer }

@@ -1,0 +1,57 @@
+{
+  "kind": "infrasound.arrays",
+  "scopes": {
+    "volcano1": {
+      "arrays": [
+        {
+          "id": "IS-SW",
+          "name": "South-west array (sample, simulated)",
+          "channel": "BDF",
+          "seismic": "XX.ST06..HHZ",
+          "elements": [
+            { "station": "XX.IS01", "lon": 100.4100, "lat": -7.5750, "elevation_m": 1180 },
+            { "station": "XX.IS02", "lon": 100.4114, "lat": -7.5753, "elevation_m": 1172 },
+            { "station": "XX.IS03", "lon": 100.4105, "lat": -7.5736, "elevation_m": 1195 },
+            { "station": "XX.IS04", "lon": 100.4091, "lat": -7.5761, "elevation_m": 1168 },
+            { "station": "XX.IS05", "lon": 100.4103, "lat": -7.5749, "elevation_m": 1181 }
+          ]
+        }
+      ],
+      "processing": { "band_hz": [0.5, 5], "window_s": 30, "step_s": 10, "lag_s": 120 },
+      "detection": { "min_correlation": 0.6, "velocity_m_s": [280, 450], "baz_tolerance_deg": 10, "explosion_min_reduced_pa": 1 },
+      "alarm": { "window_min": 30, "watch_reduced_pa": 5, "warning_reduced_pa": 50 }
+    }
+  },
+  "cameras": [
+    {
+      "sid": "FDSN:XX_ST01_CM_Y_I_V",
+      "volcano": "volcano1",
+      "label": "Crater, visible",
+      "kind": "visible",
+      "baseline": { "x0": 0.35, "y0": 0.5, "x1": 0.65, "y1": 0.5, "search": 0.4 },
+      "distance_m": 1200,
+      "hfov_deg": 50,
+      "rois": [
+        { "id": "flank", "name": "South-east flank", "kind": "rockfall", "x": 0.55, "y": 0.45, "w": 0.2, "h": 0.25 },
+        { "id": "crater", "name": "Crater", "kind": "incandescence", "x": 0.46, "y": 0.3, "w": 0.08, "h": 0.1 }
+      ],
+      "levels": { "change": 25, "min_changed": 0.004, "glow": 120, "min_hot_px": 20 },
+      "profile_every_min": 10,
+      "link_window_s": 60
+    },
+    {
+      "sid": "FDSN:XX_ST01_CM_Y_I_T",
+      "volcano": "volcano1",
+      "label": "Crater, thermal",
+      "kind": "thermal",
+      "baseline": { "x0": 0.35, "y0": 0.5, "x1": 0.65, "y1": 0.5, "search": 0.4 },
+      "sky": "dark",
+      "distance_m": 1200,
+      "hfov_deg": 50,
+      "rois": [{ "id": "dome", "name": "Dome", "kind": "incandescence", "x": 0.44, "y": 0.3, "w": 0.12, "h": 0.12 }],
+      "levels": { "glow": 200, "min_hot_px": 20 },
+      "profile_every_min": 10,
+      "link_window_s": 60
+    }
+  ]
+}

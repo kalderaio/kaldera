@@ -1,0 +1,1116 @@
+openapi: 3.1.0
+info:
+  title: kaldera twin API
+  version: 0.1.0
+  description: |
+    The digital twin of the monitoring network: every station, place, link, power supply, gateway and acquisition
+    computer as one model, with its condition over time, what depends on what, what a failure would take down, and
+    when a wearing condition will cross its limit.
+
+    The twin owns no field data. It reads, as its own service principal and on an interval, the registry (sites,
+    stations, instruments, equipment, links, acquisitions and their change log), the device service (station status,
+    desired and reported state, gateway reports), quality control (stream flags, state of health and its history),
+    health (incidents), the Planner (maintenance visits, task status) and the events service (the catalogue impacts
+    are judged against). It keeps what it derives: a whole snapshot of every node's condition each day and the
+    changes between snapshots, so the state at any time of the kept history (30 days by default, a deployment
+    setting) is the day's snapshot with the later changes applied. A time within the kept history but before the
+    twin's first record has every node unknown (reason not-recorded). Condition now is computed from the sources as
+    they report; a source that does not answer keeps its last reading. With several replicas, one (the Lease holder)
+    records history and fits forecasts; every replica answers reads.
+
+    Dependencies: an edge from A to B means A needs B. A node's edges that share a group are alternatives (any one is
+    enough, such as two gateways carrying the same streams); edges of different groups are all needed. A failure takes
+    down every node that needs it with no alternative left; a node that loses an alternative but keeps another is
+    degraded. Coverage is a screening measure from station geometry: a cell is located well with four or more
+    stations within the detection distance and an azimuthal gap of at most 180°, fairly with three and 270°, and
+    otherwise detected only.
+
+    Forecasts fit a straight line to the recent days (the daily minimum of battery voltage, the daily maximum of
+    the others) and project it with a prediction band that widens with distance. Only real series are fitted:
+    battery and mass position from quality control's state-of-health history, link loss from the gateways' probes
+    and storage where a host reports it, as the twin keeps them. With less than three days of history the line is
+    fitted to hourly values and drawn, but gives no crossing and so no prediction. A forecast that crosses its warning
+    or fault level within the horizon with enough confidence becomes a prediction: a date to act by (the crossing
+    less the lead time a visit needs) and the suggested work. The twin changes nothing in the field: the console
+    creates the Planner task with the caller's own Planner permission, then records it here so the prediction is not
+    suggested again.
+
+    Nodes are named by their id in the graph: a station by its code (ST01), a place by its registry site id, a link
+    by its registry link id, power:<site id>, gw:<gateway id>, host:<asset id>, and platform. Scenarios and
+    predictions have full names (name), such as //twin.kaldera.io/scenarios/sc-1. Routes marked x-permission need
+    that permission (see the permissions table of the authorization model) on the platform to see everything.
+    Reads are filtered per object like the sources they come from: without the platform permission, the graph,
+    snapshot, timeline, changes, summary, impact, forecasts and predictions show only the nodes the caller may read
+    through twin.stations.read, twin.sites.read, twin.links.read and twin.assets.read (the relations the registry
+    checks), and answer 403 when that is none. Gateways, link probe metrics, health incidents and the Planner's
+    records are platform-wide in their sources, so only platform readers see them, and a reason that names a hidden
+    node is given bare (upstream, redundancy). Coordinates of places the registry classifies restricted go only to
+    its precise-location readers, and coverage is computed from the stations whose location the caller may read.
+    Recent events need events.catalogues.get on the catalogue. When OpenFGA cannot be reached, those routes answer
+    503.
+
+    The volcano twin (under /v1/volcanoes) fuses each volcano's state from the services that own it, read as the
+    twin's principal and kept for a minute: the catalogue's seismicity, b-value and hypocentres (events), the RSAM
+    and frequency-index streams of the volcano's stations (the waveform archive), the deformation service's
+    daily positions, velocities and source models, and the activity levels of published assessments. The twin
+    keeps none of it, so a past state is read from the sources' own history. Every route needs twin.volcanoes.read
+    (or twin.forwardRuns.*) on the volcano; inside, each part has a status: ok, forbidden (the caller may not read
+    its source: events.catalogues.get or events.assessments.read on the catalogue, deformation.solutions.read on
+    the platform, thermal.data.read on the platform, fdsnws.streams.read on the stream), unavailable (the source did
+    not answer), not_configured, or later (gas, the dome and hazard footprints, which come with their own services). Stations follow the
+    network twin's rules: only those the caller may read, located only where the caller may read the location.
+    The scene is in metres east and north of the summit (the deformation service's equirectangular frame) and
+    metres above sea level; hypocentre depths are the catalogue's (km below sea level), a source model's depth is
+    below the summit, as the deformation service fits it. Forward models are a Mogi point source or a rectangular
+    dislocation (Okada, 1985), both in an elastic half-space with Poisson's ratio 0.25; rates per year give mm/yr.
+
+    Times are RFC 3339. Errors are plain text.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    At: { name: at, in: query, required: false, schema: { type: string, format: date-time }, description: "The time to answer for; omitted for now. At most 30 days back." }
+    From: { name: from, in: query, required: false, schema: { type: string, format: date-time }, description: Start of the window; default 7 days before to. }
+    To: { name: to, in: query, required: false, schema: { type: string, format: date-time }, description: End of the window; default now. }
+    ScenarioId: { name: id, in: path, required: true, schema: { type: string } }
+    PredictionId: { name: id, in: path, required: true, schema: { type: string } }
+    VolcanoId: { name: id, in: path, required: true, schema: { type: string }, description: The registry's volcano id. }
+    RunId: { name: run, in: path, required: true, schema: { type: string } }
+  schemas:
+    ResourceName:
+      type: string
+      description: A resource's full name, //<service>.kaldera.io/<collection>/<id>…
+    Condition:
+      type: string
+      enum: [ok, degraded, down, unknown, planned]
+      description: "planned: down for announced maintenance."
+    Node:
+      type: object
+      required: [id, kind, label]
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/ResourceName", description: "The thing's full name in its owning service, when it has one." }
+        kind: { type: string, enum: [station, post, office, repeater, link, gateway, power, host, platform] }
+        label: { type: string, description: "Short label: the station code, the place's or gateway's name." }
+        sub: { type: string, description: "Stations: the site's display name." }
+        site_id: { type: string, description: Registry site the node is at, when it is at one. }
+        station: { type: string, description: The station code for a station node. }
+        lon: { type: [number, "null"] }
+        lat: { type: [number, "null"] }
+        link_kind: { type: string, description: "Links: radio, fibre, cellular, satellite and so on." }
+        channels: { type: array, items: { type: string }, description: "Stations: the streams (NET.STA.LOC.CHA) and telemetry channels they deliver." }
+    Edge:
+      type: object
+      required: [from, to, role, group]
+      properties:
+        from: { type: string, description: The node that needs. }
+        to: { type: string, description: The node it needs. }
+        role: { type: string, enum: [power, telemetry, relay, uplink, gateway, host, acquisition, platform] }
+        group: { type: string, description: "Edges of one node sharing a group are alternatives." }
+    Graph:
+      type: object
+      properties:
+        generated_at: { type: string, format: date-time }
+        nodes: { type: array, items: { $ref: "#/components/schemas/Node" } }
+        edges: { type: array, items: { $ref: "#/components/schemas/Edge" } }
+    Metrics:
+      type: object
+      description: The numbers behind a condition; null when the node has no such measure.
+      properties:
+        battery_v: { type: [number, "null"] }
+        temperature_c: { type: [number, "null"] }
+        latency_s: { type: [number, "null"], description: 95th percentile data latency. }
+        completeness_pct: { type: [number, "null"] }
+        mass_max_pct: { type: [number, "null"], description: Largest seismometer mass offset, percent of full range. }
+        rtt_ms: { type: [number, "null"], description: "Links: round trip of the gateway's probe." }
+        loss_pct: { type: [number, "null"], description: "Links: packet loss of the gateway's probe." }
+        storage_pct: { type: [number, "null"], description: "Acquisition computers and station agents: storage used." }
+        noise_db: { type: [number, "null"], description: "Stations: the noisiest seismic channel's median PSD height above the NLNM (QC), dB." }
+    StationConfig:
+      type: object
+      properties:
+        agent_version: { type: string }
+        config_version: { type: integer }
+        sample_interval_ms: { type: integer }
+        channels: { type: array, items: { type: string } }
+    NodeState:
+      type: object
+      required: [id, condition]
+      properties:
+        id: { type: string }
+        condition: { $ref: "#/components/schemas/Condition" }
+        reasons:
+          type: array
+          items: { type: string }
+          description: |
+            Why the condition is not ok, as codes: link-down, link-loss, power-out, gateway-offline, no-data, down,
+            battery-low, battery-fault, mass-position, latency, drift, storage, streams-stopped, gps-unlocked,
+            agent-offline, not-recorded; upstream:<node> (down because a node it needs is down), redundancy:<node> (running without
+            an alternative), qc:<flag kind>; upstream and redundancy alone when that node is hidden from the caller.
+        metrics: { oneOf: [{ $ref: "#/components/schemas/Metrics" }, { type: "null" }] }
+        reported: { oneOf: [{ $ref: "#/components/schemas/StationConfig" }, { type: "null" }], description: "Stations with an agent: what the agent last reported." }
+        desired: { oneOf: [{ $ref: "#/components/schemas/StationConfig" }, { type: "null" }], description: "Stations with an agent: the desired state in the device service." }
+    Snapshot:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        live: { type: boolean, description: True when computed from the sources now rather than from the kept history. }
+        nodes: { type: array, items: { $ref: "#/components/schemas/NodeState" } }
+    Timeline:
+      type: object
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        step_s: { type: integer }
+        times: { type: array, items: { type: string, format: date-time }, description: Start of each step. }
+        nodes:
+          type: object
+          additionalProperties: { type: string }
+          description: "Per node, one character per step, the worst condition in it: o ok, d degraded, x down, u unknown, p planned."
+    Change:
+      type: object
+      required: [id, at, source, kind, summary]
+      properties:
+        id: { type: string }
+        at: { type: string, format: date-time }
+        node_id: { type: string, description: The node it concerns; empty when it maps to none. }
+        station: { type: string, description: The station the node belongs to or alone serves. }
+        source: { type: string, enum: [twin, registry, device, health, qc, planner, fleet] }
+        kind: { type: string, enum: [condition, config, firmware, equipment, structure, visit, incident, note] }
+        summary: { type: string, description: "The source's own text, or reason codes for a condition change." }
+        from: { type: string, description: "The value before: a condition, a configuration version, an agent version." }
+        to: { type: string, description: The value after. }
+        actor: { type: string }
+        ref: { type: string, description: "The record in its source: a registry event's object, a Planner schedule, an incident key." }
+    Counts:
+      type: object
+      properties:
+        ok: { type: integer }
+        degraded: { type: integer }
+        down: { type: integer }
+        unknown: { type: integer }
+        total: { type: integer }
+    Summary:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        stations: { $ref: "#/components/schemas/Counts" }
+        links: { $ref: "#/components/schemas/Counts" }
+        gateways: { $ref: "#/components/schemas/Counts" }
+        forecast_issues_14d: { type: integer, description: Open predictions whose limit is crossed within 14 days. }
+        open_predictions: { type: integer }
+    QualityArea:
+      type: object
+      properties:
+        good: { type: number }
+        fair: { type: number }
+        poor: { type: number, description: Detected only. }
+    Coverage:
+      type: object
+      properties:
+        grid:
+          type: object
+          properties:
+            lon0: { type: number, description: Longitude of the south-west cell's centre. }
+            lat0: { type: number }
+            dlon: { type: number }
+            dlat: { type: number }
+            cols: { type: integer }
+            rows: { type: integer }
+        before: { type: array, items: { type: integer, enum: [0, 1, 2, 3] }, description: "Per cell, row by row from the south-west: 0 none, 1 detected only, 2 located fairly, 3 located well." }
+        after: { type: array, items: { type: integer, enum: [0, 1, 2, 3] } }
+        area_km2_before: { $ref: "#/components/schemas/QualityArea" }
+        area_km2_after: { $ref: "#/components/schemas/QualityArea" }
+        radius_km: { type: number, description: Detection distance used. }
+    EventEffect:
+      type: object
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/ResourceName" }
+        time: { type: string, format: date-time }
+        magnitude: { type: [number, "null"] }
+        lon: { type: number }
+        lat: { type: number }
+        stations_before: { type: integer }
+        stations_after: { type: integer }
+        lost_stations: { type: array, items: { type: string } }
+        locatable_before: { type: boolean }
+        locatable_after: { type: boolean, description: Four or more stations remain. }
+        basis: { type: string, enum: [picks, estimated], description: "picks: the event's own P picks; estimated: stations within detection distance for its magnitude." }
+    Affected:
+      type: object
+      properties:
+        id: { type: string }
+        effect: { type: string, enum: [down, degraded] }
+        path: { type: array, items: { type: string }, description: From the node to the failed node that causes it. }
+    ImpactSummary:
+      type: object
+      properties:
+        stations_total: { type: integer }
+        stations_lost: { type: integer }
+        channels_total: { type: integer }
+        channels_lost: { type: integer }
+        events_checked: { type: integer }
+        events_degraded: { type: integer }
+        events_unlocatable: { type: integer }
+        locatable_km2_before: { type: number }
+        locatable_km2_after: { type: number }
+    Impact:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        failed: { type: array, items: { type: string } }
+        affected: { type: array, items: { $ref: "#/components/schemas/Affected" } }
+        stations_lost: { type: array, items: { type: string } }
+        stations_degraded: { type: array, items: { type: string } }
+        channels_lost: { type: array, items: { type: string } }
+        coverage: { $ref: "#/components/schemas/Coverage" }
+        events: { type: array, items: { $ref: "#/components/schemas/EventEffect" }, description: Located events of the last 30 days. }
+        summary: { $ref: "#/components/schemas/ImpactSummary" }
+    ImpactRequest:
+      type: object
+      required: [failed]
+      properties:
+        failed: { type: array, minItems: 1, maxItems: 20, items: { type: string }, description: Nodes to fail; not the platform. }
+        at: { type: string, format: date-time, description: Judge against the network as it was then; default now. }
+    Scenario:
+      type: object
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/ResourceName" }
+        title: { type: string }
+        description: { type: string }
+        failed: { type: array, items: { type: string } }
+        summary: { $ref: "#/components/schemas/ImpactSummary", description: Worked out again against the network now on every save. }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string }
+        updated_at: { type: string, format: date-time }
+    ScenarioInput:
+      type: object
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 2000 }
+        failed: { type: array, minItems: 1, maxItems: 20, items: { type: string } }
+    Point:
+      type: object
+      properties:
+        t: { type: string, format: date-time }
+        v: { type: number }
+    BandPoint:
+      type: object
+      properties:
+        t: { type: string, format: date-time }
+        v: { type: number }
+        lo: { type: number }
+        hi: { type: number }
+    Forecast:
+      type: object
+      properties:
+        id: { type: string }
+        node_id: { type: string }
+        station: { type: string }
+        metric: { type: string, enum: [battery_v, mass_position, storage_pct, loss_pct] }
+        component: { type: string, description: "Mass position: Z, N or E (the one furthest off centre); empty otherwise." }
+        unit: { type: string }
+        history: { type: array, items: { $ref: "#/components/schemas/Point" }, description: "The series the line is fitted to: daily, or hourly under three days of history." }
+        projection: { type: array, items: { $ref: "#/components/schemas/BandPoint" }, description: "The line ahead with a 2σ prediction band, 30 days." }
+        slope_per_day: { type: number }
+        direction: { type: string, enum: [falling, rising], description: Which way is worse. }
+        warning: { type: number }
+        fault: { type: number }
+        crosses_warning_at: { type: [string, "null"], format: date-time, description: "Null when the line does not cross within the horizon, or the history is under three days." }
+        crosses_fault_at: { type: [string, "null"], format: date-time }
+        confidence: { type: number, minimum: 0, maximum: 1, description: "Fit (r²) × history length (n/14, at most 1) × distance of the crossing (0.4 + 0.6·e^(−days/60))." }
+        r2: { type: number }
+        method: { type: string }
+    SuggestedTask:
+      type: object
+      description: The work that answers a prediction; the console words it in the reader's language.
+      properties:
+        action: { type: string, enum: [replace_battery, recentre_mass, free_storage, inspect_link] }
+        kind: { type: string, description: The Planner task kind. }
+        priority: { type: string, enum: [low, normal, high, urgent] }
+        estimate_hours: { type: number }
+    Prediction:
+      type: object
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/ResourceName" }
+        forecast_id: { type: string }
+        node_id: { type: string }
+        station: { type: string }
+        kind: { type: string, enum: [battery, mass_recentre, storage, link] }
+        severity: { type: string, enum: [fault, warning], description: The first limit crossed within the horizon. }
+        crosses_at: { type: string, format: date-time }
+        due: { type: string, format: date-time, description: "Act by: the crossing less the lead time a visit needs." }
+        confidence: { type: number }
+        state: { type: string, enum: [open, planned, dismissed, closed], description: "closed: no longer forecast, or its Planner task is done or cancelled." }
+        closed_at: { type: string, format: date-time }
+        dismissed_reason: { type: string }
+        dismissed_by: { type: string }
+        dismissed_at: { type: string }
+        task_id: { type: string, description: The Planner task recorded for it. }
+        task_name: { $ref: "#/components/schemas/ResourceName" }
+        suggested: { $ref: "#/components/schemas/SuggestedTask" }
+        created_at: { type: string, format: date-time }
+    PartStatus:
+      type: string
+      enum: [ok, forbidden, unavailable, not_configured, later]
+      description: Why a part of a volcano's answer is or is not there.
+    Part:
+      type: object
+      properties:
+        status: { $ref: "#/components/schemas/PartStatus" }
+    NullableNumbers:
+      type: array
+      items: { type: [number, "null"] }
+      description: One value per bin of times; null where there is no data.
+    Volcano:
+      type: object
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/ResourceName" }
+        display_name: { type: string }
+        summit:
+          oneOf:
+            - type: object
+              properties:
+                lat: { type: number }
+                lon: { type: number }
+                elevation_m: { type: number }
+            - { type: "null" }
+        stations: { type: integer, description: The volcano's stations the caller may read. }
+        level: { type: [string, "null"], description: "The current activity level, for readers of the assessments." }
+        level_since: { type: [string, "null"], format: date-time }
+    StationSeries:
+      type: object
+      properties:
+        station: { type: string }
+        sid: { type: string }
+        level: { $ref: "#/components/schemas/NullableNumbers", description: "The background: the median of the bin's lowest values." }
+        peak: { $ref: "#/components/schemas/NullableNumbers", description: The bin's highest value. }
+    StreamPart:
+      allOf:
+        - $ref: "#/components/schemas/Part"
+        - type: object
+          properties:
+            stations: { type: array, items: { $ref: "#/components/schemas/StationSeries" } }
+    ModelMark:
+      type: object
+      description: A source model run of the deformation service.
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/ResourceName" }
+        title: { type: string }
+        kind: { type: string }
+        created_at: { type: string, format: date-time }
+        preferred: { type: boolean }
+        depth_km: { type: number, description: Below the summit. }
+        dv_m3_per_yr: { type: number }
+    VolcanoState:
+      type: object
+      properties:
+        volcano: { $ref: "#/components/schemas/Volcano" }
+        from: { type: string, format: date-time, description: The window's start, truncated to the step. }
+        to: { type: string, format: date-time }
+        step: { type: string, enum: [hour, day] }
+        times: { type: array, items: { type: string, format: date-time }, description: Each bin's start. }
+        seismicity:
+          allOf:
+            - $ref: "#/components/schemas/Part"
+            - type: object
+              properties:
+                types: { type: array, items: { type: string } }
+                counts: { type: object, additionalProperties: { type: array, items: { type: number } }, description: Events per type and bin. }
+                total: { type: array, items: { type: number } }
+                energy_j: { type: array, items: { type: number } }
+        b_value:
+          allOf:
+            - $ref: "#/components/schemas/Part"
+            - type: object
+              properties:
+                magnitude_type: { type: string }
+                b: { type: [number, "null"], description: Over the whole window. }
+                b_uncertainty: { type: [number, "null"] }
+                mc: { type: [number, "null"] }
+                events: { type: integer }
+                reason: { type: string, description: "Why b is null: too few events at or above completeness, or none with a magnitude." }
+                series:
+                  type: array
+                  description: The events service's b-value over windows of 100 events stepping 20, at each window's last event.
+                  items:
+                    type: object
+                    properties:
+                      t: { type: string, format: date-time }
+                      b: { type: number }
+                      b_uncertainty: { type: number }
+                      mc: { type: number }
+                      n: { type: integer }
+        rsam: { $ref: "#/components/schemas/StreamPart" }
+        spectral: { $ref: "#/components/schemas/StreamPart", description: "The frequency index, log10 of high- over low-band amplitude." }
+        deformation:
+          allOf:
+            - $ref: "#/components/schemas/Part"
+            - type: object
+              properties:
+                stations:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      station: { type: string }
+                      radial_mm: { $ref: "#/components/schemas/NullableNumbers", description: "Away from the summit, from the window's first position." }
+                      up_mm: { $ref: "#/components/schemas/NullableNumbers" }
+                radial_rate_mm_yr: { $ref: "#/components/schemas/NullableNumbers", description: "The stations' mean radial velocity over the 30 days to each bin's end; positive is inflation." }
+                models: { type: array, items: { $ref: "#/components/schemas/ModelMark" } }
+        alert:
+          allOf:
+            - $ref: "#/components/schemas/Part"
+            - type: object
+              properties:
+                current: { type: [string, "null"] }
+                since: { type: [string, "null"], format: date-time }
+                levels: { type: array, items: { type: [string, "null"] }, description: The level in force at each bin's end. }
+                changes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      level: { type: string }
+                      previous: { type: [string, "null"] }
+                      at: { type: string, format: date-time }
+        gas: { $ref: "#/components/schemas/Part" }
+        thermal: { $ref: "#/components/schemas/ThermalPart" }
+    ThermalPart:
+      description: The thermal service's cameras on the volcano, their regions of interest, satellite hotspots and standing alarms.
+      allOf:
+        - $ref: "#/components/schemas/Part"
+        - type: object
+          properties:
+            cameras:
+              type: array
+              items:
+                type: object
+                properties:
+                  sid: { type: string }
+                  station: { type: string }
+                  label: { type: string }
+                  enabled: { type: boolean }
+                  latest_frame_at: { type: [string, "null"], format: date-time }
+                  rois:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        label: { type: string }
+                        kind: { type: string }
+                        metric: { type: string, enum: [max, p95, mean] }
+                        threshold_c: { type: [number, "null"] }
+                        latest:
+                          oneOf:
+                            - type: object
+                              properties:
+                                at: { type: string, format: date-time }
+                                value_c: { type: number, description: The latest reading in the region's metric. }
+                                baseline_c: { type: [number, "null"] }
+                                z: { type: [number, "null"] }
+                                anomalous: { type: boolean }
+                            - { type: "null" }
+                        peak_c: { $ref: "#/components/schemas/NullableNumbers", description: "The bin's hottest reading, °C, in the region's metric." }
+                        anomalies: { type: array, items: { type: integer }, description: Readings per bin anomalous against the rolling baseline. }
+            hotspots:
+              type: object
+              properties:
+                radius_km: { type: number }
+                count_24h: { type: integer }
+                count_7d: { type: integer }
+                last_at: { type: [string, "null"], format: date-time }
+                peak_vrp_24h_mw: { type: [number, "null"] }
+                pixels: { type: array, items: { type: integer }, description: Hotspot pixels per bin. }
+                vrp_mw: { $ref: "#/components/schemas/NullableNumbers", description: The bin's highest overpass VRP, MW. }
+            alarms:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  kind: { type: string, enum: [roi_threshold, roi_anomaly, hotspot] }
+                  level: { type: string, enum: [watch, warning] }
+                  value: { type: number }
+                  threshold: { type: [number, "null"] }
+                  at: { type: string, format: date-time }
+                  camera: { type: [string, "null"] }
+                  roi: { type: [string, "null"] }
+                  detail: { type: string }
+    Velocity:
+      type: object
+      description: mm/yr, with the 1σ of an observation (absent for a model).
+      properties:
+        ve: { type: number }
+        vn: { type: number }
+        vu: { type: number }
+        se: { type: number }
+        sn: { type: number }
+        su: { type: number }
+    Window:
+      type: object
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+    Scene:
+      type: object
+      properties:
+        volcano: { $ref: "#/components/schemas/Volcano" }
+        at: { type: string, format: date-time }
+        live: { type: boolean }
+        hypocentre_window: { $ref: "#/components/schemas/Window" }
+        velocity_window: { $ref: "#/components/schemas/Window", description: The 90 days to at. }
+        terrain:
+          description: Heights on a square grid from the deployment's elevation tiles; null without them (draw the ground through the summit and the stations).
+          oneOf:
+            - type: object
+              properties:
+                source: { type: string, enum: [dem] }
+                e0_m: { type: number }
+                n0_m: { type: number }
+                step_m: { type: number }
+                cols: { type: integer }
+                rows: { type: integer }
+                elevation_m: { type: array, items: { type: [number, "null"] }, description: Row by row from the south-west corner. }
+            - { type: "null" }
+        stations:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: string }
+              name: { type: string }
+              e_m: { type: number }
+              n_m: { type: number }
+              elevation_m: { type: number }
+              disciplines: { type: array, items: { type: string } }
+              observed: { oneOf: [{ $ref: "#/components/schemas/Velocity" }, { type: "null" }], description: Over the velocity window. }
+              modelled: { oneOf: [{ $ref: "#/components/schemas/Velocity" }, { type: "null" }], description: By the source model. }
+        hidden_stations: { type: integer, description: Stations the caller may read but not locate. }
+        hypocentres:
+          allOf:
+            - $ref: "#/components/schemas/Part"
+            - type: object
+              properties:
+                total: { type: integer }
+                rows:
+                  type: array
+                  description: The newest 3000 in the window, oldest first.
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      time: { type: string, format: date-time }
+                      type: { type: string }
+                      e_m: { type: number }
+                      n_m: { type: number }
+                      elevation_m: { type: number }
+                      depth_km: { type: number, description: Below sea level. }
+                      magnitude: { type: [number, "null"] }
+        deformation: { $ref: "#/components/schemas/Part" }
+        source:
+          description: The source model a reader would have quoted at that time (the preferred Mogi run if it existed then, otherwise the newest); null when there was none.
+          oneOf:
+            - allOf:
+                - $ref: "#/components/schemas/ModelMark"
+                - type: object
+                  properties:
+                    e_m: { type: number }
+                    n_m: { type: number }
+                    elevation_m: { type: number }
+                    sigma_e_m: { type: number }
+                    sigma_n_m: { type: number }
+                    sigma_depth_m: { type: number }
+                    window: { $ref: "#/components/schemas/Window" }
+                    wrms_mm_yr: { type: number }
+                    variance_reduction: { type: number }
+            - { type: "null" }
+        layers:
+          type: array
+          description: Layers that come later (dome, lahar paths, ash fall).
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              status: { $ref: "#/components/schemas/PartStatus" }
+    SourceInput:
+      type: object
+      required: [kind, east_km, north_km, depth_km]
+      description: |
+        mogi needs dv_m3_per_yr (not zero, |dv| ≤ 1e10). okada needs strike_deg (0–360, the fault dipping to its
+        right), dip_deg (0–90), length_km and width_km (0.01–50), and at least one of strike_slip_m_per_yr,
+        dip_slip_m_per_yr and opening_m_per_yr (|x| ≤ 100); its top edge must be below the ground. depth_km is the
+        centroid's, 0.05–30 below the summit; east_km and north_km within 50 km of it.
+      properties:
+        kind: { type: string, enum: [mogi, okada] }
+        east_km: { type: number }
+        north_km: { type: number }
+        depth_km: { type: number }
+        dv_m3_per_yr: { type: number }
+        strike_deg: { type: number }
+        dip_deg: { type: number }
+        length_km: { type: number }
+        width_km: { type: number }
+        strike_slip_m_per_yr: { type: number }
+        dip_slip_m_per_yr: { type: number }
+        opening_m_per_yr: { type: number }
+    ForwardInput:
+      type: object
+      required: [source]
+      properties:
+        source: { $ref: "#/components/schemas/SourceInput" }
+        window:
+          type: object
+          description: The observed velocities' window; default the 90 days to now, 7 days to five years.
+          properties:
+            from: { type: string, format: date-time }
+            to: { type: string, format: date-time }
+    ForwardResult:
+      type: object
+      properties:
+        source: { $ref: "#/components/schemas/SourceInput" }
+        window: { $ref: "#/components/schemas/Window" }
+        deformation: { $ref: "#/components/schemas/Part", description: Whether observed velocities could be compared. }
+        stations:
+          type: array
+          description: The deformation network's stations for its readers; otherwise the registry's located deformation stations, without observations.
+          items:
+            type: object
+            properties:
+              station: { type: string }
+              e_m: { type: number }
+              n_m: { type: number }
+              observed: { oneOf: [{ $ref: "#/components/schemas/Velocity" }, { type: "null" }] }
+              predicted: { $ref: "#/components/schemas/Velocity" }
+              residual: { oneOf: [{ $ref: "#/components/schemas/Velocity" }, { type: "null" }], description: Observed less predicted. }
+              normalised: { type: [number, "null"], description: "The residual's RMS in units of the observation's 1σ." }
+        tilt:
+          type: array
+          items:
+            type: object
+            properties:
+              station: { type: string }
+              radial_urad_per_yr: { type: number, description: Down and away from the summit. }
+        misfit:
+          type: object
+          properties:
+            stations: { type: integer, description: Stations with an observation. }
+            wrms_mm_yr: { type: number }
+            chi2r: { type: number, description: Over every component (no parameter is fitted). }
+            variance_reduction: { type: number }
+        field:
+          type: object
+          description: The modelled vertical velocity on a grid around the summit, row by row from the south-west.
+          properties:
+            e0_m: { type: number }
+            n0_m: { type: number }
+            step_m: { type: number }
+            cols: { type: integer }
+            rows: { type: integer }
+            up_mm_yr: { type: array, items: { type: number } }
+    ForwardRun:
+      type: object
+      properties:
+        id: { type: string }
+        name: { $ref: "#/components/schemas/ResourceName" }
+        volcano: { type: string }
+        title: { type: string }
+        notes: { type: string }
+        result: { $ref: "#/components/schemas/ForwardResult" }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string }
+        updated_at: { type: string, format: date-time }
+paths:
+  /v1/graph:
+    get:
+      operationId: getTwinGraph
+      x-permission: twin.state.read
+      summary: Every node and what it depends on
+      description: The structure as it is now, from the registry and the device service's gateway reports.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Graph" } } } }
+  /v1/snapshot:
+    get:
+      operationId: getTwinSnapshot
+      x-permission: twin.state.read
+      summary: Every node's condition at a time
+      description: Within five minutes of now the condition is computed from the sources; earlier, it is the day's kept snapshot with the later changes applied.
+      parameters:
+        - $ref: "#/components/parameters/At"
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Snapshot" } } } }
+        "400": { description: at is not an RFC 3339 time. }
+        "422": { description: at is in the future or older than the kept history. }
+  /v1/timeline:
+    get:
+      operationId: getTwinTimeline
+      x-permission: twin.state.read
+      summary: Every node's condition step by step over a window
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - { name: step_s, in: query, required: false, schema: { type: integer, minimum: 3600, multipleOf: 3600, default: 3600 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Timeline" } } } }
+        "400": { description: "Bad time, from not before to, step not a whole number of hours, or more than 2000 steps." }
+        "422": { description: The window starts before the kept history. }
+  /v1/changes:
+    get:
+      operationId: listTwinChanges
+      x-permission: twin.state.read
+      summary: What changed between two times, from the twin and every source, newest first
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - { name: node, in: query, required: false, schema: { type: string }, description: "Only this node, what it directly needs, and changes of its station." }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  changes: { type: array, items: { $ref: "#/components/schemas/Change" } }
+        "400": { description: Bad time or from not before to. }
+        "404": { description: No such node. }
+        "422": { description: The window starts before the kept history. }
+  /v1/summary:
+    get:
+      operationId: getTwinSummary
+      x-permission: twin.state.read
+      summary: Counts by condition and the predictions to act on
+      parameters:
+        - $ref: "#/components/parameters/At"
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Summary" } } } }
+        "400": { description: at is not an RFC 3339 time. }
+        "422": { description: at is in the future or older than the kept history. }
+  /v1/impact:
+    post:
+      operationId: simulateTwinImpact
+      x-permission: twin.impact.simulate
+      summary: What a failure would take down
+      description: Nothing is stored. The baseline is the network with whatever is already down at that time, so coverage before and after compare the same moment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ImpactRequest" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Impact" } } } }
+        "400": { description: failed is empty or lists more than 20 nodes. }
+        "422": { description: An unknown node, the platform, or a time outside the kept history. }
+  /v1/scenarios:
+    get:
+      operationId: listTwinScenarios
+      x-permission: twin.scenarios.list
+      summary: Saved failure scenarios, most recently updated first
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scenarios: { type: array, items: { $ref: "#/components/schemas/Scenario" } }
+    post:
+      operationId: createTwinScenario
+      x-permission: twin.scenarios.update
+      summary: Save a failure scenario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/ScenarioInput"
+                - { required: [title, failed] }
+      responses:
+        "201": { description: Saved., content: { application/json: { schema: { $ref: "#/components/schemas/Scenario" } } } }
+        "400": { description: Missing or too long title or description, or a bad failure list. }
+        "422": { description: An unknown node or the platform. }
+  /v1/scenarios/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ScenarioId"
+    get:
+      operationId: getTwinScenario
+      x-permission: twin.scenarios.list
+      summary: One scenario
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Scenario" } } } }
+        "404": { description: No such scenario. }
+    patch:
+      operationId: updateTwinScenario
+      x-permission: twin.scenarios.update
+      summary: Rename, describe or change the failure of a scenario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScenarioInput" }
+      responses:
+        "200": { description: Updated., content: { application/json: { schema: { $ref: "#/components/schemas/Scenario" } } } }
+        "400": { description: Empty or too long title, too long description, or a bad failure list. }
+        "404": { description: No such scenario. }
+        "422": { description: An unknown node or the platform. }
+    delete:
+      operationId: deleteTwinScenario
+      x-permission: twin.scenarios.update
+      summary: Delete a scenario, for everyone
+      responses:
+        "204": { description: Deleted. }
+        "404": { description: No such scenario. }
+  /v1/forecasts:
+    get:
+      operationId: listTwinForecasts
+      x-permission: twin.forecasts.read
+      summary: The trend of every wearing condition
+      parameters:
+        - { name: node, in: query, required: false, schema: { type: string } }
+        - { name: station, in: query, required: false, schema: { type: string }, description: "The station's own forecasts and those of the link and power supply it alone uses." }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  forecasts: { type: array, items: { $ref: "#/components/schemas/Forecast" } }
+  /v1/predictions:
+    get:
+      operationId: listTwinPredictions
+      x-permission: twin.forecasts.read
+      summary: Predicted maintenance, the earliest act-by first
+      description: "Forecasts that cross a limit within 45 days with a confidence of at least 0.25."
+      parameters:
+        - { name: state, in: query, required: false, schema: { type: string, enum: [open, planned, dismissed, closed] }, description: "Default: every state but closed." }
+        - { name: station, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  predictions: { type: array, items: { $ref: "#/components/schemas/Prediction" } }
+  /v1/predictions/{id}:
+    parameters:
+      - $ref: "#/components/parameters/PredictionId"
+    get:
+      operationId: getTwinPrediction
+      x-permission: twin.forecasts.read
+      summary: One prediction
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Prediction" } } } }
+        "404": { description: No such prediction. }
+  /v1/predictions/{id}/dismiss:
+    parameters:
+      - $ref: "#/components/parameters/PredictionId"
+    post:
+      operationId: dismissTwinPrediction
+      x-permission: twin.predictions.update
+      summary: Judge that a prediction needs no work
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        "200": { description: Dismissed., content: { application/json: { schema: { $ref: "#/components/schemas/Prediction" } } } }
+        "400": { description: Missing or too long reason. }
+        "404": { description: No such prediction. }
+        "409": { description: Already dismissed, or planned (close the Planner task instead). }
+  /v1/predictions/{id}/restore:
+    parameters:
+      - $ref: "#/components/parameters/PredictionId"
+    post:
+      operationId: restoreTwinPrediction
+      x-permission: twin.predictions.update
+      summary: Suggest a dismissed prediction again
+      responses:
+        "200": { description: Open again., content: { application/json: { schema: { $ref: "#/components/schemas/Prediction" } } } }
+        "404": { description: No such prediction. }
+        "409": { description: Not dismissed. }
+  /v1/predictions/{id}/task:
+    parameters:
+      - $ref: "#/components/parameters/PredictionId"
+    post:
+      operationId: recordTwinPredictionTask
+      x-permission: twin.predictions.update
+      summary: Record the Planner task created for a prediction
+      description: The caller creates the task in the Planner with its own Planner permission first. A dismissed prediction that gets a task is no longer dismissed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task_id]
+              properties:
+                task_id: { type: string }
+                task_name: { $ref: "#/components/schemas/ResourceName" }
+      responses:
+        "200": { description: Planned., content: { application/json: { schema: { $ref: "#/components/schemas/Prediction" } } } }
+        "400": { description: Missing task_id. }
+        "404": { description: No such prediction. }
+        "409": { description: A task is already recorded. }
+  /v1/volcanoes:
+    get:
+      operationId: listTwinVolcanoes
+      x-permission: twin.volcanoes.read
+      summary: The volcanoes the caller may read, with the activity level where they may read it
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcanoes: { type: array, items: { $ref: "#/components/schemas/Volcano" } }
+        "403": { description: The caller may read no volcano. }
+  /v1/volcanoes/{id}/state:
+    parameters:
+      - $ref: "#/components/parameters/VolcanoId"
+    get:
+      operationId: getTwinVolcanoState
+      x-permission: twin.volcanoes.read
+      summary: The volcano's state over a window, fused on shared bins
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: string, format: date-time }, description: Default 30 days before to. }
+        - $ref: "#/components/parameters/To"
+        - { name: step, in: query, required: false, schema: { type: string, enum: [hour, day] }, description: Default hour for windows up to 7 days, day otherwise. }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/VolcanoState" } } } }
+        "400": { description: "A bad time, from not before to, a window over 366 days, a bad step or more than 2000 bins." }
+        "403": { description: Forbidden. }
+        "404": { description: No such volcano. }
+  /v1/volcanoes/{id}/scene:
+    parameters:
+      - $ref: "#/components/parameters/VolcanoId"
+    get:
+      operationId: getTwinVolcanoScene
+      x-permission: twin.volcanoes.read
+      summary: The volcano as of a time, for the 3-D view and the section
+      parameters:
+        - { name: at, in: query, required: false, schema: { type: string, format: date-time }, description: Default now; at most five years back. }
+        - { name: days, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 365, default: 30 }, description: The hypocentres of the days to at. }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Scene" } } } }
+        "400": { description: A bad time or days. }
+        "403": { description: Forbidden. }
+        "404": { description: No such volcano. }
+        "422": { description: "at is in the future or more than five years ago, or the volcano has no summit position." }
+  /v1/volcanoes/{id}/forward:
+    parameters:
+      - $ref: "#/components/parameters/VolcanoId"
+    post:
+      operationId: runTwinForwardModel
+      x-permission: twin.volcanoes.read
+      summary: The velocity a source would give at each station, against the observed, without saving it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ForwardInput" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ForwardResult" } } } }
+        "400": { description: A missing or out-of-range source parameter or window. }
+        "403": { description: Forbidden. }
+        "404": { description: No such volcano. }
+        "422": { description: "The dislocation reaches above the ground, the window ends in the future, or the volcano has no summit position." }
+  /v1/volcanoes/{id}/runs:
+    parameters:
+      - $ref: "#/components/parameters/VolcanoId"
+    get:
+      operationId: listTwinForwardRuns
+      x-permission: twin.forwardRuns.list
+      summary: Saved forward-model runs of the volcano, newest first
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  runs: { type: array, items: { $ref: "#/components/schemas/ForwardRun" } }
+        "403": { description: Forbidden. }
+        "404": { description: No such volcano. }
+    post:
+      operationId: createTwinForwardRun
+      x-permission: twin.forwardRuns.update
+      summary: Run a source and keep it with its inputs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/ForwardInput"
+                - type: object
+                  required: [title]
+                  properties:
+                    title: { type: string, maxLength: 120 }
+                    notes: { type: string, maxLength: 2000 }
+      responses:
+        "201": { description: Saved., content: { application/json: { schema: { $ref: "#/components/schemas/ForwardRun" } } } }
+        "400": { description: A missing or too long title, too long notes, or a bad source or window. }
+        "403": { description: Forbidden. }
+        "404": { description: No such volcano. }
+        "422": { description: "The dislocation reaches above the ground, or the window ends in the future." }
+  /v1/volcanoes/{id}/runs/{run}:
+    parameters:
+      - $ref: "#/components/parameters/VolcanoId"
+      - $ref: "#/components/parameters/RunId"
+    get:
+      operationId: getTwinForwardRun
+      x-permission: twin.forwardRuns.list
+      summary: One run
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ForwardRun" } } } }
+        "404": { description: No such volcano or run. }
+    patch:
+      operationId: updateTwinForwardRun
+      x-permission: twin.forwardRuns.update
+      summary: Rename a run or change its notes; its inputs do not change
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 120 }
+                notes: { type: string, maxLength: 2000 }
+      responses:
+        "200": { description: Updated., content: { application/json: { schema: { $ref: "#/components/schemas/ForwardRun" } } } }
+        "400": { description: "An empty or too long title, too long notes, or a source or window (save a new run instead)." }
+        "404": { description: No such volcano or run. }
+    delete:
+      operationId: deleteTwinForwardRun
+      x-permission: twin.forwardRuns.update
+      summary: Delete a run, for everyone
+      responses:
+        "204": { description: Deleted. }
+        "404": { description: No such volcano or run. }

@@ -1,0 +1,48 @@
+# 10.20.0.0/16 and the gateway addresses are placeholders for the office network.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-seedlink-from-lan
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: seedlink }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock: { cidr: 10.20.0.0/16 }
+      ports:
+        - { protocol: TCP, port: 18000 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-to-gateways
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock: { cidr: 10.20.0.11/32 }
+      ports:
+        - { protocol: TCP, port: 8092 }
+    - to:
+        - ipBlock: { cidr: 10.20.0.12/32 }
+      ports:
+        - { protocol: TCP, port: 8093 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-mtls-from-gateways
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [ingest, device] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock: { cidr: 10.20.0.11/32 }
+        - ipBlock: { cidr: 10.20.0.12/32 }
+      ports:
+        - { protocol: TCP, port: 8443 }

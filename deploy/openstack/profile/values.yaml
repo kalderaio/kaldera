@@ -1,0 +1,21 @@
+# Replace the placeholders with the data centre's values. This ConfigMap is never applied.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openstack-profile
+  annotations: { config.kubernetes.io/local-config: "true" }
+data:
+  fastClass: cinder-ssd
+  objectStoreURL: https://s3.cloud.example.internal
+  # The addresses behind that endpoint (port 443), for egress policy.
+  objectStoreCIDR: 10.40.0.10/32
+  # Used only with ../amphora: pods see connections from this subnet.
+  nodeCIDR: 10.30.0.0/24
+  # Fixed VIPs on the LoadBalancer subnet, outside its allocation pool.
+  ingressIP: 10.30.0.60
+  ingestMTLSIP: 10.30.0.61
+  deviceMTLSIP: 10.30.0.62
+  seedlinkIP: 10.30.0.63
+  liveRelayIP: 10.30.0.65
+  headscaleIP: 10.30.0.66
+  kafkaFederationIP: 10.30.0.67

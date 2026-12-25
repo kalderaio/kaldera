@@ -1,0 +1,15 @@
+name: asl
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  streams: { from: volcano asl stations } # read through FDSN dataselect and station, with responses
+  terrain: { from: twin volcano scene } # optional
+outputs:
+  http: { port: 8122, api: contracts/openapi/asl.yaml }
+  streams: # per station, published with stream append
+    - { location: DR, channel: UXB } # body-wave reduced displacement, 0.01 cm²
+    - { location: DR, channel: UXS } # surface-wave reduced displacement, 0.01 cm²
+permissions: [events.events.get, fdsnws.stations.read, fdsnws.streams.read, ingest.streams.append, twin.volcanoes.read]
+freshness: 3m

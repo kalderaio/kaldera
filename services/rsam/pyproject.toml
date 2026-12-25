@@ -1,0 +1,38 @@
+[project]
+name = "kaldera-rsam"
+version = "0.2.0"
+description = "1-minute RSAM per station, published as a derived stream"
+license = {text = "AGPL-3.0-only"}
+requires-python = ">=3.10"
+dependencies = ["kaldera", "obspy>=1.4", "numpy>=1.26"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["rsam"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM", "ANN", "A", "C4", "RET", "RUF", "D1"]
+ignore = ["D105", "D107"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["app.py", "rsam", "tests"]
+mypy_path = "../../platform/sdk/python"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D1", "ANN401"]
+
+[[tool.mypy.overrides]]
+module = ["obspy", "obspy.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = [".", "../../platform/sdk/python"]

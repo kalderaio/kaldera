@@ -1,0 +1,58 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: wavearchive-compact
+  labels: { app.kubernetes.io/name: wavearchive-compact, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "30 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 14400
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: wavearchive-compact, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: compact
+              image: kaldera/wavearchive
+              args: ["compact", "-days", "3"]
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: ARCHIVE_BACKEND, value: s3 }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-waveforms }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+                - { name: CLICKHOUSE_URL, value: "http://clickhouse-kaldera.kaldera-data.svc:8123" }
+                - { name: CLICKHOUSE_USER, value: kaldera }
+                - name: CLICKHOUSE_PASSWORD
+                  valueFrom: { secretKeyRef: { name: clickhouse-kaldera, key: password } }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 200m, memory: 256Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }

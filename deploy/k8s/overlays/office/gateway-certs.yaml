@@ -1,0 +1,28 @@
+# scripts/pki/export-device-cert.sh copies a renewed pair to its gateway host.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: device-gw-obs1-a
+spec:
+  secretName: device-gw-obs1-a
+  commonName: gw-obs1-a
+  uris: ["spiffe://kaldera/device/gw-obs1-a"]
+  usages: [client auth, digital signature]
+  duration: 2160h
+  renewBefore: 720h
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
+  issuerRef: { name: kaldera-device-ca, kind: Issuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: device-gw-obs1-b
+spec:
+  secretName: device-gw-obs1-b
+  commonName: gw-obs1-b
+  uris: ["spiffe://kaldera/device/gw-obs1-b"]
+  usages: [client auth, digital signature]
+  duration: 2160h
+  renewBefore: 720h
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
+  issuerRef: { name: kaldera-device-ca, kind: Issuer }

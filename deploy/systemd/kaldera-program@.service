@@ -1,0 +1,41 @@
+# A program on the station that hands readings and files to the agent through the edge SDK.
+#   install the binary as /usr/local/bin/<name>, then: systemctl enable --now kaldera-program@<name>
+# Settings in /etc/kaldera/<name>.env (optional).
+[Unit]
+Description=kaldera station program %i
+Wants=kaldera-agent.service
+After=kaldera-agent.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/%i
+EnvironmentFile=-/etc/kaldera/%i.env
+Environment=KALDERA_AGENT_SOCKET=/run/kaldera/agent.sock
+Environment=LOG_FORMAT=json
+Restart=always
+RestartSec=2s
+
+DynamicUser=yes
+SupplementaryGroups=kaldera-agent dialout
+StateDirectory=kaldera/%i
+DevicePolicy=closed
+DeviceAllow=char-ttyS rw
+DeviceAllow=char-ttyUSB rw
+DeviceAllow=char-ttyACM rw
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

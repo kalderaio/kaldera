@@ -1,0 +1,1719 @@
+openapi: 3.1.0
+info:
+  title: kaldera iam API
+  version: 0.2.0
+  description: |
+    Identity and access: sign-in, signed tokens, users, groups and their memberships, role bindings, the "Can X do
+    Y on Z?" checker, accounts and memberships that expire, service and device tokens, the revocation list, the
+    audit log, platform settings and profile pictures.
+
+    Tokens name a principal and nothing about what it may do: user:<email> for a sign-in (and for the app tokens
+    exchanged from it), service:<name>, device:<station or gateway id>. What a principal may do is decided by the
+    authorization model in OpenFGA from bindings: a role (a relation of the resource's type, such as viewer,
+    analyst, reviewer, operator, owner or a narrow relation such as precise_location_reader) granted on a resource
+    to a principal, optionally until a time. Roles granted on a resource reach everything it contains. Groups,
+    their memberships and app access are bindings too; GET /v1/me reports them.
+
+    Resources are named by their full names, such as //registry.kaldera.io/volcanoes/v1/stations/ST01; every
+    audit entry names its actor and target that way.
+
+    Routes marked x-permission need that permission (see the permissions table of the authorization model) on the
+    platform, or on the resource the request names; they are refused with 403 for exchanged app tokens and device
+    tokens. Routes that are for people only (profile pictures, PATCH /v1/me) refuse service tokens with 403.
+    Sign-in, the revocation list and the public settings need no token. When OpenFGA cannot be reached, routes that
+    need an answer from it fail with 503.
+
+    Second factors: passkeys (WebAuthn) and authenticator apps (TOTP), with recovery codes. A sign-in with a factor
+    takes two steps (POST /v1/auth/login, then POST /v1/auth/mfa/verify). Critical changes (granting roles, group
+    memberships, creating a user with bindings, resetting someone's MFA, changing the MFA policy) need a second
+    factor from the last 10 minutes and are otherwise refused with 403 and code mfa_required (StepUpRequired).
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  parameters:
+    Email:
+      name: email
+      in: path
+      required: true
+      description: The user's email address (matched case-insensitively).
+      schema: { type: string }
+    GroupID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, pattern: "^[a-z0-9][a-z0-9-]{1,40}$" }
+  responses:
+    StepUpRequired:
+      description: |
+        The action is critical and needs a second factor from the last 10 minutes. WWW-Authenticate carries
+        error="insufficient_user_authentication" and max_age (RFC 9470). Prove a factor at POST /v1/auth/mfa/verify,
+        then retry. Service and device tokens never get this.
+      headers:
+        WWW-Authenticate: { schema: { type: string } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/StepUpRequired" }
+    MFAError:
+      description: The second factor was refused, or the ticket or set-up has expired. code says which.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/MFAError" }
+    BadRequest:
+      description: The request breaks a rule. The message says which rule.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: No valid bearer token.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: The principal lacks the permission for this request, or the token is not of a kind this request takes.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: The object does not exist.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unavailable:
+      description: The database or the authorization service cannot be reached just now.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    App:
+      type: object
+      required: [id, name, kind, enabled, permissions]
+      properties:
+        id: { type: string }
+        name: { type: string, description: "Full resource name, //iam.kaldera.io/apps/<id>" }
+        kind:
+          type: string
+          enum: [first_party, external]
+          description: first_party apps are built into the platform; external apps are registered here at runtime.
+        enabled: { type: boolean, description: Always true for first-party apps. }
+        permissions:
+          type: array
+          items: { type: string }
+          description: What a token exchanged for the app may use, where the person holds it. For an external app, the permissions approved for its current version.
+        manifest: { $ref: "#/components/schemas/Manifest" }
+        version: { type: string, description: External apps only. }
+        registered_by: { type: string, description: "External apps only: the full name of who registered it." }
+        registered_at: { type: string, format: date-time }
+        approved_by: { type: string, description: "External apps only: the full name of who approved the current version." }
+        approved_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Manifest:
+      type: object
+      description: An external app's manifest.json, kept as submitted. Unknown fields are refused.
+      additionalProperties: false
+      required: [manifestVersion, id, name, version, publisher, entry, integrity, permissions]
+      properties:
+        manifestVersion: { type: integer, enum: [1] }
+        id:
+          type: string
+          pattern: "^[a-z0-9][a-z0-9-]{1,40}$"
+          description: Not the id of a first-party app or tenant service.
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, maxLength: 1000 }
+        version: { type: string, minLength: 1, maxLength: 40 }
+        publisher: { type: string, minLength: 1, maxLength: 100 }
+        category: { type: string, maxLength: 40 }
+        entry:
+          type: string
+          description: An https URL, or a path relative to the console's bundled apps (no leading slash, no ..).
+        integrity:
+          type: string
+          pattern: "^(sha256|sha384|sha512)-[A-Za-z0-9+/]+={0,2}$"
+          description: Subresource integrity hash of the entry.
+        permissions:
+          type: array
+          maxItems: 200
+          items: { type: string }
+          description: Permissions from the permissions table, none twice, none marked delegable false.
+        keywords: { type: array, maxItems: 20, items: { type: string } }
+    AppRegistration:
+      type: object
+      required: [manifest, approved_permissions]
+      properties:
+        manifest: { $ref: "#/components/schemas/Manifest" }
+        approved_permissions:
+          type: array
+          items: { type: string }
+          description: The permissions the administrator reviewed and approves; exactly those the manifest declares.
+    Principal:
+      type: string
+      description: "user:<email>, group:<id> (its members), service:<name>, device:<id>, or user:* (everyone signed in)"
+      examples: ["user:ana@example.org", "group:interns", "service:magnitude", "device:ST01", "user:*"]
+    ResourceName:
+      type: string
+      description: A resource's full name, //<service>.kaldera.io/<collection>/<id>…
+      examples: ["//registry.kaldera.io/volcanoes/v1/stations/ST01", "//events.kaldera.io/catalogues/main"]
+    Binding:
+      type: object
+      required: [resource, role, principal]
+      properties:
+        resource: { $ref: "#/components/schemas/ResourceName" }
+        role: { type: string, description: "A relation of the resource's type that can be granted, such as viewer or owner" }
+        principal: { $ref: "#/components/schemas/Principal" }
+        valid_until: { type: string, format: date-time, description: The grant ends by itself at this time }
+    Grant:
+      type: object
+      description: One way a principal holds roles on a resource.
+      properties:
+        principal: { $ref: "#/components/schemas/Principal" }
+        roles: { type: array, items: { type: string }, description: The resource's roles this grant gives }
+        valid_until: { type: string, format: date-time }
+        source:
+          type: object
+          properties:
+            resource: { $ref: "#/components/schemas/ResourceName" }
+            object: { type: string, description: "The resource in the authorization model, such as volcano:v1" }
+            role: { type: string, description: The role granted there }
+            group: { type: string, description: "group:<id> when held as a member of that group" }
+            inherited: { type: boolean, description: Granted on a resource that contains this one }
+    PresetBinding:
+      type: object
+      properties:
+        role: { type: string }
+        resource: { $ref: "#/components/schemas/ResourceName" }
+        param: { type: string, description: "Instead of resource: a list of resources of type the caller gives under this name" }
+        type: { type: string }
+    Preset:
+      type: object
+      properties:
+        id: { type: string }
+        display_name: { type: string }
+        description: { type: string }
+        bindings: { type: array, items: { $ref: "#/components/schemas/PresetBinding" } }
+    Member:
+      type: object
+      required: [user]
+      properties:
+        user: { type: string, description: The member's email }
+        expires_at:
+          type: [string, "null"]
+          format: date-time
+          description: The membership ends at this time; null for none.
+    GroupWrite:
+      type: object
+      required: [id, display_name]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{1,40}$" }
+        display_name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, maxLength: 500 }
+        members:
+          type: array
+          maxItems: 500
+          items: { $ref: "#/components/schemas/Member" }
+          description: Replaces the members when present.
+    Group:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        display_name: { type: string }
+        description: { type: string }
+        members: { type: array, items: { $ref: "#/components/schemas/Member" } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    TokenGrant:
+      type: object
+      properties:
+        token: { type: string }
+        expires_at: { type: string, format: date-time }
+        subject: { type: string }
+        principal: { $ref: "#/components/schemas/Principal" }
+        amr:
+          type: array
+          items: { type: string }
+          description: "How the person proved who they are (RFC 8176): pwd, plus mfa and hwk (passkey), otp (authenticator app) or rcv (recovery code)."
+        auth_time: { type: [string, "null"], format: date-time, description: When the person last proved it }
+    MFAStep:
+      type: object
+      required: [mfa, ticket, ticket_expires_at, methods]
+      properties:
+        mfa:
+          type: string
+          enum: [verify, enrol]
+          description: verify asks for a second factor; enrol means MFA is required and the person must set one up first.
+        ticket: { type: string, writeOnly: false, description: "Proof of the password for 10 minutes and 5 attempts; never logged." }
+        ticket_expires_at: { type: string, format: date-time }
+        methods:
+          type: array
+          items: { type: string, enum: [webauthn, totp, recovery] }
+          description: For verify, what the person has; for enrol, what can be set up here.
+    StepUpRequired:
+      type: object
+      required: [error, code, max_age]
+      properties:
+        error: { type: string }
+        code: { type: string, enum: [mfa_required] }
+        max_age: { type: integer, description: Seconds a second factor stays recent }
+    MFAError:
+      type: object
+      required: [error, code]
+      properties:
+        error: { type: string }
+        code: { type: string, enum: [mfa_invalid, ticket_expired, challenge_expired, mfa_last_factor, mfa_exists, mfa_unavailable] }
+    Passkey:
+      type: object
+      properties:
+        id: { type: string, description: "pk-<n>" }
+        name: { type: string }
+        created_at: { type: string, format: date-time }
+        last_used_at: { type: [string, "null"], format: date-time }
+        synced: { type: boolean, description: Backed up by a platform rather than bound to one device }
+    MFAStatus:
+      type: object
+      properties:
+        enrolled: { type: boolean }
+        required: { type: boolean, description: By the policy or because the person holds a high-impact permission }
+        policy: { type: string, enum: [optional, required] }
+        recent: { type: boolean, description: The presented token has a second factor from the last 10 minutes }
+        passkeys_available: { type: boolean }
+        passkeys: { type: array, items: { $ref: "#/components/schemas/Passkey" } }
+        totp:
+          type: [object, "null"]
+          properties:
+            created_at: { type: string, format: date-time }
+            last_used_at: { type: [string, "null"], format: date-time }
+        recovery_codes_remaining: { type: integer }
+    Enrolment:
+      type: object
+      properties:
+        passkey: { $ref: "#/components/schemas/Passkey" }
+        recovery_codes:
+          type: array
+          items: { type: string }
+          description: Only when this was the person's first factor. Shown once; only keyed hashes are kept.
+        grant: { $ref: "#/components/schemas/TokenGrant" }
+    Me:
+      type: object
+      properties:
+        principal: { $ref: "#/components/schemas/Principal" }
+        name: { $ref: "#/components/schemas/ResourceName" }
+        subject: { type: string }
+        kind: { type: string, enum: [user, exchange, delegated, service, device] }
+        audience: { type: string, description: The app an exchanged or delegated token was issued to }
+        actor: { type: string, description: "The service acting for the person with a delegated token (service:<name>)" }
+        expires_at: { type: [string, "null"], format: date-time, description: The token's; null for a device token that never expires }
+        account_expires_at: { type: [string, "null"], format: date-time, description: People only }
+        favorite_apps: { type: array, items: { type: string }, description: "People only: their favourite apps by id, in their order" }
+        groups: { type: array, items: { type: string }, description: Ids of the groups the person is a current member of }
+        apps:
+          type: array
+          items: { type: string }
+          description: 'The console apps the person may open, by id; ["*"] for every app; empty for services and devices'
+        display_name: { type: string }
+        avatar_version: { type: integer }
+    MePatch:
+      type: object
+      properties:
+        display_name: { type: string, maxLength: 120 }
+    User:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        principal: { $ref: "#/components/schemas/Principal" }
+        email: { type: string }
+        display_name: { type: string }
+        disabled: { type: boolean }
+        created_at: { type: string, format: date-time }
+        avatar_version: { type: integer }
+        expires_at: { type: [string, "null"], format: date-time }
+        mfa_enrolled: { type: boolean, description: The person has a passkey or an authenticator app }
+    UserCreate:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        display_name: { type: string, maxLength: 100 }
+        password: { type: string, minLength: 12, writeOnly: true }
+        bindings:
+          type: array
+          description: Granted to the new user in the same request (their principal is ignored); the caller must own each resource.
+          items: { $ref: "#/components/schemas/Binding" }
+    UserUpdate:
+      type: object
+      properties:
+        expires_at:
+          type: [string, "null"]
+          format: date-time
+          description: Absent leaves it unchanged; null removes it.
+    ServiceTokenCreate:
+      type: object
+      required: [subject, kind]
+      properties:
+        kind: { type: string, enum: [service, device] }
+        subject: { type: string, description: "A service name (a-z, 0-9, dash) or a station or gateway id" }
+        ttl_hours: { type: integer, description: Default one year, at most five }
+        never_expires: { type: boolean, description: Device tokens only }
+    ServiceTokenIssued:
+      type: object
+      properties:
+        token: { type: string }
+        subject: { type: string }
+        kind: { type: string }
+        principal: { $ref: "#/components/schemas/Principal" }
+        expires_at: { type: string, format: date-time }
+        never_expires: { type: boolean }
+    ServiceToken:
+      type: object
+      properties:
+        id: { type: string }
+        subject: { type: string }
+        kind: { type: string }
+        principal: { $ref: "#/components/schemas/Principal" }
+        issued_by: { type: string }
+        issued_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, description: 9999-12-31T00:00:00Z for a token that never expires }
+        never_expires: { type: boolean, description: Present and true only for a token without an expiry }
+        revoked_at: { type: string, format: date-time }
+        revoked_by: { type: string }
+    AuditEvent:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        actor: { type: string, description: The actor's full name }
+        via: { type: string, description: "The service that acted for the actor with a delegated token (its full name); absent when the actor acted themselves" }
+        action: { type: string, description: "user.create, user.expiry, user.rename, group.create, group.update, group.delete, group.members, binding.set, binding.remove, token.issue, token.revoke, token.exchange, token.delegate, settings.update, avatar.update or avatar.remove" }
+        target: { type: string, description: The target's full name }
+        detail: { type: string }
+    Observatory:
+      type: object
+      properties:
+        name: { type: string, maxLength: 80 }
+        short_name: { type: string, maxLength: 24 }
+    Defaults:
+      type: object
+      properties:
+        language: { type: string, enum: ["", en, id] }
+        time_zone: { type: string, description: An IANA time zone; empty for none }
+        theme: { type: string, enum: ["", system, light, dark] }
+    Support:
+      type: object
+      properties:
+        name: { type: string, maxLength: 80 }
+        email: { type: string, maxLength: 200, description: A bare email address }
+        phone: { type: string, maxLength: 40 }
+        url: { type: string, maxLength: 300, description: An http or https address }
+    Notice:
+      type: object
+      properties:
+        text: { type: string, maxLength: 300 }
+        tone: { type: string, enum: ["", info, warning], description: "Defaults to info when text is set; empty when text is empty" }
+    Settings:
+      type: object
+      description: Every field is trimmed. Read by any signed-in caller; changed by admins only.
+      properties:
+        observatory: { $ref: "#/components/schemas/Observatory" }
+        defaults: { $ref: "#/components/schemas/Defaults" }
+        support: { $ref: "#/components/schemas/Support" }
+        notice: { $ref: "#/components/schemas/Notice" }
+        security:
+          type: object
+          properties:
+            mfa:
+              type: string
+              enum: ["", optional, required]
+              description: |
+                required asks every person for a second factor. Administrators and holders of high-impact permissions
+                (issuing VONAs and public warnings, publishing alert levels, remote access) always need one. Changing
+                it needs a recent second factor.
+    SettingsVersion:
+      type: object
+      properties:
+        settings: { $ref: "#/components/schemas/Settings" }
+        version: { type: integer, description: Increases with every save }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: string }
+paths:
+  /v1/auth/login:
+    post:
+      operationId: login
+      summary: Sign in with email and password
+      description: |
+        Returns a signed user token (8 hours, or until the account expires if sooner) naming the person, or, when
+        the person has a second factor or must set one up, a ticket for the second step (MFAStep).
+        A wrong password, an unknown user and a disabled user get the same 401. The right password for an expired
+        account gets 403. Repeated failures per email and per client address are throttled with 429 and Retry-After.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string, writeOnly: true }
+      responses:
+        "200":
+          description: Signed in, or the second step is needed.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: "#/components/schemas/TokenGrant" }
+                  - { $ref: "#/components/schemas/MFAStep" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: The account has expired.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: Too many failed attempts. Retry-After says when to try again.
+          headers:
+            Retry-After:
+              schema: { type: integer }
+              description: Seconds
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /v1/auth/refresh:
+    post:
+      operationId: refreshToken
+      summary: Renew a sign-in token
+      description: |
+        A person's sign-in token only. The new token keeps the presented token's expiry, so a session still ends 8
+        hours after sign-in. Refused with 401 when the account is disabled, expired or removed.
+      responses:
+        "200":
+          description: Renewed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenGrant" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/auth/mfa/challenge:
+    post:
+      operationId: mfaChallenge
+      summary: Start proving a second factor
+      description: |
+        With a verify ticket (the second step of a sign-in) and no token, or with a person's sign-in token and no
+        ticket (step-up). Returns the methods the person has and, when they have passkeys, the options for
+        navigator.credentials.get (base64url fields, as PublicKeyCredential.parseRequestOptionsFromJSON reads them).
+      security: [{}, { bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ticket: { type: string }
+      responses:
+        "200":
+          description: The challenge.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenge_id: { type: string, description: Empty without passkeys }
+                  methods: { type: array, items: { type: string, enum: [webauthn, totp, recovery] } }
+                  webauthn:
+                    type: [object, "null"]
+                    properties:
+                      publicKey: { type: object, description: PublicKeyCredentialRequestOptionsJSON }
+        "401": { $ref: "#/components/responses/MFAError" }
+        "501": { $ref: "#/components/responses/MFAError" }
+  /v1/auth/mfa/verify:
+    post:
+      operationId: mfaVerify
+      summary: Prove a second factor
+      description: |
+        With a verify ticket: finishes the sign-in with a new 8-hour token. With a sign-in token (step-up): the same
+        session (expiry unchanged) with a fresh auth_time. A TOTP code is accepted 30 seconds either side and once;
+        a recovery code once. Five wrong answers end a ticket; ten per person in 15 minutes are throttled with 429.
+      security: [{}, { bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method]
+              properties:
+                ticket: { type: string }
+                method: { type: string, enum: [webauthn, totp, recovery] }
+                challenge_id: { type: string, description: webauthn }
+                credential: { type: object, description: "webauthn: PublicKeyCredential.toJSON() of the assertion" }
+                code: { type: string, description: "totp: 6 digits; recovery: e.g. abcd-efgh-jkmn" }
+      responses:
+        "200":
+          description: Proved.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/TokenGrant" }
+                  - type: object
+                    properties:
+                      recovery_codes_remaining: { type: integer, description: After a recovery code }
+        "401": { $ref: "#/components/responses/MFAError" }
+        "429":
+          description: Too many wrong second factors. Retry-After says when to try again.
+          headers:
+            Retry-After: { schema: { type: integer } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "501": { $ref: "#/components/responses/MFAError" }
+  /v1/me:
+    get:
+      operationId: getMe
+      summary: The caller's principal, groups, apps and expiry
+      description: Groups and apps come from the authorization model. 401 for a person whose account is disabled, expired or removed.
+      responses:
+        "200":
+          description: Who the token belongs to.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    patch:
+      operationId: patchMe
+      x-permission: iam.profile.update
+      summary: Change your own display name
+      description: People only. The change is recorded in the audit log as user.rename.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MePatch" }
+      responses:
+        "204": { description: Saved. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/me/permissions:
+    get:
+      operationId: getMyPermissions
+      x-permission: iam.permissions.read
+      summary: Whether the caller holds each permission on each resource
+      description: |
+        Every combination of the resource and permission parameters is answered, at most 200. A permission that
+        does not apply to a resource's type is false. The console asks once per page and shows or hides actions by
+        the answers; it decides nothing on its own.
+      parameters:
+        - name: resource
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema: { type: array, items: { $ref: "#/components/schemas/ResourceName" } }
+        - name: permission
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema: { type: array, items: { type: string, examples: ["events.events.update"] } }
+      responses:
+        "200":
+          description: The answers, resource by resource.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        resource: { $ref: "#/components/schemas/ResourceName" }
+                        permission: { type: string }
+                        allowed: { type: boolean }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/me/favorites:
+    put:
+      operationId: putMyFavorites
+      x-permission: iam.profile.update
+      summary: Replace the signed-in person's favourite apps
+      description: Ids keep their first position and duplicates are dropped; at most 50. They follow the person across browsers and come back in GET /v1/me.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [apps]
+              properties:
+                apps: { type: array, maxItems: 50, items: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,62}$" } }
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: { type: object, properties: { apps: { type: array, items: { type: string } } } }
+        "400": { description: Too many, or not an app id. }
+        "403": { description: Not a signed-in person. }
+  /v1/me/avatar:
+    put:
+      operationId: putMyAvatar
+      x-permission: iam.profile.update
+      summary: Set your own profile picture
+      description: |
+        People only. The body is a JPEG or PNG image of at most 5 MB and 8000 pixels a side. It is
+        cropped to its centre square, scaled to 256 by 256 and stored as JPEG, so no metadata of the original
+        (location, camera) is kept. An admin cannot set someone else's picture.
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+      responses:
+        "204": { description: Saved. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413":
+          description: The body is larger than 5 MB.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      operationId: deleteMyAvatar
+      x-permission: iam.profile.update
+      summary: Remove your own profile picture
+      description: People only.
+      responses:
+        "204": { description: "Removed, or there was none." }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/me/mfa:
+    get:
+      operationId: getMyMFA
+      x-permission: iam.mfa.manage
+      summary: Your second factors and the policy that applies to you
+      responses:
+        "200":
+          description: The status.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MFAStatus" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/me/mfa/passkeys/options:
+    post:
+      operationId: passkeyOptions
+      x-step-up: true
+      x-permission: iam.mfa.manage
+      summary: Start adding a passkey
+      description: |
+        With your sign-in token, or with an enrol ticket and no token for the first factor. Once you have a factor,
+        adding another needs a recent one (403 StepUpRequired). Returns the options for navigator.credentials.create.
+      security: [{}, { bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ticket: { type: string, description: An enrol ticket, for the first factor during sign-in }
+      responses:
+        "200":
+          description: The options.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenge_id: { type: string }
+                  options:
+                    type: object
+                    properties:
+                      publicKey: { type: object, description: PublicKeyCredentialCreationOptionsJSON }
+        "401": { $ref: "#/components/responses/MFAError" }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+        "501": { $ref: "#/components/responses/MFAError" }
+  /v1/me/mfa/passkeys:
+    post:
+      operationId: addPasskey
+      x-step-up: true
+      x-permission: iam.mfa.manage
+      summary: Finish adding a passkey
+      security: [{}, { bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, credential]
+              properties:
+                ticket: { type: string }
+                challenge_id: { type: string }
+                name: { type: string, maxLength: 60 }
+                credential: { type: object, description: PublicKeyCredential.toJSON() of the new credential }
+      responses:
+        "201":
+          description: Added. With a ticket, grant is the session to use.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Enrolment" }
+        "401": { $ref: "#/components/responses/MFAError" }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+        "409": { $ref: "#/components/responses/MFAError" }
+        "410": { $ref: "#/components/responses/MFAError" }
+  /v1/me/mfa/passkeys/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: removePasskey
+      x-step-up: true
+      x-permission: iam.mfa.manage
+      summary: Remove one of your passkeys
+      description: Needs a recent second factor. The last factor of a person for whom MFA is required is kept (409).
+      responses:
+        "204": { description: Removed. }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/MFAError" }
+  /v1/me/mfa/totp/options:
+    post:
+      operationId: totpOptions
+      x-step-up: true
+      x-permission: iam.mfa.manage
+      summary: Start setting up an authenticator app
+      description: A new secret and its otpauth URI (for a QR code). It is stored sealed and kept for 10 minutes until the first code.
+      security: [{}, { bearer: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ticket: { type: string, description: An enrol ticket, for the first factor during sign-in }
+      responses:
+        "200":
+          description: The secret.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  challenge_id: { type: string }
+                  secret: { type: string, description: Base32 }
+                  uri: { type: string }
+        "401": { $ref: "#/components/responses/MFAError" }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+  /v1/me/mfa/totp:
+    post:
+      operationId: addTOTP
+      x-step-up: true
+      x-permission: iam.mfa.manage
+      summary: Finish setting up an authenticator app with its first code
+      description: A wrong code keeps the set-up open, so it can be tried again.
+      security: [{}, { bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, code]
+              properties:
+                ticket: { type: string }
+                challenge_id: { type: string }
+                code: { type: string }
+      responses:
+        "201":
+          description: Set up. With a ticket, grant is the session to use.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Enrolment" }
+        "401": { $ref: "#/components/responses/MFAError" }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+        "409": { $ref: "#/components/responses/MFAError" }
+        "410": { $ref: "#/components/responses/MFAError" }
+        "429": { description: Too many wrong codes. }
+    delete:
+      operationId: removeTOTP
+      x-step-up: true
+      x-permission: iam.mfa.manage
+      summary: Remove your authenticator app
+      description: Needs a recent second factor. The last factor of a person for whom MFA is required is kept (409).
+      responses:
+        "204": { description: Removed. }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/MFAError" }
+  /v1/me/mfa/recovery-codes:
+    post:
+      operationId: regenerateRecoveryCodes
+      x-step-up: true
+      x-permission: iam.mfa.manage
+      summary: Replace your recovery codes
+      description: Needs a recent second factor. The old codes stop working; the new ones are shown once.
+      responses:
+        "200":
+          description: The new codes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recovery_codes: { type: array, items: { type: string } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+  /v1/users/{email}/mfa:
+    parameters:
+      - $ref: "#/components/parameters/Email"
+    delete:
+      operationId: resetUserMFA
+      x-step-up: true
+      x-permission: iam.users.mfaReset
+      summary: Remove all of a person's second factors
+      description: |
+        For a person who lost their passkeys and phone. Needs the administrator's own recent second factor; audited
+        as mfa.reset. The person sets up a factor again at their next sign-in when MFA is required for them.
+      responses:
+        "204": { description: Reset. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/users/{email}/avatar:
+    parameters:
+      - $ref: "#/components/parameters/Email"
+    get:
+      operationId: getUserAvatar
+      x-permission: iam.avatars.get
+      summary: A person's profile picture
+      description: People only; service tokens and partners are refused. Cache with the ETag.
+      parameters:
+        - name: If-None-Match
+          in: header
+          schema: { type: string }
+      responses:
+        "200":
+          description: The picture, 256 by 256.
+          headers:
+            ETag: { schema: { type: string } }
+            Cache-Control: { schema: { type: string }, description: "private, max-age=300" }
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+        "304": { description: Not changed since the ETag given. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteUserAvatar
+      summary: Remove someone's profile picture
+      x-permission: iam.users.update
+      responses:
+        "204": { description: "Removed, or there was none." }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/tokens:exchange:
+    post:
+      operationId: exchangeToken
+      summary: Trade your sign-in token for a short one for a registered app
+      description: |
+        Only a person's sign-in token can be exchanged, and only for a first-party app or an enabled external app
+        (GET /v1/apps). The new token (kind exchange) speaks for the same person and names the app (aud). Every check
+        made with it, in every service, passes only when the person holds the permission and the app declared it
+        (an external app: was approved for it), so the app can do at most what both allow; it cannot manage IAM and
+        cannot be exchanged again. Lifetime defaults to 15 minutes, at most 1 hour, and never past the sign-in's or
+        the account's expiry. 401 when the account is disabled, expired or removed; 400 for an app that is not
+        registered; 403 for a disabled external app, or for a person without app_user on the app (or on the
+        platform).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [audience]
+              properties:
+                audience:
+                  type: string
+                  pattern: "^[a-z0-9][a-z0-9.-]{0,63}$"
+                  description: The app's id, or app.<id>.
+                ttl_seconds: { type: integer, minimum: 0, maximum: 3600 }
+      responses:
+        "200":
+          description: The app's token.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  expires_at: { type: string, format: date-time }
+                  audience: { type: string }
+                  permissions:
+                    type: array
+                    items: { type: string }
+                    description: What the app declared (an external app, was approved for); the token can use these where the person holds them.
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/tokens:delegate:
+    post:
+      operationId: delegateToken
+      x-permission: iam.tokens.delegate
+      summary: Act for a person in an app, as a service granted it
+      description: |
+        The caller is a service token (kind service, not revoked) whose service holds iam.tokens.delegate (relation
+        delegator, granted explicitly, never through a role) on the app. It presents the person's token exchanged for
+        that app. The new token (kind delegated) speaks for the same person and app (aud) and names the service (act):
+        every check made with it passes only when the person holds the permission and the app declared it, and every
+        audit line names the person by and the service via. It never carries amr or auth_time, so every x-step-up
+        operation refuses it with 403 whatever the person did: mfa_required, or earlier where the operation takes only
+        a person's own sign-in or never an app's token. It cannot be exchanged, delegated again, refreshed or used to
+        manage IAM. Lifetime defaults to 5 minutes, 1 to 15, and never past the subject token's
+        or the account's expiry. Recorded as token.delegate. 403 with code not_delegator, subject_token_invalid,
+        account_inactive or app_refused.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject_token]
+              properties:
+                subject_token: { type: string, description: The person's token exchanged for the app (kind exchange). }
+                ttl_seconds: { type: integer, minimum: 0, maximum: 900, description: 0 for the default. }
+      responses:
+        "200":
+          description: The delegated token. Served with no-store.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, expires_at, principal, actor, audience, permissions]
+                properties:
+                  token: { type: string }
+                  expires_at: { type: string, format: date-time }
+                  principal: { type: string, description: "user:<email>, the person it speaks for" }
+                  actor: { type: string, description: "service:<name>, the caller" }
+                  audience: { type: string, description: The app, as the subject token named it. }
+                  permissions:
+                    type: array
+                    items: { type: string }
+                    description: What the app declared; the token can use these where the person holds them.
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/apps:
+    get:
+      operationId: listApps
+      x-permission: iam.apps.get
+      summary: First-party and external apps, and the permissions each may use
+      description: |
+        First-party apps declare the permissions their pages call in their own manifests and are built into the
+        platform. External apps are registered here by administrators; each version's declared permissions are
+        reviewed and approved. Anyone signed in may read the list; every service polls ?kind=external with its
+        service token to narrow external apps' tokens.
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [first_party, external] } }
+      responses:
+        "200":
+          description: The apps, first-party ones first, each kind by id.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  apps: { type: array, items: { $ref: "#/components/schemas/App" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      operationId: registerApp
+      x-permission: iam.apps.manage
+      summary: Register an external app, approving the permissions it declares
+      description: |
+        For owners of the platform, with a sign-in or service token. The app is enabled and placed in the platform
+        (so the platform's owners own it); people still need app_user on it to open it. Audited as app.register.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AppRegistration" }
+      responses:
+        "201":
+          description: The registered app.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/App" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { description: An app with this id is already registered. }
+  /v1/apps/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getApp
+      x-permission: iam.apps.get
+      summary: One app and the permissions it may use
+      description: The id may be given as app.<id>.
+      responses:
+        "200":
+          description: The app.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/App" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateApp
+      x-permission: iam.apps.manage
+      summary: Register a new version of an external app, approved again
+      description: |
+        For owners of the platform. The manifest's id must be the app's and its version a new one; the approved
+        permissions must again be exactly those it declares. Whether the app is enabled is kept. Audited as
+        app.update, with the permissions before and after.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AppRegistration" }
+      responses:
+        "200":
+          description: The app.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/App" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: No external app with this id. }
+        "409": { description: The manifest has the version already registered. }
+    delete:
+      operationId: removeApp
+      x-permission: iam.apps.manage
+      summary: Remove an external app and every grant on it
+      description: For owners of the platform. Its app_user grants and other relationships go with it. Audited as app.remove.
+      responses:
+        "204": { description: Removed. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: No external app with this id. }
+  /v1/apps/{id}/disable:
+    post:
+      operationId: disableApp
+      x-permission: iam.apps.manage
+      summary: Disable an external app
+      description: |
+        For owners of the platform. No token is exchanged for it from then on; tokens already exchanged are refused
+        by IAM at once and by every other service within 30 seconds. Audited as app.disable.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The app.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/App" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: No external app with this id. }
+  /v1/apps/{id}/enable:
+    post:
+      operationId: enableApp
+      x-permission: iam.apps.manage
+      summary: Enable an external app again
+      description: For owners of the platform. Audited as app.enable.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The app.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/App" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: No external app with this id. }
+  /v1/bindings:
+    get:
+      operationId: getBindings
+      summary: Who has access to a resource and why, or what a principal holds
+      description: |
+        With resource: every grant that gives a role on it, directly, through a group, or on a resource that
+        contains it (inherited), with the roles each gives; expired grants are left out. Needs
+        iam.bindings.list (viewer) on the resource. With principal: the bindings it holds directly and, for a
+        person, through their groups; another principal's need iam.users.list.
+      x-permission: iam.bindings.list
+      parameters:
+        - { name: resource, in: query, schema: { $ref: "#/components/schemas/ResourceName" } }
+        - { name: principal, in: query, schema: { $ref: "#/components/schemas/Principal" } }
+      responses:
+        "200":
+          description: The grants or the bindings.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    properties:
+                      resource: { $ref: "#/components/schemas/ResourceName" }
+                      grants: { type: array, items: { $ref: "#/components/schemas/Grant" } }
+                  - type: object
+                    properties:
+                      principal: { $ref: "#/components/schemas/Principal" }
+                      bindings: { type: array, items: { $ref: "#/components/schemas/Binding" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    put:
+      operationId: putBindings
+      x-step-up: true
+      summary: Grant roles
+      description: |
+        All or nothing, at most 90 per request; granting one that exists changes nothing, and a new valid_until
+        replaces the old one. Needs iam.bindings.set (owner) on every resource. Each is recorded as binding.set
+        with the resource's full name.
+      x-permission: iam.bindings.set
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bindings]
+              properties:
+                bindings: { type: array, maxItems: 90, items: { $ref: "#/components/schemas/Binding" } }
+      responses:
+        "200":
+          description: Granted.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bindings: { type: array, items: { $ref: "#/components/schemas/Binding" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    delete:
+      operationId: deleteBindings
+      x-step-up: true
+      summary: Withdraw roles
+      description: The same body as PUT; valid_until is ignored, and withdrawing one that does not exist is not an error. Recorded as binding.remove.
+      x-permission: iam.bindings.set
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bindings]
+              properties:
+                bindings: { type: array, maxItems: 90, items: { $ref: "#/components/schemas/Binding" } }
+      responses:
+        "204": { description: Withdrawn. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/check:
+    get:
+      operationId: check
+      x-permission: iam.checks.other
+      summary: Can X do Y on Z?
+      description: Without principal, about the caller. About another principal needs iam.checks.other (an owner of the platform).
+      parameters:
+        - { name: principal, in: query, schema: { $ref: "#/components/schemas/Principal" } }
+        - { name: permission, in: query, required: true, schema: { type: string, examples: ["registry.sites.readPreciseLocation"] } }
+        - { name: resource, in: query, required: true, schema: { $ref: "#/components/schemas/ResourceName" } }
+      responses:
+        "200":
+          description: The answer, with the relation and object it was checked as.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  principal: { $ref: "#/components/schemas/Principal" }
+                  permission: { type: string }
+                  resource: { $ref: "#/components/schemas/ResourceName" }
+                  relation: { type: string }
+                  object: { type: string }
+                  allowed: { type: boolean }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/presets:
+    get:
+      operationId: listPresets
+      x-permission: iam.presets.list
+      summary: Sets of bindings for the common cases
+      description: Administrator, operator, viewer, analyst, seismologist, staff, guest, external researcher and intern.
+      responses:
+        "200":
+          description: The presets.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  presets: { type: array, items: { $ref: "#/components/schemas/Preset" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/presets/{id}/apply:
+    post:
+      operationId: applyPreset
+      x-step-up: true
+      summary: Grant a preset's bindings to a principal in one request
+      description: Like PUT /v1/bindings for every binding of the preset; resources fills its listed ones (such as stations).
+      x-permission: iam.bindings.set
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [principal]
+              properties:
+                principal: { $ref: "#/components/schemas/Principal" }
+                resources:
+                  type: object
+                  additionalProperties: { type: array, items: { $ref: "#/components/schemas/ResourceName" } }
+                valid_until: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Granted.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bindings: { type: array, items: { $ref: "#/components/schemas/Binding" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/groups:
+    get:
+      operationId: listGroups
+      summary: Every group with its members
+      x-permission: iam.groups.list
+      responses:
+        "200":
+          description: Groups.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  groups: { type: array, items: { $ref: "#/components/schemas/Group" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createGroup
+      x-step-up: true
+      summary: Create a group
+      description: Recorded as group.create, and group.members when members are given; members need a recent second factor (403 StepUpRequired). Grant it roles with bindings whose principal is group:<id>.
+      x-permission: iam.groups.create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroupWrite" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Group" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: A group with this id exists.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /v1/groups/{id}:
+    parameters:
+      - $ref: "#/components/parameters/GroupID"
+    get:
+      operationId: getGroup
+      summary: One group with its members and their expiries
+      x-permission: iam.groups.get
+      responses:
+        "200":
+          description: The group.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Group" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateGroup
+      x-step-up: true
+      summary: Change a group's display name and description
+      description: Members are replaced too when the body has them, which needs a recent second factor (403 StepUpRequired). Recorded as group.update (and group.members).
+      x-permission: iam.groups.update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GroupWrite" }
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Group" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteGroup
+      summary: Delete a group, its memberships and every grant to it
+      x-permission: iam.groups.delete
+      responses:
+        "204": { description: Deleted. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/groups/{id}/members:
+    parameters:
+      - $ref: "#/components/parameters/GroupID"
+    put:
+      operationId: setGroupMembers
+      x-step-up: true
+      summary: Replace a group's members
+      description: Every member must be an existing user. Recorded as group.members with what was added, removed or re-dated.
+      x-permission: iam.groups.update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [members]
+              properties:
+                members: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/Member" } }
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Group" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/users:
+    get:
+      operationId: listUsers
+      summary: List users
+      x-permission: iam.users.list
+      parameters:
+        - name: expiring_within
+          in: query
+          description: Only accounts that end within this window from now, such as 7d or 36h (at most a year).
+          schema: { type: string }
+      responses:
+        "200":
+          description: Users.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users: { type: array, items: { $ref: "#/components/schemas/User" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createUser
+      x-step-up: true
+      summary: Create a user, with their first bindings
+      x-permission: iam.users.create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserCreate" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email: { type: string, description: Normalised to lower case }
+                  name: { $ref: "#/components/schemas/ResourceName" }
+                  principal: { $ref: "#/components/schemas/Principal" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: A user with this email exists.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/users/{email}:
+    put:
+      operationId: updateUser
+      summary: Change a user's account expiry
+      description: Recorded as user.expiry.
+      x-permission: iam.users.update
+      parameters:
+        - $ref: "#/components/parameters/Email"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserUpdate" }
+      responses:
+        "200":
+          description: The user as saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/service-tokens:
+    get:
+      operationId: listServiceTokens
+      summary: Issued service and device tokens
+      x-permission: iam.serviceTokens.list
+      responses:
+        "200":
+          description: Tokens, without their secrets.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tokens: { type: array, items: { $ref: "#/components/schemas/ServiceToken" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: issueServiceToken
+      summary: Issue a token for a service account or a device
+      description: The token names the principal only; grant it what it needs with bindings.
+      x-permission: iam.serviceTokens.create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ServiceTokenCreate" }
+      responses:
+        "201":
+          description: Issued. The token is shown only in this response.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ServiceTokenIssued" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/service-tokens/{id}:
+    delete:
+      operationId: revokeServiceToken
+      summary: Revoke a service or device token
+      description: The token's id joins the revocation list until it expires (for good, if it never expires).
+      x-permission: iam.serviceTokens.revoke
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: Revoked. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/revocations:
+    get:
+      operationId: listRevocations
+      summary: Ids of revoked tokens that have not expired
+      description: Not secret. Every service polls it to refuse revoked tokens. Served with no-store.
+      security: []
+      responses:
+        "200":
+          description: The list.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  revoked: { type: array, items: { type: string } }
+                  at: { type: string, format: date-time }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/keys:
+    get:
+      operationId: listSigningKeys
+      summary: The public keys that verify IAM's tokens
+      description: >-
+        Not secret. A JWKS of Ed25519 keys (RFC 8037): the key IAM signs with and any others it accepts, the next one
+        before a rotation and the previous one after. A token (format v1) is base64url(claims) ".v1." kid "."
+        base64url(signature of everything before the last dot); kid names the key that verifies it. Services may
+        poll it to learn a new key.
+      security: []
+      responses:
+        "200":
+          description: The keys.
+          headers:
+            Cache-Control: { schema: { type: string, example: max-age=60 } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [keys]
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      type: object
+                      required: [kty, crv, x, kid]
+                      properties:
+                        kty: { type: string, enum: [OKP] }
+                        crv: { type: string, enum: [Ed25519] }
+                        x: { type: string, description: The public key, base64url without padding. }
+                        kid: { type: string, pattern: "^[A-Za-z0-9_-]{1,64}$" }
+                        alg: { type: string, enum: [EdDSA] }
+                        use: { type: string, enum: [sig] }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/audit:
+    get:
+      operationId: listAudit
+      summary: One page of the audit log, newest first
+      x-permission: iam.audit.read
+      parameters:
+        - name: limit
+          in: query
+          description: Out-of-range or invalid values fall back to 100.
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+        - name: offset
+          in: query
+          description: Entries to skip, for the next page. Invalid values fall back to 0.
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: actor
+          in: query
+          description: Exact actor.
+          schema: { type: string }
+        - name: via
+          in: query
+          description: Exact service that acted for the actor.
+          schema: { type: string }
+        - name: action
+          in: query
+          description: Exact action.
+          schema: { type: string }
+        - name: since
+          in: query
+          description: Only entries at or after this time (RFC 3339).
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: A page.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
+                  total: { type: integer, description: "Entries matching the filters, across every page" }
+                  actors: { type: array, items: { type: string }, description: "Every actor in the whole log, for filter lists" }
+                  actions: { type: array, items: { type: string }, description: Every action in the whole log }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings/public:
+    get:
+      operationId: getPublicSettings
+      summary: The observatory's names and defaults, for the sign-in page
+      description: No token needed. Support contacts and the notice are not included. Served with no-cache.
+      security: []
+      responses:
+        "200":
+          description: The public subset.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settings:
+                    type: object
+                    properties:
+                      observatory: { $ref: "#/components/schemas/Observatory" }
+                      defaults: { $ref: "#/components/schemas/Defaults" }
+                  version: { type: integer }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/settings:
+    get:
+      operationId: getSettings
+      x-permission: iam.settings.read
+      summary: Platform settings
+      description: Any signed-in caller.
+      responses:
+        "200":
+          description: The whole document.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SettingsVersion" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    put:
+      operationId: putSettings
+      x-step-up: true
+      summary: Replace platform settings
+      description: "Optimistic: send the version you read. 409 returns the current document when someone saved first."
+      x-permission: iam.settings.update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, settings]
+              properties:
+                version: { type: integer }
+                settings: { $ref: "#/components/schemas/Settings" }
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SettingsVersion" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: Someone else saved first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string }
+                  current: { $ref: "#/components/schemas/SettingsVersion" }

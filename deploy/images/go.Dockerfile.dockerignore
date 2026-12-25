@@ -1,0 +1,13 @@
+# Only source goes into the build context. Local state and notes (nocommit/ holds classified data) never do.
+**
+!LICENSE
+!THIRD_PARTY.md
+!go.work
+!go.work.sum
+!contracts/go/**
+!shared/**
+!platform/**
+!edge/**
+!operator/**
+**/*_test.go
+**/testdata/**

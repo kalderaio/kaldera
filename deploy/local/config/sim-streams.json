@@ -1,0 +1,99 @@
+{
+  "streams": [
+    {
+      "system_id": "DL2401",
+      "stream_id": "ST01Z2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2401",
+      "stream_id": "ST01N2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2401",
+      "stream_id": "ST01E2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2402",
+      "stream_id": "ST02Z2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2402",
+      "stream_id": "ST02N2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2402",
+      "stream_id": "ST02E2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2403",
+      "stream_id": "ST03Z2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2403",
+      "stream_id": "ST03N2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2403",
+      "stream_id": "ST03E2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2404",
+      "stream_id": "ST04Z2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2404",
+      "stream_id": "ST04N2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2404",
+      "stream_id": "ST04E2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2405",
+      "stream_id": "ST05Z2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2405",
+      "stream_id": "ST05N2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2405",
+      "stream_id": "ST05E2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2406",
+      "stream_id": "ST06Z2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2406",
+      "stream_id": "ST06N2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2406",
+      "stream_id": "ST06E2",
+      "rate": 100
+    },
+    {
+      "system_id": "DL2499",
+      "stream_id": "XTRAZ2",
+      "rate": 100
+    }
+  ]
+}

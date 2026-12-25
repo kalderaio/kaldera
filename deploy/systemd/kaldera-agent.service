@@ -1,0 +1,87 @@
+# Station agent: samples instruments into a durable buffer and uploads acknowledged batches.
+#   systemctl enable --now kaldera-agent
+# Settings in /etc/kaldera/agent.env: STATION_ID, DEVICE_TOKEN, INGEST_URL, DEVICE_URL, and for real instruments
+# AGENT_DRIVER (modbus, sdi12, or several, comma-separated) with AGENT_DRIVER_CONFIG (see agent-driver.*.example.json).
+# Programs on the station reach it at /run/kaldera/agent.sock. Programs the desired state names are signed bundles
+# the agent installs in DATA_DIR/programs and runs itself, under this unit's user and sandbox (so they get its
+# dialout group and serial devices; MemoryDenyWriteExecute rules out JIT runtimes, python3 is fine). Run a program
+# installed by hand with kaldera-program@.service instead.
+# Self-update: the package installs the agent at /usr/local/bin/kaldera-agent and kaldera-agent-guard.sh at
+# /usr/local/lib/kaldera/agent-guard.sh. The unit runs DATA_DIR/current, which the guard first links to the
+# package binary and the agent later points at verified builds in DATA_DIR/releases. Set FLEET_URL and
+# AGENT_RELEASE_KEYS in agent.env to turn it on.
+# Remote access: AGENT_REMOTE_ACCESS=on and AGENT_ACCESS_URL in agent.env let the agent join the private network for
+# a requested session, without root (userspace networking), and forward port 22 to the station's sshd on
+# 127.0.0.1:22. Prepare sshd first with deploy/station/prepare-station.sh.
+[Unit]
+Description=kaldera station agent
+After=network-online.target time-sync.target
+Wants=network-online.target
+# Never give up restarting (the default stops after 5 starts in 10 s).
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# A driver on a local serial port (Modbus RTU, SDI-12) needs its line settings first; the driver itself only reads and
+# writes bytes. Set AGENT_SERIAL_DEVICE and AGENT_SERIAL_SETTINGS in agent.env (for example /dev/ttyUSB0 and
+# "9600 cs8 -cstopb -parenb raw -echo" for Modbus RTU, or "1200 cs7 -cstopb parenb -parodd raw -echo" for an SDI-12
+# adapter). Nothing happens when they are unset.
+ExecStartPre=+/bin/sh -c 'test -z "$AGENT_SERIAL_DEVICE" || stty -F "$AGENT_SERIAL_DEVICE" $AGENT_SERIAL_SETTINGS'
+# Not "+": the guard runs as the agent's user so the files it writes stay the agent's.
+ExecStartPre=/bin/sh /usr/local/lib/kaldera/agent-guard.sh
+# With DynamicUser the state lives in /var/lib/private/kaldera/agent; /var/lib/kaldera/agent links to it and
+# resolves inside the service.
+ExecStart=/var/lib/kaldera/agent/current
+EnvironmentFile=/etc/kaldera/agent.env
+Environment=DATA_DIR=/var/lib/kaldera/agent
+Environment=AGENT_SOCKET=/run/kaldera/agent.sock
+Environment=LOG_FORMAT=json
+Environment=AGENT_BOOTSTRAP=/usr/local/bin/kaldera-agent
+Restart=always
+RestartSec=2s
+# SIGTERM goes to the agent alone: it drains its buffer and then stops its programs (SIGTERM, SIGKILL after 10 s).
+# Whatever is left when the timeout ends is killed.
+KillMode=mixed
+TimeoutStopSec=45s
+
+DynamicUser=yes
+# Its group owns the socket: membership of kaldera-agent is what lets a program hand data to the station.
+User=kaldera-agent
+RuntimeDirectory=kaldera
+RuntimeDirectoryMode=0750
+StateDirectory=kaldera/agent
+StateDirectoryMode=0700
+UMask=0077
+# Instrument drivers use serial ports (RS-485, SDI-12): allow the serial devices only.
+SupplementaryGroups=dialout
+DevicePolicy=closed
+DeviceAllow=char-ttyS rw
+DeviceAllow=char-ttyUSB rw
+DeviceAllow=char-ttyACM rw
+NoNewPrivileges=yes
+# strict leaves the state directory writable and executable, so the agent can run builds and programs it installed
+# there; /usr stays readable, so programs find python3 and sh on PATH.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+# AF_NETLINK: remote access watches the station's network interfaces and routes.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

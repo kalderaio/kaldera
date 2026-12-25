@@ -1,0 +1,142 @@
+openapi: 3.1.0
+info:
+  title: kaldera locator API
+  version: 0.1.0
+  description: |
+    Locating one catalogue event as an analyst asks, storing nothing. The analyst turns picks on or off and weighs
+    them, chooses one of the volcano's velocity models (location.model and location.models in the events service's
+    settings document, or homogeneous for the half-space) and a free or fixed depth; the locator answers with the
+    solution and every pick's residual, those turned off too. The console saves an accepted solution as the
+    analyst's origin with PUT /v1/events/{id}/origin on the events service (evaluation mode manual, its options
+    recorded). Relocation runs are queued and decided on the events service (/v1/relocations); the locator works them.
+
+    Method. A layered model: NonLinLoc's oct-tree search with the EDT likelihood over the volcano's search volume (a
+    fixed depth searches a 100 m slab at that depth), the pick weights as NonLinLoc's prior weights. Homogeneous: the
+    nested grid search with each pick's uncertainty divided by the square root of its weight. Station corrections
+    apply only in the volcano's own model. Uncertainties are 1 sigma, as on automatic origins.
+
+    Rules. At least 4 phases on 3 stations must be on (weight above 0), on stations within reach of the volcano's
+    network. Weights are 0 to 10, 1 when not given. A fixed depth lies between the summit and max_depth_km. A
+    solution on the search volume's floor or rim, or with an RMS above search.max_rms_s, is answered with the
+    warning poor rather than refused. 422 when the event cannot be located so; 503 when NonLinLoc fails or the
+    locator is busy (two locations at a time, 30 s queue).
+servers:
+  - url: http://localhost:8102
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  responses:
+    BadRequest: { description: Invalid body., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unauthorized: { description: No or an invalid token., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: The caller may not edit the event., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such event., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unprocessable: { description: The event cannot be located with these picks and options., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unavailable: { description: IAM, the catalogue or NonLinLoc is unavailable, or the locator is busy., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    TrialPick:
+      type: object
+      required: [sid, phase, time]
+      properties:
+        sid: { type: string, description: "FDSN source id, FDSN:NET_STA_LOC_B_S_SS." }
+        phase: { type: string, enum: [P, S] }
+        time: { type: string, format: date-time }
+        uncertainty_s: { type: [number, "null"], description: Defaults to 0.05 s for P and 0.1 s for S. }
+        weight: { type: number, minimum: 0, maximum: 10, default: 1, description: 0 turns the pick off. }
+    LocateRequest:
+      type: object
+      properties:
+        picks:
+          type: array
+          maxItems: 500
+          items: { $ref: "#/components/schemas/TrialPick" }
+          description: The picks to locate from (the analyst's, saved or not); the event's own when left out.
+        model: { type: [string, "null"], description: A model of the volcano by name, or homogeneous; null for the volcano's own method. }
+        depth_km: { type: [number, "null"], description: A fixed depth (km below sea level, negative above); null for a free depth. }
+    TrialArrival:
+      type: object
+      properties:
+        sid: { type: string }
+        phase: { type: string, enum: [P, S] }
+        residual_s: { type: number, description: Observed minus computed, for picks turned off too. }
+        distance_km: { type: number, description: Epicentral distance. }
+        azimuth_deg: { type: number, description: From the epicentre to the station. }
+        weight: { type: number, description: The weight the solution gave it (NonLinLoc's posterior); 0 when off. }
+    TrialOrigin:
+      type: object
+      description: Shaped as the events service's Origin, without id, author and created_at.
+      properties:
+        method: { type: string }
+        time: { type: string, format: date-time }
+        latitude: { type: number }
+        longitude: { type: number }
+        depth_km: { type: number }
+        depth_type: { type: string, enum: [from location, operator assigned] }
+        semi_major_km: { type: [number, "null"] }
+        semi_minor_km: { type: [number, "null"] }
+        azimuth_deg: { type: [number, "null"], description: The major axis, degrees from north. }
+        depth_uncertainty_km: { type: [number, "null"], description: Null for a fixed depth. }
+        time_uncertainty_s: { type: [number, "null"] }
+        rms_s: { type: [number, "null"] }
+        azimuthal_gap_deg: { type: [number, "null"] }
+        used_phase_count: { type: integer }
+        used_station_count: { type: integer }
+        min_distance_km: { type: [number, "null"] }
+        earth_model: { type: string }
+        evaluation_mode: { type: string, enum: [automatic] }
+        evaluation_status: { type: string, enum: [preliminary] }
+    LocateResult:
+      type: object
+      properties:
+        event_id: { type: string, format: uuid }
+        based_on_version: { type: integer, description: The event version read; save the origin for it. }
+        volcano: { type: string }
+        origin: { $ref: "#/components/schemas/TrialOrigin" }
+        arrivals: { type: array, items: { $ref: "#/components/schemas/TrialArrival" } }
+        options:
+          type: object
+          description: What was used, to record on the saved origin.
+          properties:
+            model: { type: string, description: The model's name, or homogeneous. }
+            depth_km: { type: [number, "null"] }
+            weights:
+              type: array
+              description: The picks whose weight is not 1.
+              items:
+                type: object
+                properties:
+                  sid: { type: string }
+                  phase: { type: string }
+                  weight: { type: number }
+        warnings: { type: array, items: { type: string, enum: [poor] } }
+paths:
+  /v1/events/{id}/locate:
+    post:
+      operationId: locateEvent
+      summary: Locate one event with an analyst's picks and options, storing nothing
+      x-permission: events.events.update
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LocateRequest" }
+      responses:
+        "200":
+          description: The solution.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LocateResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Unprocessable" }
+        "503": { $ref: "#/components/responses/Unavailable" }

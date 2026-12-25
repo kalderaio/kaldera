@@ -1,0 +1,17 @@
+**
+!LICENSE
+!THIRD_PARTY.md
+!console/**
+!deploy/images/console/**
+!docs/**
+!contracts/openapi/**
+!contracts/authz/**
+!contracts/resources.yaml
+!platform/sdk/python/README.md
+!edge/sdk/python/README.md
+!edge/sdk/rust/src/lib.rs
+console/node_modules/**
+console/**/node_modules/**
+console/dist/**
+console/dev-apps/**
+console/tsconfig.tsbuildinfo

@@ -1,0 +1,540 @@
+openapi: 3.1.0
+info:
+  title: kaldera qc API
+  version: 0.1.0
+  description: |
+    Data quality of every waveform stream, minute by minute, with flags, and station state of health
+    (battery, temperature, mass positions) read from the stations' log streams, and the noise PSD of every seismic
+    channel (probabilistic PSD after McNamara and Buland: hour segments every half hour, corrected with the registry's
+    instrument response to acceleration, octave-smoothed on a grid of eighth-octave periods, in dB rel. 1 (m/s²)²/Hz,
+    read against Peterson's NLNM and NHNM). Channels without a response get none and are marked "none".
+
+    Every request needs a bearer token. Streams and stations are those the caller reads (qc.streams.read on each
+    stream, qc.stations.read on each station; a viewer of the platform reads them all). The acceptance report needs
+    qc.reports.read on the platform. A token exchanged for an app is limited to the permissions the app declared.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  parameters:
+    From:
+      name: from
+      in: query
+      description: RFC 3339. Defaults to the period's default length before to.
+      schema: { type: string, format: date-time }
+    To:
+      name: to
+      in: query
+      description: RFC 3339. Defaults to now, truncated to the minute.
+      schema: { type: string, format: date-time }
+  responses:
+    BadRequest:
+      description: A missing or malformed parameter, or a period that is empty or too long.
+      content:
+        text/plain:
+          schema: { type: string }
+    Unauthorized:
+      description: No valid bearer token.
+    Forbidden:
+      description: The caller may not read the stream, station or report.
+    Unavailable:
+      description: The QC store (ClickHouse) or the authorization service is unavailable.
+      content:
+        text/plain:
+          schema: { type: string }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    Flag:
+      type: object
+      properties:
+        kind:
+          type: string
+          description: >-
+            Stream flags: flatline, clipping, dead, incomplete, latency, noise-high, psd-dead (median PSD below the
+            NLNM at a share of periods), psd-noisy (above the NHNM). Station flags: gps-unlocked,
+            soh-stale, battery-low, temperature, mass-position.
+        severity: { type: string, enum: [fault, warning, info] }
+        since: { type: string, format: date-time }
+        detail: { type: string }
+    Minute:
+      type: object
+      description: One stream's figures for one closed minute.
+      properties:
+        sid: { type: string }
+        minute: { type: string, format: date-time }
+        sample_rate: { type: number }
+        expected: { type: integer }
+        samples: { type: integer }
+        gaps: { type: integer }
+        min: { type: integer }
+        max: { type: integer }
+        mean: { type: number }
+        rms: { type: number }
+        clipped: { type: integer }
+        flat: { type: boolean }
+        latency_hist: { type: array, items: { type: integer }, description: Arrival latency histogram buckets }
+        latency_max: { type: number, description: Seconds }
+    StreamState:
+      type: object
+      properties:
+        sid: { type: string }
+        last: { $ref: "#/components/schemas/Minute" }
+        baseline_rms: { type: number }
+        latency_p95: { type: number, description: Seconds }
+        flags: { type: array, items: { $ref: "#/components/schemas/Flag" } }
+        noise: { $ref: "#/components/schemas/NoiseStatus" }
+    NoiseStatus:
+      type: object
+      description: A seismic channel's PSD state over QC's recent hours (the tuning's noise.flag_hours).
+      properties:
+        response: { type: string, enum: [full, sensitivity, none], description: "What the PSD is corrected with; none: no PSD." }
+        units: { type: string, description: The response's input units }
+        last_segment: { type: string, format: date-time }
+        nlnm_distance_db: { type: [number, "null"], description: The median's mean height above the NLNM }
+        below_nlnm_pct: { type: [number, "null"] }
+        above_nhnm_pct: { type: [number, "null"] }
+    Grid:
+      type: array
+      description: One value per grid period (as the response's periods), dB rel. 1 (m/s²)²/Hz; null where none.
+      items: { type: [number, "null"] }
+    NoiseGrid:
+      type: object
+      properties:
+        periods: { type: array, items: { type: number }, description: "Seconds: 2^(k/8) for k from -60 to 64." }
+        nlnm: { $ref: "#/components/schemas/Grid" }
+        nhnm: { $ref: "#/components/schemas/Grid" }
+        db_min: { type: integer }
+        db_max: { type: integer }
+    NoiseBand:
+      type: object
+      properties:
+        name: { type: string }
+        min_period_s: { type: number }
+        max_period_s: { type: number }
+    NoiseSummary:
+      type: object
+      properties:
+        segments: { type: integer }
+        median: { $ref: "#/components/schemas/Grid" }
+        mode: { $ref: "#/components/schemas/Grid" }
+        p10: { $ref: "#/components/schemas/Grid" }
+        p90: { $ref: "#/components/schemas/Grid" }
+        nlnm_distance_db: { type: [number, "null"] }
+        below_nlnm_pct: { type: [number, "null"] }
+        above_nhnm_pct: { type: [number, "null"] }
+        bands:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              db: { type: [number, "null"] }
+    LiveCurve:
+      type: object
+      description: The PSD of the hour still open, from the windows taken so far.
+      properties:
+        from: { type: string, format: date-time }
+        windows: { type: integer }
+        db: { $ref: "#/components/schemas/Grid" }
+    NoiseBackfill:
+      type: object
+      properties:
+        id: { type: integer }
+        days: { type: integer }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        state: { type: string, enum: [queued, running, done, cancelled, failed] }
+        requested_by: { type: string }
+        requested_at: { type: string, format: date-time }
+        started_at: { type: string, format: date-time }
+        finished_at: { type: string, format: date-time }
+        channels: { type: integer }
+        channels_done: { type: integer }
+        cursor: { type: string, description: "The channel in progress." }
+        cursor_at: { type: string, format: date-time, description: "Where that channel's next chunk starts." }
+        segments: { type: integer, description: "Segments stored so far." }
+        error: { type: string, description: "The last error; the leader retries a few times before failing the backfill." }
+    GPSState:
+      type: object
+      properties:
+        station: { type: string, description: NET_STA }
+        locked: { type: boolean }
+        since: { type: string, format: date-time }
+        text: { type: string, description: The status text the state was read from }
+        seen: { type: string, format: date-time }
+    SOHState:
+      type: object
+      properties:
+        station: { type: string, description: NET_STA }
+        at: { type: string, format: date-time }
+        battery_v: { type: number }
+        temperature_c: { type: number }
+        mass_position_pct: { type: object, additionalProperties: { type: number }, description: Per component }
+        flags: { type: array, items: { $ref: "#/components/schemas/Flag" } }
+    SOHReading:
+      type: object
+      description: One stored reading, as returned by /v1/qc/soh. Absent values are null.
+      properties:
+        station: { type: string }
+        at: { type: string, format: date-time }
+        battery_v: { type: [number, "null"] }
+        temperature_c: { type: [number, "null"] }
+        mass_pos: { type: object, additionalProperties: { type: number }, description: "Per component, percent of full range" }
+    StreamReport:
+      type: object
+      properties:
+        sid: { type: string }
+        expected_samples: { type: integer }
+        realtime_samples: { type: integer, description: Arrived within the QC grace period }
+        realtime_share: { type: number }
+        archived_within_hour: { type: integer }
+        completeness_within_hour: { type: number }
+        latency_p95_s: { type: number }
+        latency_p99_s: { type: number }
+        latency_max_s: { type: number }
+        gaps: { type: integer }
+        flat_minutes: { type: integer }
+        clipped_samples: { type: integer }
+        pass: { type: boolean }
+        failures: { type: array, items: { type: string } }
+paths:
+  /v1/qc/streams:
+    get:
+      operationId: listQCStreams
+      x-permission: qc.streams.read
+      summary: Latest minute, baseline and flags per stream; GPS and state of health per station
+      responses:
+        "200":
+          description: Current state.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  at: { type: string, format: date-time }
+                  grace_s: { type: number, description: How long after a minute ends it is closed }
+                  streams: { type: array, items: { $ref: "#/components/schemas/StreamState" } }
+                  gps: { type: [array, "null"], items: { $ref: "#/components/schemas/GPSState" } }
+                  soh: { type: [array, "null"], items: { $ref: "#/components/schemas/SOHState" } }
+                  limits:
+                    type: object
+                    description: State-of-health flag limits.
+                    properties:
+                      battery_fault_v: { type: number }
+                      battery_warning_v: { type: number }
+                      mass_position_warning_pct: { type: number }
+                      temperature_low_c: { type: number }
+                      temperature_high_c: { type: number }
+                  consumed_records: { type: integer }
+                  stored_minutes: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/qc/noise:
+    get:
+      operationId: getQCNoiseOverview
+      x-permission: qc.streams.read
+      summary: Every readable seismic channel's noise PSD over the last hours
+      parameters:
+        - name: hours
+          in: query
+          description: 1 to 168; default 24.
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The grid and models, the bands, and per channel its status, flags and summary.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/NoiseGrid"
+                  - type: object
+                    properties:
+                      at: { type: string, format: date-time }
+                      hours: { type: integer }
+                      bands: { type: array, items: { $ref: "#/components/schemas/NoiseBand" } }
+                      channels:
+                        type: array
+                        items:
+                          allOf:
+                            - $ref: "#/components/schemas/NoiseSummary"
+                            - type: object
+                              properties:
+                                sid: { type: string }
+                                response: { type: string, enum: [full, sensitivity, none] }
+                                units: { type: string }
+                                last_segment: { type: string, format: date-time }
+                                flags: { type: array, items: { $ref: "#/components/schemas/Flag" } }
+                                live: { $ref: "#/components/schemas/LiveCurve" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/qc/noise/ppsd:
+    get:
+      operationId: getQCNoisePPSD
+      x-permission: qc.streams.read
+      summary: One channel's probabilistic PSD
+      description: The period defaults to the last 7 days and may span at most 92 days.
+      parameters:
+        - name: sid
+          in: query
+          required: true
+          schema: { type: string }
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: The histogram, summary, median per half hour of the UTC day, band levels per segment, and the open hour.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/NoiseGrid"
+                  - type: object
+                    properties:
+                      sid: { type: string }
+                      from: { type: string, format: date-time }
+                      to: { type: string, format: date-time }
+                      bands: { type: array, items: { $ref: "#/components/schemas/NoiseBand" } }
+                      summary: { $ref: "#/components/schemas/NoiseSummary" }
+                      histogram:
+                        type: array
+                        description: Per grid period, counts of segments in 1 dB bins from db_min + o.
+                        items:
+                          type: object
+                          properties:
+                            o: { type: integer }
+                            c: { type: array, items: { type: integer } }
+                      time_of_day: { type: array, items: { $ref: "#/components/schemas/Grid" }, description: "48 rows: the median per half hour of the UTC day, by segment centre." }
+                      band_series:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            start: { type: string, format: date-time }
+                            db: { type: array, items: { type: [number, "null"] } }
+                      status:
+                        oneOf:
+                          - type: "null"
+                          - allOf:
+                              - $ref: "#/components/schemas/NoiseStatus"
+                              - type: object
+                                properties:
+                                  sid: { type: string }
+                                  flags: { type: array, items: { $ref: "#/components/schemas/Flag" } }
+                      live:
+                        oneOf:
+                          - type: "null"
+                          - $ref: "#/components/schemas/LiveCurve"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/qc/noise/backfill:
+    get:
+      operationId: listQCNoiseBackfills
+      x-permission: qc.settings.read
+      summary: Whether the noise PSD archive backfill can run, its cap, and the recent backfills
+      responses:
+        "200":
+          description: The ten latest backfills, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean, description: "False when no archive (FDSN dataselect) is configured." }
+                  max_days: { type: integer }
+                  jobs: { type: array, items: { $ref: "#/components/schemas/NoiseBackfill" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    post:
+      operationId: startQCNoiseBackfill
+      x-permission: qc.noise.backfill
+      summary: Compute the noise PSD segments missing over the last days from the archive
+      description: |
+        Only the leader runs it, one chunk of one channel at a time, skipping the half hours already stored, and saves
+        its cursor after each chunk so a restart or a new leader resumes it. The window ends an hour before the hour
+        still open. One backfill may be queued or running at a time.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [days]
+              properties:
+                days: { type: integer, minimum: 1, description: "At most max_days." }
+      responses:
+        "202":
+          description: Queued.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NoiseBackfill" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { description: Another backfill is queued or running. }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/qc/noise/backfill/{id}/cancel:
+    post:
+      operationId: cancelQCNoiseBackfill
+      x-permission: qc.noise.backfill
+      summary: Stop a queued or running backfill
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Cancelled; the segments already stored stay. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: No such active backfill. }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/qc/minutes:
+    get:
+      operationId: listQCMinutes
+      x-permission: qc.streams.read
+      summary: One stream's minutes, for charts
+      description: The period defaults to the last 24 hours and may span at most 31 days.
+      parameters:
+        - name: sid
+          in: query
+          required: true
+          schema: { type: string }
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: One Minute per line.
+          content:
+            application/x-ndjson:
+              schema: { $ref: "#/components/schemas/Minute" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/qc/soh:
+    get:
+      operationId: listQCSOH
+      x-permission: qc.stations.read
+      summary: One station's state-of-health readings
+      description: The period defaults to the last 7 days and may span at most 400 days.
+      parameters:
+        - name: station
+          in: query
+          required: true
+          description: NET_STA
+          schema: { type: string }
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: One SOHReading per line.
+          content:
+            application/x-ndjson:
+              schema: { $ref: "#/components/schemas/SOHReading" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/qc/report:
+    get:
+      operationId: getQCReport
+      x-permission: qc.reports.read
+      summary: Acceptance figures per stream for a period
+      description: >-
+        Realtime share, completeness within one hour (from the object-store archive index, when there is one),
+        latency p95 and p99. The period defaults to the last 24 hours and may span at most 62 days. Needs
+        qc.reports.read on the platform.
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: The report.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  period: { type: array, items: { type: string }, minItems: 2, maxItems: 2 }
+                  pass: { type: boolean }
+                  completeness_source: { type: string }
+                  streams: { type: array, items: { $ref: "#/components/schemas/StreamReport" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/settings:
+    get:
+      operationId: listSettings
+      x-permission: qc.settings.read
+      summary: 'Every scope''s current settings document: QC''s tuning (scope "default"): flag thresholds, GPS and state-of-health patterns and limits'
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scopes: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/settings/export:
+    get:
+      operationId: exportSettings
+      x-permission: qc.settings.read
+      summary: Every document as one file ({kind, exported_at, scopes}), to keep or import elsewhere
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+  /v1/settings/import:
+    post:
+      operationId: importSettings
+      x-permission: qc.settings.update
+      summary: Read an export; every changed scope becomes a new version (dry_run=true only reports the diff)
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { applied: { type: boolean }, scopes: { type: array, items: { type: object, properties: { scope: { type: string }, status: { type: string, enum: [added, changed, unchanged] }, version: { type: integer }, changes: { type: array, items: { type: object, properties: { path: { type: string }, old: {}, new: {} } } } } } } } } } } }
+        "400": { description: Not an export of this kind, or a document does not validate. }
+        "409": { description: A scope changed meanwhile. }
+  /v1/settings/{scope}:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: getSettings
+      x-permission: qc.settings.read
+      summary: One scope's current document
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "404": { description: No such scope. }
+    put:
+      operationId: putSettings
+      x-permission: qc.settings.update
+      summary: Write the scope's next version on top of the version edited (0 for a new scope); a null doc removes it
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [version], properties: { version: { type: integer }, doc: { type: object, nullable: true }, note: { type: string } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "400": { description: The document does not validate. }
+        "409": { description: Someone saved another version first. }
+  /v1/settings/{scope}/history:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: settingsHistory
+      x-permission: qc.settings.read
+      summary: The scope's versions, newest first, with who, when and why
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/settings/{scope}/rollback:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: rollbackSettings
+      x-permission: qc.settings.update
+      summary: Write an earlier version again as the next version
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "409": { description: Someone saved another version first. }

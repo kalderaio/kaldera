@@ -1,0 +1,33 @@
+{
+ "active": {
+  "critical": 1,
+  "high": 2
+ },
+ "unacknowledged": 2,
+ "acknowledged": 1,
+ "shelved": 0,
+ "standing": 1,
+ "unrouted": 0,
+ "mine": 0,
+ "by_source": {
+  "events": 2,
+  "health": 1
+ },
+ "by_subject_kind": {
+  "station": 1,
+  "volcano": 2
+ },
+ "raised_24h": 5,
+ "duty": [
+  {
+   "team": "seismic",
+   "primary": "Ana",
+   "email": "ana@example.org",
+   "phone": "+62 811 000"
+  }
+ ],
+ "sources": [
+  "events",
+  "health"
+ ]
+}

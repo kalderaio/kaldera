@@ -1,0 +1,131 @@
+# Full name: //<service>.kaldera.io/<pattern>. authz_id defaults to the last variable.
+# Generates contracts/go/resname and console/packages/sdk/src/resname.ts.
+domain: kaldera.io
+types:
+  - { type: platform, service: iam, pattern: "platform", authz: platform, authz_id: "kaldera" }
+  - { type: user, service: iam, pattern: "users/{user}", parent: platform, authz: user }
+  - { type: group, service: iam, pattern: "groups/{group}", parent: platform, authz: group }
+  - { type: service_account, service: iam, pattern: "services/{service}", parent: platform, authz: service }
+  - { type: app, service: iam, pattern: "apps/{app}", parent: platform, authz: app }
+  - { type: service_token, service: iam, pattern: "serviceTokens/{token}", parent: platform }
+
+  - { type: volcano, service: registry, pattern: "volcanoes/{volcano}", parent: platform, authz: volcano }
+  - { type: station, service: registry, pattern: "volcanoes/{volcano}/stations/{station}", parent: volcano, authz: station }
+  - { type: stream, service: registry, pattern: "volcanoes/{volcano}/stations/{station}/streams/{stream}", parent: station, authz: stream }
+  - { type: network, service: registry, pattern: "networks/{network}", parent: platform }
+  - { type: site, service: registry, pattern: "sites/{site}", parent: [volcano, station, platform], authz: site }
+  - { type: asset, service: registry, pattern: "assets/{asset}", parent: [site, platform], authz: asset }
+  - { type: instrument, service: registry, pattern: "instruments/{instrument}", parent: [site, platform], authz: instrument }
+  - { type: acquisition, service: registry, pattern: "acquisitions/{acquisition}", parent: [station, site, platform], authz: acquisition }
+  - { type: link, service: registry, pattern: "links/{link}", parent: platform, authz: link }
+  - { type: dataset, service: registry, pattern: "datasets/{dataset}", parent: [site, platform], authz: dataset }
+  - { type: attachment, service: registry, pattern: "attachments/{attachment}", parent: platform }
+
+  - { type: device, service: device, pattern: "devices/{device}", parent: platform, authz: device }
+  - { type: desired_state, service: device, pattern: "stations/{station}/desiredState", parent: station, authz: station }
+  - { type: gateway, service: device, pattern: "gateways/{gateway}", parent: platform, authz: device }
+
+  - { type: catalogue, service: events, pattern: "catalogues/{catalogue}", parent: platform, authz: catalogue }
+  - { type: event, service: events, pattern: "catalogues/{catalogue}/events/{event}", parent: catalogue, authz: event }
+  - { type: event_type, service: events, pattern: "eventTypes/{event_type}", parent: platform }
+  - { type: assessment, service: events, pattern: "assessments/{assessment}", parent: platform }
+  - { type: alert, service: events, pattern: "alerts/{alert}", parent: platform }
+  - { type: relocation, service: events, pattern: "catalogues/{catalogue}/relocations/{relocation}", parent: catalogue }
+
+  - { type: feed, service: live, pattern: "feeds/{feed}", parent: site, authz: feed }
+
+  - { type: program, service: fleet, pattern: "programs/{program}", parent: platform, authz: program }
+  - { type: agent_release, service: fleet, pattern: "flavors/{flavor}/releases/{version}/platforms/{arch}", parent: platform, authz: release, authz_id: "agent/{flavor}/{version}/{arch}" }
+  - { type: program_release, service: fleet, pattern: "programs/{program}/releases/{version}/platforms/{arch}", parent: program, authz: release, authz_id: "program/{program}/{version}/{arch}" }
+  - { type: rollout, service: fleet, pattern: "rollouts/{rollout}", parent: platform, authz: rollout }
+
+  - { type: access_target, service: access, pattern: "targets/{target}", parent: platform, authz: access_target }
+  - { type: access_grant, service: access, pattern: "grants/{grant}", parent: access_target }
+  - { type: station_session, service: access, pattern: "stationSessions/{session}", parent: station }
+
+  - { type: planner_task, service: planner, pattern: "tasks/{task}", parent: platform }
+  - { type: survey_plan, service: planner, pattern: "plans/{plan}", parent: platform }
+  - { type: maintenance_schedule, service: planner, pattern: "maintenance/{schedule}", parent: platform }
+  - { type: planner_person, service: planner, pattern: "people/{person}", parent: platform }
+  - { type: plan_template, service: planner, pattern: "templates/{template}", parent: platform }
+  - { type: planner_view, service: planner, pattern: "views/{view}", parent: platform }
+  - { type: planner_notification, service: planner, pattern: "notifications/{notification}", parent: platform }
+  - { type: plan_doc, service: planner, pattern: "plans/{plan}/docs/{doc}", parent: survey_plan }
+  - { type: task_template, service: planner, pattern: "taskTemplates/{template}", parent: platform }
+
+  - { type: contact, service: broadcast, pattern: "contacts/{contact}", parent: platform }
+  - { type: contact_organisation, service: broadcast, pattern: "organisations/{organisation}", parent: platform }
+  - { type: contact_group, service: broadcast, pattern: "groups/{group}", parent: platform }
+  - { type: suppression, service: broadcast, pattern: "suppressions/{suppression}", parent: platform }
+  - { type: message_template, service: broadcast, pattern: "templates/{template}", parent: platform }
+  - { type: broadcast_channel, service: broadcast, pattern: "channels/{channel}", parent: platform }
+  - { type: broadcast, service: broadcast, pattern: "broadcasts/{broadcast}", parent: platform }
+  - { type: broadcast_reply, service: broadcast, pattern: "replies/{reply}", parent: platform }
+
+  - { type: deformation_station, service: deformation, pattern: "stations/{station}", parent: platform }
+  - { type: deformation_baseline, service: deformation, pattern: "baselines/{baseline}", parent: platform }
+  - { type: edm_line, service: deformation, pattern: "edmLines/{line}", parent: platform }
+  - { type: edm_measurement, service: deformation, pattern: "edmLines/{line}/measurements/{measurement}", parent: edm_line }
+  - { type: deformation_event, service: deformation, pattern: "events/{event}", parent: platform }
+  - { type: source_model, service: deformation, pattern: "models/{model}", parent: platform }
+
+  - { type: twin_scenario, service: twin, pattern: "scenarios/{scenario}", parent: platform }
+  - { type: twin_prediction, service: twin, pattern: "predictions/{prediction}", parent: platform }
+  - { type: twin_forward_run, service: twin, pattern: "forwardRuns/{run}", parent: platform }
+
+  - { type: vona, service: aviation, pattern: "notices/{notice}", parent: platform }
+  - { type: plume_observation, service: aviation, pattern: "observations/{observation}", parent: platform }
+  - { type: aviation_recipient, service: aviation, pattern: "recipients/{recipient}", parent: platform }
+
+  - { type: assistant_conversation, service: assistant, pattern: "conversations/{conversation}", parent: platform }
+  - { type: assistant_draft, service: assistant, pattern: "drafts/{draft}", parent: platform }
+
+  - { type: lahar_river, service: lahar, pattern: "rivers/{river}", parent: platform }
+  - { type: lahar_point, service: lahar, pattern: "points/{point}", parent: platform }
+  - { type: rain_gauge, service: lahar, pattern: "gauges/{gauge}", parent: platform }
+  - { type: flow_detector, service: lahar, pattern: "detectors/{detector}", parent: platform }
+  - { type: flow_event, service: lahar, pattern: "flowEvents/{event}", parent: platform }
+  - { type: lahar_alarm, service: lahar, pattern: "alarms/{river}", parent: platform }
+  - { type: lahar_event, service: lahar, pattern: "lahars/{lahar}", parent: platform }
+
+  - { type: observation_post, service: obslog, pattern: "posts/{post}", parent: platform }
+  - { type: observation_shift, service: obslog, pattern: "shifts/{shift}", parent: platform }
+  - { type: observation_entry, service: obslog, pattern: "entries/{entry}", parent: platform }
+  - { type: periodic_report, service: obslog, pattern: "reports/{report}", parent: platform }
+
+  - { type: alarm, service: alarms, pattern: "alarms/{alarm}", parent: platform }
+  - { type: alarm_team, service: alarms, pattern: "teams/{team}", parent: platform }
+  - { type: alarm_rule, service: alarms, pattern: "rules/{rule}", parent: platform }
+  - { type: rota_override, service: alarms, pattern: "overrides/{override}", parent: platform }
+
+  - { type: gas_instrument, service: gas, pattern: "instruments/{instrument}", parent: platform }
+  - { type: gas_scan, service: gas, pattern: "scans/{scan}", parent: platform }
+  - { type: gas_traverse, service: gas, pattern: "traverses/{traverse}", parent: platform }
+  - { type: multigas_reading, service: gas, pattern: "readings/{reading}", parent: platform }
+  - { type: fumarole, service: gas, pattern: "fumaroles/{fumarole}", parent: platform }
+  - { type: gas_campaign, service: gas, pattern: "campaigns/{campaign}", parent: platform }
+  - { type: gas_sample, service: gas, pattern: "samples/{sample}", parent: platform }
+  - { type: gas_thresholds, service: gas, pattern: "thresholds/{volcano}", parent: platform }
+  - { type: gas_alarm, service: gas, pattern: "alarms/{alarm}", parent: platform }
+
+  - { type: similarity_family, service: similarity, pattern: "families/{family}", parent: platform }
+  - { type: similarity_template, service: similarity, pattern: "templates/{template}", parent: platform }
+  - { type: similarity_run, service: similarity, pattern: "runs/{run}", parent: platform }
+  - { type: similarity_detection, service: similarity, pattern: "detections/{detection}", parent: platform }
+  - { type: similarity_alarm, service: similarity, pattern: "alarms/{alarm}", parent: platform }
+
+  - { type: momenttensor_run, service: momenttensor, pattern: "runs/{run}", parent: platform }
+
+  - { type: asl_calibration, service: asl, pattern: "calibrations/{calibration}", parent: platform }
+  - { type: asl_alarm, service: asl, pattern: "alarms/{alarm}", parent: platform }
+
+  - { type: forecast_fit, service: forecast, pattern: "fits/{fit}", parent: platform }
+
+  - { type: thermal_hotspot, service: thermal, pattern: "hotspots/{hotspot}", parent: platform }
+  - { type: insar_dataset, service: thermal, pattern: "insar/{dataset}", parent: platform }
+  - { type: thermal_alarm, service: thermal, pattern: "alarms/{alarm}", parent: platform }
+
+  - { type: infrasound_array, service: infrasound, pattern: "arrays/{array}", parent: platform }
+  - { type: infrasound_detection, service: infrasound, pattern: "detections/{detection}", parent: platform }
+  - { type: dome_camera, service: infrasound, pattern: "cameras/{camera}", parent: platform }
+  - { type: infrasound_alarm, service: infrasound, pattern: "alarms/{alarm}", parent: platform }

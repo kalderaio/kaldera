@@ -1,0 +1,16 @@
+{
+  "gateway_id": "gw-obs1-a",
+  "sources": [
+    {
+      "id": "scream",
+      "kind": "scream",
+      "addr": "10.20.1.10:1567"
+    }
+  ],
+  "data_dir": "/var/lib/kaldera/gateway-a",
+  "ingest_url": "https://ingest-mtls.kaldera.local",
+  "fleet_url": "https://device-mtls.kaldera.local",
+  "status_addr": "10.20.0.11:8092",
+  "max_backfill": 20000,
+  "batch_max": 500
+}

@@ -1,0 +1,44 @@
+{
+  "modbus": {
+    "address": "rtu+tcp://192.0.2.40:4001",
+    "timeout": 2000000000,
+    "points": [
+      {
+        "channel": "tilt-x",
+        "unit": "urad",
+        "slave": 1,
+        "table": "input",
+        "register": 0,
+        "type": "float32",
+        "scale": 1
+      },
+      {
+        "channel": "tilt-y",
+        "unit": "urad",
+        "slave": 1,
+        "table": "input",
+        "register": 2,
+        "type": "float32",
+        "scale": 1
+      },
+      {
+        "channel": "tilt-temp",
+        "unit": "C",
+        "slave": 1,
+        "table": "input",
+        "register": 4,
+        "type": "int16",
+        "scale": 0.01
+      },
+      {
+        "channel": "battery-v",
+        "unit": "V",
+        "slave": 1,
+        "table": "holding",
+        "register": 100,
+        "type": "uint16",
+        "scale": 0.001
+      }
+    ]
+  }
+}

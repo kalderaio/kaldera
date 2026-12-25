@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rook-ceph
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "-1" }
+spec:
+  project: kaldera
+  source: { repoURL: https://forgejo.office.kaldera.lan/kaldera/kaldera.git, targetRevision: main, path: deploy/rook-ceph }
+  destination: { server: https://kubernetes.default.svc, namespace: rook-ceph }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

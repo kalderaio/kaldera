@@ -1,0 +1,710 @@
+openapi: 3.1.0
+info:
+  title: kaldera similarity API
+  version: 0.1.0
+  description: |
+    Repeating earthquakes of a volcano: multiplet families from waveform cross-correlation of located catalogue
+    events, templates made from them, template matching over the continuous record (batch runs over a range and a
+    continuous scan with the active templates), and an alarm when a family's rate jumps. All science is done by the
+    service; clients only display results.
+
+    Settings. Each volcano's similarity block in the events service's settings document (Settings → Volcanoes):
+    enabled, reference stations, channel, band_hz, phase (P or S), pre_s and post_s around the phase, max_lag_s,
+    cc_threshold, min_stations, lookback_days; match (mad_multiplier, min_stations, lag_s); alarm (window_h,
+    baseline_days, factor, min_events). A change of stations, channel, band, phase or window reprocesses the lookback
+    window; a change of threshold rebuilds the families from the stored pairs.
+
+    Correlation. Each located event of main is windowed at every reference station from pre_s before to post_s after
+    its phase (the pick of that phase, or the arrival predicted from the origin and the location velocities when
+    there is none), band-passed (zero-phase Butterworth, order 4), and correlated with every processed event of the
+    lookback window before and after it. A pair's station CC is the normalised cross-correlation maximum within
+    ±max_lag_s; its network CC is the mean over the stations both events have (at least min_stations). Pairs with a
+    network CC of 0.5 or more are stored.
+
+    Linkage. Single linkage: two events are linked when their network CC reaches cc_threshold, and a family is a
+    connected set of linked events (two or more). The result does not depend on processing order. Family ids are
+    kept across rebuilds: a new family takes the id of the old family it shares the most members with (the older on
+    a tie); old families absorbed into another end with merged_into; on a split the largest part keeps the id. The
+    master is the member with the highest mean CC to the others.
+
+    Template matching. A template is a family's aligned stack (or one event's windows) per station, with its offset
+    from the event origin. A scan correlates each station's band-passed record with its template (normalised,
+    sliding), shifts each trace by the station's offset, and averages over the stations with data. A detection is a
+    peak of that network mean above mad_multiplier times the median absolute deviation of the scanned hour, with at
+    least match.min_stations stations, and at least one template length from a stronger peak. Detections are reported
+    to the catalogue as automatic preliminary events (method template-v1) with the template and CC in the note,
+    merged into an overlapping automatic event; an overlapping reviewed event is matched and left alone.
+
+    Alarm. A family's events (members and detections) in the last window_h are compared with its mean per window_h
+    over the baseline_days before; the alarm stands while recent ≥ max(min_events, factor × baseline).
+
+    Times are RFC 3339 UTC. 400 for invalid parameters or bodies, 403 without the permission, 404 for an unknown
+    volcano, family, template or run.
+servers:
+  - url: http://localhost:8121
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    Volcano: { name: volcano, in: query, description: "Volcano id; optional when only one has similarity on", schema: { type: string } }
+    Start: { name: start, in: query, schema: { type: string, format: date-time } }
+    End: { name: end, in: query, schema: { type: string, format: date-time } }
+  responses:
+    BadRequest: { description: Invalid parameter or body., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: The caller lacks the permission., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: Not found., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Made with other window settings, or not in a state that allows it., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unavailable: { description: A dependency (the catalogue) is not connected., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    Settings:
+      type: object
+      properties:
+        volcano: { type: string }
+        enabled: { type: boolean }
+        stations: { type: array, items: { type: string } }
+        channel: { type: string }
+        band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        phase: { type: string, enum: [P, S] }
+        pre_s: { type: number }
+        post_s: { type: number }
+        max_lag_s: { type: number }
+        cc_threshold: { type: number }
+        min_stations: { type: integer }
+        lookback_days: { type: integer }
+        match:
+          type: object
+          properties: { mad_multiplier: { type: number }, min_stations: { type: integer }, lag_s: { type: integer } }
+        alarm:
+          type: object
+          properties: { window_h: { type: number }, baseline_days: { type: number }, factor: { type: number }, min_events: { type: integer } }
+        vp_km_s: { type: number }
+        vp_vs: { type: number }
+        signature: { type: string, description: Hash of the settings a window depends on }
+    Rate:
+      type: [object, "null"]
+      properties: { recent: { type: integer }, baseline: { type: number }, threshold: { type: number }, firing: { type: boolean } }
+    Family:
+      type: object
+      required: [name, id, volcano, size]
+      properties:
+        name: { type: string, examples: ["//similarity.kaldera.io/families/fam-1"] }
+        id: { type: string }
+        volcano: { type: string }
+        label: { type: string }
+        note: { type: string }
+        master: { type: string, description: Event id }
+        size: { type: integer }
+        first: { type: [string, "null"], format: date-time }
+        last: { type: [string, "null"], format: date-time }
+        mean_cc: { type: [number, "null"] }
+        magnitude: { type: [object, "null"], properties: { min: { type: number }, max: { type: number } } }
+        types: { type: object, additionalProperties: { type: integer } }
+        rate: { $ref: "#/components/schemas/Rate" }
+        created_at: { type: string, format: date-time }
+        updated_by: { type: string }
+        merged_into: { type: [string, "null"] }
+        ended_at: { type: [string, "null"], format: date-time }
+        members: { type: array, items: { type: object } }
+        templates: { type: array, items: { $ref: "#/components/schemas/Template" } }
+    Event:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        time: { type: string, format: date-time }
+        duration_s: { type: [number, "null"] }
+        type: { type: string }
+        magnitude: { type: [number, "null"] }
+        amplitude: { type: [number, "null"], description: Median peak amplitude of its windows, counts }
+        latitude: { type: [number, "null"] }
+        longitude: { type: [number, "null"] }
+        depth_km: { type: [number, "null"] }
+    Channel:
+      type: object
+      properties:
+        station: { type: string }
+        sid: { type: string }
+        offset_s: { type: number, description: Window start minus the event origin }
+        samples: { type: array, items: { type: number } }
+    Template:
+      type: object
+      required: [name, id, volcano, label, active]
+      properties:
+        name: { type: string, examples: ["//similarity.kaldera.io/templates/tpl-1"] }
+        id: { type: string }
+        volcano: { type: string }
+        label: { type: string }
+        source: { type: string, enum: [family, event] }
+        family_id: { type: [string, "null"] }
+        event_id: { type: [string, "null"] }
+        active: { type: boolean, description: Scanned continuously }
+        ref_time: { type: string, format: date-time }
+        duration_s: { type: number }
+        rate: { type: number }
+        signature: { type: string }
+        channels: { type: array, items: { $ref: "#/components/schemas/Channel" } }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Run:
+      type: object
+      required: [name, id, volcano, mode, status]
+      properties:
+        name: { type: string }
+        id: { type: string }
+        volcano: { type: string }
+        mode: { type: string, enum: [batch, continuous] }
+        templates: { type: array, items: { type: string } }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        post: { type: boolean, description: Report detections to the catalogue }
+        status: { type: string, enum: [queued, running, done, failed, cancelled] }
+        progress: { type: number }
+        cursor: { type: [string, "null"], format: date-time }
+        stats:
+          type: object
+          description: Counts by outcome; retraction is the last bulk removal of the run's posted events
+          properties:
+            retraction: { $ref: "#/components/schemas/Retraction" }
+        error: { type: string }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        started_at: { type: [string, "null"], format: date-time }
+        finished_at: { type: [string, "null"], format: date-time }
+        detections: { type: array, items: { $ref: "#/components/schemas/Detection" } }
+    Detection:
+      type: object
+      required: [name, id, template, time, cc]
+      properties:
+        name: { type: string }
+        id: { type: string }
+        run: { type: string }
+        template: { type: string }
+        volcano: { type: string }
+        family_id: { type: [string, "null"] }
+        time: { type: string, format: date-time, description: Origin time implied by the template }
+        cc: { type: number, description: Network mean CC }
+        threshold: { type: number }
+        mad: { type: number }
+        stations: { type: integer }
+        station_cc: { type: object, additionalProperties: { type: number } }
+        amplitude_ratio: { type: [number, "null"], description: "Amplitude relative to the template's event (the master for a stack), median over stations" }
+        magnitude_offset: { type: [number, "null"], description: log10 of the amplitude ratio }
+        event_id: { type: [string, "null"], description: The catalogue event it created, merged into or matched }
+        outcome: { type: string, enum: [created, merged, matched, recorded, failed, retracted] }
+    Retraction:
+      type: object
+      required: [status, at, by, candidates]
+      properties:
+        status: { type: string, enum: [running, done] }
+        at: { type: string, format: date-time }
+        by: { type: string }
+        below_cc: { type: [number, "null"] }
+        candidates: { type: integer, description: Detections whose event the run created }
+        removed: { type: integer, description: Deleted from the catalogue; the detection's outcome becomes retracted }
+        gone: { type: integer, description: Already deleted }
+        reviewed: { type: integer, description: Kept; an analyst reviewed or took it up }
+        shared: { type: integer, description: Kept; another detector or run also reported it }
+        failed: { type: integer }
+        finished_at: { type: [string, "null"], format: date-time }
+    Alarm:
+      type: object
+      required: [name, id, volcano_id, family_id, kind, level]
+      properties:
+        name: { type: string, examples: ["//similarity.kaldera.io/alarms/volcano1.fam-1"] }
+        id: { type: string }
+        volcano_id: { type: string }
+        family_id: { type: string }
+        kind: { type: string, enum: [rate_jump] }
+        level: { type: string, enum: [warning] }
+        value: { type: integer, description: Events in the last window_h }
+        baseline: { type: number }
+        threshold: { type: number }
+        window_h: { type: number }
+        detail: { type: string }
+paths:
+  /v1/volcanoes:
+    get:
+      operationId: listVolcanoes
+      x-permission: similarity.families.read
+      summary: Every volcano with its similarity settings and counts
+      responses:
+        "200":
+          description: The volcanoes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcanoes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        display_name: { type: string }
+                        enabled: { type: boolean }
+                        settings: { $ref: "#/components/schemas/Settings" }
+                        families: { type: integer }
+                        templates: { type: integer }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/summary:
+    get:
+      operationId: getSummary
+      x-permission: similarity.families.read
+      summary: Counts for one volcano, with the continuous run
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The summary.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  enabled: { type: boolean }
+                  settings: { $ref: "#/components/schemas/Settings" }
+                  events: { type: integer }
+                  in_families: { type: integer }
+                  families: { type: integer }
+                  templates: { type: integer }
+                  active_templates: { type: integer }
+                  running: { type: integer }
+                  detections_24h: { type: integer }
+                  alarms: { type: integer }
+                  continuous: { oneOf: [{ $ref: "#/components/schemas/Run" }, { type: "null" }] }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/families:
+    get:
+      operationId: listFamilies
+      x-permission: similarity.families.read
+      summary: The volcano's live families with their members in a window (default the lookback window)
+      parameters: [{ $ref: "#/components/parameters/Volcano" }, { $ref: "#/components/parameters/Start" }, { $ref: "#/components/parameters/End" }]
+      responses:
+        "200":
+          description: The families, latest activity first, and the family detections of the window.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcano: { type: string }
+                  start: { type: string, format: date-time }
+                  end: { type: string, format: date-time }
+                  families: { type: array, items: { $ref: "#/components/schemas/Family" } }
+                  unclustered: { type: integer }
+                  detections: { type: array, items: { $ref: "#/components/schemas/Detection" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/families/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getFamily
+      x-permission: similarity.families.read
+      summary: One family with every member, its CC to the master, and its templates
+      responses:
+        "200": { description: The family., content: { application/json: { schema: { $ref: "#/components/schemas/Family" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateFamily
+      x-permission: similarity.families.update
+      summary: Label or annotate a family
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties: { label: { type: string, maxLength: 80 }, note: { type: string, maxLength: 2000 } }
+      responses:
+        "200": { description: The family., content: { application/json: { schema: { $ref: "#/components/schemas/Family" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/families/{id}/waveforms:
+    get:
+      operationId: getFamilyWaveforms
+      x-permission: similarity.families.read
+      summary: Members' windows aligned on the master per station, each normalised to unit peak, with the stack
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: limit, in: query, description: Latest members per station (default 200), schema: { type: integer } }
+      responses:
+        "200":
+          description: The aligned waveforms.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  family: { type: string }
+                  master: { type: string }
+                  pre_s: { type: number }
+                  phase: { type: string }
+                  band_hz: { type: [array, "null"], items: { type: number } }
+                  stations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        station: { type: string }
+                        sid: { type: string }
+                        rate: { type: number }
+                        stack: { type: array, items: { type: number } }
+                        members:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              event: { type: string }
+                              time: { type: string, format: date-time }
+                              shift_s: { type: number }
+                              cc: { type: [number, "null"] }
+                              peak: { type: [number, "null"] }
+                              samples: { type: array, items: { type: number } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/families/{id}/matrix:
+    get:
+      operationId: getFamilyMatrix
+      x-permission: similarity.families.read
+      summary: Network CC between every two members in time order (null below the 0.5 storage floor)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The matrix.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  family: { type: string }
+                  events: { type: array, items: { type: object, properties: { id: { type: string }, time: { type: string }, magnitude: { type: [number, "null"] } } } }
+                  matrix: { type: array, items: { type: array, items: { type: [number, "null"] } } }
+                  threshold: { type: [number, "null"] }
+                  floor: { type: number }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/families/{id}/rate:
+    get:
+      operationId: getFamilyRate
+      x-permission: similarity.families.read
+      summary: The family's events per bin (members and detections) and each event's amplitude
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { $ref: "#/components/parameters/Start" }
+        - { $ref: "#/components/parameters/End" }
+        - { name: bin, in: query, description: Default from the span, schema: { type: string, enum: [hour, day, week] } }
+      responses:
+        "200":
+          description: The rate.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  family: { type: string }
+                  start: { type: string, format: date-time }
+                  end: { type: string, format: date-time }
+                  bin: { type: string }
+                  bin_s: { type: integer }
+                  counts: { type: array, items: { type: integer } }
+                  detections: { type: array, items: { type: integer } }
+                  points:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        t: { type: string, format: date-time }
+                        kind: { type: string, enum: [member, detection] }
+                        amplitude: { type: [number, "null"] }
+                        magnitude: { type: [number, "null"] }
+                        event: { type: [string, "null"] }
+                        cc: { type: number }
+                  alarm: { type: [object, "null"], properties: { window_h: { type: number }, factor: { type: number }, min_events: { type: integer } } }
+                  stations: { type: array, items: { type: string } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/recluster:
+    post:
+      operationId: recluster
+      x-permission: similarity.families.update
+      summary: Rebuild a volcano's families from the stored pairs at its current threshold
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { volcano: { type: string } } } } }
+      responses:
+        "200":
+          description: Rebuilt.
+          content:
+            application/json:
+              schema: { type: object, properties: { volcano: { type: string }, families: { type: integer }, cc_threshold: { type: number } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/events/{id}:
+    get:
+      operationId: getEvent
+      x-permission: similarity.families.read
+      summary: One processed event, its family and its 20 best-correlated events
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200":
+          description: The event.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/Event" }
+                  - type: object
+                    properties:
+                      volcano: { type: string }
+                      family: { type: [string, "null"] }
+                      stations: { type: array, items: { type: string } }
+                      similar:
+                        type: array
+                        items: { type: object, properties: { event: { type: string }, time: { type: [string, "null"] }, cc: { type: number }, stations: { type: integer } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/templates:
+    get:
+      operationId: listTemplates
+      x-permission: similarity.families.read
+      summary: Templates (of one volcano, or every one)
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The templates.
+          content: { application/json: { schema: { type: object, properties: { templates: { type: array, items: { $ref: "#/components/schemas/Template" } } } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: createTemplate
+      x-permission: similarity.templates.update
+      summary: A template from a family's aligned stack or from one event's windows, active (scanned continuously) at once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              description: family_id or event_id, not both
+              properties:
+                volcano: { type: string }
+                family_id: { type: string }
+                event_id: { type: string }
+                name: { type: string, maxLength: 80 }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/templates/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getTemplate
+      x-permission: similarity.families.read
+      summary: One template with its samples
+      responses:
+        "200": { description: The template., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateTemplate
+      x-permission: similarity.templates.update
+      summary: Rename, activate (scan continuously) or deactivate a template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties: { name: { type: string, minLength: 1, maxLength: 80 }, active: { type: boolean } }
+      responses:
+        "200": { description: The template., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteTemplate
+      x-permission: similarity.templates.update
+      summary: Remove a template; its detections stay
+      responses:
+        "204": { description: Removed. }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/runs:
+    get:
+      operationId: listRuns
+      x-permission: similarity.families.read
+      summary: Runs, newest first
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The runs.
+          content: { application/json: { schema: { type: object, properties: { runs: { type: array, items: { $ref: "#/components/schemas/Run" } } } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: createRun
+      x-permission: similarity.templates.update
+      summary: Queue a batch run of templates of one volcano over a range of at most 31 days, ending by now
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [templates, start, end]
+              properties:
+                volcano: { type: string }
+                templates: { type: array, items: { type: string }, minItems: 1, maxItems: 20 }
+                start: { type: string, format: date-time }
+                end: { type: string, format: date-time }
+                post: { type: boolean, default: true, description: Report detections to the catalogue }
+      responses:
+        "202": { description: Queued., content: { application/json: { schema: { $ref: "#/components/schemas/Run" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/runs/{id}:
+    get:
+      operationId: getRun
+      x-permission: similarity.families.read
+      summary: One run with its detections
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: The run., content: { application/json: { schema: { $ref: "#/components/schemas/Run" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/runs/{id}/cancel:
+    post:
+      operationId: cancelRun
+      x-permission: similarity.templates.update
+      summary: Stop a queued or running batch run; what it found stays
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Cancelled., content: { application/json: { schema: { $ref: "#/components/schemas/Run" } } } }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/runs/{id}/retract:
+    post:
+      operationId: retractRun
+      x-permission: similarity.detections.retract
+      summary: Remove a finished batch run's posted events that are still the service's own
+      description: >-
+        Only events the run created that are still automatic, preliminary and template-v1 alone are deleted (soft,
+        restorable in the catalogue); events an analyst took up or another detector or run also reported stay.
+        Runs in the background; progress and the outcome are recorded in the run's stats.retraction.
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                below_cc: { type: number, exclusiveMinimum: 0, maximum: 1, description: Only detections with a network CC below this }
+      responses:
+        "202": { description: Started., content: { application/json: { schema: { $ref: "#/components/schemas/Run" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/runs/{id}/trace:
+    get:
+      operationId: getRunTrace
+      x-permission: similarity.families.read
+      summary: A run's stacked network CC for one template (1 s maxima, reduced to at most max_points) with the threshold
+      parameters:
+        - { $ref: "#/components/parameters/Id" }
+        - { name: template, in: query, description: Default the run's first, schema: { type: string } }
+        - { $ref: "#/components/parameters/Start" }
+        - { $ref: "#/components/parameters/End" }
+        - { name: max_points, in: query, schema: { type: integer, minimum: 16, maximum: 20000, default: 2000 } }
+      responses:
+        "200":
+          description: The trace.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  run: { type: string }
+                  template: { type: string }
+                  start: { type: string, format: date-time }
+                  end: { type: string, format: date-time }
+                  t: { type: array, items: { type: string, format: date-time } }
+                  cc: { type: array, items: { type: [number, "null"] } }
+                  threshold: { type: array, items: { type: number } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/detections:
+    get:
+      operationId: listDetections
+      x-permission: similarity.families.read
+      summary: Detections over a window (default the last day), for one volcano or template
+      parameters:
+        - { $ref: "#/components/parameters/Volcano" }
+        - { name: template, in: query, schema: { type: string } }
+        - { $ref: "#/components/parameters/Start" }
+        - { $ref: "#/components/parameters/End" }
+      responses:
+        "200":
+          description: The detections.
+          content: { application/json: { schema: { type: object, properties: { detections: { type: array, items: { $ref: "#/components/schemas/Detection" } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/alarms:
+    get:
+      operationId: listAlarms
+      x-permission: similarity.families.read
+      summary: Family-rate alarms standing now, and the recorded onsets and ends (polled by the alarm system)
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200":
+          description: The alarms.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } }
+                  history:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        key: { type: string }
+                        volcano_id: { type: string }
+                        family_id: { type: string }
+                        peak: { type: number }
+                        since: { type: string, format: date-time }
+                        ended_at: { type: [string, "null"], format: date-time }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }

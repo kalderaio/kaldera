@@ -1,0 +1,26 @@
+# Opt-in, for Octavia's amphora provider: include after ../profile and set lb-provider=amphora in OpenBao openstack/cloud.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+patches:
+  - target: { kind: Application, name: ingress-nginx }
+    patch: |-
+      - op: add
+        path: /spec/source/helm/valuesObject/controller/service/annotations/loadbalancer.openstack.org~1proxy-protocol
+        value: "true"
+      - op: add
+        path: /spec/source/helm/valuesObject/controller/config
+        value: { use-proxy-protocol: "true" }
+  - target: { kind: NetworkPolicy, name: "^(ingress-seedlink-from-lan|ingress-mtls-from-gateways)$" }
+    patch: |-
+      - op: add
+        path: /spec/ingress/0/from/-
+        value: { ipBlock: { cidr: NODE_CIDR } }
+
+replacements:
+  - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.nodeCIDR }
+    targets:
+      - select: { kind: NetworkPolicy, name: ingress-seedlink-from-lan }
+        fieldPaths: [spec.ingress.0.from.1.ipBlock.cidr]
+      - select: { kind: NetworkPolicy, name: ingress-mtls-from-gateways }
+        fieldPaths: [spec.ingress.0.from.2.ipBlock.cidr]

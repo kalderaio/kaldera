@@ -1,0 +1,31 @@
+/*
+ * Lahar colours. Rain intensity classes (light to extreme) are one blue ramp, darker for more rain on the light
+ * surface and lighter for more rain on the dark one; validated as ordinal steps against both surfaces. Gauges
+ * compared on one chart take the categorical slots in a fixed order. Alarm states use the platform status colours.
+ */
+:root {
+  --lh-rain-1: #84b9f3;
+  --lh-rain-2: #519ced;
+  --lh-rain-3: #257de0;
+  --lh-rain-4: #1b64be;
+  --lh-rain-5: #0f4a96;
+  --lh-s1: #257de0;
+  --lh-s2: #f47230;
+  --lh-s3: #00b894;
+  --lh-s4: #f2a600;
+  --lh-catchment: rgb(37 125 224 / 0.08);
+  --lh-river: #3d86d6;
+}
+.dark {
+  --lh-rain-1: #1757ac;
+  --lh-rain-2: #2370cd;
+  --lh-rain-3: #338ced;
+  --lh-rain-4: #6aabf1;
+  --lh-rain-5: #b6d5f8;
+  --lh-s1: #338ced;
+  --lh-s2: #e76624;
+  --lh-s3: #00a888;
+  --lh-s4: #d28e05;
+  --lh-catchment: rgb(51 140 237 / 0.1);
+  --lh-river: #4b8fe8;
+}

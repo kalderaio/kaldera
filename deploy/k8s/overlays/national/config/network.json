@@ -1,0 +1,14 @@
+{
+  "organization": {
+    "id": "org-national-agency",
+    "display_name": "National Volcano Agency (national region id-nat1)"
+  },
+  "units": [],
+  "volcanoes": [],
+  "networks": [],
+  "sites": [],
+  "instruments": [],
+  "sensor_channels": [],
+  "links": [],
+  "assets": []
+}

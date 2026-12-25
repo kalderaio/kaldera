@@ -1,0 +1,19 @@
+{
+  "name": "@kalderaio/app-acquisition",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Acquisitions: which computer reads which instrument, how, over which links, where the data goes, and how far each has moved to the agent.",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@kalderaio/app-sdk": "0.1.0",
+    "@kalderaio/i18n": "0.1.0",
+    "@kalderaio/registry": "0.1.0",
+    "@kalderaio/sdk": "0.1.0",
+    "@kalderaio/ui": "0.1.0",
+    "react": "^19.3.1"
+  }
+}

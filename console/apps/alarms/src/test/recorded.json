@@ -1,0 +1,4898 @@
+{
+ "/summary": {
+  "active": {
+   "critical": 0,
+   "high": 2,
+   "low": 1,
+   "medium": 6
+  },
+  "unacknowledged": 9,
+  "acknowledged": 0,
+  "shelved": 0,
+  "standing": 0,
+  "unrouted": 0,
+  "mine": 8,
+  "by_source": {
+   "events": 1,
+   "health": 5,
+   "lahar": 2,
+   "manual": 1
+  },
+  "by_subject_kind": {
+   "consumer-group": 1,
+   "other": 1,
+   "post": 2,
+   "river": 2,
+   "station": 2,
+   "volcano": 1
+  },
+  "raised_24h": 18,
+  "duty": [
+   {
+    "team_id": "tm-duty",
+    "display_name": "Duty seismology (sample)",
+    "on_duty": {
+     "primary": "analyst@kaldera.local",
+     "secondary": "intern@kaldera.local",
+     "head": "admin@kaldera.local",
+     "shift": 1,
+     "shift_start": "2026-12-05T12:00:00Z",
+     "shift_end": "2026-12-06T00:00:00Z",
+     "override_id": "",
+     "until": "2026-12-06T00:00:00Z"
+    },
+    "next_handover": {
+     "at": "2026-12-06T00:00:00Z",
+     "from": "analyst@kaldera.local",
+     "to": "intern@kaldera.local"
+    },
+    "members": [
+     {
+      "email": "admin@kaldera.local",
+      "display_name": "Administrator"
+     },
+     {
+      "email": "analyst@kaldera.local",
+      "display_name": "Ana Analyst"
+     },
+     {
+      "email": "intern@kaldera.local",
+      "display_name": "Ivan Intern"
+     },
+     {
+      "email": "researcher@partner.example",
+      "display_name": "Rafa Researcher"
+     }
+    ]
+   },
+   {
+    "team_id": "tm-platform",
+    "display_name": "Platform operations (sample)",
+    "on_duty": {
+     "primary": "admin@kaldera.local",
+     "secondary": "analyst@kaldera.local",
+     "head": "admin@kaldera.local",
+     "shift": 0,
+     "shift_start": "2026-12-05T00:00:00Z",
+     "shift_end": "2026-12-06T00:00:00Z",
+     "override_id": "",
+     "until": "2026-12-06T00:00:00Z"
+    },
+    "next_handover": {
+     "at": "2026-12-06T00:00:00Z",
+     "from": "admin@kaldera.local",
+     "to": "analyst@kaldera.local"
+    },
+    "members": [
+     {
+      "email": "admin@kaldera.local",
+      "display_name": "Administrator"
+     },
+     {
+      "email": "analyst@kaldera.local",
+      "display_name": "Ana Analyst"
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "source": "events",
+    "mode": "poll",
+    "last_ok": "2026-12-05T15:24:07.865881Z",
+    "last_error": "",
+    "error_at": null
+   },
+   {
+    "source": "health",
+    "mode": "poll",
+    "last_ok": "2026-12-05T15:24:19.510568Z",
+    "last_error": "",
+    "error_at": null
+   },
+   {
+    "source": "lahar",
+    "mode": "poll",
+    "last_ok": "2026-12-05T15:24:07.31043Z",
+    "last_error": "",
+    "error_at": null
+   },
+   {
+    "source": "aviation",
+    "mode": "poll",
+    "last_ok": "2026-12-05T15:24:07.484475Z",
+    "last_error": "",
+    "error_at": null
+   },
+   {
+    "source": "twin",
+    "mode": "poll",
+    "last_ok": "2026-12-05T15:24:19.356558Z",
+    "last_error": "",
+    "error_at": null
+   }
+  ]
+ },
+ "/alarms": {
+  "alarms": [
+   {
+    "name": "//alarms.kaldera.io/alarms/al-vaultsample",
+    "id": "al-vaultsample",
+    "dedup_key": "manual:m-g2wk7ewrch",
+    "source": "manual",
+    "source_ref": "",
+    "severity": "high",
+    "title": "Seismometer vault door reported open (sample)",
+    "detail": "Raised by hand for the screenshots: a field team reported the vault door at the summit station open.",
+    "subject": {
+     "kind": "other",
+     "id": "",
+     "label": ""
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T15:19:09.717879Z",
+    "last_seen": "2026-12-05T15:19:09.717879Z",
+    "updated_at": "2026-12-05T15:24:13.699131Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-people",
+    "team_id": "tm-duty",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "analyst@kaldera.local",
+      "at": "2026-12-05T15:19:13.791401Z",
+      "status": "sent",
+      "broadcast_id": "pg-m7t26wq6s6",
+      "detail": ""
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "email": "intern@kaldera.local",
+      "at": "2026-12-05T15:21:13.702525Z",
+      "status": "sent",
+      "broadcast_id": "pg-3fisr389wz",
+      "detail": ""
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T15:24:13.699131Z",
+      "status": "sent",
+      "broadcast_id": "pg-mtrurrandv",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T15:19:09.717879Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T15:19:09.717879Z",
+      "kind": "raised",
+      "by": "admin@kaldera.local",
+      "note": "Raised by hand for the screenshots: a field team reported the vault door at the summit station open.",
+      "severity": "high"
+     },
+     {
+      "at": "2026-12-05T15:19:09.717879Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Alarms people raise → Duty seismology (sample)",
+      "email": "analyst@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T15:19:13.791401Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "analyst@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:19:15.344462Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-m7t26wq6s6",
+      "email": "analyst@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:21:13.702525Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "secondary",
+      "email": "intern@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T15:21:14.288517Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-3fisr389wz",
+      "email": "intern@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T15:24:13.699131Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "head",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T15:24:15.260777Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-mtrurrandv",
+      "email": "admin@kaldera.local",
+      "level": 2
+     }
+    ],
+    "shelved": false,
+    "team_name": "Duty seismology (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T15:19:13.791401Z",
+      "email": "analyst@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "analyst@kaldera.local",
+       "at": "2026-12-05T15:19:13.791401Z",
+       "status": "sent",
+       "broadcast_id": "pg-m7t26wq6s6",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 2,
+      "due_at": "2026-12-05T15:21:13.702525Z",
+      "email": "intern@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 1,
+       "target": "secondary",
+       "email": "intern@kaldera.local",
+       "at": "2026-12-05T15:21:13.702525Z",
+       "status": "sent",
+       "broadcast_id": "pg-3fisr389wz",
+       "detail": ""
+      }
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 5,
+      "due_at": "2026-12-05T15:24:13.699131Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 2,
+       "target": "head",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T15:24:13.699131Z",
+       "status": "sent",
+       "broadcast_id": "pg-mtrurrandv",
+       "detail": ""
+      }
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-95enicig5u",
+    "id": "al-95enicig5u",
+    "dedup_key": "lahar:gamma",
+    "source": "lahar",
+    "source_ref": "//lahar.kaldera.io/alarms/gamma",
+    "severity": "high",
+    "title": "Lahar warning: gamma",
+    "detail": "rain_24h watch, event_total watch, id_curve warning",
+    "subject": {
+     "kind": "river",
+     "id": "gamma",
+     "label": "gamma"
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T14:50:41.52805Z",
+    "last_seen": "2026-12-05T15:24:07.31043Z",
+    "updated_at": "2026-12-05T15:17:31.13492Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-hazard",
+    "team_id": "tm-duty",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "analyst@kaldera.local",
+      "at": "2026-12-05T14:50:43.664408Z",
+      "status": "no_contact",
+      "broadcast_id": "",
+      "detail": "no Broadcast contact has this email"
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "email": "intern@kaldera.local",
+      "at": "2026-12-05T14:52:43.665489Z",
+      "status": "sent",
+      "broadcast_id": "pg-ssm557dgq9",
+      "detail": ""
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:55:43.67309Z",
+      "status": "sent",
+      "broadcast_id": "pg-n4sbin79ne",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:50:41.52805Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:50:41.52805Z",
+      "kind": "raised",
+      "by": "source:lahar",
+      "note": "flow flow, rain_3h watch, rain_24h watch, event_total watch, id_curve warning",
+      "severity": "critical"
+     },
+     {
+      "at": "2026-12-05T14:50:41.52805Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Hazards to the duty seismologist → Duty seismology (sample)",
+      "email": "analyst@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:50:43.664408Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "analyst@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:50:44.131732Z",
+      "kind": "page_failed",
+      "by": "broadcast",
+      "note": "no Broadcast contact has this email",
+      "email": "analyst@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:52:43.665489Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "secondary",
+      "email": "intern@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:52:43.89411Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-ssm557dgq9",
+      "email": "intern@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:55:43.67309Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "head",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T14:55:44.330268Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-n4sbin79ne",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T15:17:31.13492Z",
+      "kind": "severity",
+      "by": "source:lahar",
+      "note": "critical → high",
+      "severity": "high"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Duty seismology (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:50:43.664408Z",
+      "email": "analyst@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "analyst@kaldera.local",
+       "at": "2026-12-05T14:50:43.664408Z",
+       "status": "no_contact",
+       "broadcast_id": "",
+       "detail": "no Broadcast contact has this email"
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 2,
+      "due_at": "2026-12-05T14:52:43.665489Z",
+      "email": "intern@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 1,
+       "target": "secondary",
+       "email": "intern@kaldera.local",
+       "at": "2026-12-05T14:52:43.665489Z",
+       "status": "sent",
+       "broadcast_id": "pg-ssm557dgq9",
+       "detail": ""
+      }
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 5,
+      "due_at": "2026-12-05T14:55:43.67309Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 2,
+       "target": "head",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:55:43.67309Z",
+       "status": "sent",
+       "broadcast_id": "pg-n4sbin79ne",
+       "detail": ""
+      }
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-6fbudqfk63",
+    "id": "al-6fbudqfk63",
+    "dedup_key": "lahar:omicron",
+    "source": "lahar",
+    "source_ref": "//lahar.kaldera.io/alarms/omicron",
+    "severity": "medium",
+    "title": "Lahar watch: omicron",
+    "detail": "id_curve watch",
+    "subject": {
+     "kind": "river",
+     "id": "omicron",
+     "label": "omicron"
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T14:50:41.52805Z",
+    "last_seen": "2026-12-05T15:24:07.31043Z",
+    "updated_at": "2026-12-05T14:55:43.67309Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-hazard",
+    "team_id": "tm-duty",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "analyst@kaldera.local",
+      "at": "2026-12-05T14:50:43.664408Z",
+      "status": "no_contact",
+      "broadcast_id": "",
+      "detail": "no Broadcast contact has this email"
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "email": "intern@kaldera.local",
+      "at": "2026-12-05T14:52:43.665489Z",
+      "status": "sent",
+      "broadcast_id": "pg-ktxwgv4gpc",
+      "detail": ""
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:55:43.67309Z",
+      "status": "sent",
+      "broadcast_id": "pg-b68wwcq3hk",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:50:41.52805Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:50:41.52805Z",
+      "kind": "raised",
+      "by": "source:lahar",
+      "note": "rain_3h watch, id_curve watch",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:50:41.52805Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Hazards to the duty seismologist → Duty seismology (sample)",
+      "email": "analyst@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:50:43.664408Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "analyst@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:50:44.242112Z",
+      "kind": "page_failed",
+      "by": "broadcast",
+      "note": "no Broadcast contact has this email",
+      "email": "analyst@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:52:43.665489Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "secondary",
+      "email": "intern@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:52:43.959671Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-ktxwgv4gpc",
+      "email": "intern@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:55:43.67309Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "head",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T14:55:44.887428Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-b68wwcq3hk",
+      "email": "admin@kaldera.local",
+      "level": 2
+     }
+    ],
+    "shelved": false,
+    "team_name": "Duty seismology (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:50:43.664408Z",
+      "email": "analyst@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "analyst@kaldera.local",
+       "at": "2026-12-05T14:50:43.664408Z",
+       "status": "no_contact",
+       "broadcast_id": "",
+       "detail": "no Broadcast contact has this email"
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 2,
+      "due_at": "2026-12-05T14:52:43.665489Z",
+      "email": "intern@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 1,
+       "target": "secondary",
+       "email": "intern@kaldera.local",
+       "at": "2026-12-05T14:52:43.665489Z",
+       "status": "sent",
+       "broadcast_id": "pg-ktxwgv4gpc",
+       "detail": ""
+      }
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 5,
+      "due_at": "2026-12-05T14:55:43.67309Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 2,
+       "target": "head",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:55:43.67309Z",
+       "status": "sent",
+       "broadcast_id": "pg-b68wwcq3hk",
+       "detail": ""
+      }
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-xtg2es97ph",
+    "id": "al-xtg2es97ph",
+    "dedup_key": "health:consumer-group/qc",
+    "source": "health",
+    "source_ref": "consumer-group/qc",
+    "severity": "medium",
+    "title": "consumer-group qc: the group is falling behind",
+    "detail": "the group is falling behind: waveform.mseed.v1: 543273 message(s) behind, about 4h1m28s at the write rate; limit 15m0s; kept 168h0m0s; no consumer is running in the group",
+    "subject": {
+     "kind": "consumer-group",
+     "id": "qc",
+     "label": "qc"
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T14:50:34.423958Z",
+    "last_seen": "2026-12-05T15:24:19.510568Z",
+    "updated_at": "2026-12-05T15:21:36.507682Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 3,
+    "flaps": 2,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:50:38.669234Z",
+      "status": "no_contact",
+      "broadcast_id": "",
+      "detail": "no Broadcast contact has this email"
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "email": "analyst@kaldera.local",
+      "at": "2026-12-05T14:53:38.667827Z",
+      "status": "sent",
+      "broadcast_id": "pg-5acy36pvuu",
+      "detail": ""
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:58:38.671348Z",
+      "status": "sent",
+      "broadcast_id": "pg-trs3x95wxf",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T15:21:36.507682Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "the group is falling behind: waveform.mseed.v1: 467804 message(s) behind, about 3h1m10s at the write rate; limit 15m0s; kept 168h0m0s; no consumer is running in the group",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:50:38.669234Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:50:41.361595Z",
+      "kind": "page_failed",
+      "by": "broadcast",
+      "note": "no Broadcast contact has this email",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:53:38.667827Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "secondary",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:53:38.838504Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-5acy36pvuu",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:58:38.671348Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "head",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T14:58:38.750796Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-trs3x95wxf",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T15:08:28.006706Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:09:55.726512Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:20:55.365868Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:21:36.507682Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:50:38.669234Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:50:38.669234Z",
+       "status": "no_contact",
+       "broadcast_id": "",
+       "detail": "no Broadcast contact has this email"
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:53:38.667827Z",
+      "email": "analyst@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 1,
+       "target": "secondary",
+       "email": "analyst@kaldera.local",
+       "at": "2026-12-05T14:53:38.667827Z",
+       "status": "sent",
+       "broadcast_id": "pg-5acy36pvuu",
+       "detail": ""
+      }
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T14:58:38.671348Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 2,
+       "target": "head",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:58:38.671348Z",
+       "status": "sent",
+       "broadcast_id": "pg-trs3x95wxf",
+       "detail": ""
+      }
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-tb66bu3z75",
+    "id": "al-tb66bu3z75",
+    "dedup_key": "health:station/XX.ST02",
+    "source": "health",
+    "source_ref": "station/XX.ST02",
+    "severity": "medium",
+    "title": "station XX.ST02: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST02",
+     "label": "XX.ST02"
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T14:50:34.423958Z",
+    "last_seen": "2026-12-05T15:24:19.510568Z",
+    "updated_at": "2026-12-05T14:58:38.671348Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:50:38.669234Z",
+      "status": "no_contact",
+      "broadcast_id": "",
+      "detail": "no Broadcast contact has this email"
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "email": "analyst@kaldera.local",
+      "at": "2026-12-05T14:53:38.667827Z",
+      "status": "sent",
+      "broadcast_id": "pg-q9wxxwps3i",
+      "detail": ""
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:58:38.671348Z",
+      "status": "sent",
+      "broadcast_id": "pg-fxmcy7rdmc",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:50:34.423958Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:50:38.669234Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:50:41.638141Z",
+      "kind": "page_failed",
+      "by": "broadcast",
+      "note": "no Broadcast contact has this email",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:53:38.667827Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "secondary",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:53:38.972585Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-q9wxxwps3i",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:58:38.671348Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "head",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T14:58:38.793773Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-fxmcy7rdmc",
+      "email": "admin@kaldera.local",
+      "level": 2
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:50:38.669234Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:50:38.669234Z",
+       "status": "no_contact",
+       "broadcast_id": "",
+       "detail": "no Broadcast contact has this email"
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:53:38.667827Z",
+      "email": "analyst@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 1,
+       "target": "secondary",
+       "email": "analyst@kaldera.local",
+       "at": "2026-12-05T14:53:38.667827Z",
+       "status": "sent",
+       "broadcast_id": "pg-q9wxxwps3i",
+       "detail": ""
+      }
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T14:58:38.671348Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 2,
+       "target": "head",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:58:38.671348Z",
+       "status": "sent",
+       "broadcast_id": "pg-fxmcy7rdmc",
+       "detail": ""
+      }
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-mdq73x89cw",
+    "id": "al-mdq73x89cw",
+    "dedup_key": "health:post/site-pos-charlie",
+    "source": "health",
+    "source_ref": "post/site-pos-charlie",
+    "severity": "medium",
+    "title": "post site-pos-charlie: every station routed through this site is silent",
+    "detail": "every station routed through this site is silent: 2 stations behind Pos Pengamatan Charlie silent: XX.ST03, XX.ST05 (its power or its link) (10 impacted)",
+    "subject": {
+     "kind": "post",
+     "id": "site-pos-charlie",
+     "label": "site-pos-charlie"
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T14:50:34.423958Z",
+    "last_seen": "2026-12-05T15:24:19.510568Z",
+    "updated_at": "2026-12-05T15:21:00.476201Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 8,
+    "flaps": 7,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:50:38.669234Z",
+      "status": "no_contact",
+      "broadcast_id": "",
+      "detail": "no Broadcast contact has this email"
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "email": "analyst@kaldera.local",
+      "at": "2026-12-05T14:55:13.66751Z",
+      "status": "sent",
+      "broadcast_id": "pg-i4g3qkieub",
+      "detail": ""
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T15:00:13.672796Z",
+      "status": "sent",
+      "broadcast_id": "pg-n3vdrk2hd8",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T15:21:00.476201Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every station routed through this site is silent: 2 stations behind Pos Pengamatan Charlie silent: XX.ST03, XX.ST05 (its power or its link) (10 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:50:38.669234Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:50:41.969428Z",
+      "kind": "page_failed",
+      "by": "broadcast",
+      "note": "no Broadcast contact has this email",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T14:52:08.924421Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:55:13.66751Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "secondary",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:55:13.778759Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-i4g3qkieub",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T15:00:13.672796Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "head",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T15:00:13.835617Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-n3vdrk2hd8",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:04:18.737189Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:05:24.691461Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:05:34.503568Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:06:26.242793Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:08:55.088827Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:10:34.744682Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:10:48.885134Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:17:11.669463Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:17:43.486618Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:20:55.365868Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:21:00.476201Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:50:38.669234Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:50:38.669234Z",
+       "status": "no_contact",
+       "broadcast_id": "",
+       "detail": "no Broadcast contact has this email"
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:55:13.66751Z",
+      "email": "analyst@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 1,
+       "target": "secondary",
+       "email": "analyst@kaldera.local",
+       "at": "2026-12-05T14:55:13.66751Z",
+       "status": "sent",
+       "broadcast_id": "pg-i4g3qkieub",
+       "detail": ""
+      }
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T15:00:13.672796Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 2,
+       "target": "head",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T15:00:13.672796Z",
+       "status": "sent",
+       "broadcast_id": "pg-n3vdrk2hd8",
+       "detail": ""
+      }
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-jxw3h8ztfd",
+    "id": "al-jxw3h8ztfd",
+    "dedup_key": "health:station/XX.ST06",
+    "source": "health",
+    "source_ref": "station/XX.ST06",
+    "severity": "medium",
+    "title": "station XX.ST06: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST06",
+     "label": "XX.ST06"
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T14:50:34.423958Z",
+    "last_seen": "2026-12-05T15:24:19.510568Z",
+    "updated_at": "2026-12-05T14:58:38.671348Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:50:38.669234Z",
+      "status": "no_contact",
+      "broadcast_id": "",
+      "detail": "no Broadcast contact has this email"
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "email": "analyst@kaldera.local",
+      "at": "2026-12-05T14:53:38.667827Z",
+      "status": "sent",
+      "broadcast_id": "pg-v3p6wka2ta",
+      "detail": ""
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:58:38.671348Z",
+      "status": "sent",
+      "broadcast_id": "pg-dbm6tjhy7c",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:50:34.423958Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:50:38.669234Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:50:42.085051Z",
+      "kind": "page_failed",
+      "by": "broadcast",
+      "note": "no Broadcast contact has this email",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:53:38.667827Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "secondary",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:53:39.184445Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-v3p6wka2ta",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:58:38.671348Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "head",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T14:58:38.811368Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-dbm6tjhy7c",
+      "email": "admin@kaldera.local",
+      "level": 2
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:50:38.669234Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:50:38.669234Z",
+       "status": "no_contact",
+       "broadcast_id": "",
+       "detail": "no Broadcast contact has this email"
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:53:38.667827Z",
+      "email": "analyst@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 1,
+       "target": "secondary",
+       "email": "analyst@kaldera.local",
+       "at": "2026-12-05T14:53:38.667827Z",
+       "status": "sent",
+       "broadcast_id": "pg-v3p6wka2ta",
+       "detail": ""
+      }
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T14:58:38.671348Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 2,
+       "target": "head",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:58:38.671348Z",
+       "status": "sent",
+       "broadcast_id": "pg-dbm6tjhy7c",
+       "detail": ""
+      }
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-9ixs8eyb62",
+    "id": "al-9ixs8eyb62",
+    "dedup_key": "health:post/site-pos-alpha",
+    "source": "health",
+    "source_ref": "post/site-pos-alpha",
+    "severity": "medium",
+    "title": "post site-pos-alpha: every station routed through this site is silent",
+    "detail": "every station routed through this site is silent: 2 stations behind Pos Pengamatan Alpha silent: XX.ST01, XX.ST04 (its power or its link) (10 impacted)",
+    "subject": {
+     "kind": "post",
+     "id": "site-pos-alpha",
+     "label": "site-pos-alpha"
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T14:50:34.423958Z",
+    "last_seen": "2026-12-05T15:24:19.510568Z",
+    "updated_at": "2026-12-05T15:21:00.476201Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 8,
+    "flaps": 7,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:50:38.669234Z",
+      "status": "no_contact",
+      "broadcast_id": "",
+      "detail": "no Broadcast contact has this email"
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "email": "analyst@kaldera.local",
+      "at": "2026-12-05T14:55:13.66751Z",
+      "status": "sent",
+      "broadcast_id": "pg-nswzregfu3",
+      "detail": ""
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T15:00:13.672796Z",
+      "status": "sent",
+      "broadcast_id": "pg-vyq5usnije",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T15:21:00.476201Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every station routed through this site is silent: 2 stations behind Pos Pengamatan Alpha silent: XX.ST01, XX.ST04 (its power or its link) (10 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:50:34.423958Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:50:38.669234Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:50:42.136204Z",
+      "kind": "page_failed",
+      "by": "broadcast",
+      "note": "no Broadcast contact has this email",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T14:52:08.924421Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:55:13.66751Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "secondary",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T14:55:13.826424Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-nswzregfu3",
+      "email": "analyst@kaldera.local",
+      "level": 1
+     },
+     {
+      "at": "2026-12-05T15:00:13.672796Z",
+      "kind": "escalated",
+      "by": "escalation",
+      "note": "head",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T15:00:13.990072Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-vyq5usnije",
+      "email": "admin@kaldera.local",
+      "level": 2
+     },
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:04:18.737189Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:05:24.691461Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:05:34.503568Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:06:26.242793Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:08:55.088827Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:10:34.744682Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:10:48.885134Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:17:11.669463Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:17:43.486618Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:20:55.365868Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:21:00.476201Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:50:38.669234Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:50:38.669234Z",
+       "status": "no_contact",
+       "broadcast_id": "",
+       "detail": "no Broadcast contact has this email"
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:55:13.66751Z",
+      "email": "analyst@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 1,
+       "target": "secondary",
+       "email": "analyst@kaldera.local",
+       "at": "2026-12-05T14:55:13.66751Z",
+       "status": "sent",
+       "broadcast_id": "pg-nswzregfu3",
+       "detail": ""
+      }
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T15:00:13.672796Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 2,
+       "target": "head",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T15:00:13.672796Z",
+       "status": "sent",
+       "broadcast_id": "pg-vyq5usnije",
+       "detail": ""
+      }
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-5xvpdaqe4x",
+    "id": "al-5xvpdaqe4x",
+    "dedup_key": "events:0165b0e2-32a9-4175-9f25-0e34819c6c8b",
+    "source": "events",
+    "source_ref": "//events.kaldera.io/alerts/0165b0e2-32a9-4175-9f25-0e34819c6c8b",
+    "severity": "low",
+    "title": "Automatic detections: volcano1",
+    "detail": "count is 16 against a threshold of 15 over 60 min",
+    "subject": {
+     "kind": "volcano",
+     "id": "volcano1",
+     "label": "volcano1"
+    },
+    "state": "raised",
+    "active": true,
+    "raised_at": "2026-12-05T14:50:43.035228Z",
+    "last_seen": "2026-12-05T15:24:07.865881Z",
+    "updated_at": "2026-12-05T14:50:43.035228Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": null,
+    "closed_by": "",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-rest",
+    "team_id": "tm-duty",
+    "notify": false,
+    "assignee": "analyst@kaldera.local",
+    "steps": [],
+    "escalate_from": "2026-12-05T14:50:43.035228Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:50:43.035228Z",
+      "kind": "raised",
+      "by": "source:events",
+      "note": "count is 17 against a threshold of 15 over 60 min",
+      "severity": "low"
+     },
+     {
+      "at": "2026-12-05T14:50:43.035228Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Everything else (no page) → Duty seismology (sample)",
+      "email": "analyst@kaldera.local"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Duty seismology (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:50:43.035228Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 2,
+      "due_at": "2026-12-05T14:52:43.035228Z",
+      "email": "intern@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 5,
+      "due_at": "2026-12-05T14:55:43.035228Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   }
+  ]
+ },
+ "/alarms?state=closed": {
+  "alarms": [
+   {
+    "name": "//alarms.kaldera.io/alarms/al-ny7qtmee2i",
+    "id": "al-ny7qtmee2i",
+    "dedup_key": "health:station/XX.ST01",
+    "source": "health",
+    "source_ref": "station/XX.ST01",
+    "severity": "medium",
+    "title": "station XX.ST01: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST01",
+     "label": "XX.ST01"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T15:04:03.949696Z",
+    "last_seen": "2026-12-05T15:20:55.365868Z",
+    "updated_at": "2026-12-05T15:21:00.476201Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T15:21:00.476201Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 6,
+    "flaps": 5,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T15:04:08.678667Z",
+      "status": "sent",
+      "broadcast_id": "pg-2u9kjf98hd",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T15:20:55.365868Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T15:04:08.678667Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:04:11.432538Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-2u9kjf98hd",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:04:18.737189Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:05:24.691461Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:05:34.503568Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:06:26.242793Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:08:55.088827Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:10:34.744682Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:10:48.885134Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:17:11.669463Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:17:43.486618Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:20:55.365868Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:21:00.476201Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T15:04:08.678667Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T15:04:08.678667Z",
+       "status": "sent",
+       "broadcast_id": "pg-2u9kjf98hd",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T15:23:55.365868Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T15:28:55.365868Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-g3j9wu55jm",
+    "id": "al-g3j9wu55jm",
+    "dedup_key": "health:station/XX.ST05",
+    "source": "health",
+    "source_ref": "station/XX.ST05",
+    "severity": "medium",
+    "title": "station XX.ST05: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST05",
+     "label": "XX.ST05"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T15:04:03.949696Z",
+    "last_seen": "2026-12-05T15:20:55.365868Z",
+    "updated_at": "2026-12-05T15:21:00.476201Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T15:21:00.476201Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 6,
+    "flaps": 5,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T15:04:08.678667Z",
+      "status": "sent",
+      "broadcast_id": "pg-dqrgdqp4rm",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T15:20:55.365868Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T15:04:08.678667Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:04:11.749947Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-dqrgdqp4rm",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:04:18.737189Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:05:24.691461Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:05:34.503568Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:06:26.242793Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:08:55.088827Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:10:34.744682Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:10:48.885134Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:17:11.669463Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:17:43.486618Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:20:55.365868Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:21:00.476201Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T15:04:08.678667Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T15:04:08.678667Z",
+       "status": "sent",
+       "broadcast_id": "pg-dqrgdqp4rm",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T15:23:55.365868Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T15:28:55.365868Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-dkxzpteran",
+    "id": "al-dkxzpteran",
+    "dedup_key": "health:station/XX.ST04",
+    "source": "health",
+    "source_ref": "station/XX.ST04",
+    "severity": "medium",
+    "title": "station XX.ST04: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST04",
+     "label": "XX.ST04"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T15:04:03.949696Z",
+    "last_seen": "2026-12-05T15:20:55.365868Z",
+    "updated_at": "2026-12-05T15:21:00.476201Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T15:21:00.476201Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 6,
+    "flaps": 5,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T15:04:08.678667Z",
+      "status": "sent",
+      "broadcast_id": "pg-a97svycarr",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T15:20:55.365868Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T15:04:08.678667Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:04:12.117496Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-a97svycarr",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:04:18.737189Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:05:24.691461Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:05:34.503568Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:06:26.242793Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:08:55.088827Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:10:34.744682Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:10:48.885134Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:17:11.669463Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:17:43.486618Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:20:55.365868Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:21:00.476201Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T15:04:08.678667Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T15:04:08.678667Z",
+       "status": "sent",
+       "broadcast_id": "pg-a97svycarr",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T15:23:55.365868Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T15:28:55.365868Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-c6z7gcc4hg",
+    "id": "al-c6z7gcc4hg",
+    "dedup_key": "health:station/XX.ST03",
+    "source": "health",
+    "source_ref": "station/XX.ST03",
+    "severity": "medium",
+    "title": "station XX.ST03: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST03",
+     "label": "XX.ST03"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T15:04:03.949696Z",
+    "last_seen": "2026-12-05T15:20:55.365868Z",
+    "updated_at": "2026-12-05T15:21:00.476201Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T15:21:00.476201Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 6,
+    "flaps": 5,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T15:04:08.678667Z",
+      "status": "sent",
+      "broadcast_id": "pg-jbcdk8s96z",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T15:20:55.365868Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:04:03.949696Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T15:04:08.678667Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:04:12.29372Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-jbcdk8s96z",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T15:04:18.737189Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:05:24.691461Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:05:34.503568Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:06:26.242793Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:08:55.088827Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:10:34.744682Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:10:48.885134Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:17:11.669463Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:17:43.486618Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T15:20:55.365868Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T15:21:00.476201Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T15:04:08.678667Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T15:04:08.678667Z",
+       "status": "sent",
+       "broadcast_id": "pg-jbcdk8s96z",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T15:23:55.365868Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T15:28:55.365868Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-m7sww74ruc",
+    "id": "al-m7sww74ruc",
+    "dedup_key": "health:station/XX.ST03",
+    "source": "health",
+    "source_ref": "station/XX.ST03",
+    "severity": "medium",
+    "title": "station XX.ST03: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST03",
+     "label": "XX.ST03"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T14:51:46.119578Z",
+    "last_seen": "2026-12-05T14:51:48.795421Z",
+    "updated_at": "2026-12-05T14:52:08.924421Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T14:52:08.924421Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:51:48.666264Z",
+      "status": "sent",
+      "broadcast_id": "pg-jg3ha6szjb",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:51:46.119578Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:51:48.666264Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:51:48.817303Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-jg3ha6szjb",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:52:08.924421Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:51:48.666264Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:51:48.666264Z",
+       "status": "sent",
+       "broadcast_id": "pg-jg3ha6szjb",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:54:46.119578Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T14:59:46.119578Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-hkmvf6wasg",
+    "id": "al-hkmvf6wasg",
+    "dedup_key": "health:station/XX.ST04",
+    "source": "health",
+    "source_ref": "station/XX.ST04",
+    "severity": "medium",
+    "title": "station XX.ST04: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST04",
+     "label": "XX.ST04"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T14:51:46.119578Z",
+    "last_seen": "2026-12-05T14:51:48.795421Z",
+    "updated_at": "2026-12-05T14:52:08.924421Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T14:52:08.924421Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:51:48.666264Z",
+      "status": "sent",
+      "broadcast_id": "pg-t7qmm5phpj",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:51:46.119578Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:51:48.666264Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:51:48.985254Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-t7qmm5phpj",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:52:08.924421Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:51:48.666264Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:51:48.666264Z",
+       "status": "sent",
+       "broadcast_id": "pg-t7qmm5phpj",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:54:46.119578Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T14:59:46.119578Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-fjbwkjhaih",
+    "id": "al-fjbwkjhaih",
+    "dedup_key": "health:station/XX.ST05",
+    "source": "health",
+    "source_ref": "station/XX.ST05",
+    "severity": "medium",
+    "title": "station XX.ST05: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST05",
+     "label": "XX.ST05"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T14:51:46.119578Z",
+    "last_seen": "2026-12-05T14:51:48.795421Z",
+    "updated_at": "2026-12-05T14:52:08.924421Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T14:52:08.924421Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:51:48.666264Z",
+      "status": "sent",
+      "broadcast_id": "pg-wjua49rvt4",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:51:46.119578Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:51:48.666264Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:51:49.13084Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-wjua49rvt4",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:52:08.924421Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:51:48.666264Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:51:48.666264Z",
+       "status": "sent",
+       "broadcast_id": "pg-wjua49rvt4",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:54:46.119578Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T14:59:46.119578Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-brxsczs8yh",
+    "id": "al-brxsczs8yh",
+    "dedup_key": "health:station/XX.ST01",
+    "source": "health",
+    "source_ref": "station/XX.ST01",
+    "severity": "medium",
+    "title": "station XX.ST01: every stream of this station stopped before Scream!",
+    "detail": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST01",
+     "label": "XX.ST01"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T14:51:46.119578Z",
+    "last_seen": "2026-12-05T14:51:48.795421Z",
+    "updated_at": "2026-12-05T14:52:08.924421Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T14:52:08.924421Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 1,
+    "flaps": 0,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:51:48.666264Z",
+      "status": "sent",
+      "broadcast_id": "pg-78qv8hfv3u",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:51:46.119578Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "every stream of this station stopped before Scream!: Scream! connected and the canary is fresh, so the platform side is healthy: check the station's power and its link (5 impacted)",
+      "severity": "medium"
+     },
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:51:48.666264Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:51:49.353817Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-78qv8hfv3u",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:52:08.924421Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:51:48.666264Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:51:48.666264Z",
+       "status": "sent",
+       "broadcast_id": "pg-78qv8hfv3u",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T14:54:46.119578Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T14:59:46.119578Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   },
+   {
+    "name": "//alarms.kaldera.io/alarms/al-vn3rxr2mm5",
+    "id": "al-vn3rxr2mm5",
+    "dedup_key": "health:service/qc",
+    "source": "health",
+    "source_ref": "service/qc",
+    "severity": "high",
+    "title": "service qc: the service is not ready",
+    "detail": "the service is not ready: qc /readyz failed",
+    "subject": {
+     "kind": "service",
+     "id": "qc",
+     "label": "qc"
+    },
+    "state": "cleared",
+    "active": false,
+    "raised_at": "2026-12-05T14:51:38.327876Z",
+    "last_seen": "2026-12-05T14:57:18.748272Z",
+    "updated_at": "2026-12-05T14:57:33.844359Z",
+    "acknowledged_at": null,
+    "acknowledged_by": "",
+    "closed_at": "2026-12-05T14:57:33.844359Z",
+    "closed_by": "source:health",
+    "shelf": null,
+    "count": 2,
+    "flaps": 1,
+    "rule_id": "ru-platform",
+    "team_id": "tm-platform",
+    "notify": true,
+    "assignee": "admin@kaldera.local",
+    "steps": [
+     {
+      "level": 0,
+      "target": "primary",
+      "email": "admin@kaldera.local",
+      "at": "2026-12-05T14:51:38.665149Z",
+      "status": "sent",
+      "broadcast_id": "pg-q5jcvxg87x",
+      "detail": ""
+     }
+    ],
+    "escalate_from": "2026-12-05T14:57:18.748272Z",
+    "timeline": [
+     {
+      "at": "2026-12-05T14:51:38.327876Z",
+      "kind": "raised",
+      "by": "source:health",
+      "note": "the service is not ready: qc /readyz failed",
+      "severity": "high"
+     },
+     {
+      "at": "2026-12-05T14:51:38.327876Z",
+      "kind": "routed",
+      "by": "rules",
+      "note": "Platform health → Platform operations (sample)",
+      "email": "admin@kaldera.local"
+     },
+     {
+      "at": "2026-12-05T14:51:38.665149Z",
+      "kind": "paging",
+      "by": "escalation",
+      "note": "primary",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:51:45.66804Z",
+      "kind": "paged",
+      "by": "broadcast",
+      "note": "pg-q5jcvxg87x",
+      "email": "admin@kaldera.local",
+      "level": 0
+     },
+     {
+      "at": "2026-12-05T14:51:46.119578Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     },
+     {
+      "at": "2026-12-05T14:57:18.748272Z",
+      "kind": "reraised",
+      "by": "source:health",
+      "note": "back within the flap window: reopened, not paged again",
+      "severity": "high"
+     },
+     {
+      "at": "2026-12-05T14:57:33.844359Z",
+      "kind": "cleared",
+      "by": "source:health",
+      "note": "the source no longer reports the condition"
+     }
+    ],
+    "shelved": false,
+    "team_name": "Platform operations (sample)",
+    "ladder": [
+     {
+      "level": 0,
+      "target": "primary",
+      "after_minutes": 0,
+      "due_at": "2026-12-05T14:51:38.665149Z",
+      "email": "admin@kaldera.local",
+      "state": "reached",
+      "step": {
+       "level": 0,
+       "target": "primary",
+       "email": "admin@kaldera.local",
+       "at": "2026-12-05T14:51:38.665149Z",
+       "status": "sent",
+       "broadcast_id": "pg-q5jcvxg87x",
+       "detail": ""
+      }
+     },
+     {
+      "level": 1,
+      "target": "secondary",
+      "after_minutes": 3,
+      "due_at": "2026-12-05T15:00:18.748272Z",
+      "email": "analyst@kaldera.local",
+      "state": "stopped",
+      "step": null
+     },
+     {
+      "level": 2,
+      "target": "head",
+      "after_minutes": 8,
+      "due_at": "2026-12-05T15:05:18.748272Z",
+      "email": "admin@kaldera.local",
+      "state": "stopped",
+      "step": null
+     }
+    ]
+   }
+  ]
+ },
+ "/alarms/al-vaultsample": {
+  "name": "//alarms.kaldera.io/alarms/al-vaultsample",
+  "id": "al-vaultsample",
+  "dedup_key": "manual:m-g2wk7ewrch",
+  "source": "manual",
+  "source_ref": "",
+  "severity": "high",
+  "title": "Seismometer vault door reported open (sample)",
+  "detail": "Raised by hand for the screenshots: a field team reported the vault door at the summit station open.",
+  "subject": {
+   "kind": "other",
+   "id": "",
+   "label": ""
+  },
+  "state": "raised",
+  "active": true,
+  "raised_at": "2026-12-05T15:19:09.717879Z",
+  "last_seen": "2026-12-05T15:19:09.717879Z",
+  "updated_at": "2026-12-05T15:24:13.699131Z",
+  "acknowledged_at": null,
+  "acknowledged_by": "",
+  "closed_at": null,
+  "closed_by": "",
+  "shelf": null,
+  "count": 1,
+  "flaps": 0,
+  "rule_id": "ru-people",
+  "team_id": "tm-duty",
+  "notify": true,
+  "assignee": "admin@kaldera.local",
+  "steps": [
+   {
+    "level": 0,
+    "target": "primary",
+    "email": "analyst@kaldera.local",
+    "at": "2026-12-05T15:19:13.791401Z",
+    "status": "sent",
+    "broadcast_id": "pg-m7t26wq6s6",
+    "detail": ""
+   },
+   {
+    "level": 1,
+    "target": "secondary",
+    "email": "intern@kaldera.local",
+    "at": "2026-12-05T15:21:13.702525Z",
+    "status": "sent",
+    "broadcast_id": "pg-3fisr389wz",
+    "detail": ""
+   },
+   {
+    "level": 2,
+    "target": "head",
+    "email": "admin@kaldera.local",
+    "at": "2026-12-05T15:24:13.699131Z",
+    "status": "sent",
+    "broadcast_id": "pg-mtrurrandv",
+    "detail": ""
+   }
+  ],
+  "escalate_from": "2026-12-05T15:19:09.717879Z",
+  "timeline": [
+   {
+    "at": "2026-12-05T15:19:09.717879Z",
+    "kind": "raised",
+    "by": "admin@kaldera.local",
+    "note": "Raised by hand for the screenshots: a field team reported the vault door at the summit station open.",
+    "severity": "high"
+   },
+   {
+    "at": "2026-12-05T15:19:09.717879Z",
+    "kind": "routed",
+    "by": "rules",
+    "note": "Alarms people raise → Duty seismology (sample)",
+    "email": "analyst@kaldera.local"
+   },
+   {
+    "at": "2026-12-05T15:19:13.791401Z",
+    "kind": "paging",
+    "by": "escalation",
+    "note": "primary",
+    "email": "analyst@kaldera.local",
+    "level": 0
+   },
+   {
+    "at": "2026-12-05T15:19:15.344462Z",
+    "kind": "paged",
+    "by": "broadcast",
+    "note": "pg-m7t26wq6s6",
+    "email": "analyst@kaldera.local",
+    "level": 0
+   },
+   {
+    "at": "2026-12-05T15:21:13.702525Z",
+    "kind": "escalated",
+    "by": "escalation",
+    "note": "secondary",
+    "email": "intern@kaldera.local",
+    "level": 1
+   },
+   {
+    "at": "2026-12-05T15:21:14.288517Z",
+    "kind": "paged",
+    "by": "broadcast",
+    "note": "pg-3fisr389wz",
+    "email": "intern@kaldera.local",
+    "level": 1
+   },
+   {
+    "at": "2026-12-05T15:24:13.699131Z",
+    "kind": "escalated",
+    "by": "escalation",
+    "note": "head",
+    "email": "admin@kaldera.local",
+    "level": 2
+   },
+   {
+    "at": "2026-12-05T15:24:15.260777Z",
+    "kind": "paged",
+    "by": "broadcast",
+    "note": "pg-mtrurrandv",
+    "email": "admin@kaldera.local",
+    "level": 2
+   }
+  ],
+  "shelved": false,
+  "team_name": "Duty seismology (sample)",
+  "ladder": [
+   {
+    "level": 0,
+    "target": "primary",
+    "after_minutes": 0,
+    "due_at": "2026-12-05T15:19:13.791401Z",
+    "email": "analyst@kaldera.local",
+    "state": "reached",
+    "step": {
+     "level": 0,
+     "target": "primary",
+     "email": "analyst@kaldera.local",
+     "at": "2026-12-05T15:19:13.791401Z",
+     "status": "sent",
+     "broadcast_id": "pg-m7t26wq6s6",
+     "detail": ""
+    }
+   },
+   {
+    "level": 1,
+    "target": "secondary",
+    "after_minutes": 2,
+    "due_at": "2026-12-05T15:21:13.702525Z",
+    "email": "intern@kaldera.local",
+    "state": "reached",
+    "step": {
+     "level": 1,
+     "target": "secondary",
+     "email": "intern@kaldera.local",
+     "at": "2026-12-05T15:21:13.702525Z",
+     "status": "sent",
+     "broadcast_id": "pg-3fisr389wz",
+     "detail": ""
+    }
+   },
+   {
+    "level": 2,
+    "target": "head",
+    "after_minutes": 5,
+    "due_at": "2026-12-05T15:24:13.699131Z",
+    "email": "admin@kaldera.local",
+    "state": "reached",
+    "step": {
+     "level": 2,
+     "target": "head",
+     "email": "admin@kaldera.local",
+     "at": "2026-12-05T15:24:13.699131Z",
+     "status": "sent",
+     "broadcast_id": "pg-mtrurrandv",
+     "detail": ""
+    }
+   }
+  ]
+ },
+ "/analytics": {
+  "acknowledged": 0,
+  "acknowledged_within_10m": 0,
+  "benchmarks": {
+   "chatter_raises": 3,
+   "flood_per_hour": 10,
+   "manageable_per_hour": 6,
+   "standing_hours": 24
+  },
+  "by_source": {
+   "events": 1,
+   "health": 51,
+   "lahar": 2,
+   "manual": 1
+  },
+  "chattering": [
+   {
+    "alarm_id": "al-9ixs8eyb62",
+    "dedup_key": "health:post/site-pos-alpha",
+    "title": "post site-pos-alpha: every station routed through this site is silent",
+    "source": "health",
+    "subject": {
+     "kind": "post",
+     "id": "site-pos-alpha",
+     "label": "site-pos-alpha"
+    },
+    "severity": "medium",
+    "raises": 8,
+    "flaps": 7,
+    "last": "2026-12-05T15:21:00.476201Z"
+   },
+   {
+    "alarm_id": "al-mdq73x89cw",
+    "dedup_key": "health:post/site-pos-charlie",
+    "title": "post site-pos-charlie: every station routed through this site is silent",
+    "source": "health",
+    "subject": {
+     "kind": "post",
+     "id": "site-pos-charlie",
+     "label": "site-pos-charlie"
+    },
+    "severity": "medium",
+    "raises": 8,
+    "flaps": 7,
+    "last": "2026-12-05T15:21:00.476201Z"
+   },
+   {
+    "alarm_id": "al-dkxzpteran",
+    "dedup_key": "health:station/XX.ST04",
+    "title": "station XX.ST04: every stream of this station stopped before Scream!",
+    "source": "health",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST04",
+     "label": "XX.ST04"
+    },
+    "severity": "medium",
+    "raises": 7,
+    "flaps": 5,
+    "last": "2026-12-05T15:20:55.365868Z"
+   },
+   {
+    "alarm_id": "al-ny7qtmee2i",
+    "dedup_key": "health:station/XX.ST01",
+    "title": "station XX.ST01: every stream of this station stopped before Scream!",
+    "source": "health",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST01",
+     "label": "XX.ST01"
+    },
+    "severity": "medium",
+    "raises": 7,
+    "flaps": 5,
+    "last": "2026-12-05T15:20:55.365868Z"
+   },
+   {
+    "alarm_id": "al-g3j9wu55jm",
+    "dedup_key": "health:station/XX.ST05",
+    "title": "station XX.ST05: every stream of this station stopped before Scream!",
+    "source": "health",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST05",
+     "label": "XX.ST05"
+    },
+    "severity": "medium",
+    "raises": 7,
+    "flaps": 5,
+    "last": "2026-12-05T15:20:55.365868Z"
+   },
+   {
+    "alarm_id": "al-c6z7gcc4hg",
+    "dedup_key": "health:station/XX.ST03",
+    "title": "station XX.ST03: every stream of this station stopped before Scream!",
+    "source": "health",
+    "subject": {
+     "kind": "station",
+     "id": "XX.ST03",
+     "label": "XX.ST03"
+    },
+    "severity": "medium",
+    "raises": 7,
+    "flaps": 5,
+    "last": "2026-12-05T15:20:55.365868Z"
+   },
+   {
+    "alarm_id": "al-xtg2es97ph",
+    "dedup_key": "health:consumer-group/qc",
+    "title": "consumer-group qc: the group is falling behind",
+    "source": "health",
+    "subject": {
+     "kind": "consumer-group",
+     "id": "qc",
+     "label": "qc"
+    },
+    "severity": "medium",
+    "raises": 3,
+    "flaps": 2,
+    "last": "2026-12-05T15:21:36.507682Z"
+   }
+  ],
+  "days": 7,
+  "flood_hours": 2,
+  "from": "2026-11-28T16:00:00Z",
+  "hours": [
+   {
+    "hour": "2026-11-28T16:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-28T17:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-28T18:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-28T19:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-28T20:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-28T21:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-28T22:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-28T23:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T00:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T01:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T02:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T03:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T04:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T05:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T06:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T07:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T08:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T09:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T10:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T11:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T12:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T13:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T14:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T15:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T16:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T17:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T18:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T19:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T20:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T21:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T22:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-29T23:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T00:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T01:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T02:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T03:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T04:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T05:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T06:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T07:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T08:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T09:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T10:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T11:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T12:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T13:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T14:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T15:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T16:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T17:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T18:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T19:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T20:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T21:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T22:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-11-30T23:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T00:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T01:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T02:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T03:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T04:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T05:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T06:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T07:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T08:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T09:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T10:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T11:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T12:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T13:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T14:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T15:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T16:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T17:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T18:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T19:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T20:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T21:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T22:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-01T23:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T00:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T01:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T02:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T03:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T04:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T05:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T06:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T07:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T08:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T09:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T10:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T11:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T12:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T13:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T14:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T15:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T16:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T17:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T18:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T19:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T20:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T21:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T22:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-02T23:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T00:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T01:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T02:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T03:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T04:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T05:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T06:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T07:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T08:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T09:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T10:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T11:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T12:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T13:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T14:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T15:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T16:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T17:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T18:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T19:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T20:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T21:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T22:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-03T23:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T00:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T01:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T02:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T03:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T04:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T05:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T06:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T07:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T08:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T09:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T10:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T11:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T12:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T13:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T14:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T15:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T16:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T17:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T18:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T19:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T20:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T21:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T22:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-04T23:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T00:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T01:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T02:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T03:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T04:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T05:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T06:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T07:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T08:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T09:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T10:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T11:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T12:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T13:00:00Z",
+    "count": 0,
+    "by_severity": {}
+   },
+   {
+    "hour": "2026-12-05T14:00:00Z",
+    "count": 16,
+    "by_severity": {
+     "critical": 1,
+     "high": 2,
+     "low": 1,
+     "medium": 12
+    }
+   },
+   {
+    "hour": "2026-12-05T15:00:00Z",
+    "count": 39,
+    "by_severity": {
+     "high": 1,
+     "medium": 38
+    }
+   }
+  ],
+  "mean_minutes_to_acknowledge": null,
+  "peak_hour": 39,
+  "per_hour": 0.3,
+  "standing": [],
+  "to": "2026-12-05T15:24:21.73013Z",
+  "total": 55
+ },
+ "/teams": {
+  "teams": [
+   {
+    "name": "//alarms.kaldera.io/teams/tm-duty",
+    "id": "tm-duty",
+    "display_name": "Duty seismology (sample)",
+    "description": "Sample team: the duty seismologist on 12-hour shifts.",
+    "members": [
+     {
+      "email": "admin@kaldera.local",
+      "display_name": "Administrator"
+     },
+     {
+      "email": "analyst@kaldera.local",
+      "display_name": "Ana Analyst"
+     },
+     {
+      "email": "intern@kaldera.local",
+      "display_name": "Ivan Intern"
+     },
+     {
+      "email": "researcher@partner.example",
+      "display_name": "Rafa Researcher"
+     }
+    ],
+    "head": "admin@kaldera.local",
+    "rotation": {
+     "anchor": "2026-12-05T00:00:00Z",
+     "shift_hours": 12,
+     "order": [
+      "admin@kaldera.local",
+      "analyst@kaldera.local",
+      "intern@kaldera.local",
+      "researcher@partner.example"
+     ]
+    },
+    "escalation": [
+     {
+      "after_minutes": 0,
+      "target": "primary"
+     },
+     {
+      "after_minutes": 2,
+      "target": "secondary"
+     },
+     {
+      "after_minutes": 5,
+      "target": "head"
+     }
+    ],
+    "channels": [
+     "email",
+     "sms"
+    ],
+    "updated_at": "2026-12-05T14:50:32.821053Z",
+    "updated_by": "seed",
+    "on_duty": {
+     "primary": "analyst@kaldera.local",
+     "secondary": "intern@kaldera.local",
+     "head": "admin@kaldera.local",
+     "shift": 1,
+     "shift_start": "2026-12-05T12:00:00Z",
+     "shift_end": "2026-12-06T00:00:00Z",
+     "override_id": "",
+     "until": "2026-12-06T00:00:00Z"
+    },
+    "next_handover": {
+     "at": "2026-12-06T00:00:00Z",
+     "from": "analyst@kaldera.local",
+     "to": "intern@kaldera.local"
+    }
+   },
+   {
+    "name": "//alarms.kaldera.io/teams/tm-platform",
+    "id": "tm-platform",
+    "display_name": "Platform operations (sample)",
+    "description": "Sample team: platform and field infrastructure on daily shifts.",
+    "members": [
+     {
+      "email": "admin@kaldera.local",
+      "display_name": "Administrator"
+     },
+     {
+      "email": "analyst@kaldera.local",
+      "display_name": "Ana Analyst"
+     }
+    ],
+    "head": "admin@kaldera.local",
+    "rotation": {
+     "anchor": "2026-12-05T00:00:00Z",
+     "shift_hours": 24,
+     "order": [
+      "admin@kaldera.local",
+      "analyst@kaldera.local"
+     ]
+    },
+    "escalation": [
+     {
+      "after_minutes": 0,
+      "target": "primary"
+     },
+     {
+      "after_minutes": 3,
+      "target": "secondary"
+     },
+     {
+      "after_minutes": 8,
+      "target": "head"
+     }
+    ],
+    "channels": [
+     "email"
+    ],
+    "updated_at": "2026-12-05T14:50:32.821053Z",
+    "updated_by": "seed",
+    "on_duty": {
+     "primary": "admin@kaldera.local",
+     "secondary": "analyst@kaldera.local",
+     "head": "admin@kaldera.local",
+     "shift": 0,
+     "shift_start": "2026-12-05T00:00:00Z",
+     "shift_end": "2026-12-06T00:00:00Z",
+     "override_id": "",
+     "until": "2026-12-06T00:00:00Z"
+    },
+    "next_handover": {
+     "at": "2026-12-06T00:00:00Z",
+     "from": "admin@kaldera.local",
+     "to": "analyst@kaldera.local"
+    }
+   }
+  ]
+ },
+ "/rota": {
+  "from": "2026-12-05T03:24:21.84854Z",
+  "now": "2026-12-05T15:24:21.84854Z",
+  "teams": [
+   {
+    "team_id": "tm-duty",
+    "display_name": "Duty seismology (sample)",
+    "members": [
+     {
+      "email": "admin@kaldera.local",
+      "display_name": "Administrator"
+     },
+     {
+      "email": "analyst@kaldera.local",
+      "display_name": "Ana Analyst"
+     },
+     {
+      "email": "intern@kaldera.local",
+      "display_name": "Ivan Intern"
+     },
+     {
+      "email": "researcher@partner.example",
+      "display_name": "Rafa Researcher"
+     }
+    ],
+    "head": "admin@kaldera.local",
+    "shift_hours": 12,
+    "on_duty": {
+     "primary": "analyst@kaldera.local",
+     "secondary": "intern@kaldera.local",
+     "head": "admin@kaldera.local",
+     "shift": 1,
+     "shift_start": "2026-12-05T12:00:00Z",
+     "shift_end": "2026-12-06T00:00:00Z",
+     "override_id": "",
+     "until": "2026-12-06T00:00:00Z"
+    },
+    "next_handover": {
+     "at": "2026-12-06T00:00:00Z",
+     "from": "analyst@kaldera.local",
+     "to": "intern@kaldera.local"
+    },
+    "segments": [
+     {
+      "start": "2026-12-05T03:24:21.84854Z",
+      "end": "2026-12-05T12:00:00Z",
+      "email": "admin@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 0
+     },
+     {
+      "start": "2026-12-05T12:00:00Z",
+      "end": "2026-12-06T00:00:00Z",
+      "email": "analyst@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 1
+     },
+     {
+      "start": "2026-12-06T00:00:00Z",
+      "end": "2026-12-06T12:00:00Z",
+      "email": "intern@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 2
+     },
+     {
+      "start": "2026-12-06T12:00:00Z",
+      "end": "2026-12-07T00:00:00Z",
+      "email": "researcher@partner.example",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 3
+     },
+     {
+      "start": "2026-12-07T00:00:00Z",
+      "end": "2026-12-07T12:00:00Z",
+      "email": "admin@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 4
+     },
+     {
+      "start": "2026-12-07T12:00:00Z",
+      "end": "2026-12-08T00:00:00Z",
+      "email": "analyst@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 5
+     },
+     {
+      "start": "2026-12-08T00:00:00Z",
+      "end": "2026-12-08T12:00:00Z",
+      "email": "intern@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 6
+     },
+     {
+      "start": "2026-12-08T12:00:00Z",
+      "end": "2026-12-09T00:00:00Z",
+      "email": "researcher@partner.example",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 7
+     },
+     {
+      "start": "2026-12-09T00:00:00Z",
+      "end": "2026-12-09T12:00:00Z",
+      "email": "admin@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 8
+     },
+     {
+      "start": "2026-12-09T12:00:00Z",
+      "end": "2026-12-10T00:00:00Z",
+      "email": "analyst@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 9
+     },
+     {
+      "start": "2026-12-10T00:00:00Z",
+      "end": "2026-12-10T12:00:00Z",
+      "email": "intern@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 10
+     },
+     {
+      "start": "2026-12-10T12:00:00Z",
+      "end": "2026-12-11T00:00:00Z",
+      "email": "researcher@partner.example",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 11
+     },
+     {
+      "start": "2026-12-11T00:00:00Z",
+      "end": "2026-12-11T12:00:00Z",
+      "email": "admin@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 12
+     },
+     {
+      "start": "2026-12-11T12:00:00Z",
+      "end": "2026-12-12T00:00:00Z",
+      "email": "analyst@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 13
+     },
+     {
+      "start": "2026-12-12T00:00:00Z",
+      "end": "2026-12-12T12:00:00Z",
+      "email": "intern@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 14
+     },
+     {
+      "start": "2026-12-12T12:00:00Z",
+      "end": "2026-12-12T15:24:21.84854Z",
+      "email": "researcher@partner.example",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 15
+     }
+    ],
+    "handovers": []
+   },
+   {
+    "team_id": "tm-platform",
+    "display_name": "Platform operations (sample)",
+    "members": [
+     {
+      "email": "admin@kaldera.local",
+      "display_name": "Administrator"
+     },
+     {
+      "email": "analyst@kaldera.local",
+      "display_name": "Ana Analyst"
+     }
+    ],
+    "head": "admin@kaldera.local",
+    "shift_hours": 24,
+    "on_duty": {
+     "primary": "admin@kaldera.local",
+     "secondary": "analyst@kaldera.local",
+     "head": "admin@kaldera.local",
+     "shift": 0,
+     "shift_start": "2026-12-05T00:00:00Z",
+     "shift_end": "2026-12-06T00:00:00Z",
+     "override_id": "",
+     "until": "2026-12-06T00:00:00Z"
+    },
+    "next_handover": {
+     "at": "2026-12-06T00:00:00Z",
+     "from": "admin@kaldera.local",
+     "to": "analyst@kaldera.local"
+    },
+    "segments": [
+     {
+      "start": "2026-12-05T03:24:21.84854Z",
+      "end": "2026-12-06T00:00:00Z",
+      "email": "admin@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 0
+     },
+     {
+      "start": "2026-12-06T00:00:00Z",
+      "end": "2026-12-07T00:00:00Z",
+      "email": "analyst@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 1
+     },
+     {
+      "start": "2026-12-07T00:00:00Z",
+      "end": "2026-12-08T00:00:00Z",
+      "email": "admin@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 2
+     },
+     {
+      "start": "2026-12-08T00:00:00Z",
+      "end": "2026-12-09T00:00:00Z",
+      "email": "analyst@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 3
+     },
+     {
+      "start": "2026-12-09T00:00:00Z",
+      "end": "2026-12-10T00:00:00Z",
+      "email": "admin@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 4
+     },
+     {
+      "start": "2026-12-10T00:00:00Z",
+      "end": "2026-12-11T00:00:00Z",
+      "email": "analyst@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 5
+     },
+     {
+      "start": "2026-12-11T00:00:00Z",
+      "end": "2026-12-12T00:00:00Z",
+      "email": "admin@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 6
+     },
+     {
+      "start": "2026-12-12T00:00:00Z",
+      "end": "2026-12-12T15:24:21.84854Z",
+      "email": "analyst@kaldera.local",
+      "kind": "rotation",
+      "override_id": "",
+      "shift": 7
+     }
+    ],
+    "handovers": []
+   }
+  ],
+  "to": "2026-12-12T15:24:21.84854Z"
+ },
+ "/rules": {
+  "rules": [
+   {
+    "name": "//alarms.kaldera.io/rules/ru-hazard",
+    "id": "ru-hazard",
+    "display_name": "Hazards to the duty seismologist",
+    "order": 10,
+    "sources": [
+     "events",
+     "lahar",
+     "aviation"
+    ],
+    "subject_kinds": [],
+    "subject_ids": [],
+    "min_severity": "medium",
+    "team_id": "tm-duty",
+    "notify": true,
+    "enabled": true,
+    "updated_at": "2026-12-05T14:50:32.821053Z",
+    "updated_by": "seed"
+   },
+   {
+    "name": "//alarms.kaldera.io/rules/ru-people",
+    "id": "ru-people",
+    "display_name": "Alarms people raise",
+    "order": 20,
+    "sources": [
+     "manual",
+     "signal"
+    ],
+    "subject_kinds": [],
+    "subject_ids": [],
+    "min_severity": "low",
+    "team_id": "tm-duty",
+    "notify": true,
+    "enabled": true,
+    "updated_at": "2026-12-05T14:50:32.821053Z",
+    "updated_by": "seed"
+   },
+   {
+    "name": "//alarms.kaldera.io/rules/ru-platform",
+    "id": "ru-platform",
+    "display_name": "Platform health",
+    "order": 30,
+    "sources": [
+     "health"
+    ],
+    "subject_kinds": [],
+    "subject_ids": [],
+    "min_severity": "medium",
+    "team_id": "tm-platform",
+    "notify": true,
+    "enabled": true,
+    "updated_at": "2026-12-05T14:50:32.821053Z",
+    "updated_by": "seed"
+   },
+   {
+    "name": "//alarms.kaldera.io/rules/ru-forecasts",
+    "id": "ru-forecasts",
+    "display_name": "Station forecasts (no page)",
+    "order": 40,
+    "sources": [
+     "twin"
+    ],
+    "subject_kinds": [],
+    "subject_ids": [],
+    "min_severity": "low",
+    "team_id": "tm-platform",
+    "notify": false,
+    "enabled": true,
+    "updated_at": "2026-12-05T14:50:32.821053Z",
+    "updated_by": "seed"
+   },
+   {
+    "name": "//alarms.kaldera.io/rules/ru-rest",
+    "id": "ru-rest",
+    "display_name": "Everything else (no page)",
+    "order": 100,
+    "sources": [],
+    "subject_kinds": [],
+    "subject_ids": [],
+    "min_severity": "low",
+    "team_id": "tm-duty",
+    "notify": false,
+    "enabled": true,
+    "updated_at": "2026-12-05T14:50:32.821053Z",
+    "updated_by": "seed"
+   }
+  ]
+ },
+ "/overrides": {
+  "overrides": []
+ },
+ "/handovers": {
+  "handovers": []
+ }
+}

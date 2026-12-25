@@ -1,0 +1,1471 @@
+{
+  "apps": {
+    "access": {
+      "kind": "console",
+      "source": "console/apps/access/src/index.tsx",
+      "permissions": [
+        "access.certificates.create",
+        "access.grants.list",
+        "access.grants.revoke",
+        "access.targets.list",
+        "iam.apps.get",
+        "iam.apps.manage",
+        "iam.audit.read",
+        "iam.bindings.list",
+        "iam.bindings.set",
+        "iam.checks.other",
+        "iam.groups.create",
+        "iam.groups.delete",
+        "iam.groups.get",
+        "iam.groups.list",
+        "iam.groups.update",
+        "iam.serviceTokens.create",
+        "iam.serviceTokens.list",
+        "iam.serviceTokens.revoke",
+        "iam.users.create",
+        "iam.users.list",
+        "iam.users.mfaReset",
+        "iam.users.update"
+      ]
+    },
+    "acquisition": {
+      "kind": "console",
+      "source": "console/apps/acquisition/src/index.tsx",
+      "permissions": [
+        "device.stations.getStatus",
+        "device.status.read",
+        "registry.acquisitions.create",
+        "registry.acquisitions.delete",
+        "registry.acquisitions.get",
+        "registry.acquisitions.update",
+        "registry.assets.get",
+        "registry.datasets.get",
+        "registry.instruments.get",
+        "registry.links.get",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.sites.get",
+        "registry.sites.readPreciseLocation",
+        "registry.stations.get",
+        "registry.stations.readPreciseLocation",
+        "registry.volcanoes.get",
+        "registry.volcanoes.readPreciseLocation"
+      ]
+    },
+    "alarms": {
+      "kind": "console",
+      "source": "console/apps/alarms/src/index.tsx",
+      "permissions": [
+        "alarms.alarms.raise",
+        "alarms.alarms.read",
+        "alarms.alarms.respond",
+        "alarms.rota.read",
+        "alarms.rota.update",
+        "alarms.settings.update",
+        "lahar.status.read",
+        "registry.network.read"
+      ]
+    },
+    "assessment": {
+      "kind": "console",
+      "source": "console/apps/assessment/src/index.tsx",
+      "permissions": [
+        "events.assessments.read",
+        "events.assessments.review",
+        "events.assessments.write",
+        "events.catalogues.get",
+        "events.eventTypes.list",
+        "iam.settings.read",
+        "obslog.log.read",
+        "obslog.reports.read"
+      ]
+    },
+    "assets": {
+      "kind": "console",
+      "source": "console/apps/assets/src/index.tsx",
+      "permissions": [
+        "planner.maintenance.list",
+        "planner.tasks.list",
+        "registry.acquisitions.get",
+        "registry.assets.create",
+        "registry.assets.delete",
+        "registry.assets.get",
+        "registry.assets.update",
+        "registry.datasets.get",
+        "registry.instruments.get",
+        "registry.links.get",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.records.write",
+        "registry.sites.get",
+        "registry.sites.readPreciseLocation",
+        "registry.stations.get",
+        "registry.stations.readPreciseLocation",
+        "registry.volcanoes.get",
+        "registry.volcanoes.readPreciseLocation"
+      ]
+    },
+    "assistant": {
+      "kind": "console",
+      "source": "console/apps/assistant/src/index.tsx",
+      "permissions": [
+        "alarms.alarms.read",
+        "asl.sources.read",
+        "assistant.chat.use",
+        "assistant.drafts.create",
+        "assistant.settings.read",
+        "assistant.settings.update",
+        "assistant.usage.read",
+        "aviation.notices.create",
+        "aviation.notices.list",
+        "aviation.observations.list",
+        "broadcast.messages.create",
+        "broadcast.messages.list",
+        "broadcast.templates.list",
+        "classifier.measures.read",
+        "dataapi.observations.read",
+        "dataapi.segments.read",
+        "deformation.solutions.read",
+        "device.status.read",
+        "events.alerts.read",
+        "events.assessments.read",
+        "events.assessments.write",
+        "events.catalogues.get",
+        "events.catalogues.list",
+        "events.eventTypes.list",
+        "events.events.get",
+        "fdsnws.streams.read",
+        "forecast.data.read",
+        "gas.data.read",
+        "health.platform.read",
+        "infrasound.arrays.read",
+        "lahar.status.read",
+        "obslog.log.read",
+        "obslog.reports.read",
+        "obslog.reports.write",
+        "qc.reports.read",
+        "qc.stations.read",
+        "qc.streams.read",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "similarity.families.read",
+        "thermal.data.read"
+      ]
+    },
+    "audit": {
+      "kind": "console",
+      "source": "console/apps/audit/src/index.tsx",
+      "permissions": [
+        "iam.audit.read",
+        "registry.acquisitions.get",
+        "registry.assets.get",
+        "registry.changes.verify",
+        "registry.datasets.get",
+        "registry.instruments.get",
+        "registry.links.get",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.sites.get",
+        "registry.sites.readPreciseLocation",
+        "registry.stations.get",
+        "registry.stations.readPreciseLocation",
+        "registry.volcanoes.get",
+        "registry.volcanoes.readPreciseLocation"
+      ]
+    },
+    "aviation": {
+      "kind": "console",
+      "source": "console/apps/aviation/src/index.tsx",
+      "permissions": [
+        "aviation.notices.approve",
+        "aviation.notices.create",
+        "aviation.notices.list",
+        "aviation.notices.send",
+        "aviation.observations.list",
+        "aviation.observations.update",
+        "aviation.settings.read",
+        "aviation.settings.update",
+        "broadcast.channels.list",
+        "broadcast.contacts.list",
+        "broadcast.contacts.update",
+        "broadcast.messages.approve",
+        "broadcast.messages.create",
+        "broadcast.messages.list",
+        "broadcast.messages.send",
+        "dataapi.segments.read",
+        "events.assessments.read",
+        "events.catalogues.get",
+        "fdsnws.streams.read",
+        "registry.network.read"
+      ]
+    },
+    "broadcast": {
+      "kind": "console",
+      "source": "console/apps/broadcast/src/index.tsx",
+      "permissions": [
+        "broadcast.channels.list",
+        "broadcast.channels.update",
+        "broadcast.contacts.delete",
+        "broadcast.contacts.list",
+        "broadcast.contacts.update",
+        "broadcast.messages.approve",
+        "broadcast.messages.create",
+        "broadcast.messages.list",
+        "broadcast.messages.send",
+        "broadcast.templates.approve",
+        "broadcast.templates.list",
+        "broadcast.templates.update"
+      ]
+    },
+    "cameras": {
+      "kind": "console",
+      "source": "console/apps/cameras/src/index.tsx",
+      "permissions": [
+        "dataapi.segments.read",
+        "infrasound.cameras.update",
+        "infrasound.dome.read",
+        "live.feeds.create",
+        "live.feeds.manage",
+        "live.feeds.watch",
+        "live.feeds.watchRestricted",
+        "live.recordings.manage",
+        "live.recordings.read",
+        "live.recordings.request",
+        "live.settings.read",
+        "live.settings.update",
+        "registry.acquisitions.get",
+        "registry.assets.get",
+        "registry.datasets.get",
+        "registry.instruments.get",
+        "registry.links.get",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.sites.get",
+        "registry.sites.readPreciseLocation",
+        "registry.stations.get",
+        "registry.stations.readPreciseLocation",
+        "registry.volcanoes.get",
+        "registry.volcanoes.readPreciseLocation"
+      ]
+    },
+    "catalog": {
+      "kind": "console",
+      "source": "console/apps/catalog/src/index.tsx",
+      "permissions": []
+    },
+    "data": {
+      "kind": "console",
+      "source": "console/apps/data/src/index.tsx",
+      "permissions": [
+        "dataapi.observations.read",
+        "device.stations.getStatus",
+        "device.status.read"
+      ]
+    },
+    "deformation": {
+      "kind": "console",
+      "source": "console/apps/deformation/src/index.tsx",
+      "permissions": [
+        "dataapi.observations.read",
+        "deformation.annotations.update",
+        "deformation.models.prefer",
+        "deformation.models.run",
+        "deformation.settings.read",
+        "deformation.settings.update",
+        "deformation.solutions.read",
+        "deformation.surveys.record",
+        "registry.network.read",
+        "thermal.data.read",
+        "thermal.insar.import"
+      ]
+    },
+    "developer": {
+      "kind": "console",
+      "source": "console/apps/developer/src/index.tsx",
+      "permissions": []
+    },
+    "event-streams": {
+      "kind": "console",
+      "source": "console/apps/event-streams/src/index.tsx",
+      "permissions": [
+        "health.platform.read"
+      ]
+    },
+    "forecast": {
+      "kind": "console",
+      "source": "console/apps/forecast/src/index.tsx",
+      "permissions": [
+        "alarms.alarms.read",
+        "alarms.settings.update",
+        "deformation.solutions.read",
+        "events.catalogues.get",
+        "forecast.data.read",
+        "forecast.fits.update",
+        "forecast.settings.update"
+      ]
+    },
+    "gas": {
+      "kind": "console",
+      "source": "console/apps/gas/src/index.tsx",
+      "permissions": [
+        "gas.data.import",
+        "gas.data.read",
+        "gas.data.review",
+        "gas.samples.update",
+        "gas.settings.update",
+        "registry.network.read"
+      ]
+    },
+    "gateways": {
+      "kind": "console",
+      "source": "console/apps/gateways/src/index.tsx",
+      "permissions": [
+        "device.stations.getStatus",
+        "device.status.read",
+        "registry.gateways.update",
+        "registry.network.read"
+      ]
+    },
+    "hello-iframe": {
+      "kind": "external",
+      "source": "console/dev-apps/hello-iframe/manifest.json",
+      "permissions": []
+    },
+    "hello-world": {
+      "kind": "console",
+      "source": "console/apps/hello-world/src/index.tsx",
+      "permissions": [
+        "device.stations.getStatus",
+        "device.status.read"
+      ]
+    },
+    "help": {
+      "kind": "console",
+      "source": "console/apps/help/src/index.tsx",
+      "permissions": [
+        "events.eventTypes.list"
+      ]
+    },
+    "infrasound": {
+      "kind": "console",
+      "source": "console/apps/infrasound/src/index.tsx",
+      "permissions": [
+        "infrasound.arrays.read",
+        "infrasound.settings.read",
+        "infrasound.settings.update"
+      ]
+    },
+    "lahar": {
+      "kind": "console",
+      "source": "console/apps/lahar/src/index.tsx",
+      "permissions": [
+        "broadcast.contacts.list",
+        "broadcast.messages.create",
+        "broadcast.messages.list",
+        "broadcast.templates.list",
+        "dataapi.observations.read",
+        "lahar.alarms.acknowledge",
+        "lahar.detections.review",
+        "lahar.lahars.update",
+        "lahar.settings.update",
+        "lahar.status.read",
+        "lahar.warnings.record",
+        "live.feeds.watch",
+        "live.feeds.watchRestricted",
+        "registry.network.read"
+      ]
+    },
+    "live": {
+      "kind": "console",
+      "source": "console/apps/live/src/index.tsx",
+      "permissions": [
+        "fdsnws.stations.read",
+        "fdsnws.stations.readPreciseLocation",
+        "fdsnws.streams.read",
+        "health.platform.read",
+        "seedlink.streams.read"
+      ]
+    },
+    "logs": {
+      "kind": "console",
+      "source": "console/apps/logs/src/index.tsx",
+      "permissions": [
+        "logs.lines.read"
+      ]
+    },
+    "network": {
+      "kind": "console",
+      "source": "console/apps/network/src/index.tsx",
+      "permissions": [
+        "device.stations.getStatus",
+        "device.status.read",
+        "live.feeds.manage",
+        "live.feeds.watch",
+        "live.feeds.watchRestricted",
+        "registry.acquisitions.get",
+        "registry.assets.get",
+        "registry.datasets.create",
+        "registry.datasets.get",
+        "registry.instruments.get",
+        "registry.links.create",
+        "registry.links.delete",
+        "registry.links.get",
+        "registry.links.update",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.records.write",
+        "registry.sites.create",
+        "registry.sites.delete",
+        "registry.sites.get",
+        "registry.sites.readPreciseLocation",
+        "registry.sites.update",
+        "registry.stations.get",
+        "registry.stations.readPreciseLocation",
+        "registry.volcanoes.get",
+        "registry.volcanoes.readPreciseLocation"
+      ]
+    },
+    "notebooks": {
+      "kind": "console",
+      "source": "console/apps/notebooks/src/index.tsx",
+      "permissions": [
+        "dataapi.observations.read",
+        "dataapi.segments.read",
+        "events.assessments.read",
+        "events.catalogues.get",
+        "events.catalogues.list",
+        "events.eventTypes.list",
+        "events.events.create",
+        "events.events.get",
+        "events.events.propose",
+        "events.events.update",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read",
+        "qc.stations.read",
+        "qc.streams.read",
+        "registry.network.read",
+        "registry.sites.get",
+        "registry.stations.get",
+        "registry.volcanoes.get",
+        "wavearchive.archive.read"
+      ]
+    },
+    "obslog": {
+      "kind": "console",
+      "source": "console/apps/obslog/src/index.tsx",
+      "permissions": [
+        "broadcast.contacts.list",
+        "dataapi.segments.read",
+        "obslog.log.read",
+        "obslog.log.write",
+        "obslog.posts.update",
+        "obslog.reports.publish",
+        "obslog.reports.read",
+        "obslog.reports.sign",
+        "obslog.reports.write"
+      ]
+    },
+    "overview": {
+      "kind": "console",
+      "source": "console/apps/overview/src/index.tsx",
+      "permissions": [
+        "fdsnws.streams.read",
+        "health.platform.read",
+        "registry.acquisitions.get",
+        "registry.assets.get",
+        "registry.datasets.get",
+        "registry.instruments.get",
+        "registry.links.get",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.sites.get",
+        "registry.sites.readPreciseLocation",
+        "registry.stations.get",
+        "registry.stations.readPreciseLocation",
+        "registry.volcanoes.get",
+        "registry.volcanoes.readPreciseLocation",
+        "wavearchive.archive.read"
+      ]
+    },
+    "picker": {
+      "kind": "console",
+      "source": "console/apps/picker/src/index.tsx",
+      "permissions": [
+        "dataapi.segments.read",
+        "device.stations.getStatus",
+        "events.alertRouting.test",
+        "events.alerts.acknowledge",
+        "events.alerts.read",
+        "events.catalogues.create",
+        "events.catalogues.get",
+        "events.catalogues.list",
+        "events.catalogues.readMembers",
+        "events.catalogues.review",
+        "events.catalogues.update",
+        "events.eventTypes.list",
+        "events.events.create",
+        "events.events.get",
+        "events.events.propose",
+        "events.events.review",
+        "events.events.update",
+        "events.relocations.run",
+        "fdsnws.stations.read",
+        "fdsnws.stations.readPreciseLocation",
+        "fdsnws.streams.read",
+        "iam.groups.list",
+        "live.feeds.watch",
+        "live.feeds.watchRestricted",
+        "momenttensor.runs.create",
+        "momenttensor.runs.read",
+        "registry.network.read",
+        "seedlink.streams.read",
+        "similarity.families.read"
+      ]
+    },
+    "planner": {
+      "kind": "console",
+      "source": "console/apps/planner/src/index.tsx",
+      "permissions": [
+        "device.status.read",
+        "planner.docs.update",
+        "planner.maintenance.list",
+        "planner.maintenance.record",
+        "planner.maintenance.update",
+        "planner.me.manage",
+        "planner.people.list",
+        "planner.people.update",
+        "planner.plans.approve",
+        "planner.plans.create",
+        "planner.plans.list",
+        "planner.plans.update",
+        "planner.tasks.create",
+        "planner.tasks.delete",
+        "planner.tasks.list",
+        "planner.tasks.update",
+        "registry.network.read",
+        "registry.records.write"
+      ]
+    },
+    "rsam": {
+      "kind": "console",
+      "source": "console/apps/rsam/src/index.tsx",
+      "permissions": [
+        "asl.calibrations.run",
+        "asl.sources.read",
+        "events.catalogues.get",
+        "events.settings.update",
+        "fdsnws.streams.read",
+        "lahar.status.read",
+        "obslog.log.read"
+      ]
+    },
+    "services": {
+      "kind": "console",
+      "source": "console/apps/services/src/index.tsx",
+      "permissions": [
+        "health.platform.read"
+      ]
+    },
+    "settings": {
+      "kind": "console",
+      "source": "console/apps/settings/src/index.tsx",
+      "permissions": [
+        "events.alertRouting.test",
+        "events.eventTypes.list",
+        "events.eventTypes.manage",
+        "events.routing.read",
+        "events.routing.update",
+        "events.settings.read",
+        "events.settings.update",
+        "fdsnws.stations.read",
+        "iam.settings.read",
+        "iam.settings.update"
+      ]
+    },
+    "similarity": {
+      "kind": "console",
+      "source": "console/apps/similarity/src/index.tsx",
+      "permissions": [
+        "fdsnws.streams.read",
+        "similarity.detections.retract",
+        "similarity.families.read",
+        "similarity.families.update",
+        "similarity.templates.update"
+      ]
+    },
+    "stations": {
+      "kind": "console",
+      "source": "console/apps/stations/src/index.tsx",
+      "permissions": [
+        "access.stationSessions.create",
+        "access.stationSessions.list",
+        "access.targets.list",
+        "dataapi.observations.read",
+        "dataapi.segments.read",
+        "device.desiredState.get",
+        "device.desiredState.update",
+        "device.stations.getStatus",
+        "device.status.read",
+        "fdsnws.streams.read",
+        "health.platform.read",
+        "iam.serviceTokens.create",
+        "iam.serviceTokens.list",
+        "logs.stations.request",
+        "planner.maintenance.list",
+        "planner.tasks.list",
+        "qc.stations.read",
+        "qc.streams.read",
+        "registry.acquisitions.get",
+        "registry.assets.get",
+        "registry.datasets.get",
+        "registry.instruments.get",
+        "registry.inventory.read",
+        "registry.inventory.update",
+        "registry.links.get",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.sites.create",
+        "registry.sites.get",
+        "registry.sites.readPreciseLocation",
+        "registry.stations.get",
+        "registry.stations.readPreciseLocation",
+        "registry.volcanoes.get",
+        "registry.volcanoes.readPreciseLocation"
+      ]
+    },
+    "storage": {
+      "kind": "console",
+      "source": "console/apps/storage/src/index.tsx",
+      "permissions": [
+        "health.platform.read"
+      ]
+    },
+    "stream-health": {
+      "kind": "console",
+      "source": "console/apps/stream-health/src/index.tsx",
+      "permissions": [
+        "device.stations.getStatus",
+        "device.status.read",
+        "health.platform.read",
+        "health.settings.read",
+        "health.settings.update",
+        "ingest.watermarks.read",
+        "qc.noise.backfill",
+        "qc.settings.read",
+        "qc.settings.update",
+        "qc.streams.read",
+        "wavearchive.archive.read"
+      ]
+    },
+    "surveys": {
+      "kind": "console",
+      "source": "console/apps/surveys/src/index.tsx",
+      "permissions": [
+        "registry.acquisitions.get",
+        "registry.assets.get",
+        "registry.datasets.create",
+        "registry.datasets.get",
+        "registry.instruments.get",
+        "registry.links.get",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.records.write",
+        "registry.sites.get",
+        "registry.sites.readPreciseLocation",
+        "registry.stations.get",
+        "registry.stations.readPreciseLocation",
+        "registry.volcanoes.get",
+        "registry.volcanoes.readPreciseLocation"
+      ]
+    },
+    "tenant-apps": {
+      "kind": "console",
+      "source": "console/apps/tenant-apps/src/index.tsx",
+      "permissions": [
+        "dataapi.apps.list"
+      ]
+    },
+    "thermal": {
+      "kind": "console",
+      "source": "console/apps/thermal/src/index.tsx",
+      "permissions": [
+        "registry.network.read",
+        "thermal.cameras.update",
+        "thermal.data.read",
+        "thermal.hotspots.import",
+        "thermal.insar.import",
+        "thermal.settings.update"
+      ]
+    },
+    "twin": {
+      "kind": "console",
+      "source": "console/apps/twin/src/index.tsx",
+      "permissions": [
+        "deformation.solutions.read",
+        "device.desiredState.get",
+        "device.status.read",
+        "events.assessments.read",
+        "events.catalogues.get",
+        "fdsnws.streams.read",
+        "planner.maintenance.list",
+        "planner.tasks.create",
+        "planner.tasks.list",
+        "qc.stations.read",
+        "qc.streams.read",
+        "registry.network.read",
+        "thermal.data.read",
+        "twin.assets.read",
+        "twin.forecasts.read",
+        "twin.forwardRuns.list",
+        "twin.forwardRuns.update",
+        "twin.impact.simulate",
+        "twin.links.read",
+        "twin.predictions.update",
+        "twin.scenarios.list",
+        "twin.scenarios.update",
+        "twin.sites.read",
+        "twin.state.read",
+        "twin.stations.read",
+        "twin.volcanoes.read"
+      ]
+    },
+    "updates": {
+      "kind": "console",
+      "source": "console/apps/updates/src/index.tsx",
+      "permissions": [
+        "device.stations.getStatus",
+        "device.status.read",
+        "fleet.assignments.update",
+        "fleet.releases.delete",
+        "fleet.releases.list",
+        "fleet.rollouts.create",
+        "fleet.rollouts.list",
+        "fleet.rollouts.update"
+      ]
+    }
+  },
+  "services": {
+    "asl": {
+      "kind": "tenant",
+      "source": "services/asl/service.yaml",
+      "permissions": [
+        "events.events.get",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read",
+        "ingest.streams.append",
+        "twin.volcanoes.read"
+      ],
+      "manifest": {
+        "name": "asl",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "streams": [
+            {
+              "from": "volcano asl stations"
+            }
+          ],
+          "terrain": [
+            {
+              "from": "twin volcano scene"
+            }
+          ]
+        },
+        "outputs": {
+          "http": [
+            {
+              "api": "contracts/openapi/asl.yaml",
+              "port": 8122
+            }
+          ],
+          "streams": [
+            {
+              "channel": "UXB",
+              "location": "DR"
+            },
+            {
+              "channel": "UXS",
+              "location": "DR"
+            }
+          ]
+        },
+        "permissions": [
+          "events.events.get",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read",
+          "ingest.streams.append",
+          "twin.volcanoes.read"
+        ],
+        "freshness": "3m"
+      }
+    },
+    "classifier": {
+      "kind": "tenant",
+      "source": "services/classifier/service.yaml",
+      "permissions": [
+        "events.catalogues.get",
+        "events.catalogues.list",
+        "events.eventTypes.list",
+        "events.events.classify",
+        "events.events.get",
+        "fdsnws.streams.read",
+        "health.heartbeats.report"
+      ],
+      "manifest": {
+        "name": "classifier",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "events": [
+            {
+              "stream": "/v1/events/stream?catalogue=*"
+            }
+          ],
+          "streams": [
+            {
+              "from": "volcano classification streams"
+            }
+          ]
+        },
+        "outputs": {
+          "events": [
+            {
+              "write": "/v1/events/{id}/classification"
+            }
+          ],
+          "http": [
+            {
+              "api": "contracts/openapi/classifier.yaml",
+              "port": 8106
+            }
+          ]
+        },
+        "permissions": [
+          "events.catalogues.get",
+          "events.catalogues.list",
+          "events.eventTypes.list",
+          "events.events.classify",
+          "events.events.get",
+          "fdsnws.streams.read",
+          "health.heartbeats.report"
+        ],
+        "freshness": "1m"
+      }
+    },
+    "deformation": {
+      "kind": "tenant",
+      "source": "services/deformation/service.yaml",
+      "permissions": [
+        "dataapi.observations.read",
+        "dataapi.segments.read",
+        "registry.network.read"
+      ],
+      "manifest": {
+        "name": "deformation",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "observations": [
+            {
+              "channels": [
+                "tilt-x",
+                "tilt-y",
+                "tilt-temperature"
+              ]
+            }
+          ],
+          "registry": [
+            {
+              "network": true
+            }
+          ],
+          "segments": [
+            {
+              "stream": "FDSN:{net}_{station}_GN_R_Y_X"
+            }
+          ]
+        },
+        "outputs": {
+          "http": [
+            {
+              "api": "contracts/openapi/deformation.yaml",
+              "port": 8113
+            }
+          ]
+        },
+        "permissions": [
+          "registry.network.read",
+          "dataapi.observations.read",
+          "dataapi.segments.read"
+        ],
+        "freshness": "26h"
+      }
+    },
+    "detector": {
+      "kind": "tenant",
+      "source": "services/detector/service.yaml",
+      "permissions": [
+        "events.catalogues.get",
+        "events.eventTypes.list",
+        "events.events.create",
+        "events.events.update",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read",
+        "health.heartbeats.report",
+        "seedlink.streams.read"
+      ],
+      "manifest": {
+        "name": "detector",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "streams": [
+            {
+              "channel": "HHZ",
+              "via": "seedlink"
+            }
+          ]
+        },
+        "outputs": {
+          "events": [
+            {
+              "write": "/v1/events"
+            }
+          ]
+        },
+        "permissions": [
+          "events.catalogues.get",
+          "events.eventTypes.list",
+          "events.events.create",
+          "events.events.update",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read",
+          "health.heartbeats.report",
+          "seedlink.streams.read"
+        ],
+        "freshness": "1m"
+      }
+    },
+    "forecast": {
+      "kind": "tenant",
+      "source": "services/forecast/service.yaml",
+      "permissions": [
+        "deformation.solutions.read",
+        "events.catalogues.get",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read"
+      ],
+      "manifest": {
+        "name": "forecast",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "deformation": [
+            {
+              "read": "/v1/tilt/series"
+            }
+          ],
+          "events": [
+            {
+              "read": "/v1/seismicity"
+            }
+          ],
+          "streams": [
+            {
+              "derived": [
+                "RS.UXZ",
+                "DR.UXS"
+              ],
+              "from": "volcano noise pairs"
+            }
+          ]
+        },
+        "outputs": {
+          "http": [
+            {
+              "api": "contracts/openapi/forecast.yaml",
+              "port": 8124
+            }
+          ]
+        },
+        "permissions": [
+          "events.catalogues.get",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read",
+          "deformation.solutions.read"
+        ],
+        "freshness": "26h"
+      }
+    },
+    "infrasound": {
+      "kind": "tenant",
+      "source": "services/infrasound/service.yaml",
+      "permissions": [
+        "dataapi.segments.read",
+        "events.catalogues.get",
+        "events.eventTypes.list",
+        "events.events.create",
+        "events.events.get",
+        "events.events.update",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read"
+      ],
+      "manifest": {
+        "name": "infrasound",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "stills": [
+            {
+              "from": "camera image segments"
+            }
+          ],
+          "streams": [
+            {
+              "from": "volcano infrasound arrays"
+            }
+          ]
+        },
+        "outputs": {
+          "events": [
+            {
+              "write": "/v1/events"
+            }
+          ],
+          "http": [
+            {
+              "api": "contracts/openapi/infrasound.yaml",
+              "port": 8126
+            }
+          ]
+        },
+        "permissions": [
+          "dataapi.segments.read",
+          "events.catalogues.get",
+          "events.eventTypes.list",
+          "events.events.create",
+          "events.events.get",
+          "events.events.update",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read"
+        ],
+        "freshness": "3m"
+      }
+    },
+    "locator": {
+      "kind": "tenant",
+      "source": "services/locator/service.yaml",
+      "permissions": [
+        "events.catalogues.get",
+        "events.catalogues.list",
+        "events.eventTypes.list",
+        "events.events.get",
+        "events.events.locate",
+        "events.relocations.work",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read"
+      ],
+      "manifest": {
+        "name": "locator",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "events": [
+            {
+              "stream": "/v1/events/stream?catalogue=*"
+            }
+          ],
+          "metadata": [
+            {
+              "from": "fdsnws station"
+            }
+          ],
+          "relocations": [
+            {
+              "claim": "/v1/relocations"
+            }
+          ]
+        },
+        "outputs": {
+          "events": [
+            {
+              "write": "/v1/events/{id}/origin"
+            }
+          ],
+          "http": [
+            {
+              "api": "contracts/openapi/locator.yaml",
+              "port": 8102
+            }
+          ]
+        },
+        "permissions": [
+          "events.catalogues.get",
+          "events.catalogues.list",
+          "events.eventTypes.list",
+          "events.events.get",
+          "events.events.locate",
+          "events.relocations.work",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read"
+        ],
+        "freshness": "1m"
+      }
+    },
+    "magnitude": {
+      "kind": "tenant",
+      "source": "services/magnitude/service.yaml",
+      "permissions": [
+        "events.catalogues.get",
+        "events.catalogues.list",
+        "events.eventTypes.list",
+        "events.events.get",
+        "events.events.measure",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read",
+        "health.heartbeats.report"
+      ],
+      "manifest": {
+        "name": "magnitude",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "events": [
+            {
+              "stream": "/v1/events/stream?catalogue=*"
+            }
+          ],
+          "streams": [
+            {
+              "from": "volcano magnitude streams"
+            }
+          ]
+        },
+        "outputs": {
+          "events": [
+            {
+              "write": "/v1/events/{id}/measurements"
+            }
+          ]
+        },
+        "permissions": [
+          "events.catalogues.get",
+          "events.catalogues.list",
+          "events.eventTypes.list",
+          "events.events.get",
+          "events.events.measure",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read",
+          "health.heartbeats.report"
+        ],
+        "freshness": "1m"
+      }
+    },
+    "mlpicker": {
+      "kind": "tenant",
+      "source": "services/mlpicker/service.yaml",
+      "permissions": [
+        "events.catalogues.get",
+        "events.eventTypes.list",
+        "events.events.create",
+        "events.events.update",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read",
+        "health.heartbeats.report",
+        "seedlink.streams.read"
+      ],
+      "manifest": {
+        "name": "mlpicker",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "streams": [
+            {
+              "channel": "HH?",
+              "via": "seedlink"
+            }
+          ]
+        },
+        "outputs": {
+          "events": [
+            {
+              "write": "/v1/events"
+            }
+          ]
+        },
+        "permissions": [
+          "events.catalogues.get",
+          "events.eventTypes.list",
+          "events.events.create",
+          "events.events.update",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read",
+          "health.heartbeats.report",
+          "seedlink.streams.read"
+        ],
+        "freshness": "1m"
+      }
+    },
+    "momenttensor": {
+      "kind": "tenant",
+      "source": "services/momenttensor/service.yaml",
+      "permissions": [
+        "events.catalogues.get",
+        "events.events.get",
+        "events.events.momentTensor",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read"
+      ],
+      "manifest": {
+        "name": "momenttensor",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "events": [
+            {
+              "stream": "/v1/events/stream"
+            }
+          ],
+          "streams": [
+            {
+              "from": "volcano moment_tensor stations"
+            }
+          ]
+        },
+        "outputs": {
+          "events": [
+            {
+              "write": "/v1/events/{id}/moment-tensors"
+            }
+          ],
+          "http": [
+            {
+              "api": "contracts/openapi/momenttensor.yaml",
+              "port": 8127
+            }
+          ]
+        },
+        "permissions": [
+          "events.catalogues.get",
+          "events.events.get",
+          "events.events.momentTensor",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read"
+        ],
+        "freshness": "1m"
+      }
+    },
+    "rsam": {
+      "kind": "tenant",
+      "source": "services/rsam/service.yaml",
+      "permissions": [
+        "fdsnws.stations.read",
+        "fdsnws.streams.read",
+        "health.heartbeats.report",
+        "ingest.streams.append"
+      ],
+      "manifest": {
+        "name": "rsam",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "streams": [
+            {
+              "channel": "HHZ"
+            }
+          ]
+        },
+        "outputs": {
+          "streams": [
+            {
+              "channel": "UXZ",
+              "location": "RS"
+            }
+          ]
+        },
+        "permissions": [
+          "fdsnws.stations.read",
+          "fdsnws.streams.read",
+          "health.heartbeats.report",
+          "ingest.streams.append"
+        ],
+        "freshness": "3m"
+      }
+    },
+    "similarity": {
+      "kind": "tenant",
+      "source": "services/similarity/service.yaml",
+      "permissions": [
+        "events.catalogues.get",
+        "events.eventTypes.list",
+        "events.events.create",
+        "events.events.get",
+        "events.events.update",
+        "fdsnws.stations.read",
+        "fdsnws.streams.read"
+      ],
+      "manifest": {
+        "name": "similarity",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "events": [
+            {
+              "stream": "/v1/events/stream"
+            }
+          ],
+          "streams": [
+            {
+              "from": "volcano similarity stations"
+            }
+          ]
+        },
+        "outputs": {
+          "events": [
+            {
+              "write": "/v1/events"
+            }
+          ],
+          "http": [
+            {
+              "api": "contracts/openapi/similarity.yaml",
+              "port": 8121
+            }
+          ]
+        },
+        "permissions": [
+          "events.catalogues.get",
+          "events.eventTypes.list",
+          "events.events.create",
+          "events.events.get",
+          "events.events.update",
+          "fdsnws.stations.read",
+          "fdsnws.streams.read"
+        ],
+        "freshness": "1m"
+      }
+    },
+    "spectral": {
+      "kind": "tenant",
+      "source": "services/spectral/service.yaml",
+      "permissions": [
+        "fdsnws.stations.read",
+        "fdsnws.streams.read",
+        "health.heartbeats.report",
+        "ingest.streams.append"
+      ],
+      "manifest": {
+        "name": "spectral",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "streams": [
+            {
+              "channel": "HHZ"
+            }
+          ]
+        },
+        "outputs": {
+          "streams": [
+            {
+              "channel": "UX[0-F]",
+              "location": "SS"
+            },
+            {
+              "channel": "UXZ",
+              "location": "FI"
+            },
+            {
+              "channel": "UXZ",
+              "location": "DS"
+            }
+          ]
+        },
+        "permissions": [
+          "fdsnws.stations.read",
+          "fdsnws.streams.read",
+          "health.heartbeats.report",
+          "ingest.streams.append"
+        ],
+        "freshness": "3m"
+      }
+    },
+    "thermal": {
+      "kind": "tenant",
+      "source": "services/thermal/service.yaml",
+      "permissions": [
+        "dataapi.segments.read",
+        "registry.network.read"
+      ],
+      "manifest": {
+        "name": "thermal",
+        "owner": "observatory-analysts",
+        "language": "python",
+        "entry": "app.py",
+        "layer": "applications",
+        "inputs": {
+          "files": [
+            {
+              "hotspots": "FIRMS CSV",
+              "insar": "GeoTIFF or ZIP of GeoTIFFs"
+            }
+          ],
+          "registry": [
+            {
+              "network": true
+            }
+          ],
+          "segments": [
+            {
+              "streams": "thermal camera stills"
+            }
+          ]
+        },
+        "outputs": {
+          "http": [
+            {
+              "api": "contracts/openapi/thermal.yaml",
+              "port": 8125
+            }
+          ],
+          "objects": [
+            {
+              "bucket": "thermal"
+            }
+          ]
+        },
+        "permissions": [
+          "registry.network.read",
+          "dataapi.segments.read"
+        ],
+        "freshness": "5m"
+      }
+    }
+  }
+}

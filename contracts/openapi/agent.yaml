@@ -1,0 +1,142 @@
+openapi: 3.1.0
+info:
+  title: kaldera station agent, local API
+  version: 0.1.0
+  description: |
+    How programs on a station hand data to the station agent, which keeps it through power and link loss and uploads
+    it. Served over a Unix socket (AGENT_SOCKET, default /run/kaldera/agent.sock on a device), never over the
+    network. The socket's file permissions are the access control: there is no token.
+
+    Any language works. Clients: Go (github.com/kalderaio/kaldera/edge/sdk/go), Rust (crate kaldera-edge, edge/sdk/rust) and Python (package kaldera_edge, edge/sdk/python).
+
+    Errors are JSON: {"error": "...", "retryable": true|false}. Retryable means the same request can succeed later
+    (the agent is restarting, or its file queue is full); otherwise sending it again cannot succeed.
+servers:
+  - url: http://agent
+    description: Any host name; the connection goes to the Unix socket.
+components:
+  schemas:
+    Error:
+      type: object
+      required: [error, retryable]
+      properties:
+        error: { type: string }
+        retryable: { type: boolean }
+    Observation:
+      type: object
+      required: [channel, time, value]
+      properties:
+        channel: { type: string, description: A channel the station is registered for. }
+        time: { type: string, format: date-time }
+        value: { type: number, description: Finite. }
+        quality: { type: integer, minimum: 0, description: Bit flags; 0 is good. }
+        seq:
+          type: integer
+          minimum: 1
+          description: "Optional. When given it must be above the channel's last; otherwise the agent numbers the reading. A seq at or below the last is ignored, not stored twice."
+    Channel:
+      type: object
+      properties:
+        id: { type: string }
+        unit: { type: string }
+  responses:
+    Refused:
+      description: Refused; see retryable.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+paths:
+  /v1/station:
+    get:
+      operationId: getStation
+      summary: Who this station is and the channels it accepts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  station_id: { type: string }
+                  agent_version: { type: string }
+                  channels:
+                    type: array
+                    description: Empty when the station has no registered channels yet; then any channel is accepted here and checked by the platform.
+                    items: { $ref: "#/components/schemas/Channel" }
+  /v1/observations:
+    post:
+      operationId: postObservations
+      summary: Readings, written to the station's durable buffer before the answer
+      description: All or nothing. One unknown channel or invalid reading refuses the whole request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [observations]
+              properties:
+                observations:
+                  type: array
+                  maxItems: 50000
+                  items: { $ref: "#/components/schemas/Observation" }
+      responses:
+        "200":
+          description: Stored. accepted can be lower than sent when readings carried sequence numbers already used.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accepted: { type: integer }
+        "400": { $ref: "#/components/responses/Refused" }
+        "422": { $ref: "#/components/responses/Refused" }
+        "503": { $ref: "#/components/responses/Refused" }
+  /v1/segments:
+    post:
+      operationId: postSegment
+      summary: One file of a segment stream (an image, a spectrum, an instrument's raw file)
+      description: |
+        The agent stores the file on disk before answering and uploads it later. Files are kept until the platform
+        stores them; one the platform refuses for good (an unknown stream) is moved aside, not retried.
+      parameters:
+        - { name: X-Segment-Sid, in: header, required: true, schema: { type: string }, description: "The stream, e.g. FDSN:XX_ST01_SP_Y_S_P" }
+        - { name: X-Segment-Start, in: header, required: true, schema: { type: string, format: date-time } }
+        - { name: X-Segment-End, in: header, required: true, schema: { type: string, format: date-time }, description: After the start. }
+        - { name: Content-Type, in: header, schema: { type: string }, description: Stored with the file. }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "202":
+          description: Queued for upload.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [queued] }
+        "400": { $ref: "#/components/responses/Refused" }
+        "507": { $ref: "#/components/responses/Refused" }
+  /v1/health:
+    post:
+      operationId: postHealth
+      summary: A program's own health, sent with the station's heartbeat
+      description: Report at least every 2 minutes; a component silent for longer is shown as failing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [component, ok]
+              properties:
+                component: { type: string, maxLength: 64, description: "Any name except driver:..., which are the agent's own." }
+                ok: { type: boolean }
+                detail: { type: string, maxLength: 500 }
+      responses:
+        "204": { description: Recorded. }
+        "400": { $ref: "#/components/responses/Refused" }

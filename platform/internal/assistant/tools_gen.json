@@ -1,0 +1,4491 @@
+{
+  "app": "assistant",
+  "profiles": {
+    "envelope": {
+      "buckets": 200
+    },
+    "event": {},
+    "list": {
+      "items": 25
+    },
+    "record": {},
+    "series": {
+      "points": 50
+    },
+    "text": {}
+  },
+  "text": {
+    "chars": 1000
+  },
+  "deny": [
+    "token",
+    "secret",
+    "password",
+    "api_key",
+    "key",
+    "phone",
+    "email",
+    "msisdn",
+    "contacts",
+    "recipients",
+    "webhook"
+  ],
+  "egress": [
+    "alarms",
+    "asl",
+    "aviation",
+    "broadcast",
+    "classifier",
+    "deformation",
+    "events",
+    "fdsnws",
+    "forecast",
+    "gas",
+    "health",
+    "infrasound",
+    "lahar",
+    "obslog",
+    "platform",
+    "qc",
+    "registry",
+    "similarity",
+    "thermal"
+  ],
+  "tools": [
+    {
+      "name": "events_list_events",
+      "op": "events.listEvents",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/events",
+      "permission": "events.catalogues.get",
+      "description": "Events of a volcano in a window, newest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "before": {
+            "description": "Cursor from a previous page's next.",
+            "type": "string"
+          },
+          "catalogue": {
+            "description": "Catalogue ID. Default is main. (default main)",
+            "type": "string"
+          },
+          "deleted": {
+            "description": "true includes deleted events. (default false)",
+            "type": "boolean"
+          },
+          "end": {
+            "description": "Default is one hour from now.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "ids": {
+            "description": "Only these events, comma separated (at most 50). Without start and end, at any time.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "(default 200, maximum 5000, minimum 1)",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "manual",
+              "automatic"
+            ],
+            "type": "string"
+          },
+          "offset": {
+            "description": "(default 0, maximum 1000000, minimum 0)",
+            "type": "integer"
+          },
+          "start": {
+            "description": "Default is seven days before end.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "description": "Comma-separated evaluation statuses. Default is every status but rejected.",
+            "type": "string"
+          },
+          "total": {
+            "description": "true adds the number of matching events. (default false)",
+            "type": "boolean"
+          },
+          "type": {
+            "description": "Comma-separated event type codes.",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "Volcano ID. May be omitted when the catalogue serves a single volcano.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/picker/events?volcano={volcano}\u0026catalogue={catalogue}\u0026type={type}",
+      "items": "/events",
+      "item_cite": "/picker/events/{@id}",
+      "untrusted": [
+        "/events/*/note"
+      ]
+    },
+    {
+      "name": "events_get_event",
+      "op": "events.getEvent",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/events/{id}",
+      "permission": "events.events.get",
+      "description": "One event, deleted or not",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "event",
+      "media": "application/json",
+      "cite": "/picker/events/{id}",
+      "untrusted": [
+        "/note"
+      ]
+    },
+    {
+      "name": "events_list_event_revisions",
+      "op": "events.listEventRevisions",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/events/{id}/revisions",
+      "permission": "events.events.get",
+      "description": "Every recorded change of an event, oldest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/picker/events/{id}",
+      "items": "/revisions",
+      "drop": [
+        "/revisions/*/document"
+      ]
+    },
+    {
+      "name": "events_get_seismicity",
+      "op": "events.getSeismicity",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/seismicity",
+      "permission": "events.catalogues.get",
+      "description": "Event counts and energy per type, binned by day or hour in the volcano's zone",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bin": {
+            "description": "(default day)",
+            "enum": [
+              "day",
+              "hour"
+            ],
+            "type": "string"
+          },
+          "catalogue": {
+            "description": "Catalogue ID. Default is main. (default main)",
+            "type": "string"
+          },
+          "end": {
+            "description": "Default is now.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "manual",
+              "automatic"
+            ],
+            "type": "string"
+          },
+          "start": {
+            "description": "Default is 30 days before end. Must be before end.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "description": "Comma-separated evaluation statuses. Default is every status but rejected.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Comma-separated event type codes.",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "Volcano ID. May be omitted when the catalogue serves a single volcano.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/picker/seismicity?volcano={volcano}\u0026catalogue={catalogue}"
+    },
+    {
+      "name": "events_get_seismicity_statistics",
+      "op": "events.getSeismicityStatistics",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/seismicity/statistics",
+      "permission": "events.catalogues.get",
+      "description": "Frequency–magnitude distribution, completeness, b-value over time, cumulative energy and strain",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "catalogue": {
+            "description": "Catalogue ID. Default is main. (default main)",
+            "type": "string"
+          },
+          "end": {
+            "description": "Default is now.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "magnitude_type": {
+            "description": "Default is the first of the volcano's magnitude.order. (pattern ^[A-Za-z]{1,8}$)",
+            "type": "string"
+          },
+          "start": {
+            "description": "Default is 30 days before end. Must be before end.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "step": {
+            "description": "Events between windows; at most window. (default 10, maximum 1000, minimum 1)",
+            "type": "integer"
+          },
+          "type": {
+            "description": "Event type codes; repeated, comma-separated, or both. Default is every type.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "volcano": {
+            "description": "Volcano ID. May be omitted when the catalogue serves a single volcano.",
+            "type": "string"
+          },
+          "window": {
+            "description": "Events per window of the b-value series. (default 100, maximum 1000, minimum 20)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/picker/seismicity?volcano={volcano}\u0026catalogue={catalogue}"
+    },
+    {
+      "name": "events_list_hypocenters",
+      "op": "events.listHypocenters",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/hypocenters",
+      "permission": "events.catalogues.get",
+      "description": "Preferred origins of a volcano's events in a window, oldest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "catalogue": {
+            "description": "Catalogue ID. Default is main. (default main)",
+            "type": "string"
+          },
+          "end": {
+            "description": "Default is one hour from now.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "origin": {
+            "description": "Only the best origin of one kind (manual, relocated, absolute, homogeneous) per event, leaving out events without one; all is the same as origins=all.",
+            "enum": [
+              "preferred",
+              "all",
+              "manual",
+              "relocated",
+              "absolute",
+              "homogeneous"
+            ],
+            "type": "string"
+          },
+          "origins": {
+            "description": "preferred (the default) gives one row per event; all gives one row per event and method.",
+            "enum": [
+              "preferred",
+              "all"
+            ],
+            "type": "string"
+          },
+          "start": {
+            "description": "Default is 30 days before end.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "description": "Comma-separated evaluation statuses. Default is every status but rejected.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Comma-separated event type codes.",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "Volcano ID. May be omitted when the catalogue serves a single volcano.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/picker/hypocentres?catalogue={catalogue}",
+      "items": "/rows",
+      "item_cite": "/picker/events/{@id}"
+    },
+    {
+      "name": "events_list_event_types",
+      "op": "events.listEventTypes",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/event-types",
+      "permission": "events.eventTypes.list",
+      "description": "The event-type vocabulary, in display order",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/help/events",
+      "items": "/types",
+      "item_cite": "/help/events/{@code}"
+    },
+    {
+      "name": "events_list_volcanoes",
+      "op": "events.listVolcanoes",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/volcanoes",
+      "permission": "events.eventTypes.list",
+      "description": "The volcanoes this catalogue serves, with their settings",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/settings/volcanoes",
+      "items": "/volcanoes",
+      "item_cite": "/network/volcanoes/{@id}"
+    },
+    {
+      "name": "events_list_catalogues",
+      "op": "events.listCatalogues",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/catalogues",
+      "permission": "events.catalogues.list",
+      "description": "The catalogues the caller may read, main first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "archived": {
+            "description": "true includes archived catalogues. (default false)",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/picker/catalogues",
+      "items": "/catalogues",
+      "item_cite": "/picker/catalogues/{@id}",
+      "drop": [
+        "/catalogues/*/members"
+      ]
+    },
+    {
+      "name": "events_list_alerts",
+      "op": "events.listAlerts",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/alerts",
+      "permission": "events.alerts.read",
+      "description": "A volcano's alerts, newest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "(default 100, maximum 1000, minimum 1)",
+            "type": "integer"
+          },
+          "state": {
+            "description": "(default all)",
+            "enum": [
+              "firing",
+              "resolved",
+              "all"
+            ],
+            "type": "string"
+          },
+          "volcano": {
+            "description": "Volcano ID. May be omitted when the catalogue serves a single volcano.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/picker/alerts",
+      "items": "/alerts"
+    },
+    {
+      "name": "events_list_assessments",
+      "op": "events.listAssessments",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/assessments",
+      "permission": "events.assessments.read",
+      "description": "Activity assessments of a volcano",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "description": "Only periods starting before this time.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "daily",
+              "weekly",
+              "special"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "description": "(default 50, maximum 500, minimum 1)",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "(default 0, minimum 0)",
+            "type": "integer"
+          },
+          "start": {
+            "description": "Only periods ending after this time.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "description": "Comma-separated statuses.",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "Volcano ID. May be omitted when the catalogue serves a single volcano.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/assessment/reports",
+      "items": "/assessments",
+      "item_cite": "/assessment/reports/{@id}",
+      "untrusted": [
+        "/assessments/*/summary_en",
+        "/assessments/*/summary_id",
+        "/assessments/*/interpretation_en",
+        "/assessments/*/interpretation_id",
+        "/assessments/*/recommendations_en",
+        "/assessments/*/recommendations_id"
+      ]
+    },
+    {
+      "name": "events_get_assessment",
+      "op": "events.getAssessment",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/assessments/{id}",
+      "permission": "events.assessments.read",
+      "description": "One assessment, with its snapshot and transitions",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "text",
+      "media": "application/json",
+      "cite": "/assessment/reports/{id}",
+      "untrusted": [
+        "/summary_en",
+        "/summary_id",
+        "/interpretation_en",
+        "/interpretation_id",
+        "/recommendations_en",
+        "/recommendations_id"
+      ]
+    },
+    {
+      "name": "events_get_activity_levels",
+      "op": "events.getActivityLevels",
+      "contract": "events",
+      "method": "GET",
+      "path": "/v1/activity-levels",
+      "permission": "events.assessments.read",
+      "description": "A volcano's current activity level and its history",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "description": "Volcano ID. May be omitted when the catalogue serves a single volcano.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/assessment"
+    },
+    {
+      "name": "alarms_list_alarms",
+      "op": "alarms.listAlarms",
+      "contract": "alarms",
+      "method": "GET",
+      "path": "/v1/alarms",
+      "permission": "alarms.alarms.read",
+      "description": "Alarms, open ones first by priority, then newest",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "(default 200, maximum 1000, minimum 1)",
+            "type": "integer"
+          },
+          "mine": {
+            "description": "Only alarms assigned to the caller or that paged them.",
+            "type": "boolean"
+          },
+          "severity": {
+            "description": "The priority, highest first.",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "events",
+              "health",
+              "lahar",
+              "aviation",
+              "twin",
+              "gas",
+              "similarity",
+              "criteria",
+              "manual",
+              "signal"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "Default active: open and not shelved.",
+            "enum": [
+              "active",
+              "shelved",
+              "closed",
+              "all"
+            ],
+            "type": "string"
+          },
+          "team": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/alarms",
+      "items": "/alarms",
+      "item_cite": "/alarms/a/{@id}"
+    },
+    {
+      "name": "alarms_get_alarm",
+      "op": "alarms.getAlarm",
+      "contract": "alarms",
+      "method": "GET",
+      "path": "/v1/alarms/{id}",
+      "permission": "alarms.alarms.read",
+      "description": "An alarm with its ladder and timeline",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/alarms/a/{id}",
+      "drop": [
+        "/steps"
+      ]
+    },
+    {
+      "name": "alarms_get_summary",
+      "op": "alarms.getSummary",
+      "contract": "alarms",
+      "method": "GET",
+      "path": "/v1/summary",
+      "permission": "alarms.alarms.read",
+      "description": "Active alarms by priority, source and subject; who is on duty; how the sources are doing",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/alarms"
+    },
+    {
+      "name": "alarms_get_analytics",
+      "op": "alarms.getAnalytics",
+      "contract": "alarms",
+      "method": "GET",
+      "path": "/v1/analytics",
+      "permission": "alarms.alarms.read",
+      "description": "Alarm-system performance over the last days (EEMUA 191 measures)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "description": "(default 7, maximum 30, minimum 1)",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/alarms/analytics"
+    },
+    {
+      "name": "alarms_criteria_state",
+      "op": "alarms.criteriaState",
+      "contract": "alarms",
+      "method": "GET",
+      "path": "/v1/criteria-state",
+      "permission": "alarms.alarms.read",
+      "description": "Every rule (of one volcano, or all) evaluated now, enabled or not",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/alarms"
+    },
+    {
+      "name": "fdsnws_get_series",
+      "op": "fdsnws.getSeries",
+      "contract": "fdsnws",
+      "method": "GET",
+      "path": "/v1/series",
+      "permission": "fdsnws.streams.read",
+      "description": "Plotting data for one stream, decimated to at most max_points buckets",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "max_points": {
+            "description": "(default 2000, maximum 20000, minimum 10) At most 500.",
+            "type": "integer"
+          },
+          "sid": {
+            "description": "FDSN source identifier, for example FDSN:XX_ST01__H_H_Z.",
+            "type": "string"
+          },
+          "start": {
+            "description": "RFC 3339, before end.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "end",
+          "sid",
+          "start"
+        ],
+        "type": "object"
+      },
+      "profile": "series",
+      "media": "application/json",
+      "cite": "/rsam?sid={sid}\u0026start={start}\u0026end={end}",
+      "clamp": {
+        "max_points": 500
+      }
+    },
+    {
+      "name": "fdsnws_get_envelope_chart",
+      "op": "fdsnws.getEnvelopeChart",
+      "contract": "fdsnws",
+      "method": "GET",
+      "path": "/v1/envelope",
+      "permission": "fdsnws.streams.read",
+      "description": "Minimum and maximum per bucket, buckets aligned to the epoch, for charts",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bucket_ms": {
+            "description": "(maximum 3600000, minimum 1)",
+            "type": "integer"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "filter": {
+            "description": "Butterworth filter, order 4: \"bp:\u003clo\u003e:\u003chi\u003e\", \"hp:\u003cf\u003e\" or \"lp:\u003cf\u003e\" in Hz.",
+            "type": "string"
+          },
+          "sid": {
+            "description": "FDSN source identifier, for example FDSN:XX_ST01__H_H_Z.",
+            "type": "string"
+          },
+          "start": {
+            "description": "RFC 3339, before end.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bucket_ms",
+          "end",
+          "sid",
+          "start"
+        ],
+        "type": "object"
+      },
+      "profile": "envelope",
+      "media": "application/vnd.kaldera.envelope",
+      "cite": "/live?sid={sid}\u0026start={start}\u0026end={end}"
+    },
+    {
+      "name": "fdsnws_list_streams",
+      "op": "fdsnws.listStreams",
+      "contract": "fdsnws",
+      "method": "GET",
+      "path": "/v1/streams",
+      "permission": "fdsnws.streams.read",
+      "description": "Every stream the caller may read, sorted by sid",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/stream-health",
+      "items": "/streams",
+      "item_cite": "/stream-health?sid={@sid}"
+    },
+    {
+      "name": "classifier_measure",
+      "op": "classifier.measure",
+      "contract": "classifier",
+      "method": "POST",
+      "path": "/v1/measure",
+      "permission": "classifier.measures.read",
+      "description": "Waveform measures and band energies of a window on a volcano's channels, and the classifier's suggestion for them; writes nothing",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "channels": {
+            "description": "FDSN source identifiers; default the volcano's classification streams. (maxItems 12)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "end": {
+            "description": "The end of the signal.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "start": {
+            "description": "The onset.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "Volcano ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "end",
+          "start",
+          "volcano"
+        ],
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/picker?volcano={volcano}\u0026start={start}\u0026end={end}\u0026channels={channels}",
+      "body": true
+    },
+    {
+      "name": "similarity_get_event",
+      "op": "similarity.getEvent",
+      "contract": "similarity",
+      "method": "GET",
+      "path": "/v1/events/{id}",
+      "permission": "similarity.families.read",
+      "description": "One processed event, its family and its 20 best-correlated events",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/picker/events/{id}"
+    },
+    {
+      "name": "similarity_list_families",
+      "op": "similarity.listFamilies",
+      "contract": "similarity",
+      "method": "GET",
+      "path": "/v1/families",
+      "permission": "similarity.families.read",
+      "description": "The volcano's live families with their members in a window (default the lookback window)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "Volcano id; optional when only one has similarity on",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/similarity",
+      "items": "/families",
+      "item_cite": "/similarity/families/{@id}"
+    },
+    {
+      "name": "similarity_get_family",
+      "op": "similarity.getFamily",
+      "contract": "similarity",
+      "method": "GET",
+      "path": "/v1/families/{id}",
+      "permission": "similarity.families.read",
+      "description": "One family with every member, its CC to the master, and its templates",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/similarity/families/{id}",
+      "untrusted": [
+        "/note"
+      ]
+    },
+    {
+      "name": "similarity_get_family_rate",
+      "op": "similarity.getFamilyRate",
+      "contract": "similarity",
+      "method": "GET",
+      "path": "/v1/families/{id}/rate",
+      "permission": "similarity.families.read",
+      "description": "The family's events per bin (members and detections) and each event's amplitude",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bin": {
+            "description": "Default from the span",
+            "enum": [
+              "hour",
+              "day",
+              "week"
+            ],
+            "type": "string"
+          },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "series",
+      "media": "application/json",
+      "cite": "/similarity/families/{id}"
+    },
+    {
+      "name": "similarity_get_summary",
+      "op": "similarity.getSummary",
+      "contract": "similarity",
+      "method": "GET",
+      "path": "/v1/summary",
+      "permission": "similarity.families.read",
+      "description": "Counts for one volcano, with the continuous run",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "description": "Volcano id; optional when only one has similarity on",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/similarity"
+    },
+    {
+      "name": "gas_get_overview",
+      "op": "gas.getOverview",
+      "contract": "gas",
+      "method": "GET",
+      "path": "/v1/overview",
+      "permission": "gas.data.read",
+      "description": "The latest plume, each instrument's state, today's flux, alarms and pending samples",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "volcano"
+        ],
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/gas"
+    },
+    {
+      "name": "gas_get_daily_flux",
+      "op": "gas.getDailyFlux",
+      "contract": "gas",
+      "method": "GET",
+      "path": "/v1/flux/daily",
+      "permission": "gas.data.read",
+      "description": "A volcano's daily SO2 flux",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "description": "(default 30, maximum 366, minimum 1)",
+            "type": "integer"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "volcano"
+        ],
+        "type": "object"
+      },
+      "profile": "series",
+      "media": "application/json",
+      "cite": "/gas/doas"
+    },
+    {
+      "name": "gas_list_readings",
+      "op": "gas.listReadings",
+      "contract": "gas",
+      "method": "GET",
+      "path": "/v1/multigas",
+      "permission": "gas.data.read",
+      "description": "MultiGAS readings newest first, by default the last 72 hours, at most 92 days",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "limit": {
+            "description": "(default 5000, maximum 20000, minimum 1)",
+            "type": "integer"
+          },
+          "to": {
+            "description": "Default now.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "A registry volcano id.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/gas/multigas",
+      "items": "/readings"
+    },
+    {
+      "name": "gas_get_trends",
+      "op": "gas.getTrends",
+      "contract": "gas",
+      "method": "GET",
+      "path": "/v1/trends",
+      "permission": "gas.data.read",
+      "description": "A volcano's gas trends beside seismicity, RSAM and tilt",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "description": "(default 30, maximum 366, minimum 7)",
+            "type": "integer"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "volcano"
+        ],
+        "type": "object"
+      },
+      "profile": "series",
+      "media": "application/json",
+      "cite": "/gas/trends?volcano={volcano}\u0026days={days}"
+    },
+    {
+      "name": "gas_list_alarms",
+      "op": "gas.listAlarms",
+      "contract": "gas",
+      "method": "GET",
+      "path": "/v1/alarms",
+      "permission": "gas.data.read",
+      "description": "Gas conditions above their thresholds now, and the latest onsets and ends",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "description": "A registry volcano id.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/gas",
+      "items": "/alarms"
+    },
+    {
+      "name": "deformation_get_summary",
+      "op": "deformation.getSummary",
+      "contract": "deformation",
+      "method": "GET",
+      "path": "/v1/summary",
+      "permission": "deformation.solutions.read",
+      "description": "Is the volcano inflating? The state, its numbers and what changed over a window (at least 30 days)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "RFC 3339; default 90 days before to",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reference": {
+            "description": "IGS20, or a station code (default REF1) (default REF1)",
+            "type": "string"
+          },
+          "to": {
+            "description": "RFC 3339; default now",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "The volcano id (default: the first volcano with a network)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/deformation"
+    },
+    {
+      "name": "deformation_list_velocities",
+      "op": "deformation.listVelocities",
+      "contract": "deformation",
+      "method": "GET",
+      "path": "/v1/velocities",
+      "permission": "deformation.solutions.read",
+      "description": "Every station's velocity over a window (at least 30 days)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "RFC 3339; default 90 days before to",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reference": {
+            "description": "IGS20, or a station code (default REF1) (default REF1)",
+            "type": "string"
+          },
+          "seasonal": {
+            "description": "Fit annual and semi-annual terms (over windows of 0.9 years or more) (default false)",
+            "type": "boolean"
+          },
+          "to": {
+            "description": "RFC 3339; default now",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "The volcano id (default: the first volcano with a network)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/deformation/gnss",
+      "items": "/velocities"
+    },
+    {
+      "name": "deformation_get_baseline_series",
+      "op": "deformation.getBaselineSeries",
+      "contract": "deformation",
+      "method": "GET",
+      "path": "/v1/baselines/{id}/series",
+      "permission": "deformation.solutions.read",
+      "description": "One baseline's length change through a window",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "RFC 3339; default 90 days before to",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "to": {
+            "description": "RFC 3339; default now",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "The volcano id (default: the first volcano with a network)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "series",
+      "media": "application/json",
+      "cite": "/deformation/baselines"
+    },
+    {
+      "name": "deformation_get_tilt_series",
+      "op": "deformation.getTiltSeries",
+      "contract": "deformation",
+      "method": "GET",
+      "path": "/v1/tilt/series",
+      "permission": "deformation.solutions.read",
+      "description": "One tiltmeter's daily tilt over a window",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "RFC 3339; default 90 days before to",
+            "format": "date-time",
+            "type": "string"
+          },
+          "station": {
+            "type": "string"
+          },
+          "to": {
+            "description": "RFC 3339; default now",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "The volcano id (default: the first volcano with a network)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "station"
+        ],
+        "type": "object"
+      },
+      "profile": "series",
+      "media": "application/json",
+      "cite": "/deformation/tilt?station={station}\u0026start={from}\u0026end={to}"
+    },
+    {
+      "name": "deformation_list_events",
+      "op": "deformation.listEvents",
+      "contract": "deformation",
+      "method": "GET",
+      "path": "/v1/events",
+      "permission": "deformation.solutions.read",
+      "description": "Events, oldest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "With to",
+            "format": "date-time",
+            "type": "string"
+          },
+          "station": {
+            "description": "Only events naming this station or every station",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "The volcano id (default: the first volcano with a network)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/deformation/events",
+      "items": "/events",
+      "untrusted": [
+        "/events/*/notes"
+      ]
+    },
+    {
+      "name": "infrasound_list_detections",
+      "op": "infrasound.listDetections",
+      "contract": "infrasound",
+      "method": "GET",
+      "path": "/v1/detections",
+      "permission": "infrasound.arrays.read",
+      "description": "Explosions and degassing, newest first (default the last 7 days, at most 92)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "array": {
+            "type": "string"
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "explosion",
+              "degassing"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "description": "(default 1000, maximum 5000, minimum 1)",
+            "type": "integer"
+          },
+          "to": {
+            "description": "Default now",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/infrasound",
+      "items": "/detections"
+    },
+    {
+      "name": "infrasound_list_alarms",
+      "op": "infrasound.listAlarms",
+      "contract": "infrasound",
+      "method": "GET",
+      "path": "/v1/alarms",
+      "permission": "infrasound.arrays.read",
+      "description": "The explosion alarms standing now (polled by the alarm system)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/infrasound",
+      "items": "/alarms"
+    },
+    {
+      "name": "lahar_get_overview",
+      "op": "lahar.getOverview",
+      "contract": "lahar",
+      "method": "GET",
+      "path": "/v1/overview",
+      "permission": "lahar.status.read",
+      "description": "Every river of a volcano now: rain, alarm, gauges and detectors",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "description": "A registry volcano id.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/lahar"
+    },
+    {
+      "name": "lahar_list_flow_events",
+      "op": "lahar.listFlowEvents",
+      "contract": "lahar",
+      "method": "GET",
+      "path": "/v1/flow-events",
+      "permission": "lahar.status.read",
+      "description": "Flow detections, newest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "river": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "rejected"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/lahar/events",
+      "items": "/events",
+      "item_cite": "/lahar/flow/events/{@id}"
+    },
+    {
+      "name": "lahar_get_rain_series",
+      "op": "lahar.getRainSeries",
+      "contract": "lahar",
+      "method": "GET",
+      "path": "/v1/rain/series",
+      "permission": "lahar.status.read",
+      "description": "Rain per step of one gauge or river (the mean of its gauges)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "gauge": {
+            "description": "Exactly one of gauge and river.",
+            "type": "string"
+          },
+          "river": {
+            "type": "string"
+          },
+          "step": {
+            "description": "(default 600)",
+            "enum": [
+              600,
+              3600
+            ],
+            "type": "integer"
+          },
+          "to": {
+            "description": "Default now; never after now.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "series",
+      "media": "application/json",
+      "cite": "/lahar/rain"
+    },
+    {
+      "name": "thermal_get_overview",
+      "op": "thermal.getOverview",
+      "contract": "thermal",
+      "method": "GET",
+      "path": "/v1/overview",
+      "permission": "thermal.data.read",
+      "description": "A volcano's cameras with ROI temperatures, its recent hotspots and standing alarms",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "description": "A registry volcano id; the first volcano when absent.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/thermal"
+    },
+    {
+      "name": "thermal_list_hotspots",
+      "op": "thermal.listHotspots",
+      "contract": "thermal",
+      "method": "GET",
+      "path": "/v1/hotspots",
+      "permission": "thermal.data.read",
+      "description": "Hotspots near a volcano over a window (30 days by default)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "to": {
+            "description": "Now by default.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "A registry volcano id; the first volcano when absent.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/thermal/hotspots",
+      "items": "/hotspots"
+    },
+    {
+      "name": "thermal_list_alarms",
+      "op": "thermal.listAlarms",
+      "contract": "thermal",
+      "method": "GET",
+      "path": "/v1/alarms",
+      "permission": "thermal.data.read",
+      "description": "A volcano's thermal alarms and their history",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "description": "A registry volcano id; all volcanoes when absent.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/thermal",
+      "items": "/alarms"
+    },
+    {
+      "name": "asl_get_summary",
+      "op": "asl.getSummary",
+      "contract": "asl",
+      "method": "GET",
+      "path": "/v1/summary",
+      "permission": "asl.sources.read",
+      "description": "The latest source, the last hour at a glance, the latest DR per station and the alarms",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "description": "Volcano id; optional when only one has ASL or DR on",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/rsam/sources"
+    },
+    {
+      "name": "asl_list_locations",
+      "op": "asl.listLocations",
+      "contract": "asl",
+      "method": "GET",
+      "path": "/v1/locations",
+      "permission": "asl.sources.read",
+      "description": "The source track in a range (default the last 6 hours), thinned evenly to at most 5000 windows",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "amplitudes": {
+            "description": "true adds each window's station amplitudes",
+            "type": "boolean"
+          },
+          "edge": {
+            "description": "true keeps windows whose best node is on the border",
+            "type": "boolean"
+          },
+          "end": {
+            "description": "Default now; the range is at most 31 days.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "max_misfit": {
+            "type": "number"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "description": "Volcano id; optional when only one has ASL or DR on",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/rsam/sources",
+      "items": "/locations"
+    },
+    {
+      "name": "forecast_list_inputs",
+      "op": "forecast.listInputs",
+      "contract": "forecast",
+      "method": "GET",
+      "path": "/v1/inputs",
+      "permission": "forecast.data.read",
+      "description": "The series a failure forecast can be fitted to, and the methods",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/forecast"
+    },
+    {
+      "name": "forecast_list_fits",
+      "op": "forecast.listFits",
+      "contract": "forecast",
+      "method": "GET",
+      "path": "/v1/ffm/fits",
+      "permission": "forecast.data.read",
+      "description": "The stored fits, newest first, without their series and hindcasts",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/forecast/ffm",
+      "items": "/fits",
+      "untrusted": [
+        "/fits/*/note"
+      ]
+    },
+    {
+      "name": "forecast_get_dvv_series",
+      "op": "forecast.getDvvSeries",
+      "contract": "forecast",
+      "method": "GET",
+      "path": "/v1/dvv/series",
+      "permission": "forecast.data.read",
+      "description": "dv/v (percent), coherence and error by day, of one pair or every pair combined, with each pair's own series",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "description": "A date or RFC 3339 time; default today.",
+            "type": "string"
+          },
+          "pair": {
+            "description": "One of the volcano's pairs.",
+            "type": "string"
+          },
+          "start": {
+            "description": "A date or RFC 3339 time; default the lookback window (at least 30 days) before end.",
+            "type": "string"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "volcano"
+        ],
+        "type": "object"
+      },
+      "profile": "series",
+      "media": "application/json",
+      "cite": "/forecast/dvv"
+    },
+    {
+      "name": "health_get_health",
+      "op": "health.getHealth",
+      "contract": "health",
+      "method": "GET",
+      "path": "/v1/health",
+      "permission": "health.platform.read",
+      "description": "The latest evaluation, with open incidents",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/services"
+    },
+    {
+      "name": "health_list_incident_history",
+      "op": "health.listIncidentHistory",
+      "contract": "health",
+      "method": "GET",
+      "path": "/v1/incidents/history",
+      "permission": "health.platform.read",
+      "description": "Resolved incidents, newest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/services",
+      "items": "/incidents"
+    },
+    {
+      "name": "platform_get_station_status",
+      "op": "platform.getStationStatus",
+      "contract": "platform",
+      "method": "GET",
+      "path": "/v1/stations/status",
+      "permission": "device.status.read",
+      "description": "Every station's reporting state and desired state (device)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/stations",
+      "items": "/stations",
+      "item_cite": "/stations/{@station_id}"
+    },
+    {
+      "name": "platform_list_gateways",
+      "op": "platform.listGateways",
+      "contract": "platform",
+      "method": "GET",
+      "path": "/v1/gateways",
+      "permission": "device.status.read",
+      "description": "Latest status per gateway (device)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/gateways",
+      "items": "/gateways",
+      "item_cite": "/gateways/{@id}"
+    },
+    {
+      "name": "platform_get_gateway",
+      "op": "platform.getGateway",
+      "contract": "platform",
+      "method": "GET",
+      "path": "/v1/gateways/{id}",
+      "permission": "device.status.read",
+      "description": "One gateway's latest status (device)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/gateways/{id}"
+    },
+    {
+      "name": "platform_get_channel_gaps",
+      "op": "platform.getChannelGaps",
+      "contract": "platform",
+      "method": "GET",
+      "path": "/v1/channels/{station}/{channel}/gaps",
+      "permission": "dataapi.observations.read",
+      "description": "Missing sequence numbers of a channel (dataapi)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "station": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "station"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "station",
+        "channel"
+      ],
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/data?station={station}\u0026channel={channel}"
+    },
+    {
+      "name": "platform_get_segment_completeness",
+      "op": "platform.getSegmentCompleteness",
+      "contract": "platform",
+      "method": "GET",
+      "path": "/v1/segments/completeness",
+      "permission": "dataapi.segments.read",
+      "description": "Expected intervals of a stream, and the ones without a file (dataapi)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "RFC 3339. The window may span at most 400 days and must end after it starts.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "interval_s": {
+            "description": "Values that are not a positive integer mean the default. (default 3600, minimum 1)",
+            "type": "integer"
+          },
+          "sid": {
+            "description": "FDSN source identifier of a segment stream, for example FDSN:XX_STN01_00_C_I_S. The caller must read the stream.",
+            "type": "string"
+          },
+          "to": {
+            "description": "RFC 3339, default now.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sid"
+        ],
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/stream-health?sid={sid}\u0026start={from}\u0026end={to}"
+    },
+    {
+      "name": "qc_list_qc_streams",
+      "op": "qc.listQCStreams",
+      "contract": "qc",
+      "method": "GET",
+      "path": "/v1/qc/streams",
+      "permission": "qc.streams.read",
+      "description": "Latest minute, baseline and flags per stream; GPS and state of health per station",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/stream-health",
+      "items": "/streams",
+      "item_cite": "/stream-health?sid={@sid}"
+    },
+    {
+      "name": "qc_list_qcsoh",
+      "op": "qc.listQCSOH",
+      "contract": "qc",
+      "method": "GET",
+      "path": "/v1/qc/soh",
+      "permission": "qc.stations.read",
+      "description": "One station's state-of-health readings",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "RFC 3339. Defaults to the period's default length before to.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "station": {
+            "description": "NET_STA",
+            "type": "string"
+          },
+          "to": {
+            "description": "RFC 3339. Defaults to now, truncated to the minute.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "station"
+        ],
+        "type": "object"
+      },
+      "profile": "series",
+      "media": "application/x-ndjson",
+      "cite": "/stations/{station}"
+    },
+    {
+      "name": "qc_get_qc_report",
+      "op": "qc.getQCReport",
+      "contract": "qc",
+      "method": "GET",
+      "path": "/v1/qc/report",
+      "permission": "qc.reports.read",
+      "description": "Acceptance figures per stream for a period",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "RFC 3339. Defaults to the period's default length before to.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "to": {
+            "description": "RFC 3339. Defaults to now, truncated to the minute.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/stream-health",
+      "items": "/streams"
+    },
+    {
+      "name": "registry_get_network",
+      "op": "registry.getNetwork",
+      "contract": "registry",
+      "method": "GET",
+      "path": "/v1/network",
+      "permission": "registry.network.read",
+      "description": "Topology the caller may see",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/network"
+    },
+    {
+      "name": "obslog_list_entries",
+      "op": "obslog.listEntries",
+      "contract": "obslog",
+      "method": "GET",
+      "path": "/v1/entries",
+      "permission": "obslog.log.read",
+      "description": "Entries, newest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "limit": {
+            "description": "(default 200, maximum 1000, minimum 1)",
+            "type": "integer"
+          },
+          "post": {
+            "type": "string"
+          },
+          "shift": {
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/obslog/log",
+      "items": "/entries",
+      "item_cite": "/obslog/log/entries/{@id}",
+      "untrusted": [
+        "/entries/*/notes",
+        "/entries/*/activity/*/place"
+      ]
+    },
+    {
+      "name": "obslog_list_reports",
+      "op": "obslog.listReports",
+      "contract": "obslog",
+      "method": "GET",
+      "path": "/v1/reports",
+      "permission": "obslog.reports.read",
+      "description": "Reports without their data, newest period first (versions of a period newest first)",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "description": "Only periods ending after.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "six_hourly",
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "description": "(default 50, maximum 200, minimum 1)",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "(default 0, minimum 0)",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Comma-separated statuses.",
+            "type": "string"
+          },
+          "to": {
+            "description": "Only periods starting before.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/obslog/reports",
+      "items": "/reports",
+      "item_cite": "/obslog/reports/{@id}"
+    },
+    {
+      "name": "obslog_get_report",
+      "op": "obslog.getReport",
+      "contract": "obslog",
+      "method": "GET",
+      "path": "/v1/reports/{id}",
+      "permission": "obslog.reports.read",
+      "description": "One activity report: narrative, recommendations, data and status",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "text",
+      "media": "application/json",
+      "cite": "/obslog/reports/{id}",
+      "untrusted": [
+        "/narrative",
+        "/recommendations",
+        "/return_comment",
+        "/correction_note"
+      ]
+    },
+    {
+      "name": "obslog_list_shifts",
+      "op": "obslog.listShifts",
+      "contract": "obslog",
+      "method": "GET",
+      "path": "/v1/shifts",
+      "permission": "obslog.log.read",
+      "description": "Shifts, newest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "limit": {
+            "description": "(default 100, maximum 500, minimum 1)",
+            "type": "integer"
+          },
+          "post": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "signed"
+            ],
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/obslog/log",
+      "items": "/shifts",
+      "item_cite": "/obslog/shifts/{@id}"
+    },
+    {
+      "name": "aviation_list_notices",
+      "op": "aviation.listNotices",
+      "contract": "aviation",
+      "method": "GET",
+      "path": "/v1/notices",
+      "permission": "aviation.notices.list",
+      "description": "Notices, newest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "nil: no colour code applies (NIL in the notice).",
+            "enum": [
+              "green",
+              "yellow",
+              "orange",
+              "red",
+              "unassigned",
+              "nil"
+            ],
+            "type": "string"
+          },
+          "from": {
+            "description": "Time of origin (or last change) at or after.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "q": {
+            "description": "Words in the number",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "pending_approval",
+              "sent"
+            ],
+            "type": "string"
+          },
+          "to": {
+            "description": "Before.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/aviation/notices",
+      "items": "/notices",
+      "item_cite": "/aviation/notices/{@id}",
+      "untrusted": [
+        "/notices/*/remarks"
+      ]
+    },
+    {
+      "name": "aviation_get_notice",
+      "op": "aviation.getNotice",
+      "contract": "aviation",
+      "method": "GET",
+      "path": "/v1/notices/{id}",
+      "permission": "aviation.notices.list",
+      "description": "A notice",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "text",
+      "media": "application/json",
+      "cite": "/aviation/notices/{id}",
+      "untrusted": [
+        "/remarks",
+        "/activity"
+      ]
+    },
+    {
+      "name": "aviation_list_observations",
+      "op": "aviation.listObservations",
+      "contract": "aviation",
+      "method": "GET",
+      "path": "/v1/observations",
+      "permission": "aviation.observations.list",
+      "description": "Observations, newest first",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/aviation/observations",
+      "items": "/observations"
+    },
+    {
+      "name": "broadcast_list_broadcasts",
+      "op": "broadcast.listBroadcasts",
+      "contract": "broadcast",
+      "method": "GET",
+      "path": "/v1/broadcasts",
+      "permission": "broadcast.messages.list",
+      "description": "Broadcast messages and their status",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/broadcast/broadcasts",
+      "items": "/broadcasts",
+      "item_cite": "/broadcast/broadcasts/{@id}",
+      "drop": [
+        "/broadcasts/*/audience"
+      ]
+    },
+    {
+      "name": "broadcast_get_broadcast",
+      "op": "broadcast.getBroadcast",
+      "contract": "broadcast",
+      "method": "GET",
+      "path": "/v1/broadcasts/{id}",
+      "permission": "broadcast.messages.list",
+      "description": "One broadcast: its content per language and channel, and its status",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "id"
+      ],
+      "profile": "text",
+      "media": "application/json",
+      "cite": "/broadcast/broadcasts/{id}",
+      "untrusted": [
+        "/content/*/email_body",
+        "/content/*/whatsapp_body",
+        "/content/*/sms_body",
+        "/content/*/telegram_body"
+      ],
+      "drop": [
+        "/audience"
+      ]
+    },
+    {
+      "name": "broadcast_list_templates",
+      "op": "broadcast.listTemplates",
+      "contract": "broadcast",
+      "method": "GET",
+      "path": "/v1/templates",
+      "permission": "broadcast.templates.list",
+      "description": "The site's broadcast templates",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "profile": "list",
+      "media": "application/json",
+      "cite": "/broadcast/templates",
+      "items": "/templates",
+      "item_cite": "/broadcast/templates/{@id}"
+    }
+  ],
+  "views": [
+    {
+      "name": "show_table",
+      "block": "TableBlock",
+      "description": "Show rows from a tool result of this turn, or from an allowlisted query, as a table.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "(maxItems 12, minItems 1)",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "format": {
+                  "enum": [
+                    "text",
+                    "number",
+                    "time",
+                    "link"
+                  ],
+                  "type": "string"
+                },
+                "key": {
+                  "description": "The selected pointer's last segment.",
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "select": {
+                        "description": "(maxItems 16)",
+                        "items": {
+                          "description": "A JSON pointer with * for every item.",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "tool_call": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tool_call",
+                      "select"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "from"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "query": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "description": "An allowlisted read op, \u003ccontract\u003e.\u003coperationId\u003e.",
+                        "type": "string"
+                      },
+                      "params": {
+                        "description": "(maxItems 16)",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "value"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "select": {
+                        "description": "JSON pointers into the result, with * for every item; the op's listed items when left out. (maxItems 16)",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "params"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "Where a block's data comes from; never the model's own numbers."
+          },
+          "summary": {
+            "description": "A text alternative.",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "columns",
+          "data"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_chart",
+      "block": "ChartBlock",
+      "description": "Show up to 8 series from a tool result of this turn, or from an allowlisted query, as a chart, with a text summary.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "chart": {
+            "enum": [
+              "time_series",
+              "bar",
+              "scatter",
+              "envelope",
+              "spectrogram"
+            ],
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "select": {
+                        "description": "(maxItems 16)",
+                        "items": {
+                          "description": "A JSON pointer with * for every item.",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "tool_call": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tool_call",
+                      "select"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "from"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "query": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "description": "An allowlisted read op, \u003ccontract\u003e.\u003coperationId\u003e.",
+                        "type": "string"
+                      },
+                      "params": {
+                        "description": "(maxItems 16)",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "value"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "select": {
+                        "description": "JSON pointers into the result, with * for every item; the op's listed items when left out. (maxItems 16)",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "params"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "Where a block's data comes from; never the model's own numbers."
+          },
+          "markers": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "select": {
+                        "description": "(maxItems 16)",
+                        "items": {
+                          "description": "A JSON pointer with * for every item.",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "tool_call": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tool_call",
+                      "select"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "from"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "query": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "description": "An allowlisted read op, \u003ccontract\u003e.\u003coperationId\u003e.",
+                        "type": "string"
+                      },
+                      "params": {
+                        "description": "(maxItems 16)",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "value"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "select": {
+                        "description": "JSON pointers into the result, with * for every item; the op's listed items when left out. (maxItems 16)",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "params"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "Where a block's data comes from; never the model's own numbers."
+          },
+          "series": {
+            "description": "(maxItems 8, minItems 1)",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "axis": {
+                  "enum": [
+                    "left",
+                    "right"
+                  ],
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "description": "A text alternative.",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "x": {
+            "description": "The key of the x values.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "chart",
+          "series",
+          "data",
+          "summary"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_event_list",
+      "block": "EventListBlock",
+      "description": "Show catalogue events from a tool result of this turn, or from an allowlisted query, as a list.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "select": {
+                        "description": "(maxItems 16)",
+                        "items": {
+                          "description": "A JSON pointer with * for every item.",
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "tool_call": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tool_call",
+                      "select"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "from"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "query": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "description": "An allowlisted read op, \u003ccontract\u003e.\u003coperationId\u003e.",
+                        "type": "string"
+                      },
+                      "params": {
+                        "description": "(maxItems 16)",
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "value"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "select": {
+                        "description": "JSON pointers into the result, with * for every item; the op's listed items when left out. (maxItems 16)",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "params"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "Where a block's data comes from; never the model's own numbers."
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "data"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_map",
+      "block": "MapBlock",
+      "description": "Show stations, events, hotspots or points on a map; positions are queried again in the person's browser.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "layers": {
+            "description": "(maxItems 4, minItems 1)",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "data": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "from": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "select": {
+                              "description": "(maxItems 16)",
+                              "items": {
+                                "description": "A JSON pointer with * for every item.",
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "tool_call": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tool_call",
+                            "select"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "from"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "query": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "op": {
+                              "description": "An allowlisted read op, \u003ccontract\u003e.\u003coperationId\u003e.",
+                              "type": "string"
+                            },
+                            "params": {
+                              "description": "(maxItems 16)",
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "select": {
+                              "description": "JSON pointers into the result, with * for every item; the op's listed items when left out. (maxItems 16)",
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "op",
+                            "params"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "query"
+                      ],
+                      "type": "object"
+                    }
+                  ],
+                  "description": "Where a block's data comes from; never the model's own numbers."
+                },
+                "label": {
+                  "type": "string"
+                },
+                "layer": {
+                  "enum": [
+                    "stations",
+                    "events",
+                    "hotspots",
+                    "points"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "layer",
+                "data"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "layers"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "show_classification",
+      "block": "ClassificationBlock",
+      "description": "Suggest event types for the picker's event or window, after classification_evidence: the site's codes ranked with a likelihood, an overall confidence, and evidence bullets each citing handles. The analyst decides and saves; this never sets the type.",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "description": "(maxItems 5)",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "description": "One of the site's active event-type codes.",
+                  "type": "string"
+                },
+                "likelihood": {
+                  "enum": [
+                    "likely",
+                    "possible",
+                    "unlikely"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "likelihood"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "caveats": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "confidence": {
+            "description": "At most the evidence's own agreement: high only when the classifier and the reviewed neighbours agree.",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "type": "string"
+          },
+          "event": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "description": "(maxItems 8)",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "cite": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "cite"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "method": {
+            "description": "How the suggestion was made; a stored model suggestion may be added later.",
+            "enum": [
+              "explanation"
+            ],
+            "type": "string"
+          },
+          "volcano": {
+            "type": "string"
+          },
+          "window": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "start": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "volcano",
+          "candidates",
+          "confidence",
+          "evidence",
+          "method"
+        ],
+        "type": "object"
+      },
+      "use": "/picker?volcano={volcano}\u0026event={event}\u0026start={start}\u0026end={end}\u0026type={type}"
+    }
+  ],
+  "drafts": [
+    {
+      "kind": "vona",
+      "human_click_only": true,
+      "open": "/aviation/compose?assistantDraft={draft}",
+      "saved": "/aviation/compose/{id}",
+      "create": {
+        "op": "aviation.createNotice",
+        "method": "POST",
+        "path": "/v1/notices",
+        "permission": "aviation.notices.create",
+        "request_schema": {
+          "allOf": [
+            {
+              "description": "The template's elements. In a request every element is optional and keeps its value (or the default) when\nabsent; volcano is required on create and fixed afterwards. Free text is limited to the template's lengths\nwhen the notice is issued (volcano_name 19, area 32, svo 256, height_source 32, contacts 128, remarks 256).\n",
+              "properties": {
+                "activity": {
+                  "enum": [
+                    "eruption_occurred",
+                    "eruption_ongoing",
+                    "heightened_unrest",
+                    "decreased_unrest",
+                    "last_va_emission",
+                    "resuspended_va",
+                    "unknown",
+                    "nil"
+                  ],
+                  "type": "string"
+                },
+                "area": {
+                  "type": "string"
+                },
+                "cloud_above": {
+                  "description": "ABV: the top is hidden, the height is a lower bound.",
+                  "type": "boolean"
+                },
+                "cloud_height_m": {
+                  "allOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "description": "Metres above cloud_ref."
+                },
+                "cloud_kind": {
+                  "enum": [
+                    "height",
+                    "unknown",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                "cloud_ref": {
+                  "enum": [
+                    "amsl",
+                    "abv_source"
+                  ],
+                  "type": "string"
+                },
+                "cloud_unit": {
+                  "description": "The unit the notice states the height in.",
+                  "enum": [
+                    "M",
+                    "KM",
+                    "FT"
+                  ],
+                  "type": "string"
+                },
+                "contacts": {
+                  "type": "string"
+                },
+                "current_code": {
+                  "description": "nil: no colour code applies (NIL in the notice).",
+                  "enum": [
+                    "green",
+                    "yellow",
+                    "orange",
+                    "red",
+                    "unassigned",
+                    "nil"
+                  ],
+                  "type": "string"
+                },
+                "duration_kind": {
+                  "enum": [
+                    "min",
+                    "hr",
+                    "day",
+                    "ongoing_episodic",
+                    "ongoing_cons",
+                    "unknown",
+                    "nil"
+                  ],
+                  "type": "string"
+                },
+                "duration_value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "height_source": {
+                  "type": "string"
+                },
+                "last_emission_at": {
+                  "oneOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lat": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lon": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "movement": {
+                  "enum": [
+                    "N",
+                    "NE",
+                    "E",
+                    "SE",
+                    "S",
+                    "SW",
+                    "W",
+                    "NW",
+                    "vertical",
+                    "obscd",
+                    "unknown",
+                    "no_cloud"
+                  ],
+                  "type": "string"
+                },
+                "next_at": {
+                  "oneOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "next_kind": {
+                  "enum": [
+                    "conditional",
+                    "by"
+                  ],
+                  "type": "string"
+                },
+                "onset_at": {
+                  "oneOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "onset_kind": {
+                  "enum": [
+                    "time",
+                    "unknown",
+                    "nil"
+                  ],
+                  "type": "string"
+                },
+                "remarks": {
+                  "type": "string"
+                },
+                "source_elev_m": {
+                  "allOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "description": "Metres; negative below sea level; null: UNKNOWN."
+                },
+                "source_elev_unit": {
+                  "enum": [
+                    "M",
+                    "FT"
+                  ],
+                  "type": "string"
+                },
+                "status_indicator": {
+                  "enum": [
+                    "",
+                    "TEST",
+                    "EXER"
+                  ],
+                  "type": "string"
+                },
+                "svo": {
+                  "type": "string"
+                },
+                "volcano": {
+                  "description": "The registry's volcano id.",
+                  "type": "string"
+                },
+                "volcano_name": {
+                  "type": "string"
+                },
+                "volcano_number": {
+                  "description": "The six-digit IAVCEI number",
+                  "or empty.": null,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            {
+              "properties": {
+                "observation_ids": {
+                  "description": "Observations the notice cites; each must exist (422).",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "update": {
+        "op": "aviation.updateNotice",
+        "method": "PUT",
+        "path": "/v1/notices/{id}",
+        "permission": "aviation.notices.create",
+        "request_schema": {
+          "allOf": [
+            {
+              "description": "The template's elements. In a request every element is optional and keeps its value (or the default) when\nabsent; volcano is required on create and fixed afterwards. Free text is limited to the template's lengths\nwhen the notice is issued (volcano_name 19, area 32, svo 256, height_source 32, contacts 128, remarks 256).\n",
+              "properties": {
+                "activity": {
+                  "enum": [
+                    "eruption_occurred",
+                    "eruption_ongoing",
+                    "heightened_unrest",
+                    "decreased_unrest",
+                    "last_va_emission",
+                    "resuspended_va",
+                    "unknown",
+                    "nil"
+                  ],
+                  "type": "string"
+                },
+                "area": {
+                  "type": "string"
+                },
+                "cloud_above": {
+                  "description": "ABV: the top is hidden, the height is a lower bound.",
+                  "type": "boolean"
+                },
+                "cloud_height_m": {
+                  "allOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "description": "Metres above cloud_ref."
+                },
+                "cloud_kind": {
+                  "enum": [
+                    "height",
+                    "unknown",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                "cloud_ref": {
+                  "enum": [
+                    "amsl",
+                    "abv_source"
+                  ],
+                  "type": "string"
+                },
+                "cloud_unit": {
+                  "description": "The unit the notice states the height in.",
+                  "enum": [
+                    "M",
+                    "KM",
+                    "FT"
+                  ],
+                  "type": "string"
+                },
+                "contacts": {
+                  "type": "string"
+                },
+                "current_code": {
+                  "description": "nil: no colour code applies (NIL in the notice).",
+                  "enum": [
+                    "green",
+                    "yellow",
+                    "orange",
+                    "red",
+                    "unassigned",
+                    "nil"
+                  ],
+                  "type": "string"
+                },
+                "duration_kind": {
+                  "enum": [
+                    "min",
+                    "hr",
+                    "day",
+                    "ongoing_episodic",
+                    "ongoing_cons",
+                    "unknown",
+                    "nil"
+                  ],
+                  "type": "string"
+                },
+                "duration_value": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "height_source": {
+                  "type": "string"
+                },
+                "last_emission_at": {
+                  "oneOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lat": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lon": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "movement": {
+                  "enum": [
+                    "N",
+                    "NE",
+                    "E",
+                    "SE",
+                    "S",
+                    "SW",
+                    "W",
+                    "NW",
+                    "vertical",
+                    "obscd",
+                    "unknown",
+                    "no_cloud"
+                  ],
+                  "type": "string"
+                },
+                "next_at": {
+                  "oneOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "next_kind": {
+                  "enum": [
+                    "conditional",
+                    "by"
+                  ],
+                  "type": "string"
+                },
+                "onset_at": {
+                  "oneOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "onset_kind": {
+                  "enum": [
+                    "time",
+                    "unknown",
+                    "nil"
+                  ],
+                  "type": "string"
+                },
+                "remarks": {
+                  "type": "string"
+                },
+                "source_elev_m": {
+                  "allOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  ],
+                  "description": "Metres; negative below sea level; null: UNKNOWN."
+                },
+                "source_elev_unit": {
+                  "enum": [
+                    "M",
+                    "FT"
+                  ],
+                  "type": "string"
+                },
+                "status_indicator": {
+                  "enum": [
+                    "",
+                    "TEST",
+                    "EXER"
+                  ],
+                  "type": "string"
+                },
+                "svo": {
+                  "type": "string"
+                },
+                "volcano": {
+                  "description": "The registry's volcano id.",
+                  "type": "string"
+                },
+                "volcano_name": {
+                  "type": "string"
+                },
+                "volcano_number": {
+                  "description": "The six-digit IAVCEI number",
+                  "or empty.": null,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            {
+              "properties": {
+                "observation_ids": {
+                  "description": "Observations the notice cites; each must exist (422).",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "broadcast",
+      "human_click_only": true,
+      "open": "/broadcast/compose?assistantDraft={draft}",
+      "saved": "/broadcast/compose/{id}",
+      "create": {
+        "op": "broadcast.createBroadcast",
+        "method": "POST",
+        "path": "/v1/broadcasts",
+        "permission": "broadcast.messages.create",
+        "request_schema": {
+          "properties": {
+            "audience": {
+              "description": "Members of any group or segment, people of any organisation, and named contacts; minus exclude.",
+              "properties": {
+                "contacts": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "exclude": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "groups": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "organisations": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "cap": {
+              "oneOf": [
+                {
+                  "properties": {
+                    "area": {
+                      "type": "string"
+                    },
+                    "certainty": {
+                      "enum": [
+                        "observed",
+                        "likely",
+                        "possible",
+                        "unlikely",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "expires": {
+                      "format": "date-time",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "instruction": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "enum": [
+                        "extreme",
+                        "severe",
+                        "moderate",
+                        "minor",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "urgency": {
+                      "enum": [
+                        "immediate",
+                        "expected",
+                        "future",
+                        "past",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "channels": {
+              "items": {
+                "enum": [
+                  "whatsapp",
+                  "email",
+                  "sms",
+                  "telegram"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "content": {
+              "description": "The message per language; may be empty for a draft.",
+              "items": {
+                "description": "One language's message per channel; an empty text means the channel is not used. An email needs both subject and body; at least one channel must be written.",
+                "properties": {
+                  "email_body": {
+                    "maxLength": 20000,
+                    "type": "string"
+                  },
+                  "email_subject": {
+                    "maxLength": 200,
+                    "type": "string"
+                  },
+                  "language": {
+                    "enum": [
+                      "id",
+                      "en"
+                    ],
+                    "type": "string"
+                  },
+                  "sms_body": {
+                    "maxLength": 918,
+                    "type": "string"
+                  },
+                  "telegram_body": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "whatsapp_body": {
+                    "maxLength": 1024,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "fallback_sms": {
+              "type": "boolean"
+            },
+            "language_mode": {
+              "description": "auto sends each contact the variant in their language (else the first).",
+              "enum": [
+                "auto",
+                "id",
+                "en"
+              ],
+              "type": "string"
+            },
+            "priority": {
+              "enum": [
+                "routine",
+                "advisory",
+                "warning",
+                "emergency"
+              ],
+              "type": "string"
+            },
+            "request_ack": {
+              "type": "boolean"
+            },
+            "scheduled_at": {
+              "description": "Absent or null sends at once.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "template_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "timezone": {
+              "enum": [
+                "Asia/Jakarta",
+                "Asia/Makassar",
+                "Asia/Jayapura",
+                "UTC"
+              ],
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "variables": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "type": "object"
+        }
+      },
+      "update": {
+        "op": "broadcast.updateBroadcast",
+        "method": "PUT",
+        "path": "/v1/broadcasts/{id}",
+        "permission": "broadcast.messages.create",
+        "request_schema": {
+          "properties": {
+            "audience": {
+              "description": "Members of any group or segment, people of any organisation, and named contacts; minus exclude.",
+              "properties": {
+                "contacts": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "exclude": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "groups": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "organisations": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "cap": {
+              "oneOf": [
+                {
+                  "properties": {
+                    "area": {
+                      "type": "string"
+                    },
+                    "certainty": {
+                      "enum": [
+                        "observed",
+                        "likely",
+                        "possible",
+                        "unlikely",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "expires": {
+                      "format": "date-time",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "instruction": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "enum": [
+                        "extreme",
+                        "severe",
+                        "moderate",
+                        "minor",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "urgency": {
+                      "enum": [
+                        "immediate",
+                        "expected",
+                        "future",
+                        "past",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "channels": {
+              "items": {
+                "enum": [
+                  "whatsapp",
+                  "email",
+                  "sms",
+                  "telegram"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "content": {
+              "description": "The message per language; may be empty for a draft.",
+              "items": {
+                "description": "One language's message per channel; an empty text means the channel is not used. An email needs both subject and body; at least one channel must be written.",
+                "properties": {
+                  "email_body": {
+                    "maxLength": 20000,
+                    "type": "string"
+                  },
+                  "email_subject": {
+                    "maxLength": 200,
+                    "type": "string"
+                  },
+                  "language": {
+                    "enum": [
+                      "id",
+                      "en"
+                    ],
+                    "type": "string"
+                  },
+                  "sms_body": {
+                    "maxLength": 918,
+                    "type": "string"
+                  },
+                  "telegram_body": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "whatsapp_body": {
+                    "maxLength": 1024,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "language"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "fallback_sms": {
+              "type": "boolean"
+            },
+            "language_mode": {
+              "description": "auto sends each contact the variant in their language (else the first).",
+              "enum": [
+                "auto",
+                "id",
+                "en"
+              ],
+              "type": "string"
+            },
+            "priority": {
+              "enum": [
+                "routine",
+                "advisory",
+                "warning",
+                "emergency"
+              ],
+              "type": "string"
+            },
+            "request_ack": {
+              "type": "boolean"
+            },
+            "scheduled_at": {
+              "description": "Absent or null sends at once.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "template_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "timezone": {
+              "enum": [
+                "Asia/Jakarta",
+                "Asia/Makassar",
+                "Asia/Jayapura",
+                "UTC"
+              ],
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "variables": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "type": "object"
+        }
+      }
+    },
+    {
+      "kind": "assessment",
+      "human_click_only": true,
+      "open": "/assessment/new?assistantDraft={draft}",
+      "saved": "/assessment/reports/{id}",
+      "create": {
+        "op": "events.createAssessment",
+        "method": "POST",
+        "path": "/v1/assessments",
+        "permission": "events.assessments.write",
+        "request_schema": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "daily",
+                "weekly",
+                "special"
+              ],
+              "type": "string"
+            },
+            "period_end": {
+              "description": "YYYY-MM-DD, special only: the last day",
+              "format": "date",
+              "type": "string"
+            },
+            "period_start": {
+              "description": "YYYY-MM-DD",
+              "format": "date",
+              "type": "string"
+            },
+            "volcano": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "period_start"
+          ],
+          "type": "object"
+        }
+      },
+      "update": {
+        "op": "events.updateAssessment",
+        "method": "PUT",
+        "path": "/v1/assessments/{id}",
+        "permission": "events.assessments.write",
+        "request_schema": {
+          "description": "The bilingual text (Indonesian and English) and the proposed level. Each text is trimmed and limited in length.",
+          "properties": {
+            "interpretation_en": {
+              "type": "string"
+            },
+            "interpretation_id": {
+              "type": "string"
+            },
+            "level": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "normal",
+                    "waspada",
+                    "siaga",
+                    "awas"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recommendations_en": {
+              "type": "string"
+            },
+            "recommendations_id": {
+              "type": "string"
+            },
+            "summary_en": {
+              "type": "string"
+            },
+            "summary_id": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "kind": "obslog_report",
+      "human_click_only": true,
+      "open": "/obslog/reports?assistantDraft={draft}",
+      "saved": "/obslog/reports/{id}",
+      "create": {
+        "op": "obslog.createReport",
+        "method": "POST",
+        "path": "/v1/reports",
+        "permission": "obslog.reports.write",
+        "request_schema": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "six_hourly",
+                "daily",
+                "weekly",
+                "monthly"
+              ],
+              "type": "string"
+            },
+            "period_start": {
+              "description": "The local date (YYYY-MM-DD).",
+              "format": "date",
+              "type": "string"
+            },
+            "slot": {
+              "description": "six_hourly only: 0 for 00–06 local, 1 for 06–12, 2 for 12–18, 3 for 18–24.",
+              "maximum": 3,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "volcano": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "volcano",
+            "kind",
+            "period_start"
+          ],
+          "type": "object"
+        }
+      },
+      "update": {
+        "op": "obslog.updateReport",
+        "method": "PUT",
+        "path": "/v1/reports/{id}",
+        "permission": "obslog.reports.write",
+        "request_schema": {
+          "properties": {
+            "correction_note": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "narrative": {
+              "maxLength": 20000,
+              "type": "string"
+            },
+            "recommendations": {
+              "maxLength": 20000,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    {
+      "kind": "obslog_entry",
+      "human_click_only": true,
+      "open": "/obslog/log/new?assistantDraft={draft}",
+      "schema": {
+        "op": "obslog.createEntry",
+        "method": "POST",
+        "path": "/v1/entries",
+        "permission": "obslog.log.write",
+        "request_schema": {
+          "properties": {
+            "activity": {
+              "items": {
+                "properties": {
+                  "count": {
+                    "default": 1,
+                    "maximum": 500,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "direction": {
+                    "enum": [
+                      "N",
+                      "NE",
+                      "E",
+                      "SE",
+                      "S",
+                      "SW",
+                      "W",
+                      "NW"
+                    ],
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "avalanche",
+                      "rockfall",
+                      "pyroclastic_flow"
+                    ],
+                    "type": "string"
+                  },
+                  "place": {
+                    "maxLength": 80,
+                    "type": "string"
+                  },
+                  "runout_m": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "direction"
+                ],
+                "type": "object"
+              },
+              "maxItems": 30,
+              "type": "array"
+            },
+            "frames": {
+              "items": {
+                "properties": {
+                  "sha256": {
+                    "type": "string"
+                  },
+                  "sid": {
+                    "type": "string"
+                  },
+                  "start": {
+                    "type": "string"
+                  },
+                  "station": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "sid",
+                  "sha256",
+                  "start"
+                ],
+                "type": "object"
+              },
+              "maxItems": 6,
+              "type": "array"
+            },
+            "incandescence": {
+              "default": "none",
+              "enum": [
+                "none",
+                "weak",
+                "moderate",
+                "strong"
+              ],
+              "type": "string"
+            },
+            "notes": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "observed_at": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "plume": {
+              "properties": {
+                "colour": {
+                  "enum": [
+                    "",
+                    "white",
+                    "grey",
+                    "dark_grey",
+                    "black"
+                  ],
+                  "type": "string"
+                },
+                "drift": {
+                  "enum": [
+                    "",
+                    "N",
+                    "NE",
+                    "E",
+                    "SE",
+                    "S",
+                    "SW",
+                    "W",
+                    "NW",
+                    "vertical"
+                  ],
+                  "type": "string"
+                },
+                "height_m": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "intensity": {
+                  "enum": [
+                    "",
+                    "thin",
+                    "moderate",
+                    "thick"
+                  ],
+                  "type": "string"
+                },
+                "observed": {
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "post_id": {
+              "description": "Required on create; an entry stays at its post.",
+              "type": "string"
+            },
+            "sounds": {
+              "items": {
+                "enum": [
+                  "rumble",
+                  "booming",
+                  "explosion",
+                  "roar"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "summit": {
+              "enum": [
+                "clear",
+                "partly_covered",
+                "covered"
+              ],
+              "type": "string"
+            },
+            "visibility": {
+              "enum": [
+                "good",
+                "moderate",
+                "poor",
+                "nil"
+              ],
+              "type": "string"
+            },
+            "visibility_km": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "weather": {
+              "enum": [
+                "clear",
+                "partly_cloudy",
+                "overcast",
+                "fog",
+                "drizzle",
+                "rain",
+                "heavy_rain",
+                "storm"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

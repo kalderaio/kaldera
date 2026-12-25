@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- kaldera: a sphere of layered bands whose edges are double-crested waves rising across it, like a seismic swell. -->
+  <defs>
+    <clipPath id="kal-sphere"><circle cx="24" cy="24" r="22"/></clipPath>
+    <linearGradient id="kal-b1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D3F6EC"/><stop offset="1" stop-color="#A3E9D9"/></linearGradient>
+    <linearGradient id="kal-b2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6ED8C3"/><stop offset="1" stop-color="#22B3A2"/></linearGradient>
+    <linearGradient id="kal-b3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E9BFA"/><stop offset="1" stop-color="#4C6EF2"/></linearGradient>
+    <linearGradient id="kal-b4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2F43C4"/><stop offset="1" stop-color="#2958EA"/></linearGradient>
+    <radialGradient id="kal-shade" cx=".32" cy=".28" r=".85">
+      <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0B1A5C" stop-opacity=".18"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#kal-sphere)">
+    <rect width="48" height="48" fill="url(#kal-b1)"/>
+    <path d="M0 22C5 14 11 22 17 16S30 3 48 6V48H0Z" fill="url(#kal-b2)"/>
+    <path d="M0 33C6 25 13 33 20 27S34 14 48 16.5V48H0Z" fill="url(#kal-b3)"/>
+    <path d="M0 43C7 36 14 43 22 38S37 27 48 28V48H0Z" fill="url(#kal-b4)"/>
+    <rect width="48" height="48" fill="url(#kal-shade)"/>
+  </g>
+</svg>

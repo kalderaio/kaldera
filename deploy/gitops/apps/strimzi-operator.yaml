@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: strimzi-operator
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "-2" }
+spec:
+  project: kaldera
+  source:
+    repoURL: harbor.local/charts
+    chart: strimzi-kafka-operator
+    targetRevision: PINNED # replaced by the version in images.lock.yaml when the pilot pins it
+    helm:
+      valuesObject: { watchNamespaces: [kaldera-streaming] }
+  destination: { server: https://kubernetes.default.svc, namespace: strimzi-system }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

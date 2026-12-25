@@ -1,0 +1,14 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-assistant-provider
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: assistant }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: model-server }
+      ports:
+        - { protocol: TCP, port: 8000 }

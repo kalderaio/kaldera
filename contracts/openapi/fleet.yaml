@@ -1,0 +1,350 @@
+openapi: 3.1.0
+info:
+  title: kaldera fleet API
+  version: 0.1.0
+  description: |
+    Station agent releases and their staged rollout.
+
+    Releases are signed offline with an Ed25519 release key (shared/release): the platform verifies a signature on
+    upload, and every station verifies it again with its own trusted keys before running a build, so the platform
+    cannot make a station run code the release key did not sign.
+
+    A rollout moves through rings: the canary stations, then waves (cumulative percentages of the remaining
+    stations). The service gives each station of the current ring its build through the device service's desired
+    state, and reads versions, update states and health from the heartbeats. A ring passes when each of its stations
+    runs the version, has confirmed it, and stays online and healthy for the soak time. Any station that rolls back,
+    refuses the build, or does not pass within the timeout halts the rollout; no further ring starts. Abort sets the
+    stations that were given the new build back to the version they ran before. One rollout runs at a time.
+
+    Programs that stations run beside the agent (written with the edge SDK) are released and rolled out the same way.
+    A program release is a signed bundle (.tar.gz) whose manifest (kaldera-program.json) names the program, its
+    version and the command that starts it. The signature (release.ProgramMessage) covers the whole bundle, so the
+    platform chooses which signed release a station runs but never what it executes. A station runs a program once it
+    is assigned one, with its own configuration, which reaches the program only as environment variables.
+
+    Releases, programs and rollouts are named by their full names (name), such as
+    //fleet.kaldera.io/programs/so2/releases/1.0.0/platforms/any. Routes marked x-permission need that permission
+    (see the permissions table of the authorization model) on the platform, or on the resource the request names; the
+    first release of a program needs fleet.releases.create on the platform, later ones fleet.programs.publish on the
+    program. A station's agent may download every release. When OpenFGA cannot be reached, those routes answer 503.
+
+    Errors are plain text.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Version: { name: version, in: path, required: true, schema: { type: string }, example: 0.2.0 }
+    Platform: { name: platform, in: path, required: true, schema: { type: string }, example: linux-arm64 }
+    RolloutId: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    ResourceName:
+      type: string
+      description: A resource's full name, //<service>.kaldera.io/<collection>/<id>…
+    Release:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        flavor: { type: string, description: "standard, or a custom agent's own; a station installs only builds of the flavor it runs" }
+        version: { type: string }
+        platform: { type: string, description: "os-arch: linux-arm64, linux-armv7, linux-armv6, linux-amd64" }
+        sha256: { type: string }
+        size: { type: integer }
+        signature: { type: string, description: Base64 Ed25519 over release.Message(flavor, version, platform, sha256). }
+        url: { type: string, description: Path on this service a station downloads the build from. }
+        uploaded_at: { type: string, format: date-time }
+        uploaded_by: { type: string }
+    ProgramRelease:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        program: { type: string }
+        version: { type: string }
+        platform: { type: string, description: "os-arch, or any for an interpreted program" }
+        sha256: { type: string }
+        size: { type: integer }
+        signature: { type: string, description: Base64 Ed25519 over release.ProgramMessage(name, version, platform, sha256). }
+        url: { type: string }
+        command: { type: array, items: { type: string }, description: From the bundle's manifest, for display. }
+        uploaded_at: { type: string, format: date-time }
+        uploaded_by: { type: string }
+    Program:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string, description: The program's name in releases and desired states. }
+        releases: { type: array, items: { $ref: "#/components/schemas/ProgramRelease" } }
+        stations: { type: array, items: { type: string }, description: Stations it is assigned to. }
+    Assignment:
+      type: object
+      required: [version]
+      properties:
+        version: { type: string, description: A release of this program for the station's platform or for any platform. }
+        config:
+          type: object
+          additionalProperties: { type: string }
+          description: "Keys are letters, digits and underscores; each reaches the program as KALDERA_CONFIG_<KEY>."
+    RolloutRequest:
+      type: object
+      required: [version]
+      properties:
+        program: { type: string, description: "A program name; omitted for the agent itself. A program rollout's scope defaults to the stations the program is assigned to." }
+        flavor: { type: string, default: standard, description: "Agent rollouts only: the flavor to roll out. Only stations running it take part; naming another station is refused." }
+        version: { type: string }
+        stations:
+          type: array
+          items: { type: string }
+          description: The stations in scope; omitted for every station the device service knows.
+        canary: { type: array, items: { type: string }, description: The first ring; empty skips it. }
+        waves:
+          type: array
+          items: { type: integer, minimum: 1, maximum: 100 }
+          description: "Cumulative percentages of the stations after the canary, ascending, ending at 100. Default [25, 100]."
+        soak_minutes: { type: integer, minimum: 0, default: 30 }
+        timeout_minutes: { type: integer, minimum: 5, default: 60, description: How long a station has to pass. }
+    Ring:
+      type: object
+      properties:
+        name: { type: string, description: "canary, wave 1, wave 2, ..." }
+        stations: { type: array, items: { type: string } }
+        state: { type: string, enum: [pending, updating, soaking, passed, failed] }
+        started_at: { type: [string, "null"], format: date-time }
+        passed_at: { type: [string, "null"], format: date-time }
+    RolloutStation:
+      type: object
+      properties:
+        station_id: { type: string }
+        ring: { type: integer }
+        platform: { type: string }
+        from_version: { type: string, description: What it ran when the rollout reached it; abort returns it there. }
+        version: { type: string, description: What its last heartbeat reported. }
+        update_state: { type: string, description: "From the heartbeat: downloading, trial, confirmed, rolled_back, refused, failed; empty before it starts." }
+        online: { type: boolean }
+        healthy: { type: boolean, description: No failing component in its last heartbeat. }
+        passed: { type: boolean }
+        detail: { type: string }
+    Rollout:
+      type: object
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        program: { type: string, description: Empty for the agent. }
+        flavor: { type: string, description: The agent flavor; empty for a program. }
+        version: { type: string }
+        state: { type: string, enum: [running, paused, halted, completed, aborted] }
+        halt_reason: { type: string }
+        soak_minutes: { type: integer }
+        timeout_minutes: { type: integer }
+        rings: { type: array, items: { $ref: "#/components/schemas/Ring" } }
+        stations: { type: array, items: { $ref: "#/components/schemas/RolloutStation" } }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string }
+        updated_at: { type: string, format: date-time }
+paths:
+  /v1/releases:
+    get:
+      operationId: listReleases
+      x-permission: fleet.releases.list
+      summary: Every release, newest first
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  releases: { type: array, items: { $ref: "#/components/schemas/Release" } }
+    post:
+      operationId: uploadRelease
+      x-permission: fleet.releases.create
+      summary: Upload a signed build
+      description: The signature is verified against the service's trusted release keys before anything is stored. The same build uploaded twice is stored once; a different build under the same flavor, version and platform is refused.
+      parameters:
+        - { name: X-Release-Flavor, in: header, required: false, schema: { type: string, default: standard } }
+        - { name: X-Release-Version, in: header, required: true, schema: { type: string } }
+        - { name: X-Release-Platform, in: header, required: true, schema: { type: string } }
+        - { name: X-Release-Signature, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "201": { description: Stored., content: { application/json: { schema: { $ref: "#/components/schemas/Release" } } } }
+        "200": { description: Already stored (same bytes)., content: { application/json: { schema: { $ref: "#/components/schemas/Release" } } } }
+        "400": { description: Invalid version, platform or body. }
+        "403": { description: Not allowed. }
+        "409": { description: A different build is stored under this flavor, version and platform. }
+        "422": { description: The signature does not verify with a trusted release key. }
+  /v1/releases/{flavor}/{version}/{platform}:
+    parameters:
+      - { name: flavor, in: path, required: true, schema: { type: string } }
+      - $ref: "#/components/parameters/Version"
+      - $ref: "#/components/parameters/Platform"
+    get:
+      operationId: downloadRelease
+      x-permission: fleet.releases.download
+      summary: The build's bytes, for a station
+      responses:
+        "200":
+          description: The build. X-Content-SHA256 carries its hash.
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "404": { description: No such release. }
+    delete:
+      operationId: deleteRelease
+      x-permission: fleet.releases.delete
+      summary: Remove a release; refused while a rollout uses it
+      responses:
+        "204": { description: Removed. }
+        "409": { description: A running or paused rollout uses it. }
+  /v1/rollouts:
+    get:
+      operationId: listRollouts
+      x-permission: fleet.rollouts.list
+      summary: Rollouts, newest first
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rollouts: { type: array, items: { $ref: "#/components/schemas/Rollout" } }
+    post:
+      operationId: startRollout
+      x-permission: fleet.rollouts.create
+      summary: Start a rollout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RolloutRequest" }
+      responses:
+        "201": { description: Started., content: { application/json: { schema: { $ref: "#/components/schemas/Rollout" } } } }
+        "400": { description: Invalid request, or a station in scope has no build for its platform. }
+        "409": { description: Another rollout is running or paused. }
+  /v1/rollouts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/RolloutId"
+    get:
+      operationId: getRollout
+      x-permission: fleet.rollouts.list
+      summary: A rollout with its rings and stations
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Rollout" } } } }
+        "404": { description: No such rollout. }
+  /v1/rollouts/{id}/pause:
+    parameters:
+      - $ref: "#/components/parameters/RolloutId"
+    post:
+      operationId: pauseRollout
+      x-permission: fleet.rollouts.update
+      summary: Stop starting new rings; stations already given the build keep it
+      responses:
+        "200": { description: Paused., content: { application/json: { schema: { $ref: "#/components/schemas/Rollout" } } } }
+        "409": { description: Not running. }
+  /v1/rollouts/{id}/resume:
+    parameters:
+      - $ref: "#/components/parameters/RolloutId"
+    post:
+      operationId: resumeRollout
+      x-permission: fleet.rollouts.update
+      summary: Continue a paused or halted rollout
+      responses:
+        "200": { description: Running again., content: { application/json: { schema: { $ref: "#/components/schemas/Rollout" } } } }
+        "409": { description: Not paused or halted. }
+  /v1/rollouts/{id}/abort:
+    parameters:
+      - $ref: "#/components/parameters/RolloutId"
+    post:
+      operationId: abortRollout
+      x-permission: fleet.rollouts.update
+      summary: End the rollout and set its stations back to the version each ran before
+      responses:
+        "200": { description: Aborted., content: { application/json: { schema: { $ref: "#/components/schemas/Rollout" } } } }
+        "409": { description: Already completed or aborted. }
+  /v1/programs:
+    get:
+      operationId: listPrograms
+      x-permission: fleet.releases.list
+      summary: Every program with its releases and the stations it is assigned to
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  programs: { type: array, items: { $ref: "#/components/schemas/Program" } }
+  /v1/programs/{name}/releases:
+    parameters:
+      - { name: name, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: uploadProgramRelease
+      x-permission: fleet.programs.publish
+      summary: Upload a signed program bundle
+      description: The signature is verified, and the bundle's manifest must name this program and version, before anything is stored.
+      parameters:
+        - { name: X-Release-Version, in: header, required: true, schema: { type: string } }
+        - { name: X-Release-Platform, in: header, required: true, schema: { type: string } }
+        - { name: X-Release-Signature, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/gzip:
+            schema: { type: string, format: binary }
+      responses:
+        "201": { description: Stored., content: { application/json: { schema: { $ref: "#/components/schemas/ProgramRelease" } } } }
+        "200": { description: Already stored (same bytes)., content: { application/json: { schema: { $ref: "#/components/schemas/ProgramRelease" } } } }
+        "400": { description: Invalid name, version, platform or bundle, or the manifest names another program or version. }
+        "409": { description: A different bundle is stored under this name, version and platform. }
+        "422": { description: The signature does not verify with a trusted release key. }
+  /v1/programs/{name}/releases/{version}/{platform}:
+    parameters:
+      - { name: name, in: path, required: true, schema: { type: string } }
+      - $ref: "#/components/parameters/Version"
+      - $ref: "#/components/parameters/Platform"
+    get:
+      operationId: downloadProgramRelease
+      x-permission: fleet.releases.download
+      summary: The bundle's bytes, for a station
+      responses:
+        "200": { description: The bundle. X-Content-SHA256 carries its hash., content: { application/gzip: { schema: { type: string, format: binary } } } }
+        "404": { description: No such release. }
+    delete:
+      operationId: deleteProgramRelease
+      x-permission: fleet.releases.delete
+      summary: Remove a program release; refused while assigned or in a rollout
+      responses:
+        "204": { description: Removed. }
+        "409": { description: A station runs it, or an unfinished rollout uses it. }
+  /v1/stations/{id}/programs/{name}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: name, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: assignProgram
+      x-permission: fleet.assignments.update
+      summary: Run a program on a station, or change its version or configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Assignment" }
+      responses:
+        "200": { description: Set in the station's desired state. }
+        "400": { description: No release of that version for the station's platform, or invalid configuration. }
+    delete:
+      operationId: unassignProgram
+      x-permission: fleet.assignments.update
+      summary: Stop running a program on a station
+      responses:
+        "204": { description: Removed from the station's desired state; the agent stops it. }

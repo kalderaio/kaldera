@@ -1,0 +1,19 @@
+{
+  "name": "@kalderaio/app-cameras",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Station cameras: a live wall, each camera's timeline, frames and clips, and a gallery to search them.",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@kalderaio/app-sdk": "0.1.0",
+    "@kalderaio/i18n": "0.1.0",
+    "@kalderaio/registry": "0.1.0",
+    "@kalderaio/sdk": "0.1.0",
+    "@kalderaio/ui": "0.1.0",
+    "react": "^19.3.1"
+  }
+}

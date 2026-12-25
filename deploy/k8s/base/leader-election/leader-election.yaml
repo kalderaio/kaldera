@@ -1,0 +1,240 @@
+# Leases are created by the replicas, not kept in Git: ArgoCD would undo every renewal.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: detector
+  labels: { app.kubernetes.io/name: detector, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: detector-leader
+  labels: { app.kubernetes.io/name: detector, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [detector], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: detector-leader
+  labels: { app.kubernetes.io/name: detector, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: detector-leader }
+subjects:
+  - { kind: ServiceAccount, name: detector }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mlpicker
+  labels: { app.kubernetes.io/name: mlpicker, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mlpicker-leader
+  labels: { app.kubernetes.io/name: mlpicker, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [mlpicker], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mlpicker-leader
+  labels: { app.kubernetes.io/name: mlpicker, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: mlpicker-leader }
+subjects:
+  - { kind: ServiceAccount, name: mlpicker }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: magnitude
+  labels: { app.kubernetes.io/name: magnitude, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: magnitude-leader
+  labels: { app.kubernetes.io/name: magnitude, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [magnitude], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: magnitude-leader
+  labels: { app.kubernetes.io/name: magnitude, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: magnitude-leader }
+subjects:
+  - { kind: ServiceAccount, name: magnitude }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: locator
+  labels: { app.kubernetes.io/name: locator, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: locator-leader
+  labels: { app.kubernetes.io/name: locator, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [locator], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: locator-leader
+  labels: { app.kubernetes.io/name: locator, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: locator-leader }
+subjects:
+  - { kind: ServiceAccount, name: locator }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: classifier
+  labels: { app.kubernetes.io/name: classifier, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: classifier-leader
+  labels: { app.kubernetes.io/name: classifier, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [classifier], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: classifier-leader
+  labels: { app.kubernetes.io/name: classifier, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: classifier-leader }
+subjects:
+  - { kind: ServiceAccount, name: classifier }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rsam
+  labels: { app.kubernetes.io/name: rsam, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rsam-leader
+  labels: { app.kubernetes.io/name: rsam, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [rsam], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rsam-leader
+  labels: { app.kubernetes.io/name: rsam, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: rsam-leader }
+subjects:
+  - { kind: ServiceAccount, name: rsam }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spectral
+  labels: { app.kubernetes.io/name: spectral, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: spectral-leader
+  labels: { app.kubernetes.io/name: spectral, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [spectral], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: spectral-leader
+  labels: { app.kubernetes.io/name: spectral, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: spectral-leader }
+subjects:
+  - { kind: ServiceAccount, name: spectral }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: qc
+  labels: { app.kubernetes.io/name: qc, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: qc-leader
+  labels: { app.kubernetes.io/name: qc, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [qc], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: qc-leader
+  labels: { app.kubernetes.io/name: qc, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: qc-leader }
+subjects:
+  - { kind: ServiceAccount, name: qc }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: health
+  labels: { app.kubernetes.io/name: health, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: health-leader
+  labels: { app.kubernetes.io/name: health, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [health], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: health-leader
+  labels: { app.kubernetes.io/name: health, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: health-leader }
+subjects:
+  - { kind: ServiceAccount, name: health }
+---
+# An overlay may narrow this to the API server's ipBlock.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-leader-election
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [detector, mlpicker, magnitude, locator, classifier, rsam, spectral, qc, health] }
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }

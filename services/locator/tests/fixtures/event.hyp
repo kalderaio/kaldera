@@ -1,0 +1,33 @@
+NLLOC "out/loc.20261128.010001.grid0" "LOCATED" "Location completed."
+PUBLIC_ID None
+SIGNATURE "kaldera locator   obs:obs   NLLoc:v7.00.16(17Apr2023)   run:29Nov2026 15h47m18"
+COMMENT ""
+GRID  201 201 181  -10 -10 -2.93  0.1 0.1 0.1 PROB_DENSITY
+SEARCH OCTREE nInitial 7200 nEvaluated 30000 smallestNodeSide 0.015625/0.015625/0.015625 oct_tree_integral 7.693880e-02 scatter_volume 7.693880e-02
+HYPOCENTER  x 0.789062 y -0.507812 z 1.46844  OT 59.9996  ix -1 iy -1 iz -1 MAXIMUM_LIKELIHOOD
+GEOGRAPHIC  OT 2026 11 28  00 59 59.999647  Lat -7.545262 Long 100.452850 Depth 1.468437
+QUALITY  Pmax 1.00778e+33 MFmin 23.5946 MFmax 23.9454 RMS 0.00238872 Nphs 12 Gap 106.181 Dist 1.7743 Mamp -9.90 0 Mdur -9.90 0
+VPVSRATIO  VpVsRatio 1.73  Npair 6  Diff 0.3453
+STATISTICS  ExpectX 0.805225 Y -0.493917 Z 1.507546  CovXX 0.0348375 XY 0.00628489 XZ 0.0284002 YY 0.017214 YZ 0.013113 ZZ 0.102651 EllAz1  169.272 Dip1  4.9465 Len1  0.229096 Az2  261.186 Dip2  21.1021 Len2  0.295407 Len3  6.374557e-01
+STAT_GEOG  ExpectLat -7.545137 Long 100.452997 Depth 1.507546
+TRANSFORM  AZIMUTHAL_EQUIDIST RefEllipsoid WGS-84  LatOrig -7.540700  LongOrig 100.445700  RotCW 0.000000
+QML_OriginQuality  assocPhCt 12  usedPhCt 12  assocStaCt -1  usedStaCt 6  depthPhCt -1  stdErr 0.00238872  azGap 106.181  secAzGap 106.181  gtLevel -  minDist 1.7743 maxDist 5.77224 medDist 3.62745
+QML_OriginUncertainty  horUnc -1  minHorUnc 0.18699  maxHorUnc 0.291124  azMaxHorUnc 72.251
+QML_ConfidenceEllipsoid  semiMajorAxisLength 0.637456  semiMinorAxisLength 0.229096  semiIntermediateAxisLength 0.295407  majorAxisPlunge 68.2713  majorAxisAzimuth 66.7297  majorAxisRotation 341.741
+FOCALMECH  Hyp  -7.545262 100.452850 1.468437 Mech  0 0 0 mf  0 nObs -1
+PHASE ID Ins Cmp On Pha  FM Date     HrMn   Sec     Err  ErrMag    Coda      Amp       Per  >   TTpred    Res       Weight    StaLoc(X  Y         Z)        SDist    SAzim  RAz  RDip RQual    Tcorr 
+ST01   ?    ?    ? P      ? 20261128 0100    1.3233 GAU  5.00e-02 -1.00e+00 -1.00e+00 -1.00e+00 >    1.3205    0.0031    1.1653   -0.9822   -0.6123   -2.4100    1.7743 266.63 359.0  -1.0  0     0.0000
+ST01   ?    ?    ? S      ? 20261128 0100    2.2892 GAU  1.00e-01 -1.00e+00 -1.00e+00 -1.00e+00 >    2.2845    0.0051    0.8527   -0.9822   -0.6123   -2.4100    1.7743 266.63 359.0  -1.0  0     0.0000
+ST03   ?    ?    ? P      ? 20261128 0100    1.2402 GAU  5.00e-02 -1.00e+00 -1.00e+00 -1.00e+00 >    1.2395    0.0010    1.1707    2.7919   -2.0372   -1.9000    2.5200 127.37 359.0  -1.0  0     0.0000
+ST03   ?    ?    ? S      ? 20261128 0100    2.1456 GAU  1.00e-01 -1.00e+00 -1.00e+00 -1.00e+00 >    2.1444    0.0015    0.8589    2.7919   -2.0372   -1.9000    2.5200 127.37 359.0  -1.0  0     0.0000
+ST02   ?    ?    ? P      ? 20261128 0100    1.4286 GAU  5.00e-02 -1.00e+00 -1.00e+00 -1.00e+00 >    1.4289    0.0001    1.1596    1.8099    2.1262   -2.2800    2.8249  21.19 359.0  -1.0  0     0.0000
+ST02   ?    ?    ? S      ? 20261128 0100    2.4716 GAU  1.00e-01 -1.00e+00 -1.00e+00 -1.00e+00 >    2.4720    0.0000    0.8457    1.8099    2.1262   -2.2800    2.8249  21.19 359.0  -1.0  0     0.0000
+ST05   ?    ?    ? P      ? 20261128 0100    1.4101 GAU  5.00e-02 -1.00e+00 -1.00e+00 -1.00e+00 >    1.4118   -0.0013    1.1606    1.0262   -4.9315   -1.1500    4.4300 176.93 359.0  -1.0  0     0.0000
+ST05   ?    ?    ? S      ? 20261128 0100    2.4395 GAU  1.00e-01 -1.00e+00 -1.00e+00 -1.00e+00 >    2.4424   -0.0026    0.8468    1.0262   -4.9315   -1.1500    4.4300 176.93 359.0  -1.0  0     0.0000
+ST04   ?    ?    ? P      ? 20261128 0100    1.6235 GAU  5.00e-02 -1.00e+00 -1.00e+00 -1.00e+00 >    1.6262   -0.0023    1.1462   -1.8431    3.3618   -1.7500    4.6800 325.78 359.0  -1.0  0     0.0000
+ST04   ?    ?    ? S      ? 20261128 0100    2.8087 GAU  1.00e-01 -1.00e+00 -1.00e+00 -1.00e+00 >    2.8133   -0.0042    0.8303   -1.8431    3.3618   -1.7500    4.6800 325.78 359.0  -1.0  0     0.0000
+ST06   ?    ?    ? P      ? 20261128 0100    1.7132 GAU  5.00e-02 -1.00e+00 -1.00e+00 -1.00e+00 >    1.7156   -0.0021    1.1399   -3.9394   -3.8184   -1.1000    5.7722 235.00 359.0  -1.0  0     0.0000
+ST06   ?    ?    ? S      ? 20261128 0100    2.9639 GAU  1.00e-01 -1.00e+00 -1.00e+00 -1.00e+00 >    2.9681   -0.0038    0.8232   -3.9394   -3.8184   -1.1000    5.7722 235.00 359.0  -1.0  0     0.0000
+END_PHASE
+END_NLLOC
+

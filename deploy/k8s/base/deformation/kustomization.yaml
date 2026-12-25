@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# seed.json is written on first start, when the database holds no network; an overlay replaces it with the
+# observatory's own export (volcano id -> reference, stations, tiltmeters, EDM lines).
+resources:
+- migrate-job.yaml
+- workload.yaml
+configMapGenerator:
+- name: deformation-seed
+  files:
+  - seed.json

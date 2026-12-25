@@ -1,0 +1,6 @@
+**
+!LICENSE
+!THIRD_PARTY.md
+!platform/sdk/python/pyproject.toml
+!platform/sdk/python/kaldera/**
+!deploy/notebooks/user/**

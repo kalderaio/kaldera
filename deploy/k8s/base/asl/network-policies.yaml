@@ -1,0 +1,95 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-asl
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: asl }
+      ports:
+        - { protocol: TCP, port: 8122 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-alarms-asl
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: alarms }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: asl }
+      ports:
+        - { protocol: TCP, port: 8122 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-asl
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: asl }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [console, alarms] }
+      ports:
+        - { protocol: TCP, port: 8122 }
+---
+# An overlay may narrow the API server rule to its ipBlock.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-asl
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [asl, asl-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [iam, fdsnws, events, ingest, twin] }
+      ports:
+        - { protocol: TCP, port: 8091 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8081 }
+        - { protocol: TCP, port: 8115 }
+    - ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-asl
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [iam, fdsnws, events, ingest, twin] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: asl }
+      ports:
+        - { protocol: TCP, port: 8091 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8081 }
+        - { protocol: TCP, port: 8115 }

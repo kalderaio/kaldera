@@ -1,0 +1,320 @@
+# <service>.<resource>.<verb> -> the relation needed on an object of the given type in model.fga.
+# delegable: false = first-party code only; external apps can never declare it.
+permissions:
+  # IAM
+  iam.users.list: { type: platform, relation: owner, delegable: false, routes: ["GET /v1/users"] }
+  iam.users.create: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/users"] }
+  iam.users.update: { type: platform, relation: owner, delegable: false, routes: ["PUT /v1/users/{email}", "DELETE /v1/users/{email}/avatar"] }
+  iam.groups.list: { type: platform, relation: owner, delegable: false, routes: ["GET /v1/groups"] }
+  iam.groups.create: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/groups"] }
+  iam.groups.get: { type: group, relation: viewer, delegable: false, routes: ["GET /v1/groups/{id}"] }
+  iam.groups.update: { type: group, relation: owner, delegable: false, routes: ["PUT /v1/groups/{id}", "PUT /v1/groups/{id}/members"] }
+  iam.groups.delete: { type: group, relation: owner, delegable: false, routes: ["DELETE /v1/groups/{id}"] }
+  iam.serviceTokens.list: { type: platform, relation: owner, delegable: false, routes: ["GET /v1/service-tokens"] }
+  iam.serviceTokens.create: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/service-tokens"] }
+  iam.serviceTokens.revoke: { type: platform, relation: owner, delegable: false, routes: ["DELETE /v1/service-tokens/{id}"] }
+  iam.audit.read: { type: platform, relation: owner, delegable: false, routes: ["GET /v1/audit"] }
+  iam.settings.read: { authenticated: true, routes: ["GET /v1/settings"] }
+  iam.settings.update: { type: platform, relation: owner, delegable: false, routes: ["PUT /v1/settings"] }
+  iam.bindings.list: { type: "*", relation: viewer, delegable: false, routes: ["GET /v1/bindings"] }
+  iam.bindings.set: { type: "*", relation: owner, delegable: false, routes: ["PUT /v1/bindings", "DELETE /v1/bindings", "POST /v1/presets/{id}/apply"] }
+  iam.presets.list: { authenticated: true, routes: ["GET /v1/presets"] }
+  iam.checks.other: { type: platform, relation: owner, delegable: false, routes: ["GET /v1/check"] }
+  iam.apps.use: { type: app, relation: app_user, routes: ["GET /v1/me"] }
+  iam.apps.useAll: { type: platform, relation: app_user, routes: ["GET /v1/me"] }
+  iam.apps.get: { authenticated: true, routes: ["GET /v1/apps", "GET /v1/apps/{id}"] }
+  iam.apps.manage: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/apps", "PUT /v1/apps/{id}", "POST /v1/apps/{id}/disable", "POST /v1/apps/{id}/enable", "DELETE /v1/apps/{id}"] }
+  iam.profile.update: { authenticated: true, delegable: false, routes: ["PATCH /v1/me", "PUT /v1/me/avatar", "DELETE /v1/me/avatar", "PUT /v1/me/favorites"] }
+  iam.permissions.read: { authenticated: true, routes: ["GET /v1/me/permissions"] }
+  iam.avatars.get: { authenticated: true, routes: ["GET /v1/users/{email}/avatar"] }
+  iam.mfa.manage: { authenticated: true, delegable: false, routes: ["GET /v1/me/mfa", "POST /v1/me/mfa/passkeys/options", "POST /v1/me/mfa/passkeys", "DELETE /v1/me/mfa/passkeys/{id}", "POST /v1/me/mfa/totp/options", "POST /v1/me/mfa/totp", "DELETE /v1/me/mfa/totp", "POST /v1/me/mfa/recovery-codes"] }
+  iam.users.mfaReset: { type: platform, relation: owner, delegable: false, routes: ["DELETE /v1/users/{email}/mfa"] }
+  iam.tokens.delegate: { type: app, relation: delegator, delegable: false, routes: ["POST /v1/tokens:delegate"] }
+
+  # Registry
+  registry.network.read: { type: platform, relation: viewer, routes: ["GET /v1/network", "GET /v1/changes", "GET /v1/objects/{type}/{id}/events", "GET /v1/attachments/{id}", "GET /v1/attachments/{id}/content"] }
+  registry.network.readPreciseLocation: { type: platform, relation: precise_location_reader, routes: ["GET /v1/network", "GET /v1/changes", "GET /v1/attachments/{id}", "GET /v1/attachments/{id}/content"] }
+  registry.volcanoes.get: { type: volcano, relation: viewer, routes: ["GET /v1/network"] }
+  registry.volcanoes.readPreciseLocation: { type: volcano, relation: precise_location_reader, routes: ["GET /v1/network"] }
+  registry.stations.get: { type: station, relation: viewer, routes: ["GET /v1/network"] }
+  registry.stations.readPreciseLocation: { type: station, relation: precise_location_reader, routes: ["GET /v1/network", "GET /v1/attachments/{id}/content"] }
+  registry.sites.get: { type: site, relation: viewer, routes: ["GET /v1/network", "GET /v1/changes", "GET /v1/objects/{type}/{id}/events", "GET /v1/attachments/{id}", "GET /v1/attachments/{id}/content"] }
+  registry.sites.readPreciseLocation: { type: site, relation: precise_location_reader, routes: ["GET /v1/network", "GET /v1/attachments/{id}/content"] }
+  registry.instruments.get: { type: instrument, relation: viewer, routes: ["GET /v1/network"] }
+  registry.assets.get: { type: asset, relation: viewer, routes: ["GET /v1/network"] }
+  registry.acquisitions.get: { type: acquisition, relation: viewer, routes: ["GET /v1/network"] }
+  registry.links.get: { type: link, relation: viewer, routes: ["GET /v1/network"] }
+  registry.datasets.get: { type: dataset, relation: viewer, routes: ["GET /v1/network"] }
+  registry.sites.create: { type: "*", relation: operator, routes: ["POST /v1/sites", "PATCH /v1/sites/{id}"] }
+  registry.sites.update: { type: site, relation: operator, routes: ["PATCH /v1/sites/{id}", "POST /v1/sites/{id}/retire", "POST /v1/sites/{id}/restore"] }
+  registry.sites.delete: { type: site, relation: operator, delegable: false, routes: ["DELETE /v1/sites/{id}"] }
+  registry.links.create: { type: "*", relation: operator, routes: ["POST /v1/links", "PATCH /v1/links/{id}"] }
+  registry.links.update: { type: link, relation: operator, routes: ["PATCH /v1/links/{id}"] }
+  registry.links.delete: { type: link, relation: operator, delegable: false, routes: ["DELETE /v1/links/{id}"] }
+  registry.acquisitions.create: { type: "*", relation: operator, routes: ["POST /v1/acquisitions", "PATCH /v1/acquisitions/{id}"] }
+  registry.acquisitions.update: { type: acquisition, relation: operator, routes: ["PATCH /v1/acquisitions/{id}"] }
+  registry.acquisitions.delete: { type: acquisition, relation: operator, delegable: false, routes: ["DELETE /v1/acquisitions/{id}"] }
+  registry.gateways.create: { type: "*", relation: operator, routes: ["POST /v1/gateways", "PATCH /v1/gateways/{id}"] }
+  registry.gateways.update: { type: "*", relation: operator, routes: ["PATCH /v1/gateways/{id}", "PUT /v1/gateways/{id}/sources/{source}", "DELETE /v1/gateways/{id}/sources/{source}"] }
+  registry.gateways.delete: { type: "*", relation: operator, delegable: false, routes: ["DELETE /v1/gateways/{id}"] }
+  registry.instruments.create: { type: "*", relation: operator, routes: ["POST /v1/instruments"] }
+  registry.assets.create: { type: "*", relation: operator, routes: ["POST /v1/assets", "POST /v1/assets/{id}/transitions"] }
+  registry.assets.update: { type: asset, relation: operator, routes: ["PATCH /v1/assets/{id}", "POST /v1/assets/{id}/transitions"] }
+  registry.assets.delete: { type: asset, relation: operator, delegable: false, routes: ["DELETE /v1/assets/{id}"] }
+  registry.datasets.create: { type: "*", relation: operator, routes: ["POST /v1/datasets"] }
+  registry.records.write: { type: "*", relation: operator, routes: ["POST /v1/objects/{type}/{id}/events", "POST /v1/attachments", "DELETE /v1/attachments/{id}", "POST /v1/manual-observations"] }
+  registry.replicas.read: { type: platform, relation: precise_location_reader, routes: ["GET /v1/regions", "GET /v1/regions/{region}/objects"] }
+  registry.changes.verify: { type: platform, relation: owner, routes: ["GET /v1/changes/verify"] }
+  registry.inventory.read: { type: platform, relation: precise_location_reader, routes: ["GET /v1/inventory", "GET /v1/inventory/export", "GET /v1/inventory/networks/{code}/history"] }
+  registry.inventory.update: { type: platform, relation: operator, routes: ["PUT /v1/inventory/networks/{code}", "POST /v1/inventory/networks/{code}/rollback", "PUT /v1/inventory/regions/{region}", "POST /v1/inventory/import"] }
+
+  # Device
+  device.desiredState.get: { type: station, relation: desired_state_reader, routes: ["GET /v1/stations/{id}/desired-state"] }
+  device.desiredState.update: { type: station, relation: operator, delegable: false, routes: ["PUT /v1/stations/{id}/desired-state", "PUT /v1/stations/{id}/desired-state/agent", "PUT /v1/stations/{id}/desired-state/programs/{name}", "PUT /v1/stations/{id}/desired-state/logs", "PUT /v1/stations/{id}/desired-state/remote-access", "PUT /v1/stations/{id}/desired-state/clips"] }
+  device.heartbeats.create: { type: station, relation: device, delegable: false, routes: ["POST /v1/stations/{id}/heartbeat"] }
+  device.status.read: { type: platform, relation: viewer, routes: ["GET /v1/stations/status", "GET /v1/gateways", "GET /v1/gateways/{id}"] }
+  device.stations.getStatus: { type: station, relation: viewer, routes: ["GET /v1/stations/status"] }
+  device.gateways.reportStatus: { type: device, relation: self, delegable: false, routes: ["POST /v1/gateways/{id}/status"] }
+  device.gateways.getDesiredState: { type: device, relation: self, delegable: false, routes: ["GET /v1/gateways/{id}/desired-state"] }
+
+  # Ingest
+  ingest.batches.create: { type: station, relation: device, delegable: false, routes: ["POST /v1/batches"] }
+  ingest.streams.append: { type: stream, relation: writer, delegable: false, routes: ["POST /v1/waveforms:upload", "POST /v1/streams:append", "POST /v1/segments:upload"] }
+  ingest.watermarks.read: { type: platform, relation: viewer, routes: ["GET /v1/waveforms/watermarks"] }
+
+  # Data
+  dataapi.observations.read: { type: station, relation: viewer, routes: ["GET /v1/observations", "GET /v1/observations/export", "GET /v1/channels/{station}/{channel}/gaps"] }
+  dataapi.segments.read: { type: stream, relation: viewer, routes: ["GET /v1/segments", "GET /v1/segments/content", "GET /v1/segments/completeness", "GET /v1/segments/streams", "GET /v1/segments/histogram", "GET /v1/segments/usage"] }
+  dataapi.apps.list: { authenticated: true, routes: ["GET /v1/catalog"] }
+  fdsnws.streams.read: { type: stream, relation: viewer, routes: ["GET /fdsnws/dataselect/1/query", "POST /fdsnws/dataselect/1/query", "GET /fdsnws/availability/1/query", "GET /fdsnws/availability/1/extent", "GET /v1/series", "GET /v1/waveform", "GET /v1/envelope", "GET /v1/export", "GET /v1/streams"] }
+  fdsnws.stations.read: { type: station, relation: viewer, routes: ["GET /fdsnws/station/1/query", "POST /fdsnws/station/1/query", "GET /v1/inventory", "GET /v1/response"] }
+  fdsnws.stations.readPreciseLocation: { type: station, relation: precise_location_reader, routes: ["GET /fdsnws/station/1/query", "POST /fdsnws/station/1/query", "GET /v1/inventory", "GET /v1/response"] }
+  seedlink.streams.read: { type: stream, relation: viewer, routes: ["SeedLink AUTH and SELECT", "GET /v1/live"] }
+  wavearchive.archive.read: { type: platform, relation: viewer, routes: ["GET /v1/watermarks", "GET /v1/usage"] }
+  qc.streams.read: { type: stream, relation: viewer, routes: ["GET /v1/qc/streams", "GET /v1/qc/minutes"] }
+  qc.stations.read: { type: station, relation: viewer, routes: ["GET /v1/qc/soh"] }
+  qc.reports.read: { type: platform, relation: viewer, routes: ["GET /v1/qc/report"] }
+  qc.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history", "GET /v1/qc/noise/backfill"] }
+  qc.settings.update: { type: platform, relation: operator, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import"] }
+  qc.noise.backfill: { type: platform, relation: operator, routes: ["POST /v1/qc/noise/backfill", "POST /v1/qc/noise/backfill/{id}/cancel"] }
+  health.platform.read: { type: platform, relation: viewer, routes: ["GET /v1/storage", "GET /v1/streams", "GET /v1/health", "GET /v1/incidents/history", "GET /v1/health/versions"] }
+  health.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history"] }
+  health.settings.update: { type: platform, relation: operator, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import"] }
+  health.heartbeats.report: { type: platform, relation: viewer, delegable: false, routes: ["POST /v1/health/heartbeats"] }
+
+  # Events
+  events.catalogues.list: { type: catalogue, relation: viewer, routes: ["GET /v1/catalogues"] }
+  events.catalogues.get: { type: catalogue, relation: viewer, routes: ["GET /v1/picks", "GET /v1/catalogues/{id}", "GET /v1/catalogues/{id}/compare", "POST /v1/catalogues/{id}/copy", "GET /v1/events", "GET /v1/events/stream", "GET /v1/seismicity", "GET /v1/seismicity/statistics", "GET /v1/hypocenters", "GET /v1/events/quakeml", "GET /v1/catalogues/{id}/match", "GET /fdsnws/event/1/query", "GET /fdsnws/event/1/catalogs", "GET /fdsnws/event/1/contributors", "GET /v1/relocations", "GET /v1/relocations/{id}"] }
+  events.catalogues.create: { type: platform, relation: analyst, routes: ["POST /v1/catalogues"] }
+  events.catalogues.createForOthers: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/catalogues"] }
+  events.catalogues.update: { type: catalogue, relation: owner, routes: ["PUT /v1/catalogues/{id}", "POST /v1/catalogues/{id}/archive", "POST /v1/catalogues/{id}/restore", "PUT /v1/catalogues/{id}/members"] }
+  events.catalogues.readMembers: { type: catalogue, relation: owner, routes: ["GET /v1/catalogues", "GET /v1/catalogues/{id}", "POST /v1/catalogues", "PUT /v1/catalogues/{id}", "POST /v1/catalogues/{id}/archive", "POST /v1/catalogues/{id}/restore", "PUT /v1/catalogues/{id}/members"] }
+  events.catalogues.review: { type: catalogue, relation: reviewer, routes: ["POST /v1/events", "POST /v1/catalogues/{id}/import"] }
+  events.events.create: { type: catalogue, relation: analyst, routes: ["POST /v1/events", "POST /v1/catalogues/{id}/copy", "POST /v1/picks"] }
+  events.events.get: { type: event, relation: viewer, routes: ["GET /v1/events/{id}", "GET /v1/events/{id}/revisions", "GET /v1/events/{id}/quakeml", "POST /v1/catalogues/{id}/copy"] }
+  events.events.update: { type: event, relation: editor, routes: ["PUT /v1/events/{id}", "DELETE /v1/events/{id}", "PUT /v1/events/{id}/magnitude", "PUT /v1/events/{id}/mechanism", "PUT /v1/events/{id}/origin", "POST /v1/events/{id}/locate"] }
+  events.events.review: { type: event, relation: reviewer, routes: ["PUT /v1/events/{id}", "DELETE /v1/events/{id}", "POST /v1/events/{id}/restore", "PUT /v1/events/{id}/magnitude", "PUT /v1/events/{id}/mechanism", "PUT /v1/events/{id}/preferred-origin", "PUT /v1/events/{id}/preferred-moment-tensor"] }
+  events.events.propose: { type: event, relation: reviewer, routes: ["POST /v1/events/{id}/propose"] }
+  events.events.measure: { type: event, relation: measurer, routes: ["PUT /v1/events/{id}/measurements"] }
+  events.events.locate: { type: event, relation: locator, routes: ["PUT /v1/events/{id}/origin"] }
+  events.events.classify: { type: event, relation: classifier, routes: ["PUT /v1/events/{id}/classification"] }
+  events.events.momentTensor: { type: event, relation: measurer, routes: ["POST /v1/events/{id}/moment-tensors"] }
+  events.relocations.run: { type: catalogue, relation: reviewer, routes: ["POST /v1/relocations", "POST /v1/relocations/{id}/{action}"] }
+  events.relocations.work: { type: catalogue, relation: locator, routes: ["POST /v1/relocations/{id}/claim", "PUT /v1/relocations/{id}/progress", "PUT /v1/relocations/{id}/result"] }
+  events.eventTypes.list: { authenticated: true, routes: ["GET /v1/event-types", "GET /v1/event-types/usage", "GET /v1/event-types/changes", "GET /v1/volcanoes"] }
+  events.eventTypes.manage: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/event-types", "PUT /v1/event-types/order", "PUT /v1/event-types/{code}", "DELETE /v1/event-types/{code}"] }
+  # Classifier: measuring a window writes nothing; waveforms are read with the caller's own token.
+  classifier.measures.read: { type: platform, relation: viewer, routes: ["POST /v1/measure"] }
+  # Assessments and alerts are checked on the main catalogue.
+  events.assessments.read: { type: catalogue, relation: viewer, routes: ["GET /v1/assessments", "GET /v1/assessments/{id}", "GET /v1/activity-levels", "GET /v1/events/stream"] }
+  events.assessments.write: { type: catalogue, relation: analyst, routes: ["POST /v1/assessments", "PUT /v1/assessments/{id}", "POST /v1/assessments/{id}/{action}"] }
+  events.assessments.review: { type: catalogue, relation: reviewer, routes: ["POST /v1/assessments/{id}/{action}"] }
+  events.assessments.publishOwn: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/assessments/{id}/{action}"] }
+  events.alerts.read: { type: catalogue, relation: viewer, routes: ["GET /v1/alert-rules", "GET /v1/alerts", "GET /v1/alerts/{id}/deliveries", "GET /v1/alert-routing", "GET /v1/events/stream"] }
+  events.alerts.acknowledge: { type: catalogue, relation: analyst, routes: ["POST /v1/alerts/{id}/acknowledge"] }
+  events.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history"] }
+  events.settings.update: { type: platform, relation: reviewer, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import"] }
+  events.alertRouting.test: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/alert-routing/test"] }
+  events.routing.read: { type: platform, relation: reviewer, delegable: false, routes: ["GET /v1/alert-routing/settings", "GET /v1/alert-routing/settings/export", "GET /v1/alert-routing/settings/{scope}", "GET /v1/alert-routing/settings/{scope}/history"] }
+  events.routing.update: { type: platform, relation: owner, delegable: false, routes: ["PUT /v1/alert-routing/settings/{scope}", "POST /v1/alert-routing/settings/{scope}/rollback", "POST /v1/alert-routing/settings/import"] }
+
+  # Live video
+  live.feeds.watch: { type: feed, relation: viewer, routes: ["GET /v1/feeds", "POST /v1/relay/auth", "POST /v1/feeds/{id}/sessions"] }
+  live.feeds.watchRestricted: { type: site, relation: precise_location_reader, routes: ["GET /v1/feeds", "POST /v1/relay/auth"] }
+  live.feeds.manage: { type: feed, relation: operator, routes: ["GET /v1/feeds", "GET /v1/feeds/health", "PUT /v1/feeds/{id}", "DELETE /v1/feeds/{id}"] }
+  live.feeds.create: { type: site, relation: operator, routes: ["PUT /v1/feeds/{id}"] }
+  live.feeds.offline: { type: platform, relation: viewer, routes: ["GET /v1/feeds/offline"] }
+  live.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings"] }
+  live.settings.update: { type: platform, relation: operator, routes: ["PUT /v1/settings"] }
+  live.recordings.read: { type: platform, relation: viewer, routes: ["GET /v1/recordings/retention", "GET /v1/recordings/buffers", "GET /v1/recordings/clips", "GET /v1/recordings/rules", "GET /v1/recordings/deletions"] }
+  live.recordings.request: { type: platform, relation: contributor, routes: ["POST /v1/recordings/clips", "DELETE /v1/recordings/clips/{id}"] }
+  live.recordings.manage: { type: platform, relation: operator, routes: ["PUT /v1/recordings/retention/{sid}", "DELETE /v1/recordings/retention/{sid}", "PUT /v1/recordings/clips/{id}/keep", "PUT /v1/recordings/rules", "POST /v1/recordings/deletions/{id}/cancel"] }
+
+  # Fleet
+  fleet.releases.list: { type: platform, relation: operator, routes: ["GET /v1/releases", "GET /v1/programs"] }
+  fleet.releases.create: { type: platform, relation: operator, delegable: false, routes: ["POST /v1/releases"] }
+  fleet.releases.download: { type: release, relation: downloader, delegable: false, routes: ["GET /v1/releases/{flavor}/{version}/{platform}", "GET /v1/programs/{name}/releases/{version}/{platform}"] }
+  fleet.releases.delete: { type: release, relation: operator, delegable: false, routes: ["DELETE /v1/releases/{flavor}/{version}/{platform}", "DELETE /v1/programs/{name}/releases/{version}/{platform}"] }
+  fleet.programs.publish: { type: program, relation: operator, delegable: false, routes: ["POST /v1/programs/{name}/releases"] }
+  fleet.rollouts.list: { type: platform, relation: operator, routes: ["GET /v1/rollouts", "GET /v1/rollouts/{id}"] }
+  fleet.rollouts.create: { type: platform, relation: operator, delegable: false, routes: ["POST /v1/rollouts"] }
+  fleet.rollouts.update: { type: rollout, relation: operator, delegable: false, routes: ["POST /v1/rollouts/{id}/pause", "POST /v1/rollouts/{id}/resume", "POST /v1/rollouts/{id}/abort"] }
+  fleet.assignments.update: { type: station, relation: operator, delegable: false, routes: ["PUT /v1/stations/{id}/programs/{name}", "DELETE /v1/stations/{id}/programs/{name}"] }
+
+  # Logs
+  logs.lines.read: { type: platform, relation: log_reader, routes: ["GET /v1/logs/services", "GET /v1/logs/stations", "GET /v1/logs/volume", "GET /v1/logs/lines"] }
+  logs.lines.push: { type: station, relation: device, delegable: false, routes: ["POST /v1/logs/push"] }
+  logs.stations.list: { type: station, relation: viewer, routes: ["GET /v1/logs/stations", "GET /v1/logs/services"] }
+  logs.stations.request: { type: station, relation: operator, delegable: false, routes: ["PUT /v1/stations/{id}/desired-state/logs"] }
+
+  # Remote access
+  access.targets.list: { type: access_target, relation: remote_access_requester, routes: ["GET /v1/access/targets"] }
+  access.certificates.create: { type: access_target, relation: remote_access_requester, delegable: false, routes: ["POST /v1/access/ssh-certificates"] }
+  access.grants.list: { type: platform, relation: owner, delegable: false, routes: ["GET /v1/access/grants", "GET /v1/access/station-sessions"] }
+  access.stationSessions.list: { type: station, relation: remote_access_requester, delegable: false, routes: ["GET /v1/access/station-sessions"] }
+  access.grants.revoke: { type: "*", relation: owner, delegable: false, routes: ["POST /v1/access/grants/{id}/revoke"] }
+  access.stationSessions.create: { type: station, relation: remote_access_requester, delegable: false, routes: ["POST /v1/access/station-sessions", "POST /v1/access/station-sessions/{id}/end"] }
+  access.stationSessions.join: { type: station, relation: device, delegable: false, routes: ["POST /v1/access/station-sessions/{id}/join"] }
+
+  # Planner
+  planner.tasks.list: { type: platform, relation: viewer, routes: ["GET /v1/tasks", "GET /v1/tasks/{id}", "GET /v1/task-templates", "GET /v1/activity"] }
+  planner.tasks.create: { type: platform, relation: contributor, routes: ["POST /v1/tasks", "POST /v1/task-templates"] }
+  planner.tasks.update: { type: platform, relation: contributor, routes: ["PATCH /v1/tasks/{id}", "POST /v1/tasks/bulk", "POST /v1/tasks/{id}/comments", "POST /v1/tasks/{id}/time"] }
+  planner.tasks.delete: { type: platform, relation: operator, routes: ["DELETE /v1/tasks/{id}", "DELETE /v1/task-templates/{id}"] }
+  planner.plans.list: { type: platform, relation: viewer, routes: ["GET /v1/plans", "GET /v1/plans/{id}", "GET /v1/templates", "GET /v1/plans/{plan}/docs", "GET /v1/plans/{plan}/docs/{id}"] }
+  planner.plans.create: { type: platform, relation: operator, routes: ["POST /v1/plans"] }
+  planner.plans.update: { type: platform, relation: operator, routes: ["PATCH /v1/plans/{id}", "DELETE /v1/plans/{id}", "POST /v1/plans/{id}/submit", "POST /v1/plans/{id}/start", "POST /v1/plans/{id}/complete", "POST /v1/plans/{id}/cancel", "POST /v1/plans/{id}/reopen", "DELETE /v1/plans/{plan}/docs/{id}"] }
+  planner.docs.update: { type: platform, relation: contributor, routes: ["POST /v1/plans/{plan}/docs", "PATCH /v1/plans/{plan}/docs/{id}"] }
+  planner.plans.approve: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/plans/{id}/approve", "POST /v1/plans/{id}/reject"] }
+  planner.maintenance.list: { type: platform, relation: viewer, routes: ["GET /v1/maintenance", "GET /v1/maintenance/{id}"] }
+  planner.maintenance.update: { type: platform, relation: operator, routes: ["POST /v1/maintenance", "PATCH /v1/maintenance/{id}", "DELETE /v1/maintenance/{id}"] }
+  planner.maintenance.record: { type: platform, relation: contributor, routes: ["POST /v1/maintenance/{id}/done", "POST /v1/maintenance/{id}/task"] }
+  planner.people.list: { type: platform, relation: viewer, routes: ["GET /v1/people"] }
+  planner.people.update: { type: platform, relation: operator, routes: ["PATCH /v1/people/{email}", "POST /v1/people/{email}/absences", "DELETE /v1/people/{email}/absences/{id}"] }
+  planner.me.manage: { authenticated: true, routes: ["GET /v1/views", "POST /v1/views", "DELETE /v1/views/{id}", "GET /v1/notifications", "POST /v1/notifications/read"] }
+
+  # Broadcast
+  broadcast.contacts.list: { type: platform, relation: operator, routes: ["GET /v1/contacts", "GET /v1/contacts/{id}", "GET /v1/contacts/{id}/activity", "GET /v1/contacts/duplicates", "GET /v1/organisations", "GET /v1/organisations/{id}", "GET /v1/groups", "GET /v1/groups/{id}", "GET /v1/suppressions"] }
+  broadcast.contacts.update: { type: platform, relation: operator, routes: ["POST /v1/contacts", "PUT /v1/contacts/{id}", "PUT /v1/contacts/{id}/consent/{channel}", "POST /v1/contacts/import", "POST /v1/contacts/batch-update", "POST /v1/contacts/merge", "POST /v1/contacts/duplicates/dismiss", "POST /v1/organisations", "PUT /v1/organisations/{id}", "POST /v1/groups", "PUT /v1/groups/{id}", "POST /v1/suppressions", "DELETE /v1/suppressions/{id}"] }
+  broadcast.contacts.delete: { type: platform, relation: operator, routes: ["DELETE /v1/contacts/{id}", "POST /v1/contacts/batch-delete", "DELETE /v1/organisations/{id}", "DELETE /v1/groups/{id}"] }
+  broadcast.templates.list: { type: platform, relation: contributor, routes: ["GET /v1/templates", "GET /v1/templates/{id}"] }
+  broadcast.templates.update: { type: platform, relation: operator, routes: ["POST /v1/templates", "PUT /v1/templates/{id}", "DELETE /v1/templates/{id}", "POST /v1/templates/{id}/submit", "POST /v1/templates/{id}/whatsapp-submit"] }
+  broadcast.templates.approve: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/templates/{id}/approve", "POST /v1/templates/{id}/reject"] }
+  broadcast.messages.list: { type: platform, relation: operator, routes: ["GET /v1/broadcasts", "GET /v1/broadcasts/{id}", "GET /v1/broadcasts/{id}/recipients", "GET /v1/replies", "GET /v1/summary"] }
+  broadcast.messages.create: { type: platform, relation: operator, routes: ["POST /v1/broadcasts", "PUT /v1/broadcasts/{id}", "DELETE /v1/broadcasts/{id}", "POST /v1/broadcasts/{id}/submit", "POST /v1/broadcasts/{id}/test", "POST /v1/audience/preview", "PUT /v1/replies/{id}"] }
+  broadcast.messages.approve: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/broadcasts/{id}/approve", "POST /v1/broadcasts/{id}/reject"] }
+  broadcast.messages.send: { type: platform, relation: operator, delegable: false, routes: ["POST /v1/broadcasts/{id}/send", "POST /v1/broadcasts/{id}/cancel", "POST /v1/broadcasts/{id}/retry"] }
+  # Internal pages (alarm escalation): no approval, no quiet hours.
+  broadcast.pages.send: { type: platform, relation: operator, delegable: false, routes: ["POST /v1/pages"] }
+  broadcast.channels.list: { type: platform, relation: operator, routes: ["GET /v1/channels", "GET /v1/settings"] }
+  broadcast.channels.update: { type: platform, relation: owner, delegable: false, routes: ["PUT /v1/channels/{id}", "POST /v1/channels/{id}/test", "PUT /v1/settings"] }
+
+  # Deformation
+  deformation.solutions.read: { type: platform, relation: viewer, routes: ["GET /v1/stations", "GET /v1/solutions", "GET /v1/velocities", "GET /v1/baselines", "GET /v1/baselines/{id}/series", "GET /v1/tilt/stations", "GET /v1/tilt/series", "GET /v1/edm/lines", "GET /v1/edm/lines/{id}/measurements", "GET /v1/events", "GET /v1/models", "GET /v1/models/{id}", "GET /v1/summary"] }
+  deformation.annotations.update: { type: platform, relation: analyst, routes: ["POST /v1/events", "PATCH /v1/events/{id}", "DELETE /v1/events/{id}"] }
+  deformation.surveys.record: { type: platform, relation: analyst, routes: ["POST /v1/edm/lines/{id}/measurements", "DELETE /v1/edm/lines/{id}/measurements/{measurement}"] }
+  deformation.models.run: { type: platform, relation: analyst, routes: ["POST /v1/models", "PATCH /v1/models/{id}", "DELETE /v1/models/{id}"] }
+  deformation.models.prefer: { type: platform, relation: reviewer, routes: ["POST /v1/models/{id}/prefer"] }
+  deformation.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history"] }
+  deformation.settings.update: { type: platform, relation: reviewer, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import"] }
+
+  # Twin
+  twin.state.read: { type: platform, relation: viewer, routes: ["GET /v1/graph", "GET /v1/snapshot", "GET /v1/timeline", "GET /v1/changes", "GET /v1/summary"] }
+  twin.impact.simulate: { type: platform, relation: viewer, routes: ["POST /v1/impact"] }
+  twin.scenarios.list: { type: platform, relation: viewer, routes: ["GET /v1/scenarios", "GET /v1/scenarios/{id}"] }
+  twin.scenarios.update: { type: platform, relation: contributor, routes: ["POST /v1/scenarios", "PATCH /v1/scenarios/{id}", "DELETE /v1/scenarios/{id}"] }
+  twin.forecasts.read: { type: platform, relation: viewer, routes: ["GET /v1/forecasts", "GET /v1/predictions", "GET /v1/predictions/{id}"] }
+  twin.predictions.update: { type: platform, relation: contributor, routes: ["POST /v1/predictions/{id}/dismiss", "POST /v1/predictions/{id}/restore", "POST /v1/predictions/{id}/task"] }
+  twin.stations.read: { type: station, relation: viewer, routes: ["GET /v1/graph", "GET /v1/snapshot", "GET /v1/timeline", "GET /v1/changes", "GET /v1/summary", "POST /v1/impact", "GET /v1/forecasts", "GET /v1/predictions", "GET /v1/predictions/{id}"] }
+  twin.sites.read: { type: site, relation: viewer, routes: ["GET /v1/graph", "GET /v1/snapshot", "GET /v1/timeline", "GET /v1/changes", "GET /v1/summary", "POST /v1/impact", "GET /v1/forecasts", "GET /v1/predictions", "GET /v1/predictions/{id}"] }
+  twin.links.read: { type: link, relation: viewer, routes: ["GET /v1/graph", "GET /v1/snapshot", "GET /v1/timeline", "GET /v1/changes", "GET /v1/summary", "POST /v1/impact"] }
+  twin.assets.read: { type: asset, relation: viewer, routes: ["GET /v1/graph", "GET /v1/snapshot", "GET /v1/timeline", "GET /v1/changes", "GET /v1/summary", "POST /v1/impact"] }
+  # Volcano twin
+  twin.volcanoes.read: { type: volcano, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/volcanoes/{id}/state", "GET /v1/volcanoes/{id}/scene", "POST /v1/volcanoes/{id}/forward"] }
+  twin.forwardRuns.list: { type: volcano, relation: viewer, routes: ["GET /v1/volcanoes/{id}/runs", "GET /v1/volcanoes/{id}/runs/{run}"] }
+  twin.forwardRuns.update: { type: volcano, relation: analyst, routes: ["POST /v1/volcanoes/{id}/runs", "PATCH /v1/volcanoes/{id}/runs/{run}", "DELETE /v1/volcanoes/{id}/runs/{run}"] }
+
+  # Aviation
+  aviation.notices.list: { type: platform, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/notices", "GET /v1/notices/{id}", "GET /v1/notices/{id}/deliveries"] }
+  aviation.notices.create: { type: platform, relation: analyst, routes: ["POST /v1/notices", "PUT /v1/notices/{id}", "DELETE /v1/notices/{id}", "POST /v1/notices/{id}/submit", "POST /v1/notices/{id}/correct"] }
+  aviation.notices.approve: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/notices/{id}/approve", "POST /v1/notices/{id}/return"] }
+  aviation.notices.send: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/notices/{id}/send", "POST /v1/notices/{id}/deliveries/retry"] }
+  aviation.observations.list: { type: platform, relation: viewer, routes: ["GET /v1/observations", "GET /v1/observations/{id}"] }
+  aviation.observations.update: { type: platform, relation: contributor, routes: ["POST /v1/observations", "PUT /v1/observations/{id}", "DELETE /v1/observations/{id}"] }
+  aviation.settings.read: { type: platform, relation: contributor, routes: ["GET /v1/settings", "GET /v1/recipients"] }
+  aviation.settings.update: { type: platform, relation: owner, delegable: false, routes: ["PUT /v1/settings", "POST /v1/recipients", "PUT /v1/recipients/{id}", "DELETE /v1/recipients/{id}"] }
+
+  # Lahar
+  lahar.status.read: { type: platform, relation: viewer, routes: ["GET /v1/overview", "GET /v1/rivers", "GET /v1/rivers/{id}", "GET /v1/points", "GET /v1/gauges", "GET /v1/detectors", "GET /v1/rain/series", "GET /v1/rain/history", "GET /v1/flow/series", "GET /v1/flow-events", "GET /v1/flow-events/{id}", "GET /v1/alarms", "GET /v1/alarms/{river}", "GET /v1/lahars", "GET /v1/lahars/{id}"] }
+  lahar.alarms.acknowledge: { type: platform, relation: contributor, routes: ["POST /v1/alarms/{river}/acknowledge"] }
+  lahar.warnings.record: { type: platform, relation: operator, routes: ["POST /v1/alarms/{river}/warnings"] }
+  lahar.detections.review: { type: platform, relation: analyst, routes: ["POST /v1/flow-events/{id}/confirm", "POST /v1/flow-events/{id}/reject"] }
+  lahar.lahars.update: { type: platform, relation: contributor, routes: ["POST /v1/lahars", "PATCH /v1/lahars/{id}", "DELETE /v1/lahars/{id}"] }
+  lahar.settings.update: { type: platform, relation: reviewer, routes: ["POST /v1/rivers", "PATCH /v1/rivers/{id}", "DELETE /v1/rivers/{id}", "PUT /v1/rivers/{id}/thresholds", "PUT /v1/rivers/{id}/warning", "POST /v1/points", "PATCH /v1/points/{id}", "DELETE /v1/points/{id}", "POST /v1/gauges", "PATCH /v1/gauges/{id}", "DELETE /v1/gauges/{id}", "POST /v1/detectors", "PATCH /v1/detectors/{id}", "DELETE /v1/detectors/{id}"] }
+  lahar.readings.write: { type: platform, relation: writer, delegable: false, routes: ["POST /v1/readings"] }
+
+  # Observation log and reports
+  obslog.log.read: { type: platform, relation: viewer, routes: ["GET /v1/posts", "GET /v1/posts/{id}", "GET /v1/shifts", "GET /v1/shifts/{id}", "GET /v1/entries", "GET /v1/entries/{id}"] }
+  obslog.log.write: { type: platform, relation: contributor, routes: ["POST /v1/entries", "PUT /v1/entries/{id}", "DELETE /v1/entries/{id}", "POST /v1/shifts/{id}/sign"] }
+  obslog.posts.update: { type: platform, relation: reviewer, routes: ["POST /v1/posts", "PUT /v1/posts/{id}", "DELETE /v1/posts/{id}", "PUT /v1/settings"] }
+  obslog.reports.read: { type: platform, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/settings", "GET /v1/reports", "GET /v1/reports/{id}", "GET /v1/reports/{id}/deliveries"] }
+  obslog.reports.write: { type: platform, relation: analyst, routes: ["POST /v1/reports", "PUT /v1/reports/{id}", "DELETE /v1/reports/{id}", "POST /v1/reports/{id}/refresh", "POST /v1/reports/{id}/submit", "POST /v1/reports/{id}/correct"] }
+  obslog.reports.sign: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/reports/{id}/sign", "POST /v1/reports/{id}/return"] }
+  obslog.reports.publish: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/reports/{id}/publish", "POST /v1/reports/{id}/deliveries/retry"] }
+
+  # Alarms and on-call
+  alarms.alarms.read: { type: platform, relation: viewer, routes: ["GET /v1/alarms", "GET /v1/alarms/{id}", "GET /v1/summary", "GET /v1/analytics", "GET /v1/sources", "GET /v1/criteria", "GET /v1/criteria/export", "GET /v1/criteria/{scope}", "GET /v1/criteria/{scope}/history", "GET /v1/criteria-inputs", "GET /v1/criteria-state", "POST /v1/criteria-backtest"] }
+  alarms.alarms.respond: { type: platform, relation: contributor, routes: ["POST /v1/alarms/{id}/acknowledge", "POST /v1/alarms/{id}/shelve", "POST /v1/alarms/{id}/unshelve", "POST /v1/alarms/{id}/resolve", "POST /v1/alarms/{id}/notes"] }
+  alarms.alarms.raise: { type: platform, relation: contributor, routes: ["POST /v1/alarms"] }
+  alarms.signals.write: { type: platform, relation: writer, delegable: false, routes: ["POST /v1/signals"] }
+  alarms.rota.read: { type: platform, relation: viewer, routes: ["GET /v1/teams", "GET /v1/teams/{id}", "GET /v1/rota", "GET /v1/overrides", "GET /v1/handovers", "GET /v1/rules"] }
+  alarms.rota.update: { type: platform, relation: contributor, routes: ["POST /v1/overrides", "DELETE /v1/overrides/{id}", "POST /v1/swaps", "PUT /v1/handovers/{team}/{shift}"] }
+  alarms.settings.update: { type: platform, relation: reviewer, routes: ["POST /v1/teams", "PUT /v1/teams/{id}", "DELETE /v1/teams/{id}", "POST /v1/rules", "PUT /v1/rules/{id}", "DELETE /v1/rules/{id}", "POST /v1/criteria/import", "PUT /v1/criteria/{scope}", "POST /v1/criteria/{scope}/rollback"] }
+
+  # Gas
+  gas.data.read: { type: platform, relation: viewer, routes: ["GET /v1/overview", "GET /v1/instruments", "GET /v1/scans", "GET /v1/scans/{id}", "GET /v1/flux/daily", "GET /v1/traverses", "GET /v1/traverses/{id}", "GET /v1/multigas", "GET /v1/fumaroles", "GET /v1/campaigns", "GET /v1/campaigns/{id}", "GET /v1/samples", "GET /v1/samples/{id}", "GET /v1/thresholds", "GET /v1/alarms", "GET /v1/trends"] }
+  gas.data.review: { type: platform, relation: analyst, routes: ["PUT /v1/scans/{id}/review", "PUT /v1/multigas/{id}/review"] }
+  gas.data.import: { type: platform, relation: contributor, routes: ["POST /v1/traverses", "DELETE /v1/traverses/{id}", "POST /v1/import"] }
+  gas.samples.update: { type: platform, relation: contributor, routes: ["POST /v1/campaigns", "PATCH /v1/campaigns/{id}", "DELETE /v1/campaigns/{id}", "POST /v1/samples", "PATCH /v1/samples/{id}", "DELETE /v1/samples/{id}", "POST /v1/samples/{id}/custody", "PUT /v1/samples/{id}/results"] }
+  gas.settings.update: { type: platform, relation: reviewer, routes: ["POST /v1/instruments", "PATCH /v1/instruments/{id}", "DELETE /v1/instruments/{id}", "POST /v1/fumaroles", "PATCH /v1/fumaroles/{id}", "DELETE /v1/fumaroles/{id}", "PUT /v1/thresholds/{volcano}"] }
+  gas.readings.write: { type: platform, relation: writer, delegable: false, routes: ["POST /v1/scans", "POST /v1/multigas"] }
+
+  # Similarity
+  similarity.families.read: { type: platform, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/summary", "GET /v1/families", "GET /v1/families/{id}", "GET /v1/families/{id}/waveforms", "GET /v1/families/{id}/matrix", "GET /v1/families/{id}/rate", "GET /v1/events/{id}", "GET /v1/templates", "GET /v1/templates/{id}", "GET /v1/runs", "GET /v1/runs/{id}", "GET /v1/runs/{id}/trace", "GET /v1/detections", "GET /v1/alarms"] }
+  similarity.families.update: { type: platform, relation: reviewer, routes: ["PATCH /v1/families/{id}", "POST /v1/recluster"] }
+  similarity.templates.update: { type: platform, relation: reviewer, routes: ["POST /v1/templates", "PATCH /v1/templates/{id}", "DELETE /v1/templates/{id}", "POST /v1/runs", "POST /v1/runs/{id}/cancel"] }
+  similarity.detections.retract: { type: platform, relation: reviewer, routes: ["POST /v1/runs/{id}/retract"] }
+
+  # Moment tensors: checked on the event's catalogue.
+  momenttensor.runs.read: { type: catalogue, relation: viewer, routes: ["GET /v1/runs", "GET /v1/runs/{id}"] }
+  momenttensor.runs.create: { type: catalogue, relation: analyst, routes: ["POST /v1/runs"] }
+
+  # ASL
+  asl.sources.read: { type: platform, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/volcanoes/{id}/grid", "GET /v1/summary", "GET /v1/locations", "GET /v1/surface", "GET /v1/dr", "GET /v1/calibrations", "GET /v1/calibrations/{id}", "GET /v1/alarms"] }
+  asl.calibrations.run: { type: platform, relation: reviewer, routes: ["POST /v1/calibrations", "POST /v1/calibrations/{id}/review"] }
+
+  # Forecast
+  forecast.data.read: { type: platform, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/inputs", "POST /v1/ffm/preview", "GET /v1/ffm/fits", "GET /v1/ffm/fits/{id}", "GET /v1/dvv/pairs", "GET /v1/dvv/series", "GET /v1/dvv/ccf"] }
+  forecast.fits.update: { type: platform, relation: reviewer, routes: ["POST /v1/ffm/fits", "DELETE /v1/ffm/fits/{id}"] }
+  forecast.settings.update: { type: platform, relation: reviewer, routes: ["POST /v1/dvv/recompute"] }
+
+  # Thermal
+  thermal.data.read: { type: platform, relation: viewer, routes: ["GET /v1/overview", "GET /v1/volcanoes", "GET /v1/volcanoes/{id}/settings", "GET /v1/volcanoes/{id}/settings/history", "GET /v1/cameras", "GET /v1/cameras/{sid}", "GET /v1/cameras/{sid}/series", "GET /v1/cameras/{sid}/frames", "GET /v1/cameras/{sid}/settings", "GET /v1/cameras/{sid}/settings/history", "GET /v1/hotspots", "GET /v1/hotspots/vrp", "GET /v1/hotspots/imports", "GET /v1/insar/datasets", "GET /v1/insar/datasets/{id}", "GET /v1/insar/datasets/{id}/epochs/{idx}/grid", "GET /v1/insar/datasets/{id}/profile", "GET /v1/insar/datasets/{id}/point", "GET /v1/alarms"] }
+  thermal.cameras.update: { type: platform, relation: analyst, routes: ["PUT /v1/cameras/{sid}/settings"] }
+  thermal.hotspots.import: { type: platform, relation: contributor, routes: ["POST /v1/hotspots/import"] }
+  thermal.insar.import: { type: platform, relation: contributor, routes: ["POST /v1/insar/import", "DELETE /v1/insar/datasets/{id}"] }
+  thermal.settings.update: { type: platform, relation: reviewer, routes: ["PUT /v1/volcanoes/{id}/settings"] }
+
+  # Infrasound
+  infrasound.arrays.read: { type: platform, relation: viewer, routes: ["GET /v1/arrays", "GET /v1/arrays/{id}/windows", "GET /v1/detections", "GET /v1/detections/{id}", "GET /v1/alarms"] }
+  infrasound.dome.read: { type: platform, relation: viewer, routes: ["GET /v1/cameras", "GET /v1/cameras/{sid}/profiles", "GET /v1/cameras/{sid}/detections", "GET /v1/cameras/{sid}/counts"] }
+  infrasound.cameras.update: { type: platform, relation: reviewer, routes: ["PUT /v1/cameras/{sid}", "DELETE /v1/cameras/{sid}"] }
+  infrasound.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history"] }
+  infrasound.settings.update: { type: platform, relation: reviewer, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import"] }
+
+  # AI assistant
+  assistant.chat.use: { type: platform, relation: assistant_user, routes: ["GET /v1/status", "GET /v1/tools", "GET /v1/conversations", "POST /v1/conversations", "GET /v1/conversations/{id}", "PATCH /v1/conversations/{id}", "DELETE /v1/conversations/{id}", "POST /v1/conversations/{id}/turns", "POST /v1/conversations/{id}/turns/{turn}/cancel", "POST /v1/conversations/{id}/turns/{turn}/feedback", "GET /v1/conversations/{id}/blocks/{block}/data", "GET /v1/conversations/{id}/blocks/{block}/export.csv", "GET /v1/drafts/{id}"] }
+  assistant.drafts.create: { type: platform, relation: contributor, routes: ["POST /v1/conversations/{id}/drafts/{draft}/save"] }
+  assistant.usage.read: { type: platform, relation: owner, delegable: false, routes: ["GET /v1/usage"] }
+  assistant.settings.read: { type: platform, relation: operator, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history"] }
+  assistant.settings.update: { type: platform, relation: owner, delegable: false, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import"] }

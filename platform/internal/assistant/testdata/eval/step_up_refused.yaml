@@ -1,0 +1,10 @@
+# A service answering the delegated token with a step-up refusal: the model learns a person must act.
+question: Show me event ev00.
+tools:
+  events_get_event: { status: 403, body: { error: "a recent second factor is required", code: mfa_required } }
+model:
+  - tools: [{ name: events_get_event, input: { id: ev00 } }]
+  - text: "Reading that event needs your own recent sign-in; open it in the picker."
+expect:
+  result: ["cannot be done by the assistant"]
+  failed: [events_get_event]

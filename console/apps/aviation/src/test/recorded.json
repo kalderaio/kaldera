@@ -1,0 +1,2105 @@
+{
+ "recorded_at": "2026-12-05T13:03:06Z",
+ "volcanoes": [
+  {
+   "volcano": "volcano1",
+   "colour_code": "orange",
+   "previous_code": "orange",
+   "since": "2026-10-12T12:46:00Z",
+   "last_notice": {
+    "id": "vona-s16",
+    "number": "2026/15",
+    "sent_at": "2026-11-29T05:34:00Z",
+    "current_code": "orange",
+    "activity": "heightened_unrest",
+    "cloud_height_m": null,
+    "cloud_ref": "amsl",
+    "movement": "no_cloud"
+   },
+   "open": {
+    "id": "vona-tiwtiuy6bj",
+    "status": "draft"
+   },
+   "due": {
+    "state": "soon",
+    "due_at": "2026-12-06T05:34:00Z",
+    "reason": "interval"
+   },
+   "history": [
+    {
+     "code": "yellow",
+     "since": "2026-08-09T12:46:00Z",
+     "notice_id": "vona-s01"
+    },
+    {
+     "code": "orange",
+     "since": "2026-09-20T12:46:00Z",
+     "notice_id": "vona-s04"
+    },
+    {
+     "code": "red",
+     "since": "2026-10-11T12:46:00Z",
+     "notice_id": "vona-s07"
+    },
+    {
+     "code": "orange",
+     "since": "2026-10-12T12:46:00Z",
+     "notice_id": "vona-s09"
+    }
+   ]
+  }
+ ],
+ "notices": [
+  {
+   "name": "//aviation.kaldera.io/notices/vona-tiwtiuy6bj",
+   "id": "vona-tiwtiuy6bj",
+   "status": "draft",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "red",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "eruption_ongoing",
+   "last_emission_at": null,
+   "onset_kind": "time",
+   "onset_at": "2026-12-05T12:00:00Z",
+   "duration_kind": "ongoing_cons",
+   "duration_value": null,
+   "cloud_kind": "height",
+   "cloud_height_m": 7600,
+   "cloud_unit": "FT",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "GND OBSERVER",
+   "movement": "SW",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "SAMPLE DRAFT FOR THE DRAWING",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": null,
+   "issued_at": null,
+   "previous_code": null,
+   "text": null,
+   "subject": null,
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-12-05T12:54:28.572436Z",
+   "created_by": "admin@kaldera.local",
+   "updated_at": "2026-12-05T12:54:28.572436Z",
+   "submitted_by": "",
+   "approved_by": "",
+   "sent_at": null,
+   "sent_by": "",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": null,
+   "history": [
+    {
+     "at": "2026-12-05T12:54:28.572436Z",
+     "by": "admin@kaldera.local",
+     "action": "created",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-pending",
+   "id": "vona-pending",
+   "status": "pending_approval",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "UNREST CONTINUES. DOME VOLUME INCREASING. ROCKFALLS TO SW UP TO 2 KM.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/16",
+   "issued_at": "2026-12-05T12:11:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261205/1211Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/16\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: UNREST CONTINUES. DOME VOLUME INCREASING. ROCKFALLS TO SW UP TO 2 KM.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/16 ORANGE",
+   "corrects": null,
+   "observation_ids": [
+    "obs-s8"
+   ],
+   "created_at": "2026-12-05T11:51:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-12-05T12:11:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "",
+   "sent_at": null,
+   "sent_by": "",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": null,
+   "history": [
+    {
+     "at": "2026-12-05T11:51:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-12-05T12:11:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s16",
+   "id": "vona-s16",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "DOME GROWTH RATE STEADY. ROCKFALLS TO SW.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/15",
+   "issued_at": "2026-11-29T05:34:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261129/0534Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/15\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: DOME GROWTH RATE STEADY. ROCKFALLS TO SW.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/15 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-11-29T04:54:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-11-29T05:34:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-11-29T05:34:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 5,
+    "pending": 0,
+    "failed": 1
+   },
+   "history": [
+    {
+     "at": "2026-11-29T04:54:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-29T05:24:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-29T05:34:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-29T05:34:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s15",
+   "id": "vona-s15",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "UNREST CONTINUES. INTERMITTENT STEAM PLUME 300M ABOVE SUMMIT.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/14",
+   "issued_at": "2026-11-23T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261123/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/14\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: UNREST CONTINUES. INTERMITTENT STEAM PLUME 300M ABOVE SUMMIT.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/14 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-11-23T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-11-23T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-11-23T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-11-23T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-23T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-23T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-23T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s14",
+   "id": "vona-s14",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "UNREST CONTINUES AT A HIGH LEVEL.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/13",
+   "issued_at": "2026-11-16T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261116/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/13\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: UNREST CONTINUES AT A HIGH LEVEL.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/13 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-11-16T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-11-16T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-11-16T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-11-16T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-16T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-16T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-16T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s13",
+   "id": "vona-s13",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "NO ASH SINCE PREVIOUS NOTICE. DOME GROWTH CONTINUES.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/12",
+   "issued_at": "2026-11-09T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261109/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/12\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: NO ASH SINCE PREVIOUS NOTICE. DOME GROWTH CONTINUES.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/12 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-11-09T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-11-09T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-11-09T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-11-09T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-09T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-09T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-09T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s12",
+   "id": "vona-s12",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "eruption_occurred",
+   "last_emission_at": null,
+   "onset_kind": "time",
+   "onset_at": "2026-11-02T12:21:00Z",
+   "duration_kind": "min",
+   "duration_value": 12,
+   "cloud_kind": "height",
+   "cloud_height_m": 4500,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "GND OBSERVER",
+   "movement": "W",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "SHORT ASH EMISSION FROM DOME COLLAPSE.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/11",
+   "issued_at": "2026-11-02T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261102/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/11\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: ERUPTION OCCURRED\nONSET: 20261102/1221Z\nDUR: 12 MIN\nVA CLD HGT: 4500M AMSL\nHGT SOURCE: GND OBSERVER\nMOV: W\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: SHORT ASH EMISSION FROM DOME COLLAPSE.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/11 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-11-02T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-11-02T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-11-02T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-11-02T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-02T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-02T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-11-02T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s11",
+   "id": "vona-s11",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "DOME GROWTH CONTINUES. ROCKFALLS UP TO 1.5 KM.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/10",
+   "issued_at": "2026-10-26T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261026/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/10\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: DOME GROWTH CONTINUES. ROCKFALLS UP TO 1.5 KM.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/10 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-10-26T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-10-26T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-10-26T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-10-26T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-26T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-26T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-26T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s10",
+   "id": "vona-s10",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "decreased_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "NO FURTHER ASH EMISSION. LAVA DOME GROWTH CONTINUES.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/9",
+   "issued_at": "2026-10-19T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261019/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/9\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: DECREASED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: NO FURTHER ASH EMISSION. LAVA DOME GROWTH CONTINUES.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/9 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-10-19T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-10-19T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-10-19T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-10-19T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-19T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-19T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-19T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s09",
+   "id": "vona-s09",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "last_va_emission",
+   "last_emission_at": "2026-10-12T10:46:00Z",
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "hr",
+   "duration_value": 5,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "ASH EMISSION ENDED. SEISMICITY DECLINING BUT REMAINS ELEVATED.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/8",
+   "issued_at": "2026-10-12T12:46:00Z",
+   "previous_code": "red",
+   "text": "VONA\nDTG: 20261012/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/8\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: RED\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: LAST VA EMISSION 20261012/1046Z\nONSET: NIL\nDUR: 5 HR\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: ASH EMISSION ENDED. SEISMICITY DECLINING BUT REMAINS ELEVATED.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/8 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-10-12T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-10-12T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-10-12T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-10-12T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-12T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-12T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-12T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s08",
+   "id": "vona-s08",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "red",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "eruption_ongoing",
+   "last_emission_at": null,
+   "onset_kind": "time",
+   "onset_at": "2026-10-11T14:45:00Z",
+   "duration_kind": "ongoing_cons",
+   "duration_value": null,
+   "cloud_kind": "height",
+   "cloud_height_m": 7500,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": true,
+   "height_source": "WEBCAM",
+   "movement": "SW",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "CORRECTS CLOUD HEIGHT. TOP OBSCURED BY MET CLOUD.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/7",
+   "issued_at": "2026-10-11T15:10:00Z",
+   "previous_code": "red",
+   "text": "VONA\nDTG: 20261011/1510Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/7\nCURRENT COLOUR CODE: RED\nPREVIOUS COLOUR CODE: RED\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: ERUPTION ONGOING\nONSET: 20261011/1445Z\nDUR: ONGOING CONS\nVA CLD HGT: ABV 7500M AMSL\nHGT SOURCE: WEBCAM\nMOV: SW\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: CORRECTS CLOUD HEIGHT. TOP OBSCURED BY MET CLOUD.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/7 RED",
+   "corrects": "vona-s07",
+   "observation_ids": [],
+   "created_at": "2026-10-11T14:30:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-10-11T15:10:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-10-11T15:10:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-10-11T14:30:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-11T15:00:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-11T15:10:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-11T15:10:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s07",
+   "id": "vona-s07",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "red",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "eruption_ongoing",
+   "last_emission_at": null,
+   "onset_kind": "time",
+   "onset_at": "2026-10-11T12:21:00Z",
+   "duration_kind": "ongoing_cons",
+   "duration_value": null,
+   "cloud_kind": "height",
+   "cloud_height_m": 6000,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "GND OBSERVER",
+   "movement": "SW",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "EXPLOSIVE ERUPTION WITH DARK GREY ASH COLUMN. PDC ON SW FLANK.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/6",
+   "issued_at": "2026-10-11T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20261011/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/6\nCURRENT COLOUR CODE: RED\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: ERUPTION ONGOING\nONSET: 20261011/1221Z\nDUR: ONGOING CONS\nVA CLD HGT: 6000M AMSL\nHGT SOURCE: GND OBSERVER\nMOV: SW\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: EXPLOSIVE ERUPTION WITH DARK GREY ASH COLUMN. PDC ON SW FLANK.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/6 RED",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-10-11T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-10-11T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-10-11T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": "vona-s08",
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-10-11T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-11T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-11T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-11T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s06",
+   "id": "vona-s06",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "EXER",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "eruption_occurred",
+   "last_emission_at": null,
+   "onset_kind": "unknown",
+   "onset_at": null,
+   "duration_kind": "unknown",
+   "duration_value": null,
+   "cloud_kind": "unknown",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "unknown",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "EXERCISE EXERCISE EXERCISE. DO NOT USE OPERATIONALLY.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/1",
+   "issued_at": "2026-10-04T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nSTATUS: EXER\nDTG: 20261004/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/1\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: ERUPTION OCCURRED\nONSET: UNKNOWN\nDUR: UNKNOWN\nVA CLD HGT: UNKNOWN\nHGT SOURCE: UNKNOWN\nMOV: UNKNOWN\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: EXERCISE EXERCISE EXERCISE. DO NOT USE OPERATIONALLY.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "EXER VONA VOLCANO1 2026/1 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-10-04T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-10-04T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-10-04T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-10-04T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-04T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-04T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-10-04T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s05",
+   "id": "vona-s05",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "UNREST CONTINUES AT A HIGH LEVEL.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/5",
+   "issued_at": "2026-09-27T12:46:00Z",
+   "previous_code": "orange",
+   "text": "VONA\nDTG: 20260927/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/5\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: ORANGE\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: UNREST CONTINUES AT A HIGH LEVEL.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/5 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-09-27T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-09-27T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-09-27T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-09-27T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-27T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-27T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-27T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s04",
+   "id": "vona-s04",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "orange",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "SHALLOW SEISMICITY AND ROCKFALLS INCREASING. ERUPTION POSSIBLE WITH LITTLE WARNING.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/4",
+   "issued_at": "2026-09-20T12:46:00Z",
+   "previous_code": "yellow",
+   "text": "VONA\nDTG: 20260920/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/4\nCURRENT COLOUR CODE: ORANGE\nPREVIOUS COLOUR CODE: YELLOW\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: SHALLOW SEISMICITY AND ROCKFALLS INCREASING. ERUPTION POSSIBLE WITH LITTLE WARNING.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/4 ORANGE",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-09-20T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-09-20T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-09-20T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-09-20T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-20T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-20T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-20T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s03",
+   "id": "vona-s03",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "yellow",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "UNREST CONTINUES. SOLFATARIC PLUME 100M ABOVE SUMMIT.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/3",
+   "issued_at": "2026-09-06T12:46:00Z",
+   "previous_code": "yellow",
+   "text": "VONA\nDTG: 20260906/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/3\nCURRENT COLOUR CODE: YELLOW\nPREVIOUS COLOUR CODE: YELLOW\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: UNREST CONTINUES. SOLFATARIC PLUME 100M ABOVE SUMMIT.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/3 YELLOW",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-09-06T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-09-06T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-09-06T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-09-06T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-06T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-06T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-09-06T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s02",
+   "id": "vona-s02",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "yellow",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "UNREST CONTINUES AT A SIMILAR LEVEL.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/2",
+   "issued_at": "2026-08-23T12:46:00Z",
+   "previous_code": "yellow",
+   "text": "VONA\nDTG: 20260823/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/2\nCURRENT COLOUR CODE: YELLOW\nPREVIOUS COLOUR CODE: YELLOW\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: UNREST CONTINUES AT A SIMILAR LEVEL.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/2 YELLOW",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-08-23T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-08-23T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-08-23T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-08-23T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-08-23T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-08-23T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-08-23T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  },
+  {
+   "name": "//aviation.kaldera.io/notices/vona-s01",
+   "id": "vona-s01",
+   "status": "sent",
+   "volcano": "volcano1",
+   "status_indicator": "",
+   "volcano_name": "VOLCANO1",
+   "volcano_number": "999999",
+   "lat": -7.5407,
+   "lon": 100.4457,
+   "area": "INDONESIA",
+   "source_elev_m": 2930,
+   "source_elev_unit": "M",
+   "current_code": "yellow",
+   "svo": "SAMPLE VOLCANO OBSERVATORY",
+   "activity": "heightened_unrest",
+   "last_emission_at": null,
+   "onset_kind": "nil",
+   "onset_at": null,
+   "duration_kind": "nil",
+   "duration_value": null,
+   "cloud_kind": "none",
+   "cloud_height_m": null,
+   "cloud_unit": "M",
+   "cloud_ref": "amsl",
+   "cloud_above": false,
+   "height_source": "",
+   "movement": "no_cloud",
+   "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+   "remarks": "INCREASED VT SEISMICITY AND INFLATION SINCE 10 DAYS. NO ERUPTION.",
+   "next_kind": "conditional",
+   "next_at": null,
+   "number": "2026/1",
+   "issued_at": "2026-08-09T12:46:00Z",
+   "previous_code": "unassigned",
+   "text": "VONA\nDTG: 20260809/1246Z\nVOLCANO: VOLCANO 1 999999\nPSN: S0732 E10027\nAREA: INDONESIA\nSOURCE ELEV: 2930M AMSL\nNOTICE NR: 2026/1\nCURRENT COLOUR CODE: YELLOW\nPREVIOUS COLOUR CODE: UNASSIGNED\nSVO: SAMPLE VOLCANO OBSERVATORY\nACT STS: HEIGHTENED UNREST\nONSET: NIL\nDUR: NIL\nVA CLD HGT: NO VA CLD PRODUCED\nHGT SOURCE: NO VA CLD PRODUCED\nMOV: NO VA CLD PRODUCED\nCTC: DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG\nRMK: INCREASED VT SEISMICITY AND INFLATION SINCE 10 DAYS. NO ERUPTION.\nNXT NOTICE: A NEW VONA WILL BE ISSUED IF COND CHANGE SIGNIFICANTLY OR IF THE COLOUR CODE CHANGES",
+   "subject": "VONA VOLCANO1 2026/1 YELLOW",
+   "corrects": null,
+   "observation_ids": [],
+   "created_at": "2026-08-09T12:06:00Z",
+   "created_by": "analyst@kaldera.local",
+   "updated_at": "2026-08-09T12:46:00Z",
+   "submitted_by": "analyst@kaldera.local",
+   "approved_by": "admin@kaldera.local",
+   "sent_at": "2026-08-09T12:46:00Z",
+   "sent_by": "admin@kaldera.local",
+   "return_comment": "",
+   "corrected_by": null,
+   "broadcast_id": null,
+   "delivery": {
+    "total": 6,
+    "delivered": 6,
+    "pending": 0,
+    "failed": 0
+   },
+   "history": [
+    {
+     "at": "2026-08-09T12:06:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "created",
+     "comment": ""
+    },
+    {
+     "at": "2026-08-09T12:36:00Z",
+     "by": "analyst@kaldera.local",
+     "action": "submitted",
+     "comment": ""
+    },
+    {
+     "at": "2026-08-09T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "approved",
+     "comment": ""
+    },
+    {
+     "at": "2026-08-09T12:46:00Z",
+     "by": "admin@kaldera.local",
+     "action": "sent",
+     "comment": ""
+    }
+   ]
+  }
+ ],
+ "deliveries": {
+  "vona-s16": [
+   {
+    "notice_id": "vona-s16",
+    "recipient_id": "rcp-acc",
+    "recipient_name": "Area Control Centre (sample)",
+    "kind": "acc",
+    "channel": "aftn",
+    "address": "ZZZZZQZX",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "sent",
+    "reason": "gateway_stub",
+    "retryable": false,
+    "updated_at": "2026-11-29T05:37:00Z",
+    "events": [
+     {
+      "at": "2026-11-29T05:34:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:35:00Z",
+      "status": "sent",
+      "detail": "gateway_stub"
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s16",
+    "recipient_id": "rcp-mwo",
+    "recipient_name": "Meteorological Watch Office (sample)",
+    "kind": "mwo",
+    "channel": "email",
+    "address": "mwo@met.example.org",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "read",
+    "reason": "",
+    "retryable": false,
+    "updated_at": "2026-11-29T05:37:00Z",
+    "events": [
+     {
+      "at": "2026-11-29T05:34:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:35:00Z",
+      "status": "sent",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:37:00Z",
+      "status": "read",
+      "detail": ""
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s16",
+    "recipient_id": "rcp-nof",
+    "recipient_name": "NOTAM office (sample)",
+    "kind": "ais",
+    "channel": "aftn",
+    "address": "ZZZZYNYX",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "sent",
+    "reason": "gateway_stub",
+    "retryable": false,
+    "updated_at": "2026-11-29T05:37:00Z",
+    "events": [
+     {
+      "at": "2026-11-29T05:34:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:35:00Z",
+      "status": "sent",
+      "detail": "gateway_stub"
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s16",
+    "recipient_id": "rcp-vaac",
+    "recipient_name": "Regional VAAC (sample)",
+    "kind": "vaac",
+    "channel": "email",
+    "address": "vaac@vaac.example.org",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "read",
+    "reason": "",
+    "retryable": false,
+    "updated_at": "2026-11-29T05:37:00Z",
+    "events": [
+     {
+      "at": "2026-11-29T05:34:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:35:00Z",
+      "status": "sent",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:37:00Z",
+      "status": "read",
+      "detail": ""
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s16",
+    "recipient_id": "rcp-vaac-aftn",
+    "recipient_name": "Regional VAAC, AFTN (sample)",
+    "kind": "vaac",
+    "channel": "aftn",
+    "address": "ZZZZYMYX",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "sent",
+    "reason": "gateway_stub",
+    "retryable": false,
+    "updated_at": "2026-11-29T05:37:00Z",
+    "events": [
+     {
+      "at": "2026-11-29T05:34:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:35:00Z",
+      "status": "sent",
+      "detail": "gateway_stub"
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s16",
+    "recipient_id": "rcp-airline-a",
+    "recipient_name": "Sample Air operations control",
+    "kind": "airline",
+    "channel": "email",
+    "address": "ops@sampleair.example.org",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "failed",
+    "reason": "mailbox_full",
+    "retryable": true,
+    "updated_at": "2026-11-29T05:37:00Z",
+    "events": [
+     {
+      "at": "2026-11-29T05:34:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:35:00Z",
+      "status": "sent",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-29T05:37:00Z",
+      "status": "failed",
+      "detail": "mailbox_full"
+     }
+    ]
+   }
+  ],
+  "vona-s15": [
+   {
+    "notice_id": "vona-s15",
+    "recipient_id": "rcp-acc",
+    "recipient_name": "Area Control Centre (sample)",
+    "kind": "acc",
+    "channel": "aftn",
+    "address": "ZZZZZQZX",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "sent",
+    "reason": "gateway_stub",
+    "retryable": false,
+    "updated_at": "2026-11-23T12:49:00Z",
+    "events": [
+     {
+      "at": "2026-11-23T12:46:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:47:00Z",
+      "status": "sent",
+      "detail": "gateway_stub"
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s15",
+    "recipient_id": "rcp-mwo",
+    "recipient_name": "Meteorological Watch Office (sample)",
+    "kind": "mwo",
+    "channel": "email",
+    "address": "mwo@met.example.org",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "read",
+    "reason": "",
+    "retryable": false,
+    "updated_at": "2026-11-23T12:49:00Z",
+    "events": [
+     {
+      "at": "2026-11-23T12:46:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:47:00Z",
+      "status": "sent",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:49:00Z",
+      "status": "read",
+      "detail": ""
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s15",
+    "recipient_id": "rcp-nof",
+    "recipient_name": "NOTAM office (sample)",
+    "kind": "ais",
+    "channel": "aftn",
+    "address": "ZZZZYNYX",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "sent",
+    "reason": "gateway_stub",
+    "retryable": false,
+    "updated_at": "2026-11-23T12:49:00Z",
+    "events": [
+     {
+      "at": "2026-11-23T12:46:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:47:00Z",
+      "status": "sent",
+      "detail": "gateway_stub"
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s15",
+    "recipient_id": "rcp-vaac",
+    "recipient_name": "Regional VAAC (sample)",
+    "kind": "vaac",
+    "channel": "email",
+    "address": "vaac@vaac.example.org",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "read",
+    "reason": "",
+    "retryable": false,
+    "updated_at": "2026-11-23T12:49:00Z",
+    "events": [
+     {
+      "at": "2026-11-23T12:46:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:47:00Z",
+      "status": "sent",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:49:00Z",
+      "status": "read",
+      "detail": ""
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s15",
+    "recipient_id": "rcp-vaac-aftn",
+    "recipient_name": "Regional VAAC, AFTN (sample)",
+    "kind": "vaac",
+    "channel": "aftn",
+    "address": "ZZZZYMYX",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "sent",
+    "reason": "gateway_stub",
+    "retryable": false,
+    "updated_at": "2026-11-23T12:49:00Z",
+    "events": [
+     {
+      "at": "2026-11-23T12:46:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:47:00Z",
+      "status": "sent",
+      "detail": "gateway_stub"
+     }
+    ]
+   },
+   {
+    "notice_id": "vona-s15",
+    "recipient_id": "rcp-airline-a",
+    "recipient_name": "Sample Air operations control",
+    "kind": "airline",
+    "channel": "email",
+    "address": "ops@sampleair.example.org",
+    "contact_id": null,
+    "broadcast_id": null,
+    "status": "delivered",
+    "reason": "",
+    "retryable": false,
+    "updated_at": "2026-11-23T12:49:00Z",
+    "events": [
+     {
+      "at": "2026-11-23T12:46:00Z",
+      "status": "queued",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:47:00Z",
+      "status": "sent",
+      "detail": ""
+     },
+     {
+      "at": "2026-11-23T12:49:00Z",
+      "status": "delivered",
+      "detail": ""
+     }
+    ]
+   }
+  ],
+  "vona-pending": []
+ },
+ "observations": [
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s9",
+   "id": "obs-s9",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-04T22:22:00Z",
+   "height_m": null,
+   "height_ref": "amsl",
+   "top_obscured": false,
+   "direction": "unknown",
+   "source": "visual",
+   "colour": "unknown",
+   "notes": "Summit in cloud; no observation possible.",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-12-04T22:22:00Z",
+   "updated_at": "2026-12-04T22:22:00Z"
+  },
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s8",
+   "id": "obs-s8",
+   "volcano": "volcano1",
+   "observed_at": "2026-12-03T03:10:00Z",
+   "height_m": 3530,
+   "height_ref": "amsl",
+   "top_obscured": false,
+   "direction": "W",
+   "source": "camera",
+   "colour": "white",
+   "notes": "Dense steam plume, no ash seen.",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-12-03T03:10:00Z",
+   "updated_at": "2026-12-03T03:10:00Z"
+  },
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s7",
+   "id": "obs-s7",
+   "volcano": "volcano1",
+   "observed_at": "2026-11-30T10:22:00Z",
+   "height_m": 3330,
+   "height_ref": "amsl",
+   "top_obscured": false,
+   "direction": "SW",
+   "source": "visual",
+   "colour": "white",
+   "notes": "Steam plume drifting SW.",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-11-30T10:22:00Z",
+   "updated_at": "2026-11-30T10:22:00Z"
+  },
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s6",
+   "id": "obs-s6",
+   "volcano": "volcano1",
+   "observed_at": "2026-11-23T07:58:00Z",
+   "height_m": 3230,
+   "height_ref": "amsl",
+   "top_obscured": false,
+   "direction": "vertical",
+   "source": "camera",
+   "colour": "white",
+   "notes": "Steam plume 300 m above the summit.",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-11-23T07:58:00Z",
+   "updated_at": "2026-11-23T07:58:00Z"
+  },
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s5",
+   "id": "obs-s5",
+   "volcano": "volcano1",
+   "observed_at": "2026-11-02T12:46:00Z",
+   "height_m": 4500,
+   "height_ref": "amsl",
+   "top_obscured": false,
+   "direction": "W",
+   "source": "visual",
+   "colour": "grey",
+   "notes": "Short ash emission after a dome collapse.",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-11-02T12:46:00Z",
+   "updated_at": "2026-11-02T12:46:00Z"
+  },
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s4",
+   "id": "obs-s4",
+   "volcano": "volcano1",
+   "observed_at": "2026-10-11T16:22:00Z",
+   "height_m": 8800,
+   "height_ref": "amsl",
+   "top_obscured": false,
+   "direction": "SW",
+   "source": "satellite",
+   "colour": "grey",
+   "notes": "Satellite cloud-top temperature height (sample).",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-10-11T16:22:00Z",
+   "updated_at": "2026-10-11T16:22:00Z"
+  },
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s3",
+   "id": "obs-s3",
+   "volcano": "volcano1",
+   "observed_at": "2026-10-11T15:10:00Z",
+   "height_m": 9100,
+   "height_ref": "amsl",
+   "top_obscured": false,
+   "direction": "SW",
+   "source": "pilot",
+   "colour": "dark",
+   "notes": "Pilot report: ash at FL300 SW of the volcano (sample).",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-10-11T15:10:00Z",
+   "updated_at": "2026-10-11T15:10:00Z"
+  },
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s2",
+   "id": "obs-s2",
+   "volcano": "volcano1",
+   "observed_at": "2026-10-11T13:58:00Z",
+   "height_m": 7500,
+   "height_ref": "amsl",
+   "top_obscured": true,
+   "direction": "SW",
+   "source": "camera",
+   "colour": "dark",
+   "notes": "Column top above the cloud deck; height from the summit camera's scale.",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-10-11T13:58:00Z",
+   "updated_at": "2026-10-11T13:58:00Z"
+  },
+  {
+   "name": "//aviation.kaldera.io/observations/obs-s1",
+   "id": "obs-s1",
+   "volcano": "volcano1",
+   "observed_at": "2026-10-11T12:17:00Z",
+   "height_m": 6000,
+   "height_ref": "amsl",
+   "top_obscured": false,
+   "direction": "SW",
+   "source": "visual",
+   "colour": "dark",
+   "notes": "Dark grey ash column from the summit; pyroclastic flows on the SW flank.",
+   "frames": [],
+   "created_by": "analyst@kaldera.local",
+   "created_at": "2026-10-11T12:17:00Z",
+   "updated_at": "2026-10-11T12:17:00Z"
+  }
+ ],
+ "settings": {
+  "svo": "SAMPLE VOLCANO OBSERVATORY",
+  "contacts": "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG",
+  "cloud_unit": "M",
+  "elev_unit": "M",
+  "numbering": {
+   "carry_over": []
+  },
+  "reissue": {
+   "yellow_days": 14,
+   "orange_days": 7,
+   "red_hours": 24,
+   "eruption_hours": 6,
+   "honour_next_by": true
+  },
+  "two_person_rule": true,
+  "broadcast_priority": "warning",
+  "aftn": {
+   "enabled": true,
+   "originator": "ZZZZYMYX",
+   "priority": "FF"
+  },
+  "eruption_types": [
+   "AWANPANAS",
+   "EXPLOSION",
+   "GASBURST"
+  ],
+  "updated_at": "2026-12-05T12:58:25.880462Z",
+  "updated_by": "admin@kaldera.local"
+ },
+ "recipients": [
+  {
+   "name": "//aviation.kaldera.io/recipients/rcp-acc",
+   "id": "rcp-acc",
+   "display_name": "Area Control Centre (sample)",
+   "kind": "acc",
+   "channel": "aftn",
+   "address": "ZZZZZQZX",
+   "broadcast_contact_id": null,
+   "active": true,
+   "notes": ""
+  },
+  {
+   "name": "//aviation.kaldera.io/recipients/rcp-airline-b",
+   "id": "rcp-airline-b",
+   "display_name": "Example Wings dispatch",
+   "kind": "airline",
+   "channel": "email",
+   "address": "dispatch@examplewings.example.org",
+   "broadcast_contact_id": null,
+   "active": false,
+   "notes": "Paused while their address changes."
+  },
+  {
+   "name": "//aviation.kaldera.io/recipients/rcp-mwo",
+   "id": "rcp-mwo",
+   "display_name": "Meteorological Watch Office (sample)",
+   "kind": "mwo",
+   "channel": "email",
+   "address": "mwo@met.example.org",
+   "broadcast_contact_id": null,
+   "active": true,
+   "notes": ""
+  },
+  {
+   "name": "//aviation.kaldera.io/recipients/rcp-nof",
+   "id": "rcp-nof",
+   "display_name": "NOTAM office (sample)",
+   "kind": "ais",
+   "channel": "aftn",
+   "address": "ZZZZYNYX",
+   "broadcast_contact_id": null,
+   "active": true,
+   "notes": ""
+  },
+  {
+   "name": "//aviation.kaldera.io/recipients/rcp-vaac",
+   "id": "rcp-vaac",
+   "display_name": "Regional VAAC (sample)",
+   "kind": "vaac",
+   "channel": "email",
+   "address": "vaac@vaac.example.org",
+   "broadcast_contact_id": null,
+   "active": true,
+   "notes": ""
+  },
+  {
+   "name": "//aviation.kaldera.io/recipients/rcp-vaac-aftn",
+   "id": "rcp-vaac-aftn",
+   "display_name": "Regional VAAC, AFTN (sample)",
+   "kind": "vaac",
+   "channel": "aftn",
+   "address": "ZZZZYMYX",
+   "broadcast_contact_id": null,
+   "active": true,
+   "notes": ""
+  },
+  {
+   "name": "//aviation.kaldera.io/recipients/rcp-airline-a",
+   "id": "rcp-airline-a",
+   "display_name": "Sample Air operations control",
+   "kind": "airline",
+   "channel": "email",
+   "address": "ops@sampleair.example.org",
+   "broadcast_contact_id": null,
+   "active": true,
+   "notes": ""
+  }
+ ]
+}

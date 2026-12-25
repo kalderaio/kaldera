@@ -1,0 +1,119 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-forecast
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: forecast }
+      ports:
+        - { protocol: TCP, port: 8124 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-alarms-forecast
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: alarms }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: forecast }
+      ports:
+        - { protocol: TCP, port: 8124 }
+    - to:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [fdsnws, registry, deformation] }
+      ports:
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8113 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-forecast
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: forecast }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [console, alarms] }
+      ports:
+        - { protocol: TCP, port: 8124 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-alarms-criteria-sources
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [fdsnws, registry, deformation] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: alarms }
+      ports:
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8113 }
+---
+# An overlay may narrow the API server rule to its ipBlock.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-forecast
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [forecast, forecast-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [iam, fdsnws, events, deformation] }
+      ports:
+        - { protocol: TCP, port: 8091 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8113 }
+    - ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-forecast
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [iam, fdsnws, events, deformation] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: forecast }
+      ports:
+        - { protocol: TCP, port: 8091 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8113 }

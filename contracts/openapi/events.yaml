@@ -1,0 +1,3285 @@
+openapi: 3.1.0
+info:
+  title: kaldera events API
+  version: 0.1.0
+  description: |
+    The volcanic event catalogue: the event-type vocabulary, events with their picks,
+    amplitudes, magnitudes and preferred origins, seismicity counts, alert rules and their alerts,
+    alert routing, QuakeML export, and activity assessments with the activity level they publish.
+
+    Every event belongs to one catalogue. The main catalogue (id `main`, kind official) is the official record:
+    the detector writes to it, and only it feeds alerts, assessments and the published change topic. Research and
+    training catalogues hold other people's work. Every request that reads events names a catalogue with
+    `catalogue`; the default is main, so clients that never name one see what they always saw.
+
+    Every request is checked by the authorization service. Routes marked x-permission need that permission (see
+    the permissions table of the authorization model) on the resource the request names: the platform, a catalogue
+    (//events.kaldera.io/catalogues/{id}) or an event (//events.kaldera.io/catalogues/{id}/events/{event}).
+    Assessments and alerts are the main catalogue's and are checked on it. When the authorization service cannot
+    be reached, requests that need an answer from it fail with 503.
+
+    Roles are granted on a catalogue, to users and to groups, as its members (or through IAM bindings): viewer
+    reads; analyst also creates events, edits their own and copies events in; reviewer also reviews, finalises,
+    rejects and restores any event and proposes events to main; owner also manages the catalogue, its members and
+    settings. In main, analysts also edit each other's events. Platform administrators own every catalogue. A
+    catalogue with visibility platform is readable by everyone signed in. The magnitude, locator and classifier
+    applications work in main and in a catalogue whose settings.automatic names their task. A catalogue the caller
+    cannot read, and its events, are not found (404); main answers 403. An archived catalogue is read-only.
+
+    Catalogues, events, assessments and alerts carry `name`, their full resource name.
+
+    Events and assessments use optimistic concurrency: GET returns the version as a strong ETag (`"3"`), and
+    PUT, DELETE and assessment transitions need it back in If-Match. A stale If-Match gets 412 with the
+    current record. Request bodies are JSON of at most 1 MiB and unknown fields are refused.
+
+    External catalogues (kind external) hold events imported from another agency's catalogue as QuakeML 1.2, each
+    with its source (agency and public id). They are never merged into another catalogue: an import is first a
+    plan, matched against a local catalogue by origin time, epicentral distance and magnitude, then applied by a
+    reviewer of the external catalogue. No event is created or copied into one by hand.
+
+    The FDSN event web service (fdsnws-event 1.2) serves catalogues as QuakeML or text at /fdsnws/event/1/, with
+    the same reading rules as GET /v1/events; the fdsnws service forwards it from its own /fdsnws/event/1/.
+
+    Every change is announced on GET /v1/events/stream.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CatalogueId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    TypeCode:
+      name: code
+      in: path
+      required: true
+      schema: { type: string }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The ETag of the version being changed, for example `"3"` (a weak `W/"3"` is accepted).
+      schema: { type: string }
+    Catalogue:
+      name: catalogue
+      in: query
+      description: Catalogue ID. Default is main.
+      schema: { type: string, default: main }
+    Volcano:
+      name: volcano
+      in: query
+      description: Volcano ID. May be omitted when the catalogue serves a single volcano.
+      schema: { type: string }
+    TypeFilter:
+      name: type
+      in: query
+      description: Comma-separated event type codes.
+      schema: { type: string }
+    StatusFilter:
+      name: status
+      in: query
+      description: Comma-separated evaluation statuses. Default is every status but rejected.
+      schema: { type: string }
+    ModeFilter:
+      name: mode
+      in: query
+      schema: { $ref: "#/components/schemas/EvaluationMode" }
+  headers:
+    ETag:
+      description: The record's version, quoted, for If-Match.
+      schema: { type: string }
+  responses:
+    BadRequest:
+      description: The request breaks a rule. The message says which rule.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: No valid bearer token.
+    Forbidden:
+      description: >-
+        The caller lacks the permission for this request, the change needs reviewing rights, or the catalogue is
+        archived.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unavailable:
+      description: The authorization service cannot be reached.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: The record does not exist, or is in a catalogue the caller cannot read.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: The change conflicts with the current state (the record moved on, or the type is in use or exists).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    EventPreconditionFailed:
+      description: If-Match is stale. The body carries the current event and the ETag header its version.
+      headers:
+        ETag: { $ref: "#/components/headers/ETag" }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, current]
+            properties:
+              error: { type: string }
+              current: { $ref: "#/components/schemas/Event" }
+    AssessmentPreconditionFailed:
+      description: If-Match is stale. The body carries the current assessment and the ETag header its version.
+      headers:
+        ETag: { $ref: "#/components/headers/ETag" }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, current]
+            properties:
+              error: { type: string }
+              current: { $ref: "#/components/schemas/Assessment" }
+    EventResponse:
+      description: The event.
+      headers:
+        ETag: { $ref: "#/components/headers/ETag" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Event" }
+    AssessmentResponse:
+      description: The assessment.
+      headers:
+        ETag: { $ref: "#/components/headers/ETag" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Assessment" }
+  schemas:
+    RoutingDocument:
+      type: object
+      properties:
+        language: { type: string, enum: [id, en] }
+        console_url: { type: string, description: The console's address, for links in messages }
+        channels:
+          type: object
+          description: By name (lower-case letters, digits and dashes)
+          additionalProperties:
+            type: object
+            required: [kind]
+            properties:
+              kind: { type: string, enum: [telegram, email, webhook, slack] }
+              chat_id: { type: string, description: telegram }
+              to: { type: array, items: { type: string }, description: email recipients }
+              smtp: { type: string, description: "email: host:port" }
+              from: { type: string }
+              username: { type: string, description: email; with a secret holding the password }
+              secret: { type: string, description: "The name of a file in the secret store: the bot token (telegram), the SMTP password (email) or the URL (webhook, slack)" }
+        routes:
+          type: array
+          items:
+            type: object
+            required: [channels]
+            properties:
+              name: { type: string }
+              volcanoes: { type: array, items: { type: string } }
+              rules: { type: array, items: { type: string } }
+              severities: { type: array, items: { type: string, enum: [info, warning, critical] } }
+              transitions: { type: array, items: { type: string, enum: [firing, updated, acknowledged, resolved] } }
+              channels: { type: array, items: { type: string } }
+              escalate_after_s: { type: integer, minimum: 0, maximum: 604800 }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    EvaluationMode:
+      type: string
+      enum: [manual, automatic]
+    EvaluationStatus:
+      type: string
+      description: reviewed and final need the reviewer role to set, and lock the event against analysts.
+      enum: [preliminary, confirmed, reviewed, final, rejected]
+    ActivityLevel:
+      type: string
+      enum: [normal, waspada, siaga, awas]
+    EventType:
+      type: object
+      properties:
+        code: { type: string, description: Upper case. Cannot change once created. }
+        name_en: { type: string }
+        name_id: { type: string }
+        color: { type: string }
+        observation: { type: string }
+        sort: { type: integer }
+        active: { type: boolean }
+    EventTypeInput:
+      type: object
+      description: On update, code may be omitted; if given it must equal the path code.
+      properties:
+        code: { type: string }
+        name_en: { type: string }
+        name_id: { type: string }
+        color: { type: string }
+        observation: { type: string }
+        sort: { type: integer }
+        active: { type: boolean, description: Defaults to true. }
+    TypeChange:
+      type: object
+      properties:
+        seq: { type: integer }
+        at: { type: string, format: date-time }
+        actor: { type: string }
+        action: { type: string, enum: [create, update, reorder, delete] }
+        code: { type: string, description: Empty for reorder. }
+        document: { type: object, description: The type (or the codes) after the change. }
+    Volcano:
+      type: object
+      description: A volcano the catalogue serves, with its magnitude, alert-rule and locator settings.
+      properties:
+        id: { type: string }
+        name: { type: string, description: "The volcano's full resource name, //registry.kaldera.io/volcanoes/<id>" }
+        display_name: { type: string }
+        timezone: { type: string, description: IANA zone; day bins and assessment periods follow it. }
+        magnitude:
+          type: object
+          properties:
+            streams: { type: array, items: { type: string }, description: Streams averaged for ML. }
+            types: { type: array, items: { type: string }, description: Event types given a magnitude and energy. }
+            ml_constant: { type: number }
+            pre_filter: { type: array, items: { type: number }, minItems: 4, maxItems: 4, description: Hz }
+            water_level: { type: number, description: dB }
+            order:
+              type: array
+              items: { type: string, pattern: "^[A-Za-z]{1,8}$" }
+              default: [ML, Md]
+              description: Magnitude types in order of preference, for the preferred magnitude and the statistics' default.
+            md:
+              type: object
+              additionalProperties: true
+              description: The duration magnitude's settings, served as configured; the magnitude application reads them.
+            wa:
+              type: object
+              description: "The analyst's ML from Wood-Anderson amplitudes: log10(A mm) + a·log10(R km) + b·R + c, R hypocentral. Defaults Hutton and Boore (1987)."
+              properties:
+                amplitude: { type: string, enum: [zero-to-peak, peak-to-peak], default: zero-to-peak }
+                a: { type: number, minimum: 0, maximum: 5, default: 1.11 }
+                b: { type: number, minimum: 0, maximum: 0.1, default: 0.00189 }
+                c: { type: number, minimum: -10, maximum: 10, default: 0.591 }
+                calibrated: { type: boolean }
+                note: { type: string, maxLength: 500 }
+        alerts:
+          type: object
+          properties:
+            webhook: { type: string, description: "Legacy per-volcano webhook, shown as scheme and host only (https://host/…): the full address is a credential." }
+            rules: { type: array, items: { $ref: "#/components/schemas/AlertRule" } }
+        location:
+          type: object
+          description: The locator's settings; absent when the volcano is not located.
+          properties:
+            summit:
+              type: object
+              properties:
+                lat: { type: number }
+                lon: { type: number }
+                elevation_m: { type: number }
+            vp_km_s: { type: number, description: The homogeneous model's P velocity. }
+            vp_vs: { type: number, description: The homogeneous model's Vp/Vs. }
+            radius_km: { type: number }
+            max_depth_km: { type: number }
+            method:
+              type: string
+              enum: [nonlinloc, homogeneous]
+              description: NonLinLoc in the layered model, or the homogeneous grid search. Absent means nonlinloc when a model is set.
+            model:
+              type: object
+              additionalProperties: true
+              description: >-
+                The layered velocity model, served as configured: name, version, layers (top_km below sea level,
+                negative above it; vp_km_s; vp_vs) and calibrated.
+            search: { type: object, additionalProperties: true, description: The locator's search settings, served as configured. }
+            corrections:
+              type: object
+              additionalProperties: true
+              description: Station corrections (enabled, path), served as configured.
+            relocation:
+              type: object
+              additionalProperties: true
+              description: Relative relocation settings (max_pair_km, min_cc, windows…), served as configured.
+            preference:
+              type: array
+              items: { type: string, enum: [manual, relocated, absolute, homogeneous] }
+              description: >-
+                Which origin is preferred, by kind: manual (evaluation mode manual), relocated (growclust-*, hypodd-*,
+                tomodd-*), absolute (nonlinloc-*), homogeneous (a method containing "homogeneous"). A manual origin
+                always comes first; the default is manual, relocated, absolute, homogeneous.
+            max_automatic_origins: { type: integer, minimum: 1, maximum: 1000, default: 20, description: "Automatic origins kept per event; manual, preferred and relocated ones are never pruned." }
+        picks:
+          type: object
+          properties:
+            retention_days: { type: integer, minimum: 1, maximum: 3650, default: 30, description: How long unassociated picks are kept. }
+            associator:
+              type: object
+              description: The travel-time grid associator that makes automatic events of unassociated picks.
+              properties:
+                enabled: { type: boolean, default: false, description: Needs location settings. }
+                min_stations: { type: integer, minimum: 2, maximum: 50, default: 3 }
+                min_p: { type: integer, minimum: 2, maximum: 50, default: 3 }
+                p_tolerance_s: { type: number, exclusiveMinimum: 0, maximum: 5, default: 0.5 }
+                s_tolerance_s: { type: number, exclusiveMinimum: 0, maximum: 10, default: 1 }
+                grid_km: { type: number, minimum: 0.1, maximum: 10, default: 1 }
+                window_s: { type: number, minimum: 5, maximum: 600, default: 30 }
+        moment_tensor:
+          type: object
+          description: Waveform moment-tensor inversion (the moment-tensor application).
+          properties:
+            enabled: { type: boolean, default: false, description: "Automatic runs for events of at least auto_min_magnitude with a preferred origin." }
+            auto_min_magnitude: { type: number, minimum: -2, maximum: 9, default: 2.5 }
+            stations: { type: array, items: { type: string }, description: "NET.STA among the volcano's; empty: every one within max_distance_km." }
+            channels: { type: string, default: "HH?" }
+            band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2, default: [0.05, 0.5] }
+            model: { type: string, description: "A location model by name; empty: location.model." }
+            inversion_type: { type: string, enum: [full, deviatoric, double_couple], default: deviatoric }
+            min_stations: { type: integer, minimum: 1, maximum: 50, default: 3 }
+            max_distance_km: { type: number, exclusiveMinimum: 0, maximum: 500, default: 50 }
+            max_time_shift_s: { type: number, minimum: 0, maximum: 10, default: 2 }
+            window_s: { type: number, minimum: 5, maximum: 600, default: 60 }
+        classification:
+          type: object
+          additionalProperties: true
+          description: The classifier's settings, served as configured; absent when none are set.
+        similarity:
+          type: object
+          description: >-
+            Waveform similarity (the similarity service): events cross-correlated on the reference stations in the band
+            and window given, linked at cc_threshold on at least min_stations, grouped into families; templates scanned
+            with a MAD-based threshold; an alarm when a family's rate jumps. Defaults are filled when saved.
+          properties:
+            enabled: { type: boolean }
+            stations: { type: array, items: { type: string }, description: "Reference stations (NET.STA), among the volcano's; default all of them." }
+            channel: { type: string, default: HHZ }
+            band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2, default: [2, 10] }
+            phase: { type: string, enum: [P, S], default: P, description: The pick the window is anchored on. }
+            pre_s: { type: number, minimum: 0, default: 0.5 }
+            post_s: { type: number, exclusiveMinimum: 0, default: 4, description: pre_s + post_s is at most 30 s. }
+            max_lag_s: { type: number, exclusiveMinimum: 0, maximum: 5, default: 0.5 }
+            cc_threshold: { type: number, minimum: 0.5, maximum: 0.99, default: 0.8 }
+            min_stations: { type: integer, minimum: 1, maximum: 50, default: 2 }
+            lookback_days: { type: integer, minimum: 1, maximum: 365, default: 30 }
+            match:
+              type: object
+              properties:
+                mad_multiplier: { type: number, minimum: 3, maximum: 30, default: 9 }
+                min_stations: { type: integer, minimum: 1, maximum: 50, description: Default min_stations. }
+                lag_s: { type: integer, minimum: 0, maximum: 3600, default: 120, description: How far behind now continuous scanning stays. }
+            alarm:
+              type: object
+              properties:
+                window_h: { type: integer, minimum: 1, maximum: 72, default: 6 }
+                baseline_days: { type: integer, minimum: 1, maximum: 90, default: 7 }
+                factor: { type: number, minimum: 1.5, maximum: 100, default: 4 }
+                min_events: { type: integer, minimum: 2, maximum: 1000, default: 5 }
+        asl:
+          type: object
+          description: >-
+            Amplitude source location and reduced displacement (the asl service): a grid search around
+            location.summit with surface- or body-wave spreading, attenuation Q and station site factors; DR per
+            station and minute. Needs location.summit when enabled or when DR is on. Defaults are filled when saved.
+          properties:
+            enabled: { type: boolean }
+            stations: { type: array, items: { type: string }, description: "NET.STA, among the volcano's; default all of them." }
+            channel: { type: string, default: HHZ }
+            band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2, default: [5, 10] }
+            window_s: { type: integer, minimum: 10, maximum: 600, default: 60 }
+            step_s: { type: integer, minimum: 10, maximum: 600, default: 60 }
+            lag_s: { type: integer, minimum: 0, maximum: 3600, default: 120 }
+            wave: { type: string, enum: [surface, body], default: surface }
+            q: { type: number, minimum: 5, maximum: 2000, default: 50 }
+            speed_km_s: { type: number, minimum: 0.1, maximum: 6, default: 1.5 }
+            min_stations: { type: integer, minimum: 3, maximum: 50, default: 4 }
+            site_factors: { type: object, additionalProperties: { type: number, minimum: 0.05, maximum: 20 }, description: Per NET.STA among the asl stations; default 1. }
+            grid:
+              type: object
+              description: At most 401 nodes per side.
+              properties:
+                half_width_km: { type: number, minimum: 0.5, maximum: 50, default: 6 }
+                spacing_m: { type: number, minimum: 10, maximum: 5000, default: 120 }
+            dr:
+              type: object
+              properties:
+                enabled: { type: boolean, default: true }
+                alarm_cm2: { type: number, minimum: 0, maximum: 10000, default: 0, description: 0 turns the alarm off. }
+                alarm_minutes: { type: integer, minimum: 1, maximum: 1440, default: 10 }
+        noise:
+          type: object
+          description: >-
+            Ambient-noise dv/v (the forecast service): daily cross-correlations of station pairs and autocorrelations
+            of single stations in the band, dv/v by stretching in the coda window against the reference days, over a
+            moving stack. Defaults are filled when saved.
+          properties:
+            enabled: { type: boolean, description: Needs at least one pair. }
+            pairs: { type: array, maxItems: 50, items: { type: string }, description: "NET.A-NET.B (cross-correlated) or NET.A (autocorrelated), among the volcano's stations." }
+            channel: { type: string, default: HHZ }
+            band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2, default: [0.5, 2], description: "0.05 <= low < high <= 10." }
+            max_lag_s: { type: number, minimum: 5, maximum: 300, default: 30 }
+            coda_s: { type: array, items: { type: number }, minItems: 2, maxItems: 2, default: [5, 25], description: Lag window measured; its end at most max_lag_s. }
+            stack_days: { type: integer, minimum: 1, maximum: 60, default: 5 }
+            reference_days: { type: integer, minimum: 0, maximum: 365, default: 0, description: "The first days stacked as the reference; 0 is every day." }
+            max_stretch: { type: number, minimum: 0.001, maximum: 0.1, default: 0.02 }
+            lookback_days: { type: integer, minimum: 1, maximum: 365, default: 30 }
+    Pick:
+      type: object
+      required: [sid, phase, time]
+      description: >-
+        A pick is a record of its own. In an event's input, a pick with the id of a stored pick of the catalogue and
+        volcano that it does not change (sid, phase, time, uncertainty, polarity, onset) is linked as it is; any other
+        becomes a new pick, and the old one stays.
+      properties:
+        id: { type: string, format: uuid }
+        method: { type: string, maxLength: 64, description: "The picker that made it (phasenet-…, stalta-v1); empty for an analyst." }
+        created_at: { type: string, format: date-time, readOnly: true }
+        used_by: { type: string, readOnly: true, description: "The event whose preferred origin uses it; empty for none." }
+        event_ids: { type: array, items: { type: string, format: uuid }, readOnly: true, description: "In GET /v1/picks: the live events that link it." }
+        sid: { type: string, description: "FDSN source identifier (FDSN:...), at most 64 characters" }
+        phase: { type: string, enum: [P, S, end] }
+        time: { type: string, format: date-time, description: Within 10 minutes before the event and its duration plus 10 minutes after. }
+        uncertainty_s: { type: number, minimum: 0, exclusiveMaximum: 60 }
+        probability: { type: number, minimum: 0, maximum: 1, description: A machine-learning picker's confidence. }
+        polarity: { type: string, enum: ["", up, down, uncertain] }
+        onset: { type: string, enum: ["", impulsive, emergent] }
+        mode: { $ref: "#/components/schemas/EvaluationMode", description: Defaults to the event's mode. }
+        author: { type: string, description: Set by the server to the caller. }
+    Amplitude:
+      type: object
+      required: [sid, type, value, unit, begin, end, method]
+      properties:
+        sid: { type: string, description: "FDSN source identifier (FDSN:...)" }
+        type: { type: string }
+        value: { type: number }
+        unit: { type: string }
+        begin: { type: string, format: date-time }
+        end: { type: string, format: date-time, description: Not before begin. }
+        period_s: { type: number }
+        snr: { type: number }
+        method: { type: string }
+        evaluation_mode: { type: string, enum: [manual, automatic], description: "manual: an analyst's (AML or END), kept when the magnitude application measures again." }
+        magnitude_type: { type: string, description: The magnitude this amplitude gives. }
+        station_magnitude: { type: number, minimum: -3, maximum: 10 }
+        excluded: { type: boolean, description: Left out of the event's magnitude. }
+        author: { type: string }
+        origin_id: { type: string, description: "The origin it was measured for; empty without one." }
+    Arrival:
+      type: object
+      description: One pick's use in an origin; written with pick_id, or sid and phase of one of the event's picks.
+      properties:
+        pick_id: { type: string, format: uuid }
+        sid: { type: string }
+        phase: { type: string, enum: [P, S, end] }
+        residual_s: { type: number, minimum: -1000, maximum: 1000 }
+        distance_km: { type: number, minimum: 0 }
+        azimuth_deg: { type: number }
+        weight: { type: number, minimum: 0 }
+    Origin:
+      type: object
+      description: A hypocentre.
+      properties:
+        id: { type: string, readOnly: true }
+        method: { type: string, maxLength: 64 }
+        time: { type: string, format: date-time }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        depth_km: { type: number, minimum: -10, maximum: 800, description: Below sea level; negative is above it. }
+        depth_type: { type: string, enum: [from location, operator assigned], default: from location }
+        semi_major_km: { type: [number, "null"], minimum: 0, maximum: 1000 }
+        semi_minor_km: { type: [number, "null"], minimum: 0, maximum: 1000 }
+        azimuth_deg: { type: [number, "null"], minimum: 0, maximum: 360 }
+        depth_uncertainty_km: { type: [number, "null"], minimum: 0, maximum: 1000 }
+        time_uncertainty_s: { type: [number, "null"], minimum: 0, maximum: 1000 }
+        rms_s: { type: [number, "null"], minimum: 0, maximum: 1000 }
+        azimuthal_gap_deg: { type: [number, "null"], minimum: 0, maximum: 360 }
+        used_phase_count: { type: integer }
+        used_station_count: { type: integer }
+        min_distance_km: { type: [number, "null"], minimum: 0, maximum: 1000 }
+        earth_model: { type: string, maxLength: 128 }
+        evaluation_mode: { $ref: "#/components/schemas/EvaluationMode", description: Defaults to automatic. }
+        evaluation_status: { $ref: "#/components/schemas/EvaluationStatus", description: Defaults to preliminary. }
+        author: { type: string, readOnly: true }
+        created_at: { type: string, format: date-time, readOnly: true }
+        based_on_version: { type: integer, readOnly: true }
+        options:
+          type: object
+          description: >-
+            On an analyst's (manual) origin only, up to 16 KiB: what it was located with, as the locator's
+            LocateResult.options (model, depth_km, weights).
+        arrivals: { type: array, items: { $ref: "#/components/schemas/Arrival" } }
+        kind: { type: string, enum: [manual, relocated, absolute, homogeneous, other], readOnly: true }
+        preferred: { type: boolean, readOnly: true }
+    PicksInput:
+      type: object
+      required: [volcano, picks]
+      properties:
+        catalogue: { type: string, default: main }
+        volcano: { type: string }
+        picks: { type: array, minItems: 1, maxItems: 500, items: { $ref: "#/components/schemas/Pick" } }
+    Preference:
+      type: object
+      description: "One of origin_id (PUT preferred-origin) or moment_tensor_id (PUT preferred-moment-tensor); empty returns to the default."
+      properties:
+        origin_id: { type: string }
+        moment_tensor_id: { type: string }
+    NodalPlane:
+      type: object
+      properties:
+        strike: { type: number, minimum: 0, maximum: 360 }
+        dip: { type: number, minimum: 0, maximum: 90 }
+        rake: { type: number, minimum: -180, maximum: 180 }
+    PrincipalAxis:
+      type: object
+      properties:
+        trend: { type: number, minimum: 0, maximum: 360 }
+        plunge: { type: number, minimum: 0, maximum: 90 }
+        length: { type: number, description: N·m. }
+    FocalMechanism:
+      type: object
+      description: An analyst's double couple from P first motions.
+      properties:
+        nodal_plane_1: { $ref: "#/components/schemas/NodalPlane" }
+        nodal_plane_2: { $ref: "#/components/schemas/NodalPlane" }
+        preferred_plane: { type: integer, minimum: 0, maximum: 2 }
+        p_axis: { type: ["object", "null"], properties: { trend: { type: number }, plunge: { type: number } } }
+        t_axis: { type: ["object", "null"], properties: { trend: { type: number }, plunge: { type: number } } }
+        station_polarity_count: { type: integer, minimum: 3, maximum: 500 }
+        misfit: { type: number, minimum: 0, maximum: 1 }
+        station_distribution_ratio: { type: [number, "null"], minimum: 0, maximum: 1 }
+        azimuthal_gap_deg: { type: [number, "null"], minimum: 0, maximum: 360 }
+        plane_uncertainty_deg: { type: [number, "null"], minimum: 0, maximum: 180 }
+        quality: { type: string, enum: ["", A, B, C, D] }
+        method: { type: string, maxLength: 64 }
+        origin_method: { type: string, maxLength: 64 }
+        evaluation_mode: { type: string, readOnly: true }
+        author: { type: string, readOnly: true }
+        created_at: { type: string, format: date-time, readOnly: true }
+    MechanismReview:
+      type: object
+      required: [based_on_version]
+      properties:
+        based_on_version: { type: integer }
+        mechanism:
+          description: The mechanism; null clears it.
+          oneOf:
+            - { $ref: "#/components/schemas/FocalMechanism" }
+            - { type: "null" }
+    MomentTensor:
+      type: object
+      description: >-
+        A moment tensor from waveform inversion, for an origin of the event. Components times scale are N·m in the r
+        (up), t (south), p (east) system. double_couple, clvd and iso are signed fractions with |iso| + |clvd| +
+        double_couple = 1; the nodal planes and axes are the best double couple's.
+      required: [tensor, scalar_moment_nm, mw, double_couple, clvd, iso, nodal_plane_1, nodal_plane_2, stations, band_hz, inversion_type, method]
+      properties:
+        id: { type: string, readOnly: true }
+        origin_id: { type: string, description: One of the event's origins. }
+        tensor:
+          type: object
+          properties: { mrr: { type: number }, mtt: { type: number }, mpp: { type: number }, mrt: { type: number }, mrp: { type: number }, mtp: { type: number } }
+        scale: { type: number, exclusiveMinimum: 0, default: 1 }
+        units: { type: string, enum: ["N·m"], default: "N·m" }
+        scalar_moment_nm: { type: number, minimum: 0 }
+        mw: { type: number, minimum: -3, maximum: 10 }
+        double_couple: { type: number, minimum: 0, maximum: 1 }
+        clvd: { type: number, minimum: -1, maximum: 1 }
+        iso: { type: number, minimum: -1, maximum: 1 }
+        nodal_plane_1: { $ref: "#/components/schemas/NodalPlane" }
+        nodal_plane_2: { $ref: "#/components/schemas/NodalPlane" }
+        p_axis: { $ref: "#/components/schemas/PrincipalAxis" }
+        t_axis: { $ref: "#/components/schemas/PrincipalAxis" }
+        n_axis: { $ref: "#/components/schemas/PrincipalAxis" }
+        variance_reduction: { type: number, maximum: 100, description: Percent. }
+        misfit: { type: number, minimum: 0 }
+        stations:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            properties:
+              sid: { type: string }
+              components: { type: string, description: A subset of ZRT. }
+              variance_reduction: { type: number, maximum: 100 }
+              distance_km: { type: number }
+              azimuth_deg: { type: number }
+              time_shift_s: { type: number }
+              weight: { type: number }
+        band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        greens_function_model: { type: string, maxLength: 128 }
+        inversion_type: { type: string, enum: [full, deviatoric, double_couple] }
+        source_time_function:
+          type: object
+          properties:
+            type: { type: string, enum: [triangle, box car, trapezoid, unknown] }
+            duration_s: { type: number, minimum: 0 }
+            rise_time_s: { type: number }
+        uncertainty:
+          type: object
+          properties:
+            mw: { type: number }
+            components: { type: array, items: { type: number }, minItems: 6, maxItems: 6 }
+            dc: { type: number }
+        run_id: { type: string, description: The moment-tensor service's run, which holds the waveform fits. }
+        method: { type: string, maxLength: 64 }
+        evaluation_mode: { $ref: "#/components/schemas/EvaluationMode" }
+        evaluation_status: { $ref: "#/components/schemas/EvaluationStatus" }
+        author: { type: string, readOnly: true }
+        created_at: { type: string, format: date-time, readOnly: true }
+    RelocationOptions:
+      type: object
+      properties:
+        cc: { type: boolean, description: Refine differential times by waveform cross-correlation. }
+        max_pair_km: { type: number, description: "0.1 to 20 km; 0 for the volcano's relocation.max_pair_km." }
+        model: { type: string, description: "A layered model of the volcano by name; empty for its own." }
+    RelocationSelection:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [lasso, range, family, list] }
+        label: { type: string, maxLength: 200 }
+        family: { type: string, maxLength: 128, description: The similarity family's id. }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        polygon:
+          type: array
+          maxItems: 500
+          description: A lasso's corners, km east and north of the summit; at least 3.
+          items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+    RelocationPoint:
+      type: object
+      properties:
+        time: { type: string, format: date-time }
+        latitude: { type: number }
+        longitude: { type: number }
+        depth_km: { type: number }
+        method: { type: string }
+    RelocatedEvent:
+      type: object
+      required: [event_id, based_on_version]
+      properties:
+        event_id: { type: string, format: uuid }
+        based_on_version: { type: integer, description: The event version the run read; accepting writes for it. }
+        before: { $ref: "#/components/schemas/RelocationPoint" }
+        origin: { $ref: "#/components/schemas/Origin" }
+        cluster: { type: integer }
+        diff_times: { type: integer }
+        rms_p_s: { type: [number, "null"] }
+        rms_s_s: { type: [number, "null"] }
+        skipped: { type: string, enum: [no_origin, not_clustered, missing], description: Why it has no relocated origin. }
+    RelocationSummary:
+      type: object
+      properties:
+        events: { type: integer }
+        pairs: { type: integer }
+        catalogue_dt: { type: integer }
+        cc_dt: { type: integer }
+        clusters: { type: integer }
+        relocated: { type: integer }
+        method: { type: string }
+    RelocationRun:
+      type: object
+      properties:
+        name: { type: string, description: "//events.kaldera.io/catalogues/{catalogue}/relocations/{id}" }
+        id: { type: string, format: uuid }
+        catalogue: { type: string }
+        volcano: { type: string }
+        status: { type: string, enum: [queued, running, done, failed, accepted, discarded] }
+        options: { $ref: "#/components/schemas/RelocationOptions" }
+        selection: { $ref: "#/components/schemas/RelocationSelection" }
+        event_count: { type: integer }
+        event_ids: { type: array, items: { type: string, format: uuid }, description: On GET of one run. }
+        stage: { type: string, enum: ["", events, waveforms, correlating, relocating] }
+        progress_done: { type: integer }
+        progress_total: { type: integer }
+        summary: { oneOf: [{ $ref: "#/components/schemas/RelocationSummary" }, { type: "null" }] }
+        results: { type: array, items: { $ref: "#/components/schemas/RelocatedEvent" }, description: On GET of one run. }
+        error: { type: string }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        decided_by: { type: string }
+        decided_at: { type: [string, "null"], format: date-time }
+        accepted:
+          type: [object, "null"]
+          properties:
+            written: { type: integer }
+            skipped:
+              type: array
+              items:
+                type: object
+                properties:
+                  event_id: { type: string, format: uuid }
+                  reason: { type: string, enum: [changed, deleted] }
+    Event:
+      type: object
+      properties:
+        name: { type: string, description: "//events.kaldera.io/catalogues/{catalogue}/events/{id}" }
+        id: { type: string, format: uuid }
+        catalogue: { type: string, description: The catalogue it belongs to; an event never moves to another. }
+        volcano: { type: string }
+        time: { type: string, format: date-time }
+        duration_s: { type: number }
+        type: { type: string, description: An event type code. }
+        certainty: { type: string, enum: [known, suspected] }
+        evaluation_mode: { $ref: "#/components/schemas/EvaluationMode" }
+        evaluation_status: { $ref: "#/components/schemas/EvaluationStatus" }
+        first_station: { type: string }
+        note: { type: string }
+        method: { type: string }
+        author: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        version: { type: integer }
+        deleted_at: { type: string, format: date-time, description: Present only on a deleted event. }
+        magnitude: { type: [number, "null"] }
+        magnitude_type: { type: string }
+        magnitude_method: { type: string }
+        energy_j: { type: [number, "null"] }
+        energy_method: { type: string }
+        measured_at: { type: [string, "null"], format: date-time }
+        picks: { type: array, items: { $ref: "#/components/schemas/Pick" } }
+        amplitudes: { type: array, items: { $ref: "#/components/schemas/Amplitude" } }
+        origin:
+          description: The preferred hypocentre (see the volcano's location.preference), or null.
+          oneOf:
+            - { $ref: "#/components/schemas/Origin" }
+            - { type: "null" }
+        origins:
+          type: array
+          description: Every origin of the event, the preferred one first (the same id as origin), then newest first.
+          items: { $ref: "#/components/schemas/Origin" }
+        preferred_origin_id: { type: string, description: "Empty without origins." }
+        preferred_origin_by: { type: string, description: "Empty when the rule chose it; else the reviewer who did." }
+        magnitude_origin_id: { type: string, description: "The origin the preferred magnitude was computed on; when it differs from preferred_origin_id the magnitude is based on an older origin." }
+        focal_mechanism:
+          oneOf:
+            - { $ref: "#/components/schemas/FocalMechanism" }
+            - { type: "null" }
+        moment_tensor:
+          description: The preferred moment tensor, or null.
+          oneOf:
+            - { $ref: "#/components/schemas/MomentTensor" }
+            - { type: "null" }
+        moment_tensors: { type: array, items: { $ref: "#/components/schemas/MomentTensor" }, description: The preferred first, then newest first. }
+        preferred_moment_tensor_id: { type: string }
+        preferred_moment_tensor_by: { type: string }
+        magnitudes:
+          type: array
+          items: { $ref: "#/components/schemas/MagnitudeEntry" }
+          description: Every magnitude computed for the event; magnitude, magnitude_type and magnitude_method are the preferred one.
+        classification:
+          description: The classifier's suggested type, or null until classified. The type itself stays the analyst's.
+          oneOf:
+            - { $ref: "#/components/schemas/Classification" }
+            - { type: "null" }
+        derived_from:
+          description: The event this one was copied or proposed from, or null.
+          oneOf:
+            - { $ref: "#/components/schemas/DerivedFrom" }
+            - { type: "null" }
+        source:
+          description: An imported event's place in another agency's catalogue, or null.
+          oneOf:
+            - { $ref: "#/components/schemas/Source" }
+            - { type: "null" }
+    Source:
+      type: object
+      required: [agency, public_id, author, quakeml_type, uri, imported_at, imported_by]
+      properties:
+        agency: { type: string, maxLength: 64 }
+        public_id: { type: string, maxLength: 500, description: The event's QuakeML resource identifier at the source. }
+        author: { type: string }
+        quakeml_type: { type: string, description: The source's QuakeML event type, kept in exports. }
+        uri: { type: string, description: The query URL or file name it was read from. }
+        imported_at: { type: string, format: date-time }
+        imported_by: { type: string }
+    ExternalSource:
+      type: object
+      required: [agency]
+      properties:
+        agency: { type: string, minLength: 1, maxLength: 64 }
+        fdsnws:
+          type: string
+          format: uri
+          description: Base URL of the agency's FDSN event service (the service is at /fdsnws/event/1/); empty when documents are uploaded.
+        description: { type: string, maxLength: 1000 }
+    MatchTolerance:
+      type: object
+      required: [time_s, distance_km, magnitude]
+      properties:
+        time_s: { type: number, exclusiveMinimum: 0, maximum: 300, default: 10 }
+        distance_km: { type: number, exclusiveMinimum: 0, maximum: 1000, default: 30 }
+        magnitude: { type: number, exclusiveMinimum: 0, maximum: 5, default: 1 }
+    MatchPair:
+      type: object
+      required: [left, right, dt_s, distance_km, dmag]
+      properties:
+        left: { type: string, description: "The left event's id (an incoming event's, once stored)." }
+        right: { type: string, format: uuid }
+        dt_s:
+          type: number
+          description: >-
+            Left's origin time minus right's; when right has no origin, left's predicted P arrival at the volcano's
+            summit (6 km/s) minus right's time.
+        distance_km: { type: [number, "null"], description: Epicentral distance; null when either has no origin. }
+        dmag: { type: [number, "null"], description: Left minus right; null when either has no magnitude. }
+    EventPoint:
+      type: object
+      required: [id, time, type, latitude, longitude, depth_km, magnitude, magnitude_type]
+      properties:
+        id: { type: string }
+        time: { type: string, format: date-time, description: The preferred origin's time, else the event's. }
+        type: { type: string }
+        latitude: { type: [number, "null"] }
+        longitude: { type: [number, "null"] }
+        depth_km: { type: [number, "null"] }
+        magnitude: { type: [number, "null"] }
+        magnitude_type: { type: string }
+    ImportRequest:
+      type: object
+      required: [volcano, type]
+      properties:
+        quakeml: { type: string, description: "A QuakeML 1.2 document (up to 32 MiB); give this or fetch." }
+        file_name: { type: string, description: The uploaded document's name, recorded as each event's source uri. }
+        fetch:
+          type: object
+          description: A query of the catalogue's source FDSN event service.
+          required: [start, end]
+          properties:
+            start: { type: string, format: date-time }
+            end: { type: string, format: date-time, description: At most a year after start. }
+            latitude: { type: number, description: Default the volcano's summit. }
+            longitude: { type: number }
+            max_radius_km: { type: number, exclusiveMinimum: 0, maximum: 2000, default: 150 }
+            min_magnitude: { type: number }
+            include_arrivals: { type: boolean, default: false }
+        volcano: { type: string, description: The volcano the events are filed under; the catalogue must cover it. }
+        type: { type: string, description: An active event type given to every imported event; the source's QuakeML type is kept. }
+        compare_with: { type: string, default: main, description: The catalogue the plan matches against; needs reading it. }
+        match: { $ref: "#/components/schemas/MatchTolerance" }
+        dry_run: { type: boolean, default: false, description: Plan only; nothing is stored. }
+    ImportPlan:
+      type: object
+      required: [catalogue, compare_with, volcano, type, uri, match, start, end, counts, events, local, applied]
+      properties:
+        catalogue: { type: string }
+        compare_with: { type: string }
+        volcano: { type: string }
+        type: { type: string }
+        uri: { type: string }
+        match: { $ref: "#/components/schemas/MatchTolerance" }
+        start: { type: [string, "null"], format: date-time, description: The earliest incoming origin time. }
+        end: { type: [string, "null"], format: date-time }
+        counts:
+          type: object
+          required: [incoming, new, updated, unchanged, skipped, matched, local_only]
+          properties:
+            incoming: { type: integer }
+            new: { type: integer }
+            updated: { type: integer }
+            unchanged: { type: integer }
+            skipped: { type: integer }
+            matched: { type: integer }
+            local_only: { type: integer }
+        events:
+          type: array
+          items:
+            allOf:
+              - { $ref: "#/components/schemas/EventPoint" }
+              - type: object
+                required: [public_id, agency, action, match]
+                properties:
+                  public_id: { type: string }
+                  agency: { type: string }
+                  action: { type: string, enum: [new, update, unchanged, skip] }
+                  reason: { type: string, description: Why an event is skipped (no origin, a bad value, twice in the document). }
+                  existing: { type: string, format: uuid, description: The external catalogue's event it updates. }
+                  match:
+                    oneOf:
+                      - { $ref: "#/components/schemas/MatchPair" }
+                      - { type: "null" }
+        local:
+          type: array
+          items: { $ref: "#/components/schemas/EventPoint" }
+          description: The compared catalogue's events from ten minutes before the first incoming event to ten after the last.
+        applied: { type: boolean }
+    Matching:
+      type: object
+      required: [catalogue, with, volcano, start, end, match, counts, left, right, pairs, summary]
+      properties:
+        catalogue: { type: string }
+        with: { type: string }
+        volcano: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        match: { $ref: "#/components/schemas/MatchTolerance" }
+        counts:
+          type: object
+          required: [left, right, both, only_left, only_right]
+          properties:
+            left: { type: integer }
+            right: { type: integer }
+            both: { type: integer }
+            only_left: { type: integer }
+            only_right: { type: integer }
+        left: { type: array, items: { $ref: "#/components/schemas/EventPoint" } }
+        right: { type: array, items: { $ref: "#/components/schemas/EventPoint" } }
+        pairs: { type: array, items: { $ref: "#/components/schemas/MatchPair" } }
+        summary:
+          type: object
+          required: [median_dt_s, median_distance_km, median_dmag]
+          properties:
+            median_dt_s: { type: [number, "null"] }
+            median_distance_km: { type: [number, "null"] }
+            median_dmag: { type: [number, "null"] }
+    DerivedFrom:
+      type: object
+      required: [catalogue, event, version]
+      properties:
+        catalogue: { type: string }
+        event: { type: string, format: uuid }
+        version: { type: integer, description: The source's version when it was copied. }
+    Member:
+      type: object
+      required: [kind, id, role]
+      properties:
+        kind: { type: string, enum: [user, group] }
+        id: { type: string, maxLength: 128, description: "A user's sign-in id, or an IAM group id." }
+        role: { type: string, enum: [viewer, analyst, reviewer, owner] }
+        expires_at: { type: string, format: date-time, description: When the role ends; left out, it does not. }
+    CatalogueSettings:
+      type: object
+      properties:
+        automatic:
+          type: array
+          items: { type: string, enum: [measure, locate, classify] }
+          description: The automatic applications that work in this catalogue. Ignored for main, where all do; none in an external one.
+        source:
+          $ref: "#/components/schemas/ExternalSource"
+          description: An external catalogue's agency; required for one, refused for others.
+        match:
+          $ref: "#/components/schemas/MatchTolerance"
+          description: An external catalogue's matching tolerances; the defaults when left out.
+    Catalogue:
+      type: object
+      properties:
+        name: { type: string, description: "//events.kaldera.io/catalogues/{id}" }
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,62}$" }
+        display_name: { type: string }
+        kind: { type: string, enum: [official, research, training, external] }
+        volcanoes: { type: array, items: { type: string }, description: The volcanoes it covers. }
+        description: { type: string }
+        visibility:
+          type: string
+          enum: [members, platform]
+          description: platform makes it readable by everyone signed in. Main is members.
+        settings: { $ref: "#/components/schemas/CatalogueSettings" }
+        archived_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string }
+        members:
+          type: array
+          items: { $ref: "#/components/schemas/Member" }
+          description: >-
+            The roles granted on the catalogue to users and groups, owners included. Shown only to its members (any
+            role, as a user or through a group) and those who own it; empty for a caller who reads it through
+            platform visibility or as an application.
+    CatalogueInput:
+      type: object
+      required: [display_name, kind]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,62}$", description: On create; generated when left out. Never changes. }
+        display_name: { type: string, maxLength: 200 }
+        kind:
+          type: string
+          enum: [official, research, training, external]
+          description: A new catalogue is research, training or external; main stays official. A catalogue never becomes, or stops being, external.
+        volcanoes:
+          type: array
+          items: { type: string }
+          description: Configured volcano IDs; empty or left out covers every volcano. Main's cannot change.
+        description: { type: string, maxLength: 4000 }
+        owner:
+          type: string
+          maxLength: 128
+          description: >-
+            On create only: the user (sign-in id) who owns it; default is the creator. Naming another needs
+            events.catalogues.createForOthers. Later, owners are members with the owner role.
+        visibility: { type: string, enum: [members, platform], default: members }
+        settings: { $ref: "#/components/schemas/CatalogueSettings" }
+        members:
+          type: array
+          maxItems: 500
+          items: { $ref: "#/components/schemas/Member" }
+          description: When given, replaces the members. Outside main, at least one keeps the owner role.
+    CopyFilter:
+      type: object
+      required: [start, end]
+      properties:
+        volcano: { type: string, description: Default is every volcano the target covers. }
+        types: { type: array, items: { type: string } }
+        statuses:
+          type: array
+          items: { $ref: "#/components/schemas/EvaluationStatus" }
+          description: Default is every status but rejected.
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+    Copy:
+      type: object
+      description: Either events, or from_catalogue with filter.
+      properties:
+        events: { type: array, maxItems: 5000, items: { type: string, format: uuid } }
+        from_catalogue: { type: string, description: Default is main. }
+        filter: { $ref: "#/components/schemas/CopyFilter" }
+    PickStats:
+      type: object
+      properties:
+        count: { type: integer }
+        median_s: { type: number, description: "Median of left minus right." }
+        median_abs_s: { type: number }
+        p90_abs_s: { type: number, description: 90th percentile of the absolute difference. }
+    Compare:
+      type: object
+      description: The catalogue (left) against another (right) over [start, end), events not deleted or rejected.
+      properties:
+        catalogue: { type: string }
+        with: { type: string }
+        volcanoes: { type: array, items: { type: string } }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        tolerance_s: { type: number }
+        counts:
+          type: object
+          properties:
+            left: { type: integer }
+            right: { type: integer }
+            both: { type: integer }
+            only_left: { type: integer }
+            only_right: { type: integer }
+        types:
+          type: object
+          description: The matched events' types, in the vocabulary's order.
+          properties:
+            labels: { type: array, items: { type: string } }
+            matrix: { type: array, items: { type: array, items: { type: integer } }, description: "matrix[left][right]" }
+            rows: { type: string }
+            columns: { type: string }
+        picks:
+          type: object
+          description: Per phase (P, S, end), over the picks of matched events on the same station (NET_STA) and phase.
+          additionalProperties: { $ref: "#/components/schemas/PickStats" }
+        matches:
+          type: array
+          items:
+            type: object
+            properties:
+              left: { type: string, format: uuid }
+              right: { type: string, format: uuid }
+              dt_s: { type: number, description: Left origin time minus right. }
+              left_type: { type: string }
+              right_type: { type: string }
+        only_left: { type: array, items: { type: string, format: uuid } }
+        only_right: { type: array, items: { type: string, format: uuid } }
+    MagnitudeEntry:
+      type: object
+      required: [type, value]
+      properties:
+        type: { type: string, pattern: "^[A-Za-z]{1,8}$", description: "For example ML or Md; once per event." }
+        value: { type: number, minimum: -3, maximum: 10 }
+        method: { type: string, maxLength: 64 }
+        station_count: { type: integer, minimum: 0 }
+        uncertainty: { type: [number, "null"], minimum: 0, maximum: 10 }
+        evaluation_mode: { type: string, enum: [manual, automatic], readOnly: true }
+        origin_id: { type: string, readOnly: true, description: "The origin it was computed on; empty without one." }
+    MagnitudeReview:
+      type: object
+      required: [based_on_version]
+      properties:
+        based_on_version: { type: integer, description: The event version the analyst measured. }
+        origin_id: { type: string, description: "The origin measured on (one of the event's); empty for an event without one." }
+        amplitudes:
+          type: array
+          maxItems: 500
+          items: { $ref: "#/components/schemas/Amplitude" }
+          description: AML (Wood-Anderson peak, mm) and END (coda end, s) amplitudes, once per stream and type.
+        magnitudes: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/MagnitudeEntry" } }
+        preferred: { type: string, description: "A type among magnitudes; empty for the volcano's magnitude.order." }
+    ClassificationInput:
+      type: object
+      required: [based_on_version, suggested_type, confidence, method]
+      properties:
+        based_on_version: { type: integer, description: The event version that was classified. }
+        suggested_type: { type: string, description: An active event type code. }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        probabilities:
+          type: object
+          maxProperties: 30
+          additionalProperties: { type: number, minimum: 0, maximum: 1 }
+          description: Per type code.
+        signal_class:
+          type: string
+          enum: ["", vt, lp, hybrid, vlp, tremor, rockfall, pyroclastic_flow, explosion, tectonic, noise]
+          description: The generic class in rules mode; empty in model mode.
+        features:
+          type: object
+          maxProperties: 40
+          propertyNames: { pattern: "^[a-z0-9_]{1,40}$" }
+          additionalProperties: { type: number }
+          description: The measures the suggestion was made from, finite numbers.
+        method: { type: string, enum: [rules, model] }
+        model: { type: string, maxLength: 128, description: The model's name in model mode. }
+    Classification:
+      allOf:
+        - { $ref: "#/components/schemas/ClassificationInput" }
+        - type: object
+          properties:
+            at: { type: string, format: date-time, description: When the suggestion was stored. }
+    EventInput:
+      type: object
+      required: [time, type]
+      properties:
+        catalogue:
+          type: string
+          description: On create, default main; it must cover the volcano. On update it may be left out or must be the event's.
+        volcano: { type: string, description: "Defaults to the only volcano on create, and to the event's volcano on update." }
+        time: { type: string, format: date-time }
+        duration_s: { type: number, minimum: 0, maximum: 21600 }
+        type: { type: string, description: An active event type code. }
+        certainty: { type: string, enum: [known, suspected], default: known }
+        evaluation_mode: { $ref: "#/components/schemas/EvaluationMode", description: Defaults to manual. }
+        evaluation_status:
+          $ref: "#/components/schemas/EvaluationStatus"
+          description: Defaults to confirmed (manual) or preliminary (automatic).
+        first_station: { type: string, maxLength: 64 }
+        note: { type: string, maxLength: 4000 }
+        method: { type: string, maxLength: 64 }
+        picks: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/Pick" }, description: At most one pick per sid and phase. }
+    Measurements:
+      type: object
+      required: [based_on_version]
+      properties:
+        based_on_version: { type: integer, description: The event version the measurements were made on. }
+        origin_id: { type: string, description: "The preferred origin they were computed on; empty when the event has none." }
+        amplitudes: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/Amplitude" } }
+        magnitude: { type: [number, "null"], description: Needs magnitude_type. }
+        magnitude_type: { type: string }
+        magnitude_method: { type: string }
+        energy_j: { type: [number, "null"], minimum: 0 }
+        energy_method: { type: string }
+        magnitudes:
+          type: array
+          maxItems: 10
+          items: { $ref: "#/components/schemas/MagnitudeEntry" }
+          description: |
+            Every magnitude computed on origin_id; they replace the application's earlier ones on that origin, and
+            those on other origins are kept. The event's preferred magnitude is chosen among its preferred origin's
+            (an analyst's first, then the volcano's magnitude.order), and its energy from that magnitude; magnitude,
+            magnitude_type, magnitude_method, energy_j and energy_method are ignored.
+    Location:
+      type: object
+      required: [based_on_version, origin]
+      properties:
+        based_on_version: { type: integer, description: The event version whose picks were located. }
+        origin: { $ref: "#/components/schemas/Origin" }
+        arrivals: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/Arrival" } }
+    Revision:
+      type: object
+      properties:
+        seq: { type: integer }
+        event_id: { type: string }
+        version: { type: integer }
+        at: { type: string, format: date-time }
+        actor: { type: string }
+        action: { type: string, enum: [create, update, delete, restore, measure, locate, classify, prefer, invert] }
+        document: { $ref: "#/components/schemas/Event", description: "The event after the change, with its catalogue." }
+    Seismicity:
+      type: object
+      properties:
+        volcano: { type: string }
+        timezone: { type: string }
+        bin: { type: string, enum: [day, hour] }
+        bins: { type: array, items: { type: string, format: date-time }, description: "Each bin's start, with the zone's offset" }
+        types: { type: array, items: { type: string } }
+        counts: { type: object, additionalProperties: { type: array, items: { type: integer } }, description: "Per type, one count per bin" }
+        energy_j: { type: object, additionalProperties: { type: array, items: { type: number } } }
+        total:
+          type: object
+          properties:
+            counts: { type: array, items: { type: integer } }
+            energy_j: { type: array, items: { type: number } }
+        largest:
+          description: The event with the largest magnitude in the window and filters, or null.
+          oneOf:
+            - type: object
+              properties:
+                id: { type: string }
+                time: { type: string, format: date-time }
+                type: { type: string }
+                magnitude: { type: number }
+                magnitude_type: { type: string }
+            - { type: "null" }
+        awaiting_review: { type: integer, description: "Automatic, preliminary events not yet looked at." }
+    Statistics:
+      type: object
+      description: |
+        Over the events of one magnitude type (an event counts with its magnitude of that type, or its preferred
+        magnitude when that is of the type). Magnitudes are binned at 0.1, rounding half up.
+      properties:
+        volcano: { type: string }
+        magnitude_type: { type: string }
+        count: { type: integer, description: Events with a magnitude of the type. }
+        fmd:
+          type: object
+          description: The frequency–magnitude distribution, one entry per 0.1 bin from the smallest to the largest.
+          properties:
+            bins: { type: array, items: { type: number } }
+            counts: { type: array, items: { type: integer } }
+            cumulative: { type: array, items: { type: integer }, description: Events at or above each bin. }
+        mc: { type: [number, "null"], description: "Magnitude of completeness: maximum curvature plus 0.2. Null without magnitudes." }
+        b: { type: [number, "null"], description: "Aki–Utsu maximum likelihood with the binning correction, over magnitudes at or above mc." }
+        b_uncertainty: { type: [number, "null"], description: Shi and Bolt. }
+        a: { type: [number, "null"], description: "log10(n_above_mc) + b·mc" }
+        n_above_mc: { type: integer }
+        reason: { type: string, description: "Why b is null (fewer than 50 events at or above mc, or no magnitudes); empty otherwise." }
+        b_series:
+          type: array
+          description: |
+            The b-value over windows of `window` events in time order, stepping `step` events, each window with its
+            own mc. A window with fewer than 20 events at or above its mc is left out.
+          items:
+            type: object
+            properties:
+              end: { type: string, format: date-time, description: The time of the window's last event. }
+              b: { type: number }
+              b_uncertainty: { type: number }
+              mc: { type: number }
+              n: { type: integer, description: Events at or above the window's mc. }
+        energy:
+          type: object
+          description: |
+            Cumulative seismic energy and Benioff strain (the sum of √E) per type, over every event with an energy
+            whatever its magnitude. Sampled at the times of those events, shared by every type; above 5000 events,
+            at evenly spaced ones and the last.
+          properties:
+            times: { type: array, items: { type: string, format: date-time } }
+            cumulative_j: { type: object, additionalProperties: { type: array, items: { type: number } } }
+            cumulative_benioff: { type: object, additionalProperties: { type: array, items: { type: number } } }
+    AlertRule:
+      type: object
+      properties:
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,62}$" }
+        display_name: { type: string, description: Defaults to the id. }
+        types: { type: array, items: { type: string } }
+        measure: { type: string, enum: [count, energy_j, magnitude_max] }
+        window_s: { type: integer, minimum: 60, maximum: 2678400 }
+        threshold: { type: number, exclusiveMinimum: 0 }
+        severity: { type: string, enum: [info, warning, critical] }
+        clear_s: { type: integer, minimum: 0 }
+    RuleStatus:
+      allOf:
+        - { $ref: "#/components/schemas/AlertRule" }
+        - type: object
+          properties:
+            value: { type: number }
+            ratio: { type: number, description: value / threshold }
+            state: { type: string, enum: [firing, ok] }
+            alert_id: { type: string, description: "The firing alert, when state is firing." }
+    Alert:
+      type: object
+      properties:
+        id: { type: string }
+        volcano: { type: string }
+        rule_id: { type: string }
+        name: { type: string, description: "//events.kaldera.io/alerts/{id}" }
+        display_name: { type: string, description: The rule's display name. }
+        severity: { type: string, enum: [info, warning, critical] }
+        measure: { type: string, enum: [count, energy_j, magnitude_max] }
+        types: { type: array, items: { type: string } }
+        window_s: { type: integer }
+        threshold: { type: number }
+        state: { type: string, enum: [firing, resolved] }
+        started_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        resolved_at: { type: [string, "null"], format: date-time }
+        value: { type: number }
+        peak: { type: number }
+        event_ids: { type: array, items: { type: string } }
+        acknowledged_by: { type: string }
+        acknowledged_at: { type: [string, "null"], format: date-time }
+    Delivery:
+      type: object
+      properties:
+        id: { type: integer }
+        alert_id: { type: string }
+        transition: { type: string, enum: [firing, updated, acknowledged, resolved] }
+        route: { type: string }
+        channel: { type: string }
+        kind: { type: string, enum: [telegram, email, webhook, slack] }
+        escalation: { type: boolean }
+        status: { type: string, enum: [pending, sent, failed] }
+        attempts: { type: integer }
+        last_error: { type: string }
+        created_at: { type: string, format: date-time }
+        sent_at: { type: [string, "null"], format: date-time }
+    AssessmentText:
+      type: object
+      description: The bilingual text (Indonesian and English) and the proposed level. Each text is trimmed and limited in length.
+      properties:
+        summary_id: { type: string }
+        summary_en: { type: string }
+        interpretation_id: { type: string }
+        interpretation_en: { type: string }
+        recommendations_id: { type: string }
+        recommendations_en: { type: string }
+        level:
+          oneOf:
+            - { $ref: "#/components/schemas/ActivityLevel" }
+            - { type: "null" }
+    Assessment:
+      allOf:
+        - { $ref: "#/components/schemas/AssessmentText" }
+        - type: object
+          properties:
+            name: { type: string, description: "//events.kaldera.io/assessments/{id}" }
+            id: { type: string }
+            volcano: { type: string }
+            kind: { type: string, enum: [daily, weekly, special] }
+            period_start: { type: string, format: date-time }
+            period_end: { type: string, format: date-time }
+            timezone: { type: string }
+            status: { type: string, enum: [draft, in_review, published, withdrawn] }
+            version: { type: integer }
+            author: { type: string }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+            level_before: { type: [string, "null"] }
+            reviewer: { type: string }
+            self_published: { type: boolean }
+            published_at: { type: [string, "null"], format: date-time }
+            withdrawn_at: { type: [string, "null"], format: date-time }
+            withdraw_reason: { type: string }
+            snapshot:
+              type: object
+              description: >-
+                The report's evidence (computed_at, bin, seismicity, totals, previous, hypocentres, alerts), frozen
+                when published. Only in GET /v1/assessments/{id} and transition responses.
+            transitions:
+              type: array
+              description: Only on a single assessment.
+              items:
+                type: object
+                properties:
+                  seq: { type: integer }
+                  at: { type: string, format: date-time }
+                  actor: { type: string }
+                  transition: { type: string }
+                  comment: { type: string }
+    LevelChange:
+      type: object
+      properties:
+        id: { type: integer }
+        volcano: { type: string }
+        level: { $ref: "#/components/schemas/ActivityLevel" }
+        previous: { type: [string, "null"] }
+        at: { type: string, format: date-time }
+        assessment_id: { type: string }
+        by: { type: string }
+    Hypocenter:
+      type: object
+      properties:
+        id: { type: string }
+        time: { type: string, format: date-time }
+        type: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        depth_km: { type: number }
+        magnitude: { type: [number, "null"] }
+        rms_s: { type: [number, "null"] }
+        semi_major_km: { type: [number, "null"] }
+        depth_uncertainty_km: { type: [number, "null"] }
+        method: { type: string, description: The origin's method. }
+        earth_model: { type: string }
+        evaluation_mode: { $ref: "#/components/schemas/EvaluationMode" }
+        created_at: { type: string, format: date-time, description: When the origin was computed (a relocation's run). }
+        preferred: { type: boolean, description: Whether this is the event's preferred origin. }
+paths:
+  /v1/event-types:
+    get:
+      operationId: listEventTypes
+      summary: The event-type vocabulary, in display order
+      x-permission: events.eventTypes.list
+      responses:
+        "200":
+          description: Types, active and inactive.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  types: { type: array, items: { $ref: "#/components/schemas/EventType" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createEventType
+      summary: Add a type
+      x-permission: events.eventTypes.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventTypeInput" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventType" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/event-types/usage:
+    get:
+      operationId: getEventTypeUsage
+      summary: Number of events per type
+      x-permission: events.eventTypes.list
+      responses:
+        "200":
+          description: Counts by type code.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  counts: { type: object, additionalProperties: { type: integer } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/event-types/changes:
+    get:
+      operationId: listEventTypeChanges
+      summary: Newest changes to the vocabulary, who and when
+      x-permission: events.eventTypes.list
+      parameters:
+        - name: limit
+          in: query
+          description: Out-of-range values fall back to 50.
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+      responses:
+        "200":
+          description: Changes, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  changes: { type: array, items: { $ref: "#/components/schemas/TypeChange" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/event-types/order:
+    put:
+      operationId: reorderEventTypes
+      summary: Set the display order
+      x-permission: events.eventTypes.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codes]
+              properties:
+                codes: { type: array, minItems: 1, items: { type: string } }
+      responses:
+        "200":
+          description: The types in their new order.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  types: { type: array, items: { $ref: "#/components/schemas/EventType" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/event-types/{code}:
+    put:
+      operationId: updateEventType
+      summary: Change everything but the code
+      x-permission: events.eventTypes.manage
+      parameters:
+        - $ref: "#/components/parameters/TypeCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventTypeInput" }
+      responses:
+        "200":
+          description: The type after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventType" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteEventType
+      summary: Remove an unused type
+      x-permission: events.eventTypes.manage
+      description: Refused with 409 while any event uses the type; deactivate it instead.
+      parameters:
+        - $ref: "#/components/parameters/TypeCode"
+      responses:
+        "204": { description: Removed. }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/catalogues:
+    get:
+      operationId: listCatalogues
+      summary: The catalogues the caller may read, main first
+      x-permission: events.catalogues.list
+      parameters:
+        - name: archived
+          in: query
+          description: true includes archived catalogues.
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Catalogues.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  catalogues: { type: array, items: { $ref: "#/components/schemas/Catalogue" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    post:
+      operationId: createCatalogue
+      summary: Create a research or training catalogue
+      x-permission: events.catalogues.create
+      description: The creator becomes its owner, unless owner names another.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CatalogueInput" }
+      responses:
+        "201":
+          description: Created.
+          headers:
+            Location:
+              description: /v1/catalogues/{id}
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Catalogue" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/catalogues/{id}:
+    parameters:
+      - $ref: "#/components/parameters/CatalogueId"
+    get:
+      operationId: getCatalogue
+      summary: One catalogue with its members
+      x-permission: events.catalogues.get
+      responses:
+        "200":
+          description: The catalogue.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Catalogue" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateCatalogue
+      summary: Change a catalogue
+      x-permission: events.catalogues.update
+      description: Main's display name, kind, visibility and volcanoes cannot change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CatalogueInput" }
+      responses:
+        "200":
+          description: The catalogue.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Catalogue" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/catalogues/{id}/archive:
+    post:
+      operationId: archiveCatalogue
+      summary: Archive a catalogue (not main); it stays readable
+      x-permission: events.catalogues.update
+      parameters:
+        - $ref: "#/components/parameters/CatalogueId"
+      responses:
+        "200":
+          description: The catalogue.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Catalogue" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/catalogues/{id}/restore:
+    post:
+      operationId: restoreCatalogue
+      summary: Undo an archive
+      x-permission: events.catalogues.update
+      parameters:
+        - $ref: "#/components/parameters/CatalogueId"
+      responses:
+        "200":
+          description: The catalogue.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Catalogue" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/catalogues/{id}/members:
+    put:
+      operationId: setCatalogueMembers
+      summary: Replace a catalogue's members
+      x-permission: events.catalogues.update
+      description: >-
+        Replaces the users' and groups' roles on the catalogue (roles granted to applications stay). Outside main,
+        at least one member keeps the owner role.
+      parameters:
+        - $ref: "#/components/parameters/CatalogueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [members]
+              properties:
+                members: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/Member" } }
+      responses:
+        "200":
+          description: The catalogue.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Catalogue" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/catalogues/{id}/copy:
+    post:
+      operationId: copyToCatalogue
+      summary: Copy events into a catalogue
+      x-permission: events.events.create
+      description: |
+        Needs creating events in the target (not main) and reading the sources. Each copy is a new event of
+        the caller, preliminary, with the source's window, type, certainty, picks, magnitudes and preferred origin,
+        and derived_from naming the source and its version. The sources are not changed. At most 5000 events per
+        call, all in one transaction; a larger selection gets 400.
+      parameters:
+        - $ref: "#/components/parameters/CatalogueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Copy" }
+      responses:
+        "201":
+          description: The new events' ids, in the sources' order (a selection's oldest first).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  created: { type: array, items: { type: string, format: uuid } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/catalogues/{id}/compare:
+    get:
+      operationId: compareCatalogues
+      summary: Compare a catalogue with another over a period
+      x-permission: events.catalogues.get
+      description: |
+        Events are matched when their origin times (the preferred origin's, else the event's) are within
+        tolerance_s and they share at least one station, nearest pairs first. Needs reading both. At most 20 000
+        events per side; more get 400.
+      parameters:
+        - $ref: "#/components/parameters/CatalogueId"
+        - name: with
+          in: query
+          description: The other catalogue. Default is main.
+          schema: { type: string, default: main }
+        - $ref: "#/components/parameters/Volcano"
+        - name: start
+          in: query
+          description: Default is seven days before end.
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          description: Default is now.
+          schema: { type: string, format: date-time }
+        - name: tolerance_s
+          in: query
+          schema: { type: number, exclusiveMinimum: 0, maximum: 60, default: 2 }
+      responses:
+        "200":
+          description: The comparison.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Compare" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/catalogues/{id}/match:
+    get:
+      operationId: matchCatalogues
+      summary: Match a catalogue's events with another's by origin time, distance and magnitude
+      x-permission: events.catalogues.get
+      description: |
+        For comparing an external catalogue with a local one (or any two): each pair is within every tolerance
+        that applies (distance when both are located, magnitude when both have one), best pairs first, each event
+        at most once. A right event without an origin is compared by its time with the left one's predicted P
+        arrival at the summit. Tolerances default to the catalogue's settings.match, else 10 s, 30 km and 1. Needs
+        reading both. At most 20 000 events per side.
+      parameters:
+        - $ref: "#/components/parameters/CatalogueId"
+        - name: with
+          in: query
+          schema: { type: string, default: main }
+        - $ref: "#/components/parameters/Volcano"
+        - name: start
+          in: query
+          description: Default is 30 days before end.
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          description: Default is now; at most a year after start.
+          schema: { type: string, format: date-time }
+        - { name: time_s, in: query, schema: { type: number, exclusiveMinimum: 0, maximum: 300 } }
+        - { name: distance_km, in: query, schema: { type: number, exclusiveMinimum: 0, maximum: 1000 } }
+        - { name: magnitude, in: query, schema: { type: number, exclusiveMinimum: 0, maximum: 5 } }
+      responses:
+        "200":
+          description: The matching.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Matching" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/catalogues/{id}/import:
+    post:
+      operationId: importEvents
+      summary: Import QuakeML into an external catalogue, or plan it
+      x-permission: events.catalogues.review
+      description: |
+        Reads a QuakeML 1.2 document (uploaded, or fetched from the catalogue's settings.source.fdsnws for a
+        period and a circle around the volcano) and plans each event: new, update (its source public id is in the
+        catalogue and something changed), unchanged, or skip (no origin, a bad value). Each event keeps its
+        preferred origin with the arrivals and picks it used, and its magnitudes, the preferred first, under the
+        given volcano and type. The plan also matches the incoming events with compare_with's events.
+        With dry_run nothing is stored; otherwise the plan is applied in one transaction (needs the reviewer role
+        on the external catalogue) and returned with applied true and the new events' ids. Fetching refuses
+        addresses on private networks. The body may be up to 33 MiB.
+      parameters:
+        - $ref: "#/components/parameters/CatalogueId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ImportRequest" }
+      responses:
+        "200":
+          description: The plan, applied unless dry_run.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportPlan" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /fdsnws/event/1/query:
+    get:
+      operationId: fdsnEventQuery
+      summary: FDSN event web service query
+      x-permission: events.catalogues.get
+      description: |
+        fdsnws-event 1.2 over a catalogue (catalog, default main), across the volcanoes it covers. Rejected and
+        deleted events are left out. Geographic and depth filters keep only located events; the radius is in
+        degrees from latitude/longitude. eventtype matches QuakeML event types or local type codes, with * and ?
+        wildcards. Without includeallorigins and includeallmagnitudes only the preferred ones are written; picks,
+        arrivals, amplitudes and station magnitudes need includearrivals. The window defaults to the last 30 days;
+        a window of more than 20 000 events gets 413. Errors are FDSN plain-text messages.
+      parameters:
+        - { name: starttime, in: query, schema: { type: string } }
+        - { name: endtime, in: query, schema: { type: string } }
+        - { name: minlatitude, in: query, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: maxlatitude, in: query, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: minlongitude, in: query, schema: { type: number, minimum: -180, maximum: 180 } }
+        - { name: maxlongitude, in: query, schema: { type: number, minimum: -180, maximum: 180 } }
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+        - { name: minradius, in: query, schema: { type: number, minimum: 0, maximum: 180 } }
+        - { name: maxradius, in: query, schema: { type: number, minimum: 0, maximum: 180 } }
+        - { name: mindepth, in: query, schema: { type: number } }
+        - { name: maxdepth, in: query, schema: { type: number } }
+        - { name: minmagnitude, in: query, schema: { type: number } }
+        - { name: maxmagnitude, in: query, schema: { type: number } }
+        - { name: magnitudetype, in: query, schema: { type: string } }
+        - { name: eventtype, in: query, schema: { type: string } }
+        - { name: includeallorigins, in: query, schema: { type: boolean, default: false } }
+        - { name: includeallmagnitudes, in: query, schema: { type: boolean, default: false } }
+        - { name: includearrivals, in: query, schema: { type: boolean, default: false } }
+        - { name: eventid, in: query, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 20000 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: orderby, in: query, schema: { type: string, enum: [time, time-asc, magnitude, magnitude-asc], default: time } }
+        - { name: catalog, in: query, schema: { type: string, default: main } }
+        - { name: contributor, in: query, schema: { type: string } }
+        - { name: updatedafter, in: query, schema: { type: string } }
+        - { name: format, in: query, schema: { type: string, enum: [xml, text], default: xml } }
+        - { name: nodata, in: query, schema: { type: integer, enum: [204, 404], default: 204 } }
+      responses:
+        "200":
+          description: QuakeML 1.2, or text with one line per event.
+          content:
+            application/xml: { schema: { type: string } }
+            text/plain: { schema: { type: string } }
+        "204": { description: No event matches. }
+        "400": { description: A bad parameter or an unknown catalog or event. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: Reading the catalog is not allowed. }
+        "404": { description: No event matches, with nodata=404. }
+        "413": { description: More than 20 000 events in the window. }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /fdsnws/event/1/catalogs:
+    get:
+      operationId: fdsnEventCatalogs
+      summary: The catalogues the caller may read, as FDSN catalogs
+      x-permission: events.catalogues.get
+      responses:
+        "200": { description: "XML list of catalog ids.", content: { application/xml: { schema: { type: string } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /fdsnws/event/1/contributors:
+    get:
+      operationId: fdsnEventContributors
+      summary: This catalogue's authority and the agencies of the external catalogues the caller may read
+      x-permission: events.catalogues.get
+      responses:
+        "200": { description: "XML list of contributors.", content: { application/xml: { schema: { type: string } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /fdsnws/event/1/version:
+    get:
+      operationId: fdsnEventVersion
+      summary: Service version
+      security: []
+      responses:
+        "200": { description: 'The version, 1.2.0.', content: { text/plain: { schema: { type: string } } } }
+  /fdsnws/event/1/application.wadl:
+    get:
+      operationId: fdsnEventWADL
+      summary: The service description
+      security: []
+      responses:
+        "200": { description: "WADL.", content: { application/xml: { schema: { type: string } } } }
+  /v1/volcanoes:
+    get:
+      operationId: listVolcanoes
+      summary: The volcanoes this catalogue serves, with their settings
+      x-permission: events.eventTypes.list
+      responses:
+        "200":
+          description: Volcanoes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  volcanoes: { type: array, items: { $ref: "#/components/schemas/Volcano" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/events:
+    get:
+      operationId: listEvents
+      summary: Events of a volcano in a window, newest first
+      x-permission: events.catalogues.get
+      description: |
+        Pages either by cursor (pass `next` from the previous page as `before`) or by number (offset, with
+        total=true for the count). offset is ignored when before is given.
+      parameters:
+        - $ref: "#/components/parameters/Catalogue"
+        - $ref: "#/components/parameters/Volcano"
+        - name: start
+          in: query
+          description: Default is seven days before end.
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          description: Default is one hour from now.
+          schema: { type: string, format: date-time }
+        - $ref: "#/components/parameters/TypeFilter"
+        - $ref: "#/components/parameters/StatusFilter"
+        - $ref: "#/components/parameters/ModeFilter"
+        - name: deleted
+          in: query
+          description: true includes deleted events.
+          schema: { type: boolean, default: false }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 5000, default: 200 }
+        - name: before
+          in: query
+          description: Cursor from a previous page's next.
+          schema: { type: string }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 1000000, default: 0 }
+        - name: total
+          in: query
+          description: true adds the number of matching events.
+          schema: { type: boolean, default: false }
+        - name: ids
+          in: query
+          description: Only these events, comma separated (at most 50). Without start and end, at any time.
+          schema: { type: string }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events: { type: array, items: { $ref: "#/components/schemas/Event" } }
+                  next: { type: string, description: Cursor of the next page; empty on the last page. }
+                  total: { type: integer, description: Only with total=true. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createEvent
+      summary: Pick a new event
+      x-permission: events.events.create
+      description: >-
+        Setting reviewed or final needs events.catalogues.review; so does rejecting, unless the event is
+        automatic.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventInput" }
+      responses:
+        "201":
+          description: Created.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Location:
+              description: /v1/events/{id}
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/events/stream:
+    get:
+      operationId: streamEventChanges
+      summary: Live changes as server-sent events
+      x-permission: events.catalogues.get
+      description: |
+        Starts with the comment `: connected` and sends `: ping` every 15 seconds. Each change is one message whose
+        `event:` names what changed and whose `data:` is the record after the change, as JSON:
+
+        - create, update, delete, restore, measure, locate, classify, prefer, invert: an Event
+        - alert: an Alert
+        - assessment: an Assessment
+        - level: a LevelChange
+
+        A client that falls too far behind is disconnected; it should reconnect and reload.
+      parameters:
+        - name: volcano
+          in: query
+          description: Only this volcano's changes. Default is every volcano.
+          schema: { type: string }
+        - name: catalogue
+          in: query
+          description: >-
+            Only this catalogue's changes; default main. `*` follows every catalogue the caller may read, checked for
+            each change. Alerts, assessments and levels are main's.
+          schema: { type: string, default: main }
+      responses:
+        "200":
+          description: An open event stream.
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/events/quakeml:
+    get:
+      operationId: exportEventsQuakeML
+      summary: The window's events as QuakeML 1.2
+      x-permission: events.catalogues.get
+      description: Oldest first, deleted events left out. At most 20 000 events; a larger selection gets 400.
+      parameters:
+        - $ref: "#/components/parameters/Catalogue"
+        - $ref: "#/components/parameters/Volcano"
+        - name: start
+          in: query
+          description: Default is seven days before end.
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          description: Default is now.
+          schema: { type: string, format: date-time }
+        - $ref: "#/components/parameters/TypeFilter"
+        - $ref: "#/components/parameters/StatusFilter"
+        - $ref: "#/components/parameters/ModeFilter"
+      responses:
+        "200":
+          description: A QuakeML document, served as an attachment named `<volcano>-<yyyymmdd>-<yyyymmdd>.xml`.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            application/xml:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/events/{id}:
+    get:
+      operationId: getEvent
+      summary: One event, deleted or not
+      x-permission: events.events.get
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { $ref: "#/components/responses/EventResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateEvent
+      summary: Replace an event's analyst fields
+      x-permission: events.events.update
+      description: >-
+        Needs events.events.update (an analyst's own event, any event in main) or events.events.review. Changing
+        a reviewed or final event, setting reviewed or final, and rejecting a manual event need
+        events.events.review.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventInput" }
+      responses:
+        "200": { $ref: "#/components/responses/EventResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "412": { $ref: "#/components/responses/EventPreconditionFailed" }
+    delete:
+      operationId: deleteEvent
+      summary: Mark an event deleted
+      x-permission: events.events.update
+      description: >-
+        Soft delete; the event can be restored. Needs events.events.update or events.events.review; deleting a
+        reviewed or final event needs events.events.review.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IfMatch"
+      responses:
+        "200": { $ref: "#/components/responses/EventResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "412": { $ref: "#/components/responses/EventPreconditionFailed" }
+  /v1/events/{id}/propose:
+    post:
+      operationId: proposeEvent
+      summary: Propose an event to main
+      x-permission: events.events.propose
+      description: |
+        The event must be outside main. Creates a preliminary manual event in main, authored by the caller,
+        with the event's window, type, picks, magnitudes and preferred origin, derived_from naming it, and the note
+        "proposed from <catalogue>" (and ": <note>" when given), for main's analysts to review. A version already
+        proposed (and not deleted in main) gets 409 with existing_id.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 3900 }
+      responses:
+        "201":
+          description: The new event in main.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Location:
+              description: /v1/events/{id}
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Already proposed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string }
+                  existing_id: { type: string, format: uuid }
+  /v1/events/{id}/restore:
+    post:
+      operationId: restoreEvent
+      summary: Undo a delete
+      x-permission: events.events.review
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200": { $ref: "#/components/responses/EventResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/events/{id}/measurements:
+    put:
+      operationId: setEventMeasurements
+      summary: Set amplitudes, magnitudes and energy
+      x-permission: events.events.measure
+      description: Refused with 409 when the event changed since based_on_version.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Measurements" }
+      responses:
+        "200":
+          description: The event after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/events/{id}/magnitude:
+    put:
+      operationId: reviewEventMagnitude
+      summary: Set an analyst's amplitudes and magnitudes
+      x-permission: events.events.update
+      description: |
+        Replaces the analyst's amplitudes and magnitudes (evaluation_mode manual) on origin_id, keeping the magnitude
+        application's and the analyst's on other origins. While any are set on the preferred origin, the preferred
+        magnitude is the analyst's (preferred, else the volcano's order) with its energy (GR-1956). When the preferred
+        origin changes they stay with the older origin. Empty lists clear them. A reviewed or
+        final event needs events.events.review. Recorded as a measure revision; the version does not change. Refused
+        with 409 when the event changed since based_on_version.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MagnitudeReview" }
+      responses:
+        "200":
+          description: The event after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/events/{id}/classification:
+    put:
+      operationId: setEventClassification
+      summary: Set the suggested type
+      x-permission: events.events.classify
+      description: |
+        Stores the classifier's suggestion for the event at based_on_version, recorded as a classify revision.
+        It changes neither the type nor the version. Refused with 409 when the event changed since based_on_version.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClassificationInput" }
+      responses:
+        "200":
+          description: The event with its classification.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/events/{id}/origin:
+    put:
+      operationId: setEventOrigin
+      summary: Write an origin
+      x-permission: events.events.locate
+      description: >-
+        Adds an origin; the event's earlier origins are kept. Arrivals refer to the event's picks by pick_id, or by sid
+        and phase. The preferred origin follows the rule (the newest manual origin, then the volcano's
+        location.preference kinds, newest first), unless a reviewer chose one. Refused with 409 when the event changed
+        since based_on_version. An analyst's origin (evaluation_mode manual, a method starting manual-, with its
+        options) needs events.events.update instead and becomes preferred (409 when another event's preferred origin
+        uses one of its picks); only it carries options.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Location" }
+      responses:
+        "200":
+          description: The event with its new origin.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/events/{id}/mechanism:
+    put:
+      operationId: reviewEventMechanism
+      summary: Set or clear the analyst's focal mechanism
+      x-permission: events.events.update
+      description: >-
+        Replaces the analyst's polarity focal mechanism for the event at based_on_version (null clears it). A reviewed
+        or final event needs events.events.review. Recorded as a measure revision; the version does not change.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MechanismReview" }
+      responses:
+        "200": { description: The event after the change., content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/events/{id}/preferred-origin:
+    put:
+      operationId: preferEventOrigin
+      summary: Choose the preferred origin
+      x-permission: events.events.review
+      description: >-
+        Makes one of the event's origins the preferred one (origin_id), or returns to the rule (empty). The choice
+        stays until a new manual origin or an accepted relocation. The preferred magnitude follows. Recorded as a
+        prefer revision; the version does not change. 409 when another event's preferred origin uses one of its picks.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Preference" }
+      responses:
+        "200": { description: The event after the change., content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/events/{id}/moment-tensors:
+    post:
+      operationId: addEventMomentTensor
+      summary: Add a moment tensor
+      x-permission: events.events.momentTensor
+      description: >-
+        Stores a moment tensor from waveform inversion (the moment-tensor application). It becomes the preferred one
+        unless a reviewer chose another. Recorded as an invert revision; the version does not change.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MomentTensor" }
+      responses:
+        "200": { description: The event with the moment tensor., content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/events/{id}/preferred-moment-tensor:
+    put:
+      operationId: preferEventMomentTensor
+      summary: Choose the preferred moment tensor
+      x-permission: events.events.review
+      description: Makes one of the event's moment tensors the preferred one (moment_tensor_id), or the newest (empty).
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Preference" }
+      responses:
+        "200": { description: The event after the change., content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/picks:
+    get:
+      operationId: listPicks
+      summary: List picks
+      x-permission: events.catalogues.get
+      description: >-
+        A volcano's picks in [start, end) (at most 2 days; default the last hour), oldest first, at most 20 000, each
+        with the live events that link it. state unassociated: those no live event links (kept for the volcano's
+        picks.retention_days).
+      parameters:
+        - $ref: "#/components/parameters/Catalogue"
+        - $ref: "#/components/parameters/Volcano"
+        - { name: start, in: query, schema: { type: string, format: date-time } }
+        - { name: end, in: query, schema: { type: string, format: date-time } }
+        - { name: state, in: query, schema: { type: string, enum: [all, unassociated, associated], default: all } }
+        - { name: sid, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: The picks.
+          content:
+            application/json:
+              schema: { type: object, properties: { picks: { type: array, items: { $ref: "#/components/schemas/Pick" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: addPicks
+      summary: Store picks
+      x-permission: events.events.create
+      description: A picker's picks, associated with an event or not (an event links them later by id).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PicksInput" }
+      responses:
+        "201":
+          description: The picks with their ids, in order.
+          content:
+            application/json:
+              schema: { type: object, properties: { picks: { type: array, items: { $ref: "#/components/schemas/Pick" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/events/{id}/revisions:
+    get:
+      operationId: listEventRevisions
+      summary: Every recorded change of an event, oldest first
+      x-permission: events.events.get
+      description: An unknown event has no revisions (an empty list); only a malformed id gets 404.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Revisions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  revisions: { type: array, items: { $ref: "#/components/schemas/Revision" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/events/{id}/quakeml:
+    get:
+      operationId: getEventQuakeML
+      summary: One event as QuakeML 1.2
+      x-permission: events.events.get
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: A QuakeML document, served as an attachment named `event-<id>.xml`.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            application/xml:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/seismicity:
+    get:
+      operationId: getSeismicity
+      summary: Event counts and energy per type, binned by day or hour in the volcano's zone
+      x-permission: events.catalogues.get
+      parameters:
+        - $ref: "#/components/parameters/Catalogue"
+        - $ref: "#/components/parameters/Volcano"
+        - name: start
+          in: query
+          description: Default is 30 days before end. Must be before end.
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          description: Default is now.
+          schema: { type: string, format: date-time }
+        - name: bin
+          in: query
+          schema: { type: string, enum: [day, hour], default: day }
+        - $ref: "#/components/parameters/TypeFilter"
+        - $ref: "#/components/parameters/StatusFilter"
+        - $ref: "#/components/parameters/ModeFilter"
+      responses:
+        "200":
+          description: Counts.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Seismicity" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/seismicity/statistics:
+    get:
+      operationId: getSeismicityStatistics
+      summary: Frequency–magnitude distribution, completeness, b-value over time, cumulative energy and strain
+      x-permission: events.catalogues.get
+      description: Over the events in [start, end) that are not deleted or rejected. At most 200 000 events; more get 400.
+      parameters:
+        - $ref: "#/components/parameters/Catalogue"
+        - $ref: "#/components/parameters/Volcano"
+        - name: start
+          in: query
+          description: Default is 30 days before end. Must be before end.
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          description: Default is now.
+          schema: { type: string, format: date-time }
+        - name: type
+          in: query
+          description: Event type codes; repeated, comma-separated, or both. Default is every type.
+          style: form
+          explode: true
+          schema: { type: array, items: { type: string } }
+        - name: magnitude_type
+          in: query
+          description: Default is the first of the volcano's magnitude.order.
+          schema: { type: string, pattern: "^[A-Za-z]{1,8}$" }
+        - name: window
+          in: query
+          description: Events per window of the b-value series.
+          schema: { type: integer, minimum: 20, maximum: 1000, default: 100 }
+        - name: step
+          in: query
+          description: Events between windows; at most window.
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 10 }
+      responses:
+        "200":
+          description: Statistics.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Statistics" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/hypocenters:
+    get:
+      operationId: listHypocenters
+      summary: Preferred origins of a volcano's events in a window, oldest first
+      x-permission: events.catalogues.get
+      parameters:
+        - $ref: "#/components/parameters/Catalogue"
+        - $ref: "#/components/parameters/Volcano"
+        - name: start
+          in: query
+          description: Default is 30 days before end.
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          description: Default is one hour from now.
+          schema: { type: string, format: date-time }
+        - $ref: "#/components/parameters/TypeFilter"
+        - $ref: "#/components/parameters/StatusFilter"
+        - name: origins
+          in: query
+          description: preferred (the default) gives one row per event; all gives one row per event and method.
+          schema: { type: string, enum: [preferred, all] }
+        - name: origin
+          in: query
+          description: >-
+            Only the best origin of one kind (manual, relocated, absolute, homogeneous) per event, leaving out events
+            without one; all is the same as origins=all.
+          schema: { type: string, enum: [preferred, all, manual, relocated, absolute, homogeneous] }
+      responses:
+        "200":
+          description: Located events.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rows: { type: array, items: { $ref: "#/components/schemas/Hypocenter" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/relocations:
+    post:
+      operationId: createRelocationRun
+      summary: Queue a relocation run over selected events of a volcano
+      x-permission: events.relocations.run
+      description: >-
+        2 to 2000 distinct events of the catalogue (main by default) and volcano, none deleted; the model must be one
+        of the volcano's layered models. At most 3 runs are queued or running per catalogue and volcano (409). The
+        locator claims the run, reports progress and posts relocated origins; nothing is written to the events until
+        the run is accepted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [volcano, events, selection]
+              properties:
+                catalogue: { type: string }
+                volcano: { type: string }
+                events: { type: array, minItems: 2, maxItems: 2000, items: { type: string, format: uuid } }
+                options: { $ref: "#/components/schemas/RelocationOptions" }
+                selection: { $ref: "#/components/schemas/RelocationSelection" }
+      responses:
+        "201":
+          description: The queued run.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RelocationRun" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    get:
+      operationId: listRelocationRuns
+      summary: A catalogue's relocation runs, newest first (50), without results
+      x-permission: events.catalogues.get
+      parameters:
+        - { name: catalogue, in: query, schema: { type: string } }
+        - { name: volcano, in: query, schema: { type: string } }
+        - { name: status, in: query, description: Comma-separated statuses., schema: { type: string } }
+      responses:
+        "200":
+          description: Runs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  runs: { type: array, items: { $ref: "#/components/schemas/RelocationRun" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/relocations/{id}:
+    get:
+      operationId: getRelocationRun
+      summary: One relocation run with its events and results
+      x-permission: events.catalogues.get
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The run.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RelocationRun" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/relocations/{id}/claim:
+    post:
+      operationId: claimRelocationRun
+      summary: The locator takes a queued run, or a running one not heard from for 10 minutes
+      x-permission: events.relocations.work
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The run, now running, with its events.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RelocationRun" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/relocations/{id}/progress:
+    put:
+      operationId: reportRelocationProgress
+      summary: The worker holding a run reports where it is
+      x-permission: events.relocations.work
+      description: 409 once the run was discarded or taken over; the worker then stops.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stage, done, total]
+              properties:
+                stage: { type: string, enum: [events, waveforms, correlating, relocating] }
+                done: { type: integer, minimum: 0 }
+                total: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: Recorded.
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { type: string }, stage: { type: string }, done: { type: integer }, total: { type: integer } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/relocations/{id}/result:
+    put:
+      operationId: finishRelocationRun
+      summary: The worker holding a run posts its outcome
+      x-permission: events.relocations.work
+      description: >-
+        done with the summary and a result per selected event (a relocated origin: method growclust-, hypodd- or
+        tomodd-, automatic, checked as PUT /v1/events/{id}/origin checks one), or failed with the error. Up to 16 MiB.
+        409 once the run was discarded or taken over.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [done, failed] }
+                error: { type: string }
+                summary: { $ref: "#/components/schemas/RelocationSummary" }
+                results: { type: array, items: { $ref: "#/components/schemas/RelocatedEvent" } }
+      responses:
+        "200":
+          description: Recorded.
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { type: string } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/relocations/{id}/{action}:
+    post:
+      operationId: decideRelocationRun
+      summary: Accept a done run (its origins become the relocated origins) or discard a run
+      x-permission: events.relocations.run
+      description: >-
+        accept (a done run): each relocated origin is written for the event version the run read, as reviewed, by
+        the reviewer, replacing the event's origin of that method; an event changed or deleted since is skipped and
+        listed in accepted.skipped. discard (queued, running, done or failed): the run ends and nothing is written.
+        409 from any other state.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: action, in: path, required: true, schema: { type: string, enum: [accept, discard] } }
+      responses:
+        "200":
+          description: The run, accepted or discarded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RelocationRun" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/alert-rules:
+    get:
+      operationId: listAlertRules
+      summary: A volcano's alert rules with their value now
+      x-permission: events.alerts.read
+      parameters:
+        - $ref: "#/components/parameters/Volcano"
+      responses:
+        "200":
+          description: Rules.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rules: { type: array, items: { $ref: "#/components/schemas/RuleStatus" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/alerts:
+    get:
+      operationId: listAlerts
+      summary: A volcano's alerts, newest first
+      x-permission: events.alerts.read
+      parameters:
+        - $ref: "#/components/parameters/Volcano"
+        - name: state
+          in: query
+          schema: { type: string, enum: [firing, resolved, all], default: all }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 100 }
+      responses:
+        "200":
+          description: Alerts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alerts: { type: array, items: { $ref: "#/components/schemas/Alert" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/alerts/{id}/acknowledge:
+    post:
+      operationId: acknowledgeAlert
+      summary: Acknowledge an alert
+      x-permission: events.alerts.acknowledge
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The alert after acknowledgement.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Alert" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/alerts/{id}/deliveries:
+    get:
+      operationId: listAlertDeliveries
+      summary: Notifications sent (or tried) for an alert
+      x-permission: events.alerts.read
+      description: escalation is true for a delivery sent because nobody acknowledged in time. Only a malformed id gets 404.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deliveries.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deliveries: { type: array, items: { $ref: "#/components/schemas/Delivery" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/alert-routing:
+    get:
+      operationId: getAlertRouting
+      summary: Notification channels and routes
+      x-permission: events.alerts.read
+      description: Channel targets are redacted to a scheme and host, a chat ID or recipient addresses.
+      responses:
+        "200":
+          description: The routing configuration.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  language: { type: string }
+                  channels:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        kind: { type: string, enum: [telegram, email, webhook, slack] }
+                        target: { type: string }
+                  routes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        volcanoes: { type: array, items: { type: string } }
+                        rules: { type: array, items: { type: string } }
+                        severities: { type: array, items: { type: string } }
+                        transitions: { type: array, items: { type: string, enum: [firing, updated, acknowledged, resolved] } }
+                        channels: { type: array, items: { type: string } }
+                        escalate_after_s: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/alert-routing/settings:
+    get:
+      operationId: listRoutingSettings
+      x-permission: events.routing.read
+      summary: The alert routing document (one scope, routing) with its version, who and when
+      description: >-
+        Channels name their secret (a bot token, an SMTP password or a webhook URL) as a file in the secret store; the
+        value is read when sending and is never stored, returned or logged.
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scopes: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/RoutingDocument" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/alert-routing/settings/export:
+    get:
+      operationId: exportRoutingSettings
+      x-permission: events.routing.read
+      summary: The routing as one file ({kind, exported_at, scopes}), to keep or import elsewhere
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+  /v1/alert-routing/settings/import:
+    post:
+      operationId: importRoutingSettings
+      x-permission: events.routing.update
+      summary: Read an export; a changed routing becomes a new version (dry_run=true only reports the diff)
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+        "400": { description: Not an export of this kind, or the document does not validate. }
+        "409": { description: The routing changed meanwhile. }
+  /v1/alert-routing/settings/{scope}:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string, enum: [routing] } }]
+    get:
+      operationId: getRoutingSettings
+      x-permission: events.routing.read
+      summary: The current routing document
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/RoutingDocument" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "404": { description: No routing yet. }
+    put:
+      operationId: putRoutingSettings
+      x-permission: events.routing.update
+      summary: Write the routing's next version on top of the version edited (0 for the first)
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [version, doc], properties: { version: { type: integer }, doc: { $ref: "#/components/schemas/RoutingDocument" }, note: { type: string } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/RoutingDocument" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "400": { description: The document does not validate. }
+        "409": { description: Someone saved another version first. }
+  /v1/alert-routing/settings/{scope}/history:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string, enum: [routing] } }]
+    get:
+      operationId: routingSettingsHistory
+      x-permission: events.routing.read
+      summary: The routing's versions, newest first, with who, when and why
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/RoutingDocument" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/alert-routing/settings/{scope}/rollback:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string, enum: [routing] } }]
+    post:
+      operationId: rollbackRoutingSettings
+      x-permission: events.routing.update
+      summary: Write an earlier version again as the next version
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/RoutingDocument" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "409": { description: Someone saved another version first. }
+  /v1/alert-routing/test:
+    post:
+      operationId: testAlertChannel
+      summary: Send a test notification through one channel
+      x-permission: events.alertRouting.test
+      description: A send failure is reported in the body with ok false, not as an HTTP error.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel]
+              properties:
+                channel: { type: string }
+      responses:
+        "200":
+          description: Whether the channel accepted the message.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  error: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/assessments:
+    get:
+      operationId: listAssessments
+      summary: Activity assessments of a volcano
+      x-permission: events.assessments.read
+      parameters:
+        - $ref: "#/components/parameters/Volcano"
+        - name: kind
+          in: query
+          schema: { type: string, enum: [daily, weekly, special] }
+        - name: status
+          in: query
+          description: Comma-separated statuses.
+          schema: { type: string }
+        - name: start
+          in: query
+          description: Only periods ending after this time.
+          schema: { type: string, format: date-time }
+        - name: end
+          in: query
+          description: Only periods starting before this time.
+          schema: { type: string, format: date-time }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  assessments: { type: array, items: { $ref: "#/components/schemas/Assessment" } }
+                  total: { type: integer }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createAssessment
+      summary: Start a draft report for a period
+      x-permission: events.assessments.write
+      description: >-
+        A daily period is one day, weekly seven days from period_start,
+        special runs to period_end inclusive. Dates are in the volcano's zone. 409 when a report for the period
+        exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, period_start]
+              properties:
+                volcano: { type: string }
+                kind: { type: string, enum: [daily, weekly, special] }
+                period_start: { type: string, format: date, description: YYYY-MM-DD }
+                period_end: { type: string, format: date, description: "YYYY-MM-DD, special only: the last day" }
+      responses:
+        "201":
+          description: Created.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Assessment" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: A report for this period already exists.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error, existing_id]
+                properties:
+                  error: { type: string }
+                  existing_id: { type: string }
+  /v1/assessments/{id}:
+    get:
+      operationId: getAssessment
+      summary: One assessment, with its snapshot and transitions
+      x-permission: events.assessments.read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AssessmentResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateAssessment
+      summary: Replace a draft's text and proposed level
+      x-permission: events.assessments.write
+      description: Only drafts can be edited.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AssessmentText" }
+      responses:
+        "200": { $ref: "#/components/responses/AssessmentResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "412": { $ref: "#/components/responses/AssessmentPreconditionFailed" }
+  /v1/assessments/{id}/{action}:
+    post:
+      operationId: moveAssessment
+      x-step-up: true
+      summary: Refresh the evidence or move the report through review
+      x-permission: events.assessments.write
+      description: |
+        - refresh: recompute the snapshot of a draft.
+        - submit: draft to in_review; the summary must be written.
+        - return: in_review to draft; needs a comment.
+        - publish: in_review to published; records a level change when the proposed level differs.
+        - withdraw: published to withdrawn; needs a comment.
+
+        Every action needs events.assessments.write; return, publish and withdraw also need
+        events.assessments.review. A report is published by someone other than its author, unless they hold
+        events.assessments.publishOwn. An unknown action gets 404.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: action
+          in: path
+          required: true
+          schema: { type: string, enum: [refresh, submit, return, publish, withdraw] }
+        - $ref: "#/components/parameters/IfMatch"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comment: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/AssessmentResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "412": { $ref: "#/components/responses/AssessmentPreconditionFailed" }
+  /v1/activity-levels:
+    get:
+      operationId: getActivityLevels
+      summary: A volcano's current activity level and its history
+      x-permission: events.assessments.read
+      parameters:
+        - $ref: "#/components/parameters/Volcano"
+      responses:
+        "200":
+          description: The current level (null before the first published level) and up to 500 changes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  current:
+                    oneOf:
+                      - type: object
+                        properties:
+                          level: { $ref: "#/components/schemas/ActivityLevel" }
+                          since: { type: string, format: date-time }
+                          assessment_id: { type: string }
+                          by: { type: string }
+                      - { type: "null" }
+                  history: { type: array, items: { $ref: "#/components/schemas/LevelChange" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings:
+    get:
+      operationId: listSettings
+      x-permission: events.settings.read
+      summary: 'Every scope''s current settings document: one document per volcano (scope: the volcano id): time zone, magnitude, location, classification, alert rules and the automatic applications'' tuning'
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scopes: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/settings/export:
+    get:
+      operationId: exportSettings
+      x-permission: events.settings.read
+      summary: Every document as one file ({kind, exported_at, scopes}), to keep or import elsewhere
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+  /v1/settings/import:
+    post:
+      operationId: importSettings
+      x-permission: events.settings.update
+      summary: Read an export; every changed scope becomes a new version (dry_run=true only reports the diff)
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { applied: { type: boolean }, scopes: { type: array, items: { type: object, properties: { scope: { type: string }, status: { type: string, enum: [added, changed, unchanged] }, version: { type: integer }, changes: { type: array, items: { type: object, properties: { path: { type: string }, old: {}, new: {} } } } } } } } } } } }
+        "400": { description: Not an export of this kind, or a document does not validate. }
+        "409": { description: A scope changed meanwhile. }
+  /v1/settings/{scope}:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: getSettings
+      x-permission: events.settings.read
+      summary: One scope's current document
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "404": { description: No such scope. }
+    put:
+      operationId: putSettings
+      x-permission: events.settings.update
+      summary: Write the scope's next version on top of the version edited (0 for a new scope); a null doc removes it
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [version], properties: { version: { type: integer }, doc: { type: object, nullable: true }, note: { type: string } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "400": { description: The document does not validate. }
+        "409": { description: Someone saved another version first. }
+  /v1/settings/{scope}/history:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: settingsHistory
+      x-permission: events.settings.read
+      summary: The scope's versions, newest first, with who, when and why
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/settings/{scope}/rollback:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: rollbackSettings
+      x-permission: events.settings.update
+      summary: Write an earlier version again as the next version
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "409": { description: Someone saved another version first. }

@@ -1,0 +1,844 @@
+openapi: 3.1.0
+info:
+  title: kaldera lahar API
+  version: 0.1.0
+  description: |
+    The rivers that drain a volcano, watched for lahars: rain over their catchments against thresholds, flow
+    detectors along them, each river's alarm state, flow detections and their review, and the log of past lahars.
+
+    Rivers. A river belongs to a volcano of the registry (volcano_id) and has a catchment (a closed ring of [lon, lat]
+    positions: the upper slopes whose deposits rain turns into lahars) and a channel (a line from near the summit
+    downstream); distances along a river (distance_km) are measured from the channel's start. Its display name is
+    unique per volcano, case ignored (409). A river with recorded lahars or flow detections cannot be deleted (409);
+    deleting one removes its downstream points and detectors and unassigns its gauges. A new river starts with default
+    thresholds, an estimated deposit and a warning area named after it.
+
+    Downstream points (villages, bridges, sand-mining sites, roads, dams) and flow detectors (acoustic flow monitors,
+    seismic stations near the channel, water-level gauges) sit along one river. Without lon and lat they are placed
+    on the channel at their distance. Rain gauges may serve several rivers (river_ids); a river's rain is the mean of
+    its active gauges, step by step. Gauges and detectors may name a registry site, instrument and a platform station
+    and channel: the service then copies that channel's telemetry into their readings through the data API, as its own
+    principal. A detector that saw a recorded flow detection cannot be deleted (409); set it inactive instead.
+
+    Readings. Rain is judged per 10-minute step: a gauge reading is the rain in mm over the period that starts at
+    its time, summed per step. A detector reading is its amplitude (counts, or cm for a water level) at its time,
+    the largest per step. Readings come from platform telemetry (above) or from POST /v1/readings, for feeders that
+    are not platform telemetry; a reading at the same time as one already kept replaces it.
+
+    Thresholds (per river). Rolling rain over 1, 3 and 24 hours and the current storm's total, each with a watch and a
+    warning level (watch below warning); an intensity-duration curve per level: a storm's mean intensity I (mm/h) over
+    its duration D (h, at least ten minutes) crosses it when I ≥ a·D^-b (the watch curve has the smaller a); flow
+    amplitude at a detector: watch, and detection held for min_duration_s. A storm is a run of rain that ends after
+    three hours without 0.5 mm in any hour; the antecedent rainfall is the week before the current storm, and the
+    effective antecedent rainfall decays with a half-life of three days.
+
+    Alarm state (per river, evaluated when served): flow while a detection on the river is younger than three hours
+    and not rejected (a rejection ends it at the time of the review); otherwise the worst rain level (warning, watch,
+    normal). since is when the current state began, from the state at each 10-minute step of the last 48 hours
+    (history). Acknowledging records who saw the current state, with a note; it lapses when the state changes. A river
+    in the normal state cannot be acknowledged, nor one already acknowledged (409). Warnings opened in Broadcast are
+    recorded against the river with the state at the time.
+
+    Flow detections. Every 30 seconds the service looks at each active acoustic or seismic detector for a run of
+    minutes at or above its river's detection amplitude lasting min_duration_s. A run on a river with no detection in
+    the hour before it opens a pending detection; a run at another detector while one is open adds that detector's
+    onset, peak and duration (time above watch). The front speed comes from the first and last station that saw it;
+    arrival times at the points downstream of the first station use it, or 5 m/s with one station. An analyst
+    confirms or rejects (with a note) a pending detection; a reviewed one cannot be reviewed again (409).
+
+    Lahar log. A lahar records its river, start and end, the storm, when it was detected and warned, how far it ran,
+    its volume and impact. It may name a confirmed or pending detection on the same river (not a rejected one), which
+    then links to it; one detection is one lahar (409). Lahars are counted per rainy season, which starts in a
+    configured month: "2025/26", or a calendar year "2026" when it starts in January.
+
+    Times are RFC 3339; a time given in a body may be at most five minutes ahead. Every resource carries its full
+    name, such as //lahar.kaldera.io/rivers/gamma. Routes marked x-permission need that permission on the
+    platform. The actor of every change is the caller, read from the token.
+
+    Errors are JSON: {"error": "..."}.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+    River: { name: river, in: path, required: true, schema: { type: string } }
+    RiverFilter: { name: river, in: query, schema: { type: string } }
+    Volcano: { name: volcano, in: query, schema: { type: string }, description: A registry volcano id. }
+    From: { name: from, in: query, schema: { type: string, format: date-time } }
+    To: { name: to, in: query, schema: { type: string, format: date-time }, description: Default now; never after now. }
+  responses:
+    BadRequest: { description: Invalid body, field or parameter., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NoContent: { description: Done. }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    ResourceName: { type: string, description: "A resource's full name, //lahar.kaldera.io/<collection>/<id>." }
+    Coord: { type: array, items: { type: number }, minItems: 2, maxItems: 2, description: "[lon, lat]" }
+    AlarmState: { type: string, enum: [normal, watch, warning, flow] }
+    Level: { type: object, required: [watch, warning], properties: { watch: { type: number }, warning: { type: number } } }
+    Curve: { type: object, required: [a, b], properties: { a: { type: number, minimum: 0.1, maximum: 500 }, b: { type: number, minimum: 0.01, maximum: 2 } } }
+    Thresholds:
+      type: object
+      required: [rain_1h_mm, rain_3h_mm, rain_24h_mm, event_total_mm, id_curve, flow]
+      properties:
+        rain_1h_mm: { $ref: "#/components/schemas/Level" }
+        rain_3h_mm: { $ref: "#/components/schemas/Level" }
+        rain_24h_mm: { $ref: "#/components/schemas/Level" }
+        event_total_mm: { $ref: "#/components/schemas/Level" }
+        id_curve: { type: object, required: [watch, warning], properties: { watch: { $ref: "#/components/schemas/Curve" }, warning: { $ref: "#/components/schemas/Curve" } } }
+        flow:
+          type: object
+          required: [watch, detection, min_duration_s]
+          properties: { watch: { type: number }, detection: { type: number }, min_duration_s: { type: number, minimum: 0, maximum: 3600 } }
+    WarningSetup:
+      type: object
+      description: What a lahar warning for the river starts from in Broadcast.
+      properties:
+        template_id: { type: [string, "null"] }
+        group_ids: { type: array, items: { type: string }, maxItems: 20 }
+        area: { type: string, maxLength: 300 }
+    River:
+      type: object
+      required: [name, id, volcano_id, display_name, sector, catchment, channel, deposit, thresholds, warning, created_at, updated_at]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        volcano_id: { type: string }
+        display_name: { type: string }
+        sector: { type: string, description: Compass sector of the channel from the summit. }
+        catchment: { type: array, items: { $ref: "#/components/schemas/Coord" } }
+        channel: { type: array, items: { $ref: "#/components/schemas/Coord" } }
+        deposit:
+          type: object
+          properties:
+            volume_m3: { type: [number, "null"] }
+            source: { type: string, enum: [survey, assessment, estimate] }
+            as_of: { type: [string, "null"], format: date-time }
+            note: { type: string }
+        thresholds: { $ref: "#/components/schemas/Thresholds" }
+        warning: { $ref: "#/components/schemas/WarningSetup" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    RiverInput:
+      type: object
+      description: display_name, volcano_id, channel and catchment are required on create; volcano_id is fixed after.
+      properties:
+        display_name: { type: string, maxLength: 80 }
+        volcano_id: { type: string }
+        sector: { type: string, maxLength: 8, description: Default from the channel's direction. }
+        channel: { type: array, items: { $ref: "#/components/schemas/Coord" }, minItems: 2 }
+        catchment: { type: array, items: { $ref: "#/components/schemas/Coord" }, minItems: 4 }
+        deposit:
+          type: object
+          required: [source]
+          properties:
+            volume_m3: { type: [number, "null"], minimum: 0 }
+            source: { type: string, enum: [survey, assessment, estimate] }
+            as_of: { type: [string, "null"], format: date-time }
+            note: { type: string, maxLength: 500 }
+    Point:
+      type: object
+      required: [name, id, river_id, display_name, kind, distance_km, lon, lat, population, note]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        river_id: { type: string }
+        display_name: { type: string, maxLength: 80 }
+        kind: { type: string, enum: [village, bridge, sand_mining, road, dam, other] }
+        distance_km: { type: number, minimum: 0, maximum: 150 }
+        lon: { type: number }
+        lat: { type: number }
+        population: { type: [number, "null"] }
+        note: { type: string, maxLength: 500 }
+    PointInput:
+      type: object
+      description: river_id, display_name, kind and distance_km are required on create.
+      properties:
+        river_id: { type: string }
+        display_name: { type: string }
+        kind: { type: string, enum: [village, bridge, sand_mining, road, dam, other] }
+        distance_km: { type: number }
+        lon: { type: number }
+        lat: { type: number }
+        population: { type: [number, "null"] }
+        note: { type: string }
+    Gauge:
+      type: object
+      required: [name, id, display_name, site_id, instrument_id, station, channel, lon, lat, elevation_m, river_ids, active]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        display_name: { type: string, maxLength: 80 }
+        site_id: { type: [string, "null"], description: A registry site. }
+        instrument_id: { type: [string, "null"], description: A registry instrument. }
+        station: { type: [string, "null"], description: The platform station whose channel is the gauge's telemetry. }
+        channel: { type: [string, "null"] }
+        lon: { type: number }
+        lat: { type: number }
+        elevation_m: { type: [number, "null"] }
+        river_ids: { type: array, items: { type: string } }
+        active: { type: boolean }
+    GaugeInput:
+      type: object
+      description: display_name, lon and lat are required on create. A null or empty reference clears it.
+      properties:
+        display_name: { type: string }
+        site_id: { type: [string, "null"] }
+        instrument_id: { type: [string, "null"] }
+        station: { type: [string, "null"] }
+        channel: { type: [string, "null"] }
+        lon: { type: number }
+        lat: { type: number }
+        elevation_m: { type: [number, "null"] }
+        river_ids: { type: array, items: { type: string }, maxItems: 50 }
+        active: { type: boolean }
+    Detector:
+      type: object
+      required: [name, id, display_name, river_id, kind, site_id, station, channel, distance_km, lon, lat, camera, cctv_url, active]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        display_name: { type: string }
+        river_id: { type: string }
+        kind: { type: string, enum: [afm, seismic, water_level] }
+        site_id: { type: [string, "null"] }
+        station: { type: [string, "null"] }
+        channel: { type: [string, "null"] }
+        distance_km: { type: number }
+        lon: { type: number }
+        lat: { type: number }
+        camera: { type: [string, "null"], description: A camera of the platform that looks at the channel here. }
+        cctv_url: { type: [string, "null"], description: An outside http(s) camera page. }
+        active: { type: boolean }
+    DetectorInput:
+      type: object
+      description: river_id, display_name, kind and distance_km are required on create.
+      properties:
+        river_id: { type: string }
+        display_name: { type: string }
+        kind: { type: string, enum: [afm, seismic, water_level] }
+        site_id: { type: [string, "null"] }
+        station: { type: [string, "null"] }
+        channel: { type: [string, "null"] }
+        distance_km: { type: number }
+        lon: { type: number }
+        lat: { type: number }
+        camera: { type: [string, "null"] }
+        cctv_url: { type: [string, "null"] }
+        active: { type: boolean }
+    Totals:
+      type: object
+      required: [intensity_mm_h, r1h, r3h, r24h, event_mm, event_hours, antecedent_7d, effective_antecedent]
+      properties:
+        intensity_mm_h: { type: number, description: The last whole step, per hour. }
+        r1h: { type: number }
+        r3h: { type: number }
+        r24h: { type: number }
+        event_mm: { type: number, description: The ongoing storm's total; 0 without one. }
+        event_hours: { type: number }
+        antecedent_7d: { type: number }
+        effective_antecedent: { type: number }
+    Reason:
+      type: object
+      required: [kind, level, value, threshold, detector_id]
+      properties:
+        kind: { type: string, enum: [rain_1h, rain_3h, rain_24h, event_total, id_curve, flow] }
+        level: { $ref: "#/components/schemas/AlarmState" }
+        value: { type: number }
+        threshold: { type: number }
+        detector_id: { type: [string, "null"] }
+    WarningRecord:
+      type: object
+      required: [broadcast_id, title, at, by, state]
+      properties:
+        broadcast_id: { type: string }
+        title: { type: string }
+        at: { type: string, format: date-time }
+        by: { type: string }
+        state: { $ref: "#/components/schemas/AlarmState" }
+    Alarm:
+      type: object
+      required: [name, river_id, state, since, reasons, acknowledged, warnings, history, flow_event_id]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        river_id: { type: string }
+        state: { $ref: "#/components/schemas/AlarmState" }
+        since: { type: string, format: date-time }
+        reasons: { type: array, items: { $ref: "#/components/schemas/Reason" } }
+        acknowledged:
+          oneOf:
+            - type: "null"
+            - { type: object, required: [by, at, note], properties: { by: { type: string }, at: { type: string, format: date-time }, note: { type: string } } }
+        warnings: { type: array, items: { $ref: "#/components/schemas/WarningRecord" }, description: Newest first. }
+        history: { type: array, items: { type: object, properties: { state: { $ref: "#/components/schemas/AlarmState" }, at: { type: string, format: date-time } } } }
+        flow_event_id: { type: [string, "null"] }
+    Overview:
+      type: object
+      required: [volcano_id, at, rivers, alarms, gauges, detectors]
+      properties:
+        volcano_id: { type: string }
+        at: { type: string, format: date-time }
+        rivers:
+          type: array
+          items:
+            type: object
+            properties:
+              river_id: { type: string }
+              rain: { $ref: "#/components/schemas/Totals" }
+              levels: { type: object, additionalProperties: { $ref: "#/components/schemas/AlarmState" } }
+        alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } }
+        gauges:
+          type: array
+          description: The gauges of the volcano's rivers and those assigned to none.
+          items:
+            allOf:
+              - { $ref: "#/components/schemas/Totals" }
+              - type: object
+                properties:
+                  gauge_id: { type: string }
+                  state: { type: string, enum: [reporting, late, stopped], description: "late after 20 minutes without data, stopped after an hour" }
+                  last_at: { type: [string, "null"], format: date-time }
+                  completeness_24h: { type: number }
+        detectors:
+          type: array
+          items:
+            type: object
+            properties:
+              detector_id: { type: string }
+              state: { type: string, enum: [quiet, elevated, flow, offline], description: offline after 20 minutes without data or when inactive. }
+              amplitude: { type: [number, "null"] }
+              last_at: { type: [string, "null"], format: date-time }
+    Gap: { type: object, properties: { from: { type: string, format: date-time }, to: { type: string, format: date-time } } }
+    RainEvent:
+      type: object
+      properties:
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        total_mm: { type: number }
+        duration_h: { type: number }
+        mean_mm_h: { type: number }
+        peak_mm_h: { type: number }
+        ongoing: { type: boolean }
+    Sighting:
+      type: object
+      properties:
+        detector_id: { type: string }
+        onset: { type: string, format: date-time }
+        peak_at: { type: string, format: date-time }
+        peak: { type: number }
+        duration_s: { type: number }
+    FlowEvent:
+      type: object
+      required: [name, id, river_id, detected_at, status, stations, front_speed_ms, arrivals, review, lahar_id]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        river_id: { type: string }
+        detected_at: { type: string, format: date-time }
+        status: { type: string, enum: [pending, confirmed, rejected] }
+        stations: { type: array, items: { $ref: "#/components/schemas/Sighting" }, description: In order down the river. }
+        front_speed_ms: { type: [number, "null"] }
+        arrivals:
+          type: array
+          items: { type: object, properties: { point_id: { type: string }, eta: { type: string, format: date-time }, passed: { type: boolean } } }
+        review:
+          oneOf:
+            - type: "null"
+            - { type: object, properties: { by: { type: string }, at: { type: string, format: date-time }, note: { type: string } } }
+        lahar_id: { type: [string, "null"] }
+    Lahar:
+      type: object
+      required: [name, id, river_id, started_at, ended_at, season, flow_event_id, rain, detected_at, furthest_km, volume_m3, warnings, impact, camera, notes, created_by, created_at, updated_at]
+      properties:
+        name: { $ref: "#/components/schemas/ResourceName" }
+        id: { type: string }
+        river_id: { type: string }
+        started_at: { type: string, format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+        season: { type: string }
+        flow_event_id: { type: [string, "null"] }
+        rain: { $ref: "#/components/schemas/LaharRain" }
+        detected_at: { type: [string, "null"], format: date-time }
+        furthest_km: { type: [number, "null"] }
+        volume_m3: { type: [number, "null"] }
+        warnings: { type: array, items: { $ref: "#/components/schemas/LaharWarning" } }
+        impact: { $ref: "#/components/schemas/Impact" }
+        camera: { type: [string, "null"] }
+        notes: { type: string }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    LaharRain:
+      type: object
+      properties:
+        event_mm: { type: [number, "null"], minimum: 0, maximum: 5000 }
+        peak_mm_h: { type: [number, "null"], minimum: 0, maximum: 500 }
+        antecedent_7d_mm: { type: [number, "null"], minimum: 0, maximum: 5000 }
+    LaharWarning:
+      type: object
+      required: [at, summary]
+      properties:
+        at: { type: string, format: date-time }
+        summary: { type: string, maxLength: 300 }
+        broadcast_id: { type: [string, "null"] }
+    Impact:
+      type: object
+      required: [severity]
+      properties:
+        severity: { type: string, enum: [none, minor, moderate, severe] }
+        kinds: { type: array, maxItems: 10, items: { type: string, enum: [bridge, road, sand_mining, houses, farmland, check_dam, casualties] } }
+        summary: { type: string, maxLength: 1000 }
+    LaharInput:
+      type: object
+      description: river_id and started_at are required on create.
+      properties:
+        river_id: { type: string }
+        started_at: { type: string, format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+        flow_event_id: { type: [string, "null"] }
+        rain: { $ref: "#/components/schemas/LaharRain" }
+        detected_at: { type: [string, "null"], format: date-time }
+        furthest_km: { type: [number, "null"], minimum: 0, maximum: 150 }
+        volume_m3: { type: [number, "null"], minimum: 0 }
+        warnings: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/LaharWarning" } }
+        impact: { $ref: "#/components/schemas/Impact" }
+        camera: { type: [string, "null"] }
+        notes: { type: string, maxLength: 2000 }
+    Note:
+      type: object
+      properties: { note: { type: string, maxLength: 500 } }
+paths:
+  /v1/overview:
+    get:
+      operationId: getOverview
+      x-permission: lahar.status.read
+      summary: "Every river of a volcano now: rain, alarm, gauges and detectors"
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Overview" } } } }
+  /v1/rivers:
+    get:
+      operationId: listRivers
+      x-permission: lahar.status.read
+      summary: Rivers
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { rivers: { type: array, items: { $ref: "#/components/schemas/River" } } } } } } }
+    post:
+      operationId: createRiver
+      x-permission: lahar.settings.update
+      summary: Add a river (a deposit may be given too)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RiverInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/River" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/rivers/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getRiver
+      x-permission: lahar.status.read
+      summary: One river
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/River" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateRiver
+      x-permission: lahar.settings.update
+      summary: Change a river's name, sector, geometry or deposit
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RiverInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/River" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteRiver
+      x-permission: lahar.settings.update
+      summary: Delete a river without history
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/rivers/{id}/thresholds:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      operationId: setThresholds
+      x-permission: lahar.settings.update
+      summary: Set a river's thresholds
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Thresholds" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/River" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/rivers/{id}/warning:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      operationId: setWarningSetup
+      x-permission: lahar.settings.update
+      summary: Set what a lahar warning for the river starts from
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/WarningSetup" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/River" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/points:
+    get:
+      operationId: listPoints
+      x-permission: lahar.status.read
+      summary: Downstream points, nearest the summit first
+      parameters: [{ $ref: "#/components/parameters/RiverFilter" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { points: { type: array, items: { $ref: "#/components/schemas/Point" } } } } } } }
+    post:
+      operationId: createPoint
+      x-permission: lahar.settings.update
+      summary: Add a downstream point
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PointInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Point" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/points/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      operationId: updatePoint
+      x-permission: lahar.settings.update
+      summary: Change a downstream point
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PointInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Point" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deletePoint
+      x-permission: lahar.settings.update
+      summary: Delete a downstream point
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/gauges:
+    get:
+      operationId: listGauges
+      x-permission: lahar.status.read
+      summary: Rain gauges
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { gauges: { type: array, items: { $ref: "#/components/schemas/Gauge" } } } } } } }
+    post:
+      operationId: createGauge
+      x-permission: lahar.settings.update
+      summary: Add a rain gauge
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GaugeInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Gauge" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: A river named in river_ids does not exist. }
+  /v1/gauges/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      operationId: updateGauge
+      x-permission: lahar.settings.update
+      summary: Change a rain gauge or the rivers it serves
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GaugeInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Gauge" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteGauge
+      x-permission: lahar.settings.update
+      summary: Delete a rain gauge and its readings
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/detectors:
+    get:
+      operationId: listDetectors
+      x-permission: lahar.status.read
+      summary: Flow detectors, nearest the summit first
+      parameters: [{ $ref: "#/components/parameters/RiverFilter" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { detectors: { type: array, items: { $ref: "#/components/schemas/Detector" } } } } } } }
+    post:
+      operationId: createDetector
+      x-permission: lahar.settings.update
+      summary: Add a flow detector
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DetectorInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Detector" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/detectors/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      operationId: updateDetector
+      x-permission: lahar.settings.update
+      summary: Change a flow detector
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DetectorInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Detector" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteDetector
+      x-permission: lahar.settings.update
+      summary: Delete a flow detector that saw no recorded detection
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/readings:
+    post:
+      operationId: postReadings
+      x-permission: lahar.readings.write
+      summary: Readings of gauges and detectors from a feeder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [readings]
+              properties:
+                readings:
+                  type: array
+                  minItems: 1
+                  maxItems: 10000
+                  items:
+                    type: object
+                    required: [at, value]
+                    description: Exactly one of gauge_id and detector_id. Rain is 0 to 500 mm; at at most 400 days ago.
+                    properties:
+                      gauge_id: { type: string }
+                      detector_id: { type: string }
+                      at: { type: string, format: date-time }
+                      value: { type: number }
+      responses:
+        "202": { description: Kept., content: { application/json: { schema: { type: object, properties: { accepted: { type: integer } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/rain/series:
+    get:
+      operationId: getRainSeries
+      x-permission: lahar.status.read
+      summary: Rain per step of one gauge or river (the mean of its gauges)
+      parameters:
+        - { name: gauge, in: query, schema: { type: string }, description: Exactly one of gauge and river. }
+        - { name: river, in: query, schema: { type: string } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { name: step, in: query, schema: { type: integer, enum: [600, 3600], default: 600 } }
+      description: The window, at most 31 days, defaults to the last 24 hours and is aligned to 10-minute steps; gaps are runs of 10-minute steps without data.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  step_s: { type: integer }
+                  values: { type: array, items: { type: [number, "null"] }, description: Rain in each step, mm; null where nothing was reported. }
+                  gaps: { type: array, items: { $ref: "#/components/schemas/Gap" } }
+                  completeness: { type: number }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/rain/history:
+    get:
+      operationId: getRainHistory
+      x-permission: lahar.status.read
+      summary: Daily rain and effective antecedent rainfall, and the storms of at least 10 mm
+      parameters:
+        - { name: gauge, in: query, schema: { type: string } }
+        - { name: river, in: query, schema: { type: string } }
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 90, default: 30 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  days: { type: array, items: { type: object, properties: { day: { type: string, format: date }, mm: { type: [number, "null"] }, effective_mm: { type: number } } } }
+                  events: { type: array, items: { $ref: "#/components/schemas/RainEvent" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/flow/series:
+    get:
+      operationId: getFlowSeries
+      x-permission: lahar.status.read
+      summary: A detector's amplitude, the largest per step
+      description: The window, at most 7 days, defaults to the last 6 hours; the step is 1 minute up to 12 hours, 5 minutes up to 2 days, 15 minutes beyond.
+      parameters:
+        - { name: detector, in: query, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detector_id: { type: string }
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  step_s: { type: integer }
+                  unit: { type: string, enum: [counts, cm] }
+                  values: { type: array, items: { type: [number, "null"] } }
+                  gaps: { type: array, items: { $ref: "#/components/schemas/Gap" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/flow-events:
+    get:
+      operationId: listFlowEvents
+      x-permission: lahar.status.read
+      summary: Flow detections, newest first
+      parameters:
+        - { $ref: "#/components/parameters/RiverFilter" }
+        - { name: status, in: query, schema: { type: string, enum: [pending, confirmed, rejected] } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { events: { type: array, items: { $ref: "#/components/schemas/FlowEvent" } } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/flow-events/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getFlowEvent
+      x-permission: lahar.status.read
+      summary: One flow detection
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/FlowEvent" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/flow-events/{id}/confirm:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: confirmFlowEvent
+      x-permission: lahar.detections.review
+      summary: Confirm a pending detection as a lahar
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/FlowEvent" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/flow-events/{id}/reject:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      operationId: rejectFlowEvent
+      x-permission: lahar.detections.review
+      summary: Reject a pending detection, with a note; the river leaves the flow state
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/FlowEvent" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/alarms:
+    get:
+      operationId: listAlarms
+      x-permission: lahar.status.read
+      summary: The alarm of every river
+      parameters: [{ $ref: "#/components/parameters/Volcano" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } } } } } } }
+  /v1/alarms/{river}:
+    parameters: [{ $ref: "#/components/parameters/River" }]
+    get:
+      operationId: getAlarm
+      x-permission: lahar.status.read
+      summary: One river's alarm
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/alarms/{river}/acknowledge:
+    parameters: [{ $ref: "#/components/parameters/River" }]
+    post:
+      operationId: acknowledgeAlarm
+      x-permission: lahar.alarms.acknowledge
+      summary: Acknowledge a river's current state, with a note
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/alarms/{river}/warnings:
+    parameters: [{ $ref: "#/components/parameters/River" }]
+    post:
+      operationId: recordWarning
+      x-permission: lahar.warnings.record
+      summary: Record a warning opened in Broadcast for the river
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [broadcast_id, title], properties: { broadcast_id: { type: string, maxLength: 200 }, title: { type: string, maxLength: 200 } } }
+      responses:
+        "201": { description: Recorded., content: { application/json: { schema: { $ref: "#/components/schemas/Alarm" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/lahars:
+    get:
+      operationId: listLahars
+      x-permission: lahar.status.read
+      summary: The lahar log, newest first, with every season that has a lahar and the current one
+      parameters:
+        - { $ref: "#/components/parameters/RiverFilter" }
+        - { name: season, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lahars: { type: array, items: { $ref: "#/components/schemas/Lahar" } }
+                  seasons: { type: array, items: { type: string }, description: Newest first. }
+                  season_start_month: { type: integer, minimum: 1, maximum: 12 }
+    post:
+      operationId: createLahar
+      x-permission: lahar.lahars.update
+      summary: Record a lahar
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/LaharInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Lahar" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/lahars/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getLahar
+      x-permission: lahar.status.read
+      summary: One lahar
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Lahar" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      operationId: updateLahar
+      x-permission: lahar.lahars.update
+      summary: Change a lahar
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/LaharInput" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Lahar" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      operationId: deleteLahar
+      x-permission: lahar.lahars.update
+      summary: Delete a lahar; its detection is unlinked
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }

@@ -1,0 +1,41 @@
+area: broadcast
+settings:
+  quiet_hours: {enabled: false, start: "22:00", end: "05:00", timezone: Asia/Jakarta}
+  approval_priorities: [warning, emergency]
+  default_timezone: Asia/Jakarta
+  retention_days: 365
+  stop_keywords: [STOP, BERHENTI]
+  ack_keywords: [OK]
+channels:
+  - id: email
+    config: {from_name: Observatory, from_address: alerts@example.org, smtp_host: smtp.example.org, smtp_port: "587", smtp_username: alerts}
+    daily_quota: 5000
+    rate_per_minute: 60
+    requires_opt_in: false
+organisations:
+  - display_name: Disaster Office Test
+    type: disaster_management
+    region: Test regency
+groups:
+  - display_name: Village heads
+    kind: static
+    colour: green
+  - display_name: Agencies near Volcano 1
+    kind: dynamic
+    colour: blue
+    rules: {organisations: [Disaster Office Test], groups: [Village heads]}
+contacts:
+  - display_name: Pak Test
+    organisation: Disaster Office Test
+    language: id
+    phones: [{label: mobile, number: "+628120000001"}]
+    groups: [Village heads]
+    consent: {sms: {status: opted_in, source: written}}
+suppressions:
+  - {channel: sms, address: "+628120000099", reason: manual}
+templates:
+  - display_name: Lahar warning
+    purpose: general
+    priority: warning
+    variants:
+      - {language: id, sms_body: "Waspada lahar di {river}."}

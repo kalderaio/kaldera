@@ -1,0 +1,147 @@
+openapi: 3.1.0
+info:
+  title: kaldera momenttensor API
+  version: 0.1.0
+  description: |
+    Waveform moment tensor inversion for local and volcanic events. A run inverts an event's preferred origin with
+    the volcano's layered velocity model; the result is added to the event as a moment tensor (the events service's
+    POST /v1/events/{id}/moment-tensors, preferred unless a reviewer chose another) and the run keeps the observed
+    and synthetic waveforms per station and component. All science is done by the service; clients only display
+    results.
+
+    Settings. Each volcano's moment_tensor block in the events service's settings document (Settings → Volcanoes):
+    enabled (automatic runs), auto_min_magnitude, stations (NET.STA; empty means every station within
+    max_distance_km), channels (e.g. HH?), band_hz, model (a location model's name; empty means location.model),
+    inversion_type, min_stations, max_distance_km, max_time_shift_s, window_s.
+
+    Green's functions. Displacement at the free surface of the layered model by discrete wavenumber integration
+    (Bouchon) at complex frequency, with generalized reflection and transmission matrices; the ten fundamental
+    functions (ZSS, ZDS, ZDD, ZEP, RSS, RDS, RDD, REP, TSS, TDS) on 0.5 km source-depth and 0.25 km distance nodes.
+    The free surface is put at the stations' median elevation; density from Vp (Brocher), Qs = 50 Vs, Qp = 2 Qs. They
+    are computed at run time and cached by a hash of model, grid and band.
+
+    Inversion. Response-removed displacement, rotated to Z, R, T, band-passed (zero-phase Butterworth, order 4) and
+    resampled to five samples per period of the band's upper corner, from the origin time for window_s. Linear least
+    squares for a full (6 elements) or deviatoric (trace zero) tensor, or a grid search over strike, dip and rake
+    with the best scalar moment for a double couple, each with a per-station time shift of at most
+    max_time_shift_s. Stations are weighted by distance over the mean distance. Variance reduction per station and
+    overall; the ISO, CLVD and DC signed fractions of Vavryčuk (2015); Mw from M0 by Hanks and Kanamori; with four
+    stations or more, a jackknife over stations gives the uncertainty.
+
+    Automatic runs. With enabled, an event of main whose magnitude reaches auto_min_magnitude, which has a preferred
+    origin and no moment tensor yet, is queued once per origin.
+
+    Permissions are checked on the event's catalogue. Times are RFC 3339 UTC. 400 for invalid parameters or bodies,
+    401 without a valid token, 403 without the permission, 404 for an unknown event or run, 409 when the event
+    cannot be inverted.
+servers:
+  - url: http://localhost:8127
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: signed token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+  responses:
+    BadRequest: { description: Invalid parameter or body., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unauthorized: { description: Missing, invalid or expired token., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: The caller lacks the permission on the event's catalogue., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: Not found., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Conflict: { description: The event has no preferred origin, or its volcano no velocity model., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string } }
+    RunInput:
+      type: object
+      required: [event_id]
+      additionalProperties: false
+      properties:
+        event_id: { type: string }
+        inversion_type: { type: string, enum: [full, deviatoric, double_couple], description: "Default: the volcano's setting" }
+        band_hz: { type: array, items: { type: number }, minItems: 2, maxItems: 2, description: "[low, high], 0 < low < high <= 4" }
+        stations: { type: array, items: { type: string, pattern: "^[A-Z0-9]{1,8}\\.[A-Z0-9]{1,8}$" }, maxItems: 50, description: "NET.STA; default the volcano's" }
+        model: { type: string, description: "A velocity model of the volcano's location settings, or homogeneous" }
+    Fit:
+      type: object
+      required: [sid, component, start, sample_rate, observed, synthetic, variance_reduction, time_shift_s]
+      properties:
+        sid: { type: string, description: "The instrument, FDSN:NET_STA_LOC_B_S" }
+        component: { type: string, enum: [Z, R, T] }
+        start: { type: string, format: date-time, description: The origin time; the first sample }
+        sample_rate: { type: number, description: Hz, after decimation for display }
+        observed: { type: array, items: { type: number }, description: Displacement in metres, band-passed }
+        synthetic: { type: array, items: { type: number }, description: The moment tensor's prediction, shifted by time_shift_s }
+        variance_reduction: { type: [number, "null"], description: percent }
+        time_shift_s: { type: number, description: Positive when the data arrive later than the synthetics }
+    Run:
+      type: object
+      required: [id, event_id, catalogue, volcano, status, error, created_by, created_at, updated_at, options, moment_tensor_id]
+      properties:
+        id: { type: string }
+        event_id: { type: string }
+        catalogue: { type: string }
+        volcano: { type: string }
+        origin_id: { type: string, description: The origin inverted }
+        status: { type: string, enum: [queued, running, done, failed] }
+        error: { type: string }
+        automatic: { type: boolean }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        options: { $ref: "#/components/schemas/RunOptions" }
+        moment_tensor_id: { type: string, description: The moment tensor on the event; empty until done }
+        moment_tensor: { type: [object, "null"], description: "The moment tensor as posted to the event (the events API's MomentTensor)" }
+        benchmark: { type: object, properties: { seconds: { type: number } } }
+        fits: { type: array, items: { $ref: "#/components/schemas/Fit" }, description: "Only on GET /v1/runs/{id}" }
+    RunOptions:
+      type: object
+      properties:
+        inversion_type: { type: string, enum: [full, deviatoric, double_couple] }
+        band_hz: { type: array, items: { type: number } }
+        stations: { type: array, items: { type: string } }
+        model: { type: string }
+paths:
+  /v1/runs:
+    post:
+      operationId: createRun
+      x-permission: momenttensor.runs.create
+      summary: Queue an inversion of an event's preferred origin
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RunInput" } } }
+      responses:
+        "202": { description: Queued., content: { application/json: { schema: { $ref: "#/components/schemas/Run" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    get:
+      operationId: listRuns
+      x-permission: momenttensor.runs.read
+      summary: An event's runs, newest first (without event_id, the newest 200 the caller may read)
+      parameters:
+        - { name: event_id, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: The runs, without fits.
+          content:
+            application/json:
+              schema: { type: object, required: [runs], properties: { runs: { type: array, items: { $ref: "#/components/schemas/Run" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/runs/{id}:
+    get:
+      operationId: getRun
+      x-permission: momenttensor.runs.read
+      summary: One run with its waveform fits
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: The run., content: { application/json: { schema: { $ref: "#/components/schemas/Run" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }

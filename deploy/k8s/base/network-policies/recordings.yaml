@@ -1,0 +1,54 @@
+# Camera recordings: the live service sends clip requests through the device service, reads catalogue events and
+# alarms for its trigger rules, and applies retention to camera files in ClickHouse and the object store.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-live-recordings
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: live }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: device }
+      ports:
+        - { protocol: TCP, port: 8084 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: alarms }
+      ports:
+        - { protocol: TCP, port: 8119 }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 8123 }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: rook-ceph }
+      ports:
+        - { protocol: TCP, port: 443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-live-recordings
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [device, events, alarms] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: live }
+      ports:
+        - { protocol: TCP, port: 8084 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8119 }

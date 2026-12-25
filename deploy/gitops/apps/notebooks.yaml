@@ -1,0 +1,14 @@
+# Does not prune: home volumes hold people's work.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: notebooks
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "1" }
+spec:
+  project: kaldera
+  source: { repoURL: https://forgejo.office.kaldera.lan/kaldera/kaldera.git, targetRevision: main, path: deploy/k8s/notebooks }
+  destination: { server: https://kubernetes.default.svc, namespace: kaldera-notebooks }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

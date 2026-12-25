@@ -1,0 +1,28 @@
+{
+ "current": {
+  "level": "II",
+  "since": "2026-12-18T06:00:00Z",
+  "assessment_id": "as1",
+  "by": "user:head@example.org"
+ },
+ "history": [
+  {
+   "id": 2,
+   "volcano": "v1",
+   "level": "II",
+   "previous": "I",
+   "at": "2026-12-18T06:00:00Z",
+   "assessment_id": "as1",
+   "by": "user:head@example.org"
+  },
+  {
+   "id": 1,
+   "volcano": "v1",
+   "level": "I",
+   "previous": null,
+   "at": "2025-01-01T00:00:00Z",
+   "assessment_id": "as0",
+   "by": "user:head@example.org"
+  }
+ ]
+}

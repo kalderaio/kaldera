@@ -1,0 +1,13 @@
+name: forecast
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  events: { read: /v1/seismicity } # hourly event counts for failure forecasts
+  streams: { from: volcano noise pairs, derived: [RS.UXZ, DR.UXS] } # noise days through FDSN dataselect; RSAM and DR series
+  deformation: { read: /v1/tilt/series }
+outputs:
+  http: { port: 8124, api: contracts/openapi/forecast.yaml }
+permissions: [events.catalogues.get, fdsnws.stations.read, fdsnws.streams.read, deformation.solutions.read]
+freshness: 26h

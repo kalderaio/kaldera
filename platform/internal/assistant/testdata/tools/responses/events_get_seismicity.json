@@ -1,0 +1,51 @@
+{
+ "volcano": "v1",
+ "timezone": "Asia/Jakarta",
+ "bin": "day",
+ "bins": [
+  "2026-12-18",
+  "2026-12-19"
+ ],
+ "types": [
+  "VTA",
+  "LF"
+ ],
+ "counts": {
+  "VTA": [
+   4,
+   6
+  ],
+  "LF": [
+   10,
+   2
+  ]
+ },
+ "energy_j": {
+  "VTA": [
+   1000000.0,
+   2000000.0
+  ],
+  "LF": [
+   100000.0,
+   100000.0
+  ]
+ },
+ "total": {
+  "counts": [
+   14,
+   8
+  ],
+  "energy_j": [
+   1100000.0,
+   2100000.0
+  ]
+ },
+ "largest": {
+  "id": "ev03",
+  "time": "2026-12-18T00:00:00Z",
+  "type": "VTA",
+  "magnitude": 2.1,
+  "magnitude_type": "ML"
+ },
+ "awaiting_review": 3
+}

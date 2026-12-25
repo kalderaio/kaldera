@@ -1,0 +1,117 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kaldera-platform
+
+resources:
+  - ../../base
+  - ingress.yaml
+  - gateways.yaml
+  - lan-policies.yaml
+  - camera-egress.yaml
+  - gateway-certs.yaml
+
+components:
+  # The platform release: change this line to upgrade, revert it to roll back.
+  - ../../../releases/v0.1.0
+  # Crisis mode: uncomment the next line and push; remove it when the surge is over.
+  # - ../../components/crisis
+  # The assistant's model provider (without one it runs off): one of
+  # - ../../components/assistant-claude
+  # - ../../components/assistant-local-llm
+
+labels:
+  - pairs:
+      environment: office
+    includeSelectors: false
+
+configMapGenerator:
+  - name: stream-inventory
+    files: [config/inventory.json]
+  - name: registry-seed
+    files: [config/network.json]
+  - name: health-config
+    files: [config/health.json]
+  - name: camera-retention
+    files: [config/camera-retention.json]
+
+patches:
+  # Notebooks
+  - target: { kind: Deployment, name: notebooks-hub }
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/9/value
+        value: https://console.office.kaldera.lan
+  # Passkeys are bound to the console's host
+  - target: { kind: Deployment, name: iam }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: IAM_WEBAUTHN_RP_ID, value: console.office.kaldera.lan }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: IAM_WEBAUTHN_ORIGINS, value: "https://console.office.kaldera.lan" }
+  # Region ID
+  - target: { kind: Deployment, name: registry }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: REGISTRY_REGION, value: id-obs1 }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: REGISTRY_EVENTS_KAFKA, value: "kaldera-kafka-bootstrap.kaldera-streaming.svc:9093" }
+  - target: { kind: Deployment, name: fdsnws }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: FDSNWS_REGION, value: id-obs1 }
+  - target: { kind: Deployment, name: events }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: EVENTS_REGION, value: id-obs1 }
+  # Gateway hosts only. Every 10.20 address here is a placeholder.
+  - target: { kind: Service, name: ingest-mtls }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value: { metallb.io/loadBalancerIPs: 10.20.0.62 }
+      - op: replace
+        path: /spec/loadBalancerSourceRanges
+        value: ["10.20.0.11/32", "10.20.0.12/32"]
+  - target: { kind: Service, name: device-mtls }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value: { metallb.io/loadBalancerIPs: 10.20.0.63 }
+      - op: replace
+        path: /spec/loadBalancerSourceRanges
+        value: ["10.20.0.11/32", "10.20.0.12/32"]
+  # Observatory LAN only
+  - target: { kind: Service, name: seedlink }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value: { metallb.io/loadBalancerIPs: 10.20.0.61 }
+      - op: replace
+        path: /spec/loadBalancerSourceRanges
+        value: ["10.20.0.0/16"]
+  # 10.20.0.67 is a placeholder: set the office's address here and in MTX_WEBRTCADDITIONALHOSTS below (the same one).
+  - target: { kind: Service, name: live-relay-media }
+    patch: |-
+      - op: replace
+        path: /spec/loadBalancerSourceRanges
+        value: ["10.20.0.0/16"]
+      - op: add
+        path: /metadata/annotations
+        value: { metallb.io/loadBalancerIPs: 10.20.0.67 }
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: live-relay }
+      spec:
+        template:
+          spec:
+            containers:
+              - name: mediamtx
+                env: [{ name: MTX_WEBRTCADDITIONALHOSTS, value: "10.20.0.67" }]

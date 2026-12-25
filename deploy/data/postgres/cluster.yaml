@@ -1,0 +1,217 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: kaldera-pg
+  namespace: kaldera-data
+spec:
+  instances: 3
+  primaryUpdateStrategy: unsupervised
+  primaryUpdateMethod: switchover
+  # Before draining the primary's node, switch over (kubectl cnpg promote kaldera-pg <instance>), or the drain waits.
+  enablePDB: true
+  minSyncReplicas: 1
+  maxSyncReplicas: 1
+  postgresql:
+    parameters:
+      max_connections: "200"
+      shared_buffers: "512MB"
+      log_min_duration_statement: "1000"
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required
+    topologyKey: kubernetes.io/hostname
+  storage:
+    storageClass: ceph-block
+    size: 50Gi
+    resizeInUseVolumes: true
+  walStorage:
+    storageClass: ceph-block
+    size: 20Gi
+    resizeInUseVolumes: true
+  resources:
+    requests: { cpu: "500m", memory: "1Gi" }
+    limits: { memory: "2Gi" }
+  monitoring:
+    enablePodMonitor: true
+  bootstrap:
+    initdb:
+      database: app
+      owner: app
+  managed:
+    roles:
+      - { name: iam, ensure: present, login: true, passwordSecret: { name: pg-role-iam } }
+      - { name: device, ensure: present, login: true, passwordSecret: { name: pg-role-device } }
+      - { name: registry, ensure: present, login: true, passwordSecret: { name: pg-role-registry } }
+      - { name: events, ensure: present, login: true, passwordSecret: { name: pg-role-events } }
+      - { name: live, ensure: present, login: true, passwordSecret: { name: pg-role-live } }
+      - { name: fleet, ensure: present, login: true, passwordSecret: { name: pg-role-fleet } }
+      - { name: access, ensure: present, login: true, passwordSecret: { name: pg-role-access } }
+      - { name: planner, ensure: present, login: true, passwordSecret: { name: pg-role-planner } }
+      - { name: deformation, ensure: present, login: true, passwordSecret: { name: pg-role-deformation } }
+      - { name: broadcast, ensure: present, login: true, passwordSecret: { name: pg-role-broadcast } }
+      - { name: twin, ensure: present, login: true, passwordSecret: { name: pg-role-twin } }
+      - { name: aviation, ensure: present, login: true, passwordSecret: { name: pg-role-aviation } }
+      - { name: lahar, ensure: present, login: true, passwordSecret: { name: pg-role-lahar } }
+      - { name: obslog, ensure: present, login: true, passwordSecret: { name: pg-role-obslog } }
+      - { name: alarms, ensure: present, login: true, passwordSecret: { name: pg-role-alarms } }
+      - { name: gas, ensure: present, login: true, passwordSecret: { name: pg-role-gas } }
+      - { name: openfga, ensure: present, login: true, passwordSecret: { name: pg-role-openfga } }
+      - { name: health, ensure: present, login: true, inRoles: [pg_monitor], passwordSecret: { name: pg-role-health } }
+      - { name: qc, ensure: present, login: true, passwordSecret: { name: pg-role-qc } }
+      - { name: similarity, ensure: present, login: true, passwordSecret: { name: pg-role-similarity } }
+      - { name: momenttensor, ensure: present, login: true, passwordSecret: { name: pg-role-momenttensor } }
+      - { name: asl, ensure: present, login: true, passwordSecret: { name: pg-role-asl } }
+      - { name: forecast, ensure: present, login: true, passwordSecret: { name: pg-role-forecast } }
+      - { name: infrasound, ensure: present, login: true, passwordSecret: { name: pg-role-infrasound } }
+      - { name: thermal, ensure: present, login: true, passwordSecret: { name: pg-role-thermal } }
+      - { name: assistant, ensure: present, login: true, passwordSecret: { name: pg-role-assistant } }
+  backup:
+    retentionPolicy: "30d"
+    barmanObjectStore:
+      destinationPath: s3://kaldera-pg-backup/
+      endpointURL: https://rook-ceph-rgw-kaldera.rook-ceph.svc
+      endpointCA: { name: kaldera-internal-ca-bundle, key: ca.crt }
+      s3Credentials:
+        accessKeyId: { name: pg-backup-s3, key: access-key }
+        secretAccessKey: { name: pg-backup-s3, key: secret-key }
+      wal: { compression: gzip, maxParallel: 4 }
+      data: { compression: gzip }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: iam, namespace: kaldera-data }
+spec: { name: iam, owner: iam, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: device, namespace: kaldera-data }
+spec: { name: device, owner: device, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: registry, namespace: kaldera-data }
+spec: { name: registry, owner: registry, cluster: { name: kaldera-pg } }
+---
+# 01:00 UTC (08:00 WIB)
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata: { name: kaldera-pg-nightly, namespace: kaldera-data }
+spec:
+  schedule: "0 0 1 * * *"
+  backupOwnerReference: self
+  cluster: { name: kaldera-pg }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: events, namespace: kaldera-data }
+spec: { name: events, owner: events, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: live, namespace: kaldera-data }
+spec: { name: live, owner: live, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: fleet, namespace: kaldera-data }
+spec: { name: fleet, owner: fleet, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: access, namespace: kaldera-data }
+spec: { name: access, owner: access, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: openfga, namespace: kaldera-data }
+spec: { name: openfga, owner: openfga, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: planner, namespace: kaldera-data }
+spec: { name: planner, owner: planner, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: deformation, namespace: kaldera-data }
+spec: { name: deformation, owner: deformation, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: broadcast, namespace: kaldera-data }
+spec: { name: broadcast, owner: broadcast, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: twin, namespace: kaldera-data }
+spec: { name: twin, owner: twin, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: aviation, namespace: kaldera-data }
+spec: { name: aviation, owner: aviation, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: lahar, namespace: kaldera-data }
+spec: { name: lahar, owner: lahar, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: gas, namespace: kaldera-data }
+spec: { name: gas, owner: gas, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: obslog, namespace: kaldera-data }
+spec: { name: obslog, owner: obslog, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: alarms, namespace: kaldera-data }
+spec: { name: alarms, owner: alarms, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: health, namespace: kaldera-data }
+spec: { name: health, owner: health, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: qc, namespace: kaldera-data }
+spec: { name: qc, owner: qc, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: similarity, namespace: kaldera-data }
+spec: { name: similarity, owner: similarity, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: momenttensor, namespace: kaldera-data }
+spec: { name: momenttensor, owner: momenttensor, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: asl, namespace: kaldera-data }
+spec: { name: asl, owner: asl, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: forecast, namespace: kaldera-data }
+spec: { name: forecast, owner: forecast, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: infrasound, namespace: kaldera-data }
+spec: { name: infrasound, owner: infrasound, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: thermal, namespace: kaldera-data }
+spec: { name: thermal, owner: thermal, cluster: { name: kaldera-pg } }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata: { name: assistant, namespace: kaldera-data }
+spec: { name: assistant, owner: assistant, cluster: { name: kaldera-pg } }

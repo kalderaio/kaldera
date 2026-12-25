@@ -1,0 +1,114 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: console
+  annotations:
+    cert-manager.io/cluster-issuer: kaldera-internal-ca
+    nginx.ingress.kubernetes.io/proxy-body-size: 2g        # registry attachments (video up to 2 GB)
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"  # exports
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [console.office.kaldera.lan]
+      secretName: console-tls
+  rules:
+    - host: console.office.kaldera.lan
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: console, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingest
+  annotations:
+    cert-manager.io/cluster-issuer: kaldera-internal-ca
+    nginx.ingress.kubernetes.io/proxy-body-size: 16m       # waveform.MaxUploadBytes
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [ingest.office.kaldera.lan]
+      secretName: ingest-tls
+  rules:
+    - host: ingest.office.kaldera.lan
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: ingest, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: device
+  annotations:
+    cert-manager.io/cluster-issuer: kaldera-internal-ca
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [device.office.kaldera.lan]
+      secretName: device-tls
+  rules:
+    - host: device.office.kaldera.lan
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: device, port: { name: http } } } }
+---
+# Agent build downloads, on the device host
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fleet-releases
+  # The device Ingress's certificate covers this host; only one of them asks cert-manager for it.
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 1k
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "1800"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [device.office.kaldera.lan]
+      secretName: device-tls
+  rules:
+    - host: device.office.kaldera.lan
+      http:
+        paths:
+          - { path: /v1/releases/, pathType: Prefix, backend: { service: { name: fleet, port: { name: http } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fdsnws
+  annotations:
+    cert-manager.io/cluster-issuer: kaldera-internal-ca
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [fdsnws.office.kaldera.lan]
+      secretName: fdsnws-tls
+  rules:
+    - host: fdsnws.office.kaldera.lan
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: fdsnws, port: { name: http } } } }
+---
+# Notebooks; long reads for kernels' WebSockets
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: notebooks
+  annotations:
+    cert-manager.io/cluster-issuer: kaldera-internal-ca
+    nginx.ingress.kubernetes.io/proxy-body-size: 512m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [notebooks.office.kaldera.lan]
+      secretName: notebooks-tls
+  rules:
+    - host: notebooks.office.kaldera.lan
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: notebooks-hub, port: { name: public } } } }

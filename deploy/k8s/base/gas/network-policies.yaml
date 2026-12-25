@@ -1,0 +1,85 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-gas
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: gas }
+      ports:
+        - { protocol: TCP, port: 8120 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-gas
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: gas }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [console, alarms] }
+      ports:
+        - { protocol: TCP, port: 8120 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-gas
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [gas, gas-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: fdsnws }
+      ports:
+        - { protocol: TCP, port: 8088 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: registry }
+      ports:
+        - { protocol: TCP, port: 8082 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: deformation }
+      ports:
+        - { protocol: TCP, port: 8113 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-gas
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [events, fdsnws, registry, deformation] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: gas }
+      ports:
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8113 }

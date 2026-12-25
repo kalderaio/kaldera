@@ -1,0 +1,751 @@
+openapi: 3.1.0
+info:
+  title: kaldera live API
+  version: 0.1.0
+  description: |
+    Live camera video. The live service keeps each camera's feed settings, writes them into the relay
+    (MediaMTX), and is the relay's authentication hook. Browsers play a feed from the relay over WebRTC at the
+    feed's path (live/<id>, and live/<id>/sub for a camera's low-resolution stream), or over low-latency HLS where
+    the feed allows it. This API manages and lists feeds, keeps the service's settings, and collects what players
+    report about their sessions (no viewer is recorded) to show each feed's health.
+
+    A warm feed is pulled by the relay all the time, so its first picture comes at once; the settings cap warm feeds
+    per site, and a warm feed over the cap is pulled on demand (warm_held false).
+
+    Feeds are named by their full names (name), //live.kaldera.io/feeds/<id>, and sit in their site, so viewer on
+    the site (or anything containing it) lets one watch its feeds; a restricted place, or one the registry does not
+    show the caller, also needs precise_location_reader on the site. Feed settings (the stream address, user name,
+    transport, who changed them) are shown only to those who manage the feed (operator), since the address can name
+    internal hosts. Routes marked x-permission need that permission (see the permissions table of the authorization
+    model); when OpenFGA cannot be reached, they answer 503. Camera passwords are write-only: they are sealed at rest and never
+    returned; responses say only whether one is stored.
+
+    Recordings: stations keep a rolling buffer of each camera and report what it holds; clips are requested from
+    it (by trigger rules on catalogue events and alarms, or by hand) through the station's desired state, and uploaded
+    as segment files. Retention moves stored camera files to the cold tier and deletes them after a delay, except
+    files overlapping a kept clip window. The class defaults come from the site's file; overrides are per stream.
+
+    Errors are plain text.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  parameters:
+    FeedId:
+      name: id
+      in: path
+      required: true
+      description: 2 to 63 lowercase letters, digits or dashes. The relay path is live/ followed by the id.
+      schema: { type: string, pattern: "^[a-z0-9][a-z0-9-]{1,62}$" }
+  responses:
+    BadRequest:
+      description: The request breaks a rule. The message says which rule.
+      content:
+        text/plain:
+          schema: { type: string }
+    Unauthorized:
+      description: No valid bearer token.
+    Forbidden:
+      description: The caller lacks the permission for this request.
+    NotFound:
+      description: No such feed.
+      content:
+        text/plain:
+          schema: { type: string }
+    BadGateway:
+      description: The registry, which decides who may see each place, could not be reached.
+      content:
+        text/plain:
+          schema: { type: string }
+    Unavailable:
+      description: The feed store is unavailable.
+      content:
+        text/plain:
+          schema: { type: string }
+  schemas:
+    RecordingIndex:
+      type: object
+      description: What a station's rolling buffer holds of one camera, as its last heartbeat reported.
+      properties:
+        sid: { type: string }
+        source: { type: string, enum: [agent, nvr] }
+        oldest: { type: string, format: date-time }
+        newest: { type: string, format: date-time }
+        files: { type: integer }
+        bytes: { type: integer }
+        spans:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            properties:
+              from: { type: string, format: date-time }
+              to: { type: string, format: date-time }
+        state: { type: string, enum: [recording, idle, failed] }
+        detail: { type: string }
+    Clip:
+      type: object
+      properties:
+        id: { type: string }
+        sid: { type: string }
+        station_id: { type: string, description: The station whose buffer holds the camera; empty until one reports it }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        reason: { type: string, enum: [event, alarm, manual] }
+        ref: { type: string, description: The catalogue event or alarm id }
+        title: { type: string }
+        keep: { type: boolean, description: Kept permanently; files overlapping the window are never deleted }
+        requested_by: { type: string }
+        requested_at: { type: string, format: date-time }
+        state: { type: string, enum: [queued, waiting, uploading, done, partial, missing, failed, cancelled, expired] }
+        state_reason:
+          type: string
+          enum: ["", no_recording, bad_window, upload_rejected, folder_unreadable, upload_retrying, aged_out, not_recorded,
+            part_covered, no_buffer, not_finished, cancelled]
+          description: Why the clip is in its state, for display; detail is free text, and who cancelled a cancelled clip
+        files: { type: integer }
+        sent: { type: integer }
+        bytes: { type: integer }
+        detail: { type: string }
+        updated_at: { type: string, format: date-time }
+    ClassPolicy:
+      type: object
+      properties:
+        cold_after_days: { type: integer, minimum: 0, description: 0 never }
+        delete_after_days: { type: integer, minimum: 0, description: 0 never }
+    Override:
+      type: object
+      properties:
+        sid: { type: string }
+        cold_after_days: { type: [integer, "null"], minimum: 0 }
+        delete_after_days: { type: [integer, "null"], minimum: 0 }
+        updated_by: { type: string }
+        updated_at: { type: string, format: date-time }
+    Rule:
+      type: object
+      required: [id, volcano, sids, source, pre_seconds, post_seconds]
+      properties:
+        id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" }
+        enabled: { type: boolean }
+        volcano: { type: string }
+        sids: { type: array, minItems: 1, maxItems: 50, items: { type: string } }
+        source: { type: string, enum: [seismic, alarm] }
+        event_types: { type: array, items: { type: string }, description: Seismic; empty is any }
+        min_magnitude: { type: [number, "null"] }
+        alarm_sources: { type: array, items: { type: string }, description: Alarm; empty is any. An alarm about a river or station matches only a rule that names its source. }
+        min_severity: { type: string, enum: ["", low, medium, high, critical] }
+        pre_seconds: { type: integer, minimum: 0 }
+        post_seconds: { type: integer, minimum: 0, description: Added after the event's duration; pre and post together at most 3600 }
+        keep: { type: boolean }
+    RuleSet:
+      type: object
+      properties:
+        rules: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/Rule" } }
+        updated_by: { type: string }
+        updated_at: { type: string, format: date-time }
+    Deletion:
+      type: object
+      properties:
+        id: { type: integer }
+        sid: { type: string }
+        sha256: { type: string }
+        start: { type: string, format: date-time }
+        size: { type: integer }
+        class: { type: string, enum: [still, clip] }
+        action: { type: string, enum: [delete] }
+        state: { type: string, enum: [pending, done, cancelled, kept] }
+        due_at: { type: string, format: date-time }
+        decided_at: { type: string, format: date-time }
+        done_at: { type: [string, "null"], format: date-time }
+        by: { type: string }
+        reason: { type: string }
+    Error:
+      type: string
+      description: A plain-text message.
+    StreamState:
+      type: object
+      description: The relay's view of one stream. A stream pulled on demand is ready only while someone watches.
+      properties:
+        ready: { type: boolean, description: The camera is connected }
+        viewers: { type: integer, minimum: 0, description: Readers now }
+        since: { type: string, format: date-time, description: Ready since }
+        kbps: { type: number, description: "Incoming bitrate last measured while the relay pulled the stream" }
+    FeedState:
+      allOf:
+        - { $ref: "#/components/schemas/StreamState" }
+        - type: object
+          properties:
+            sub: { $ref: "#/components/schemas/StreamState", description: The sub stream, for a feed that has one }
+    Settings:
+      type: object
+      required: [warm_per_site, offline_warn_minutes, page_sessions]
+      properties:
+        warm_per_site: { type: integer, minimum: 0, maximum: 20, description: "Warm feeds per site; default 2" }
+        offline_warn_minutes: { type: integer, minimum: 1, maximum: 1440, description: "A warm feed without a picture this long is a health incident; default 10" }
+        page_sessions: { type: integer, minimum: 1, maximum: 16, description: "Video sessions one console page may hold; default 6" }
+        updated_at: { type: string, format: date-time, readOnly: true }
+        updated_by: { type: string, readOnly: true }
+    Session:
+      type: object
+      required: [transport, stream, duration_ms]
+      description: One player session, reported when the player stops. Only these figures are kept, for 7 days.
+      properties:
+        transport: { type: string, enum: [webrtc, hls] }
+        stream: { type: string, enum: [main, sub] }
+        first_frame_ms: { type: [integer, "null"], minimum: 0, maximum: 120000, description: "Null when no picture came" }
+        duration_ms: { type: integer, minimum: 0, maximum: 86400000 }
+        stalls: { type: integer, minimum: 0 }
+        freeze_ms: { type: integer, minimum: 0, description: "At most duration_ms" }
+        rtt_ms: { type: [integer, "null"], minimum: 0, maximum: 60000 }
+        fps: { type: [number, "null"], minimum: 0, maximum: 240 }
+        width: { type: integer, minimum: 0 }
+        height: { type: integer, minimum: 0 }
+        keyframe_ms: { type: [integer, "null"], minimum: 0, maximum: 120000, description: Key frame interval seen by the player }
+    FeedHealth:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        warm: { type: boolean }
+        warm_held: { type: boolean }
+        kbps: { type: [number, "null"] }
+        sub_kbps: { type: [number, "null"] }
+        offline_since: { type: [string, "null"], format: date-time, description: "A warm feed without a picture, since when" }
+        sessions: { type: integer }
+        failed: { type: integer, description: Sessions that never showed a picture }
+        first_frame_p50_ms: { type: [integer, "null"] }
+        first_frame_p95_ms: { type: [integer, "null"] }
+        warm_first_frame_p50_ms: { type: [integer, "null"] }
+        cold_first_frame_p50_ms: { type: [integer, "null"] }
+        stalls_per_min: { type: number }
+        freeze_pct: { type: number }
+        rtt_ms: { type: [integer, "null"] }
+        fps: { type: [number, "null"] }
+        width: { type: integer }
+        height: { type: integer }
+        keyframe_ms: { type: [integer, "null"] }
+        keyframe_slow: { type: boolean, description: "The key frame interval is over 2 s; set it to 1 s on the camera" }
+        hls_sessions: { type: integer }
+    Transport:
+      type: string
+      description: How the relay pulls an RTSP source.
+      enum: [automatic, tcp, udp]
+    Feed:
+      type: object
+      required: [name, id, site_id, label, path, state]
+      properties:
+        name: { type: string, description: "Full name, //live.kaldera.io/feeds/<id>" }
+        id: { type: string }
+        site_id: { type: string }
+        asset_id: { type: string, description: "The camera asset, when one is named" }
+        label: { type: string }
+        path: { type: string, description: "The feed's path on the relay: live/<id>" }
+        sub_path: { type: string, description: "The sub stream's path, live/<id>/sub, for a feed that has one" }
+        warm: { type: boolean }
+        warm_held: { type: boolean, description: "The relay keeps pulling it (warm and within the site's cap)" }
+        jitter_ms: { type: integer, description: The player's playback buffer target }
+        hls: { type: boolean, description: HLS is allowed }
+        still_sid: { type: string, description: "The archive stream whose latest still is shown until the video plays; empty: the station's stills" }
+        state:
+          description: Null when the relay cannot be reached.
+          oneOf:
+            - { $ref: "#/components/schemas/FeedState" }
+            - { type: "null" }
+        source_url: { type: string, description: "For the feed's operators only. The stream address, without credentials." }
+        sub_source_url: { type: string, description: "For the feed's operators only." }
+        username: { type: string, description: For the feed's operators only. }
+        has_password: { type: boolean, description: "For the feed's operators only. Whether a camera password is stored; the password itself is never returned." }
+        transport: { $ref: "#/components/schemas/Transport", description: For the feed's operators only. }
+        updated_at: { type: string, format: date-time, description: For the feed's operators only. }
+        updated_by: { type: string, description: For the feed's operators only. }
+    FeedInput:
+      type: object
+      required: [site_id, label, source_url]
+      description: Credentials go in their own fields; an address with user information is refused.
+      properties:
+        site_id: { type: string, description: A place in the registry that is not retired }
+        asset_id: { type: string, description: Optional. A camera asset installed at that place. }
+        label: { type: string, minLength: 1, maxLength: 120 }
+        source_url:
+          type: string
+          description: "rtsp://, rtsps://, rtmp://, rtmps://, srt://, http:// or https:// with a host, without credentials"
+        username: { type: string, maxLength: 120 }
+        password:
+          description: >-
+            Write-only. Left out (or null) keeps the stored password; an empty string removes it; any other value
+            replaces it. It is sealed before storage and never returned.
+          oneOf:
+            - { type: string, maxLength: 256, writeOnly: true }
+            - { type: "null" }
+        transport: { $ref: "#/components/schemas/Transport", description: Defaults to automatic }
+        sub_source_url: { type: string, description: "Optional. The camera's low-resolution stream, same rules and credentials as source_url" }
+        warm: { type: boolean, description: "Keep the relay pulling; refused with 409 when the site has its settings' number of warm feeds" }
+        jitter_ms: { type: [integer, "null"], minimum: 0, maximum: 2000, description: "Playback buffer target; null or left out: 500" }
+        hls: { type: boolean, description: Allow low-latency HLS }
+        still_sid: { type: string, maxLength: 200 }
+    ChangeResult:
+      type: object
+      required: [name, id]
+      properties:
+        name: { type: string }
+        id: { type: string }
+        relay_error:
+          type: string
+          description: >-
+            Present when the change is saved but the relay could not be updated yet. It is retried every minute;
+            the change is not undone.
+paths:
+  /v1/feeds:
+    get:
+      operationId: listFeeds
+      summary: Feeds the caller may watch, with the relay's state
+      description: Feeds the caller holds live.feeds.watch on (and live.feeds.watchRestricted on the site of a restricted place). Those with live.feeds.manage also get the feed's settings.
+      x-permission: live.feeds.watch
+      responses:
+        "200":
+          description: The feeds.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [feeds, relay]
+                properties:
+                  feeds:
+                    type: array
+                    items: { $ref: "#/components/schemas/Feed" }
+                  relay: { type: string, enum: [ok, unreachable] }
+                  player:
+                    type: object
+                    properties:
+                      page_sessions: { type: integer, description: Video sessions one page may hold }
+                      grace_seconds: { type: integer, description: How long a player keeps a session after its view goes }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/feeds/{id}:
+    put:
+      operationId: putFeed
+      summary: Create or change a feed
+      description: The relay is updated straight after the change is saved. A new feed, or one moved to another site, needs live.feeds.create on the site; changing an existing one needs live.feeds.manage on it.
+      x-permission: live.feeds.manage
+      parameters:
+        - $ref: "#/components/parameters/FeedId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FeedInput" }
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChangeResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: The site already has as many warm feeds as the settings allow.
+          content:
+            text/plain:
+              schema: { type: string }
+        "500": { description: The feed or its password could not be stored. }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    delete:
+      operationId: deleteFeed
+      summary: Remove a feed
+      x-permission: live.feeds.manage
+      parameters:
+        - $ref: "#/components/parameters/FeedId"
+      responses:
+        "200":
+          description: Removed.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChangeResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { description: The feed could not be removed. }
+  /v1/feeds/{id}/sessions:
+    post:
+      operationId: reportSession
+      summary: Report one player session
+      x-permission: live.feeds.watch
+      parameters:
+        - $ref: "#/components/parameters/FeedId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Session" }
+      responses:
+        "204": { description: Kept. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/feeds/health:
+    get:
+      operationId: feedHealth
+      summary: Health of the feeds the caller manages, over the last 24 hours
+      x-permission: live.feeds.manage
+      responses:
+        "200":
+          description: Per feed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  window_hours: { type: integer }
+                  offline_warn_minutes: { type: integer }
+                  keyframe_limit_ms: { type: integer }
+                  feeds:
+                    type: array
+                    items: { $ref: "#/components/schemas/FeedHealth" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "502": { $ref: "#/components/responses/BadGateway" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/feeds/offline:
+    get:
+      operationId: offlineFeeds
+      summary: Warm feeds without a picture for longer than the settings allow
+      description: Read by the health service, which raises an incident for each.
+      x-permission: live.feeds.offline
+      responses:
+        "200":
+          description: The feeds.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  minutes: { type: integer }
+                  feeds:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        site_id: { type: string }
+                        since: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/settings:
+    get:
+      operationId: getSettings
+      x-permission: live.settings.read
+      responses:
+        "200":
+          description: The settings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    put:
+      operationId: putSettings
+      summary: Change the settings; the relay is updated straight after
+      x-permission: live.settings.update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Settings" }
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/recordings/retention:
+    get:
+      operationId: getRetention
+      x-permission: live.recordings.read
+      responses:
+        "200":
+          description: The site's defaults (from its file) and the per-stream overrides.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  defaults:
+                    type: object
+                    properties:
+                      classes:
+                        type: object
+                        properties:
+                          still: { $ref: "#/components/schemas/ClassPolicy" }
+                          clip: { $ref: "#/components/schemas/ClassPolicy" }
+                          event: { $ref: "#/components/schemas/ClassPolicy" }
+                      delete_delay_days: { type: integer }
+                      capacity_bytes: { type: integer, description: The segment store's capacity for planning; 0 unknown }
+                  overrides: { type: array, items: { $ref: "#/components/schemas/Override" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/recordings/retention/{sid}:
+    parameters:
+      - { name: sid, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: putRetentionOverride
+      x-permission: live.recordings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cold_after_days: { type: [integer, "null"], minimum: 0 }
+                delete_after_days: { type: [integer, "null"], minimum: 0 }
+      responses:
+        "200":
+          description: Saved; the next retention pass uses it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Override" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      operationId: deleteRetentionOverride
+      x-permission: live.recordings.manage
+      responses:
+        "204": { description: The stream follows its class default again. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/recordings/buffers:
+    get:
+      operationId: listBuffers
+      x-permission: live.recordings.read
+      responses:
+        "200":
+          description: Stations with recording buffers, from the device service.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        station_id: { type: string }
+                        online: { type: boolean }
+                        last_seen: { type: [string, "null"], format: date-time }
+                        recordings: { type: array, items: { $ref: "#/components/schemas/RecordingIndex" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { description: The device service could not be reached. }
+  /v1/recordings/clips:
+    get:
+      operationId: listClips
+      x-permission: live.recordings.read
+      parameters:
+        - { name: sid, in: query, schema: { type: array, items: { type: string } }, explode: true }
+        - { name: state, in: query, description: Comma-separated states, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 2000, default: 200 } }
+      responses:
+        "200":
+          description: Newest requested first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  clips: { type: array, items: { $ref: "#/components/schemas/Clip" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: requestClip
+      summary: Ask for a window of a camera from its station's buffer
+      description: keep needs live.recordings.manage.
+      x-permission: live.recordings.request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sid, from, to]
+              properties:
+                sid: { type: string }
+                from: { type: string, format: date-time }
+                to: { type: string, format: date-time, description: At most one hour after from, and no later than one hour from now }
+                keep: { type: boolean }
+                note: { type: string, maxLength: 500 }
+      responses:
+        "201":
+          description: Queued for the station.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Clip" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/recordings/clips/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: cancelClip
+      x-permission: live.recordings.request
+      responses:
+        "200":
+          description: Cancelled; the station drops it from its list.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Clip" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: The clip is already finished. }
+  /v1/recordings/clips/{id}/keep:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: keepClip
+      x-permission: live.recordings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [keep]
+              properties:
+                keep: { type: boolean }
+      responses:
+        "200":
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Clip" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/recordings/rules:
+    get:
+      operationId: getClipRules
+      x-permission: live.recordings.read
+      responses:
+        "200":
+          description: The clip trigger rules.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleSet" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    put:
+      operationId: putClipRules
+      x-permission: live.recordings.manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rules: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/Rule" } }
+      responses:
+        "200":
+          description: Saved; applied from the next pass, within a minute.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleSet" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/recordings/deletions:
+    get:
+      operationId: listDeletions
+      x-permission: live.recordings.read
+      parameters:
+        - { name: state, in: query, schema: { type: string, enum: [pending, done, cancelled, kept, all], default: pending } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 2000, default: 200 } }
+      responses:
+        "200":
+          description: Retention deletions; pending ones soonest first, others newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deletions: { type: array, items: { $ref: "#/components/schemas/Deletion" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/recordings/deletions/{id}/cancel:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    post:
+      operationId: cancelDeletion
+      summary: Hold a scheduled deletion; the file is not deleted by later passes either
+      x-permission: live.recordings.manage
+      responses:
+        "200":
+          description: Cancelled.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Deletion" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Not pending. }
+  /v1/relay/auth:
+    post:
+      operationId: relayAuth
+      x-permission: live.feeds.watch
+      summary: The relay's authentication hook (MediaMTX authMethod http)
+      description: |
+        Called by the relay only, not by browsers or apps. It is authenticated by the key query parameter, a
+        shared secret in the relay's authHTTPAddress, not by a bearer token.
+
+        The relay's own account is allowed everything. Anyone else may only read (watch) a path under live/: the
+        token (or, for players that send it there, the password) must be a valid signed token whose caller holds
+        live.feeds.watch on the feed (and live.feeds.watchRestricted on the site of a restricted place). HLS is
+        allowed only on feeds whose hls is set.
+      security: []
+      parameters:
+        - name: key
+          in: query
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: What MediaMTX sends to its HTTP authentication URL.
+              properties:
+                user: { type: string }
+                password: { type: string }
+                token: { type: string }
+                ip: { type: string }
+                action: { type: string, description: "read, publish, playback, api, metrics, pprof" }
+                path: { type: string }
+                protocol: { type: string, description: "rtsp, rtmp, hls, webrtc, srt" }
+      responses:
+        "200": { description: Allowed. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401":
+          description: Refused. The message says why.
+          content:
+            text/plain:
+              schema: { type: string }
+        "403": { description: The key is missing or wrong. }

@@ -1,0 +1,75 @@
+# The device CA signs only device client certificates, so a region-CA certificate can never authenticate as a device.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: kaldera-device-ca
+spec:
+  isCA: true
+  commonName: kaldera device CA
+  secretName: kaldera-device-ca
+  duration: 43800h # 5 years
+  renewBefore: 8760h
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
+  issuerRef: { name: kaldera-internal-ca, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: kaldera-device-ca
+spec:
+  ca:
+    secretName: kaldera-device-ca
+---
+# The overlay sets the office DNS names.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ingest-mtls
+spec:
+  secretName: ingest-mtls-tls
+  duration: 2160h
+  renewBefore: 720h
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
+  usages: [server auth, digital signature]
+  dnsNames: [ingest-mtls.kaldera.local]
+  issuerRef: { name: kaldera-internal-ca, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: device-mtls
+spec:
+  secretName: device-mtls-tls
+  duration: 2160h
+  renewBefore: 720h
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
+  usages: [server auth, digital signature]
+  dnsNames: [device-mtls.kaldera.local]
+  issuerRef: { name: kaldera-internal-ca, kind: ClusterIssuer }
+---
+# The overlay limits the source ranges to the gateway hosts.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingest-mtls
+  labels: { app.kubernetes.io/name: ingest, app.kubernetes.io/part-of: kaldera }
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  loadBalancerSourceRanges: ["192.0.2.0/24"]
+  selector: { app.kubernetes.io/name: ingest }
+  ports:
+    - { name: mtls, port: 443, targetPort: mtls, protocol: TCP }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: device-mtls
+  labels: { app.kubernetes.io/name: device, app.kubernetes.io/part-of: kaldera }
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  loadBalancerSourceRanges: ["192.0.2.0/24"]
+  selector: { app.kubernetes.io/name: device }
+  ports:
+    - { name: mtls, port: 443, targetPort: mtls, protocol: TCP }

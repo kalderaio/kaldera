@@ -1,0 +1,21 @@
+/*
+ * Deformation colours. Uplift and inflation are warm, subsidence and deflation cool (a diverging pair, always shown
+ * with a direction glyph and a sign). Stations compared on one chart take the categorical slots in a fixed order.
+ * Validated for colour-vision deficiency and contrast against the light and dark surfaces.
+ */
+:root {
+  --dfm-up: #c2410c;
+  --dfm-down: #1c64c8;
+  --dfm-s1: #257de0;
+  --dfm-s2: #f47230;
+  --dfm-s3: #00b894;
+  --dfm-s4: #f2a600;
+}
+.dark {
+  --dfm-up: #e76624;
+  --dfm-down: #4b8fe8;
+  --dfm-s1: #338ced;
+  --dfm-s2: #e76624;
+  --dfm-s3: #00a888;
+  --dfm-s4: #d28e05;
+}

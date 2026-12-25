@@ -1,0 +1,10 @@
+question: How many VTA events were there at v1, and which came first?
+context: { app: picker, route: /picker }
+tools:
+  events_list_events: { file: events_list_events.json }
+model:
+  - tools: [{ name: events_list_events, input: { volcano: v1, type: VTA } }]
+  - text: "There were 143 VTA events [c1]; the first was ev00 [c2]."
+expect:
+  cites: [c1, c2]
+  tools: [events_list_events]

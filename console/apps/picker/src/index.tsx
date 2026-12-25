@@ -1,0 +1,80 @@
+import { lazy } from "react";
+import { AudioLines } from "lucide-react";
+import { defineApp } from "@kalderaio/app-sdk";
+import { pickerMessages } from "./messages";
+import { PICKER_SHORTCUTS } from "./picker/shortcuts";
+
+const PickerPage = lazy(() => import("./picker/PickerPage").then((m) => ({ default: m.PickerPage })));
+const EventsPage = lazy(() => import("./events/EventsPage").then((m) => ({ default: m.EventsPage })));
+const EventPage = lazy(() => import("./events/EventPage").then((m) => ({ default: m.EventPage })));
+const AlertsPage = lazy(() => import("./alerts/AlertsPage").then((m) => ({ default: m.AlertsPage })));
+const HypocentresPage = lazy(() => import("./hypocentres/HypocentresPage").then((m) => ({ default: m.HypocentresPage })));
+const ClassifierPage = lazy(() => import("./classifier/ClassifierPage").then((m) => ({ default: m.ClassifierPage })));
+const CataloguesPage = lazy(() => import("./catalogues/CataloguesPage").then((m) => ({ default: m.CataloguesPage })));
+const CataloguePage = lazy(() => import("./catalogues/CataloguePage").then((m) => ({ default: m.CataloguePage })));
+const ComparePage = lazy(() => import("./catalogues/ComparePage").then((m) => ({ default: m.ComparePage })));
+const MatchPage = lazy(() => import("./catalogues/MatchPage").then((m) => ({ default: m.MatchPage })));
+const ImportPage = lazy(() => import("./catalogues/ImportPage").then((m) => ({ default: m.ImportPage })));
+const SeismicityPage = lazy(() => import("./seismicity/SeismicityPage").then((m) => ({ default: m.SeismicityPage })));
+
+/** Seismic event analysis: picking on the helicorder and seismogram, the catalogue, and seismicity. */
+export const app = defineApp({
+  id: "picker",
+  messages: pickerMessages,
+  category: "applications",
+  layer: "applications",
+  version: "1.0.0",
+  permissions: [
+    "dataapi.segments.read", "device.stations.getStatus", "events.alertRouting.test", "events.alerts.acknowledge",
+    "events.alerts.read", "events.catalogues.create", "events.catalogues.get", "events.catalogues.list",
+    "events.catalogues.readMembers", "events.catalogues.review", "events.catalogues.update", "events.eventTypes.list", "events.events.create",
+    "events.events.get", "events.events.propose", "events.events.review", "events.events.update", "events.relocations.run",
+    "fdsnws.stations.read", "fdsnws.stations.readPreciseLocation", "fdsnws.streams.read", "iam.groups.list",
+    "live.feeds.watch", "live.feeds.watchRestricted", "momenttensor.runs.create", "momenttensor.runs.read", "registry.network.read", "seedlink.streams.read", "similarity.families.read",
+  ],
+  icon: AudioLines,
+  contentWidth: "full",
+  keywords: ["picker", "picking", "events", "catalogue", "catalog", "helicorder", "seismogram", "seismicity", "energy", "VT", "MP", "rockfall", "gempa", "peristiwa", "kegempaan", "guguran", "alert", "alerts", "peringatan", "swarm", "hypocentre", "hypocenter", "location", "depth", "hiposenter", "kedalaman", "classifier", "suggestion", "b-value", "magnitude of completeness", "Md", "Benioff", "pengklasifikasi", "saran", "training", "research", "intern", "compare", "pelatihan", "riset", "magang", "Wood-Anderson", "ML", "focal mechanism", "beachball", "first motion", "polarity", "cross-correlation", "filter bank", "ZRT", "mekanisme fokus", "polaritas", "korelasi silang"],
+  routes: [
+    { path: "", element: <PickerPage />, layout: "workspace", density: "compact" },
+    { path: "events", element: <EventsPage /> },
+    { path: "events/:id", element: <EventPage /> },
+    { path: "seismicity", element: <SeismicityPage /> },
+    { path: "hypocentres", element: <HypocentresPage />, density: "compact" },
+    { path: "classifier", element: <ClassifierPage /> },
+    { path: "alerts", element: <AlertsPage /> },
+    { path: "catalogues", element: <CataloguesPage />, density: "compact" },
+    { path: "catalogues/:id", element: <CataloguePage />, density: "compact" },
+    { path: "catalogues/:id/compare", element: <ComparePage />, density: "compact" },
+    { path: "catalogues/:id/match", element: <MatchPage />, density: "compact" },
+    { path: "catalogues/:id/import", element: <ImportPage /> },
+  ],
+  help: {
+    summary: "helpSummary",
+    topics: [
+      { title: "helpScrollTitle", body: "helpScrollBody" },
+      { title: "helpEventTitle", body: "helpEventBody" },
+      { title: "helpZoneTitle", body: "helpZoneBody" },
+      { title: "helpDockTitle", body: "helpDockBody" },
+      { title: "helpSuggestionTitle", body: "helpSuggestionBody" },
+      { title: "helpAgreementTitle", body: "helpAgreementBody" },
+      { title: "helpBValueTitle", body: "helpBValueBody" },
+      { title: "helpMdTitle", body: "helpMdBody" },
+      { title: "helpStrainTitle", body: "helpStrainBody" },
+      { title: "helpCataloguesTitle", body: "helpCataloguesBody" },
+      { title: "helpCopyTitle", body: "helpCopyBody" },
+      { title: "helpCompareTitle", body: "helpCompareBody" },
+      { title: "helpToolsTitle", body: "helpToolsBody" },
+    ],
+    shortcuts: PICKER_SHORTCUTS,
+  },
+  navigation: [
+    { text: "navPicker", path: "", end: true },
+    { text: "navEvents", path: "events" },
+    { text: "navSeismicity", path: "seismicity" },
+    { text: "navHypocentres", path: "hypocentres" },
+    { text: "navClassifier", path: "classifier" },
+    { text: "navAlerts", path: "alerts" },
+    { text: "navCatalogues", path: "catalogues" },
+  ],
+});

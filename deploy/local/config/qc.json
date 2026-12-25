@@ -1,0 +1,44 @@
+{
+  "kind": "qc.tuning",
+  "scopes": {
+    "default": {
+      "grace": "2m",
+      "min_rate_hz": 1,
+      "clip_level": 8346663,
+      "baseline_minutes": 60,
+      "history_minutes": 10080,
+      "dead_factor": 0.1,
+      "dead_minutes": 5,
+      "high_factor": 5,
+      "latency_warn_s": 15,
+      "incomplete_below": 0.95,
+      "gps": {
+        "locked_re": "(?i)gps[^\\n]{0,40}?(locked|lock|fix)",
+        "unlocked_re": "(?i)gps[^\\n]{0,40}?(unlock|not locked|no fix|no lock|lost|searching)",
+        "unlocked_after": "10m"
+      },
+      "soh": {
+        "battery_re": "(?i)\\b(?:batt(?:ery)?|supply|input|power)\\b[^\\d\\n-]{0,24}(-?\\d+(?:\\.\\d+)?)\\s*V\\b",
+        "temperature_re": "(?i)\\btemp(?:erature)?\\b[^\\d\\n-]{0,24}(-?\\d+(?:\\.\\d+)?)\\s*°?\\s*C\\b",
+        "mass_re": "(?i)\\bmass\\s*pos(?:ition)?\\b\\s*([ZNEUVW])\\b[^\\d\\n-]{0,12}(-?\\d+(?:\\.\\d+)?)\\s*%",
+        "battery_warn_v": 12.0,
+        "battery_fault_v": 11.5,
+        "temp_low_c": -5,
+        "temp_high_c": 55,
+        "mass_warn_pct": 50,
+        "stale": "15m"
+      },
+      "noise": {
+        "flag_hours": 6,
+        "dead_below_nlnm_pct": 50,
+        "noisy_above_nhnm_pct": 50,
+        "min_coverage": 0.75,
+        "bands": [
+          { "name": "cultural", "min_period_s": 0.1, "max_period_s": 1 },
+          { "name": "microseism-secondary", "min_period_s": 2, "max_period_s": 8 },
+          { "name": "microseism-primary", "min_period_s": 10, "max_period_s": 20 }
+        ]
+      }
+    }
+  }
+}

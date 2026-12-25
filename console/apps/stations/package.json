@@ -1,0 +1,19 @@
+{
+  "name": "@kalderaio/app-stations",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Field stations and their agents: status, upload backlog, channels and desired configuration.",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@kalderaio/app-logs": "0.1.0",
+    "@kalderaio/app-sdk": "0.1.0",
+    "@kalderaio/registry": "0.1.0",
+    "@kalderaio/sdk": "0.1.0",
+    "@kalderaio/ui": "0.1.0",
+    "react": "^19.3.1"
+  }
+}

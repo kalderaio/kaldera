@@ -1,0 +1,59 @@
+area: criteria
+kind: alarms.criteria
+scopes:
+  volcano1:
+    rules:
+      - at_least: 3
+        conditions:
+          - input:
+              kind: event_rate
+              types:
+                - VTA
+                - VTB
+            measure: count
+            op: '>'
+            value: 30
+            window_h: 24
+          - baseline_h: 72
+            input:
+              kind: rsam
+              station: XX.ST01
+            measure: ratio
+            op: '>'
+            value: 1.5
+            window_h: 6
+          - input:
+              kind: so2_flux
+            measure: last
+            op: '>'
+            value: 500
+            window_h: 48
+          - input:
+              kind: tilt
+            measure: rate
+            op: '>'
+            value: 1
+            window_h: 120
+        description: 'Sample rule: VT swarm with rising RSAM, high SO2 and inflation.'
+        display_name: Multi-parameter unrest (sample)
+        enabled: true
+        hold_h: 1
+        id: unrest-multi
+        match: at_least
+        severity: high
+      - conditions:
+          - input:
+              kind: event_rate
+              types:
+                - VTA
+                - VTB
+            measure: count
+            op: '>='
+            value: 15
+            window_h: 6
+        display_name: VT swarm (sample)
+        enabled: true
+        hold_h: 0
+        id: vt-swarm
+        match: all
+        severity: medium

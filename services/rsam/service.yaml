@@ -1,0 +1,11 @@
+name: rsam
+owner: observatory-analysts
+language: python
+entry: app.py
+layer: applications
+inputs:
+  streams: { channel: HHZ } # read through FDSN dataselect and station
+outputs:
+  streams: { location: RS, channel: UXZ } # one RSAM stream per station, published with stream append
+permissions: [fdsnws.stations.read, fdsnws.streams.read, health.heartbeats.report, ingest.streams.append]
+freshness: 3m

@@ -1,0 +1,12 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: { name: kaldera, namespace: argocd }
+spec:
+  description: kaldera office cluster
+  sourceRepos:
+    - https://forgejo.office.kaldera.lan/kaldera/kaldera.git
+    - harbor.local/charts
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: "*" }
+  clusterResourceWhitelist:
+    - { group: "*", kind: "*" }

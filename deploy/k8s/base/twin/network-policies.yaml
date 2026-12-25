@@ -1,0 +1,124 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-twin
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: twin }
+      ports:
+        - { protocol: TCP, port: 8115 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-twin-from-console
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: twin }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: console }
+      ports:
+        - { protocol: TCP, port: 8115 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-twin
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [twin, twin-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: registry }
+      ports:
+        - { protocol: TCP, port: 8082 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: device }
+      ports:
+        - { protocol: TCP, port: 8084 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: qc }
+      ports:
+        - { protocol: TCP, port: 8098 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: health }
+      ports:
+        - { protocol: TCP, port: 8095 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: planner }
+      ports:
+        - { protocol: TCP, port: 8112 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8113 }
+        - { protocol: TCP, port: 8088 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: deformation }
+      ports:
+        - { protocol: TCP, port: 8113 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: fdsnws }
+      ports:
+        - { protocol: TCP, port: 8088 }
+---
+# An overlay may narrow this to the API server's ipBlock.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-twin-lease
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: twin }
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-twin
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [registry, device, qc, health, planner, events, deformation, fdsnws] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: twin }
+      ports:
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8084 }
+        - { protocol: TCP, port: 8098 }
+        - { protocol: TCP, port: 8095 }
+        - { protocol: TCP, port: 8112 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8113 }
+        - { protocol: TCP, port: 8088 }

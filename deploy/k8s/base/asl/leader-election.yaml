@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: asl
+  labels: { app.kubernetes.io/name: asl, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: asl-leader
+  labels: { app.kubernetes.io/name: asl, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [asl], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: asl-leader
+  labels: { app.kubernetes.io/name: asl, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: asl-leader }
+subjects:
+  - { kind: ServiceAccount, name: asl }

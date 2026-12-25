@@ -1,0 +1,17 @@
+// Who reaches what on the private network; anything not accepted here is denied.
+{
+  "groups": {
+    // Headscale users allowed to reach the servers and stations, each with a trailing @ (e.g. "alice@").
+    "group:platform-admins": [],
+  },
+  "tagOwners": {
+    "tag:server": ["group:platform-admins"],
+    // Stations join with keys the access service mints, for one session at a time.
+    "tag:station": ["group:platform-admins"],
+  },
+  "acls": [
+    // Administrators reach servers and stations on SSH only. No rule has a tag as a source, so servers and stations
+    // reach no one.
+    { "action": "accept", "src": ["group:platform-admins"], "dst": ["tag:server:22", "tag:station:22"] },
+  ],
+}

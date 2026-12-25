@@ -1,0 +1,312 @@
+openapi: 3.1.0
+info:
+  title: kaldera logs API
+  version: 0.1.0
+  description: |
+    The logs of the platform's services and of stations, read from Loki. Clients send filters, never LogQL: the
+    service builds the query and bounds its range and size.
+
+    Reading needs log_reader on the platform (x-permission logs.lines.read); the station lists, and the station filter
+    of the services list, keep only the stations the caller may view (logs.stations.list). Stations push their own
+    lines with their device token (logs.lines.push: device on the station). When OpenFGA cannot be reached, routes
+    answer 503. Errors from this service are plain text.
+
+    Filters shared by every route:
+    - `start`, `end`: RFC 3339 times; `end` defaults to now and `start` to an hour before `end`. The range may be
+      at most 7 days.
+    - `service`: repeat for several; none means every service. A station's lines have service `agent` or
+      `program:<name>`.
+    - `station`: repeat for several; none means every line, a platform service's or a station's.
+    - `not_service`, `not_station`: repeat for several; lines to leave out. Leaving out stations keeps the lines
+      that have no station.
+    - `level`: repeat for several, from debug, info, warn, error and unknown (a line with no level).
+    - `q`: text the line must contain, case-insensitive; not a pattern.
+    - `request_id`: lines of one request.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  parameters:
+    start: { name: start, in: query, schema: { type: string, format: date-time } }
+    end: { name: end, in: query, schema: { type: string, format: date-time } }
+    service:
+      name: service
+      in: query
+      style: form
+      explode: true
+      schema: { type: array, items: { type: string } }
+    station:
+      name: station
+      in: query
+      style: form
+      explode: true
+      schema: { type: array, items: { type: string } }
+    not_service:
+      name: not_service
+      in: query
+      style: form
+      explode: true
+      schema: { type: array, items: { type: string } }
+    not_station:
+      name: not_station
+      in: query
+      style: form
+      explode: true
+      schema: { type: array, items: { type: string } }
+    level:
+      name: level
+      in: query
+      style: form
+      explode: true
+      schema: { type: array, items: { $ref: "#/components/schemas/Level" } }
+    q: { name: q, in: query, schema: { type: string, maxLength: 200 } }
+    request_id: { name: request_id, in: query, schema: { type: string, maxLength: 100 } }
+  responses:
+    BadRequest:
+      description: A filter is invalid, or the range is reversed or longer than 7 days.
+      content:
+        text/plain:
+          schema: { type: string }
+    Unauthorized:
+      description: No valid bearer token.
+      content:
+        text/plain:
+          schema: { type: string }
+    Forbidden:
+      description: The caller lacks log_reader, or, for a push, is not the device of the station named.
+      content:
+        text/plain:
+          schema: { type: string }
+    Unavailable:
+      description: Loki did not answer, or answered with an error.
+      content:
+        text/plain:
+          schema: { type: string }
+  schemas:
+    Level:
+      type: string
+      enum: [debug, info, warn, error, unknown]
+    Services:
+      type: object
+      required: [services]
+      properties:
+        services:
+          type: array
+          items: { type: string }
+          description: Services with logs in the range, sorted.
+    Volume:
+      type: object
+      required: [start, end, step_seconds, by, times, series]
+      properties:
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        step_seconds:
+          type: integer
+          description: The bucket width, chosen by the service so the range has at most about 120 buckets.
+        by: { type: string, enum: [level, service, station] }
+        times:
+          type: array
+          items: { type: string, format: date-time }
+          description: The start of each bucket, oldest first.
+        series:
+          type: array
+          items:
+            type: object
+            required: [key, counts]
+            properties:
+              key: { type: string, description: "A level, a service name or a station; by station, only stations the caller may view, and lines with no station are not counted." }
+              counts:
+                type: array
+                items: { type: integer }
+                description: Lines in each bucket, one per entry in times.
+    Stations:
+      type: object
+      required: [stations]
+      properties:
+        stations:
+          type: array
+          items: { type: string }
+          description: Stations with logs in the range, sorted.
+    Push:
+      type: object
+      required: [station_id, lines]
+      properties:
+        station_id: { type: string, description: "The station the lines are from; the token must be its device token." }
+        lines:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            required: [time, service, level, line]
+            properties:
+              time:
+                type: string
+                format: date-time
+                description: When the station wrote the line; within the last 7 days and at most 5 minutes ahead.
+              service:
+                type: string
+                description: "`agent`, or `program:<name>` with a valid program name."
+              level: { $ref: "#/components/schemas/Level" }
+              line: { type: string, minLength: 1, maxLength: 8192, description: "At most 8 KiB, as written." }
+    Line:
+      type: object
+      required: [time, service, level, message, fields]
+      properties:
+        time: { type: string, format: date-time, description: "With nanoseconds." }
+        service: { type: string }
+        station: { type: string, description: "The station, for a station's line." }
+        level: { $ref: "#/components/schemas/Level" }
+        message: { type: string }
+        request_id: { type: string }
+        fields:
+          type: object
+          additionalProperties: { type: string }
+          description: The line's other fields (JSON or logfmt), without time, level, msg and request_id.
+        raw: { type: string, description: "The line as written, when it was not structured." }
+    Lines:
+      type: object
+      required: [lines, truncated]
+      properties:
+        lines:
+          type: array
+          items: { $ref: "#/components/schemas/Line" }
+          description: Newest first, or oldest first with direction forward.
+        truncated:
+          type: boolean
+          description: |
+            More lines matched than limit; ask again with end set to the oldest line's time (forward: start set to
+            the newest line's time).
+paths:
+  /v1/logs/services:
+    get:
+      summary: The services that have logs
+      description: With station, only the services of those stations' lines, among the stations the caller may view.
+      x-permission: logs.lines.read
+      parameters:
+        - $ref: "#/components/parameters/start"
+        - $ref: "#/components/parameters/end"
+        - $ref: "#/components/parameters/station"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Services" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+  /v1/logs/stations:
+    get:
+      summary: The stations that have logs, among those the caller may view
+      x-permission: logs.lines.read
+      parameters:
+        - $ref: "#/components/parameters/start"
+        - $ref: "#/components/parameters/end"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Stations" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+  /v1/logs/push:
+    post:
+      summary: A station's own lines (device)
+      x-permission: logs.lines.push
+      description: |
+        Needs the device credentials of the station named; any other token, an administrator's included, gets 403. The lines are stored
+        with the labels service, station and level only. Lines are judged one by one, so one bad line never costs the
+        rest of the batch: a line timed more than 5 minutes ahead (a fast station clock) is stored at the time it
+        arrives, an unknown level is stored as unknown, and a line that is empty, over 8 KiB, older than 7 days or from
+        an invalid service is dropped and counted in rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Push" }
+      responses:
+        "200":
+          description: Stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accepted: { type: integer }
+                  rejected: { type: integer }
+        "400":
+          description: More than 1000 lines, or a body that is not a push.
+          content:
+            text/plain:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+  /v1/logs/volume:
+    get:
+      summary: Line counts over time, by level or by service
+      x-permission: logs.lines.read
+      parameters:
+        - $ref: "#/components/parameters/start"
+        - $ref: "#/components/parameters/end"
+        - $ref: "#/components/parameters/service"
+        - $ref: "#/components/parameters/station"
+        - $ref: "#/components/parameters/level"
+        - $ref: "#/components/parameters/q"
+        - $ref: "#/components/parameters/request_id"
+        - $ref: "#/components/parameters/not_service"
+        - $ref: "#/components/parameters/not_station"
+        - name: by
+          in: query
+          schema: { type: string, enum: [level, service, station], default: level }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Volume" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/Unavailable" }
+  /v1/logs/lines:
+    get:
+      summary: The matching lines, newest first
+      description: With direction forward, the oldest first from start, as for the lines after a given one.
+      x-permission: logs.lines.read
+      parameters:
+        - $ref: "#/components/parameters/start"
+        - $ref: "#/components/parameters/end"
+        - $ref: "#/components/parameters/service"
+        - $ref: "#/components/parameters/station"
+        - $ref: "#/components/parameters/level"
+        - $ref: "#/components/parameters/q"
+        - $ref: "#/components/parameters/request_id"
+        - $ref: "#/components/parameters/not_service"
+        - $ref: "#/components/parameters/not_station"
+        - name: direction
+          in: query
+          schema: { type: string, enum: [backward, forward], default: backward }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 200 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Lines" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/Unavailable" }

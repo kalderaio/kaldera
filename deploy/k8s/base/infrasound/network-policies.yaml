@@ -1,0 +1,93 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-infrasound
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: infrasound }
+      ports:
+        - { protocol: TCP, port: 8126 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-alarms-infrasound
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: alarms }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: infrasound }
+      ports:
+        - { protocol: TCP, port: 8126 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-infrasound
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: infrasound }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [console, alarms] }
+      ports:
+        - { protocol: TCP, port: 8126 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-infrasound
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [infrasound, infrasound-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [iam, fdsnws, events, dataapi, registry] }
+      ports:
+        - { protocol: TCP, port: 8091 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8085 }
+        - { protocol: TCP, port: 8082 }
+    - ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 6443 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-infrasound
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [fdsnws, events, dataapi, registry] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: infrasound }
+      ports:
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8085 }
+        - { protocol: TCP, port: 8082 }

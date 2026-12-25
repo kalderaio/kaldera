@@ -1,0 +1,898 @@
+# Everything is denied in and out unless a policy below allows it; site peers are added in the overlay.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# DNS
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+# Kafka
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-kafka
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [ingest, wavearchive, seedlink, projector, qc, registry, events, health, alarms] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-streaming }
+      ports:
+        - { protocol: TCP, port: 9093 }
+---
+# ClickHouse
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-clickhouse
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [projector, projector-migrate, clickhouse-retention, dataapi, wavearchive, wavearchive-compact, fdsnws, qc, health] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 8123 }
+---
+# Object store
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-object-store
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [wavearchive, wavearchive-compact, fdsnws, registry, ingest, dataapi, fleet] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: rook-ceph }
+      ports:
+        - { protocol: TCP, port: 443 }
+---
+# PostgreSQL
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-postgres
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [iam, iam-migrate, device, device-migrate, registry, registry-migrate, events, events-migrate, live, live-migrate, fleet, fleet-migrate, access, access-migrate, openfga, openfga-migrate, health, health-migrate, qc, qc-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+---
+# Console proxy (/api/<service>)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values: [iam, dataapi, registry, device, ingest, fdsnws, wavearchive, projector, seedlink, qc, health, events, live, live-relay, fleet, logs, access]
+      ports:
+        - { protocol: TCP, port: 8091 }
+        - { protocol: TCP, port: 8085 }
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8084 }
+        - { protocol: TCP, port: 8081 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8087 }
+        - { protocol: TCP, port: 8086 }
+        - { protocol: TCP, port: 8089 }
+        - { protocol: TCP, port: 8098 }
+        - { protocol: TCP, port: 8095 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8096 }
+        - { protocol: TCP, port: 8889 }
+        - { protocol: TCP, port: 8888 }
+        - { protocol: TCP, port: 8100 }
+        - { protocol: TCP, port: 8103 }
+        - { protocol: TCP, port: 8108 }
+---
+# rsam and spectral
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-rsam
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [rsam, spectral] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: fdsnws }
+      ports:
+        - { protocol: TCP, port: 8088 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: ingest }
+      ports:
+        - { protocol: TCP, port: 8081 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+---
+# Ingress controller
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-ingress-controller
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [console, ingest, device, fdsnws, fleet] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ingress-nginx }
+      ports:
+        - { protocol: TCP, port: 8080 }
+        - { protocol: TCP, port: 8081 }
+        - { protocol: TCP, port: 8084 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8100 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-console
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [iam, dataapi, registry, device, ingest, fdsnws, wavearchive, projector, seedlink, qc, health, events, live, fleet, logs, access]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: console }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-rsam
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [fdsnws, ingest, events] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [rsam, spectral] }
+---
+# Health
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-health
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: health }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values: [ingest, wavearchive, fdsnws, seedlink, registry, device, qc, iam, dataapi, projector, events, magnitude, classifier, detector, mlpicker, locator]
+      ports:
+        - { protocol: TCP, port: 8081 }
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8084 }
+        - { protocol: TCP, port: 8085 }
+        - { protocol: TCP, port: 8086 }
+        - { protocol: TCP, port: 8087 }
+        - { protocol: TCP, port: 8088 }
+        - { protocol: TCP, port: 8089 }
+        - { protocol: TCP, port: 8091 }
+        - { protocol: TCP, port: 8098 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8101 }
+        - { protocol: TCP, port: 8102 }
+        - { protocol: TCP, port: 8106 }
+        - { protocol: TCP, port: 8109 }
+        - { protocol: TCP, port: 8110 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-health
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [ingest, wavearchive, fdsnws, seedlink, registry, device, qc, iam, dataapi, projector, events, magnitude, classifier, detector, mlpicker, locator]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: health }
+---
+# OpenFGA, open to every platform pod
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-openfga
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: openfga }
+      ports:
+        - { protocol: TCP, port: 8080 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-openfga-from-platform
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: openfga }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - { protocol: TCP, port: 8080 }
+---
+# IAM revocation list, open to every platform pod
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-iam-revocations
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: iam }
+      ports:
+        - { protocol: TCP, port: 8091 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-iam-from-platform
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: iam }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - { protocol: TCP, port: 8091 }
+---
+# Registry stations and stream inventory
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-registry-stations
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [device, ingest, dataapi, fdsnws, qc, health, federate-inventory, archive-replicate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: registry }
+      ports:
+        - { protocol: TCP, port: 8082 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-registry-from-station-readers
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: registry }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [device, ingest, dataapi, fdsnws, qc, health, federate-inventory, archive-replicate] }
+      ports:
+        - { protocol: TCP, port: 8082 }
+---
+# Event applications
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-event-apps
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [magnitude, classifier, detector, mlpicker, locator] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: fdsnws }
+      ports:
+        - { protocol: TCP, port: 8088 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-detector-seedlink
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [detector, mlpicker] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: seedlink }
+      ports:
+        - { protocol: TCP, port: 18000 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-event-apps
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [fdsnws, events] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [magnitude, classifier, detector, mlpicker, locator] }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-seedlink-from-detector
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: seedlink }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [detector, mlpicker] }
+      ports:
+        - { protocol: TCP, port: 18000 }
+---
+# Workers health has no address for send it their heartbeats
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-heartbeats
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [rsam, spectral, magnitude, classifier, detector, mlpicker] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: health }
+      ports:
+        - { protocol: TCP, port: 8095 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-health-heartbeats
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: health }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app.kubernetes.io/name, operator: In, values: [rsam, spectral, magnitude, classifier, detector, mlpicker] }
+      ports:
+        - { protocol: TCP, port: 8095 }
+---
+# Live video
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-live
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: live }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: registry }
+      ports:
+        - { protocol: TCP, port: 8082 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: live-relay }
+      ports:
+        - { protocol: TCP, port: 9997 }
+        - { protocol: TCP, port: 8554 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-registry-from-live
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: registry }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: live }
+      ports:
+        - { protocol: TCP, port: 8082 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-live-from-relay
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: live }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: live-relay }
+      ports:
+        - { protocol: TCP, port: 8096 }
+---
+# Cameras are reached only through each overlay's camera-egress policy, which lists its sites' subnets.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-live-relay
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: live-relay }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: live }
+      ports:
+        - { protocol: TCP, port: 8096 }
+---
+# WebRTC media is open here; the live-relay-media LoadBalancer limits who reaches it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-live-relay
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: live-relay }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: live }
+      ports:
+        - { protocol: TCP, port: 9997 }
+        - { protocol: TCP, port: 8554 }
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: console }
+      ports:
+        - { protocol: TCP, port: 8889 }
+        - { protocol: TCP, port: 8888 }
+    - ports:
+        - { protocol: UDP, port: 8189 }
+        - { protocol: TCP, port: 8189 }
+---
+# Fleet
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-fleet
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: fleet }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: device }
+      ports:
+        - { protocol: TCP, port: 8084 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-device-from-fleet
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: device }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: fleet }
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: access }
+      ports:
+        - { protocol: TCP, port: 8084 }
+---
+# Logs
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-logs
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: logs }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-logs }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: loki }
+      ports:
+        - { protocol: TCP, port: 3100 }
+---
+# Remote access
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-access
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: access }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: openbao }
+      ports:
+        - { protocol: TCP, port: 8200 }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-remote-access }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: headscale }
+      ports:
+        - { protocol: TCP, port: 8443 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: device }
+      ports:
+        - { protocol: TCP, port: 8084 }
+---
+# Planner
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-planner
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: planner }
+      ports:
+        - { protocol: TCP, port: 8112 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-planner-from-console
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: planner }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: console }
+      ports:
+        - { protocol: TCP, port: 8112 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-planner
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [planner, planner-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: registry }
+      ports:
+        - { protocol: TCP, port: 8082 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-registry-from-planner
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: registry }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: planner }
+      ports:
+        - { protocol: TCP, port: 8082 }
+---
+# Deformation; only the product-mirror CronJob reaches the internet (FTP, FTPS, HTTPS).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-deformation
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: deformation }
+      ports:
+        - { protocol: TCP, port: 8113 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-deformation-from-console
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: deformation }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: console }
+      ports:
+        - { protocol: TCP, port: 8113 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-deformation
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [deformation, deformation-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: registry }
+      ports:
+        - { protocol: TCP, port: 8082 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: dataapi }
+      ports:
+        - { protocol: TCP, port: 8085 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-deformation
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [registry, dataapi] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: deformation }
+      ports:
+        - { protocol: TCP, port: 8082 }
+        - { protocol: TCP, port: 8085 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-deformation-products
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: deformation-products }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.244.0.0/16, 10.96.0.0/12]
+      ports:
+        - { protocol: TCP, port: 21 }
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 990 }
+        - { protocol: TCP, port: 1024, endPort: 65535 }
+---
+# Broadcast. A NetworkPolicy cannot name hosts: narrow provider egress in the CNI or an egress proxy where possible.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-broadcast
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: broadcast }
+      ports:
+        - { protocol: TCP, port: 8114 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-broadcast-from-console
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: broadcast }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: console }
+      ports:
+        - { protocol: TCP, port: 8114 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-broadcast
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [broadcast, broadcast-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-broadcast-providers
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: broadcast }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.244.0.0/16, 10.96.0.0/12]
+      ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 465 }
+        - { protocol: TCP, port: 587 }
+---
+# Standards exchange: fdsnws forwards the FDSN event service to events; events reads external QuakeML catalogues
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-fdsnws-events
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: fdsnws }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-events-from-fdsnws
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: events }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: fdsnws }
+      ports:
+        - { protocol: TCP, port: 8099 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-events-external-catalogues
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: events }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 80 }

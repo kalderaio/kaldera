@@ -1,0 +1,109 @@
+# Leases are created by the replicas, not kept in Git: ArgoCD would undo every renewal.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: similarity
+  labels: { app.kubernetes.io/name: similarity, app.kubernetes.io/part-of: kaldera }
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: similarity-leader
+  labels: { app.kubernetes.io/name: similarity, app.kubernetes.io/part-of: kaldera }
+rules:
+  - { apiGroups: [coordination.k8s.io], resources: [leases], verbs: [create] }
+  - { apiGroups: [coordination.k8s.io], resources: [leases], resourceNames: [similarity], verbs: [get, update] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: similarity-leader
+  labels: { app.kubernetes.io/name: similarity, app.kubernetes.io/part-of: kaldera }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: similarity-leader }
+subjects:
+  - { kind: ServiceAccount, name: similarity }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: similarity
+  labels: { app.kubernetes.io/name: similarity, app.kubernetes.io/part-of: kaldera }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector:
+    matchLabels: { app.kubernetes.io/name: similarity }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: similarity, app.kubernetes.io/part-of: kaldera }
+    spec:
+      serviceAccountName: similarity
+      automountServiceAccountToken: true # for its Lease, through the API server
+      terminationGracePeriodSeconds: 40
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: { type: RuntimeDefault } }
+      topologySpreadConstraints:
+      - { maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway,
+          labelSelector: { matchLabels: { app.kubernetes.io/name: similarity } } }
+      containers:
+      - name: similarity
+        image: kaldera/similarity
+        imagePullPolicy: IfNotPresent
+        args: ["serve"]
+        ports: [{ name: http, containerPort: 8121 }]
+        env:
+        - { name: KALDERA_ENV, value: production }
+        - { name: LOG_FORMAT, value: json }
+        - { name: SHUTDOWN_DRAIN_DELAY, value: "10" }
+        - { name: SIMILARITY_ADDR, value: ":8121" }
+        - { name: SIMILARITY_MIGRATE, value: check }
+        - { name: SIMILARITY_IAM_URL, value: "http://iam" }
+        - { name: LEADER_LEASE, value: similarity }
+        - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+        - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+        - { name: KALDERA_FDSN_URL, value: "http://fdsnws" }
+        - { name: KALDERA_EVENTS_URL, value: "http://events" }
+        - { name: MPLCONFIGDIR, value: /tmp/matplotlib }
+        - { name: HOME, value: /tmp }
+        - name: KALDERA_TOKEN
+          valueFrom: { secretKeyRef: { name: similarity-service-token, key: token } }
+        - name: SIMILARITY_DATABASE_URL
+          valueFrom: { secretKeyRef: { name: similarity-database, key: url } }
+        volumeMounts: [{ name: tmp, mountPath: /tmp }]
+        resources:
+          requests: { cpu: "200m", memory: "384Mi" }
+          # A batch run holds an hour of 100 Hz data per reference station at a time.
+          limits: { cpu: "2", memory: "1536Mi" }
+        readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 5, failureThreshold: 2 }
+        livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10, failureThreshold: 3 }
+        startupProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 2, failureThreshold: 60 }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+      volumes:
+      - { name: tmp, emptyDir: { sizeLimit: "256Mi" } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: similarity
+  labels: { app.kubernetes.io/name: similarity, app.kubernetes.io/part-of: kaldera }
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: similarity }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: similarity
+  labels: { app.kubernetes.io/name: similarity, app.kubernetes.io/part-of: kaldera }
+spec:
+  selector:
+    app.kubernetes.io/name: similarity
+  ports:
+  - name: http
+    port: 80
+    targetPort: http

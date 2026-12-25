@@ -1,0 +1,85 @@
+# One replica, recreated on update: a WebRTC session is bound to the pod that answered its WHEP offer.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: live-relay
+  labels: { app.kubernetes.io/name: live-relay, app.kubernetes.io/part-of: kaldera }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: live-relay }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: live-relay, app.kubernetes.io/part-of: kaldera }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+      - name: mediamtx
+        image: docker.io/bluenviron/mediamtx:1.21.4
+        imagePullPolicy: IfNotPresent
+        args: ["/etc/mediamtx/mediamtx.yml"]
+        ports:
+        - { name: api, containerPort: 9997, protocol: TCP }
+        - { name: rtsp, containerPort: 8554, protocol: TCP }
+        - { name: webrtc, containerPort: 8889, protocol: TCP }
+        - { name: hls, containerPort: 8888, protocol: TCP }
+        - { name: ice-udp, containerPort: 8189, protocol: UDP }
+        - { name: ice-tcp, containerPort: 8189, protocol: TCP }
+        env:
+        - name: MTX_AUTHHTTPADDRESS
+          valueFrom: { secretKeyRef: { name: live-relay-auth, key: authHTTPAddress } }
+        # Placeholder (TEST-NET): the overlay sets the site's address.
+        - { name: MTX_WEBRTCADDITIONALHOSTS, value: "192.0.2.10" }
+        volumeMounts:
+        - { name: tmp, mountPath: /tmp }
+        - { name: config, mountPath: /etc/mediamtx, readOnly: true }
+        resources:
+          requests: { cpu: "100m", memory: "64Mi" }
+          limits: { memory: "512Mi" }
+        # The control API and WHEP both ask the hook, so the probes only check the listeners.
+        readinessProbe: { tcpSocket: { port: webrtc }, periodSeconds: 10, failureThreshold: 3 }
+        livenessProbe: { tcpSocket: { port: api }, periodSeconds: 10, failureThreshold: 3 }
+        startupProbe: { tcpSocket: { port: api }, periodSeconds: 2, failureThreshold: 30 }
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+      volumes:
+      - { name: tmp, emptyDir: { sizeLimit: "64Mi" } }
+      - { name: config, configMap: { name: live-relay-config } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: live-relay
+  labels: { app.kubernetes.io/name: live-relay, app.kubernetes.io/part-of: kaldera }
+spec:
+  selector: { app.kubernetes.io/name: live-relay }
+  ports:
+  - { name: api, port: 9997, targetPort: api, protocol: TCP }
+  - { name: rtsp, port: 8554, targetPort: rtsp, protocol: TCP }
+  - { name: webrtc, port: 8889, targetPort: webrtc, protocol: TCP }
+  - { name: hls, port: 8888, targetPort: hls, protocol: TCP }
+---
+# Local traffic policy keeps the viewer's address, which ICE needs.
+apiVersion: v1
+kind: Service
+metadata:
+  name: live-relay-media
+  labels: { app.kubernetes.io/name: live-relay, app.kubernetes.io/part-of: kaldera }
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  loadBalancerSourceRanges: ["192.0.2.0/24"]
+  selector: { app.kubernetes.io/name: live-relay }
+  ports:
+  - { name: ice-udp, port: 8189, targetPort: ice-udp, protocol: UDP }
+  - { name: ice-tcp, port: 8189, targetPort: ice-tcp, protocol: TCP }

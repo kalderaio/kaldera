@@ -1,0 +1,1273 @@
+openapi: 3.1.0
+info:
+  title: kaldera platform API
+  version: 0.2.0
+  description: |
+    The station-facing and data paths of the platform, served by three services behind one host:
+
+    - ingest: observation batches, waveform records, derived series and segment files from stations and gateways
+    - device: desired state, heartbeats and gateway status
+    - dataapi: observations, segment streams (camera stills and clips, GNSS files) and the app catalogue
+
+    Other services have their own files in this folder: registry (which holds assets and their change log), iam,
+    events, fdsnws, health, live, qc, seedlink, wavearchive and federate.
+
+    Every request needs a bearer token, or, for devices on the mTLS listener, a client certificate, which
+    authenticates the principal device:<its id>. Routes marked x-permission need that permission (see the permissions
+    table of the authorization model) on the station or stream the request names, or on the platform. Reads of a
+    station's or stream's data need viewer on it (granted on the station, its volcano or the platform); uploads need
+    the station's device relation, or writer on the stream. When the authorization service cannot be reached,
+    requests fail with 503. Errors are plain text.
+servers:
+  - url: https://platform.kaldera.internal
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: signed token
+  parameters:
+    StationPath:
+      name: id
+      in: path
+      required: true
+      description: Station id
+      schema: { type: string }
+    Sid:
+      name: sid
+      in: query
+      required: true
+      description: FDSN source identifier of a segment stream, for example FDSN:XX_STN01_00_C_I_S. The caller must read the stream.
+      schema: { type: string }
+    Sids:
+      name: sid
+      in: query
+      required: true
+      description: One to 50 FDSN source identifiers, the parameter repeated. The caller must read every one.
+      style: form
+      explode: true
+      schema:
+        type: array
+        minItems: 1
+        maxItems: 50
+        items: { type: string }
+    SegFrom:
+      name: from
+      in: query
+      description: RFC 3339. The window may span at most 400 days and must end after it starts.
+      schema: { type: string, format: date-time }
+    SegTo:
+      name: to
+      in: query
+      description: RFC 3339, default now.
+      schema: { type: string, format: date-time }
+    ProducerId:
+      name: X-Producer-Id
+      in: header
+      description: |
+        The uploading device or application. It must be the caller: the id of device:<id> or the name of
+        service:<name>; another value is refused with 403. Optional, since the producer is the caller. X-Gateway-Id
+        is accepted instead.
+      schema: { type: string }
+    GatewayId:
+      name: X-Gateway-Id
+      in: header
+      description: Used when X-Producer-Id is absent.
+      schema: { type: string }
+  responses:
+    BadRequest:
+      description: The request breaks a rule. The message says which rule.
+      content:
+        text/plain:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: No valid bearer token.
+    Forbidden:
+      description: The caller's principal lacks the permission for this request.
+    NotFound:
+      description: Unknown station, channel, gateway or segment.
+      content:
+        text/plain:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unavailable:
+      description: A dependency (Kafka, state store, segment storage, stream inventory, the authorization service) is unavailable. Nothing was acknowledged; retry.
+      content:
+        text/plain:
+          schema: { $ref: "#/components/schemas/Error" }
+    QueryFailed:
+      description: The query store failed.
+      content:
+        text/plain:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: string
+      description: A plain-text message.
+    Observation:
+      type: object
+      description: One measured value from one channel. (station_id, channel_id, seq) identifies it; seq is strictly increasing per channel.
+      required: [station_id, channel_id, seq, time, value, unit, quality]
+      properties:
+        station_id: { type: string }
+        channel_id: { type: string }
+        seq: { type: integer, minimum: 0 }
+        time: { type: string, format: date-time }
+        value: { type: number }
+        unit: { type: string, description: UCUM code }
+        quality: { type: integer, minimum: 0, description: Bit flags }
+    Batch:
+      type: object
+      required: [station_id, items]
+      description: Items may repeat after a retry; the store deduplicates. At most 10000 items and 8 MB.
+      properties:
+        station_id: { type: string }
+        batch_id: { type: string }
+        items:
+          type: array
+          maxItems: 10000
+          items: { $ref: "#/components/schemas/Observation" }
+    BatchResult:
+      type: object
+      required: [accepted, rejected]
+      description: Rejected items or records are dead-lettered, not lost.
+      properties:
+        accepted: { type: integer }
+        rejected: { type: integer }
+    Heartbeat:
+      type: object
+      properties:
+        station_id: { type: string }
+        sent_at: { type: string, format: date-time }
+        pending_bytes: { type: integer, description: Backlog the agent has not uploaded yet }
+        agent_version: { type: string }
+        components:
+          type: array
+          maxItems: 50
+          description: "The station's drivers (named driver:<name>) and the programs that report through the agent's local API. A program silent for 2 minutes is reported as failing."
+          items: { $ref: "#/components/schemas/ComponentHealth" }
+        platform: { type: string, description: "The build platform the agent runs on (os-arch, e.g. linux-arm64)" }
+        flavor: { type: string, description: "Which agent this is: standard, or a custom agent's flavor. Only builds of it are offered." }
+        update: { $ref: "#/components/schemas/UpdateStatus" }
+        programs:
+          type: array
+          maxItems: 50
+          description: The programs the agent supervises. Entries past 50 are dropped.
+          items: { $ref: "#/components/schemas/ProgramStatus" }
+        remote_access: { $ref: "#/components/schemas/RemoteAccessStatus" }
+    RemoteAccessStatus:
+      type: object
+      description: Where the station is with remote access.
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: ["off", joining, connected, failed, refused]
+          description: "refused: the desired state asks for a session but remote access is off on the station. failed: joining did not work; it is retried until the session ends."
+        session_id: { type: string }
+        until: { type: string, format: date-time, description: When the station leaves the private network, on its own clock }
+        detail: { type: string }
+        host_key:
+          type: string
+          description: "The station's SSH host public key (<type> <base64>), reported while remote access is on, so engineers can pin it"
+    ProgramStatus:
+      type: object
+      required: [name, version, target, run, restarts, since]
+      properties:
+        name: { type: string }
+        version: { type: string, description: The version running, or last run }
+        target: { type: string, description: The version the desired state names }
+        run: { type: string, enum: [running, backoff, stopped, absent] }
+        update:
+          type: string
+          enum: [downloading, trial, confirmed, rolled_back, refused, failed]
+          description: Where the station is with target; absent once it has been confirmed for a while.
+        restarts: { type: integer }
+        detail: { type: string }
+        since: { type: string, format: date-time }
+    ProgramRelease:
+      type: object
+      description: One signed program bundle. The station verifies the signature with its own trusted keys before running it.
+      required: [name, version, platform, sha256, size, signature, url]
+      properties:
+        name: { type: string }
+        version: { type: string }
+        platform: { type: string, description: "os-arch, or any for an interpreted program" }
+        sha256: { type: string, description: 64 lowercase hex }
+        size: { type: integer }
+        signature: { type: string, description: Base64 Ed25519 over the program release message }
+        url: { type: string, description: Path on the fleet service the station downloads the bundle from with its own token }
+    ProgramSpec:
+      type: object
+      required: [name, release]
+      properties:
+        name: { type: string, description: "Lower-case letters, digits and dashes" }
+        release: { $ref: "#/components/schemas/ProgramRelease" }
+        config:
+          type: object
+          maxProperties: 50
+          additionalProperties: { type: string, maxLength: 4096 }
+          description: "Keys are letters, digits and underscores, stored upper-cased; each reaches the program only as the environment variable KALDERA_CONFIG_<KEY>."
+    UpdateStatus:
+      type: object
+      description: Where the station is with the agent build its desired state names.
+      required: [target, state, since]
+      properties:
+        target: { type: string, description: The version being installed or last installed }
+        state: { type: string, enum: [downloading, trial, confirmed, rolled_back, refused, failed] }
+        detail: { type: string }
+        since: { type: string, format: date-time }
+    AgentRelease:
+      type: object
+      description: One signed agent build. The station verifies the signature with its own trusted keys before running it.
+      required: [flavor, version, platform, sha256, size, signature, url]
+      properties:
+        flavor: { type: string, description: "standard, or a custom agent's own; a station refuses a build of another flavor" }
+        version: { type: string }
+        platform: { type: string, description: "os-arch, e.g. linux-arm64" }
+        sha256: { type: string, description: 64 lowercase hex }
+        size: { type: integer }
+        signature: { type: string, description: Base64 Ed25519 over the release message }
+        url: { type: string, description: Path on the fleet service the station downloads the build from with its own token }
+    ComponentHealth:
+      type: object
+      required: [name, ok, reported]
+      properties:
+        name: { type: string }
+        ok: { type: boolean }
+        detail: { type: string }
+        reported: { type: string, format: date-time }
+    Channel:
+      type: object
+      required: [id, unit]
+      properties:
+        id: { type: string }
+        unit: { type: string }
+    DesiredState:
+      type: object
+      properties:
+        name: { type: string, description: "Full resource name, //device.kaldera.io/stations/{id}/desiredState; ignored in requests" }
+        station_id: { type: string }
+        version: { type: integer, description: Set by the service; bumped on every change }
+        sample_interval_ms: { type: integer, minimum: 10, maximum: 3600000 }
+        channels:
+          type: array
+          description: Each must be registered for the station with that unit. Empty means the station's registered channels.
+          items: { $ref: "#/components/schemas/Channel" }
+        agent:
+          description: The agent build the station should run; absent keeps what it runs. Set by the fleet service.
+          oneOf:
+            - $ref: "#/components/schemas/AgentRelease"
+            - type: "null"
+        programs:
+          type: array
+          maxItems: 50
+          description: The programs the agent runs and supervises; one not listed is stopped. Absent keeps the station's current programs; an empty list removes them all. Set by the fleet service.
+          items: { $ref: "#/components/schemas/ProgramSpec" }
+        logs:
+          description: Asks for the station's full logs until a time; absent keeps the current request. Without one, the station sends only its warnings and errors.
+          oneOf:
+            - $ref: "#/components/schemas/LogRequest"
+            - type: "null"
+        remote_access:
+          description: Asks the station to join the private network for one remote access session; absent keeps the current request. Set by the access service.
+          oneOf:
+            - $ref: "#/components/schemas/RemoteAccessRequest"
+            - type: "null"
+        clips:
+          type: array
+          maxItems: 200
+          description: Camera clips the station uploads from its recording buffers; absent keeps the current list. Set by the live service.
+          items: { $ref: "#/components/schemas/ClipRequest" }
+    ClipRequest:
+      type: object
+      required: [id, sid, from, to]
+      properties:
+        id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" }
+        sid: { type: string, description: The camera's stream }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time, description: After from, at most 2 hours later }
+    RemoteAccessRequest:
+      type: object
+      description: Carries no secret. The station fetches a one-time join key from the access service with its own device token.
+      required: [session_id, until]
+      properties:
+        session_id: { type: string, pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" }
+        until:
+          type: string
+          format: date-time
+          description: In the future and at most 2 hours from when it is set. The station leaves at this time on its own clock, even when it cannot reach the platform.
+    LogRequest:
+      type: object
+      required: [level, until]
+      properties:
+        level: { type: string, enum: [info, debug], description: The lowest level sent }
+        until:
+          type: string
+          format: date-time
+          description: At most 2 hours from when it is set. The station stops at this time on its own clock, even when it cannot reach the platform.
+    HeartbeatResponse:
+      type: object
+      properties:
+        desired_version:
+          type: integer
+          description: The version of the station's desired state; 0 when it has none. A station that read another version reads its desired state again.
+    GatewayReport:
+      type: object
+      properties:
+        name: { type: string, description: "Full resource name, //device.kaldera.io/gateways/{id}" }
+        id: { type: string }
+        received_at: { type: string, format: date-time }
+        online: { type: boolean, description: The last status is at most 30 seconds old }
+        status: { type: object, description: "The gateway's own status document, as sent" }
+        desired_version: { type: string, description: "The version of the desired state the registry gives it now; the status's desired_version is the one it applied" }
+    GatewayDesiredState:
+      type: object
+      required: [gateway_id, version, sources]
+      properties:
+        name: { type: string, description: "Full resource name, //device.kaldera.io/gateways/{id}" }
+        gateway_id: { type: string }
+        version: { type: string, description: A digest of the content }
+        canary_sid: { type: string }
+        probes:
+          type: array
+          items:
+            type: object
+            required: [link_id, target]
+            properties:
+              link_id: { type: string }
+              target: { type: string, description: "host:port reached through the link" }
+              snmp: { type: string }
+              oids: { type: object, additionalProperties: { type: string } }
+        sources:
+          type: array
+          items:
+            type: object
+            required: [id, kind, streams]
+            properties:
+              id: { type: string }
+              kind: { type: string, enum: [scream, seedlink] }
+              seedlink:
+                type: object
+                properties:
+                  stations: { type: array, items: { type: string } }
+                  select: { type: array, items: { type: string } }
+                  begin: { type: string, format: date-time }
+              streams:
+                type: array
+                items:
+                  type: object
+                  required: [sid]
+                  properties:
+                    system_id: { type: string }
+                    stream_id: { type: string }
+                    network: { type: string }
+                    station: { type: string }
+                    location: { type: string }
+                    channel: { type: string }
+                    sid: { type: string }
+    Watermark:
+      type: object
+      properties:
+        sid: { type: string }
+        records: { type: integer }
+        samples: { type: integer }
+        last_end: { type: string, format: date-time }
+        last_arrival: { type: string, format: date-time }
+        latency_seconds: { type: number }
+        rejected: { type: integer }
+    AppPorts:
+      type: object
+      description: A tenant app's inputs or outputs by kind (streams, events, segments, http, ...), each a list of specs.
+      additionalProperties:
+        type: array
+        items: { type: object, additionalProperties: true }
+    Segment:
+      type: object
+      description: One file of a segment stream, as the index holds it.
+      properties:
+        sid: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        format: { type: string, description: "For example jpeg, png, mp4, rinex" }
+        size: { type: string, description: "Bytes, as a decimal string" }
+        sha256: { type: string }
+        key: { type: string, description: Object-store key }
+        producer: { type: string }
+        received_at: { type: string, format: date-time }
+    Bucket:
+      type: object
+      properties:
+        start: { type: string, format: date-time }
+        files: { type: integer }
+        bytes: { type: integer }
+    SegmentStream:
+      type: object
+      properties:
+        sid: { type: string }
+        network: { type: string }
+        station: { type: string }
+        kind: { type: string, enum: [file, image, video, spectrum] }
+        format: { type: string }
+        segment_seconds: { type: integer }
+        sensor: { type: string }
+        restricted: { type: boolean, description: The station's location is restricted }
+        files: { type: integer }
+        bytes: { type: integer }
+        files_24h: { type: integer }
+        bytes_24h: { type: integer }
+        latest:
+          description: The newest file, or null when there is none.
+          oneOf:
+            - type: object
+              properties:
+                start: { type: string, format: date-time }
+                sha256: { type: string }
+                size: { type: integer }
+            - { type: "null" }
+        first: { type: string, format: date-time, description: "The oldest file's start, when the stream began sending" }
+paths:
+  /v1/batches:
+    post:
+      operationId: postBatch
+      x-permission: ingest.batches.create
+      summary: Upload an observation batch (ingest)
+      description: |
+        From the station's own agent (the device relation on station_id). 200 means every item was written to
+        Kafka with acks=all, or dead-lettered.
+        Any failure to write returns 503 and the agent keeps the batch.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Batch" }
+      responses:
+        "200":
+          description: Stored or dead-lettered.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/waveforms:upload:
+    post:
+      operationId: uploadWaveforms
+      x-permission: ingest.streams.append
+      summary: Upload miniSEED 3 records (ingest)
+      description: |
+        Concatenated miniSEED 3 records, at most 16 MB, from a gateway or station agent. 200 means every record
+        is in Kafka (waveform.mseed.v1, keyed by SID) or dead-lettered. A record of a stream the producer may not
+        write is dead-lettered; an upload with no stream it may write is refused with 403. A body that cannot be
+        split into records is refused with 400 and the gateway resends it.
+      parameters:
+        - $ref: "#/components/parameters/ProducerId"
+        - $ref: "#/components/parameters/GatewayId"
+      requestBody:
+        required: true
+        content:
+          application/vnd.fdsn.mseed: { schema: { type: string, format: binary } }
+          application/octet-stream: { schema: { type: string, format: binary } }
+      responses:
+        "200":
+          description: Stored or dead-lettered.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413": { description: Larger than 16 MB. }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/streams:append:
+    post:
+      operationId: appendStream
+      x-permission: ingest.streams.append
+      summary: Publish a derived integer series, such as RSAM (ingest)
+      description: |
+        The platform encodes the series as miniSEED 3 and it takes the same path as gateway uploads. The encoding
+        is deterministic, so a retry of the same series is stored once. The producer, usually an application
+        (service:<name>), needs writer on the stream.
+      parameters:
+        - $ref: "#/components/parameters/ProducerId"
+        - $ref: "#/components/parameters/GatewayId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sid, start, sample_rate, samples]
+              properties:
+                sid: { type: string }
+                start: { type: string, format: date-time }
+                sample_rate: { type: number }
+                samples:
+                  type: array
+                  minItems: 1
+                  maxItems: 100000
+                  items: { type: integer, format: int32 }
+      responses:
+        "200":
+          description: Stored or dead-lettered.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/segments:upload:
+    post:
+      operationId: uploadSegment
+      x-permission: ingest.streams.append
+      summary: Upload one file of a segment stream (ingest)
+      description: |
+        One file (GNSS RINEX, a camera still or clip, a spectrum) of a segment stream in the inventory, at most
+        512 MB. 200 means the bytes are stored, content-addressed so a resend stores nothing new, and the metadata
+        record is in Kafka (segment.meta.v1). Anything else means nothing is acknowledged and the producer keeps
+        the file. The producer needs writer on the stream (a station's agent has it on its own streams).
+      parameters:
+        - $ref: "#/components/parameters/ProducerId"
+        - $ref: "#/components/parameters/GatewayId"
+        - name: X-Segment-Sid
+          in: header
+          required: true
+          description: The stream; it must be a segment kind (file, image, video, spectrum) in the inventory at X-Segment-Start.
+          schema: { type: string }
+        - name: X-Segment-Start
+          in: header
+          required: true
+          schema: { type: string, format: date-time }
+        - name: X-Segment-End
+          in: header
+          required: true
+          description: After X-Segment-Start, and at most twice the stream's segment interval after it.
+          schema: { type: string, format: date-time }
+        - name: X-Content-SHA256
+          in: header
+          description: The file's SHA-256 in hex. A mismatch is refused (400) and the agent resends.
+          schema: { type: string }
+        - name: Content-Type
+          in: header
+          description: Stored with the object; default application/octet-stream.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream: { schema: { type: string, format: binary } }
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          video/mp4: { schema: { type: string, format: binary } }
+      responses:
+        "200":
+          description: Stored, and the record is published.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sha256: { type: string }
+                  key: { type: string }
+                  size: { type: integer }
+                  new: { type: boolean, description: False when the same bytes were already stored }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422":
+          description: Not a segment stream in the inventory at that time, or the file spans too long.
+          content:
+            text/plain:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/waveforms/watermarks:
+    get:
+      operationId: getIngestWatermarks
+      x-permission: ingest.watermarks.read
+      summary: Per-stream accounting at the ingest hop
+      description: Needs viewer on the platform.
+      responses:
+        "200":
+          description: Watermarks, sorted by SID.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hop: { type: string, const: ingest }
+                  streams:
+                    type: array
+                    items: { $ref: "#/components/schemas/Watermark" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/stations/{id}/desired-state:
+    get:
+      operationId: getDesiredState
+      x-permission: device.desiredState.get
+      summary: What the station should run (device)
+      description: |
+        The station's own agent (its device relation) or an operator of the station. A station never configured
+        gets the default. A station is named by its desired state, //device.kaldera.io/stations/{id}/desiredState,
+        and checked on the station; the response carries that name.
+      parameters:
+        - $ref: "#/components/parameters/StationPath"
+      responses:
+        "200":
+          description: The desired state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DesiredState" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+    put:
+      operationId: putDesiredState
+      summary: Change what the station should run (device)
+      description: Bumps the version atomically. A body without agent keeps the station's current agent build, one without programs its programs, and one without logs its full-logs request.
+      x-permission: device.desiredState.update
+      parameters:
+        - $ref: "#/components/parameters/StationPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DesiredState" }
+      responses:
+        "200":
+          description: The stored desired state, with its new version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DesiredState" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/stations/{id}/desired-state/agent:
+    put:
+      operationId: putDesiredAgent
+      summary: Set only the agent build the station should run (device)
+      description: The fleet service's call. null clears it. A station never configured gets the default desired state with this agent. Bumps the version, so the agent sees the change.
+      x-permission: device.desiredState.update
+      parameters:
+        - $ref: "#/components/parameters/StationPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/AgentRelease"
+                - type: "null"
+      responses:
+        "200":
+          description: The stored desired state, with its new version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DesiredState" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/stations/{id}/desired-state/programs/{name}:
+    put:
+      operationId: putDesiredProgram
+      summary: Set or remove one program the station should run (device)
+      description: The fleet service's call. null removes the program; the station's other programs, its agent build and the rest of its desired state are kept. A station never configured gets the default desired state with this program. Bumps the version, so the agent sees the change.
+      x-permission: device.desiredState.update
+      parameters:
+        - $ref: "#/components/parameters/StationPath"
+        - { name: name, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/ProgramSpec"
+                - type: "null"
+      responses:
+        "200":
+          description: The stored desired state, with its new version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DesiredState" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/stations/{id}/desired-state/logs:
+    put:
+      operationId: putDesiredLogs
+      summary: Ask a station for its full logs, or stop (device)
+      description: The station sends every line at the level and above until the time, then only warnings and errors again. null stops at once. The rest of the desired state is kept. Bumps the version, and the next heartbeat answer tells the station, so it starts within about 10 seconds.
+      x-permission: device.desiredState.update
+      parameters:
+        - $ref: "#/components/parameters/StationPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/LogRequest"
+                - type: "null"
+      responses:
+        "200":
+          description: The stored desired state, with its new version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DesiredState" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/stations/{id}/desired-state/remote-access:
+    put:
+      operationId: putDesiredRemoteAccess
+      summary: Ask a station to open a remote access session, or end it (device)
+      description: The station joins the private network for the session and leaves at until, on its own clock. null ends it at once. The rest of the desired state is kept. Bumps the version, and the next heartbeat answer tells the station. Called by the access service.
+      x-permission: device.desiredState.update
+      parameters:
+        - $ref: "#/components/parameters/StationPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/RemoteAccessRequest"
+                - type: "null"
+      responses:
+        "200":
+          description: The stored desired state, with its new version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DesiredState" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/stations/{id}/desired-state/clips:
+    put:
+      operationId: putDesiredClips
+      summary: Set the camera clips a station should upload from its recording buffers (device)
+      description: Replaces the list; an empty list clears it. The rest of the desired state is kept. Bumps the version, and the next heartbeat answer tells the station, which reports each clip's state in its heartbeats. Called by the live service.
+      x-permission: device.desiredState.update
+      parameters:
+        - $ref: "#/components/parameters/StationPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 200
+              items: { $ref: "#/components/schemas/ClipRequest" }
+      responses:
+        "200":
+          description: The stored desired state, with its new version.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DesiredState" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/stations/{id}/heartbeat:
+    post:
+      operationId: postHeartbeat
+      x-permission: device.heartbeats.create
+      summary: Report link state and backlog (device)
+      description: The station's own agent (its device relation).
+      parameters:
+        - $ref: "#/components/parameters/StationPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Heartbeat" }
+      responses:
+        "200":
+          description: Recorded. Older device services answered 204 with no body.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HeartbeatResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/stations/status:
+    get:
+      operationId: getStationStatus
+      summary: Every station's reporting state and desired state (device)
+      description: |
+        Online if the last heartbeat is under 60 seconds old. A viewer of the platform (device.status.read) gets every
+        station; anyone else the stations they view (device.stations.getStatus), possibly none.
+      x-permission: device.status.read
+      responses:
+        "200":
+          description: One row per registered station.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  checked_at: { type: string, format: date-time }
+                  stations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string, description: "The station's desired state's full name" }
+                        station_id: { type: string }
+                        status: { type: string, enum: [online, offline, never_seen] }
+                        last_seen: { type: string, format: date-time }
+                        pending_bytes: { type: integer }
+                        agent_version: { type: string }
+                        desired_version: { type: integer }
+                        channels: { type: array, items: { $ref: "#/components/schemas/Channel" } }
+                        sample_interval_ms: { type: integer }
+                        components: { type: array, items: { $ref: "#/components/schemas/ComponentHealth" } }
+                        platform: { type: string, description: From the last heartbeat }
+                        flavor: { type: string, description: From the last heartbeat }
+                        update: { $ref: "#/components/schemas/UpdateStatus" }
+                        agent: { $ref: "#/components/schemas/AgentRelease", description: The agent build of its desired state }
+                        programs: { type: array, items: { $ref: "#/components/schemas/ProgramStatus" }, description: From the last heartbeat }
+                        desired_programs: { type: array, items: { $ref: "#/components/schemas/ProgramSpec" }, description: The programs of its desired state }
+                        logs: { $ref: "#/components/schemas/LogRequest", description: The full-logs request of its desired state, which may have ended }
+                        desired_remote_access: { $ref: "#/components/schemas/RemoteAccessRequest", description: The remote access request of its desired state, which may have ended }
+                        remote_access: { $ref: "#/components/schemas/RemoteAccessStatus", description: From the last heartbeat }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/gateways/{id}/status:
+    post:
+      operationId: postGatewayStatus
+      x-permission: device.gateways.reportStatus
+      summary: A gateway's full status, every 10 seconds (device)
+      description: Only the gateway itself, device:<id>. The body is stored as sent.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: "The gateway's status document, at most 1 MB" }
+      responses:
+        "200":
+          description: Recorded. Older device services answered 204 with no body.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HeartbeatResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/gateways:
+    get:
+      operationId: listGateways
+      x-permission: device.status.read
+      summary: Latest status per gateway (device)
+      responses:
+        "200":
+          description: The gateways.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  gateways:
+                    type: array
+                    items: { $ref: "#/components/schemas/GatewayReport" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/gateways/{id}:
+    get:
+      operationId: getGateway
+      x-permission: device.status.read
+      summary: One gateway's latest status (device)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The gateway.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GatewayReport" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/gateways/{id}/desired-state:
+    get:
+      operationId: getGatewayDesiredState
+      x-permission: device.gateways.getDesiredState
+      summary: What a gateway should run (device)
+      description: >-
+        The gateway itself. Built from the registry: its sources with their stream mappings, its canary and its link
+        probes. The ETag is the version; with If-None-Match the answer is 304 until the registry changes.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: If-None-Match, in: header, schema: { type: string } }
+      responses:
+        "200":
+          description: The desired state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GatewayDesiredState" }
+        "304": { description: Unchanged since the version given }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/observations:
+    get:
+      operationId: queryObservations
+      x-permission: dataapi.observations.read
+      summary: Observations of one channel (dataapi)
+      description: Needs read:<station> or read:*. Deduplicated, ordered by seq.
+      parameters:
+        - { name: station, in: query, required: true, schema: { type: string } }
+        - { name: channel, in: query, required: true, schema: { type: string } }
+        - { name: from, in: query, description: "RFC 3339, default an hour before to", schema: { type: string, format: date-time } }
+        - { name: to, in: query, description: "RFC 3339, default now; after from", schema: { type: string, format: date-time } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 10000, default: 1000 } }
+      responses:
+        "200":
+          description: The observations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  station_id: { type: string }
+                  channel_id: { type: string }
+                  count: { type: integer }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Observation" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/QueryFailed" }
+  /v1/observations/export:
+    get:
+      operationId: exportObservations
+      x-permission: dataapi.observations.read
+      summary: Every observation of one channel in a window, as CSV (dataapi)
+      description: Needs read:<station> or read:*. No row limit; the window may span at most 366 days.
+      parameters:
+        - { name: station, in: query, required: true, schema: { type: string } }
+        - { name: channel, in: query, required: true, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: format, in: query, schema: { type: string, enum: [csv], default: csv } }
+      responses:
+        "200":
+          description: CSV with a header row (time, station, channel, seq, value, unit, quality), sent as an attachment.
+          content:
+            text/csv: { schema: { type: string } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413": { description: The window spans more than 366 days. }
+        "502": { $ref: "#/components/responses/QueryFailed" }
+  /v1/channels/{station}/{channel}/gaps:
+    get:
+      operationId: getChannelGaps
+      x-permission: dataapi.observations.read
+      summary: Missing sequence numbers of a channel (dataapi)
+      description: Needs read:<station> or read:*. A channel with no gaps has count equal to max_seq - min_seq + 1.
+      parameters:
+        - { name: station, in: path, required: true, schema: { type: string } }
+        - { name: channel, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  station_id: { type: string }
+                  channel_id: { type: string }
+                  count: { type: integer }
+                  min_seq: { type: integer }
+                  max_seq: { type: integer }
+                  missing: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/QueryFailed" }
+  /v1/catalog:
+    get:
+      operationId: listApps
+      x-permission: dataapi.apps.list
+      summary: Registered tenant apps (dataapi)
+      description: Needs admin or any read scope. Read from each app's service.yaml.
+      responses:
+        "200":
+          description: The apps.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  apps:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        owner: { type: string }
+                        language: { type: string }
+                        entry: { type: string }
+                        layer: { type: string }
+                        inputs: { $ref: "#/components/schemas/AppPorts" }
+                        outputs: { $ref: "#/components/schemas/AppPorts" }
+                        permissions: { type: array, items: { type: string } }
+                        freshness: { type: string, description: How old the app's newest output may get, e.g. 3m }
+                        source: { type: string, description: "The manifest, services/<folder>/service.yaml" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/segments:
+    get:
+      operationId: listSegments
+      x-permission: dataapi.segments.read
+      summary: Files of one or more segment streams in a window (dataapi)
+      description: Oldest first, or newest first with order=desc. The window defaults to the last 7 days.
+      parameters:
+        - $ref: "#/components/parameters/Sids"
+        - $ref: "#/components/parameters/SegFrom"
+        - $ref: "#/components/parameters/SegTo"
+        - name: order
+          in: query
+          schema: { type: string, enum: [asc, desc], default: asc }
+        - name: limit
+          in: query
+          description: Values outside 1 to 9999 mean the maximum, 10000.
+          schema: { type: integer, minimum: 1, maximum: 10000, default: 10000 }
+      responses:
+        "200":
+          description: The files, ordered by start then sid.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sid: { type: string, description: The first sid asked for }
+                  segments:
+                    type: array
+                    items: { $ref: "#/components/schemas/Segment" }
+                  limit: { type: integer }
+                  more: { type: boolean, description: The limit was reached; there may be more files in the window }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/QueryFailed" }
+  /v1/segments/content:
+    get:
+      operationId: getSegmentContent
+      x-permission: dataapi.segments.read
+      summary: One file's bytes (dataapi)
+      description: |
+        The hash must belong to the stream. Stills (jpeg, png) and clips (mp4) are served inline with their media
+        type, and are seekable with Range when the store allows it (a file store does; an object-store stream is
+        sent whole). Other formats, and media with download=1, are sent as an attachment of
+        application/octet-stream or their media type. Responses carry X-Content-Type-Options nosniff, a sandbox
+        Content-Security-Policy, and an immutable private Cache-Control, since content is addressed by hash.
+      parameters:
+        - $ref: "#/components/parameters/Sid"
+        - name: sha256
+          in: query
+          required: true
+          schema: { type: string }
+        - name: thumb
+          in: query
+          description: "1: a still's 480-pixel JPEG preview instead of the file."
+          schema: { type: string, enum: ["1"] }
+        - name: download
+          in: query
+          description: "1: send a still or clip as an attachment rather than inline."
+          schema: { type: string, enum: ["1"] }
+        - name: Range
+          in: header
+          schema: { type: string }
+      responses:
+        "200":
+          description: The file.
+          headers:
+            X-Segment-Format: { description: "The stream's format, for example jpeg, mp4, rinex", schema: { type: string } }
+            Content-Disposition: { description: "inline or attachment, with the hash as filename", schema: { type: string } }
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            video/mp4: { schema: { type: string, format: binary } }
+            application/octet-stream: { schema: { type: string, format: binary } }
+        "206":
+          description: Part of the file, for a Range request.
+          content:
+            video/mp4: { schema: { type: string, format: binary } }
+            application/octet-stream: { schema: { type: string, format: binary } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "416": { description: The range cannot be satisfied. }
+        "422":
+          description: The still cannot be decoded for a preview.
+          content:
+            text/plain:
+              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/QueryFailed" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /v1/segments/completeness:
+    get:
+      operationId: getSegmentCompleteness
+      x-permission: dataapi.segments.read
+      summary: Expected intervals of a stream, and the ones without a file (dataapi)
+      description: The window defaults to the last 24 hours and is aligned to the interval.
+      parameters:
+        - $ref: "#/components/parameters/Sid"
+        - $ref: "#/components/parameters/SegFrom"
+        - $ref: "#/components/parameters/SegTo"
+        - name: interval_s
+          in: query
+          description: Values that are not a positive integer mean the default.
+          schema: { type: integer, minimum: 1, default: 3600 }
+      responses:
+        "200":
+          description: Counts and the missing interval starts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sid: { type: string }
+                  interval_s: { type: integer }
+                  expected: { type: integer }
+                  present: { type: integer }
+                  missing: { type: array, items: { type: string, format: date-time } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/QueryFailed" }
+  /v1/segments/streams:
+    get:
+      operationId: listSegmentStreams
+      x-permission: dataapi.segments.read
+      summary: The segment streams the caller may read (dataapi)
+      description: |
+        Current segment streams of the inventory whose stations the token may read, each with its newest file and
+        what it holds (files and bytes in total and in the last 24 hours). Any signed-in caller; streams of
+        stations they may not read are left out.
+      parameters:
+        - name: kind
+          in: query
+          description: Comma-separated kinds to include, for example image,video. Default every segment kind.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The streams.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  streams:
+                    type: array
+                    items: { $ref: "#/components/schemas/SegmentStream" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "502": { $ref: "#/components/responses/QueryFailed" }
+  /v1/segments/histogram:
+    get:
+      operationId: getSegmentHistogram
+      x-permission: dataapi.segments.read
+      summary: Files and bytes of a stream per bucket, for a timeline (dataapi)
+      description: The window defaults to the last 24 hours. Empty buckets are left out.
+      parameters:
+        - $ref: "#/components/parameters/Sid"
+        - $ref: "#/components/parameters/SegFrom"
+        - $ref: "#/components/parameters/SegTo"
+        - name: bucket_s
+          in: query
+          description: Values under 60 mean the default. At most 5000 buckets.
+          schema: { type: integer, minimum: 60, default: 3600 }
+      responses:
+        "200":
+          description: The buckets, oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sid: { type: string }
+                  bucket_s: { type: integer }
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  buckets:
+                    type: array
+                    items: { $ref: "#/components/schemas/Bucket" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/QueryFailed" }
+  /v1/segments/usage:
+    get:
+      operationId: getSegmentUsage
+      x-permission: dataapi.segments.read
+      summary: Files and bytes of one or more streams in a window (dataapi)
+      description: The window defaults to the last 30 days. With bucket_s, also per bucket.
+      parameters:
+        - $ref: "#/components/parameters/Sids"
+        - $ref: "#/components/parameters/SegFrom"
+        - $ref: "#/components/parameters/SegTo"
+        - name: bucket_s
+          in: query
+          description: 0 or absent for totals only; otherwise at least 3600, with at most 1000 buckets.
+          schema: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: One entry per sid asked for, in order.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  from: { type: string, format: date-time }
+                  to: { type: string, format: date-time }
+                  bucket_s: { type: integer }
+                  streams:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        sid: { type: string }
+                        files: { type: integer }
+                        bytes: { type: integer }
+                        buckets:
+                          type: array
+                          description: Only with bucket_s; empty buckets are left out.
+                          items: { $ref: "#/components/schemas/Bucket" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "502": { $ref: "#/components/responses/QueryFailed" }

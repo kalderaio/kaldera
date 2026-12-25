@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package kaldera.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/kalderaio/kaldera/contracts/go/gen/kaldera/v1;kalderav1";
+
+// Heartbeat is sent by an agent so the platform can see link state and
+// backlog (POST /v1/stations/{id}/heartbeat). Mirrors wire.Heartbeat.
+message Heartbeat {
+  string station_id = 1;
+  google.protobuf.Timestamp sent_at = 2;
+  int64 pending_bytes = 3;
+  string agent_version = 4;
+}
+
+// Channel describes one measured channel in the desired state. Mirrors wire.Channel.
+message Channel {
+  string id = 1;
+  string unit = 2;                      // UCUM code
+}
+
+// DesiredState is the configuration the cloud asks a station to run
+// (GET/PUT /v1/stations/{id}/desired-state). Mirrors wire.DesiredState.
+message DesiredState {
+  string station_id = 1;
+  int64 version = 2;                    // bumped on every change
+  int32 sample_interval_ms = 3;
+  repeated Channel channels = 4;
+}
+
+// Segment is one file of a segment stream (GNSS RINEX, camera still or clip,
+// spectrum). Its bytes are in the object store at key, content-addressed by
+// sha256; only this record travels on the bus (topic segment.meta.v1).
+// Mirrors wire.Segment.
+message Segment {
+  string sid = 1;                       // FDSN source identifier
+  google.protobuf.Timestamp start = 2;
+  google.protobuf.Timestamp end = 3;
+  string format = 4;                    // e.g. "jpeg", "mp4", "rinex"
+  int64 size = 5;
+  string sha256 = 6;
+  string key = 7;
+  string producer = 8;
+  google.protobuf.Timestamp received_at = 9;
+}

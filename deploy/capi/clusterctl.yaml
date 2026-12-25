@@ -1,0 +1,24 @@
+# Replace PINNED in the paths with the versions in images.lock.yaml once pinned.
+providers:
+  - name: cluster-api
+    type: CoreProvider
+    url: /var/lib/kaldera/capi/cluster-api/PINNED/core-components.yaml
+  - name: kubeadm
+    type: BootstrapProvider
+    url: /var/lib/kaldera/capi/bootstrap-kubeadm/PINNED/bootstrap-components.yaml
+  - name: kubeadm
+    type: ControlPlaneProvider
+    url: /var/lib/kaldera/capi/control-plane-kubeadm/PINNED/control-plane-components.yaml
+  - name: openstack
+    type: InfrastructureProvider
+    url: /var/lib/kaldera/capi/infrastructure-openstack/PINNED/infrastructure-components.yaml
+images:
+  cluster-api:
+    repository: harbor.local/mirror-registry.k8s.io/cluster-api
+  bootstrap-kubeadm:
+    repository: harbor.local/mirror-registry.k8s.io/cluster-api
+  control-plane-kubeadm:
+    repository: harbor.local/mirror-registry.k8s.io/cluster-api
+  infrastructure-openstack:
+    repository: harbor.local/mirror-registry.k8s.io/capi-openstack
+CLUSTERCTL_DISABLE_VERSIONCHECK: "true"

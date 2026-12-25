@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: rook-ceph-operator
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "-2" }
+spec:
+  project: kaldera
+  source:
+    repoURL: harbor.local/charts
+    chart: rook-ceph
+    targetRevision: PINNED # replaced by the version in images.lock.yaml when the pilot pins it
+    helm:
+      valuesObject: { csi: { enableRbdDriver: true, enableCephfsDriver: false } }
+  destination: { server: https://kubernetes.default.svc, namespace: rook-ceph }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

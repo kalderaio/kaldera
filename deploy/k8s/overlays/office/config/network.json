@@ -1,0 +1,781 @@
+{
+  "organization": {
+    "id": "org-national-agency",
+    "display_name": "National Volcano Agency (development seed)"
+  },
+  "units": [
+    {
+      "id": "unit-observatory",
+      "display_name": "Sample Observatory",
+      "kind": "observatory",
+      "organization_id": "org-national-agency",
+      "volcano_ids": [
+        "volcano1"
+      ]
+    }
+  ],
+  "volcanoes": [
+    {
+      "id": "volcano1",
+      "display_name": "Volcano 1",
+      "gvp_number": "999999",
+      "country": "Indonesia",
+      "type": "Stratovolcano",
+      "placement": {
+        "kind": "geo",
+        "lon": 100.4457,
+        "lat": -7.5407,
+        "elevation_m": 2930
+      },
+      "classification": "public"
+    }
+  ],
+  "networks": [
+    {
+      "id": "net-volcano1",
+      "code": "XZ",
+      "display_name": "Volcano 1 development network",
+      "organization_id": "org-national-agency",
+      "volcano_ids": [
+        "volcano1"
+      ],
+      "classification": "internal"
+    }
+  ],
+  "sites": [
+    {
+      "roles": [
+        "operations-centre",
+        "data-centre",
+        "edge-compute",
+        "depot"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-kantor-main",
+      "kind": "office",
+      "display_name": "Kantor Utama (Main City)",
+      "placement": {
+        "kind": "geo",
+        "lon": 100.38,
+        "lat": -7.78,
+        "elevation_m": 120
+      },
+      "classification": "internal"
+    },
+    {
+      "roles": [],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-kantor-ops",
+      "kind": "room",
+      "display_name": "Operations room",
+      "parent_id": "site-kantor-main",
+      "plan": {
+        "floor": "1",
+        "width_m": 10,
+        "depth_m": 7,
+        "use": "operations"
+      },
+      "placement": {
+        "kind": "room",
+        "x": 0,
+        "y": 0,
+        "floor": "1"
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-kantor-server",
+      "kind": "room",
+      "display_name": "Server room",
+      "parent_id": "site-kantor-main",
+      "plan": {
+        "floor": "1",
+        "width_m": 4,
+        "depth_m": 7,
+        "use": "server"
+      },
+      "placement": {
+        "kind": "room",
+        "x": 10,
+        "y": 0,
+        "floor": "1"
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-kantor-store",
+      "kind": "room",
+      "display_name": "Equipment store",
+      "parent_id": "site-kantor-main",
+      "plan": {
+        "floor": "1",
+        "width_m": 6,
+        "depth_m": 4,
+        "use": "store"
+      },
+      "placement": {
+        "kind": "room",
+        "x": 0,
+        "y": 7,
+        "floor": "1"
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "staffed-post",
+        "visual-observation",
+        "instrument-host",
+        "telemetry-hub",
+        "edge-compute",
+        "shelter"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-pos-charlie",
+      "kind": "post",
+      "display_name": "Pos Pengamatan Charlie",
+      "disciplines": [
+        "visual",
+        "seismic"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.43,
+        "lat": -7.6,
+        "elevation_m": 900
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "staffed-post",
+        "visual-observation",
+        "instrument-host",
+        "telemetry-hub",
+        "edge-compute",
+        "shelter"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-pos-delta",
+      "kind": "post",
+      "display_name": "Pos Pengamatan Delta",
+      "disciplines": [
+        "visual",
+        "seismic"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.35,
+        "lat": -7.6,
+        "elevation_m": 700
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "staffed-post",
+        "visual-observation",
+        "instrument-host",
+        "telemetry-hub",
+        "edge-compute",
+        "shelter"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-pos-alpha",
+      "kind": "post",
+      "display_name": "Pos Pengamatan Alpha",
+      "disciplines": [
+        "visual",
+        "seismic"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.38,
+        "lat": -7.53,
+        "elevation_m": 1250
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "staffed-post",
+        "visual-observation",
+        "instrument-host",
+        "telemetry-hub",
+        "edge-compute",
+        "shelter"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-pos-bravo",
+      "kind": "post",
+      "display_name": "Pos Pengamatan Bravo",
+      "disciplines": [
+        "visual",
+        "seismic"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.42,
+        "lat": -7.48,
+        "elevation_m": 1300
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "staffed-post",
+        "visual-observation",
+        "instrument-host",
+        "telemetry-hub",
+        "edge-compute",
+        "shelter"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-pos-echo",
+      "kind": "post",
+      "display_name": "Pos Pengamatan Echo",
+      "disciplines": [
+        "visual",
+        "seismic"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.47,
+        "lat": -7.5,
+        "elevation_m": 1600
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "instrument-host"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-st01",
+      "kind": "station",
+      "display_name": "Summit west",
+      "network_code": "XZ",
+      "code": "ST01",
+      "disciplines": [
+        "seismic",
+        "deformation"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.4368,
+        "lat": -7.5462,
+        "elevation_m": 2410
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "instrument-host"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": false,
+      "id": "site-st02",
+      "kind": "station",
+      "display_name": "Summit east",
+      "network_code": "XZ",
+      "code": "ST02",
+      "disciplines": [
+        "seismic"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.4621,
+        "lat": -7.5216,
+        "elevation_m": 2280
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "instrument-host"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": true,
+      "id": "site-st03",
+      "kind": "station",
+      "display_name": "Southern flank (planned)",
+      "network_code": "XZ",
+      "code": "ST03",
+      "disciplines": [
+        "deformation"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.471,
+        "lat": -7.559,
+        "elevation_m": 1900
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "instrument-host"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": true,
+      "id": "site-st04",
+      "kind": "station",
+      "display_name": "Northern flank (planned)",
+      "network_code": "XZ",
+      "code": "ST04",
+      "disciplines": [
+        "weather"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.429,
+        "lat": -7.5105,
+        "elevation_m": 1750
+      },
+      "classification": "internal"
+    },
+    {
+      "roles": [
+        "instrument-host"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": true,
+      "id": "site-st05",
+      "kind": "station",
+      "display_name": "Gamma valley",
+      "network_code": "XZ",
+      "code": "ST05",
+      "disciplines": [
+        "seismic"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.455,
+        "lat": -7.585,
+        "elevation_m": 1150
+      },
+      "classification": "restricted"
+    },
+    {
+      "roles": [
+        "instrument-host"
+      ],
+      "monitors": [
+        "volcano1"
+      ],
+      "owner_unit_id": "unit-observatory",
+      "planned_only": true,
+      "id": "site-st06",
+      "kind": "station",
+      "display_name": "Beta valley",
+      "network_code": "XZ",
+      "code": "ST06",
+      "disciplines": [
+        "seismic"
+      ],
+      "placement": {
+        "kind": "geo",
+        "lon": 100.41,
+        "lat": -7.575,
+        "elevation_m": 1100
+      },
+      "classification": "restricted"
+    }
+  ],
+  "instruments": [
+    {
+      "id": "ins-st01-seis",
+      "site_id": "site-st01",
+      "kind": "seismometer",
+      "model": "Demo broadband 120 s",
+      "serial": "BB-0101",
+      "placement": {
+        "kind": "local",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ins-st01-tilt",
+      "site_id": "site-st01",
+      "kind": "tiltmeter",
+      "model": "Demo two-axis tilt",
+      "serial": "TL-0101",
+      "placement": {
+        "kind": "local",
+        "x": 1.5,
+        "y": 0
+      }
+    },
+    {
+      "id": "ins-st01-batt",
+      "site_id": "site-st01",
+      "kind": "battery",
+      "model": "Demo 24 V monitor",
+      "serial": "PW-0101",
+      "placement": {
+        "kind": "local",
+        "x": 0,
+        "y": 2
+      }
+    },
+    {
+      "id": "ins-st02-seis",
+      "site_id": "site-st02",
+      "kind": "seismometer",
+      "model": "Demo short-period",
+      "serial": "SP-0201",
+      "placement": {
+        "kind": "local",
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "ins-st02-tilt",
+      "site_id": "site-st02",
+      "kind": "tiltmeter",
+      "model": "Demo two-axis tilt",
+      "serial": "TL-0201",
+      "placement": {
+        "kind": "local",
+        "x": 1.5,
+        "y": 0
+      }
+    },
+    {
+      "id": "ins-st02-batt",
+      "site_id": "site-st02",
+      "kind": "battery",
+      "model": "Demo 24 V monitor",
+      "serial": "PW-0201",
+      "placement": {
+        "kind": "local",
+        "x": 0,
+        "y": 2
+      }
+    }
+  ],
+  "sensor_channels": [
+    {
+      "id": "ch-st01-hhz",
+      "instrument_id": "ins-st01-seis",
+      "location": "00",
+      "code": "HHZ",
+      "unit": "count",
+      "sample_rate_hz": 100,
+      "telemetry_channel_id": "seismic-rms"
+    },
+    {
+      "id": "ch-st01-lx",
+      "instrument_id": "ins-st01-tilt",
+      "location": "00",
+      "code": "LX",
+      "unit": "urad",
+      "sample_rate_hz": 1,
+      "telemetry_channel_id": "tilt-x"
+    },
+    {
+      "id": "ch-st01-ly",
+      "instrument_id": "ins-st01-tilt",
+      "location": "00",
+      "code": "LY",
+      "unit": "urad",
+      "sample_rate_hz": 1,
+      "telemetry_channel_id": "tilt-y"
+    },
+    {
+      "id": "ch-st01-bat",
+      "instrument_id": "ins-st01-batt",
+      "location": "00",
+      "code": "BAT",
+      "unit": "V",
+      "sample_rate_hz": 0.1,
+      "telemetry_channel_id": "battery-v"
+    },
+    {
+      "id": "ch-st02-hhz",
+      "instrument_id": "ins-st02-seis",
+      "location": "00",
+      "code": "EHZ",
+      "unit": "count",
+      "sample_rate_hz": 100,
+      "telemetry_channel_id": "seismic-rms"
+    },
+    {
+      "id": "ch-st02-lx",
+      "instrument_id": "ins-st02-tilt",
+      "location": "00",
+      "code": "LX",
+      "unit": "urad",
+      "sample_rate_hz": 1,
+      "telemetry_channel_id": "tilt-x"
+    },
+    {
+      "id": "ch-st02-ly",
+      "instrument_id": "ins-st02-tilt",
+      "location": "00",
+      "code": "LY",
+      "unit": "urad",
+      "sample_rate_hz": 1,
+      "telemetry_channel_id": "tilt-y"
+    },
+    {
+      "id": "ch-st02-bat",
+      "instrument_id": "ins-st02-batt",
+      "location": "00",
+      "code": "BAT",
+      "unit": "V",
+      "sample_rate_hz": 0.1,
+      "telemetry_channel_id": "battery-v"
+    }
+  ],
+  "links": [
+    {
+      "id": "link-st01",
+      "kind": "radio",
+      "from_site_id": "site-st01",
+      "to_site_id": "site-pos-alpha"
+    },
+    {
+      "id": "link-st02",
+      "kind": "radio",
+      "from_site_id": "site-st02",
+      "to_site_id": "site-pos-echo"
+    },
+    {
+      "id": "link-st03",
+      "kind": "radio",
+      "from_site_id": "site-st03",
+      "to_site_id": "site-pos-charlie"
+    },
+    {
+      "id": "link-st04",
+      "kind": "radio",
+      "from_site_id": "site-st04",
+      "to_site_id": "site-pos-bravo"
+    },
+    {
+      "id": "link-st05",
+      "kind": "radio",
+      "from_site_id": "site-st05",
+      "to_site_id": "site-pos-charlie"
+    },
+    {
+      "id": "link-st06",
+      "kind": "radio",
+      "from_site_id": "site-st06",
+      "to_site_id": "site-pos-delta"
+    },
+    {
+      "id": "link-charlie",
+      "kind": "radio",
+      "from_site_id": "site-pos-charlie",
+      "to_site_id": "site-kantor-main"
+    },
+    {
+      "id": "link-delta",
+      "kind": "cellular",
+      "from_site_id": "site-pos-delta",
+      "to_site_id": "site-kantor-main"
+    },
+    {
+      "id": "link-alpha",
+      "kind": "radio",
+      "from_site_id": "site-pos-alpha",
+      "to_site_id": "site-kantor-main"
+    },
+    {
+      "id": "link-bravo",
+      "kind": "radio",
+      "from_site_id": "site-pos-bravo",
+      "to_site_id": "site-pos-alpha"
+    },
+    {
+      "id": "link-echo",
+      "kind": "cellular",
+      "from_site_id": "site-pos-echo",
+      "to_site_id": "site-kantor-main"
+    }
+  ],
+  "assets": [
+    {
+      "id": "ast-srv-01",
+      "asset_tag": "AST-0001",
+      "kind": "server",
+      "model": "Demo 2U compute",
+      "serial": "SRV-771",
+      "lifecycle": "installed",
+      "placement": {
+        "kind": "room",
+        "x": 1,
+        "y": 1
+      },
+      "site_id": "site-kantor-server"
+    },
+    {
+      "id": "ast-radio-01",
+      "asset_tag": "AST-0002",
+      "kind": "radio_base",
+      "model": "Demo base radio",
+      "serial": "RB-330",
+      "lifecycle": "installed",
+      "placement": {
+        "kind": "room",
+        "x": 2.5,
+        "y": 4
+      },
+      "site_id": "site-kantor-server"
+    },
+    {
+      "id": "ast-mon-01",
+      "asset_tag": "AST-0003",
+      "kind": "monitor",
+      "model": "Demo 27 inch display",
+      "serial": "MN-118",
+      "lifecycle": "installed",
+      "placement": {
+        "kind": "room",
+        "x": 2,
+        "y": 5
+      },
+      "site_id": "site-kantor-ops"
+    },
+    {
+      "id": "ast-mon-02",
+      "asset_tag": "AST-0004",
+      "kind": "monitor",
+      "model": "Demo 27 inch display",
+      "serial": "MN-119",
+      "lifecycle": "installed",
+      "placement": {
+        "kind": "room",
+        "x": 5,
+        "y": 5
+      },
+      "site_id": "site-kantor-ops"
+    },
+    {
+      "id": "ast-spare-seis",
+      "asset_tag": "AST-0005",
+      "kind": "seismometer",
+      "model": "Demo broadband 120 s",
+      "serial": "BB-0102",
+      "lifecycle": "in_stock",
+      "placement": {
+        "kind": "storage",
+        "store": "Store B"
+      }
+    },
+    {
+      "id": "ast-tilt-st01",
+      "asset_tag": "AST-0006",
+      "kind": "tiltmeter",
+      "model": "Demo two-axis tilt",
+      "serial": "TL-0101",
+      "lifecycle": "installed",
+      "site_id": "site-st01",
+      "placement": {
+        "kind": "local",
+        "x": 1.5,
+        "y": 0
+      }
+    },
+    {
+      "id": "ast-cam-alpha",
+      "asset_tag": "AST-0007",
+      "kind": "camera",
+      "model": "Demo crater camera",
+      "serial": "CM-0301",
+      "lifecycle": "installed",
+      "site_id": "site-pos-alpha",
+      "placement": {
+        "kind": "local",
+        "x": 3,
+        "y": 1
+      }
+    }
+  ],
+  "gateways": [
+    {
+      "id": "gw-obs1-a",
+      "display_name": "Office gateway A",
+      "canary_sid": "FDSN:XX_GWA__L_Y_C",
+      "sources": [
+        {
+          "id": "scream",
+          "kind": "scream",
+          "streams": []
+        }
+      ]
+    },
+    {
+      "id": "gw-obs1-b",
+      "display_name": "Office gateway B",
+      "canary_sid": "FDSN:XX_GWB__L_Y_C",
+      "sources": [
+        {
+          "id": "scream",
+          "kind": "scream",
+          "streams": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kaldera-streaming
+
+resources:
+  - ../../base
+  - mirrormaker2.yaml
+
+labels:
+  - pairs:
+      environment: national
+    includeSelectors: false
+
+patches:
+  # One entry per observatory region
+  - target: { kind: KafkaUser, name: registry }
+    patch: |-
+      - op: add
+        path: /spec/authorization/acls/-
+        value:
+          resource: { type: topic, name: id-obs1.resource.events.registry, patternType: literal }
+          operations: [Read, Describe]

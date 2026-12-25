@@ -1,0 +1,13 @@
+Single-Difference Ambiguity Constraint  abmf                COMMENT
+    SD                                                      TYPE OF CONSTRAINT
+   311   310   301                                          G   AMB FIXING (T/W/N)
+   129   129   129                                          E   AMB FIXING (T/W/N)
+     4     4     3                                          C2  AMB FIXING (T/W/N)
+    94    94    82                                          C3  AMB FIXING (T/W/N)
+    90    90    88    ROUNDING                              IND AMB FIXING (T/W/N)
+                                                            END OF HEADER
+ E13 E33 2020  1  1  0  0  0.000000 2020  1  1  0 54 30.000000            22          -86
+ E13 E12 2020  1  1  0 32 30.000000 2020  1  1  0 54 30.000000            20          -36
+ G16 G27 2020  1  1  0  0  0.000000 2020  1  1  1 42 30.000000           -12           36
+ G08 G27 2020  1  1  0  0  0.000000 2020  1  1  1 42 30.000000            -2            6
+ C23 C27 2020  1  1  0  0  0.000000 2020  1  1  1 44  0.000000            18          -81

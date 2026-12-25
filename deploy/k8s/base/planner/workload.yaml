@@ -1,0 +1,126 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: planner
+  labels:
+    app.kubernetes.io/name: planner
+    app.kubernetes.io/part-of: kaldera
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: planner
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: planner
+        app.kubernetes.io/part-of: kaldera
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: planner
+      containers:
+      - name: planner
+        image: kaldera/planner
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8112
+        env:
+        - { name: KALDERA_ENV, value: production }
+        - { name: LOG_FORMAT, value: json }
+        - { name: SHUTDOWN_DRAIN_DELAY, value: "10s" }
+        - { name: SHUTDOWN_TIMEOUT, value: "25s" }
+        - { name: PLANNER_ADDR, value: ":8112" }
+        - { name: PLANNER_MIGRATE, value: check }
+        - { name: PLANNER_TIMEZONE, value: "Asia/Jakarta" }
+        - { name: PLANNER_REGISTRY_URL, value: "http://registry" }
+        - { name: PLANNER_IAM_URL, value: "http://iam" }
+        - { name: PLANNER_SERVICE_TOKEN_FILE, value: /var/run/secrets/planner/token }
+        - { name: SIGNING_PUBLIC_KEYS_FILE, value: /var/run/secrets/iam-keys/public-keys.json }
+        - name: PLANNER_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: planner-database
+              key: url
+        - { name: AUTHZ_URL, value: "http://openfga:8080" }
+        - { name: AUTHZ_TOKEN_FILE, value: /var/run/secrets/openfga/key }
+        volumeMounts:
+        - { name: tmp, mountPath: /tmp }
+        - { name: signing-public-keys, mountPath: /var/run/secrets/iam-keys, readOnly: true }
+        - { name: service-token, mountPath: /var/run/secrets/planner, readOnly: true }
+        - { name: openfga-key, mountPath: /var/run/secrets/openfga, readOnly: true }
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            memory: "256Mi"
+        readinessProbe:
+          httpGet: { path: /readyz, port: http }
+          periodSeconds: 5
+          failureThreshold: 2
+        livenessProbe:
+          httpGet: { path: /healthz, port: http }
+          periodSeconds: 10
+          failureThreshold: 3
+        startupProbe:
+          httpGet: { path: /healthz, port: http }
+          periodSeconds: 2
+          failureThreshold: 60
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: "64Mi"
+      - { name: signing-public-keys, secret: { secretName: iam-signing-public-keys, defaultMode: 288 } }
+      - { name: service-token, secret: { secretName: planner-service-token, defaultMode: 288 } }
+      - { name: openfga-key, secret: { secretName: openfga-preshared-key, defaultMode: 288 } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: planner
+  labels:
+    app.kubernetes.io/name: planner
+    app.kubernetes.io/part-of: kaldera
+spec:
+  selector:
+    app.kubernetes.io/name: planner
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: planner
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: planner

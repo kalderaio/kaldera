@@ -1,0 +1,21 @@
+area: lahar
+locations: included
+restricted:
+  - gauges[].lon
+  - gauges[].lat
+  - gauges[].elevation_m
+  - detectors[].lon
+  - detectors[].lat
+rivers:
+  - volcano_id: volcano1
+    display_name: Kali Gamma
+    sector: S
+    channel: [[100.44, -7.56], [100.45, -7.65]]
+    catchment: [[100.43, -7.55], [100.46, -7.55], [100.46, -7.66], [100.43, -7.66]]
+    warning: {template: Lahar warning, groups: [Village heads], area: Kali Gamma}
+points:
+  - {river: volcano1/Kali Gamma, display_name: Bridge A, kind: bridge, distance_km: 8.5, lon: 100.45, lat: -7.62}
+gauges:
+  - {display_name: Gauge A, lon: 100.44, lat: -7.57, elevation_m: 1200, rivers: [volcano1/Kali Gamma], active: true}
+detectors:
+  - {river: volcano1/Kali Gamma, display_name: AFM 1, kind: afm, distance_km: 5, lon: 100.45, lat: -7.6, active: true}

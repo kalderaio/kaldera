@@ -1,0 +1,11 @@
+# An external provider gets coordinates rounded to the site's decimals; an on-site one the person's own.
+question: Where is Pos Satu?
+egress: { coordinate_decimals: 2 }
+tools:
+  registry_get_network: { file: registry_get_network.json }
+model:
+  - tools: [{ name: registry_get_network, input: {} }]
+  - text: "Pos Satu is at -7.54, 100.45 [c1]."
+expect:
+  cites: [c1]
+  absent: ["-7.5398765", "100.4456789", "-7.541234", "100.442987"]

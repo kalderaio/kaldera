@@ -1,0 +1,43 @@
+openapi: 3.1.0
+info:
+  title: kaldera federate API
+  version: 0.1.0
+  description: |
+    Status of a federation puller, which pulls realtime waveforms from one observatory region's SeedLink 4
+    server into this region's ingest. One instance runs per source region. The endpoint is unauthenticated.
+servers:
+  - url: https://platform.kaldera.internal
+security: []
+components:
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+paths:
+  /v1/stats:
+    get:
+      operationId: getFederateStats
+      summary: Puller counters and the saved sequence per station
+      responses:
+        "200":
+          description: Counters since start.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  region: { type: string, description: The source region }
+                  source: { type: string, description: host:port of the source SeedLink }
+                  stats:
+                    type: object
+                    description: The field names are Go's (no JSON tags).
+                    properties:
+                      Records: { type: integer }
+                      Batches: { type: integer }
+                      Reconnect: { type: integer }
+                  last_seq:
+                    type: object
+                    description: NET_STA to the last SeedLink sequence saved
+                    additionalProperties: { type: integer }

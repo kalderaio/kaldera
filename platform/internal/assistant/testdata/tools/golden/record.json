@@ -1,0 +1,35 @@
+{
+ "result": {
+  "acknowledged": 1,
+  "active": {
+   "critical": 1,
+   "high": 2
+  },
+  "by_source": {
+   "events": 2,
+   "health": 1
+  },
+  "by_subject_kind": {
+   "station": 1,
+   "volcano": 2
+  },
+  "cite": "c1",
+  "duty": [
+   {
+    "primary": "Ana",
+    "team": "seismic"
+   }
+  ],
+  "mine": 0,
+  "raised_24h": 5,
+  "shelved": 0,
+  "sources": [
+   "events",
+   "health"
+  ],
+  "standing": 1,
+  "unacknowledged": 2,
+  "unrouted": 0
+ },
+ "tool": "alarms_get_summary"
+}

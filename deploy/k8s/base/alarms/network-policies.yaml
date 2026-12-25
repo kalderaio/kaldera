@@ -1,0 +1,101 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-console-alarms
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: console }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: alarms }
+      ports:
+        - { protocol: TCP, port: 8119 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-alarms-from-console
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: alarms }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: console }
+      ports:
+        - { protocol: TCP, port: 8119 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-alarms
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [alarms, alarms-migrate] }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: health }
+      ports:
+        - { protocol: TCP, port: 8095 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: lahar }
+      ports:
+        - { protocol: TCP, port: 8116 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: aviation }
+      ports:
+        - { protocol: TCP, port: 8117 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: gas }
+      ports:
+        - { protocol: TCP, port: 8120 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: twin }
+      ports:
+        - { protocol: TCP, port: 8115 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: events }
+      ports:
+        - { protocol: TCP, port: 8099 }
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: broadcast }
+      ports:
+        - { protocol: TCP, port: 8114 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-from-alarms
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/name, operator: In, values: [health, lahar, aviation, twin, events, broadcast] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: alarms }
+      ports:
+        - { protocol: TCP, port: 8095 }
+        - { protocol: TCP, port: 8116 }
+        - { protocol: TCP, port: 8117 }
+        - { protocol: TCP, port: 8115 }
+        - { protocol: TCP, port: 8099 }
+        - { protocol: TCP, port: 8114 }

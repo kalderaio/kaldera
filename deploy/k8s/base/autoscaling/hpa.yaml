@@ -1,0 +1,444 @@
+# Maxima fit a three-node office cluster; an overlay raises them on a larger one.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: console
+  labels: { app.kubernetes.io/name: console, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: console }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: console, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: dataapi
+  labels: { app.kubernetes.io/name: dataapi, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: dataapi }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: dataapi, target: { type: Utilization, averageUtilization: 70 } }
+    - type: ContainerResource
+      containerResource: { name: memory, container: dataapi, target: { type: Utilization, averageUtilization: 80 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fdsnws
+  labels: { app.kubernetes.io/name: fdsnws, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: fdsnws }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: fdsnws, target: { type: Utilization, averageUtilization: 70 } }
+    - type: ContainerResource
+      containerResource: { name: memory, container: fdsnws, target: { type: Utilization, averageUtilization: 80 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: events
+  labels: { app.kubernetes.io/name: events, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: events }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: events, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ingest
+  labels: { app.kubernetes.io/name: ingest, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: ingest }
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: ingest, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: iam
+  labels: { app.kubernetes.io/name: iam, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: iam }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: iam, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: openfga
+  labels: { app.kubernetes.io/name: openfga, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: openfga }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: openfga, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: registry
+  labels: { app.kubernetes.io/name: registry, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: registry }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: registry, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: device
+  labels: { app.kubernetes.io/name: device, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: device }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: device, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fleet
+  labels: { app.kubernetes.io/name: fleet, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: fleet }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: fleet, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: logs
+  labels: { app.kubernetes.io/name: logs, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: logs }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: logs, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: access
+  labels: { app.kubernetes.io/name: access, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: access }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: access, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: planner
+  labels: { app.kubernetes.io/name: planner, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: planner }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: planner, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: broadcast
+  labels: { app.kubernetes.io/name: broadcast, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: broadcast }
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: broadcast, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: deformation
+  labels: { app.kubernetes.io/name: deformation, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: deformation }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: deformation, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: twin
+  labels: { app.kubernetes.io/name: twin, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: twin }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: twin, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: aviation
+  labels: { app.kubernetes.io/name: aviation, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: aviation }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: aviation, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: obslog
+  labels: { app.kubernetes.io/name: obslog, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: obslog }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: obslog, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: lahar
+  labels: { app.kubernetes.io/name: lahar, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: lahar }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: lahar, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: gas
+  labels: { app.kubernetes.io/name: gas, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: gas }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: gas, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: alarms
+  labels: { app.kubernetes.io/name: alarms, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: alarms }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: alarms, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: live
+  labels: { app.kubernetes.io/name: live, app.kubernetes.io/part-of: kaldera }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: live }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: ContainerResource
+      containerResource: { name: cpu, container: live, target: { type: Utilization, averageUtilization: 70 } }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies: [{ type: Percent, value: 100, periodSeconds: 30 }]
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies: [{ type: Pods, value: 1, periodSeconds: 60 }]

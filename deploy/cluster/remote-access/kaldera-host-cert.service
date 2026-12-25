@@ -1,0 +1,14 @@
+[Unit]
+Description=Renew the SSH host certificate through OpenBao
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/kaldera/host-cert.env
+ExecStart=/usr/local/lib/kaldera/renew-host-cert.sh
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/ssh
+PrivateTmp=yes
+ProtectHome=yes

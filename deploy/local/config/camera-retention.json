@@ -1,0 +1,9 @@
+{
+  "classes": {
+    "still": { "cold_after_days": 30, "delete_after_days": 365 },
+    "clip": { "cold_after_days": 2, "delete_after_days": 14 },
+    "event": { "cold_after_days": 90, "delete_after_days": 0 }
+  },
+  "delete_delay_days": 3,
+  "capacity_bytes": 200000000000
+}

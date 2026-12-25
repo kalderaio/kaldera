@@ -1,0 +1,42 @@
+# ClickHouse has no advisory locks: only this Job may run "migrate up".
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: projector-migrate
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: projector-migrate
+        app.kubernetes.io/part-of: kaldera
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: migrate
+          image: kaldera/projector
+          args: ["migrate", "up"]
+          env:
+            - { name: KALDERA_ENV, value: production }
+            - { name: LOG_FORMAT, value: json }
+            - { name: CLICKHOUSE_URL, value: "http://clickhouse-kaldera.kaldera-data.svc:8123" }
+            - name: CLICKHOUSE_USER
+              valueFrom: { secretKeyRef: { name: clickhouse-credentials, key: user } }
+            - name: CLICKHOUSE_PASSWORD
+              valueFrom: { secretKeyRef: { name: clickhouse-credentials, key: password } }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }

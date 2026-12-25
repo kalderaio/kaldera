@@ -1,0 +1,89 @@
+# federate-inventory keeps every remote region's stations in this region's registry (one document per region);
+# ingest, fdsnws and the archive copy below read them merged from the registry's inventory.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: federate-inventory
+  labels: { app.kubernetes.io/name: federate-inventory, app.kubernetes.io/part-of: kaldera }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: federate-inventory }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: federate-inventory, app.kubernetes.io/part-of: kaldera }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: federate
+          image: kaldera/federate
+          args: [inventory, -registry, "http://registry", -remotes, /etc/kaldera/federation/remotes.json,
+                 -ca, /etc/kaldera/federation/ca.crt, -every, 10m]
+          env:
+            - { name: KALDERA_ENV, value: production }
+            - { name: LOG_FORMAT, value: json }
+            - name: FEDERATE_REGISTRY_TOKEN
+              valueFrom: { secretKeyRef: { name: federate-registry-token, key: token } }
+          volumeMounts:
+            - { name: federation, mountPath: /etc/kaldera/federation, readOnly: true }
+          resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+      volumes:
+        - { name: federation, secret: { secretName: federation-remotes, defaultMode: 288 } }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: archive-replicate
+  labels: { app.kubernetes.io/name: archive-replicate, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "17 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3300
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: archive-replicate, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: { runAsNonRoot: true, runAsUser: 65532, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: replicate
+              image: kaldera/wavearchive
+              args: [replicate, -remotes, /etc/kaldera/federation/remotes.json, -ca, /etc/kaldera/federation/ca.crt,
+                     -registry, "http://registry"]
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - name: INVENTORY_REGISTRY_TOKEN
+                  valueFrom: { secretKeyRef: { name: stations-registry-token, key: token } }
+                - { name: ARCHIVE_BACKEND, value: s3 }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-waveforms }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+                - { name: CLICKHOUSE_URL, value: "http://clickhouse-kaldera.kaldera-data.svc:8123" }
+                - { name: CLICKHOUSE_USER, value: kaldera }
+                - name: CLICKHOUSE_PASSWORD
+                  valueFrom: { secretKeyRef: { name: clickhouse-kaldera, key: password } }
+              volumeMounts:
+                - { name: federation, mountPath: /etc/kaldera/federation, readOnly: true }
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 200m, memory: 256Mi }
+                limits: { memory: 1Gi }
+              securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumes:
+            - { name: federation, secret: { secretName: federation-remotes, defaultMode: 288 } }
+            - { name: region-ca, secret: { secretName: region-ca, defaultMode: 292 } }

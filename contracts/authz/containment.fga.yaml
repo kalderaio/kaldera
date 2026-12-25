@@ -1,0 +1,311 @@
+name: Containment, roles, groups, expiry and public reading
+model_file: ./model.fga
+tuples:
+  - { user: "user:root@x.test", relation: admin, object: "platform:kaldera" }
+  - { user: "platform:kaldera", relation: parent, object: "volcano:v1" }
+  - { user: "platform:kaldera", relation: parent, object: "volcano:v2" }
+  - { user: "volcano:v1", relation: parent, object: "station:ST01" }
+  - { user: "volcano:v1", relation: parent, object: "station:ST02" }
+  - { user: "volcano:v2", relation: parent, object: "station:ST09" }
+  - { user: "station:ST01", relation: parent, object: "stream:XX_ST01_00_H_H_Z" }
+  - { user: "station:ST02", relation: parent, object: "stream:XX_ST02_00_H_H_Z" }
+  - { user: "station:ST09", relation: parent, object: "stream:XX_ST09_00_H_H_Z" }
+  - { user: "volcano:v1", relation: parent, object: "site:site-post" }
+  - { user: "station:ST01", relation: parent, object: "site:site-st01" }
+  - { user: "site:site-post", relation: parent, object: "feed:post-crater" }
+  - { user: "platform:kaldera", relation: parent, object: "program:tiltd" }
+  - { user: "program:tiltd", relation: parent, object: "release:program/tiltd/1.0.0/linux-arm64" }
+  - { user: "platform:kaldera", relation: parent, object: "release:agent/standard/2.0.0/linux-arm64" }
+  - { user: "platform:kaldera", relation: parent, object: "rollout:ro-1" }
+  - { user: "platform:kaldera", relation: parent, object: "asset:ast-1" }
+  - { user: "site:site-st01", relation: parent, object: "link:lnk-1" }
+  - { user: "site:site-post", relation: parent, object: "link:lnk-1" }
+  - { user: "platform:kaldera", relation: parent, object: "link:lnk-2" }
+
+  - { user: "user:vera@x.test", relation: viewer, object: "volcano:v1" }
+  - { user: "user:sam@x.test", relation: viewer, object: "station:ST02" }
+  - { user: "user:otto@x.test", relation: operator, object: "station:ST01" }
+  - { user: "user:pia@x.test", relation: precise_location_reader, object: "volcano:v1" }
+  - { user: "user:paul@x.test", relation: viewer, object: "platform:kaldera" }
+  - { user: "user:ops@x.test", relation: operator, object: "platform:kaldera" }
+  - { user: "user:ana@x.test", relation: analyst, object: "platform:kaldera" }
+  - { user: "user:val@x.test", relation: analyst, object: "volcano:v1" }
+
+  - { user: "user:gina@x.test", relation: member, object: "group:geodesy" }
+  - { user: "group:geodesy#member", relation: viewer, object: "station:ST09" }
+
+  - { user: "user:*", relation: viewer, object: "station:ST02" }
+
+  - { user: "device:ST01", relation: device, object: "station:ST01" }
+  - { user: "device:gw-a", relation: writer, object: "volcano:v1" }
+  - { user: "service:rsam", relation: writer, object: "platform:kaldera" }
+  - { user: "service:rsam", relation: viewer, object: "platform:kaldera" }
+  - { user: "device:*", relation: downloader, object: "platform:kaldera" }
+
+tests:
+  - name: viewer inherits down from a volcano to its stations, streams and sites
+    check:
+      - user: "user:vera@x.test"
+        object: "station:ST01"
+        assertions: { viewer: true, operator: false, owner: false, precise_location_reader: false, device: false }
+      - user: "user:vera@x.test"
+        object: "stream:XX_ST01_00_H_H_Z"
+        assertions: { viewer: true, writer: false }
+      - user: "user:vera@x.test"
+        object: "site:site-st01"
+        assertions: { viewer: true, precise_location_reader: false }
+      - user: "user:vera@x.test"
+        object: "feed:post-crater"
+        assertions: { viewer: true, operator: false }
+      - user: "user:vera@x.test"
+        object: "station:ST09"
+        assertions: { viewer: false }
+      - user: "user:vera@x.test"
+        object: "volcano:v1"
+        assertions: { viewer: true }
+    list_objects:
+      - user: "user:vera@x.test"
+        type: station
+        assertions:
+          viewer: ["station:ST01", "station:ST02"]
+
+  - name: a grant on one station does not reach its sibling or its volcano
+    check:
+      - user: "user:sam@x.test"
+        object: "stream:XX_ST02_00_H_H_Z"
+        assertions: { viewer: true }
+      - user: "user:sam@x.test"
+        object: "stream:XX_ST01_00_H_H_Z"
+        assertions: { viewer: false }
+      - user: "user:sam@x.test"
+        object: "volcano:v1"
+        assertions: { viewer: false }
+
+  - name: an operator manages and reads, but is not the station's device
+    check:
+      - user: "user:otto@x.test"
+        object: "station:ST01"
+        assertions: { operator: true, viewer: true, desired_state_reader: true, device: false, owner: false, precise_location_reader: false }
+      - user: "user:otto@x.test"
+        object: "stream:XX_ST01_00_H_H_Z"
+        assertions: { operator: true, viewer: true, writer: false }
+      - user: "user:ops@x.test"
+        object: "program:tiltd"
+        assertions: { operator: true, downloader: true }
+      - user: "user:ops@x.test"
+        object: "rollout:ro-1"
+        assertions: { operator: true }
+      - user: "user:ops@x.test"
+        object: "platform:kaldera"
+        assertions: { log_reader: true, owner: false, precise_location_reader: false, analyst: false }
+
+  - name: narrow relations are not implied by viewer
+    check:
+      - user: "user:paul@x.test"
+        object: "station:ST01"
+        assertions: { viewer: true, precise_location_reader: false, remote_access_requester: false, operator: false, writer: false }
+      - user: "user:paul@x.test"
+        object: "platform:kaldera"
+        assertions: { app_user: false, log_reader: false, measurer: false, analyst: false }
+      - user: "user:paul@x.test"
+        object: "catalogue:main"
+        assertions: { viewer: false }
+
+  - name: precise locations inherit down like a role
+    check:
+      - user: "user:pia@x.test"
+        object: "site:site-post"
+        assertions: { precise_location_reader: true, viewer: false }
+      - user: "user:pia@x.test"
+        object: "site:site-st01"
+        assertions: { precise_location_reader: true }
+      - user: "user:pia@x.test"
+        object: "station:ST09"
+        assertions: { precise_location_reader: false }
+
+  - name: group members get the group's grants
+    check:
+      - user: "user:gina@x.test"
+        object: "stream:XX_ST09_00_H_H_Z"
+        assertions: { viewer: true }
+      - user: "user:gina@x.test"
+        object: "station:ST01"
+        assertions: { viewer: false }
+      - user: "user:nobody@x.test"
+        object: "station:ST09"
+        assertions: { viewer: false }
+
+  - name: public reading is an explicit grant to every signed-in user, not to services or devices
+    check:
+      - user: "user:anyone@x.test"
+        object: "stream:XX_ST02_00_H_H_Z"
+        assertions: { viewer: true, operator: false }
+      - user: "user:anyone@x.test"
+        object: "station:ST01"
+        assertions: { viewer: false }
+      - user: "service:other"
+        object: "station:ST02"
+        assertions: { viewer: false }
+
+  - name: a device acts only for its own station
+    check:
+      - user: "device:ST01"
+        object: "station:ST01"
+        assertions: { device: true, desired_state_reader: true, viewer: false, operator: false }
+      - user: "device:ST01"
+        object: "stream:XX_ST01_00_H_H_Z"
+        assertions: { writer: true, viewer: false }
+      - user: "device:ST01"
+        object: "station:ST02"
+        assertions: { device: false, desired_state_reader: false }
+      - user: "device:ST01"
+        object: "stream:XX_ST02_00_H_H_Z"
+        assertions: { writer: false }
+      - user: "device:ST01"
+        object: "release:agent/standard/2.0.0/linux-arm64"
+        assertions: { downloader: true, viewer: false }
+      - user: "device:ST01"
+        object: "release:program/tiltd/1.0.0/linux-arm64"
+        assertions: { downloader: true }
+
+  - name: writers append to the streams they are granted, devices or services
+    check:
+      - user: "device:gw-a"
+        object: "stream:XX_ST02_00_H_H_Z"
+        assertions: { writer: true, viewer: false }
+      - user: "device:gw-a"
+        object: "stream:XX_ST09_00_H_H_Z"
+        assertions: { writer: false }
+      - user: "device:gw-a"
+        object: "station:ST01"
+        assertions: { device: false }
+      - user: "service:rsam"
+        object: "stream:XX_ST09_00_H_H_Z"
+        assertions: { writer: true, viewer: true }
+
+  - name: an admin may do everything except act as a device
+    check:
+      - user: "user:root@x.test"
+        object: "stream:XX_ST09_00_H_H_Z"
+        assertions: { viewer: true, operator: true, owner: true, writer: false }
+      - user: "user:root@x.test"
+        object: "station:ST01"
+        assertions: { owner: true, operator: true, precise_location_reader: true, remote_access_requester: true, desired_state_reader: true, device: false }
+      - user: "user:root@x.test"
+        object: "site:site-post"
+        assertions: { owner: true, precise_location_reader: true }
+      - user: "user:root@x.test"
+        object: "feed:post-crater"
+        assertions: { owner: true, operator: true }
+      - user: "user:root@x.test"
+        object: "release:program/tiltd/1.0.0/linux-arm64"
+        assertions: { operator: true, downloader: true }
+      - user: "user:root@x.test"
+        object: "asset:ast-1"
+        assertions: { operator: true }
+      - user: "user:root@x.test"
+        object: "platform:kaldera"
+        assertions: { owner: true, app_user: true, log_reader: true, measurer: true, analyst: true, reviewer: true }
+
+  - name: memberships and grants expire by themselves
+    tuples:
+      - user: "user:ivy@x.test"
+        relation: member
+        object: "group:interns"
+        condition: { name: valid_until, context: { valid_until: "2027-01-31T00:00:00Z" } }
+      - { user: "group:interns#member", relation: viewer, object: "volcano:v2" }
+      - user: "user:max@x.test"
+        relation: viewer
+        object: "station:ST01"
+        condition: { name: valid_until, context: { valid_until: "2027-01-31T00:00:00Z" } }
+      - user: "group:geodesy#member"
+        relation: operator
+        object: "station:ST09"
+        condition: { name: valid_until, context: { valid_until: "2027-01-31T00:00:00Z" } }
+    check:
+      - user: "user:ivy@x.test"
+        object: "stream:XX_ST09_00_H_H_Z"
+        context: { current_time: "2027-01-30T23:59:59Z" }
+        assertions: { viewer: true }
+      - user: "user:ivy@x.test"
+        object: "stream:XX_ST09_00_H_H_Z"
+        context: { current_time: "2027-01-31T00:00:00Z" }
+        assertions: { viewer: false }
+      - user: "user:ivy@x.test"
+        object: "group:interns"
+        context: { current_time: "2026-12-01T00:00:00Z" }
+        assertions: { member: true }
+      - user: "user:ivy@x.test"
+        object: "group:interns"
+        context: { current_time: "2027-02-01T00:00:00Z" }
+        assertions: { member: false }
+      - user: "user:max@x.test"
+        object: "stream:XX_ST01_00_H_H_Z"
+        context: { current_time: "2026-12-01T00:00:00Z" }
+        assertions: { viewer: true }
+      - user: "user:max@x.test"
+        object: "stream:XX_ST01_00_H_H_Z"
+        context: { current_time: "2027-06-01T00:00:00Z" }
+        assertions: { viewer: false }
+      - user: "user:gina@x.test"
+        object: "station:ST09"
+        context: { current_time: "2026-12-01T00:00:00Z" }
+        assertions: { operator: true, viewer: true }
+      - user: "user:gina@x.test"
+        object: "station:ST09"
+        context: { current_time: "2027-06-01T00:00:00Z" }
+        assertions: { operator: false, viewer: true }
+    list_objects:
+      - user: "user:ivy@x.test"
+        type: group
+        context: { current_time: "2026-12-01T00:00:00Z" }
+        assertions:
+          member: ["group:interns"]
+      - user: "user:ivy@x.test"
+        type: group
+        context: { current_time: "2027-02-01T00:00:00Z" }
+        assertions:
+          member: []
+  - name: a link inherits from the sites at both its ends
+    check:
+      - user: "user:otto@x.test"
+        object: "link:lnk-1"
+        assertions: { operator: true, viewer: true, owner: false }
+      - user: "user:vera@x.test"
+        object: "link:lnk-1"
+        assertions: { viewer: true, operator: false }
+      - user: "user:sam@x.test"
+        object: "link:lnk-1"
+        assertions: { viewer: false }
+      - user: "user:otto@x.test"
+        object: "link:lnk-2"
+        assertions: { viewer: false, operator: false }
+      - user: "user:ops@x.test"
+        object: "link:lnk-2"
+        assertions: { operator: true }
+      - user: "user:root@x.test"
+        object: "link:lnk-1"
+        assertions: { owner: true }
+  - name: volcano analysts work on their volcano only; platform analysts on every volcano
+    check:
+      - user: "user:ana@x.test"
+        object: "volcano:v1"
+        assertions: { analyst: true, viewer: true, operator: false }
+      - user: "user:ana@x.test"
+        object: "volcano:v2"
+        assertions: { analyst: true }
+      - user: "user:val@x.test"
+        object: "volcano:v1"
+        assertions: { analyst: true, viewer: true, operator: false, owner: false }
+      - user: "user:val@x.test"
+        object: "volcano:v2"
+        assertions: { analyst: false, viewer: false }
+      - user: "user:val@x.test"
+        object: "station:ST01"
+        assertions: { viewer: true, operator: false }
+      - user: "user:root@x.test"
+        object: "volcano:v2"
+        assertions: { analyst: true }
+      - user: "user:ops@x.test"
+        object: "volcano:v1"
+        assertions: { analyst: false }

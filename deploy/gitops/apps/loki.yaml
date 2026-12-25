@@ -1,0 +1,73 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loki
+  namespace: argocd
+  annotations: { argocd.argoproj.io/sync-wave: "0" }
+spec:
+  project: kaldera
+  source:
+    repoURL: harbor.local/charts
+    chart: loki
+    targetRevision: PINNED # replaced by the version in images.lock.yaml when the pilot pins it
+    helm:
+      valuesObject:
+        deploymentMode: SingleBinary
+        loki:
+          auth_enabled: false
+          commonConfig: { replication_factor: 3 }
+          schemaConfig:
+            configs:
+              - { from: "2026-01-01", store: tsdb, object_store: s3, schema: v13, index: { prefix: index_, period: 24h } }
+          storage:
+            type: s3
+            bucketNames: { chunks: kaldera-logs, ruler: kaldera-logs, admin: kaldera-logs }
+            s3:
+              endpoint: ${S3_ENDPOINT}
+              accessKeyId: ${S3_ACCESS_KEY}
+              secretAccessKey: ${S3_SECRET_KEY}
+              s3ForcePathStyle: true
+              insecure: false
+              http_config: { ca_file: /etc/loki/region-ca/ca.crt }
+          # Change the retention period here; per-stream overrides go in retention_stream.
+          limits_config: { retention_period: 720h, max_query_lookback: 720h }
+          compactor:
+            working_directory: /var/loki/compactor
+            compaction_interval: 10m
+            retention_enabled: true
+            retention_delete_delay: 2h
+            retention_delete_worker_count: 150
+            delete_request_store: s3
+          analytics: { reporting_enabled: false }
+        singleBinary:
+          replicas: 3
+          extraArgs: [-config.expand-env=true]
+          extraEnv:
+            - name: S3_ENDPOINT
+              valueFrom: { secretKeyRef: { name: loki-s3, key: endpoint } }
+            - name: S3_ACCESS_KEY
+              valueFrom: { secretKeyRef: { name: loki-s3, key: access-key } }
+            - name: S3_SECRET_KEY
+              valueFrom: { secretKeyRef: { name: loki-s3, key: secret-key } }
+          extraVolumes:
+            - name: region-ca
+              secret: { secretName: kaldera-internal-ca-bundle, defaultMode: 292 }
+          extraVolumeMounts:
+            - { name: region-ca, mountPath: /etc/loki/region-ca, readOnly: true }
+          persistence: { enabled: true, size: 20Gi }
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 4Gi }
+        read: { replicas: 0 }
+        write: { replicas: 0 }
+        backend: { replicas: 0 }
+        gateway: { enabled: false }
+        chunksCache: { enabled: false }
+        resultsCache: { enabled: false }
+        lokiCanary: { enabled: false }
+        test: { enabled: false }
+        sidecar: { rules: { enabled: false } }
+  destination: { server: https://kubernetes.default.svc, namespace: kaldera-logs }
+  syncPolicy:
+    automated: { prune: false, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]

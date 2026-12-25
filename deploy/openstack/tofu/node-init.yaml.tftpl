@@ -1,0 +1,53 @@
+#cloud-config
+# Every node, at first boot: trust the internal CA, pull every image through Harbor, time from the internal NTP
+# server, the kernel settings Kubernetes needs. kubeadm itself runs afterwards (deploy/openstack/cluster).
+write_files:
+  - path: /usr/local/share/ca-certificates/kaldera-internal-ca.crt
+    permissions: "0644"
+    content: |
+      ${indent(6, internal_ca_pem)}
+  - path: /etc/containerd/certs.d/${harbor_host}/hosts.toml
+    content: |
+      server = "https://${harbor_host}"
+      [host."https://${harbor_host}"]
+        capabilities = ["pull", "resolve"]
+        ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+%{ for upstream in ["docker.io", "quay.io", "ghcr.io", "registry.k8s.io", "gcr.io"] ~}
+  - path: /etc/containerd/certs.d/${upstream}/hosts.toml
+    content: |
+      server = "https://${upstream}"
+      [host."https://${harbor_host}/v2/mirror-${upstream}"]
+        capabilities = ["pull", "resolve"]
+        override_path = true
+        ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+%{ endfor ~}
+  - path: /etc/kubernetes/audit-policy.yaml
+    permissions: "0644"
+    content: |
+      ${indent(6, audit_policy)}
+  - path: /etc/chrony/conf.d/kaldera.conf
+    content: |
+      server ${ntp_server} iburst prefer
+      makestep 1.0 3
+  - path: /etc/modules-load.d/k8s.conf
+    content: |
+      overlay
+      br_netfilter
+  - path: /etc/sysctl.d/90-k8s.conf
+    content: |
+      net.bridge.bridge-nf-call-iptables = 1
+      net.bridge.bridge-nf-call-ip6tables = 1
+      net.ipv4.ip_forward = 1
+      vm.max_map_count = 262144
+      fs.inotify.max_user_instances = 8192
+runcmd:
+  - update-ca-certificates
+  - modprobe overlay
+  - modprobe br_netfilter
+  - sysctl --system
+  - swapoff -a
+  - sed -i '/\sswap\s/s/^/#/' /etc/fstab
+  # containerd 1.7 ships config_path empty; 2.x already reads /etc/containerd/certs.d.
+  - sed -i 's#config_path = ""#config_path = "/etc/containerd/certs.d"#' /etc/containerd/config.toml
+  - systemctl restart containerd
+  - systemctl restart chrony

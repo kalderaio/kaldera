@@ -1,0 +1,327 @@
+# clusterctl generate cluster <name> --target-namespace <name> --from deploy/capi/cluster-template.yaml | kubectl apply -f -
+# KUBERNETES_VERSION must match the kubelet and kubeadm in the Glance image (OPENSTACK_IMAGE_NAME).
+# The server groups (OPENSTACK_*_SERVER_GROUP) must exist beforehand; CAPO does not create them.
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: Cluster
+metadata:
+  name: ${CLUSTER_NAME}
+  namespace: ${NAMESPACE}
+spec:
+  clusterNetwork:
+    pods: { cidrBlocks: ["10.244.0.0/16"] }
+    services: { cidrBlocks: ["10.96.0.0/12"] }
+    serviceDomain: cluster.local
+  controlPlaneRef:
+    apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+    kind: KubeadmControlPlane
+    name: ${CLUSTER_NAME}-control-plane
+  infrastructureRef:
+    apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+    kind: OpenStackCluster
+    name: ${CLUSTER_NAME}
+---
+# From OpenBao openstack/capi-<cluster> (clouds.yaml, cacert).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ${CLUSTER_NAME}-cloud-config
+  namespace: ${NAMESPACE}
+spec:
+  refreshInterval: 1h
+  secretStoreRef: { kind: ClusterSecretStore, name: openbao }
+  target:
+    name: ${CLUSTER_NAME}-cloud-config
+    creationPolicy: Owner
+    template:
+      metadata:
+        labels: { clusterctl.cluster.x-k8s.io/move: "true" }
+  data:
+    - secretKey: clouds.yaml
+      remoteRef: { key: openstack/capi-${CLUSTER_NAME}, property: clouds.yaml }
+    - secretKey: cacert
+      remoteRef: { key: openstack/capi-${CLUSTER_NAME}, property: cacert }
+---
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackCluster
+metadata:
+  name: ${CLUSTER_NAME}
+  namespace: ${NAMESPACE}
+spec:
+  identityRef:
+    name: ${CLUSTER_NAME}-cloud-config
+    cloudName: ${OPENSTACK_CLOUD}
+  network: { id: ${OPENSTACK_NETWORK_ID} }
+  subnets:
+    - id: ${OPENSTACK_SUBNET_ID}
+  disableExternalNetwork: true
+  disableAPIServerFloatingIP: true
+  apiServerLoadBalancer:
+    enabled: true
+    provider: ${OPENSTACK_OCTAVIA_PROVIDER:=ovn}
+    allowedCIDRs: ["${OPENSTACK_NODE_CIDR}", "${OPENSTACK_ADMIN_CIDR}"]
+  controlPlaneAvailabilityZones:
+    - ${OPENSTACK_FAILURE_DOMAIN_1}
+    - ${OPENSTACK_FAILURE_DOMAIN_2}
+    - ${OPENSTACK_FAILURE_DOMAIN_3}
+  # Cilium and Octavia NodePorts on top of CAPO's groups. For Calico, open 179/tcp, 4789/udp and 5473/tcp instead.
+  managedSecurityGroups:
+    allowAllInClusterTraffic: false
+    allNodesSecurityGroupRules:
+      - { name: cilium-vxlan, description: Cilium VXLAN, direction: ingress, etherType: IPv4, protocol: udp, portRangeMin: 8472, portRangeMax: 8472, remoteManagedGroups: [controlplane, worker] }
+      - { name: cilium-health, description: Cilium health, direction: ingress, etherType: IPv4, protocol: tcp, portRangeMin: 4240, portRangeMax: 4240, remoteManagedGroups: [controlplane, worker] }
+      - { name: cilium-hubble, description: Cilium Hubble server, direction: ingress, etherType: IPv4, protocol: tcp, portRangeMin: 4244, portRangeMax: 4244, remoteManagedGroups: [controlplane, worker] }
+      - { name: icmp, description: Cilium health ICMP, direction: ingress, etherType: IPv4, protocol: icmp, remoteManagedGroups: [controlplane, worker] }
+      - { name: nodeport-tcp, description: Octavia to NodePorts, direction: ingress, etherType: IPv4, protocol: tcp, portRangeMin: 30000, portRangeMax: 32767, remoteIPPrefix: "${OPENSTACK_NODE_CIDR}" }
+      - { name: nodeport-udp, description: Octavia to NodePorts, direction: ingress, etherType: IPv4, protocol: udp, portRangeMin: 30000, portRangeMax: 32767, remoteIPPrefix: "${OPENSTACK_NODE_CIDR}" }
+---
+apiVersion: controlplane.cluster.x-k8s.io/v1beta1
+kind: KubeadmControlPlane
+metadata:
+  name: ${CLUSTER_NAME}-control-plane
+  namespace: ${NAMESPACE}
+spec:
+  replicas: 3
+  version: ${KUBERNETES_VERSION}
+  machineTemplate:
+    infrastructureRef:
+      apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+      kind: OpenStackMachineTemplate
+      name: ${CLUSTER_NAME}-control-plane
+  kubeadmConfigSpec:
+    clusterConfiguration:
+      imageRepository: ${HARBOR_HOST}/mirror-registry.k8s.io
+      apiServer:
+        extraArgs:
+          audit-log-path: /var/log/kubernetes/audit.log
+          audit-log-maxage: "30"
+          audit-policy-file: /etc/kubernetes/audit-policy.yaml
+        extraVolumes:
+          - { name: audit-policy, hostPath: /etc/kubernetes/audit-policy.yaml, mountPath: /etc/kubernetes/audit-policy.yaml, readOnly: true, pathType: File }
+          - { name: audit-log, hostPath: /var/log/kubernetes, mountPath: /var/log/kubernetes, pathType: DirectoryOrCreate }
+      etcd:
+        local:
+          extraArgs: { quota-backend-bytes: "8589934592" }
+    initConfiguration:
+      nodeRegistration:
+        name: "{{ local_hostname }}"
+        kubeletExtraArgs:
+          cloud-provider: external
+          provider-id: "openstack:///{{ instance_id }}"
+    joinConfiguration:
+      nodeRegistration:
+        name: "{{ local_hostname }}"
+        kubeletExtraArgs:
+          cloud-provider: external
+          provider-id: "openstack:///{{ instance_id }}"
+    files:
+      - path: /usr/local/share/ca-certificates/kaldera-internal-ca.crt
+        permissions: "0644"
+        encoding: base64
+        content: ${INTERNAL_CA_PEM_B64}
+      - path: /etc/containerd/certs.d/registry.k8s.io/hosts.toml
+        content: |
+          server = "https://registry.k8s.io"
+          [host."https://${HARBOR_HOST}/v2/mirror-registry.k8s.io"]
+            capabilities = ["pull", "resolve"]
+            override_path = true
+            ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+      - path: /etc/containerd/certs.d/quay.io/hosts.toml
+        content: |
+          server = "https://quay.io"
+          [host."https://${HARBOR_HOST}/v2/mirror-quay.io"]
+            capabilities = ["pull", "resolve"]
+            override_path = true
+            ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+      - path: /etc/containerd/certs.d/docker.io/hosts.toml
+        content: |
+          server = "https://docker.io"
+          [host."https://${HARBOR_HOST}/v2/mirror-docker.io"]
+            capabilities = ["pull", "resolve"]
+            override_path = true
+            ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+      - path: /etc/containerd/certs.d/ghcr.io/hosts.toml
+        content: |
+          server = "https://ghcr.io"
+          [host."https://${HARBOR_HOST}/v2/mirror-ghcr.io"]
+            capabilities = ["pull", "resolve"]
+            override_path = true
+            ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+      - path: /etc/kubernetes/audit-policy.yaml
+        permissions: "0644"
+        encoding: base64
+        content: ${AUDIT_POLICY_B64}
+    preKubeadmCommands:
+      - update-ca-certificates
+      - sed -i 's#config_path = ""#config_path = "/etc/containerd/certs.d"#' /etc/containerd/config.toml
+      - systemctl restart containerd
+---
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackMachineTemplate
+metadata:
+  name: ${CLUSTER_NAME}-control-plane
+  namespace: ${NAMESPACE}
+spec:
+  template:
+    spec:
+      flavor: ${OPENSTACK_CONTROL_PLANE_FLAVOR}
+      image: { filter: { name: ${OPENSTACK_IMAGE_NAME} } }
+      sshKeyName: ${OPENSTACK_SSH_KEY_NAME}
+      rootVolume: { sizeGiB: 100, type: ssd }
+      serverGroup: { filter: { name: ${OPENSTACK_CONTROL_PLANE_SERVER_GROUP} } }
+---
+apiVersion: cluster.x-k8s.io/v1beta1
+kind: MachineDeployment
+metadata:
+  name: ${CLUSTER_NAME}-worker
+  namespace: ${NAMESPACE}
+  # spec.replicas is left out on purpose: the autoscaler owns it.
+  annotations:
+    cluster.x-k8s.io/cluster-api-autoscaler-node-group-min-size: "${WORKER_MIN}"
+    cluster.x-k8s.io/cluster-api-autoscaler-node-group-max-size: "${WORKER_MAX}"
+spec:
+  clusterName: ${CLUSTER_NAME}
+  selector: { matchLabels: {} }
+  template:
+    spec:
+      clusterName: ${CLUSTER_NAME}
+      version: ${KUBERNETES_VERSION}
+      bootstrap:
+        configRef:
+          apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+          kind: KubeadmConfigTemplate
+          name: ${CLUSTER_NAME}-worker
+      infrastructureRef:
+        apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+        kind: OpenStackMachineTemplate
+        name: ${CLUSTER_NAME}-worker
+---
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: OpenStackMachineTemplate
+metadata:
+  name: ${CLUSTER_NAME}-worker
+  namespace: ${NAMESPACE}
+spec:
+  template:
+    spec:
+      flavor: ${OPENSTACK_WORKER_FLAVOR}
+      image: { filter: { name: ${OPENSTACK_IMAGE_NAME} } }
+      sshKeyName: ${OPENSTACK_SSH_KEY_NAME}
+      rootVolume: { sizeGiB: 100, type: standard }
+      serverGroup: { filter: { name: ${OPENSTACK_WORKER_SERVER_GROUP} } }
+---
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+kind: KubeadmConfigTemplate
+metadata:
+  name: ${CLUSTER_NAME}-worker
+  namespace: ${NAMESPACE}
+spec:
+  template:
+    spec:
+      joinConfiguration:
+        nodeRegistration:
+          name: "{{ local_hostname }}"
+          kubeletExtraArgs:
+            cloud-provider: external
+            provider-id: "openstack:///{{ instance_id }}"
+      files:
+        - path: /usr/local/share/ca-certificates/kaldera-internal-ca.crt
+          permissions: "0644"
+          encoding: base64
+          content: ${INTERNAL_CA_PEM_B64}
+        - path: /etc/containerd/certs.d/registry.k8s.io/hosts.toml
+          content: |
+            server = "https://registry.k8s.io"
+            [host."https://${HARBOR_HOST}/v2/mirror-registry.k8s.io"]
+              capabilities = ["pull", "resolve"]
+              override_path = true
+              ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+        - path: /etc/containerd/certs.d/quay.io/hosts.toml
+          content: |
+            server = "https://quay.io"
+            [host."https://${HARBOR_HOST}/v2/mirror-quay.io"]
+              capabilities = ["pull", "resolve"]
+              override_path = true
+              ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+        - path: /etc/containerd/certs.d/docker.io/hosts.toml
+          content: |
+            server = "https://docker.io"
+            [host."https://${HARBOR_HOST}/v2/mirror-docker.io"]
+              capabilities = ["pull", "resolve"]
+              override_path = true
+              ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+        - path: /etc/containerd/certs.d/ghcr.io/hosts.toml
+          content: |
+            server = "https://ghcr.io"
+            [host."https://${HARBOR_HOST}/v2/mirror-ghcr.io"]
+              capabilities = ["pull", "resolve"]
+              override_path = true
+              ca = "/usr/local/share/ca-certificates/kaldera-internal-ca.crt"
+      preKubeadmCommands:
+        - update-ca-certificates
+        - sed -i 's#config_path = ""#config_path = "/etc/containerd/certs.d"#' /etc/containerd/config.toml
+        - systemctl restart containerd
+---
+# cluster-autoscaler, run in the management cluster
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ${CLUSTER_NAME}-autoscaler
+  namespace: ${NAMESPACE}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ${CLUSTER_NAME}-autoscaler
+rules:
+  - apiGroups: [cluster.x-k8s.io]
+    resources: [machinedeployments, machinedeployments/scale, machines, machinesets, machinepools, machinepools/scale]
+    verbs: [get, list, watch, update, patch]
+  - apiGroups: [infrastructure.cluster.x-k8s.io]
+    resources: [openstackmachinetemplates]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ${CLUSTER_NAME}-autoscaler
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: ${CLUSTER_NAME}-autoscaler }
+subjects:
+  - { kind: ServiceAccount, name: ${CLUSTER_NAME}-autoscaler, namespace: ${NAMESPACE} }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${CLUSTER_NAME}-autoscaler
+  namespace: ${NAMESPACE}
+  labels: { app.kubernetes.io/name: cluster-autoscaler, cluster.x-k8s.io/cluster-name: ${CLUSTER_NAME} }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: cluster-autoscaler, cluster.x-k8s.io/cluster-name: ${CLUSTER_NAME} }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: cluster-autoscaler, cluster.x-k8s.io/cluster-name: ${CLUSTER_NAME} }
+    spec:
+      serviceAccountName: ${CLUSTER_NAME}-autoscaler
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: cluster-autoscaler
+          image: ${HARBOR_HOST}/mirror-registry.k8s.io/autoscaling/cluster-autoscaler:${CLUSTER_AUTOSCALER_VERSION}
+          command: [/cluster-autoscaler]
+          args:
+            - --cloud-provider=clusterapi
+            - --kubeconfig=/etc/workload/value
+            - --clusterapi-cloud-config-authoritative
+            - --node-group-auto-discovery=clusterapi:namespace=${NAMESPACE},clusterName=${CLUSTER_NAME}
+            - --balance-similar-node-groups
+            - --skip-nodes-with-local-storage=false
+            - --scale-down-unneeded-time=10m
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources:
+            requests: { cpu: 100m, memory: 300Mi }
+            limits: { memory: 600Mi }
+          volumeMounts:
+            - { name: workload-kubeconfig, mountPath: /etc/workload, readOnly: true }
+      volumes:
+        - name: workload-kubeconfig
+          secret: { secretName: "${CLUSTER_NAME}-kubeconfig" }

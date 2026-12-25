@@ -1,0 +1,18 @@
+# Cameras the relay may pull from, per region. Every range is a placeholder: set each region's real subnets.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-live-relay-cameras
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: live-relay }
+  policyTypes: [Egress]
+  egress:
+    # Regional observatories: camera subnets reached over the national WAN
+    - to:
+        - ipBlock: { cidr: 10.40.10.0/24 }
+        - ipBlock: { cidr: 10.40.20.0/24 }
+      ports:
+        - { protocol: TCP, port: 554 }
+        - { protocol: TCP, port: 8554 }
+        - { protocol: TCP, port: 322 }
