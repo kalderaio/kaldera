@@ -193,11 +193,16 @@ func (l *loop) respond(ctx context.Context, req Request, out *outcome, emit emit
 	return text.String(), uses, reply, stop, nil
 }
 
-// dispatch runs a round's tool calls side by side and returns their results in the order asked.
+// places tells whether a tool puts a block in the answer.
+func places(t ToolDef) bool { return t.Stage == "view" || t.Stage == "draft" }
+
+// dispatch runs a round's tool calls side by side and returns their results in the order asked. Calls that place a
+// block in the answer run one after another, so the person sees the blocks in the order asked too.
 func (l *loop) dispatch(ctx context.Context, uses []ToolUse, offered map[string]ToolDef, lim turnLimits, emit emitter, out *outcome) []Content {
 	results := make([]Content, len(uses))
 	records := make([]toolRecord, len(uses))
 	var wg sync.WaitGroup
+	var last chan struct{} // closed when the latest placing call is done
 	for i, u := range uses {
 		t, ok := offered[u.Name]
 		label := t.Description
@@ -205,9 +210,20 @@ func (l *loop) dispatch(ctx context.Context, uses []ToolUse, offered map[string]
 			label = u.Name
 		}
 		emit("tool.started", map[string]string{"call": u.ID, "tool": u.Name, "label": label})
+		var before, done chan struct{}
+		if places(t) {
+			before, done = last, make(chan struct{})
+			last = done
+		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			if done != nil {
+				defer close(done)
+			}
+			if before != nil {
+				<-before
+			}
 			start := l.now()
 			rec := toolRecord{Call: u.ID, Tool: u.Name, Op: t.Op, Input: u.Input, At: start}
 			var res Result

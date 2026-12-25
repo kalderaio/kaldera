@@ -226,6 +226,33 @@ func TestListShowsTheProfilesItemsAndHowToGetMore(t *testing.T) {
 	}
 }
 
+// A flat series has no trend and no step, and of equal steps the first is the largest, whatever the rounding.
+func TestSeriesStatsIgnoreRounding(t *testing.T) {
+	t0 := time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)
+	stats := func(at func(i int) float64) map[string]any {
+		s := series{}
+		for i := range 30 {
+			v := at(i)
+			s.Times, s.Values = append(s.Times, t0.Add(time.Duration(i)*time.Hour)), append(s.Values, &v)
+		}
+		return s.stats()
+	}
+	for _, v := range []float64{-0.2, 0, 0.1, 12.6, 1e6 / 3} {
+		if st := stats(func(int) float64 { return v }); st["slope_per_day"] != json.Number("0") || st["largest_step"] != nil {
+			t.Errorf("flat at %v: slope %v, step %v", v, st["slope_per_day"], st["largest_step"])
+		}
+	}
+	st := stats(func(i int) float64 { return 12.6 - float64(i)/100 })
+	if step := st["largest_step"].(map[string]any); step["at"] != "2026-12-18T01:00:00Z" || step["change"] != json.Number("-0.01") ||
+		st["slope_per_day"] != json.Number("-0.24") {
+		t.Errorf("falling evenly: %v", st)
+	}
+	small := stats(func(i int) float64 { return 1000 + float64(i)*1e-4 })
+	if small["slope_per_day"] != json.Number("0.0024") {
+		t.Errorf("a small real trend was dropped: %v", small["slope_per_day"])
+	}
+}
+
 func TestSeriesStats(t *testing.T) {
 	d := newDownstream(t, map[string]http.HandlerFunc{"fdsnws_get_series": recorded(t, "fdsnws_get_series")})
 	res := run(t, session(t, d, strictPolicy()), "fdsnws_get_series", `{"sid":"FDSN:XX_ST01__R_S_M","start":"2026-12-18T00:00:00Z","end":"2026-12-19T16:00:00Z"}`)

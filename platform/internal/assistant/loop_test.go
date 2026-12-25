@@ -178,3 +178,53 @@ func TestSSEFrame(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+type executorFunc func(ctx context.Context, c Call) Result
+
+func (f executorFunc) Execute(ctx context.Context, _ string, c Call) Result { return f(ctx, c) }
+
+// Views and drafts appear in the answer in the order the model asked for them, however long each takes, while reads
+// still run side by side.
+func TestDispatchPlacesInOrder(t *testing.T) {
+	schema := json.RawMessage(`{"type":"object","properties":{}}`)
+	offered := map[string]ToolDef{"read": {Name: "read", Stage: "read", InputSchema: schema},
+		"show": {Name: "show", Stage: "view", InputSchema: schema}, "draft": {Name: "draft", Stage: "draft", InputSchema: schema}}
+	var mu sync.Mutex
+	var placed []string
+	var reads sync.WaitGroup
+	reads.Add(2)
+	ex := executorFunc(func(ctx context.Context, c Call) Result {
+		if c.Tool.Stage == "read" {
+			reads.Done()
+			met := make(chan struct{})
+			go func() { reads.Wait(); close(met) }()
+			select {
+			case <-met:
+				return Result{OK: true}
+			case <-ctx.Done():
+				return Result{Content: "the reads did not run side by side"}
+			}
+		}
+		if c.ID == "1" {
+			time.Sleep(20 * time.Millisecond)
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		placed = append(placed, c.ID)
+		return Result{OK: true}
+	})
+	var uses []ToolUse
+	for i, name := range []string{"read", "show", "draft", "read", "show", "show"} {
+		uses = append(uses, ToolUse{ID: string(rune('0' + i)), Name: name, Input: json.RawMessage(`{}`)})
+	}
+	l := &loop{executor: ex, now: time.Now}
+	var out outcome
+	for i, r := range l.dispatch(context.Background(), uses, offered, limits(), (&recorder{}).emit, &out) {
+		if r.ID != uses[i].ID || r.IsError {
+			t.Errorf("result %d: %+v", i, r)
+		}
+	}
+	if got := strings.Join(placed, ""); got != "1245" {
+		t.Errorf("placed in the order %s, want 1245", got)
+	}
+}

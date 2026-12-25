@@ -616,9 +616,11 @@ func (s series) stats() map[string]any {
 	out["p95"] = num(quantile(sorted, 0.95))
 	out["first"], out["last"] = num(xs[0]), num(xs[len(xs)-1])
 	if len(pts) >= 2 {
+		// Differences this small are rounding, which varies between processors: not a step, nor a trend.
+		noise := 1e-9 * max(math.Abs(pts[lo].v), math.Abs(pts[hi].v))
 		step, sAt := 0.0, -1
 		for i := 1; i < len(pts); i++ {
-			if d := pts[i].v - pts[i-1].v; math.Abs(d) > math.Abs(step) {
+			if d := pts[i].v - pts[i-1].v; math.Abs(d) > math.Abs(step)+noise {
 				step, sAt = d, i
 			}
 		}
@@ -633,6 +635,9 @@ func (s series) stats() map[string]any {
 					}
 				}
 			}); ok {
+				if days := pts[len(pts)-1].t.Sub(pts[0].t).Hours() / 24; math.Abs(slope*days) <= noise {
+					slope = 0
+				}
 				out["slope_per_day"] = num(slope)
 			}
 		}
