@@ -275,6 +275,25 @@ def test_merge_automatic() -> None:
     assert merge_automatic(m, ml)["method"] == m["method"]  # merging again changes nothing
 
 
+def test_post_automatic_keeps_a_swarms_events_apart(server: str) -> None:
+    def post(existing: list[dict[str, object]], separate: bool) -> tuple[str, str]:
+        """An STA/LTA event starting at 01:00:09; what happened, and the path written to."""
+        Handler.requests.clear()
+        Handler.queued.append((200, json.dumps({"events": existing, "next": ""}).encode()))
+        Handler.queued.append((200, json.dumps({"id": "new"}).encode()))
+        what, _ = client(server).post_automatic(auto("2026-11-28T01:00:09Z", 12, "stalta-v1", []), separate=separate)
+        return what, Handler.requests[1]["path"]
+
+    before = auto("2026-11-28T01:00:00Z", 9, "phasenet-instance-v1+stalta-v1", [])
+    ml = {**auto("2026-11-28T01:00:08.6Z", 15, "phasenet-instance-v1", []), "id": "e9"}
+    same = {**auto("2026-11-28T01:00:09.1Z", 12, "stalta-v1", []), "id": "e9"}
+    assert post([before], separate=False) == ("merged", "/v1/events/e1")
+    assert post([before], separate=True)[0] == "created"
+    assert post([before, ml], separate=True) == ("merged", "/v1/events/e9")  # the other detector's own view of it
+    assert post([before, same], separate=True) == ("merged", "/v1/events/e9")  # posted already, by another replica
+    assert post([before, ml], separate=False) == ("merged", "/v1/events/e9")  # the nearest, not the first listed
+
+
 def test_post_automatic(server: str) -> None:
     existing = auto("2026-11-28T01:00:01Z", 12, "stalta-v1", [])
     # An overlapping automatic event: merged with If-Match.

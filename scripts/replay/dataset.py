@@ -67,8 +67,8 @@ def volcano() -> dict[str, Any]:
             },
         },
         "stations": [f"{NETWORK}.{s}" for s in STATIONS],
-        # The default merge_s (15) suits rockfalls and joins a swarm's events; everything else is the default.
-        "detector": {"enabled": True, "channel": "EHZ,BHZ", "merge_s": 2.0},
+        # split_ratio separates a swarm's events and is off by default; everything else is the default.
+        "detector": {"enabled": True, "channel": "EHZ,BHZ", "split_ratio": 5.0},
         "magnitude": {"streams": [sid(s) for s in ML_STATIONS], "types": ["VT"]},
     }
 

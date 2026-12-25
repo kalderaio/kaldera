@@ -40,6 +40,9 @@ type DetectorSettings struct {
 	TriggerOn   float64    `json:"trigger_on"`
 	TriggerOff  float64    `json:"trigger_off"`
 	MergeS      float64    `json:"merge_s"` // an event starting this soon after the last one ends is the same event
+	// A burst this many times stronger than the seconds before it starts an event of its own while the last still
+	// goes on: for swarms, where 5 suits. It cuts rockfalls and tremor into pieces, so 0, the default, is off.
+	SplitRatio float64 `json:"split_ratio"`
 }
 
 // WaveformSettings are the waveform tools' per-volcano defaults: the local mains frequency (0: unset).
@@ -395,6 +398,9 @@ func (v *Volcano) checkApps() error {
 		}
 		if d.MergeS < 0.5 || d.MergeS > 60 {
 			return fmt.Errorf("detector: merge_s 0.5 to 60")
+		}
+		if d.SplitRatio != 0 && (d.SplitRatio < 2 || d.SplitRatio > 50) {
+			return fmt.Errorf("detector: split_ratio 2 to 50, or 0 for off")
 		}
 		if d.Enabled && len(v.Stations) < d.MinStations {
 			return fmt.Errorf("detector: needs at least min_stations (%d) stations", d.MinStations)

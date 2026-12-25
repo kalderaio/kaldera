@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/validation.md version f18104b6842e -->
+<!-- Translated from ../../seismology/validation.md version 3f24a548f807 -->
 
 # Memeriksa perhitungan ilmiah terhadap ObsPy
 
@@ -74,16 +74,16 @@ Series 531). Jendela itu memuat 1130 peristiwa terbitan pada 10 stasiun, sebuah 
 Skrip dan sumber datanya dijelaskan di `scripts/replay/README.md`. Ini tidak berjalan bersama pengujian unit; jalankan
 setelah mengubah layanan-layanan tersebut.
 
-Pengaturan bawaan, kecuali model kecepatan, yang diambil dari katalog terbitan itu sendiri, dan `merge_s` detektor
-sebesar 2 s:
+Pengaturan bawaan, kecuali model kecepatan, yang diambil dari katalog terbitan itu sendiri, dan `split_ratio` detektor
+sebesar 5 (bawaannya mati):
 
 | Apa | Hasil |
 |---|---|
 | Lokasi, pick analis, model berlapis | 1129 dari 1130 berhasil ditentukan lokasinya; median selisih episenter 0,4 km; median selisih kedalaman -0,2 km, sebaran 1,4 km |
 | Lokasi, pick analis, ruang-setengah bawaan | median selisih episenter 0,7 km; kedalaman lebih dangkal 2,1 km |
-| Lokasi, pick dari detektor sendiri | 540 peristiwa; median selisih episenter 2,6 km |
-| Deteksi | 593 dari 1130 peristiwa memiliki deteksinya sendiri (sekitar 166 akan terjadi secara kebetulan), 498 berada di dalam deteksi yang lebih panjang, 39 tidak terdeteksi |
-| Waktu pemicuan terhadap P dari analis, jika selisihnya dalam 1 s | median terlambat 0,02 sampai 0,06 s di delapan stasiun, 0,30 s di RSO |
+| Lokasi, pick dari detektor sendiri | 929 peristiwa; median selisih episenter 2,6 km |
+| Deteksi | 982 dari 1130 peristiwa memiliki deteksinya sendiri (sekitar 202 akan terjadi secara kebetulan), 81 berada di dalam deteksi yang lebih panjang, 67 tidak terdeteksi; seluruhnya ada 2200 deteksi |
+| Waktu pemicuan terhadap P dari analis, jika selisihnya dalam 1 s | median terlambat 0,03 sampai 0,07 s di delapan stasiun, 0,37 s di RSO |
 | ML | seluruh 1129 peristiwa; median selisih 0,12, sebaran 0,24, kemiringan 0,73, korelasi 0,70 |
 | Md, rumus bawaan yang belum dikalibrasi | median selisih 0,77, sebaran 0,75, korelasi 0,23 |
 | RSAM pada letusan pertama (06:38 UTC) | lebih dari tiga kali tingkat sebelumnya pada menit yang sama di 6 dari 10 stasiun, semenit kemudian di stasiun ketujuh |
@@ -100,8 +100,14 @@ pukul 07:02. RSO sudah terpotong oleh swarm dan tidak pernah mencapainya.
   memulai kanal itu dari awal. Semuanya kini menganggap laju dalam selisih 0,05 % sebagai laju yang sama
   (`kaldera.steady`, `kaldera.same_rate`).
 - **Swarm yang rapat terhitung sebagai peristiwa yang lebih sedikit dan lebih panjang.** Detektor menggabungkan
-  peristiwa yang berjarak kurang dari 15 s, yang cocok untuk guguran. Kini nilai itu menjadi pengaturan `merge_s`. Pada
-  15 s, 306 peristiwa memiliki deteksinya sendiri, bukan 593.
+  peristiwa yang berjarak kurang dari 15 s, yang cocok untuk guguran. Kini nilai itu menjadi pengaturan `merge_s`.
+- **Peristiwa tertutup oleh peristiwa sebelumnya.** Kanal yang sudah terpicu mengabaikan semuanya sampai sinyalnya
+  mereda, sehingga peristiwa kecil menutupi peristiwa lebih besar yang datang sepuluh detik kemudian. Jika `split_ratio`
+  diatur, lonjakan yang tiba-tiba memulai peristiwanya sendiri. Sebelumnya, 590 peristiwa memiliki deteksinya sendiri
+  pada `merge_s` 2 s; pick dari detektor menghasilkan lokasi untuk 540 peristiwa, kini 929 dengan ketelitian yang sama.
+- **Peristiwa swarm digabungkan kembali di katalog.** Saat dikirim, deteksi digabungkan ke peristiwa otomatis mana pun yang
+  bertumpang tindih, termasuk peristiwa terakhir dari detektor itu sendiri. Peristiwa yang diawali lonjakan kini hanya
+  digabungkan ke peristiwa dengan awal yang sama.
 - **Satu kode kanal per gunung api.** Jaringan ini mencampur `EHZ` dan `BHZ`. Pengaturan detektor, RSAM, dan spektral
   kini menerima daftar menurut urutan prioritas, dan memakai satu kanal per stasiun.
 - **Amplitudo terpotong ikut dihitung dalam ML.** Aliran yang cacahnya terpotong rata di dalam peristiwa kini tidak
@@ -111,10 +117,31 @@ pukul 07:02. RSO sudah terpotong oleh swarm dan tidak pernah mencapainya.
 
 - Telemetri analog yang jenuh secara halus (REF, RDN) tidak memiliki puncak rata dan tidak dikenali sebagai terpotong.
   RSAM sama sekali tidak menandai menit yang terpotong.
-- Dalam swarm yang rapat, kurang dari setengah peristiwa mendapat deteksinya sendiri dari detektor di luar faktor
-  kebetulan.
+- `split_ratio` memotong sinyal yang menguat dengan cepat: guguran dan tremor sintetis sepanjang 70 s menjadi beberapa
+  peristiwa. Uji yang lebih ketat, yang membiarkan guguran tetap utuh, menghilangkan sebagian besar manfaatnya. Karena itu
+  fungsi ini berupa pengaturan, yang bawaannya mati.
+- Lebih dari setengah deteksi tidak cocok dengan peristiwa terbitan mana pun. Banyak di antaranya jelas terlihat sebagai
+  peristiwa kecil yang tidak diterbitkan analis, tetapi bagian yang keliru tidak diketahui. Jika waktu antarstasiun
+  digeser, terbentuk sekitar 530 kelompok secara kebetulan, yang merupakan batas atas; sebelumnya sekitar 1560.
 - Kemiringan ML di bawah 1 belum dapat dijelaskan. Pita 2 sampai 20 Hz maupun membuang aliran yang terpotong tidak
   mengubahnya. ML terbitan memiliki suku jarak, sedangkan ML dari layanan tidak.
+
+### Cara lain untuk memisahkan swarm
+
+Dicoba pada data yang sama, sebagai bagian peristiwa terbitan yang ditemukan dalam 1,5 s di luar faktor kebetulan:
+
+| Metode | Ditemukan |
+|---|---|
+| Detektor sebelumnya, `merge_s` 2 s | 44 % |
+| PhaseNet (bobot `instance`), probabilitas P 0,5, pengaturan pemilih fase pembelajaran mesin | 25 % |
+| PhaseNet, probabilitas P 0,2 | 49 % |
+| Pencocokan templat, 24 peristiwa besar dari 12 jam pertama | 52 % |
+| Detektor dengan `split_ratio` 5 | 84 % |
+
+PhaseNet dijalankan pada enam stasiun dengan komponen horizontal kosong, karena data yang diunduh hanya komponen vertikal.
+Layanan pemilih fase pembelajaran mesin memerlukan ketiga komponen, jadi angka ini adalah batas bawah untuknya. Templat
+menemukan 29 dari 360 peristiwa setelah 12 jam pertama yang terlewat oleh detektor, sebagian karena kebetulan. Keduanya
+dicoba dengan skrip yang bukan bagian dari pemutaran ulang ini.
 
 ## Yang tidak dibandingkan
 

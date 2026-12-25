@@ -66,15 +66,16 @@ Alaska, and compares the results with the Alaska Volcano Observatory's published
 window has 1130 published events on 10 stations, a shallow swarm and the first explosion. The scripts and the sources are
 described in `scripts/replay/README.md`. This does not run with the unit tests; run it after a change to these services.
 
-Default settings, except the velocity model, which is the published catalogue's own, and the detector's `merge_s` of 2 s:
+Default settings, except the velocity model, which is the published catalogue's own, and the detector's `split_ratio` of 5
+(off by default):
 
 | What | Result |
 |---|---|
 | Location, analysts' picks, layered model | 1129 of 1130 located; median epicentre difference 0.4 km; median depth difference -0.2 km, spread 1.4 km |
 | Location, analysts' picks, default half-space | median epicentre difference 0.7 km; depths 2.1 km shallower |
-| Location, the detector's own picks | 540 events; median epicentre difference 2.6 km |
-| Detection | 593 of 1130 events have a detection of their own (about 166 would by chance), 498 fall inside a longer one, 39 have none |
-| Trigger time against the analysts' P, where within 1 s | median 0.02 to 0.06 s late on eight stations, 0.30 s on RSO |
+| Location, the detector's own picks | 929 events; median epicentre difference 2.6 km |
+| Detection | 982 of 1130 events have a detection of their own (about 202 would by chance), 81 fall inside a longer one, 67 have none; 2200 detections in all |
+| Trigger time against the analysts' P, where within 1 s | median 0.03 to 0.07 s late on eight stations, 0.37 s on RSO |
 | ML | all 1129 events; median difference 0.12, spread 0.24, slope 0.73, correlation 0.70 |
 | Md, uncalibrated default formula | median difference 0.77, spread 0.75, correlation 0.23 |
 | RSAM at the first explosion (06:38 UTC) | over three times the level before it in the same minute on 6 of 10 stations, a minute later on a seventh |
@@ -89,7 +90,12 @@ already clipped by the swarm and never did.
   tensor, dv/v and ML picker code merged the same way; similarity, infrasound and spectral left the odd records out; and the
   detector started the channel afresh. All now treat rates within 0.05 % as one (`kaldera.steady`, `kaldera.same_rate`).
 - **A dense swarm was counted as fewer, longer events.** The detector joins events less than 15 s apart, which suits
-  rockfalls. This is now the setting `merge_s`. At 15 s, 306 events had a detection of their own instead of 593.
+  rockfalls. This is now the setting `merge_s`.
+- **Events hidden behind the one before.** A triggered channel ignored everything until the signal died away, so a tiny
+  event hid a larger one ten seconds later. With `split_ratio` set, a sudden burst starts an event of its own. Before, 590
+  events had a detection of their own at a `merge_s` of 2 s; the detector's picks located 540, now 929 at the same accuracy.
+- **Swarm events joined again in the catalogue.** Posting merged a detection into any overlapping automatic event, the
+  detector's own last one included. An event that begins with a burst is now merged only into one with the same onset.
 - **One channel code per volcano.** This network mixes `EHZ` and `BHZ`. The detector, RSAM and spectral settings now take a
   list in order of preference, and use one channel per station.
 - **Clipped amplitudes counted in ML.** A stream whose counts are cut off flat in the event is now left out of ML; Md keeps it.
@@ -98,9 +104,29 @@ already clipped by the swarm and never did.
 
 - Analogue telemetry that saturates softly (REF, RDN) has no flat tops and is not recognised as clipped. RSAM does not mark
   clipped minutes at all.
-- In a dense swarm the detector still gives fewer than half of the events a detection of their own beyond chance.
+- `split_ratio` cuts signals that swell quickly into pieces: synthetic rockfalls and tremor of 70 s came out as several
+  events. A stricter test that left the rockfalls whole lost much of the gain, so it is a setting, off by default.
+- More than half of the detections match no published event. Many are visibly small events the analysts did not publish, but
+  the share that is false is not known. Shifting the stations in time against each other gives about 530 chance groups,
+  which is an upper limit; the detector gave about 1560 before.
 - ML's slope below 1 is not explained. Neither a band of 2 to 20 Hz nor leaving out clipped streams changed it. The published
   ML has distance terms and the service's has none.
+
+### Other ways to separate a swarm
+
+Tried on the same data, as the share of published events found within 1.5 s beyond chance:
+
+| Method | Found |
+|---|---|
+| The detector as it was, `merge_s` 2 s | 44 % |
+| PhaseNet (`instance` weights), P probability 0.5, the ML picker's setting | 25 % |
+| PhaseNet, P probability 0.2 | 49 % |
+| Template matching, 24 larger events of the first 12 hours | 52 % |
+| The detector with `split_ratio` 5 | 84 % |
+
+PhaseNet ran on six stations with empty horizontal components, because the downloaded data are vertical only. The ML picker
+service needs all three components, so this is a lower limit for it. Templates found 29 of the 360 events after the
+first 12 hours that the detector missed, some by chance. These two were tried with scripts that are not part of the replay.
 
 ## Not compared
 

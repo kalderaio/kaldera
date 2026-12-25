@@ -229,6 +229,8 @@ function invalidFields(d: VolcanoDoc): string[] {
   if (d.detector && d.detector.trigger_on !== undefined && d.detector.trigger_off !== undefined && d.detector.trigger_off >= d.detector.trigger_on) out.push("detector.trigger");
   const merge = d.detector?.merge_s;
   if (merge !== undefined && merge !== 0 && !(merge >= 0.5 && merge <= 60)) out.push("detector.merge_s");
+  const split = d.detector?.split_ratio;
+  if (split !== undefined && split !== 0 && !(split >= 2 && split <= 50)) out.push("detector.split_ratio");
   out.push(...similarityInvalid(d.similarity));
   out.push(...aslInvalid(d.asl as Asl | undefined));
   out.push(...noiseInvalid(d.noise as Noise | undefined, d.stations ?? []));
@@ -422,6 +424,7 @@ function Detection({ d, set, disabled }: Edit) {
                 <Num label={t("triggerOn")} value={det.trigger_on} onChange={(v) => setDet({ trigger_on: v })} disabled={disabled} />
                 <Num label={t("triggerOff")} value={det.trigger_off} onChange={(v) => setDet({ trigger_off: v })} disabled={disabled} />
                 <Num label={t("mergeS")} hint={t("mergeHint")} value={det.merge_s} onChange={(v) => setDet({ merge_s: v })} disabled={disabled} />
+                <Num label={t("splitRatio")} hint={t("splitHint")} value={det.split_ratio} onChange={(v) => setDet({ split_ratio: v })} disabled={disabled} />
               </div>
               <div className="flex min-w-0 flex-col gap-3">
                 {det.trigger_on !== undefined && det.trigger_off !== undefined && <TriggerSketch on={det.trigger_on} off={det.trigger_off} label={t("triggerSketch", { on: det.trigger_on, off: det.trigger_off })} />}

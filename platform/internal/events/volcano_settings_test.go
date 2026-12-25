@@ -50,13 +50,13 @@ func TestValidateVolcanoSettings(t *testing.T) {
 	if s := v.Similarity; s.Channel != "HHZ" || s.BandHz != [2]float64{2, 10} || s.CCThreshold != 0.8 || s.Match.MADMultiplier != 9 || s.Match.MinStations != 2 || s.Alarm.Factor != 4 {
 		t.Fatalf("similarity defaults: %s", out)
 	}
-	out, err = ValidateVolcanoSettings("v1", json.RawMessage(`{"timezone":"UTC","detector":{"channel":"HHZ,EHZ"},"rsam":{"input_channel":"HHZ,EHZ,BHZ"}}`))
+	out, err = ValidateVolcanoSettings("v1", json.RawMessage(`{"timezone":"UTC","detector":{"channel":"HHZ,EHZ","split_ratio":5},"rsam":{"input_channel":"HHZ,EHZ,BHZ"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	v = Volcano{}
 	_ = json.Unmarshal(out, &v)
-	if v.Detector.Channel != "HHZ,EHZ" || v.Detector.MergeS != 15 || v.RSAM.InputChannel != "HHZ,EHZ,BHZ" {
+	if v.Detector.Channel != "HHZ,EHZ" || v.Detector.MergeS != 15 || v.Detector.SplitRatio != 5 || v.RSAM.InputChannel != "HHZ,EHZ,BHZ" {
 		t.Fatalf("mixed channels: %s", out)
 	}
 	asl := `{"timezone":"UTC","stations":["XX.A","XX.B","XX.C","XX.D"],"location":{"summit":{"lat":-7.54,"lon":100.44},"preference":[]},"asl":{"enabled":true,"site_factors":{"XX.A":1.5}}}`
@@ -84,6 +84,7 @@ func TestValidateVolcanoSettings(t *testing.T) {
 		`{"timezone":"UTC","stations":["XX.A"],"detector":{"enabled":true}}`,
 		`{"timezone":"UTC","detector":{"sta_s":40,"lta_s":30}}`,
 		`{"timezone":"UTC","detector":{"merge_s":0.1}}`,
+		`{"timezone":"UTC","detector":{"split_ratio":1}}`,
 		`{"timezone":"UTC","detector":{"channel":"HHZ,"}}`,
 		`{"timezone":"UTC","detector":{"channel":"?HZ"}}`,
 		`{"timezone":"UTC","rsam":{"input_channel":"HHZ EHZ"}}`,

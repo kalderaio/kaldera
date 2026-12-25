@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import itertools
+from typing import Any
+
 import numpy as np
 from obspy import Trace, UTCDateTime
 from obspy.signal.trigger import recursive_sta_lta
@@ -151,14 +154,16 @@ class FakeCatalogue:
     def __init__(self) -> None:
         self.posted: list[dict[str, object]] = []
         self.picks: list[dict[str, object]] = []
+        self.separate: list[bool] = []
 
     def post_picks(self, volcano: str, picks: list[dict[str, object]]) -> list[dict[str, object]]:
         out = [{**p, "id": f"pk{len(self.picks) + i}"} for i, p in enumerate(picks)]
         self.picks += out
         return out
 
-    def post_automatic(self, body: dict[str, object]) -> tuple[str, dict[str, object]]:
+    def post_automatic(self, body: dict[str, object], separate: bool = False) -> tuple[str, dict[str, object]]:
         self.posted.append(body)
+        self.separate.append(separate)
         return "created", {"id": f"ev{len(self.posted)}"}
 
 
@@ -237,6 +242,56 @@ def two_bursts(merge_s: float) -> int:
 def test_merge_s_separates_a_swarms_events() -> None:
     assert two_bursts(15.0) == 1
     assert two_bursts(2.0) == 2
+
+
+def swarm(split_ratio: float) -> list[dict[str, Any]]:
+    """Three events of growing size, each starting in the coda of the one before; ST04 is 4 s farther away."""
+    det = detector.Detector(3, detector.Tuning(split_ratio=split_ratio))
+    streams = []
+    for k, (sta, delay) in enumerate({"ST01": 0.0, "ST02": 0.4, "ST03": 0.9, "ST04": 4.0}.items()):
+        x = noise(18000, k + 40)
+        for at, amp in ((80.0, 3000.0), (92.0, 9000.0), (103.0, 27000.0)):
+            burst(x, at + delay, 40, amp, k)
+        streams.append(records(sta, x))
+    return [ev for i in range(len(streams[0])) for recs in streams for ev in det.feed(recs[i])]
+
+
+def test_split_ratio_separates_events_that_overlap() -> None:
+    assert len(swarm(0.0)) == 1
+    evs = swarm(5.0)
+    starts = [ev["time"] - T0.timestamp for ev in evs]
+    assert np.allclose(starts, [80, 92, 103], atol=0.5)
+    for a, b in itertools.pairwise(evs):  # each ends where the next begins
+        assert a["time"] + a["duration"] <= b["time"] + 0.5
+    for ev, at in zip(evs, (80, 92, 103), strict=True):
+        picks = {t.station[-4:]: t.on - T0.timestamp - at for t in ev["triggers"]}
+        assert set(picks) == {"ST01", "ST02", "ST03", "ST04"} and abs(picks["ST04"] - 4.0) < 0.5
+
+
+def test_a_burst_is_posted_as_a_separate_event() -> None:
+    catalogue = FakeCatalogue()
+    detector.post_all(catalogue, "volcano1", swarm(5.0), FakeLeader(True))  # type: ignore[arg-type]
+    detector.post_all(catalogue, "volcano1", swarm(0.0), FakeLeader(True))  # type: ignore[arg-type]
+    assert catalogue.separate == [True, True, True, False]
+
+
+def test_bursts_do_not_depend_on_the_record_length() -> None:
+    x = noise(12000, 7)
+    burst(x, 60, 40, 3000, 1)
+    burst(x, 72, 40, 9000, 1)
+
+    def bursts(size: int) -> np.ndarray:
+        ch = detector.Channel(RATE, detector.Tuning(split_ratio=5.0))
+        ch.mean = 5000.0  # else each size measures its own offset
+        out = []
+        for k in range(0, len(x), size):
+            ch.feed(float((T0 + k / RATE).timestamp), x[k : k + size])
+            out.append(ch.bursts)
+        return np.concatenate(out)
+
+    whole = bursts(12000)
+    assert whole[6000:6100].any() and whole[7200:7300].any() and not whole[6500:7200].any()
+    assert np.array_equal(whole, bursts(100)) and np.array_equal(whole, bursts(37))
 
 
 def mixed(channel: str) -> detector.VolcanoDetectors:

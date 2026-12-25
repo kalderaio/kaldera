@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/seismic.md version b81f24b997aa -->
+<!-- Translated from ../../seismology/seismic.md version 44d5989dd9e1 -->
 
 # Rantai seismik: penerimaan data, pemilihan fase, lokasi, magnitudo, klasifikasi
 
@@ -92,14 +92,18 @@ mengirim atau menulis. Aturan lengkapnya ada di docstring setiap paket.
 **Deteksi.** Detektor menerapkan filter lolos pita pada setiap kanal (1–15 Hz), menjalankan STA/LTA rekursif (1 s / 30
 s, aktif pada 3,5, nonaktif pada 1,5), dan menyatakan sebuah peristiwa jika `min_stations` stasiun terpicu dalam 10
 detik. Peristiwa yang dimulai dalam `merge_s` (15 s) setelah akhir peristiwa sebelumnya digabungkan dengannya, karena
-amplitudo guguran naik turun; atur sekitar 2 s selama swarm, karena jika tidak, peristiwanya terhitung lebih sedikit dan
-lebih panjang. Pemilih fase pembelajaran mesin menjalankan PhaseNet (SeisBench, `MLPICKER_WEIGHTS`, bobotnya sudah
+amplitudo guguran naik turun. Selama swarm gempa, atur `split_ratio` ke 5 (bawaannya 0, yaitu mati), karena jika tidak,
+peristiwa yang dimulai di dalam koda peristiwa lain tidak terhitung: lonjakan sekian kali lebih kuat daripada 4 s
+sebelumnya memulai peristiwanya sendiri, `min_stations` stasiun harus terpicu dalam 3 s, dan peristiwa seperti itu tidak
+digabungkan dengan peristiwa sebelumnya. Matikan lagi jika guguran atau tremor yang dominan, karena keduanya akan
+terpotong-potong. Pemilih fase pembelajaran mesin menjalankan PhaseNet (SeisBench, `MLPICKER_WEIGHTS`, bobotnya sudah
 tertanam di image) pada jendela 60 detik setiap 20 detik, hanya dengan CPU (`MLPICKER_THREADS`). Yang dipertahankan
 adalah pick P dengan probabilitas sekurangnya 0,5 dan S sekurangnya 0,4; pick P di `min_stations` stasiun dalam 10 detik
 membentuk sebuah peristiwa, dan S pertama setiap stasiun dalam 30 detik setelah P-nya disertakan. Keduanya mengirim
 dengan `post_automatic` dari SDK, sehingga peristiwa otomatis yang bertumpang tindih (jendelanya ±5 s) digabungkan,
 bukan digandakan: pick yang memiliki ketidakpastian menggantikan pick STA/LTA, `method` menyebut kedua detektor, dan
-peristiwa milik analis tidak pernah disentuh. Keduanya tidak menyimpan state di disk. `--replay START END` menjalankan
+peristiwa milik analis tidak pernah disentuh. Peristiwa yang dipisahkan oleh `split_ratio` hanya digabungkan ke peristiwa
+yang dimulai dalam 5 s (2 s untuk peristiwa dari detektor sendiri). Keduanya tidak menyimpan state di disk. `--replay START END` menjalankan
 salah satunya pada jendela arsip dan mencetak peristiwanya tanpa mengirim.
 
 **Lokasi.** Penentu lokasi mengikuti `/v1/events/stream?catalogue=*` dan menentukan lokasi setiap peristiwa yang
@@ -308,7 +312,7 @@ Pengaturan → Gunung api dan dibaca setiap aplikasi dari `GET /v1/volcanoes`. L
 - `stations`: stasiun gunung api (NET.STA) yang diolah aplikasi-aplikasi;
 - `detector`: `enabled`, `channel` (HHZ; untuk sensor campuran, sampai empat kode menurut urutan prioritas, misalnya
   `HHZ,EHZ,BHZ`: setiap stasiun dibaca pada kode pertama yang mengirim data), `min_stations` (3), `band_hz` ([1, 15]),
-  `sta_s`, `lta_s`, `trigger_on`, `trigger_off`, `merge_s`;
+  `sta_s`, `lta_s`, `trigger_on`, `trigger_off`, `merge_s`, `split_ratio` (0, mati);
 - `mlpicker`: `enabled`, `channels` (HH?), `min_stations` (3);
 - `location`: `summit`, `radius_km`, `max_depth_km`, `vp_km_s`, `vp_vs`, `method`, `model` (lapisan bernama dan
   berversi; ubah `version` jika lapisannya berubah), `models`, `search`, `corrections`, `relocation`, `preference`;

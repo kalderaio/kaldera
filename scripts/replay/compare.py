@@ -153,13 +153,18 @@ def detect(span: tuple[float, float]) -> Json:
 
 
 def match(quakes: list[Quake], events: list[Json], shift: float = 0.0) -> Counter[str]:
-    """How many published events have a detection of their own, only lie inside a longer one, or have none."""
-    starts = [e["time"] for e in events]
+    """How many published events have a detection of their own (each detection counts for one event, the earliest it
+    fits), only lie inside a longer one, or have none."""
+    starts = sorted(e["time"] for e in events)
     out: Counter[str] = Counter()
-    for q in quakes:
+    i = 0
+    for q in sorted(quakes, key=lambda q: q.first_p):
         t = q.first_p + shift
-        if abs(nearest(starts, t)) <= START_S:
+        while i < len(starts) and starts[i] < t - START_S:
+            i += 1
+        if i < len(starts) and starts[i] <= t + START_S:
             out["own"] += 1
+            i += 1
         elif any(e["time"] <= t <= e["time"] + e["duration"] for e in events):
             out["inside"] += 1
         else:

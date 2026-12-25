@@ -45,10 +45,11 @@ def to_event(volcano: str, ev: dict[str, Any], ids: list[str] | None = None) -> 
     }
 
 
-def post(client: Client, body: dict[str, Any]) -> None:
-    """Post one event, merged into an overlapping event another detector (the ML picker) posted, not duplicated."""
+def post(client: Client, body: dict[str, Any], separate: bool = False) -> None:
+    """Post one event, merged into an overlapping event another detector (the ML picker) posted, not duplicated. A
+    separate one began with a burst: it is not merged into the event before it."""
     try:
-        what, created = client.post_automatic(body)
+        what, created = client.post_automatic(body, separate=separate)
         LOG.info(
             "event %s %s at %s, %.0f s, %d stations",
             created["id"],
@@ -83,5 +84,5 @@ def post_all(
     post_picks(client, volcano, lone or [])
     for ev in events:
         ids = post_picks(client, volcano, ev["triggers"])
-        post(client, to_event(volcano, ev, ids or None))
+        post(client, to_event(volcano, ev, ids or None), separate=ev["separate"])
     return len(events)

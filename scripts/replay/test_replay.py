@@ -75,6 +75,9 @@ def test_match_separates_own_inside_and_missed() -> None:
     quakes = [Quake(str(t), t, 0, 0, 0) for t in (100.0, 120.0, 300.0)]
     got = compare.match(quakes, [{"time": 101.0, "duration": 40.0}])
     assert got == {"own": 1, "inside": 1, "missed": 1}
+    close = [Quake(str(t), t, 0, 0, 0) for t in (100.0, 102.0)]
+    one = [{"time": 101.0, "duration": 5.0}]
+    assert compare.match(close, one) == {"own": 1, "inside": 1}
 
 
 def test_offsets_are_ours_minus_published() -> None:

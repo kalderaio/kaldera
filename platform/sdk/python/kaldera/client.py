@@ -100,6 +100,9 @@ def parse_sid(sid: str) -> tuple[str, str, str, str]:
     return net, sta, loc, band + source + sub
 
 
+SAME_ONSET_S = 2.0  # two events of one method starting this close together are one event
+
+
 def merge_automatic(existing: Event, new: Event) -> Event:
     """The update that merges a new automatic detection into an existing automatic event (see post_automatic)."""
     a0, b0 = _utc(existing["time"]), _utc(new["time"])
@@ -419,13 +422,18 @@ class Client(DataMixin):
         when someone changed it since version."""
         return self._json("DELETE", f"/v1/events/{urllib.parse.quote(event_id)}", None, {"If-Match": f'"{version}"'})
 
-    def post_automatic(self, event: Event, tolerance_s: float = 5.0) -> tuple[str, Event]:
+    def post_automatic(self, event: Event, tolerance_s: float = 5.0, separate: bool = False) -> tuple[str, Event]:
         """Post an automatic detection without duplicating one another detector already posted.
 
         If a preliminary automatic event overlaps this one (its window widened by tolerance_s), the two are merged:
         the window becomes their union, picks are combined per stream and phase (a pick with an uncertainty, as a
-        machine-learning picker gives, replaces one without), and the methods are listed together. Otherwise the
-        event is created. An analyst's event is never touched. Returns ("created" | "merged", event).
+        machine-learning picker gives, replaces one without), and the methods are listed together. Of several, the one
+        starting nearest is taken. Otherwise the event is created. An analyst's event is never touched. Returns
+        ("created" | "merged", event).
+
+        separate says the event has an onset of its own although the one before it may still be going, as in a swarm:
+        it is merged only into an event starting within tolerance_s, and within SAME_ONSET_S if the same method
+        already made that one.
         """
         t0 = _utc(event["time"])
         t1 = t0 + timedelta(seconds=float(event["duration_s"]))
@@ -439,13 +447,18 @@ class Client(DataMixin):
                 mode="automatic",
                 catalogue=event.get("catalogue", "main"),
             )
-            match = None
+            overlapping = []
             for ev in near:
                 s0 = _utc(ev["time"])
                 s1 = s0 + timedelta(seconds=float(ev["duration_s"]))
+                apart = abs((s0 - t0).total_seconds())
+                if separate:
+                    own = event.get("method") in str(ev.get("method") or "").split("+")
+                    if apart > (SAME_ONSET_S if own else tolerance_s):
+                        continue
                 if s0 <= hi and s1 >= lo:
-                    match = ev
-                    break
+                    overlapping.append((apart, ev))
+            match = min(overlapping, key=lambda o: o[0])[1] if overlapping else None
             if match is None:
                 return "created", self.create_event(event)
             try:

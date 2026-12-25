@@ -30,7 +30,7 @@ export type VolcanoDoc = {
   };
   alerts?: { rules?: { id: string; display_name?: string; types: string[]; measure: string; window_s: number; threshold: number; severity: string }[] };
   classification?: { mode?: string; lag_s?: number; [k: string]: unknown };
-  detector?: { enabled: boolean; channel?: string; min_stations?: number; band_hz?: Band; sta_s?: number; lta_s?: number; trigger_on?: number; trigger_off?: number; merge_s?: number };
+  detector?: { enabled: boolean; channel?: string; min_stations?: number; band_hz?: Band; sta_s?: number; lta_s?: number; trigger_on?: number; trigger_off?: number; merge_s?: number; split_ratio?: number };
   mlpicker?: { enabled: boolean; channels?: string; min_stations?: number };
   rsam?: { enabled: boolean; input_channel?: string; lag_s?: number };
   spectral?: {

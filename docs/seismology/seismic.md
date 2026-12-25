@@ -86,13 +86,16 @@ full rules.
 
 **Detection.** The detector band-passes each channel (1–15 Hz), runs recursive STA/LTA (1 s / 30 s, on 3.5, off
 1.5) and declares an event when `min_stations` stations trigger within 10 s. An event that starts within `merge_s` (15 s) of the last
-one's end is joined to it, since rockfalls swell and fade; set 2 s or so during a swarm, or its events are counted as fewer,
-longer ones. The ML picker runs PhaseNet (SeisBench,
+one's end is joined to it, since rockfalls swell and fade. In a swarm of earthquakes set `split_ratio` to 5 (0, the default, is off), or
+events that start in the coda of another are not counted: a burst that many times stronger than the 4 s before it then
+starts an event of its own, `min_stations` must trigger within 3 s, and such an event is not joined to the one before it.
+Turn it off again when rockfalls or tremor dominate, since it cuts them into pieces. The ML picker runs PhaseNet (SeisBench,
 `MLPICKER_WEIGHTS`, weights baked into the image) on 60 s windows every 20 s, CPU only (`MLPICKER_THREADS`). It
 keeps P picks with probability at least 0.5 and S at least 0.4; P picks on `min_stations` stations within 10 s make
 an event, and each station's first S within 30 s after its P is attached. Both post with the SDK's `post_automatic`,
 so an overlapping automatic event (its window ±5 s) is merged, not duplicated: picks with an uncertainty replace the
-STA/LTA's, `method` names both detectors, and an analyst's event is never touched. Neither keeps
+STA/LTA's, `method` names both detectors, and an analyst's event is never touched. An event
+separated by `split_ratio` merges only into one that starts within 5 s (2 s for the detector's own). Neither keeps
 state on disk. `--replay START END` runs either over an archived window and prints the events without posting.
 
 **Location.** The locator follows `/v1/events/stream?catalogue=*` and locates each event with picks on at least
@@ -284,7 +287,7 @@ Volcanoes and read by every application from `GET /v1/volcanoes`. See
 - `stations`: the volcano's stations (NET.STA) the applications work on;
 - `detector`: `enabled`, `channel` (HHZ; for mixed sensors up to four codes in order of preference, such as
   `HHZ,EHZ,BHZ`: each station is heard on the first that sends data), `min_stations` (3), `band_hz` ([1, 15]), `sta_s`, `lta_s`, `trigger_on`,
-  `trigger_off`, `merge_s`;
+  `trigger_off`, `merge_s`, `split_ratio` (0, off);
 - `mlpicker`: `enabled`, `channels` (HH?), `min_stations` (3);
 - `location`: `summit`, `radius_km`, `max_depth_km`, `vp_km_s`, `vp_vs`, `method`, `model` (named, versioned
   layers; change `version` when layers change), `models`, `search`, `corrections`, `relocation`, `preference`;
