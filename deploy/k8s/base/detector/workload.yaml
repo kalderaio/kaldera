@@ -32,6 +32,7 @@ spec:
         - { name: KALDERA_FDSN_URL, value: "http://fdsnws" }
         - { name: KALDERA_EVENTS_URL, value: "http://events" }
         - { name: KALDERA_HEALTH_URL, value: "http://health" }
+        - { name: KALDERA_ALARMS_URL, value: "http://alarms" }
         - { name: DETECTOR_SEEDLINK, value: "seedlink:18000" }
         - { name: DETECTOR_HTTP, value: ":8109" }
         - { name: MPLCONFIGDIR, value: /tmp/matplotlib }

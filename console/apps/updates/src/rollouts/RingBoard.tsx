@@ -76,7 +76,7 @@ export function RingBoard({ rollout }: { rollout: Rollout }) {
                   </p>
                 </div>
                 {stations.length > 0 && (
-                  <ul aria-label={t("ringStations", { ring: name })} className="flex flex-wrap gap-1.5">
+                  <ul aria-label={t("ringStations", { ring: name })} className="flex max-h-72 flex-wrap content-start gap-1.5 overflow-y-auto p-0.5">
                     {stations.map((s) => {
                       const mark = stationMark(s, rollout.version);
                       return (

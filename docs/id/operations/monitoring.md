@@ -1,4 +1,4 @@
-<!-- Translated from ../../operations/monitoring.md version e38d277d6771 -->
+<!-- Translated from ../../operations/monitoring.md version 71582043bb0f -->
 
 # Pemantauan, log, dan kesehatan
 
@@ -59,6 +59,9 @@ berada pada rilis platform berbeda selama lebih dari `HEALTH_SKEW_GRACE` (bawaan
 Acuannya adalah rilis yang dijalankan sebagian besar layanan. Pemutakhiran bertahap di dalam masa tenggang itu tidak
 memunculkan apa pun.
 
+**Cadangan.** Jika sebuah situs mengaktifkan komponen cadangan, job cadangan yang gagal atau terlambat menjadi insiden; lihat
+[Pencadangan](backups.md).
+
 Halaman versi di konsol mencantumkan setiap layanan yang dibaca layanan kesehatan, dan setiap layanan tenant yang
 dideklarasikan registri aplikasi (`service.yaml`-nya). Demo lokal menulis alamat setiap layanan yang dijalankannya ke
 berkas yang disebut oleh `HEALTH_VERSION_SERVICES_FILE`, yang dibaca ulang oleh layanan kesehatan.
@@ -118,9 +121,9 @@ layanan kesehatan). Setiap insiden yang terbuka menjadi satu alarm, dengan kunci
 masalah sebagai subjeknya. Alarm itu hilang ketika insidennya selesai.
 
 Tingkat keparahan mengikuti akar masalah: layanan, gateway, server akuisisi, atau apa pun di lapisan layanan data
-bernilai tinggi; satu aliran bernilai rendah; selain itu sedang. Aturan penerusan bawaan "Platform health" mengirim
-alarm kesehatan dengan tingkat sedang ke atas kepada tim platform dengan notifikasi menyala. Ubah aturan itu di aplikasi
-Alarm & piket; lihat [Alarm](../duty/alarms.md).
+bernilai tinggi; satu aliran bernilai rendah; selain itu, termasuk cadangan yang gagal, sedang. Aturan penerusan
+bawaan "Platform health" mengirim alarm kesehatan dengan tingkat sedang ke atas kepada tim platform dengan notifikasi
+menyala. Ubah aturan itu di aplikasi Alarm & piket; lihat [Alarm](../duty/alarms.md).
 
 ## Log
 

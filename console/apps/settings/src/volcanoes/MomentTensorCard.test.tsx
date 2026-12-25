@@ -59,7 +59,8 @@ describe("moment tensor settings", () => {
       </QueryClientProvider>,
     );
     fireEvent.click(screen.getByRole("switch", { name: "Automatic inversions" }));
-    fireEvent.click(screen.getByRole("button", { name: "Use XX.B" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Stations/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "XX.B" }));
     fireEvent.change(screen.getByRole("combobox", { name: "Velocity model" }), { target: { value: "faster" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Inversion" }), { target: { value: "double_couple" } });
     fireEvent.change(screen.getByRole("spinbutton", { name: "Band to" }), { target: { value: "0.8" } });

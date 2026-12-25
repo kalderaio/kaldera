@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNotify } from "@kalderaio/app-sdk";
-import { Checkbox, Field, Input, Select, Textarea } from "@kalderaio/ui";
+import { Checkbox, Field, Input, MultiSelect, Select, Textarea } from "@kalderaio/ui";
 import { useCreateEvent, usePatchEvent } from "../api/client";
 import { EVENT_KINDS, type DeformationEvent, type EventKind } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";
@@ -66,17 +66,11 @@ export function EventDialog({ open, onClose, event, initial, stations }: { open:
       <Field label={t("eventTitle")} error={titleError}>
         <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} invalid={!!titleError} />
       </Field>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-medium text-fg">{t("eventStations")}</legend>
+      <div className="flex flex-col gap-1.5">
+        <span aria-hidden className="text-xs font-medium text-fg">{t("eventStations")}</span>
+        <MultiSelect label={t("eventStations")} options={stations.map((s) => ({ value: s, label: s }))} value={chosen} onChange={setChosen} />
         <p className="text-xs text-fg-muted">{t("eventStationsHint")}</p>
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
-          {stations.map((s) => (
-            <Checkbox key={s} checked={chosen.includes(s)} onChange={(v) => setChosen((c) => (v ? [...c, s] : c.filter((x) => x !== s)))}>
-              {s}
-            </Checkbox>
-          ))}
-        </div>
-      </fieldset>
+      </div>
       <Checkbox checked={step} onChange={setStep}>
         {t("eventStep")}
       </Checkbox>

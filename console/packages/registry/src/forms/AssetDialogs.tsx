@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { format, useT } from "@kalderaio/i18n";
 import { registryMessages } from "../messages";
-import { Field, inputClass } from "@kalderaio/ui";
+import { Field, inputClass, Select } from "@kalderaio/ui";
 import { osLabel } from "../acquisition";
 import { ASSET_OS, type NetworkDocument } from "../schema";
 import { KIND_LABEL, lifecycleLabel, siteLabel, siteLocation } from "../sites";
@@ -77,9 +77,7 @@ export function AssetDialog({ open, onClose, doc }: { open: boolean; onClose: ()
         )}
         {place === "site" && (
           <Field label={t("site")}>
-            <select className={inputClass} value={siteId} onChange={(e) => setSiteId(e.target.value)}>
-              {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
+            <Select value={siteId} onChange={(e) => setSiteId(e.target.value)} options={options.map((o) => ({ value: o.id, label: o.label }))} />
           </Field>
         )}
       </div>
@@ -178,9 +176,7 @@ export function TransitionDialog({
           </Field>
           {to === "installed" && (
             <Field label={t("site")}>
-              <select className={inputClass} value={siteId} onChange={(e) => setSiteId(e.target.value)}>
-                {places.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-              </select>
+              <Select value={siteId} onChange={(e) => setSiteId(e.target.value)} options={places.map((o) => ({ value: o.id, label: o.label }))} />
             </Field>
           )}
           {to === "in_stock" && (

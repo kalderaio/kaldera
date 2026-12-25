@@ -29,6 +29,7 @@ const (
 	analystTok  = "tok-analyst-000000000000004"
 	viewerTok   = "tok-viewer-0000000000000005"
 	feederTok   = "tok-feeder-000000000000006"
+	detectorTok = "tok-detector-0000000000007"
 	intern      = "ivan.intern@example.org"
 
 	admin    = "admin@example.org"
@@ -84,7 +85,7 @@ func newFixture(t *testing.T) *fixture {
 	tokens := filepath.Join(dir, "tokens.json")
 	var entries []string
 	for tok, p := range map[string]string{adminTok: "user:" + admin, reviewerTok: "user:" + reviewer, operatorTok: "user:" + operator,
-		analystTok: "user:" + analyst, viewerTok: "user:" + viewer, feederTok: "service:health-feeder"} {
+		analystTok: "user:" + analyst, viewerTok: "user:" + viewer, feederTok: "service:health-feeder", detectorTok: "service:detector"} {
 		entries = append(entries, fmt.Sprintf(`{"token":%q,"principal":%q}`, tok, p))
 	}
 	os.WriteFile(tokens, []byte("["+strings.Join(entries, ",")+"]"), 0o600)
@@ -99,6 +100,7 @@ func newFixture(t *testing.T) *fixture {
 		authz.Tuple{User: "user:" + analyst, Relation: "analyst", Object: authz.Platform},
 		authz.Tuple{User: "user:" + viewer, Relation: "viewer", Object: authz.Platform},
 		authz.Tuple{User: "service:health-feeder", Relation: "writer", Object: authz.Platform},
+		authz.Tuple{User: "service:detector", Relation: "signaller", Object: authz.Platform},
 	)
 	fx := &fixture{t: t, clock: time.Date(2026, 11, 20, 8, 3, 0, 0, time.UTC), pager: &fakePager{}}
 	fx.svc = &Service{Store: testStore(t), Auth: a, Authz: az, Now: fx.now, Pager: fx.pager, ConsoleURL: "https://console.example.org"}

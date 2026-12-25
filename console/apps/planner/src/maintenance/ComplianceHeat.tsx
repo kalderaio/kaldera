@@ -21,10 +21,10 @@ export function ComplianceHeat({ schedules, months = 12 }: { schedules: Schedule
   if (rows.length === 0) return null;
   const heads = rows[0]!.months.map((m) => m.month);
   return (
-    <div className="overflow-x-auto [scrollbar-width:thin]">
+    <div className="max-h-[32rem] overflow-auto [scrollbar-width:thin]">
       <table className="w-full min-w-[36rem] border-separate border-spacing-0.5 text-xs">
         <caption className="sr-only">{t("complianceCaption", { months })}</caption>
-        <thead>
+        <thead className="sticky top-0 bg-surface">
           <tr>
             <th scope="col" className="w-36 text-start font-medium text-fg-muted">{t("station")}</th>
             {heads.map((m) => (

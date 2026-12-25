@@ -2,7 +2,7 @@ import { useState, type ChangeEvent } from "react";
 import { Download, History, Upload } from "lucide-react";
 import { useNotify, useT, type Messages } from "@kalderaio/app-sdk";
 import { formatDateTime, formatRelative, usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, Button, Container, Dialog, EmptyState, ErrorState, Field, Flashbar, Input, Loading, PageHeader, Select } from "@kalderaio/ui";
+import { Badge, Button, Container, Dialog, EmptyState, ErrorState, Field, Flashbar, Input, ListFilter, Loading, PageHeader, Pager, Select, textMatches, usePaged } from "@kalderaio/ui";
 import { stationsMessages } from "../messages";
 import { downloadExport, importInventory, useApplyImport, useInventory, useInventoryHistory, useRollback, type EpochDiff, type ImportFormat, type ImportResult, type Network, type Stream } from "./api";
 import { EpochLegend, EpochTimeline, epochRange, type EpochLane, type EpochTone } from "./EpochTimeline";
@@ -100,11 +100,16 @@ function NetworkEpochs({ network: n }: { network: Network }) {
   const t = useT(stationsMessages);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const toggle = (k: string) => setOpen((o) => new Set(o.has(k) ? [...o].filter((x) => x !== k) : [...o, k]));
-  const stations = networkLanes(n, t, open);
-  const range = epochRange(stations.flatMap((s) => s.lanes));
+  const [query, setQuery] = useState("");
+  const all = networkLanes(n, t, open);
+  const { rows: stations, pager } = usePaged(all.filter((s) => textMatches(query, s.title)), query, 40);
+  const range = epochRange(all.flatMap((s) => s.lanes));
   return (
     <div className="flex flex-col gap-3">
-      <EpochLegend items={[{ tone: "current", text: t("invLegendOpen") }, { tone: "closed", text: t("invLegendClosed") }]} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <EpochLegend items={[{ tone: "current", text: t("invLegendOpen") }, { tone: "closed", text: t("invLegendClosed") }]} />
+        <ListFilter count={all.length} value={query} onChange={setQuery} />
+      </div>
       <div className="columns-1 gap-6 lg:columns-2 xl:columns-3 min-[112.5rem]:columns-4">
         {stations.map((st) => (
           <section key={st.title} className="mb-4 break-inside-avoid" aria-label={st.title}>
@@ -128,6 +133,7 @@ function NetworkEpochs({ network: n }: { network: Network }) {
           </section>
         ))}
       </div>
+      {all.length > 40 && <Pager page={pager.page} pageSize={pager.pageSize} total={pager.total} onPage={pager.onPage} noun={t("stations").toLowerCase()} />}
     </div>
   );
 }

@@ -27,6 +27,7 @@ func TestServiceGrantsFitTheModel(t *testing.T) {
 		{"service:twin", "thermal.data.read", resname.Platform},
 		{"service:alarms", "forecast.data.read", resname.Platform},
 		{"service:qc", "registry.network.read", resname.Platform},
+		{"service:detector", "alarms.signals.write", resname.Platform},
 		{"service:locator", "events.events.create", "//events.kaldera.io/catalogues/main"},
 	} {
 		ok, err := az.Check(context.Background(), c.user, c.perm, c.obj)
@@ -43,6 +44,15 @@ var noGrants = map[string]bool{
 	"fdsnws": true, "iam": true, "ingest": true, "leader-election": true, "live": true, "live-relay": true,
 	"logs": true, "network-policies": true, "notebooks": true, "openfga": true, "pki": true, "projector": true,
 	"registry": true, "seedlink": true, "wavearchive": true,
+}
+
+func TestTheDetectorSignalsWithoutWritingData(t *testing.T) {
+	az := New(NewFake(ServiceGrants...))
+	for _, perm := range []string{"gas.readings.write", "lahar.readings.write"} {
+		if ok, err := az.Check(context.Background(), "service:detector", perm, resname.Platform); err != nil || ok {
+			t.Errorf("%s: %v %v", perm, ok, err)
+		}
+	}
 }
 
 func TestEveryDeployedServiceHasItsGrants(t *testing.T) {

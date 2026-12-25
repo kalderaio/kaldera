@@ -138,7 +138,7 @@ function Cylinders({ d, total, selected, onGauge }: { d: LaharData; total: Total
   const gauges = [...d.gauges].sort((a, b) => (b.elevation_m ?? 0) - (a.elevation_m ?? 0));
   const largest = Math.max(1, ...d.overview.gauges.map((x) => totalOf(x, total)));
   return (
-    <ul aria-label={t("cylindersLabel")} className="grid grid-cols-4 content-start gap-x-2 gap-y-3">
+    <ul aria-label={t("cylindersLabel")} className="grid max-h-[36rem] grid-cols-4 content-start gap-x-2 gap-y-3 overflow-y-auto">
       {gauges.map((g) => {
         const s = d.overview.gauges.find((x) => x.gauge_id === g.id);
         const rivers = d.rivers.filter((r) => g.river_ids.includes(r.id));

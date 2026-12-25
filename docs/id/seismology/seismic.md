@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/seismic.md version 44d5989dd9e1 -->
+<!-- Translated from ../../seismology/seismic.md version 2947431c0981 -->
 
 # Rantai seismik: penerimaan data, pemilihan fase, lokasi, magnitudo, klasifikasi
 
@@ -105,6 +105,20 @@ bukan digandakan: pick yang memiliki ketidakpastian menggantikan pick STA/LTA, `
 peristiwa milik analis tidak pernah disentuh. Peristiwa yang dipisahkan oleh `split_ratio` hanya digabungkan ke peristiwa
 yang dimulai dalam 5 s (2 s untuk peristiwa dari detektor sendiri). Keduanya tidak menyimpan state di disk. `--replay START END` menjalankan
 salah satunya pada jendela arsip dan mencetak peristiwanya tanpa mengirim.
+
+**Pemberitahuan swarm.** Detektor menyarankan kapan `split_ratio` sebaiknya diubah; detektor tidak pernah mengubahnya sendiri. Yang dihitung
+adalah onset mendadak yang tercatat bersama oleh stasiun-stasiun gunung api itu dalam 3 s. Hitungan ini tidak bergantung
+pada `split_ratio`; sebuah guguran hampir tidak menambahnya, dan sebuah semburan tremor menambah sekitar satu.
+
+- **Swarm.** Jika `split_ratio` mati, 20 onset bersama dalam satu jam terakhir memunculkan alarm berprioritas rendah yang
+  menyarankan nilai 5. Alarm hilang ketika hitungan per jam turun ke 10 atau `split_ratio` dinyalakan.
+- **Swarm berakhir.** Jika `split_ratio` menyala, sehari tanpa satu jam pun yang melebihi 10 memunculkan alarm yang
+  menyarankan nilai 0.
+
+Keduanya menautkan ke pengaturan gunung api tersebut. Siapa yang diberi tahu, dan bagaimana caranya, mengikuti aturan
+alarm. Pemimpin mengirim pemberitahuan ke layanan alarm di `KALDERA_ALARMS_URL`; tanpa alamat itu detektor tidak mengirim
+apa pun. Hitungan disimpan di memori, sehingga dimulai lagi ketika detektor dinyalakan ulang. Ambangnya berasal dari satu
+swarm ([validasi](validation.md)).
 
 **Lokasi.** Penentu lokasi mengikuti `/v1/events/stream?catalogue=*` dan menentukan lokasi setiap peristiwa yang
 memiliki pick di sekurangnya tiga stasiun dan empat fase. Metodenya, masing-masing menulis origin sendiri:

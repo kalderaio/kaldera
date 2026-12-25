@@ -275,6 +275,15 @@ def test_merge_automatic() -> None:
     assert merge_automatic(m, ml)["method"] == m["method"]  # merging again changes nothing
 
 
+def test_signal(server: str) -> None:
+    c = Client(token="t", alarms_url=server)
+    Handler.queued.append((200, json.dumps({"alarm": {"id": "al-1"}}).encode()))
+    Handler.queued.append((200, json.dumps({"alarm": None}).encode()))
+    assert c.signal({"key": "k", "state": "raise", "severity": "low", "title": "x"}) == {"id": "al-1"}
+    assert c.signal({"key": "k", "state": "clear"}) is None
+    assert [(r["method"], r["path"]) for r in Handler.requests] == [("POST", "/v1/signals")] * 2
+
+
 def test_post_automatic_keeps_a_swarms_events_apart(server: str) -> None:
     def post(existing: list[dict[str, object]], separate: bool) -> tuple[str, str]:
         """An STA/LTA event starting at 01:00:09; what happened, and the path written to."""

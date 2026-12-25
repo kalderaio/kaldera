@@ -173,6 +173,7 @@ class Client(DataMixin):
     data_url    data API (telemetry, segment files), default $KALDERA_DATA_URL or http://localhost:8085
     registry_url  registry, default $KALDERA_REGISTRY_URL or http://localhost:8082
     health_url  health service, default $KALDERA_HEALTH_URL or http://localhost:8095
+    alarms_url  alarms service, default $KALDERA_ALARMS_URL or http://localhost:8119
     """
 
     def __init__(
@@ -186,6 +187,7 @@ class Client(DataMixin):
         data_url: str | None = None,
         registry_url: str | None = None,
         health_url: str | None = None,
+        alarms_url: str | None = None,
     ) -> None:
         self.fdsn_url = (fdsn_url or os.environ.get("KALDERA_FDSN_URL", "http://localhost:8088")).rstrip("/")
         self.ingest_url = (ingest_url or os.environ.get("KALDERA_INGEST_URL", "http://localhost:8081")).rstrip("/")
@@ -201,6 +203,7 @@ class Client(DataMixin):
             "/"
         )
         self.health_url = (health_url or os.environ.get("KALDERA_HEALTH_URL", "http://localhost:8095")).rstrip("/")
+        self.alarms_url = (alarms_url or os.environ.get("KALDERA_ALARMS_URL", "http://localhost:8119")).rstrip("/")
         self.timeout = timeout
 
     @property
@@ -330,6 +333,18 @@ class Client(DataMixin):
         except NoDataError as e:
             if e.status != 204:
                 raise
+
+    # --- alarms -------------------------------------------------------------------------------
+
+    def signal(self, body: dict[str, Any]) -> dict[str, Any] | None:
+        """Raise or clear a condition in the alarms service (signaller on the platform): {key, state: raise | clear,
+        severity, title, detail, source_ref, subject}. One alarm stands per key while the condition holds. Returns the
+        alarm, or None when there was none to clear."""
+        raw = self._request(
+            "POST", f"{self.alarms_url}/v1/signals", json.dumps(body).encode(), {"Content-Type": "application/json"}
+        )
+        out: dict[str, Any] | None = json.loads(raw)["alarm"]
+        return out
 
     # --- event catalogue -------------------------------------------------------------
 

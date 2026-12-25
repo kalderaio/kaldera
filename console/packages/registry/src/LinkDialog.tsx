@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { format, useT } from "@kalderaio/i18n";
-import { Field, inputClass } from "@kalderaio/ui";
+import { Field, inputClass, Select } from "@kalderaio/ui";
 import { createLink, updateLink, useRegistryWrite } from "./api";
 import { FormDialog } from "./forms";
 import { registryMessages } from "./messages";
@@ -47,14 +47,7 @@ export function LinkDialog({ open, onClose, doc, link, from }: { open: boolean; 
   };
 
   const select = (value: string, onChange: (v: string) => void) => (
-    <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)} required>
-      <option value="">{t("linkChoose")}</option>
-      {options.map((o) => (
-        <option key={o.id} value={o.id}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <Select value={value} onChange={(e) => onChange(e.target.value)} required options={[{ value: "", label: t("linkChoose") }, ...options.map((o) => ({ value: o.id, label: o.label }))]} />
   );
 
   return (

@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { Pencil, Play, Star, Trash2 } from "lucide-react";
 import { useNotify } from "@kalderaio/app-sdk";
-import { Badge, Button, Card, CardHeader, Checkbox, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@kalderaio/ui";
+import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, MultiSelect, Select, Table, Td, Textarea, Th } from "@kalderaio/ui";
 import { useDeleteModel, useModels, usePatchModel, usePreferModel, useRunModel } from "../api/client";
 import { REFERENCE_GLOBAL, type ModelRun } from "../api/schemas";
 import { day, dayTime, isoDay, plain, pm, signed, volume } from "../shared/format";
@@ -272,16 +272,10 @@ function RunDialog({ stations, references, defaults, onClose, onDone }: { statio
           <Select value={reference} options={[...references.map((r) => ({ value: r, label: r })), { value: REFERENCE_GLOBAL, label: t("refGlobal") }]} onChange={(e) => setReference(e.target.value)} />
         </Field>
       </div>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-xs font-medium text-fg">{t("runStations")}</legend>
-        <div className="flex flex-wrap gap-x-[var(--d-gap)] gap-y-2">
-          {stations.map((s) => (
-            <Checkbox key={s} checked={chosen.includes(s)} disabled={s === reference} onChange={(v) => setChosen((c) => (v ? [...c, s] : c.filter((x) => x !== s)))}>
-              {s}
-            </Checkbox>
-          ))}
-        </div>
-      </fieldset>
+      <div className="flex flex-col gap-1.5">
+        <span aria-hidden className="text-xs font-medium text-fg">{t("runStations")}</span>
+        <MultiSelect label={t("runStations")} options={stations.map((s) => ({ value: s, label: s, disabled: s === reference }))} value={chosen} onChange={setChosen} />
+      </div>
       <div className="grid gap-[var(--d-gap)] sm:grid-cols-2">
         <Field label={t("depthMin")}>
           <Input inputMode="decimal" value={dmin} onChange={(e) => setDmin(e.target.value)} />

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { LOCALES, useT } from "@kalderaio/app-sdk";
 import type { PlatformSettings } from "@kalderaio/sdk";
-import { Field, inputClass } from "@kalderaio/ui";
+import { Field, inputClass, Select } from "@kalderaio/ui";
 import { settingsMessages } from "../../messages";
 import { SettingsSection } from "./SettingsSection";
 
@@ -53,12 +53,7 @@ export function DefaultsSection({ value, onChange, disabled }: { value: Platform
       </fieldset>
       <div className="sm:col-span-2">
         <Field label={t("timeZone")} hint={t("timeZoneHint")}>
-          <select className={inputClass} value={value.time_zone} disabled={disabled} onChange={(e) => onChange({ time_zone: e.target.value })}>
-            <option value="">{t("timeZoneBrowser")}</option>
-            {list.map((z) => (
-              <option key={z} value={z}>{z}</option>
-            ))}
-          </select>
+          <Select value={value.time_zone} disabled={disabled} onChange={(e) => onChange({ time_zone: e.target.value })} options={[{ value: "", label: t("timeZoneBrowser") }, ...list.map((z) => ({ value: z, label: z }))]} />
         </Field>
       </div>
     </SettingsSection>

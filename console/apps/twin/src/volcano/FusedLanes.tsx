@@ -5,6 +5,15 @@ import { LEVEL_COLOR, levelText, partText, SERIES_COLORS } from "./words";
 import { useTT } from "../shared/condition";
 
 const VW = 1000;
+const OTHERS = "var(--c-line)";
+
+/** The strongest take the colours and the rest are drawn in grey under them, so that many stations stay readable. */
+function ranked<T>(rows: T[], valuesOf: (r: T) => (number | null)[]): { row: T; color: string }[] {
+  const peak = (r: T) => valuesOf(r).reduce<number>((m, v) => (v !== null && Math.abs(v) > m ? Math.abs(v) : m), -1);
+  const n = SERIES_COLORS.length;
+  const order = rows.length > n ? [...rows].sort((a, b) => peak(b) - peak(a)) : rows;
+  return order.map((row, i) => ({ row, color: i < n ? SERIES_COLORS[i]! : OTHERS })).reverse();
+}
 
 /**
  * Every measure of the volcano on one time axis, one lane each, with the time shown marked across all of them. A
@@ -40,17 +49,25 @@ export function FusedLanes({ state, index, onIndex }: { state: VolcanoState; ind
   };
   const last = (vals: (number | null)[]) => [...vals].reverse().find((v) => v !== null) ?? null;
 
+  const legendOf = <T,>(rows: { row: T; color: string }[], nameOf: (r: T) => string) => {
+    const named = rows.filter((r) => r.color !== OTHERS).reverse().map((r) => ({ label: nameOf(r.row), color: r.color }));
+    return rows.length > named.length ? [...named, { label: t("vOthers", { count: rows.length - named.length }), color: OTHERS }] : named;
+  };
   const s = state.seismicity;
   const maxCount = Math.max(1, ...s.total);
   const types = s.types.slice(0, SERIES_COLORS.length);
+  const rsam = ranked(state.rsam.stations, (r) => r.level);
+  const fi = ranked(state.spectral.stations, (r) => r.level);
   const rsamRange = range(state.rsam.stations.map((r) => r.level));
   const fiRange = range(state.spectral.stations.map((r) => r.level));
   const rate = state.deformation.radial_rate_mm_yr;
   const rateRange = range([rate, [0]]);
   const ups = state.deformation.stations;
+  const upLines = ranked(ups, (u) => u.up_mm);
   const upRange = range(ups.map((u) => u.up_mm));
   const bs = state.b_value.series;
   const rois = state.thermal.cameras.flatMap((c) => c.rois.map((r) => ({ ...r, key: `${c.sid}/${r.id}`, name: `${c.station || c.label} ${r.label || r.id}` })));
+  const roiLines = ranked(rois, (r) => r.peak_c);
   const thRange = range([...rois.map((r) => r.peak_c), ...rois.map((r) => (r.threshold_c !== null ? [r.threshold_c] : []))]);
   const hottest = rois.reduce<number | null>((m, r) => {
     const v = r.peak_c[index] ?? null;
@@ -96,12 +113,12 @@ export function FusedLanes({ state, index, onIndex }: { state: VolcanoState; ind
           );
         })}
       </Lane>
-      <Lane title={t("vLaneRsam")} value={rsamRange ? formatNumber(last(state.rsam.stations[0]?.level ?? []) ?? 0, { maximumFractionDigits: 0 }) : "—"} status={state.rsam.status} cursor={cursor} onPick={(f) => onIndex(Math.min(n - 1, Math.floor(f * n)))} h={56}
-        legend={state.rsam.stations.map((r, i) => ({ label: r.station, color: SERIES_COLORS[i % SERIES_COLORS.length]! }))} empty={!rsamRange}>
-        {rsamRange && state.rsam.stations.map((r, i) => <path key={r.station} d={line(r.level, rsamRange.lo, rsamRange.hi, 56)} fill="none" stroke={SERIES_COLORS[i % SERIES_COLORS.length]} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />)}
+      <Lane title={t("vLaneRsam")} value={rsamRange ? formatNumber(last(rsam.at(-1)?.row.level ?? []) ?? 0, { maximumFractionDigits: 0 }) : "—"} status={state.rsam.status} cursor={cursor} onPick={(f) => onIndex(Math.min(n - 1, Math.floor(f * n)))} h={56}
+        legend={legendOf(rsam, (r) => r.station)} empty={!rsamRange}>
+        {rsamRange && rsam.map(({ row: r, color }) => <path key={r.station} d={line(r.level, rsamRange.lo, rsamRange.hi, 56)} fill="none" stroke={color} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />)}
       </Lane>
-      <Lane title={t("vLaneFi")} value={fiRange ? formatNumber(last(state.spectral.stations[0]?.level ?? []) ?? 0, { maximumFractionDigits: 2 }) : "—"} status={state.spectral.status} cursor={cursor} onPick={(f) => onIndex(Math.min(n - 1, Math.floor(f * n)))} h={44} empty={!fiRange}>
-        {fiRange && state.spectral.stations.map((r, i) => <path key={r.station} d={line(r.level, fiRange.lo, fiRange.hi, 44)} fill="none" stroke={SERIES_COLORS[i % SERIES_COLORS.length]} strokeWidth={1.4} vectorEffect="non-scaling-stroke" opacity={0.85} />)}
+      <Lane title={t("vLaneFi")} value={fiRange ? formatNumber(last(fi.at(-1)?.row.level ?? []) ?? 0, { maximumFractionDigits: 2 }) : "—"} status={state.spectral.status} cursor={cursor} onPick={(f) => onIndex(Math.min(n - 1, Math.floor(f * n)))} h={44} empty={!fiRange}>
+        {fiRange && fi.map(({ row: r, color }) => <path key={r.station} d={line(r.level, fiRange.lo, fiRange.hi, 44)} fill="none" stroke={color} strokeWidth={1.4} vectorEffect="non-scaling-stroke" opacity={0.85} />)}
       </Lane>
       <Lane title={t("vLaneRadial")} value={last(rate) !== null ? t("vMmYr", { v: formatNumber(last(rate)!, { maximumFractionDigits: 1 }) }) : "—"} status={state.deformation.status} cursor={cursor} onPick={(f) => onIndex(Math.min(n - 1, Math.floor(f * n)))} h={48} empty={!rateRange || rate.every((v) => v === null)}>
         {rateRange && (
@@ -112,18 +129,17 @@ export function FusedLanes({ state, index, onIndex }: { state: VolcanoState; ind
         )}
         {state.deformation.models.map((m) => (tx(m.created_at) >= 0 && tx(m.created_at) <= VW ? <line key={m.id} x1={tx(m.created_at)} x2={tx(m.created_at)} y1={0} y2={48} stroke="var(--c-bad)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" /> : null))}
       </Lane>
-      <Lane title={t("vLaneUp")} value={ups[0] ? t("vMm", { v: formatNumber(last(ups[0].up_mm) ?? 0, { maximumFractionDigits: 1 }) }) : "—"} status={state.deformation.status} cursor={cursor} onPick={(f) => onIndex(Math.min(n - 1, Math.floor(f * n)))} h={48}
-        legend={ups.map((u, i) => ({ label: u.station, color: SERIES_COLORS[i % SERIES_COLORS.length]! }))} empty={!upRange}>
-        {upRange && ups.map((u, i) => {
+      <Lane title={t("vLaneUp")} value={upLines.length ? t("vMm", { v: formatNumber(last(upLines.at(-1)!.row.up_mm) ?? 0, { maximumFractionDigits: 1 }) }) : "—"} status={state.deformation.status} cursor={cursor} onPick={(f) => onIndex(Math.min(n - 1, Math.floor(f * n)))} h={48}
+        legend={legendOf(upLines, (u) => u.station)} empty={!upRange}>
+        {upRange && upLines.map(({ row: u, color }) => {
           const pts = u.up_mm.map((v, j) => (v === null ? null : `${x(j) + bw / 2},${44 - ((v - upRange.lo) / (upRange.hi - upRange.lo)) * 40}`)).filter(Boolean);
-          return <polyline key={u.station} points={pts.join(" ")} fill="none" stroke={SERIES_COLORS[i % SERIES_COLORS.length]} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />;
+          return <polyline key={u.station} points={pts.join(" ")} fill="none" stroke={color} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />;
         })}
       </Lane>
       <Lane title={t("vLaneGas")} value="" status={state.gas.status} cursor={cursor} h={22} />
       <Lane title={t("vLaneThermal")} value={hottest !== null ? t("vC", { v: formatNumber(hottest, { maximumFractionDigits: 1 }) }) : "—"} status={state.thermal.status} cursor={cursor} onPick={(f) => onIndex(Math.min(n - 1, Math.floor(f * n)))} h={56}
-        legend={rois.map((r, i) => ({ label: r.name, color: SERIES_COLORS[i % SERIES_COLORS.length]! }))} empty={!thRange || rois.every((r) => r.peak_c.every((v) => v === null))}>
-        {thRange && rois.map((r, i) => {
-          const color = SERIES_COLORS[i % SERIES_COLORS.length];
+        legend={legendOf(roiLines, (r) => r.name)} empty={!thRange || rois.every((r) => r.peak_c.every((v) => v === null))}>
+        {thRange && roiLines.map(({ row: r, color }) => {
           const yy = (v: number) => 52 - ((v - thRange.lo) / (thRange.hi - thRange.lo)) * 48;
           return (
             <g key={r.key}>

@@ -130,6 +130,7 @@ export const id: Record<keyof typeof en, string> = {
 
   alarmTitle: "Alarm",
   alarmFacts: "Tentang alarm ini",
+  openAbout: "Buka halaman yang dimaksud",
   conditionActive: "Kondisi masih dilaporkan",
   conditionClear: "Kondisi sudah hilang di sumber",
   shelvedUntil: "Ditunda sampai {time} oleh {who}: {reason}",

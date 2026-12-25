@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { CalendarClock } from "lucide-react";
 import { formatNumber } from "@kalderaio/app-sdk";
-import { BatteryGlyph, EmptyState, ErrorState, Loading, SegmentedControl } from "@kalderaio/ui";
+import { BatteryGlyph, EmptyState, ErrorState, ListFilter, Loading, Pager, SegmentedControl, textMatches, usePaged } from "@kalderaio/ui";
 import { useGraph, usePredictions, useSnapshot, useTimeline } from "../api/client";
 import type { Condition } from "../api/schemas";
 import { TimeSlider, useAsOf, useAsOfQuery } from "../shared/AsOf";
@@ -29,7 +29,9 @@ export function StationsPage() {
   const byId = new Map((graph.data?.nodes ?? []).map((n) => [n.id, n]));
   const nameOf = (id: string) => nodeLabel(t, byId.get(id), id);
   const attention = stations.filter((s) => (states.get(s.id)?.condition ?? "unknown") !== "ok");
-  const shown = filter === "attention" ? attention : stations;
+  const [search, setSearch] = useState("");
+  const found = (filter === "attention" ? attention : stations).filter((s) => textMatches(search, `${s.label} ${s.sub}`));
+  const { rows: shown, pager } = usePaged(found, `${filter}|${search}`, 24);
 
   return (
     <TwinPage title={t("stationsTitle")} description={t("stationsDescription")} toolbar={<TimeSlider timeline={tl.data} ids={stations.map((s) => s.id)} at={at} onAt={setAt} days={days} onDays={setDays} />}>
@@ -39,10 +41,11 @@ export function StationsPage() {
         <ErrorState error={graph.error} onRetry={() => graph.refetch()} />
       ) : (
         <>
-          <div className="mb-3">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
             <SegmentedControl label={t("stationsFilter")} value={filter} onChange={setFilter} options={[{ value: "all", label: t("filterAll"), count: stations.length }, { value: "attention", label: t("filterAttention"), count: attention.length }]} />
+            <ListFilter count={stations.length} value={search} onChange={setSearch} />
           </div>
-          {shown.length === 0 ? (
+          {found.length === 0 ? (
             <EmptyState title={t("stationsNone")} description={t("stationsNoneHint")} />
           ) : (
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -85,6 +88,7 @@ export function StationsPage() {
               })}
             </ul>
           )}
+          {found.length > 24 && <Pager page={pager.page} pageSize={pager.pageSize} total={pager.total} onPage={pager.onPage} noun={t("stationsTitle").toLowerCase()} />}
         </>
       )}
     </TwinPage>

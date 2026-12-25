@@ -4,7 +4,7 @@ import { Ban, Film, Pin, PinOff, Plus, Settings2 } from "lucide-react";
 import { formatRelative } from "@kalderaio/i18n";
 import { useNotify } from "@kalderaio/app-sdk";
 import { useMediaStreams, usePlatformPermissions, type MediaStream } from "@kalderaio/sdk";
-import { Badge, Button, Checkbox, Container, Dialog, EmptyState, ErrorState, Field, FieldError, IconButton, Input, Loading, SegmentedControl, Select, StatusGlyph, buttonClass, useNow } from "@kalderaio/ui";
+import { Badge, Button, buttonClass, Checkbox, Container, Dialog, EmptyState, ErrorState, Field, FieldError, IconButton, Input, ListFilter, Loading, Pager, SegmentedControl, Select, StatusGlyph, textMatches, useNow, usePaged } from "@kalderaio/ui";
 import { cameraAtHref } from "../links";
 import { useAppPath } from "../shared/ViewSwitch";
 import { fmt } from "../text";
@@ -99,15 +99,20 @@ function BufferList({
   onPick?: (sid: string, w: { from: number; to: number }) => void;
 }) {
   const t = useRecT();
+  const [query, setQuery] = useState("");
+  const { rows: shown, pager } = usePaged(rows.filter((r) => textMatches(query, `${nameOf(r.sid)} ${r.station_id}`)), query);
   const grid = "grid gap-x-4 gap-y-1 px-[var(--d-pad)] md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]";
   return (
     <div>
       <div className={`${grid} border-b border-line py-1.5`}>
-        <span className="text-xs font-medium text-fg-muted">{t("colCamera")}</span>
+        <span className="flex items-center gap-2 text-xs font-medium text-fg-muted">
+          {t("colCamera")}
+          <ListFilter count={rows.length} value={query} onChange={setQuery} className="min-w-0 flex-1" />
+        </span>
         <Axis from={win.from} to={win.to} />
       </div>
       <ul>
-        {rows.map((r) => {
+        {shown.map((r) => {
           const name = nameOf(r.sid);
           const mine = clips.filter((c) => c.sid === r.sid && Date.parse(c.to) > win.from);
           const on = selected === r.sid;
@@ -142,6 +147,7 @@ function BufferList({
           );
         })}
       </ul>
+      {rows.length > 25 && <Pager {...pager} noun={t("colCamera").toLowerCase()} />}
       <Legend />
     </div>
   );

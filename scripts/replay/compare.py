@@ -54,6 +54,9 @@ ML_WINDOW = 10.0  # seconds measured from the origin time; the swarm's events fo
 RAIL, RAIL_SHARE = 0.9, 0.02  # a minute is clipped when this share of its samples is this near the largest excursion
 
 
+HOURS = np.arange(ds.START.timestamp, ds.END.timestamp + 1, 3600.0)
+
+
 # Reading the files
 
 
@@ -149,7 +152,8 @@ def detect(span: tuple[float, float]) -> Json:
             if first <= ev["time"] < last:
                 events.append({"time": ev["time"], "duration": ev["duration"], "picks": own})
         triggers += [(t.sid.split("_")[1], t.on) for _, lone in detectors.take_lone() for t in lone]
-    return {"events": events, "triggers": [t for t in triggers if first <= t[1] < last]}
+    onsets = [t for _, w in detectors.watches.values() for t in w.shared if first <= t < last]
+    return {"events": events, "triggers": [t for t in triggers if first <= t[1] < last], "onsets": onsets}
 
 
 def match(quakes: list[Quake], events: list[Json], shift: float = 0.0) -> Counter[str]:
@@ -201,6 +205,8 @@ def step_detect(quakes: list[Quake], pool: ProcessPoolExecutor, workers: int) ->
         "chance_own": round(sum(c["own"] for c in chance) / len(chance)),
         "by_magnitude": bands,
         "picks": picks,
+        "onsets_per_hour": np.histogram([t for p in parts for t in p["onsets"]], HOURS)[0].tolist(),
+        "published_per_hour": np.histogram(firsts, HOURS)[0].tolist(),
         "events": events,
     }
 
@@ -415,6 +421,12 @@ def report(results: Json) -> str:
         out += [f"{d['without_published']} detections start more than {START_S:g} s from any published event.", ""]
         out += [cells("Station", "Analyst P", "Triggered", "Median (s)", "Spread (s)"), "|---|---|---|---|---|"]
         out += [cells(s, p["analyst"], p["n"], p.get("median"), p.get("spread")) for s, p in d["picks"].items()]
+        out += [
+            "",
+            "Sudden onsets shared by the stations in each hour, which the swarm notice counts, and published events:",
+            "",
+        ]
+        out += [cells(*d["onsets_per_hour"]), "|---" * len(d["onsets_per_hour"]) + "|", cells(*d["published_per_hour"])]
     if loc := results.get("locate"):
         out += ["", "## Location", "", "Ours minus published: median (spread), km and seconds.", ""]
         head = ("Picks, model", "Located", "Within 2 sigma", "Epicentre", "East", "North", "Depth", "Time")

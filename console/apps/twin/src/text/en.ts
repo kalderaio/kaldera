@@ -290,6 +290,7 @@ export const en = {
   impGraphTitle: "What goes dark",
   impGraphDescription: "Failed parts in red, what fails with them in red, what loses redundancy in amber",
   showPower: "Show power supplies",
+  onlyAffected: "Only what is affected",
   coverageTitle: "Coverage before and after",
   coverageDescription: "Detection and location capability from station geometry, {km} km detection distance",
   coverageBefore: "Now · {km2} km² located",

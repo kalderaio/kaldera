@@ -52,6 +52,9 @@ ClickHouse `health` user limited to the system tables and `segment_index`, a Pos
 platform releases for longer than `HEALTH_SKEW_GRACE` (default 15 m) raise one incident. The release most services
 run is the reference. A rolling upgrade inside the grace period raises nothing.
 
+**Backups.** When a site turns the backup component on, a backup job that failed or is overdue is an incident; see
+[Backups](backups.md#the-second-store).
+
 The console's versions page lists every service health reads, and every tenant service the app registry declares
 (its `service.yaml`). The local demo writes the address of each service it starts to a file named by
 `HEALTH_VERSION_SERVICES_FILE`, which health re-reads.
@@ -107,7 +110,8 @@ the health service). Each open incident becomes one alarm, keyed `health:<incide
 its subject. It clears when the incident resolves.
 
 Severity follows the root cause: a service, gateway, acquisition server or anything in the data-services layer is
-high; a single stream is low; everything else is medium. The seeded routing rule "Platform health" sends health
+high; a single stream is low; everything else, a failed
+backup included, is medium. The seeded routing rule "Platform health" sends health
 alarms of medium and above to the platform team with notification on. Change it in the Alarms app; see
 [Alarms](../duty/alarms.md).
 

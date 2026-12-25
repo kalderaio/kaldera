@@ -99,3 +99,33 @@ spec:
         - { protocol: TCP, port: 8115 }
         - { protocol: TCP, port: 8099 }
         - { protocol: TCP, port: 8114 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-detector-alarms
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: detector }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: alarms }
+      ports:
+        - { protocol: TCP, port: 8119 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-alarms-from-detector
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: alarms }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: detector }
+      ports:
+        - { protocol: TCP, port: 8119 }

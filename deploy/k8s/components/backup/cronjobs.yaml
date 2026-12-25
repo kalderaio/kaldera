@@ -1,0 +1,569 @@
+# After the nightly compaction (02:30).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-waveforms
+  annotations: { kaldera.io/max-age: 30h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: waveforms, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "30 4 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: waveforms, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["copy", "-immutable", "-settle", "96h", "-final", "-day.mseed3"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-waveforms }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 2Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-registry
+  annotations: { kaldera.io/max-age: 30h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: registry, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "0 5 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: registry, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["copy"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: registry-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-registry }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: registry-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: registry-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }
+---
+# Files move from here to the cold bucket, so both are copied.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-segments
+  annotations: { kaldera.io/max-age: 30h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: segments, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "15 5 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: segments, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["copy"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: segments-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-segments }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: segments-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: segments-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-segments-cold
+  annotations: { kaldera.io/max-age: 30h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: segments-cold, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "30 5 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: segments-cold, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["copy"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: segments-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-segments-cold }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: segments-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: segments-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-thermal
+  annotations: { kaldera.io/max-age: 30h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: thermal, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "45 5 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: thermal, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["copy"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: thermal-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-thermal }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: thermal-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: thermal-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-releases
+  annotations: { kaldera.io/max-age: 30h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: releases, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "0 6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: releases, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["copy"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: releases-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-releases }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: releases-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: releases-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-postgres
+  annotations: { kaldera.io/max-age: 3h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: postgres, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "20 * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 10800
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: postgres, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["copy", "-keep", "168h", "-fresh", "/base/=30h,/wals/=2h"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: backup-postgres-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-pg-backup }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: backup-postgres-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: backup-postgres-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-clickhouse
+  annotations: { kaldera.io/max-age: 30h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: clickhouse, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "0 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: clickhouse, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["clickhouse"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - { name: CLICKHOUSE_URL, value: "http://clickhouse-kaldera.kaldera-data.svc:8123" }
+                - { name: CLICKHOUSE_USER, value: kaldera }
+                - name: CLICKHOUSE_PASSWORD
+                  valueFrom: { secretKeyRef: { name: clickhouse-kaldera, key: password } }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+---
+# Its certificate must name openbao-active.openbao.svc.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-openbao
+  annotations: { kaldera.io/max-age: 30h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: openbao, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "40 1 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: openbao, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          serviceAccountName: backup-openbao
+          automountServiceAccountToken: true # to log in to OpenBao
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["openbao"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - { name: BAO_ADDR, value: "https://openbao-active.openbao.svc:8200" }
+                - { name: BAO_CACERT, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+                - { name: tmp, mountPath: /tmp }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }
+            - name: tmp
+              emptyDir: { sizeLimit: 2Gi }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-verify
+  annotations: { kaldera.io/max-age: 192h }
+  labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: verify, app.kubernetes.io/part-of: kaldera }
+spec:
+  schedule: "0 9 * * 0"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 43200
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: backup, app.kubernetes.io/component: verify, app.kubernetes.io/part-of: kaldera }
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: kaldera/backup
+              args: ["verify", "-sample", "200"]
+              envFrom:
+                - secretRef: { name: backup-s3 }
+              env:
+                - { name: KALDERA_ENV, value: production }
+                - { name: LOG_FORMAT, value: json }
+                - { name: BACKUP_S3_TLS, value: "true" }
+                - name: S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: endpoint } }
+                - { name: S3_BUCKET, value: kaldera-waveforms }
+                - name: S3_ACCESS_KEY
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: access-key } }
+                - name: S3_SECRET_KEY
+                  valueFrom: { secretKeyRef: { name: archive-s3, key: secret-key } }
+                - { name: S3_TLS, value: "true" }
+                - { name: S3_CA_FILE, value: /var/run/secrets/region-ca/ca.crt }
+              volumeMounts:
+                - { name: region-ca, mountPath: /var/run/secrets/region-ca, readOnly: true }
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 1Gi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: region-ca
+              secret: { secretName: region-ca, defaultMode: 292 }

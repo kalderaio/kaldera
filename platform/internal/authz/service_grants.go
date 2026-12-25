@@ -37,6 +37,7 @@ var ServiceGrants = []Tuple{
 	{User: "service:classifier", Relation: "classifier", Object: Platform},
 	{User: "service:detector", Relation: "viewer", Object: Platform},
 	{User: "service:detector", Relation: "analyst", Object: MainCatalogue},
+	{User: "service:detector", Relation: "signaller", Object: Platform}, // its swarm notices
 	{User: "service:mlpicker", Relation: "viewer", Object: Platform},
 	{User: "service:mlpicker", Relation: "analyst", Object: MainCatalogue},
 	{User: "service:similarity", Relation: "viewer", Object: Platform},

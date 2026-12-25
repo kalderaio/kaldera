@@ -3,6 +3,7 @@ import { formatNumber } from "@kalderaio/app-sdk";
 import type { Vel } from "./api";
 import { arrowScale, depthColor, ticks, type Ground } from "./geometry";
 import { Compass } from "./Scene3D";
+import { StationLabels } from "./StationLabels";
 import { useTextScale } from "./useTextScale";
 import { useTT } from "../shared/condition";
 
@@ -41,7 +42,7 @@ export function PlanView({
   summitName: string;
 }) {
   const t = useTT();
-  const [svgRef, textStyle] = useTextScale(S);
+  const [svgRef, textStyle, textScale] = useTextScale(S);
   const R = radius;
   const s = (S - 2 * PAD) / (2 * R);
   const x = (e: number) => S / 2 + e * s;
@@ -129,11 +130,11 @@ export function PlanView({
               )}
               {arrow(st.modelled, "modelled")}
               {arrow(st.observed, "observed")}
-              <path d={`M${px},${py - 9}L${px + 7},${py + 4}L${px - 7},${py + 4}Z`} fill="var(--c-teal)" stroke="var(--c-surface)" strokeWidth={1.2} />
-              <text x={px + 9} y={py + 15} className="fill-fg text-[length:var(--vt-fs,12px)] font-medium">{st.code}</text>
+              <path d={`M${px},${py - 9}L${px + 7},${py + 4}L${px - 7},${py + 4}Z`} fill="var(--c-teal)" stroke="var(--c-surface)" strokeWidth={1.2}><title>{st.code}</title></path>
             </g>
           );
         })}
+        <StationLabels at={stations.map((st) => ({ code: st.code, x: x(st.e), y: y(st.n) }))} box={{ x: 0, y: 0, w: S, h: S }} scale={textScale} />
       </g>
       <text x={x(0)} y={y(0) - Math.max(5, 260 * s) - 6} textAnchor="middle" className="fill-fg text-[length:var(--vt-fs,12px)] font-semibold">{summitName}</text>
       <g transform={`translate(${PAD + 12} ${S - PAD - 14})`}>

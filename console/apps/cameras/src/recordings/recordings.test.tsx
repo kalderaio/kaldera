@@ -176,7 +176,8 @@ describe("retention", () => {
     expect(writes).toHaveLength(2);
     const rule3 = screen.getByRole("group", { name: "Rule 3" });
     fireEvent.change(within(rule3).getByRole("textbox", { name: "Volcano" }), { target: { value: "volcano1" } });
-    fireEvent.click(within(rule3).getByRole("checkbox", { name: "Crater video" }));
+    fireEvent.click(within(rule3).getByRole("button", { name: /^Cameras/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Crater video" }));
     fireEvent.click(screen.getByRole("button", { name: "Save rules" }));
     await waitFor(() => expect(writes).toHaveLength(3));
     const saved = (writes[2]!.body as { rules: { volcano: string; sids: string[]; source: string }[] }).rules;

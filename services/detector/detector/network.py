@@ -175,6 +175,7 @@ class Detector:
         self.channels: dict[str, Channel] = {}
         self.net = Network(min_stations, self.tuning)
         self.last_data = 0.0
+        self.onsets: list[float] = []  # the last record's sudden onsets, for the swarm watch
 
     def take_lone(self) -> list[Trigger]:
         """The triggers that made no network event since the last call, their onsets refined: picks no event uses,
@@ -195,6 +196,7 @@ class Detector:
         start = float(s.starttime.timestamp)
         ratio = ch.feed(start, np.asarray(tr.data))
         self.net.channel(sid, start, s.sampling_rate, ratio, ch.bursts)
+        self.onsets = ch.onsets
         self.last_data = time.time()
         events = self.net.collect(start + len(ratio) / s.sampling_rate)
         for ev in events:  # the trigger is late on an emergent arrival: refine each onset (AIC), then the event time

@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { fieldClassXs, PanelSection } from "@kalderaio/ui";
+import { fieldClassXs, PanelSection, Select } from "@kalderaio/ui";
 import { dataKey, formatInstant, type Phase } from "@kalderaio/wavecharts";
 import clsx from "clsx";
 import { pickerMessages } from "../../../messages";
@@ -115,11 +115,7 @@ export function FilterBankPanel({ ctx }: { ctx: DockContext }) {
       <div className={PANEL_TOP}>
         <label className="flex min-w-0 items-center gap-1.5 text-xs">
           <span className="shrink-0 text-fg-muted">{t("fbStream")}</span>
-          <select className={clsx(fieldClassXs, "flex-1")} value={sid} onChange={(e) => ctx.setSettings({ dockBankSid: e.target.value })}>
-            {ctx.tracks.map((tr) => (
-              <option key={tr.sid} value={tr.sid}>{tr.label}</option>
-            ))}
-          </select>
+          <Select fieldSize="xs" className="flex-1" value={sid} onChange={(e) => ctx.setSettings({ dockBankSid: e.target.value })} options={ctx.tracks.map((tr) => ({ value: tr.sid, label: tr.label }))} />
         </label>
         <div className="relative">
           <svg

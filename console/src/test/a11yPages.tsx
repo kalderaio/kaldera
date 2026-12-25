@@ -1819,7 +1819,8 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
   it("/access/check answers whether someone may do something", async () => {
     const r = await check("/access/check", async () => {
       fireEvent.change(await screen.findByRole("combobox", { name: /^(Permission|Izin)/ }), { target: { value: "registry.sites.readPreciseLocation" } });
-      fireEvent.change(screen.getByRole("combobox", { name: /^(Type|Jenis)$/ }), { target: { value: "site" } });
+      fireEvent.click(screen.getByRole("combobox", { name: /^(Type|Jenis)$/ }));
+      fireEvent.click(screen.getByRole("option", { name: /^(Place|Tempat)$/ }));
       fireEvent.change(screen.getByRole("textbox", { name: /^(Place|Tempat)$/ }), { target: { value: "site-st01" } });
       fireEvent.click(screen.getByRole("button", { name: /^(Check|Periksa)$/ }));
       expect(await screen.findByRole("heading", { name: /^(Yes|Ya)$/ })).toBeTruthy();

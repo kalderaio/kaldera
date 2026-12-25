@@ -1,0 +1,29 @@
+# See docs/operations/backups.md, "Restore PostgreSQL".
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: { group: postgresql.cnpg.io, kind: Cluster, name: kaldera-pg }
+    patch: |-
+      - op: replace
+        path: /spec/bootstrap
+        value:
+          recovery:
+            source: lost
+            # recoveryTarget: { targetTime: "2026-01-31 04:30:00+00" }
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: lost
+            barmanObjectStore:
+              serverName: kaldera-pg # the folder the lost cluster wrote to; after an earlier restore, that one's
+              destinationPath: s3://kaldera-pg-backup/
+              endpointURL: https://rook-ceph-rgw-kaldera.rook-ceph.svc # with OpenStack, its object store
+              endpointCA: { name: kaldera-internal-ca-bundle, key: ca.crt }
+              s3Credentials:
+                accessKeyId: { name: pg-backup-s3, key: access-key }
+                secretAccessKey: { name: pg-backup-s3, key: secret-key }
+              wal: { maxParallel: 4 }
+      # CloudNativePG refuses to write to a folder that holds another cluster's WAL.
+      - op: add
+        path: /spec/backup/barmanObjectStore/serverName
+        value: kaldera-pg-2

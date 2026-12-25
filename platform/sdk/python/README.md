@@ -22,6 +22,7 @@ st.remove_sensitivity(inv)
 | Segment files | `segment_streams`, `segments`, `segment_content`, `segment_usage`, `segment_completeness` | `KALDERA_DATA_URL`, :8085 |
 | Registry | `network` | `KALDERA_REGISTRY_URL`, :8082 |
 | Health | `report_heartbeat` | `KALDERA_HEALTH_URL`, :8095 |
+| Alarms | `signal` | `KALDERA_ALARMS_URL`, :8119 |
 
 The platform serves miniSEED 2.4 by default, so the result is a normal `obspy.Stream`. Ask for the stored
 records with `get_waveforms_bytes(..., format="miniseed3")`.

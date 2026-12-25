@@ -399,6 +399,7 @@ export const en = {
   defWindow: "{from} to {to}",
   baselinesLabel: "Baseline length change",
   tiltSpark: "Radial tilt at {station}",
+  tiltLabel: "Tilt by station",
   laharTitle: "Rain and lahars",
   rainLabel: "Rain by river",
   rainItem: "{river}: {mm} mm",

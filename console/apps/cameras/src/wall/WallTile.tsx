@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { Link } from "react-router";
 import { Film, Lock, Maximize2, MonitorPlay, MoreVertical, Play, Plus, VideoOff } from "lucide-react";
 import { preconnectLive, type LiveTransport, type MediaStream } from "@kalderaio/sdk";
-import { ageText, StatusGlyph } from "@kalderaio/ui";
+import { ageText, Select, StatusGlyph } from "@kalderaio/ui";
 import { camStatus, type Cam } from "../cams";
 import { liveHref } from "../links";
 import { isStill } from "../model";
@@ -160,22 +160,15 @@ function AssignMenu({ index, cams, current, onAssign }: { index: number; cams: C
         <label htmlFor={id} className="mb-1 block text-xs font-medium text-fg-muted">
           {t("assignTile", { n: index + 1 })}
         </label>
-        <select
+        <Select
           id={id}
           value={current ?? ""}
           onChange={(e) => {
             onAssign(e.target.value || null);
             if (ref.current) ref.current.open = false;
           }}
-          className="h-8 w-full rounded-md border border-line bg-surface px-2 text-sm text-fg"
-        >
-          <option value="">{t("tileNone")}</option>
-          {cams.map((c) => (
-            <option key={c.key} value={c.key}>
-              {c.place} · {c.name}
-            </option>
-          ))}
-        </select>
+          options={[{ value: "", label: t("tileNone") }, ...cams.map((c) => ({ value: c.key, label: `${c.place} · ${c.name}` }))]}
+        />
       </div>
     </details>
   );

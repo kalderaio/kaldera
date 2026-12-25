@@ -15,7 +15,7 @@ func (m *memObjects) List(_ context.Context, prefix string) ([]ListedObject, err
 	var out []ListedObject
 	for k := range m.objs {
 		if strings.HasPrefix(k, prefix) {
-			out = append(out, ListedObject{Key: k, Modified: m.modified[k]})
+			out = append(out, ListedObject{Key: k, Size: int64(len(m.objs[k])), Modified: m.modified[k]})
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Key < out[j].Key })

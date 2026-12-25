@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useNotify } from "@kalderaio/app-sdk";
-import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, GeoMap, Input, Loading, Table, Td, Th, type MapLink, type MapPoint } from "@kalderaio/ui";
+import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, GeoMap, Input, ListFilter, Loading, Table, Td, textMatches, Th, type MapLink, type MapPoint } from "@kalderaio/ui";
 import { useAddMeasurement, useDeleteMeasurement, useEdmLines, useEdmMeasurements } from "../api/client";
 import type { EdmLine, EdmMeasurement } from "../api/schemas";
 import { DOWN, UP, dayTime, plain, signed } from "../shared/format";
@@ -25,6 +25,7 @@ export function SurveysPage() {
   const list = lines.data?.lines ?? [];
   const line = list.find((l) => l.id === ws.params.get("line")) ?? list[0] ?? null;
   const meas = useEdmMeasurements(line?.id ?? null, ws.win);
+  const [query, setQuery] = useState("");
   const [recording, setRecording] = useState(false);
   const [deleting, setDeleting] = useState<EdmMeasurement | null>(null);
   const del = useDeleteMeasurement();
@@ -88,9 +89,9 @@ export function SurveysPage() {
                 </div>
               </Card>
               <Card>
-                <CardHeader title={t("linesTitle")} description={t("linesHint")} />
-                <ul className="divide-y divide-line">
-                  {list.map((l) => (
+                <CardHeader title={t("linesTitle")} description={t("linesHint")} actions={<ListFilter count={list.length} value={query} onChange={setQuery} className="w-36" />} />
+                <ul className="max-h-[60dvh] divide-y divide-line overflow-y-auto">
+                  {list.filter((l) => textMatches(query, `${l.title} ${l.benchmark.name} ${l.reflector.name}`)).map((l) => (
                     <li key={l.id}>
                       <button type="button" aria-pressed={line?.id === l.id} onClick={() => ws.set({ line: l.id })} className={`flex w-full flex-wrap items-center gap-x-[var(--d-gap)] gap-y-1 px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))] text-start focus-visible:outline-2 focus-visible:outline-accent ${line?.id === l.id ? "bg-accent-soft" : "hover:bg-surface-2"}`}>
                         <span className="min-w-40 flex-1">

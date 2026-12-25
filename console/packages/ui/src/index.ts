@@ -11,6 +11,7 @@ export { When } from "./When";
 export { useNow } from "./useNow";
 export { usePageTitle, usePageTitleFor } from "./pageTitle";
 export * from "./forms";
+export { ListFilter, MultiSelect, shortList, textMatches, type PickOption } from "./pick";
 export * from "./PasswordInput";
 export { CopyButton, OneTimeSecret } from "./Copy";
 export { FigureButton } from "./figure/FigureButton";
@@ -30,6 +31,7 @@ export { uiMessages } from "./messages";
 export { FloorPlan, type PlanAsset, type PlanRoom } from "./diagram/FloorPlan";
 export { GeoMap, type MapKind, type MapLink, type MapOverlay, type MapPoint, type MapStatus } from "./map/GeoMap";
 export { fitProjection, metresPerPixel, type Box, type LonLat } from "./map/projection";
+export { placeLabels } from "./map/layout";
 export { contrastRatio, readTokens } from "./contrast";
 // Visual-first operations: shared freshness rules and status visuals.
 export * from "./freshness";

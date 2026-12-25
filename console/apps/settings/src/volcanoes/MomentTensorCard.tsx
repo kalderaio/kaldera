@@ -2,7 +2,7 @@
  * the band, the velocity model and the inversion; manual runs use it too, the switch only starts automatic ones. */
 import clsx from "clsx";
 import { useT } from "@kalderaio/app-sdk";
-import { Container, Field, Input, Select, Toggle } from "@kalderaio/ui";
+import { Container, Field, Input, MultiSelect, Select, Toggle } from "@kalderaio/ui";
 import { useFdsnStations, type Band, type VolcanoDoc } from "../api/volcanoSettings";
 import { settingsMessages } from "../messages";
 
@@ -111,7 +111,6 @@ export function MomentTensorCard({ d, set, disabled }: Props) {
   const patch = (p: Partial<MomentTensor>) => set((x) => ({ ...x, moment_tensor: { enabled: false, ...(x.moment_tensor as MomentTensor | undefined), ...p } }));
   const volcanoStations = d.stations ?? [];
   const chosen = m?.stations ?? [];
-  const toggle = (code: string) => patch({ stations: chosen.includes(code) ? chosen.filter((c) => c !== code) : [...chosen, code].sort() });
   const bad = momentTensorInvalid(m, d);
   const band = m?.band_hz ?? D.band_hz;
   const maxKm = m?.max_distance_km ?? D.max_distance_km;
@@ -177,25 +176,11 @@ export function MomentTensorCard({ d, set, disabled }: Props) {
         </div>
         <fieldset className="min-w-0">
           <legend className="mb-1 text-sm font-medium text-fg">{t("mtStations")}</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {volcanoStations.length === 0 && <span className="text-sm text-fg-muted">{t("noStationsPicked")}</span>}
-            {volcanoStations.map((c) => {
-              const on = chosen.includes(c);
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  disabled={disabled}
-                  aria-pressed={on}
-                  aria-label={on ? t("mtLeave", { code: c }) : t("mtUse", { code: c })}
-                  onClick={() => toggle(c)}
-                  className={clsx("rounded border px-1.5 py-0.5 font-mono text-xs", on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:text-fg")}
-                >
-                  {c}
-                </button>
-              );
-            })}
-          </div>
+          {volcanoStations.length ? (
+                <MultiSelect label={t("mtStations")} options={volcanoStations.map((c) => ({ value: c, label: c }))} value={chosen} onChange={(stations) => patch({ stations })} empty={t("mtAllWithin", { km: maxKm })} disabled={disabled} />
+              ) : (
+                <span className="text-sm text-fg-muted">{t("noStationsPicked")}</span>
+              )}
           <p className={clsx("mt-1 text-xs", bad.includes("moment_tensor.stations") ? "text-bad" : "text-fg-muted")}>{t("mtStationsHint", { n: m?.min_stations ?? D.min_stations })}</p>
         </fieldset>
         <div className="flex flex-wrap items-start gap-4">

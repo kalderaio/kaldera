@@ -3,6 +3,7 @@ import { formatNumber } from "@kalderaio/app-sdk";
 import type { Scene } from "./api";
 import { ageOf, arrowScale, depthColor, depthRange, groundOf, onSection, sourceRadius, ticks } from "./geometry";
 import type { Layers } from "./layers";
+import { StationLabels } from "./StationLabels";
 import { useTextScale } from "./useTextScale";
 import { useTT } from "../shared/condition";
 
@@ -17,7 +18,7 @@ const M = { l: 64, r: 24, t: 28, b: 44 };
  */
 export function SectionView({ scene, layers, azimuth, swathKm, ends }: { scene: Scene; layers: Layers; azimuth: number; swathKm: number; ends: { from: string; to: string } }) {
   const t = useTT();
-  const [svgRef, textStyle] = useTextScale(W);
+  const [svgRef, textStyle, textScale] = useTextScale(W);
   const ground = useMemo(() => groundOf(scene), [scene]);
   const { top, bottom } = depthRange(scene);
   const R = ground.radius;
@@ -100,11 +101,11 @@ export function SectionView({ scene, layers, azimuth, swathKm, ends }: { scene: 
             <g key={st.code}>
               {line(st.modelled, "modelled")}
               {line(st.observed, "observed")}
-              <path d={`M${px},${py - 10}L${px + 7},${py + 2}L${px - 7},${py + 2}Z`} fill="var(--c-teal)" stroke="var(--c-surface)" strokeWidth={1.2} />
-              <text x={px} y={py - 14} textAnchor="middle" className="fill-fg text-[length:var(--vt-fs,12px)] font-medium">{st.code}</text>
+              <path d={`M${px},${py - 10}L${px + 7},${py + 2}L${px - 7},${py + 2}Z`} fill="var(--c-teal)" stroke="var(--c-surface)" strokeWidth={1.2}><title>{st.code}</title></path>
             </g>
           );
         })}
+        <StationLabels at={stations.map(({ st, along }) => ({ code: st.code, x: x(along), y: y(st.elevation_m) }))} box={{ x: 0, y: 0, w: W, h: H }} scale={textScale} />
       </g>
       <text x={x(0)} y={y(ground.height(0, 0)) - 12} textAnchor="middle" className="fill-fg text-[length:var(--vt-fs,12px)] font-semibold">{scene.volcano.display_name}</text>
       <rect x={M.l} y={M.t} width={W - M.l - M.r} height={H - M.t - M.b} fill="none" stroke="var(--c-line)" />

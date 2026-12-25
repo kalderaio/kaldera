@@ -74,7 +74,8 @@ describe("deformation pages", () => {
     stub(VIEWER);
     mount("/deformation/gnss?stations=ST01", <GnssPage />);
     expect(await screen.findByText("ST01 velocity", {}, { timeout: 5000 })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "ST03" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Stations: ST01/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "ST03" }));
     expect(await screen.findByText("ST03 velocity")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Mark event" })).toBeNull();
     expect(screen.getAllByText(/PRIDE PPP-AR/).length).toBeGreaterThan(0);
@@ -88,7 +89,8 @@ describe("deformation pages", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Add event" }));
     expect(await within(dialog).findByText("Give the event a title.")).toBeTruthy();
     fireEvent.change(within(dialog).getByLabelText("Title"), { target: { value: "Radome replaced" } });
-    fireEvent.click(within(dialog).getByRole("checkbox", { name: "ST02" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Stations/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "ST02" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Add event" }));
     await waitFor(() => expect(notify).toHaveBeenCalledWith(expect.objectContaining({ type: "success" })));
     expect(await screen.findByText("Radome replaced")).toBeTruthy();

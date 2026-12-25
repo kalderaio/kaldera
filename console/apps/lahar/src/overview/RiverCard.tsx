@@ -48,7 +48,7 @@ export function RiverCard({ d, river, selected, onSelect }: { d: LaharData; rive
           {river.deposit.volume_m3 === null ? t("depositUnknown") : t("depositValue", { v: volume(river.deposit.volume_m3), source: t(`source_${river.deposit.source}`), when: river.deposit.as_of ? formatDateTime(river.deposit.as_of, { month: "short", year: "numeric" }) : "" })}
         </dd>
       </dl>
-      <ul aria-label={t("detectorsOf", { river: river.display_name })} className="mt-3 flex flex-col gap-1 border-t border-line pt-2">
+      <ul aria-label={t("detectorsOf", { river: river.display_name })} tabIndex={0} className="mt-3 flex max-h-40 flex-col gap-1 overflow-y-auto border-t border-line pt-2">
         {dets.length === 0 && <li className="text-xs text-fg-muted">{t("noDetectors")}</li>}
         {dets.map((x) => {
           const s = d.overview.detectors.find((y) => y.detector_id === x.id);

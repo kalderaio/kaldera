@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react";
 import type { Scene } from "./api";
 import { ageOf, arrowScale, depthColor, depthRange, groundOf, project, sourceRadius, ticks, type P3, type View } from "./geometry";
 import type { Layers } from "./layers";
+import { StationLabels } from "./StationLabels";
 import { useTextScale } from "./useTextScale";
 import { useTT } from "../shared/condition";
 
@@ -84,7 +85,7 @@ export function Scene3D({ scene, layers, azimuth, tilt, onRotate }: { scene: Sce
     w: 2 * R * scale + 56 + 64,
     h: (2 * R * st + (highest - bottom) * EXAGGERATION * ct) * scale + 34 + 12,
   };
-  const [svgRef, textStyle] = useTextScale(box.w);
+  const [svgRef, textStyle, textScale] = useTextScale(box.w);
 
   const arrow = (from: P3, v: { ve: number; vn: number; vu: number }, kind: "observed" | "modelled", key: string) => {
     const a = p(from);
@@ -207,11 +208,11 @@ export function Scene3D({ scene, layers, azimuth, tilt, onRotate }: { scene: Sce
           <g key={s.code}>
             {layers.modelled && s.modelled && arrow(at, s.modelled, "modelled", `${s.code}-m`)}
             {layers.observed && s.observed && arrow(at, s.observed, "observed", `${s.code}-o`)}
-            <path d={`M${q.x},${q.y - 9}L${q.x + 7},${q.y + 4}L${q.x - 7},${q.y + 4}Z`} fill="var(--c-teal)" stroke="var(--c-surface)" strokeWidth={1.2} />
-            <text x={q.x + 9} y={q.y + 14} className="fill-fg text-[length:var(--vt-fs,12px)] font-medium">{s.code}</text>
+            <path d={`M${q.x},${q.y - 9}L${q.x + 7},${q.y + 4}L${q.x - 7},${q.y + 4}Z`} fill="var(--c-teal)" stroke="var(--c-surface)" strokeWidth={1.2}><title>{s.code}</title></path>
           </g>
         );
       })}
+      <StationLabels at={scene.stations.map((s) => ({ code: s.code, ...p({ e: s.e_m, n: s.n_m, z: s.elevation_m }) }))} box={box} scale={textScale} />
       <Compass azimuth={azimuth} x={box.x + box.w - 30} y={box.y + 34} label={t("vNorth")} />
     </svg>
   );

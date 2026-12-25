@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useT } from "@kalderaio/app-sdk";
 import { useAuditPage } from "@kalderaio/sdk";
-import { Container, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager } from "@kalderaio/ui";
+import { Container, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select } from "@kalderaio/ui";
 import { accessMessages } from "./messages";
 import { AuditTable } from "./AuditTable";
 import { Requires } from "./shared";
@@ -52,25 +52,11 @@ function AuditLog() {
       <div className="flex flex-wrap items-end gap-4 border-b border-line p-4">
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-fg">{t("filterActor")}</span>
-          <select className={inputClass} value={actor} onChange={(e) => filter(() => setActor(e.target.value))}>
-            <option value="">{t("anyActor")}</option>
-            {actors.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+          <Select value={actor} onChange={(e) => filter(() => setActor(e.target.value))} options={[{ value: "", label: t("anyActor") }, ...actors.map((a) => ({ value: a, label: a }))]} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-fg">{t("filterAction")}</span>
-          <select className={inputClass} value={action} onChange={(e) => filter(() => setAction(e.target.value))}>
-            <option value="">{t("anyAction")}</option>
-            {actions.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+          <Select value={action} onChange={(e) => filter(() => setAction(e.target.value))} options={[{ value: "", label: t("anyAction") }, ...actions.map((a) => ({ value: a, label: a }))]} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-fg">{t("filterWhen")}</span>

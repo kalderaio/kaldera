@@ -15,7 +15,7 @@ import {
   type Poll,
 } from "@kalderaio/sdk";
 import { hasGeo, siteLabel, useNetwork, type NetworkDocument } from "@kalderaio/registry";
-import { ageSeconds, ageText, Container, ErrorState, type Freshness, GeoMap, Loading, type MapLink, type MapPoint, PageHeader, PipelineStrip, shortDuration, Sparkline, StatusBadge, StatusLegend, Table, TableFooter, Td, Th, Timeline, useNow, Verdict } from "@kalderaio/ui";
+import { ageSeconds, ageText, Container, ErrorState, type Freshness, GeoMap, ListFilter, Loading, type MapLink, type MapPoint, PageHeader, Pager, PipelineStrip, shortDuration, Sparkline, StatusBadge, StatusLegend, Table, Td, textMatches, Th, Timeline, useNow, usePaged, Verdict } from "@kalderaio/ui";
 import { overviewMessages } from "./messages";
 import { incidentSpans, LAYER_APP, layerStates, siteStates, stationStates, verdict, type LayerId, type StationState } from "./situation";
 
@@ -258,8 +258,10 @@ function StationList({ stations }: { stations: StationState[] }) {
   const t = useT(overviewMessages);
   const order: Freshness[] = ["stopped", "unknown", "late", "ok"];
   const rows = [...stations].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || a.key.localeCompare(b.key));
+  const [query, setQuery] = useState("");
+  const { rows: shown, pager } = usePaged(rows.filter((s) => textMatches(query, `${s.key} ${s.rootCause ?? ""}`)), query);
   return (
-    <Container title={t("stations")} description={t("stationsDescription")} flush>
+    <Container title={t("stations")} description={t("stationsDescription")} actions={<ListFilter count={rows.length} value={query} onChange={setQuery} />} flush>
       <Table label={t("stations")}>
         <thead>
           <tr>
@@ -271,7 +273,7 @@ function StationList({ stations }: { stations: StationState[] }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((s) => (
+          {shown.map((s) => (
             <tr key={s.key}>
               <Td>
                 <Link to={`/stations/${encodeURIComponent(s.station)}`} className="font-mono font-medium text-link hover:underline">
@@ -288,7 +290,7 @@ function StationList({ stations }: { stations: StationState[] }) {
           ))}
         </tbody>
       </Table>
-      <TableFooter shown={rows.length} total={rows.length} noun={t("stationsNoun")} />
+      <Pager {...pager} noun={t("stationsNoun")} />
     </Container>
   );
 }

@@ -16,6 +16,7 @@ from obspy import Trace
 
 from . import __doc__ as package_doc
 from .events import post_all, to_event
+from .swarm import Notifier
 from .volcanoes import VolcanoDetectors
 
 
@@ -39,6 +40,9 @@ def main() -> None:
     leader = from_env().start()
     settings.start()
     serve_health(os.environ.get("DETECTOR_HTTP", ":8109"), lambda: not dets.plans or time.time() - dets.last_data < 60)
+
+    if os.environ.get("KALDERA_ALARMS_URL"):
+        Notifier(client, lambda: dets.notices(settings.all()), leader.is_leader).start()
 
     def on_trace(tr: Trace) -> None:
         for vid, ev in dets.feed(tr):

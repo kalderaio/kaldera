@@ -4,7 +4,7 @@ import { Archive, Ban, Film, Image, Pencil, Plus, RotateCcw, Star, Trash2 } from
 import { useNotify } from "@kalderaio/app-sdk";
 import { useNetwork } from "@kalderaio/registry";
 import { useMediaStreams, usePlatformPermissions, type MediaStream } from "@kalderaio/sdk";
-import { Badge, Button, Checkbox, Container, ErrorState, Field, FieldError, IconButton, Input, Loading, PageHeader, SegmentedControl, Select, Toggle, buttonClass } from "@kalderaio/ui";
+import { Badge, Button, buttonClass, Checkbox, Container, ErrorState, Field, FieldError, IconButton, Input, Loading, MultiSelect, PageHeader, SegmentedControl, Select, Toggle } from "@kalderaio/ui";
 import { cameraName } from "../model";
 import { fmt } from "../text";
 import { DELETION_STATES, SEVERITIES, useBuffers, useCancelDeletion, useDeletions, useResetOverride, useRetention, useRules, useSaveOverride, useSaveRules, type ClassPolicy, type DeletionState, type Override, type RetentionDefaults, type Rule } from "./api";
@@ -401,17 +401,14 @@ function RuleCard({
         </Field>
       </div>
       <div className="mt-3">
-        <p className="mb-1 text-xs font-medium text-fg" id={`${r.id}-cams`}>
+        <p aria-hidden className="mb-1 text-xs font-medium text-fg">
           {t("ruleCameras")}
         </p>
-        <div role="group" aria-labelledby={`${r.id}-cams`} className="flex flex-wrap gap-x-4 gap-y-1">
-          {cameras.map((c) => (
-            <Checkbox key={c.sid} checked={r.sids.includes(c.sid)} onChange={(on) => set({ ...r, sids: on ? [...r.sids, c.sid] : r.sids.filter((s) => s !== c.sid) })}>
-              {c.name}
-            </Checkbox>
-          ))}
-          {cameras.length === 0 && <span className="text-xs text-fg-muted">{t("noVideoCameras")}</span>}
-        </div>
+        {cameras.length ? (
+          <MultiSelect label={t("ruleCameras")} options={cameras.map((c) => ({ value: c.sid, label: c.name }))} value={r.sids} onChange={(sids) => set({ ...r, sids })} aria-describedby={err("cameras") ? `${r.id}-cams-error` : undefined} />
+        ) : (
+          <span className="text-xs text-fg-muted">{t("noVideoCameras")}</span>
+        )}
         {err("cameras") && <FieldError id={`${r.id}-cams-error`}>{err("cameras")}</FieldError>}
       </div>
       <div className="mt-3">

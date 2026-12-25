@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { formatBytes, useT } from "@kalderaio/app-sdk";
 import { parseSid } from "@kalderaio/sdk";
 import { hasGeo, useNetwork } from "@kalderaio/registry";
-import { ageSeconds, ageText, BatteryGlyph, Container, type Freshness, GeoMap, Loading, type MapPoint, PageHeader, shortDuration, Sparkline, StatusGlyph, StatusLegend, Verdict } from "@kalderaio/ui";
+import { ageSeconds, ageText, BatteryGlyph, Container, type Freshness, GeoMap, ListFilter, Loading, type MapPoint, PageHeader, Pager, shortDuration, Sparkline, StatusGlyph, StatusLegend, textMatches, usePaged, Verdict } from "@kalderaio/ui";
 import { stationsMessages } from "./messages";
 import { batteryState, verdict, type Sample, type StationView } from "./model";
 import { flagKind } from "./flags";
@@ -15,6 +16,12 @@ export function Stations() {
   const { views, now, pending, agentHistory } = useStationViews();
   const net = useNetwork();
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const order = ["stopped", "late", "unknown", "ok"];
+  const tiles = views
+    .filter((x) => textMatches(query, `${x.code} ${x.site?.display_name ?? ""}`))
+    .sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state) || a.code.localeCompare(b.code));
+  const { rows, pager } = usePaged(tiles, query, 24);
   if (pending) return <Loading label={t("loadingStations")} />;
   const v = verdict(views);
   const needs = views.filter((x) => x.state === "stopped").length;
@@ -55,16 +62,15 @@ export function Stations() {
             <p className="text-sm text-fg-muted">{t("noStationsRegistered")}</p>
           )}
         </Container>
-        <Container title={t("tilesTitle")}>
+        <Container title={t("tilesTitle")} actions={<ListFilter count={views.length} value={query} onChange={setQuery} />}>
           <ul className="grid gap-[var(--d-gap-s)] sm:grid-cols-2 2xl:grid-cols-3">
-            {[...views]
-              .sort((a, b) => ["stopped", "late", "unknown", "ok"].indexOf(a.state) - ["stopped", "late", "unknown", "ok"].indexOf(b.state) || a.code.localeCompare(b.code))
-              .map((x) => (
-                <li key={x.code}>
-                  <StationTile view={x} now={now} backlog={agentHistory.get(x.code) ?? []} />
-                </li>
-              ))}
+            {rows.map((x) => (
+              <li key={x.code}>
+                <StationTile view={x} now={now} backlog={agentHistory.get(x.code) ?? []} />
+              </li>
+            ))}
           </ul>
+          {views.length > 24 && <Pager page={pager.page} pageSize={pager.pageSize} total={pager.total} onPage={pager.onPage} noun={t("stations").toLowerCase()} />}
         </Container>
       </div>
     </>

@@ -1,0 +1,19 @@
+# See docs/operations/backups.md. List it before the release component, which pins its image.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - secrets.yaml
+  - network-policy.yaml
+  - cronjobs.yaml
+  - alerts.yaml
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: health }
+      spec:
+        template:
+          spec:
+            containers:
+              - name: health
+                env: [{ name: HEALTH_BACKUP_JOBS, value: app.kubernetes.io/name=backup }]

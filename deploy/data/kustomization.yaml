@@ -4,3 +4,6 @@ resources:
   - namespace.yaml
   - postgres/cluster.yaml
   - clickhouse/clickhouse.yaml
+# components:
+  # Only to restore PostgreSQL, and kept afterwards: docs/operations/backups.md
+  # - postgres/restore

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { MapPin, Waves } from "lucide-react";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, ErrorState, Loading } from "@kalderaio/ui";
+import { Badge, ErrorState, Loading, MultiSelect } from "@kalderaio/ui";
 import { useDr, useGrid, useLocations, usePosts, useRivers, useSummary, useSurface, type Dr, type Grid, type Location, type Post, type River, type Volcano } from "./api";
 import { Legend, lineSwatch, SurfaceMap, TimeLines, type Line } from "./charts";
 import { AslPage, clock, num, Panel, Tile } from "./frame";
@@ -268,8 +268,13 @@ function DrCharts({ dr, start, end, alarm, marker }: { dr: Dr; start: number; en
   const [wave, setWave] = useState<"surface" | "body">(dr.wave);
   const key = wave === "surface" ? "surface_cm2" : "body_cm2";
   const sec = (iso: string[]) => iso.map((s) => Date.parse(s) / 1000);
+  const [chosen, setChosen] = useState<string[] | null>(null);
+  const many = dr.stations.length > STATION_COLOURS.length;
+  const peak = (s: Dr["stations"][number]) => extent(s[key])?.hi ?? 0;
+  const named = !many ? dr.stations.map((s) => s.station) : (chosen ?? [...dr.stations].sort((a, b) => peak(b) - peak(a)).slice(0, 4).map((s) => s.station));
+  const colourOf = (station: string) => STATION_COLOURS[named.indexOf(station)];
   const lines: Line[] = [
-    ...dr.stations.map((s, i): Line => ({ id: s.station, label: s.station, color: STATION_COLOURS[i % STATION_COLOURS.length]!, t: sec(s.t), v: s[key], width: 1 })),
+    ...[...dr.stations].sort((a, b) => Number(named.includes(a.station)) - Number(named.includes(b.station))).map((s): Line => ({ id: s.station, label: s.station, color: colourOf(s.station) ?? "var(--c-line)", t: sec(s.t), v: s[key], width: 1 })),
     { id: "network", label: t("drNetwork"), color: "var(--c-fg)", t: sec(dr.network.t), v: dr.network[key], width: 2.5 },
   ];
   const net = extent(dr.network[key]);
@@ -287,7 +292,13 @@ function DrCharts({ dr, start, end, alarm, marker }: { dr: Dr; start: number; en
             </button>
           ))}
         </div>
-        <Legend items={lines.map((l) => ({ label: l.label, swatch: lineSwatch(l.color, l.width) }))} />
+        {many && <MultiSelect label={t("drStations")} fieldSize="xs" width="auto" options={dr.stations.map((s) => ({ value: s.station, label: s.station, color: colourOf(s.station) }))} value={named} onChange={setChosen} max={STATION_COLOURS.length} />}
+        <Legend
+          items={[
+            ...lines.filter((l) => l.id === "network" || named.includes(l.id)).map((l) => ({ label: l.label, swatch: lineSwatch(l.color, l.width) })),
+            ...(many ? [{ label: t("drOthers", { count: dr.stations.length - named.length }), swatch: lineSwatch("var(--c-line)", 1) }] : []),
+          ]}
+        />
       </div>
       <TimeLines
         label={t("drChart", { wave: t(`wave_${wave}`) })}

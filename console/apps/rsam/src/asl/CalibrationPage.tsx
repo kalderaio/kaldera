@@ -43,7 +43,7 @@ function Calibrations({ volcano }: { volcano: Volcano }) {
           ) : list.data.length === 0 ? (
             <p className="text-sm text-fg-muted">{t("calNone")}</p>
           ) : (
-            <ul className="grid gap-1">
+            <ul className="grid max-h-80 gap-1 overflow-y-auto">
               {list.data.map((c) => (
                 <li key={c.id}>
                   <button
@@ -218,40 +218,42 @@ function FactorChart({ cal, current }: { cal: Calibration; current: Record<strin
   const L = 80;
   const R = 12;
   const rowH = 22;
-  const H = rows.length * rowH + 26;
+  const H = rows.length * rowH + 4;
   const x = (v: number) => L + ((Math.log10(v) - lo) / (hi - lo)) * (W - L - R);
   const ticks = [0.25, 0.5, 1, 2, 4, 8].filter((v) => Math.log10(v) >= lo && Math.log10(v) <= hi);
   const summary = rows.map(([st, f]) => t("factorRow", { station: st, factor: num(f.factor, 2), previous: num(cal.previous[st] ?? 1, 2) })).join("; ");
   return (
     <figure className="m-0">
       <figcaption className="mb-1 text-xs font-medium text-fg-muted">{t("factorChart")}</figcaption>
-      <svg role="img" aria-label={`${t("factorChart")}. ${summary}`} viewBox={`0 0 ${W} ${H}`} className="block w-full max-w-3xl">
-        {ticks.map((v) => (
-          <g key={v}>
-            <line x1={x(v)} x2={x(v)} y1={0} y2={H - 18} stroke={v === 1 ? "var(--c-fg-muted)" : "var(--c-line)"} />
-            <text x={x(v)} y={H - 4} textAnchor="middle" fontSize={12} fill="var(--c-fg-muted)">
-              {v}
-            </text>
-          </g>
-        ))}
-        {rows.map(([st, f], i) => {
-          const y = i * rowH + rowH / 2;
-          const s = 10 ** f.scatter_log10;
-          const prev = cal.previous[st] ?? 1;
-          return (
-            <g key={st}>
-              <text x={L - 6} y={y + 4} textAnchor="end" fontSize={12} fill="var(--c-fg)">
-                {st}
-              </text>
-              <line x1={x(prev)} x2={x(f.factor)} y1={y} y2={y} stroke="var(--c-fg-subtle)" strokeDasharray="2 2" />
-              <rect x={x(f.factor / s)} y={y - 4} width={Math.max(1, x(f.factor * s) - x(f.factor / s))} height={8} rx={2} fill="var(--c-accent)" fillOpacity={0.25} />
-              <circle cx={x(prev)} cy={y} r={4.5} fill="var(--c-surface)" stroke="var(--c-fg-muted)" strokeWidth={1.5} />
-              {current[st] !== undefined && Math.abs((current[st] ?? 1) - prev) > 1e-6 && <path d={`M${x(current[st]!) - 4},${y - 4} l8,8 m0,-8 l-8,8`} stroke="var(--c-warn)" strokeWidth={1.5} />}
-              <circle cx={x(f.factor)} cy={y} r={5} fill="var(--c-accent)" />
-            </g>
-          );
-        })}
-      </svg>
+      <div role="group" tabIndex={0} aria-label={t("factorChart")} className="max-h-[60dvh] max-w-3xl overflow-y-auto">
+        <svg role="img" aria-label={`${t("factorChart")}. ${summary}`} viewBox={`0 0 ${W} ${H}`} className="block w-full">
+          {ticks.map((v) => (
+            <line key={v} x1={x(v)} x2={x(v)} y1={0} y2={H} stroke={v === 1 ? "var(--c-fg-muted)" : "var(--c-line)"} />
+          ))}
+          {rows.map(([st, f], i) => {
+            const y = i * rowH + rowH / 2;
+            const s = 10 ** f.scatter_log10;
+            const prev = cal.previous[st] ?? 1;
+            return (
+              <g key={st}>
+                <text x={L - 6} y={y + 4} textAnchor="end" fontSize={12} fill="var(--c-fg)">
+                  {st}
+                </text>
+                <line x1={x(prev)} x2={x(f.factor)} y1={y} y2={y} stroke="var(--c-fg-subtle)" strokeDasharray="2 2" />
+                <rect x={x(f.factor / s)} y={y - 4} width={Math.max(1, x(f.factor * s) - x(f.factor / s))} height={8} rx={2} fill="var(--c-accent)" fillOpacity={0.25} />
+                <circle cx={x(prev)} cy={y} r={4.5} fill="var(--c-surface)" stroke="var(--c-fg-muted)" strokeWidth={1.5} />
+                {current[st] !== undefined && Math.abs((current[st] ?? 1) - prev) > 1e-6 && <path d={`M${x(current[st]!) - 4},${y - 4} l8,8 m0,-8 l-8,8`} stroke="var(--c-warn)" strokeWidth={1.5} />}
+                <circle cx={x(f.factor)} cy={y} r={5} fill="var(--c-accent)" />
+              </g>
+            );
+          })}
+        </svg>
+        <svg aria-hidden viewBox={`0 0 ${W} 20`} className="sticky bottom-0 block w-full bg-surface">
+          {ticks.map((v) => (
+            <text key={v} x={x(v)} y={15} textAnchor="middle" fontSize={12} fill="var(--c-fg-muted)">{v}</text>
+          ))}
+        </svg>
+      </div>
       <ul className="mt-1 flex flex-wrap gap-x-[var(--d-gap)] gap-y-1 text-xs text-fg-muted">
         <li className="flex items-center gap-1.5">
           <svg aria-hidden width={12} height={12}>
@@ -286,7 +288,7 @@ function PerEvent({ cal }: { cal: Calibration }) {
   return (
     <details className="rounded-lg border border-line">
       <summary className="cursor-pointer px-[min(0.75rem,var(--d-pad))] py-1.5 text-sm font-medium text-fg">{t("perEventTitle", { used: cal.per_event.filter((e) => e.used).length, n: cal.per_event.length })}</summary>
-      <div className="overflow-x-auto">
+      <div role="group" tabIndex={0} aria-label={t("calEventList")} className="max-h-96 overflow-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-start text-xs text-fg-muted">

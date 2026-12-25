@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/validation.md version 3f24a548f807 -->
+<!-- Translated from ../../seismology/validation.md version 74f73e679d5b -->
 
 # Memeriksa perhitungan ilmiah terhadap ObsPy
 
@@ -125,6 +125,13 @@ pukul 07:02. RSO sudah terpotong oleh swarm dan tidak pernah mencapainya.
   digeser, terbentuk sekitar 530 kelompok secara kebetulan, yang merupakan batas atas; sebelumnya sekitar 1560.
 - Kemiringan ML di bawah 1 belum dapat dijelaskan. Pita 2 sampai 20 Hz maupun membuang aliran yang terpotong tidak
   mengubahnya. ML terbitan memiliki suku jarak, sedangkan ML dari layanan tidak.
+
+### Mengenali awal sebuah swarm
+
+[Pemberitahuan swarm](seismic.md#aplikasi-otomatis) dari detektor menghitung onset mendadak yang tercatat bersama oleh
+stasiun-stasiun. Pada data ini hitungannya 50 sampai 101 per jam selama 16 jam swarm, 33 pada jam sesudahnya, lalu 0
+sampai 12. Pemberitahuan muncul pada 20 dan hilang pada 10. Guguran sintetis menghasilkan 0,02 sampai 0,32 onset per
+kejadian dan tremor 1 sampai 2 Hz 0,73. Ambang ini ditetapkan dari satu swarm ini saja.
 
 ### Cara lain untuk memisahkan swarm
 

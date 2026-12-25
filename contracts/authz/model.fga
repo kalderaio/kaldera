@@ -31,6 +31,8 @@ type platform
     define remote_access_requester: [user, user with valid_until, group#member, group#member with valid_until] or owner
     define log_reader: [user, user with valid_until, service, group#member, group#member with valid_until] or operator
     define writer: [service, device]
+    # Raises and clears conditions in the alarms service, without writing any data.
+    define signaller: [service] or writer
     define downloader: [service, device, device:*] or operator
     define measurer: [service] or owner
     define locator: [service] or owner

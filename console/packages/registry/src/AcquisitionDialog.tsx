@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { format, useT } from "@kalderaio/i18n";
-import { Checkbox, Field, inputClass } from "@kalderaio/ui";
+import { Checkbox, Field, inputClass, Select } from "@kalderaio/ui";
 import { acquisitionPatch, acquisitionProblems, edgeComputers, isLegacyMethod, isPlatformMethod, methodLabel, outputLabel, protocolLabel, acquisitionStateLabel, osLabel, suggestedLinks } from "./acquisition";
 import { createAcquisition, updateAcquisition, useRegistryWrite, type AcquisitionInput } from "./api";
 import { FormDialog } from "./forms";
@@ -157,14 +157,17 @@ export function AcquisitionDialog({
       </fieldset>
 
       <Field label={t("acqHost")} hint={t("acqHostHint")} error={err("acqHostRequired")}>
-        <select className={inputClass} value={host} onChange={(e) => setHost(e.target.value)}>
-          <option value="">{t("acqChooseHost")}</option>
-          {computers.map((c) => (
-            <option key={c.id} value={c.id}>
-              {t("acqHostOption", { tag: c.asset_tag, model: c.model, os: c.os ? osLabel(c.os) : t("osUnknown"), site: c.site_id ? siteLocation(doc, c.site_id) : t("acqNoSite") })}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={host}
+          onChange={(e) => setHost(e.target.value)}
+          options={[
+            { value: "", label: t("acqChooseHost") },
+            ...computers.map((c) => ({
+              value: c.id,
+              label: t("acqHostOption", { tag: c.asset_tag, model: c.model, os: c.os ? osLabel(c.os) : t("osUnknown"), site: c.site_id ? siteLocation(doc, c.site_id) : t("acqNoSite") }),
+            })),
+          ]}
+        />
       </Field>
       {computers.length === 0 && (
         <p className="-mt-3 text-xs text-fg-muted">
@@ -183,14 +186,7 @@ export function AcquisitionDialog({
           </select>
         </Field>
         <Field label={t("acqStation")} hint={legacy ? t("acqStationLegacyHint") : t("acqStationHint")} error={err("acqStationRequired")}>
-          <select className={inputClass} value={station} onChange={(e) => setStation(e.target.value)}>
-            <option value="">{t("acqNoStation")}</option>
-            {stationCodes.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <Select value={station} onChange={(e) => setStation(e.target.value)} options={[{ value: "", label: t("acqNoStation") }, ...stationCodes.map((c) => ({ value: c, label: c }))]} />
         </Field>
         <Field label={t("acqProtocol")}>
           <select className={inputClass} value={protocol} onChange={(e) => setProtocol(e.target.value)}>

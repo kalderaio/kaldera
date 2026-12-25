@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import clsx from "clsx";
 import { Activity, AudioWaveform, PanelRightClose, Trash2, X } from "lucide-react";
 import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Badge, Button, IconButton, inputClass, PanelSection } from "@kalderaio/ui";
+import { Badge, Button, IconButton, inputClass, PanelSection, Select } from "@kalderaio/ui";
 import type { FiBands, PhasePick } from "@kalderaio/wavecharts";
 import { STATUSES, type CatalogEvent, type EventType, type Pick } from "../api";
 import { pickerMessages } from "../messages";
@@ -180,11 +180,12 @@ export function EventPanel({
 
           <label className="block text-sm">
             <span className="type-eyebrow mb-0.5 block">{t("firstStation")}</span>
-            <select className={inputClass} disabled={readOnly} value={draft.firstStation || firstAuto} onChange={(e) => onChange({ firstStation: e.target.value })}>
-              {[...new Set([firstAuto, ...tracks.map((x) => x.sid), draft.firstStation].filter(Boolean))].map((sid) => (
-                <option key={sid} value={sid}>{labelOf(sid)}</option>
-              ))}
-            </select>
+            <Select
+              disabled={readOnly}
+              value={draft.firstStation || firstAuto}
+              onChange={(e) => onChange({ firstStation: e.target.value })}
+              options={[...new Set([firstAuto, ...tracks.map((x) => x.sid), draft.firstStation].filter(Boolean))].map((sid) => ({ value: sid, label: labelOf(sid) }))}
+            />
           </label>
 
           <label className="block text-sm">

@@ -12,6 +12,7 @@ from obspy import Trace
 
 from .network import Detector, Trigger
 from .stalta import Tuning
+from .swarm import SwarmWatch, notices
 
 FALLBACK_S = 60.0  # a station's preferred channel silent this long gives way to its next one
 
@@ -49,6 +50,7 @@ class VolcanoDetectors:
         self.plans: dict[str, Plan] = {}
         self.detectors: dict[str, Detector] = {}
         self.heard: dict[tuple[str, str], tuple[int, float]] = {}  # (volcano, station): channel rank, last data
+        self.watches: dict[str, tuple[object, SwarmWatch]] = {}  # with what it was started for
         self.last_data = 0.0
 
     def apply(self, volcanoes: dict[str, dict[str, Any]]) -> None:
@@ -58,8 +60,13 @@ class VolcanoDetectors:
             for vid, p in new.items():
                 if self.plans.get(vid) != p:
                     self.detectors[vid] = Detector(p.min_stations, p.tuning)
+                # The watch outlives a change of the thresholds, so turning split_ratio on does not restart its day.
+                made_for = (p.stations, p.channels, p.min_stations, p.tuning.band)
+                if vid not in self.watches or self.watches[vid][0] != made_for:
+                    self.watches[vid] = (made_for, SwarmWatch(p.min_stations))
             for vid in set(self.detectors) - set(new):
                 del self.detectors[vid]
+                del self.watches[vid]
             self.plans = new
 
     def select(self) -> str:
@@ -67,6 +74,16 @@ class VolcanoDetectors:
         with self.lock:
             pairs = {(s.replace(".", "_"), c) for p in self.plans.values() for s in p.stations for c in p.channels}
         return ",".join(f"{s}:{c}" for s, c in sorted(pairs))
+
+    def notices(self, volcanoes: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+        """Every volcano's swarm notices, as signals to raise or clear."""
+        out: list[dict[str, Any]] = []
+        with self.lock:
+            for vid, v in sorted(volcanoes.items()):
+                p = self.plans.get(vid)
+                watch = self.watches[vid][1] if p else None
+                out += notices(vid, str(v.get("display_name") or vid), watch, bool(p and p.tuning.split_ratio > 0))
+        return out
 
     def take_lone(self) -> list[tuple[str, list[Trigger]]]:
         """(volcano, triggers) that made no network event since the last call."""
@@ -95,5 +112,6 @@ class VolcanoDetectors:
                 ):
                     det = self.detectors[vid]
                     out += [(vid, ev) for ev in det.feed(tr)]
+                    self.watches[vid][1].add(key, det.onsets, float(s.endtime.timestamp))
                     self.last_data = max(self.last_data, det.last_data)
         return out

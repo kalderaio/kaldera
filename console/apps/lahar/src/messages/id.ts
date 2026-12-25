@@ -241,6 +241,7 @@ export const id: Record<keyof typeof en, string> = {
   idCurveHelp: "Intensitas I = a × durasi^−b, dalam mm/jam.",
   idCurveRow: "Kurva intensitas-durasi",
   idCurveValue: "a {a}, b {b}",
+  gaugesNoun: "penakar hujan",
   compareTitle: "Perbandingan penakar",
   compareDescription: "Semua penakar berdampingan: jumlah hujan, kelengkapan dan celah.",
   compareTable: "Perbandingan penakar",

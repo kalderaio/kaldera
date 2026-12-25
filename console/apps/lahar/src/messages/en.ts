@@ -239,6 +239,7 @@ export const en = {
   idCurveHelp: "Intensity I = a × duration^−b, in mm/h.",
   idCurveRow: "Intensity-duration curve",
   idCurveValue: "a {a}, b {b}",
+  gaugesNoun: "rain gauges",
   compareTitle: "Gauge comparison",
   compareDescription: "Every gauge side by side: rain totals, completeness and gaps.",
   compareTable: "Gauge comparison",

@@ -401,6 +401,7 @@ export const id: Record<keyof typeof en, string> = {
   defWindow: "{from} sampai {to}",
   baselinesLabel: "Perubahan panjang baseline",
   tiltSpark: "Tilt radial di {station}",
+  tiltLabel: "Tilt per stasiun",
   laharTitle: "Hujan dan lahar",
   rainLabel: "Hujan menurut sungai",
   rainItem: "{river}: {mm} mm",

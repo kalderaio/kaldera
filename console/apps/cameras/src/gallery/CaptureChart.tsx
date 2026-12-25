@@ -53,7 +53,7 @@ export function CaptureChart({ streams, from, to, at, onZoom }: { streams: Media
           {shown !== null ? label(shown) : pending ? "" : t("chartTotal", { count: total })}
         </span>
       </figcaption>
-      <div className="flex gap-2">
+      <div className="flex max-h-60 gap-2 overflow-y-auto">
         <ul aria-hidden className="w-24 shrink-0 sm:w-40">
           {m.rows.map((r, i) => (
             <li key={r.sid} className="flex h-3.5 items-center justify-between gap-1 text-xs leading-none text-fg-muted">
@@ -94,7 +94,7 @@ export function CaptureChart({ streams, from, to, at, onZoom }: { streams: Media
               />
             ))}
           </div>
-          <div aria-hidden className="mt-0.5 flex justify-between text-xs tabular-nums text-fg-muted">
+          <div aria-hidden className="sticky bottom-0 mt-0.5 flex justify-between bg-surface text-xs tabular-nums text-fg-muted">
             <span>{fmt.dateTime(from)}</span>
             <span className="max-sm:hidden">{fmt.dateTime((Date.parse(from) + Date.parse(to)) / 2)}</span>
             <span>{fmt.dateTime(to)}</span>

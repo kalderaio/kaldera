@@ -363,7 +363,7 @@ components:
         severity: { $ref: "#/components/schemas/Severity", description: Required to raise. }
         title: { type: string, maxLength: 200, description: Required to raise. }
         detail: { type: string, maxLength: 2000 }
-        source_ref: { type: string, maxLength: 300 }
+        source_ref: { type: string, maxLength: 300, description: "What it is about at the source: a resource's full name, or a console path such as /settings/volcanoes?volcano=x, which the alarm's page links to." }
         subject: { $ref: "#/components/schemas/Subject" }
     InboxItem:
       type: object

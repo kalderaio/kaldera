@@ -207,7 +207,8 @@ describe("forecast pages", () => {
     expect(screen.getByRole("img", { name: /^Coherence from/ })).toBeTruthy();
     expect(await screen.findByRole("img", { name: /events over 91 days/ })).toBeTruthy();
     expect(await screen.findByRole("img", { name: "Radial tilt at ST02, trend 0.42 µrad per day" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "XX.ST01", pressed: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Pairs drawn/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "XX.ST01" }));
     expect(screen.getByRole("img", { name: /with 1 pair drawn$/ })).toBeTruthy();
     expect(screen.getByRole("list", { name: "2 pairs" })).toBeTruthy();
     expect(await screen.findByRole("img", { name: /^Correlations of XX\.ST01-XX\.ST03 over 30 days .* 1 empty, lags up to 30 s$/ })).toBeTruthy();

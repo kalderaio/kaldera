@@ -39,6 +39,7 @@ the Developer app's API pages, built from `contracts/openapi/`.
 | `alarms` | 8119 | The alarm board, routing, the on-call rota and escalation ([alarms.md](../duty/alarms.md)). |
 | `gas` | 8120 | Gas geochemistry: DOAS, MultiGAS, samples and the gas alarm ([gas.md](../measurements/gas.md)). |
 | `assistant` | 8128 | The AI assistant: private conversations answered by a model provider (off by default) through the platform's read routes, with the person's delegated token; streams turns as server-sent events, counts usage against per-person and per-site daily limits, and keeps conversations for the settings' retention. |
+| `backup` | | Command-line copy of buckets, ClickHouse and OpenBao to a second object store, and their restore ([backups.md](../operations/backups.md)). |
 | `inventory` | | Command-line import (SeisComP, StationXML, with a dry-run diff) into the registry's stream inventory, and its export. |
 
 The applications in `services/` are Python: the seismic chain (detector, ML picker, locator on 8102, magnitude,

@@ -98,6 +98,18 @@ STA/LTA's, `method` names both detectors, and an analyst's event is never touche
 separated by `split_ratio` merges only into one that starts within 5 s (2 s for the detector's own). Neither keeps
 state on disk. `--replay START END` runs either over an archived window and prints the events without posting.
 
+**Swarm notices.** The detector suggests when to change `split_ratio`; it never changes it. It counts sudden onsets that the volcano's
+stations share within 3 s, whatever the setting is. The count does not depend on `split_ratio`; a rockfall adds
+little to it, and a burst of tremor about one.
+
+- **Swarm.** With `split_ratio` off, 20 shared onsets in the last hour raise a low-priority alarm that suggests 5. It
+  clears when the hour's count falls to 10 or `split_ratio` is turned on.
+- **Swarm over.** With `split_ratio` on, a day in which no hour had more than 10 raises one that suggests 0.
+
+Both link to the volcano's settings. Who is told, and how, follows the alarm rules. The leader sends the notices to the
+alarms service at `KALDERA_ALARMS_URL`; without that address the detector sends none. The count is kept in memory, so
+it starts again when the detector restarts. The threshold comes from one swarm ([validation](validation.md)).
+
 **Location.** The locator follows `/v1/events/stream?catalogue=*` and locates each event with picks on at least
 three stations and four phases. Methods, each writing its own origin:
 - `nonlinloc-<model>-v<version>`: NonLinLoc in the volcano's layered model (`location.model`), oct-tree search with

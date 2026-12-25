@@ -108,7 +108,7 @@ describe("import", () => {
     const csv = "Nama,Instansi,No HP,Grup\nWulan Pertiwi,Village 1 Office,0812-0000-2001,Village heads\nRina K,DMO,0812-0000-1001,\nNo Phone,,abc,\n";
     fireEvent.change(await screen.findByLabelText("Rows, with the header first"), { target: { value: csv } });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect((await screen.findByRole("combobox", { name: "Field for column No HP" }) as HTMLSelectElement).value).toBe("phone");
+    expect((await screen.findByRole("combobox", { name: "Field for column No HP" })).textContent).toMatch(/phone/i);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(await screen.findByText("Already known as Rina Kusumawati")).toBeTruthy();
     expect(screen.getByText("Phone number not valid")).toBeTruthy();

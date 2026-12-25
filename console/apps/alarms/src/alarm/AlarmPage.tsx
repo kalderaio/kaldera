@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { clsx } from "clsx";
 import { Check, CheckCheck, Clock, MessageSquarePlus, PauseCircle, PlayCircle } from "lucide-react";
 import { formatDateTime, formatRelative } from "@kalderaio/app-sdk";
@@ -41,6 +41,9 @@ function Actions({ alarm: a }: { alarm: Alarm }) {
     </div>
   );
 }
+
+/** Whether a source names a page of this console; "//name" is a resource's full name. */
+const consolePath = (ref: string) => /^\/[^/\\]/.test(ref);
 
 const SHELF_MINUTES = [15, 60, 240, 480, 1440, 4320] as const;
 
@@ -102,6 +105,7 @@ function Detail({ alarm: a }: { alarm: Alarm }) {
           {a.active ? <span className="text-xs font-medium text-bad">{t("conditionActive")}</span> : <span className="text-xs text-ok">{t("conditionClear")}</span>}
         </div>
         {a.detail && <p className="mt-2 whitespace-pre-line pl-2 text-sm text-fg">{a.detail}</p>}
+        {consolePath(a.source_ref) && <Link to={a.source_ref} className="mt-2 ml-2 inline-block text-sm text-link hover:underline">{t("openAbout")}</Link>}
         {a.shelf && a.shelved && (
           <p className="mt-2 ml-2 flex items-center gap-2 rounded-md bg-info-soft px-3 py-2 text-sm text-info">
             <Clock aria-hidden className="size-4 shrink-0" />

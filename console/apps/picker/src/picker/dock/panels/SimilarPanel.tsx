@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { fieldClassXs, PanelSection } from "@kalderaio/ui";
+import { PanelSection, Select } from "@kalderaio/ui";
 import { dataKey, netStaOf } from "@kalderaio/wavecharts";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchEvent, useSimilarEvents, type CatalogEvent } from "../../../api";
@@ -104,11 +104,7 @@ export function SimilarPanel({ ctx }: { ctx: DockContext }) {
       <div className="flex items-center gap-[var(--d-gap-s)] border-b border-line p-[var(--d-pad)] text-xs">
         <label className="flex min-w-0 flex-1 items-center gap-1.5">
           <span className="shrink-0 text-fg-muted">{t("smStream")}</span>
-          <select className={clsx(fieldClassXs, "flex-1")} value={sid ?? ""} onChange={(e) => setChosenSid(e.target.value)}>
-            {choices.map((c) => (
-              <option key={c} value={c}>{c.replace(/^FDSN:/, "").replace(/_+/g, ".")}</option>
-            ))}
-          </select>
+          <Select fieldSize="xs" className="flex-1" value={sid ?? ""} onChange={(e) => setChosenSid(e.target.value)} options={choices.map((c) => ({ value: c, label: c.replace(/^FDSN:/, "").replace(/_+/g, ".") }))} />
         </label>
         {q.data.family && <span className="shrink-0 text-fg-muted">{t("rfFamily", { id: q.data.family })}</span>}
       </div>

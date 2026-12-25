@@ -290,6 +290,7 @@ export const id = {
   impGraphTitle: "Apa yang padam",
   impGraphDescription: "Bagian yang gagal berwarna merah, yang ikut gagal merah, yang kehilangan cadangan kappa",
   showPower: "Tampilkan catu daya",
+  onlyAffected: "Hanya yang terdampak",
   coverageTitle: "Cakupan sebelum dan sesudah",
   coverageDescription: "Kemampuan deteksi dan lokasi dari geometri stasiun, jarak deteksi {km} km",
   coverageBefore: "Saat ini · {km2} km² terlokasi",

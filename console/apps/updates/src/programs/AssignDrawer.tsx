@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { useAssignProgram, type FleetStation, type Program } from "@kalderaio/sdk";
 import { FormDialog } from "@kalderaio/registry";
-import { Button, Field, Flashbar, inputClass, IconButton } from "@kalderaio/ui";
+import { Button, Field, Flashbar, IconButton, inputClass, Select } from "@kalderaio/ui";
 import { CONFIG_MAX_KEYS, configEnvName, validateConfig, versionsForPlatform, type ConfigRow } from "../model";
 import { useUpdatesT } from "../text";
 
@@ -48,14 +48,12 @@ export function AssignDrawer({ program: p, stations, fixed, onClose }: { program
         </p>
       ) : (
         <Field label={t("fieldStation")} hint={candidates.length ? t("fieldStationHint") : t("assignNoCandidates", { program: p.id })}>
-          <select className={inputClass} value={station} required onChange={(e) => setStation(e.target.value)}>
-            <option value="">{t("chooseStation")}</option>
-            {candidates.map((s) => (
-              <option key={s.station_id} value={s.station_id}>
-                {t("stationPlatformOption", { station: s.station_id, platform: s.platform || t("noPlatform") })}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={station}
+            required
+            onChange={(e) => setStation(e.target.value)}
+            options={[{ value: "", label: t("chooseStation") }, ...candidates.map((s) => ({ value: s.station_id, label: t("stationPlatformOption", { station: s.station_id, platform: s.platform || t("noPlatform") }) }))]}
+          />
         </Field>
       )}
 

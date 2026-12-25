@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import { Download } from "lucide-react";
 import { useShell, useT } from "@kalderaio/app-sdk";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { AboutButton, Button, fieldClass, FigureButton, GuideButton, PageHeader, SegmentedControl, Select, useSideNavigationShown, type PageAbout } from "@kalderaio/ui";
+import { AboutButton, Button, fieldClass, FigureButton, GuideButton, MultiSelect, type PageAbout, PageHeader, SegmentedControl, Select, useSideNavigationShown } from "@kalderaio/ui";
 import { REFERENCE_GLOBAL, type Station } from "../api/schemas";
 import { PRESETS, type Preset } from "../model/range";
 import { deformationMessages } from "../messages";
@@ -176,36 +176,11 @@ export function ReferenceControl({ stations }: { stations: Station[] }) {
 }
 
 /** Station toggles for comparing: at most `max` on at once, each in its fixed colour. */
-export function StationToggles({ label, stations, selected, onChange, max, colorOf }: { label: string; stations: string[]; selected: string[]; onChange: (s: string[]) => void; max: number; colorOf?: (s: string) => string | undefined }) {
-  const t = useDT();
-  const id = useId();
+export function StationPicker({ label, stations, selected, onChange, max, colorOf }: { label: string; stations: string[]; selected: string[]; onChange: (s: string[]) => void; max: number; colorOf?: (s: string) => string | undefined }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <span id={id} className="text-xs font-medium text-fg">{label}</span>
-      <div role="group" aria-labelledby={id} className="flex flex-wrap gap-1.5">
-        {stations.map((s) => {
-          const on = selected.includes(s);
-          const full = !on && selected.length >= max;
-          const color = colorOf?.(s);
-          return (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={on}
-              aria-disabled={full || undefined}
-              title={full ? t("compareMax", { count: max }) : undefined}
-              onClick={() => {
-                if (full) return;
-                onChange(on ? (selected.length > 1 ? selected.filter((x) => x !== s) : selected) : [...selected, s]);
-              }}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-[min(0.75rem,var(--d-pad))] text-sm focus-visible:outline-2 focus-visible:outline-accent ${on ? "border-accent bg-accent-soft font-semibold text-fg" : "border-line text-fg-muted hover:bg-surface-2"} ${full ? "opacity-50" : ""}`}
-            >
-              {on && color && <span aria-hidden className="inline-block size-2.5 rounded-full" style={{ background: color }} />}
-              {s}
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex w-56 min-w-0 flex-col gap-1.5">
+      <span aria-hidden className="text-xs font-medium text-fg">{label}</span>
+      <MultiSelect label={label} options={stations.map((s) => ({ value: s, label: s, color: colorOf?.(s) }))} value={selected} onChange={onChange} max={max} min={1} />
     </div>
   );
 }

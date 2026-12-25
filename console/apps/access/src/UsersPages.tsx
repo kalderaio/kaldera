@@ -52,14 +52,7 @@ function UsersList() {
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-fg">{t("groupFilter")}</span>
-          <select className={inputClass} value={group} onChange={(e) => setGroup(e.target.value)}>
-            <option value="">{t("groupAll")}</option>
-            {(groups.data ?? []).map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.display_name || g.id}
-              </option>
-            ))}
-          </select>
+          <Select value={group} onChange={(e) => setGroup(e.target.value)} options={[{ value: "", label: t("groupAll") }, ...(groups.data ?? []).map((g) => ({ value: g.id, label: g.display_name || g.id }))]} />
         </label>
         <p role="status" className="text-sm text-fg-muted">
           {`${formatNumber(rows.length)} / ${formatNumber(list.length)}`}

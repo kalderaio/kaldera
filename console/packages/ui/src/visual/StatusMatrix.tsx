@@ -1,7 +1,9 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { format } from "@kalderaio/i18n";
 import type { Freshness } from "../freshness";
+import { ListFilter, SEARCH_FROM, textMatches } from "../pick";
 import { uiMessages } from "../messages";
+import { Checkbox } from "../forms";
 import { StatusGlyph } from "./status";
 
 export type FlagSeverity = "fault" | "warning" | "info";
@@ -42,7 +44,7 @@ export type MatrixCell = {
 export function StatusMatrix({
   label,
   rowHeader,
-  rows,
+  rows: all,
   columns,
   cell,
   emptyLabel,
@@ -59,6 +61,13 @@ export function StatusMatrix({
   const grid = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<[number, number]>([0, 0]);
   const [detail, setDetail] = useState("");
+  const [query, setQuery] = useState("");
+  const [problems, setProblems] = useState(false);
+  const wrong = (row: string) => columns.some((c) => {
+    const m = cell(row, c.key);
+    return !!m && (m.flagged || m.note === "fault" || m.note === "warning" || m.parts.some((p) => p.status !== "ok"));
+  });
+  const rows = all.filter((r) => textMatches(query, `${r.label} ${r.sublabel ?? ""}`) && (!problems || wrong(r.key)));
   const [r0, c0] = [Math.min(active[0], rows.length - 1), Math.min(active[1], columns.length - 1)];
 
   const focusCell = (r: number, c: number) => {
@@ -90,7 +99,16 @@ export function StatusMatrix({
 
   return (
     <div>
-      <div className="relative overflow-x-auto">
+      {all.length > SEARCH_FROM && (
+        <div className="mb-2 flex flex-wrap items-center gap-[var(--d-gap-s)]">
+          <ListFilter count={all.length} value={query} onChange={setQuery} />
+          <Checkbox size="xs" checked={problems} onChange={setProblems}>
+            {format(uiMessages, "matrixProblems")}
+          </Checkbox>
+          <span role="status" className="text-xs tabular-nums text-fg-muted">{format(uiMessages, "pickCount", { count: rows.length, total: all.length })}</span>
+        </div>
+      )}
+      <div className="relative max-h-[70dvh] scroll-pt-8 overflow-auto">
         <div
           ref={grid}
           role="grid"
@@ -101,7 +119,7 @@ export function StatusMatrix({
           className="inline-grid min-w-full gap-px text-xs"
           style={{ gridTemplateColumns: `minmax(7rem, max-content) repeat(${columns.length}, minmax(2.25rem, max-content))` }}
         >
-          <div role="row" aria-rowindex={1} className="col-span-full grid grid-cols-subgrid">
+          <div role="row" aria-rowindex={1} className="sticky top-0 z-20 col-span-full grid grid-cols-subgrid bg-surface">
             <span role="columnheader" aria-colindex={1} className="sticky start-0 bg-surface px-2 py-1 text-start font-medium text-fg-muted">
               {rowHeader}
             </span>
@@ -113,7 +131,7 @@ export function StatusMatrix({
           </div>
           {rows.map((row, ri) => (
             <div key={row.key} role="row" aria-rowindex={ri + 2} className="col-span-full grid grid-cols-subgrid">
-              <span role="rowheader" aria-colindex={1} className="sticky start-0 flex items-baseline gap-2 bg-surface px-2 py-0.5" title={row.sublabel}>
+              <span role="rowheader" aria-colindex={1} className="sticky start-0 z-10 flex items-baseline gap-2 bg-surface px-2 py-0.5" title={row.sublabel}>
                 <span className="font-mono font-medium text-fg">{row.label}</span>
                 {row.sublabel && <span className="truncate text-fg-muted">{row.sublabel}</span>}
               </span>

@@ -326,7 +326,7 @@ EOF
     start classifier KALDERA_TOKEN=dev-app-classifier-000000000010 KALDERA_FDSN_URL=http://localhost:8088 \
       KALDERA_EVENTS_URL=http://localhost:8099 CLASSIFIER_HTTP=127.0.0.1:8106 CLASSIFIER_IAM_URL=http://localhost:8091 "$SCI_PYTHON" services/classifier/app.py
     start detector DETECTOR_HTTP=127.0.0.1:8109 KALDERA_TOKEN=dev-app-detector-00000000000007 KALDERA_FDSN_URL=http://localhost:8088 \
-      KALDERA_EVENTS_URL=http://localhost:8099 KALDERA_HEALTH_URL=http://localhost:8095 DETECTOR_SEEDLINK=127.0.0.1:18000 "$SCI_PYTHON" services/detector/app.py
+      KALDERA_EVENTS_URL=http://localhost:8099 KALDERA_HEALTH_URL=http://localhost:8095 KALDERA_ALARMS_URL=http://localhost:8119 DETECTOR_SEEDLINK=127.0.0.1:18000 "$SCI_PYTHON" services/detector/app.py
     # Hypocentres from the picks: NonLinLoc in the layered model (make location-tools builds it); an analyst's trial
     # locations and the console's relocation runs on :8102.
     [[ -x $BIN/location-tools/NLLoc ]] || echo "locator: NonLinLoc not built (make location-tools): events will not be located"

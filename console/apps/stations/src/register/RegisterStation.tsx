@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useT } from "@kalderaio/app-sdk";
 import { ApiError, useChangeBindings, useIssueServiceToken, useServiceTokens } from "@kalderaio/sdk";
-import { Button, Dialog, ErrorState, Field, inputClass, OneTimeSecret } from "@kalderaio/ui";
+import { Button, Dialog, ErrorState, Field, inputClass, OneTimeSecret, Select } from "@kalderaio/ui";
 import { createSite, isRetired, stationResource, useNetwork, useRegistryWrite } from "@kalderaio/registry";
 import { stationsMessages } from "../messages";
 import { agentSettings, stationsNeedingToken } from "./model";
@@ -123,15 +123,11 @@ export function RegisterStation({ open, onClose }: { open: boolean; onClose: () 
             </fieldset>
             {mode === "existing" ? (
               <Field label={t("regStation")} hint={t("regExistingHint")}>
-                <select className={inputClass} value={code} onChange={(e) => setCode(e.target.value)}>
-                  <option value="">{t("regChoose")}</option>
-                  {candidates.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.code} · {c.name}
-                      {c.hasToken ? ` (${t("regHasToken")})` : ""}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  options={[{ value: "", label: t("regChoose") }, ...candidates.map((c) => ({ value: c.code, label: `${c.code} · ${c.name}${c.hasToken ? ` (${t("regHasToken")})` : ""}` }))]}
+                />
               </Field>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">

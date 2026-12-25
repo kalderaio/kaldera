@@ -42,7 +42,8 @@ describe("ASL settings", () => {
         <Host />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Leave out XX.B" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Stations: XX.A, XX.B, XX.C/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "XX.B" }));
     expect((last.asl as Asl).stations).toEqual(["XX.A", "XX.C"]);
     expect((last.asl as Asl).site_factors).toEqual({ "XX.A": 1.5 });
     expect(screen.getByRole("img", { name: /101 by 101 nodes/ })).toBeTruthy();

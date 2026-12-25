@@ -294,6 +294,105 @@ def test_bursts_do_not_depend_on_the_record_length() -> None:
     assert np.array_equal(whole, bursts(100)) and np.array_equal(whole, bursts(37))
 
 
+def test_sudden_onsets_are_earthquakes_and_not_rockfalls() -> None:
+    def onsets(x: np.ndarray, size: int) -> list[float]:
+        ch = detector.Channel(RATE)  # split_ratio is off: the watch looks all the same
+        ch.mean = 5000.0
+        out: list[float] = []
+        for k in range(0, len(x), size):
+            ch.feed(float((T0 + k / RATE).timestamp), x[k : k + size])
+            out += ch.onsets
+        return out
+
+    quakes = noise(15000, 3)
+    burst(quakes, 60, 40, 3000, 1)
+    burst(quakes, 72, 40, 9000, 1)  # in the first one's coda
+    found = onsets(quakes, 412)
+    assert np.allclose(np.array(found) - T0.timestamp, [60, 72], atol=0.5)
+    assert np.allclose(found, onsets(quakes, 100))
+    slow = noise(15000, 4)
+    rockfall(slow, 60, 70, 3000, 5)
+    assert onsets(slow, 412) == []
+
+
+def watched(gap_s: float, hours: float, stations: int = 3, start: float = 0.0) -> detector.SwarmWatch:
+    w = detector.SwarmWatch(3)
+    feed_watch(w, gap_s, hours, stations, start)
+    return w
+
+
+def feed_watch(w: detector.SwarmWatch, gap_s: float, hours: float, stations: int, start: float) -> None:
+    """An onset every gap_s on so many stations, 0.5 s apart, in records of 10 s."""
+    for now in np.arange(start + 10, start + hours * 3600 + 1, 10.0):
+        for k in range(stations):
+            w.add(
+                f"XX.ST{k}", [float(t) for t in np.arange(now - 10, now) + 0.5 * k if (t - 0.5 * k) % gap_s == 0], now
+            )
+
+
+def test_a_swarm_is_noticed_and_its_end() -> None:
+    assert watched(120, 1).swarm(False) is True  # 30 an hour
+    assert watched(120, 1).swarm(True) is False  # separated already
+    assert watched(120, 1.1, stations=2).swarm(False) is False  # not shared by enough stations
+    assert watched(240, 1.1).swarm(False) is None  # 15 an hour: as it was
+    quiet = watched(1200, 0.5)
+    assert quiet.swarm(False) is None  # half an hour after a restart says nothing yet
+    feed_watch(quiet, 1200, 1, 3, 1800)
+    assert quiet.swarm(False) is False
+
+    w = watched(120, 2)
+    feed_watch(w, 1200, 23, 3, 7200)
+    assert not w.over(True)  # the swarm is still within the day
+    feed_watch(w, 1200, 3, 3, 25 * 3600)
+    assert w.over(True) and not w.over(False)
+
+
+class FakeSignals:
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, str]] = []
+        self.away = False
+
+    def signal(self, body: dict[str, Any]) -> dict[str, Any] | None:
+        if self.away:
+            raise OSError("away")
+        self.sent.append((body["key"], body["state"]))
+        return None
+
+
+def test_notices_are_sent_when_they_change() -> None:
+    def settings(split: float, enabled: bool = True) -> dict[str, dict[str, Any]]:
+        d = {"enabled": enabled, "split_ratio": split}
+        return {"v": {"display_name": "Volcano 1", "stations": ["XX.A", "XX.B", "XX.C"], "detector": d}}
+
+    dets = detector.VolcanoDetectors()
+    now = settings(0)
+    dets.apply(now)
+    feed_watch(dets.watches["v"][1], 120, 1, 3, 0)
+    signals, leader = FakeSignals(), FakeLeader(True)
+    n = detector.Notifier(signals, lambda: dets.notices(now), leader.is_leader)
+    swarm, over = "detector.swarm:v", "detector.swarm-over:v"
+    signals.away = True
+    n.send(0)
+    signals.away = False
+    n.send(30)
+    n.send(60)
+    assert signals.sent == [(swarm, "raise"), (over, "clear")]
+    n.send(700)
+    assert signals.sent[2:] == [(swarm, "raise")]  # still seen
+    raised = dets.notices(now)[0]
+    assert raised["severity"] == "low" and raised["source_ref"] == "/settings/volcanoes?volcano=v"
+    assert raised["title"].startswith("Volcano 1: ") and raised["detail"].startswith("29 sudden onsets")
+
+    now = settings(5)  # someone follows the advice; the watch goes on
+    dets.apply(now)
+    assert dets.watches["v"][1].last_hour() == 29
+    n.send(730)
+    assert signals.sent[3:] == [(swarm, "clear")]
+    now = settings(0, enabled=False)
+    dets.apply(now)
+    assert [b["state"] for b in dets.notices(now)] == ["clear", "clear"]
+
+
 def mixed(channel: str) -> detector.VolcanoDetectors:
     dets = detector.VolcanoDetectors()
     dets.apply({"v1": {"stations": ["XX.ST01", "XX.ST02"], "detector": {"enabled": True, "channel": channel}}})

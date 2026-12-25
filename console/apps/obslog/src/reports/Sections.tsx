@@ -141,7 +141,7 @@ export function SeismicSection({ s }: { s: Snapshot }) {
         {s.rsam.status === "ok" && s.rsam.stations.length > 0 && (
           <div className="mt-4">
             <h3 className="mb-1 text-sm font-semibold text-fg">{t("rsamTitle")}</h3>
-            <ul className="flex flex-col gap-1">
+            <ul tabIndex={0} aria-label={t("rsamTitle")} className="flex max-h-80 flex-col gap-1 overflow-y-auto print:max-h-none print:overflow-visible">
               {s.rsam.stations.map((st) => (
                 <li key={st.station} className="flex items-center gap-3 text-sm">
                   <span className="w-20 shrink-0 font-medium">{st.station}</span>
@@ -187,7 +187,7 @@ export function DeformationSection({ s, tz }: { s: Snapshot; tz: string }) {
               </ul>
             )}
             {d.tilt.length > 0 && (
-              <ul className="mt-3 flex flex-col gap-1">
+              <ul tabIndex={0} aria-label={t("tiltLabel")} className="mt-3 flex max-h-80 flex-col gap-1 overflow-y-auto print:max-h-none print:overflow-visible">
                 {d.tilt.map((x) => (
                   <li key={x.station} className="flex items-center gap-3 text-sm">
                     <span className="w-20 shrink-0 font-medium">{x.station}</span>

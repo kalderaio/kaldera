@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { ChevronLeft, ChevronRight, Crosshair, Film } from "lucide-react";
 import { useT } from "@kalderaio/app-sdk";
 import { uniqueSegments, useMediaPages, useMediaStreams, type Segment } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, fieldClassXs, IconButton, Loading, useNow } from "@kalderaio/ui";
+import { EmptyState, ErrorState, IconButton, Loading, Select, useNow } from "@kalderaio/ui";
 import { pickerMessages } from "../../../messages";
 import { formatDuration, localTime } from "../../../shared/util";
 import { galleryStreams, stillName } from "../cameras";
@@ -53,13 +53,7 @@ export function GalleryPanel({ ctx }: { ctx: DockContext }) {
   return (
     <div className="flex h-full min-h-0 flex-col gap-[var(--d-gap-s)] p-[var(--d-pad)]">
       <div className="flex items-center gap-2">
-        <select aria-label={t("dockCamera")} className={clsx(fieldClassXs, "flex-1")} value={stream.sid} onChange={(e) => ctx.setSettings({ dockStream: e.target.value })}>
-          {list.map((s) => (
-            <option key={s.sid} value={s.sid}>
-              {s.station} · {stillName(s)}
-            </option>
-          ))}
-        </select>
+        <Select fieldSize="xs" aria-label={t("dockCamera")} className="flex-1" value={stream.sid} onChange={(e) => ctx.setSettings({ dockStream: e.target.value })} options={list.map((s) => ({ value: s.sid, label: `${s.station} · ${stillName(s)}` }))} />
       </div>
       <p className="text-xs text-fg-muted">
         {range.linked && ctx.focus

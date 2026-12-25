@@ -9,6 +9,7 @@ images:
   - { name: asl, digest: "", inputs: "", built_in: "0.1.0", carried: false }
   - { name: assistant, digest: "", inputs: "", built_in: "0.1.0", carried: false }
   - { name: aviation, digest: "", inputs: "", built_in: "0.1.0", carried: false }
+  - { name: backup, digest: "", inputs: "", built_in: "0.1.0", carried: false }
   - { name: broadcast, digest: "", inputs: "", built_in: "0.1.0", carried: false }
   - { name: classifier, digest: "", inputs: "", built_in: "0.1.0", carried: false }
   - { name: console, digest: "", inputs: "", built_in: "0.1.0", carried: false }

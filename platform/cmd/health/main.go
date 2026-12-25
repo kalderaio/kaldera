@@ -52,6 +52,8 @@
 //	KAFKA_BROKERS     optional; enables /v1/streams, refreshed every STREAMS_INTERVAL (default 15s); KAFKA_TLS_* as
 //	                  in internal/kafkaconn. Kafka being down does not make this service unready: it reports it.
 //	                  Consumer groups too far behind (rules "kafka_lag") become incidents in the streams layer.
+//	HEALTH_BACKUP_JOBS  optional: the label selector of the backup CronJobs in POD_NAMESPACE; one that failed or has
+//	                  not succeeded for its kaldera.io/max-age is an incident
 //	STORAGE_INTERVAL  default 5m; CLICKHOUSE_* and STORAGE_POSTGRES_URL are optional (cmd/health/storage.go)
 package main
 
@@ -134,6 +136,8 @@ func main() {
 	must(err)
 	released := elector.Start(ctx)
 	streams := startStreams(ctx)
+	backups, err := health.BackupsFromEnv()
+	must(err)
 	go func() {
 		for {
 			cctx, ccancel := context.WithTimeout(ctx, interval)
@@ -143,6 +147,9 @@ func main() {
 			if streams != nil {
 				r = r.With(health.LagIncidents(streams.View(), *lagRules.Load()))
 			}
+			bctx, bcancel := context.WithTimeout(ctx, interval)
+			r = r.With(backups.Incidents(bctx, snap.Now))
+			bcancel()
 			notes := tracker.Update(r)
 			resp := &response{Report: r, Open: tracker.Open()}
 			vs := health.Versions(snap.Now, snap.Builds, snap.Layers)

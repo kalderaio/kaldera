@@ -28,6 +28,7 @@ type Entry struct {
 	Object  string
 	Offset  uint64
 	Length  uint32
+	Stored  time.Time // when the row was written, the newest of a record winning; zero for now
 }
 
 // Identity is what makes two records the same record.
@@ -127,12 +128,7 @@ func (s *S3) Add(ctx context.Context, records [][]byte) error {
 				conflicts++
 			}
 			have[id], slots[slot] = true, true
-			end := r.h.Start
-			if r.h.SampleRate > 0 && r.h.SampleCount > 1 && r.h.Encoding != mseed3.EncodingText {
-				end = r.h.Start.Add(mseed3.SampleOffset(r.h.SampleCount-1, r.h.SampleRate))
-			}
-			pending = append(pending, Entry{SID: sid, Start: r.h.Start, End: end, Samples: n, CRC: r.h.CRC,
-				Offset: uint64(len(body)), Length: uint32(len(r.raw))})
+			pending = append(pending, entryOf(r.h, len(body)))
 			body = append(body, r.raw...)
 		}
 		if len(pending) == 0 {
@@ -164,6 +160,15 @@ func (s *S3) Add(ctx context.Context, records [][]byte) error {
 	s.stats.Objects += objects
 	s.mu.Unlock()
 	return nil
+}
+
+func entryOf(h mseed3.Header, offset int) Entry {
+	end := h.Start
+	if h.SampleRate > 0 && h.SampleCount > 1 && h.Encoding != mseed3.EncodingText {
+		end = h.Start.Add(mseed3.SampleOffset(h.SampleCount-1, h.SampleRate))
+	}
+	return Entry{SID: h.SID, Start: h.Start, End: end, Samples: uint32(h.SampleCount), CRC: h.CRC,
+		Offset: uint64(offset), Length: uint32(h.Length)}
 }
 
 // objectKey places an object in the SDS layout, named by its first record's start and a hash of its content,

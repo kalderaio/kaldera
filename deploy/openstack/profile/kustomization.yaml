@@ -35,6 +35,18 @@ patches:
         path: /spec/egress/0/to
         value: [{ ipBlock: { cidr: OBJECT_STORE_CIDR } }]
 
+  # Only with the backup component
+  - target: { kind: ExternalSecret, name: backup-postgres-s3 }
+    patch: |-
+      - { op: replace, path: /spec/secretStoreRef/name, value: openbao }
+      - { op: replace, path: /spec/target/template/data/endpoint, value: "{{ .endpoint }}" }
+      - op: replace
+        path: /spec/data
+        value:
+          - { secretKey: endpoint, remoteRef: { key: objectstore/pg-backup, property: endpoint } }
+          - { secretKey: access-key, remoteRef: { key: objectstore/pg-backup, property: access-key } }
+          - { secretKey: secret-key, remoteRef: { key: objectstore/pg-backup, property: secret-key } }
+
 replacements:
   - source: { kind: ConfigMap, name: openstack-profile, fieldPath: data.fastClass }
     targets:

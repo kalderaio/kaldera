@@ -912,6 +912,7 @@
       "kind": "tenant",
       "source": "services/detector/service.yaml",
       "permissions": [
+        "alarms.signals.write",
         "events.catalogues.get",
         "events.eventTypes.list",
         "events.events.create",
@@ -940,9 +941,15 @@
             {
               "write": "/v1/events"
             }
+          ],
+          "signals": [
+            {
+              "write": "/v1/signals"
+            }
           ]
         },
         "permissions": [
+          "alarms.signals.write",
           "events.catalogues.get",
           "events.eventTypes.list",
           "events.events.create",

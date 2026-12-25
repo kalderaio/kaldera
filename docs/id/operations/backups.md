@@ -1,9 +1,68 @@
-<!-- Translated from ../../operations/backups.md version e62f6c711bd9 -->
+<!-- Translated from ../../operations/backups.md version 62b6f1f1034b -->
 
 # Pencadangan
 
-Apa yang dicadangkan oleh repositori ini, bagaimana caranya, dan apa yang diserahkan kepada operator. Ukuran dan
-pertumbuhan data ada di [Pertumbuhan penyimpanan dan penskalaan](storage-and-scaling.md).
+Apa yang dicadangkan, cara menyalakan salinan kedua, dan cara memulihkannya. Ukuran dan pertumbuhan data ada di
+[Pertumbuhan penyimpanan dan penskalaan](storage-and-scaling.md).
+
+| Data | Di dalam kluster | Di penyimpanan kedua (jika dinyalakan) | Kehilangan terbesar jika penyimpanan pertama hilang |
+|---|---|---|---|
+| PostgreSQL | cadangan dasar setiap malam dan WAL terus-menerus, 30 hari | disalin setiap jam | sekitar satu jam |
+| Arsip bentuk gelombang | 3 replika | disalin setiap hari, tiap hari data setelah disatukan oleh pemadatan | sekitar 4 hari |
+| Lampiran registri, berkas segmen, raster termal, build agen | 3 replika | disalin setiap hari | satu hari |
+| ClickHouse | tidak ada | cadangan penuh setiap minggu, perubahan setiap hari, 30 hari | satu hari |
+| OpenBao | 3 replika | snapshot setiap hari, 30 hari | satu hari |
+
+Kafka menyimpan bentuk gelombang 7 hari terakhir. Jika Kafka selamat, data hari-hari itu dapat disimpan lagi
+([ClickHouse](#clickhouse-1), langkah 4). Tanpa penyimpanan kedua, kehilangan kluster Ceph berarti kehilangan arsip, data
+dingin ClickHouse, dan cadangan PostgreSQL sekaligus.
+
+## Penyimpanan kedua
+
+Komponen `backup` (`deploy/k8s/components/backup`) menjalankan perintah `backup` sebagai CronJob. Komponen ini mati sampai
+dinyalakan, karena hanya pengelola lokasi yang dapat memilih tujuannya: penyimpanan S3 apa pun di luar kluster Ceph ini,
+sebaiknya di gedung lain.
+
+1. Buat sebuah bucket di sana, dengan pembuatan versi atau kunci objek jika tersedia. Cadangan berisi data pribadi dan hash
+   kata sandi; nyalakan enkripsi data tersimpan.
+2. Simpan `endpoint` (host:port), `bucket`, `region`, `access-key`, dan `secret-key` di OpenBao pada `backup/s3`.
+3. Izinkan job mengambil snapshot OpenBao:
+
+   ```sh
+   printf 'path "sys/storage/raft/snapshot" { capabilities = ["read"] }' | bao policy write backup -
+   bao write auth/kubernetes/role/backup bound_service_account_names=backup-openbao \
+     bound_service_account_namespaces=kaldera-platform policies=backup ttl=10m
+   ```
+
+   Job terhubung ke `openbao-active.openbao.svc`; nama ini harus tercantum di sertifikat OpenBao.
+4. Aktifkan baris `../../components/backup` di overlay lokasi, di atas baris rilis, dan persempit aturan terakhir kebijakan
+   jaringannya ke alamat penyimpanan itu. ClickHouse menulis sendiri ke penyimpanan itu, jadi pod-nya juga harus dapat
+   menjangkaunya.
+5. Jalankan setiap job sekali dan baca lognya:
+   `kubectl -n kaldera-platform create job --from=cronjob/backup-waveforms first`.
+
+Salinan pertama bentuk gelombang memindahkan seluruh arsip. Ini mungkin perlu lebih dari satu kali jalan; setiap kali
+melanjutkan dari titik terakhir.
+
+**Cara kerja penyalinan.** Objek baru disalin. Objek yang dihapus dari sumber tetap ada di salinan selama 30 hari (7 hari
+untuk bucket PostgreSQL, yang sudah menyimpan 30 hari). Jika isi sumber kurang dari setengah isinya pada penyalinan
+sebelumnya, job gagal dan tidak menghapus apa pun; `backup copy -accept-shrink` menyatakan bahwa penyusutan itu memang
+benar. Objek bentuk gelombang tidak pernah berubah, jadi objek yang berubah dilaporkan dan salinannya dibiarkan.
+`backup-verify` membandingkan 200 objek bentuk gelombang acak setiap minggu.
+
+**Jika sebuah job gagal.** Layanan kesehatan membaca CronJob setiap menit, dan temuannya muncul di papan alarm sebagai
+alarm tingkat sedang:
+
+- proses terakhir gagal (setelah percobaan ulangnya);
+- tidak ada proses yang berhasil dalam batas anotasi `kaldera.io/max-age` milik job: 30 jam untuk job harian, 3 jam untuk
+  PostgreSQL, 8 hari untuk pemeriksaan mingguan. Ini juga menangkap job yang ditangguhkan atau tidak pernah mulai;
+- CronJob tidak ada, atau tidak dapat dibaca selama 30 menit.
+
+`backup-postgres` juga gagal jika cadangan dasar terbaru di bucket lebih tua dari 30 jam atau berkas WAL terbaru lebih tua
+dari 2 jam, karena itu berarti CloudNativePG sendiri berhenti mencadangkan. Alarm hilang setelah proses berikutnya berhasil.
+Untuk menjalankan job sekarang: `kubectl -n kaldera-platform create job --from=cronjob/backup-waveforms again`.
+
+Jika penyimpanan kedua tidak diaktifkan, tidak ada yang mengawasi cadangan PostgreSQL di penyimpanan pertama.
 
 ## PostgreSQL
 
@@ -18,9 +77,6 @@ registri, peristiwa, dokumen pengaturan, dan lainnya.
 - **Masa simpan.** 30 hari (`retentionPolicy`). Anda dapat memulihkan ke titik waktu mana pun dalam 30 hari terakhir.
 - **Replika.** Tiga instance di tiga node dengan satu standby sinkron. Susunan ini bertahan jika satu node hilang,
   tetapi tidak melindungi dari penulisan yang salah, karena penulisan itu langsung direplikasi.
-
-Repositori ini tidak memiliki prosedur pemulihan maupun pengujian pemulihan. Lakukan pemulihan dengan bootstrap
-pemulihan bawaan CloudNativePG ke kluster baru.
 
 Dokumen pengaturan menyimpan setiap versi di tabelnya, sehingga perubahan yang tidak diinginkan dibatalkan dengan
 kembali ke versi sebelumnya, bukan dengan memulihkan cadangan. `GET /v1/settings/export` pada setiap layanan
@@ -37,9 +93,7 @@ raster termal adalah bucket di penyimpanan objek Ceph (`deploy/rook-ceph/object-
 - Arsip bentuk gelombang bersifat permanen. Tidak ada yang menghapus isinya kecuali pemadatan, yang menghapus objek
   yang tidak lagi dirujuk oleh apa pun di indeks.
 
-Tidak ada apa pun di repositori ini yang menyalin bucket-bucket tersebut ke lokasi kedua. Tidak ada pembuatan versi
-objek, aturan siklus hidup, atau replikasi multisite. Jika kluster Ceph hilang, arsipnya ikut hilang, kecuali lokasi
-tersebut menyalinnya dengan cara lain. Pada profil OpenStack, bucket berada di penyimpanan objek milik cloud dan yang
+Log tidak disalin ke penyimpanan kedua. Pada profil OpenStack, bucket berada di penyimpanan objek milik cloud dan yang
 berlaku adalah ketahanan data penyimpanan itu sendiri.
 
 ## ClickHouse
@@ -48,9 +102,9 @@ ClickHouse (`deploy/data/clickhouse/clickhouse.yaml`) menjalankan satu replika p
 dipindahkan ke volume `cold`, yaitu bucket S3 yang dikonfigurasi di `clickhouse/cold-s3`. Tiering memindahkan data;
 itu bukan salinan.
 
-Tidak ada yang mencadangkan ClickHouse. Isinya adalah indeks bentuk gelombang, observasi, indeks segmen, dan data QC
-per menit. `segment.meta.v1` menyimpan 30 hari di Kafka, sehingga indeks segmen dapat dibangun kembali dengan memutar
-ulang topik itu. Tidak ada alat di repositori ini yang membangun kembali indeks bentuk gelombang dari bucket arsip.
+Isinya adalah indeks bentuk gelombang, observasi, indeks segmen, dan data QC per menit. Dua di antaranya dapat dibangun
+kembali tanpa cadangan: indeks bentuk gelombang dari arsip (`wavearchive reindex`), dan 30 hari terakhir indeks segmen
+dari Kafka (`segment.meta.v1`).
 
 ## Kafka sebagai penyangga
 
@@ -72,10 +126,10 @@ Stasiun juga menyangga data selama uplink-nya terputus dan mengirimkannya setela
 
 ## OpenBao
 
-OpenBao menjalankan 3 replika dengan penyimpanan Raft terintegrasi (`deploy/gitops/apps/openbao.yaml`). Tidak ada apa
-pun di repositori ini yang mengambil snapshot Raft atau menyalin kunci unseal. Kehilangan OpenBao berarti kehilangan
-semua rahasia di dalamnya, termasuk kunci penandatangan IAM dan kata sandi basis data. Ambil snapshot di luar platform
-dan simpan kunci unseal secara luring.
+OpenBao menjalankan 3 replika dengan penyimpanan Raft terintegrasi (`deploy/gitops/apps/openbao.yaml`). Kehilangan OpenBao
+berarti kehilangan semua rahasia di dalamnya, termasuk kunci penandatangan IAM dan kata sandi basis data. Snapshot
+terenkripsi dan tidak berguna tanpa kunci unseal. Tidak ada yang menyalin kunci itu: simpan secara luring, terpisah dari
+snapshot.
 
 ## Salinan antarwilayah
 
@@ -92,13 +146,65 @@ atau log.
 Tidak ada salinan ke arah sebaliknya, dan tidak ada yang menyalin arsip wilayah yang lebih lama daripada penyangga
 SeedLink-nya.
 
+## Pemulihan
+
+Setelah kehilangan semuanya, pulihkan dengan urutan ini: OpenBao, PostgreSQL, bucket, ClickHouse. Jalankan perintah di
+bawah di pod dengan lingkungan yang sama seperti CronJob yang sesuai, misalnya dari
+`kubectl create job --from=cronjob/backup-clickhouse restore --dry-run=client -o yaml` dengan `args` yang diubah.
+
+### OpenBao
+
+1. Ambil berkas terbaru di bawah `openbao/` di penyimpanan kedua dengan klien S3 apa pun, lalu salin ke pod OpenBao pertama.
+2. Di OpenBao baru yang sudah diinisialisasi dan dibuka: `bao operator raft snapshot restore -force <berkas>`.
+3. Buka setiap node dengan kunci unseal kluster **lama**. Token root yang lama berlaku kembali.
+
+### PostgreSQL
+
+Langkah ini membangun kembali basis data semua layanan, sampai WAL terakhir atau sampai waktu yang dipilih.
+
+1. Jika penyimpanan pertama juga hilang, kembalikan bucket-nya: `backup restore` dengan lingkungan `backup-postgres`.
+2. Hentikan layanan yang menulis: `kubectl -n kaldera-platform scale deployment --all --replicas=0`, dengan sinkronisasi
+   Argo CD untuk aplikasi platform dan data dijeda.
+3. Di `deploy/data/kustomization.yaml`, aktifkan komponen `postgres/restore`. Untuk kembali ke keadaan sebelum penulisan
+   yang salah, atur `recoveryTarget` di dalamnya, dalam UTC.
+4. Hapus kluster lama jika masih ada. Ini juga menghapus volumenya, jadi pastikan cadangannya ada:
+   `kubectl -n kaldera-data delete cluster kaldera-pg`.
+5. Lanjutkan sinkronisasi aplikasi data dan tunggu sampai `kubectl -n kaldera-data get cluster kaldera-pg` melaporkan kluster
+   yang sehat.
+6. Lanjutkan sinkronisasi platform. Masuk, lalu periksa peristiwa dan pengaturan terbaru.
+
+Biarkan komponen itu tetap aktif sesudahnya: kluster baru menulis ke folder `kaldera-pg-2`. Untuk pemulihan berikutnya, atur
+`serverName` sumber ke nama itu dan `serverName` cadangan ke nama baru.
+
+### Bucket
+
+`backup restore` menyalin kembali setiap objek yang tidak ada di bucket. Perintah ini tidak pernah mengubah atau menghapus
+objek, sehingga aman diulang. Setelah itu, `wavearchive reindex` memastikan setiap objek bentuk gelombang ada di indeks.
+
+### ClickHouse
+
+1. Hentikan `projector`, `wavearchive`, dan `qc`, agar tidak ada yang membuat atau mengisi tabel.
+2. Di ClickHouse yang kosong: `backup list`, lalu `backup clickhouse-restore latest` atau sebuah nama dari daftar itu.
+   ClickHouse menolak jika sebuah tabel sudah berisi baris.
+3. `wavearchive reindex` menambahkan bentuk gelombang yang disimpan setelah cadangan dibuat.
+4. Layanan melanjutkan dari titik terakhir yang dibacanya di Kafka. Untuk menyimpan lagi yang hilang sejak cadangan dibuat,
+   mundurkan grup konsumen `wavearchive`, `projector`, dan `projector-segments` satu per satu selagi layanannya berhenti:
+   `kafka-consumer-groups.sh --group projector --all-topics --reset-offsets --to-datetime <waktu cadangan> --execute`.
+   Data yang sudah tersimpan tidak disimpan dua kali.
+5. Jalankan lagi layanannya.
+
+Tanpa cadangan, jalankan `projector` untuk membuat tabel, lalu `wavearchive reindex`. Observasi dan data QC per menit yang
+lebih lama daripada masa simpan Kafka hilang.
+
+### Latihan
+
+`scripts/e2e/backup.sh` mencadangkan, menghancurkan, dan memulihkan arsip, indeksnya, ClickHouse, dan OpenBao di kontainernya
+sendiri, dalam waktu kurang dari satu menit. Prosedur PostgreSQL dan CronJob belum pernah dijalankan di kluster. Sebelum
+mengandalkannya, lakukan pemulihan ke kluster uji, dan ulangi setiap triwulan.
+
 ## Yang tidak tercakup
 
-- Latihan pemulihan dan buku pedoman operasi untuk pemulihan.
-- Cadangan ClickHouse.
-- Salinan penyimpanan objek di luar lokasi, termasuk arsip bentuk gelombang.
-- Snapshot OpenBao.
 - Kafka itu sendiri, di luar masa simpannya.
-- Volume persisten milik beban kerja lain, seperti volume data Headscale.
+- Log, dan volume persisten milik beban kerja lain, seperti volume data Headscale.
 
 Lihat juga [Federasi](../architecture/federation.md) dan [Rahasia](secrets.md).

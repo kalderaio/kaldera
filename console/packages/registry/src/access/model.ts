@@ -50,6 +50,7 @@ export const ROLE_ORDER = [
   "locator",
   "classifier",
   "writer",
+  "signaller",
   "downloader",
   "device",
 ];

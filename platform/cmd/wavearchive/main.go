@@ -9,6 +9,9 @@
 //
 //	wavearchive                        consume and store (the service)
 //	wavearchive compact [-days N]      s3 backend: rewrite each stream's closed days (default 3) into one object each
+//	wavearchive replicate -remotes F   copy the streams other regions own from those regions (the national archive)
+//	wavearchive reindex [-from D] [-to D] [-check]
+//	                                   s3 backend: rebuild the index from the objects in the bucket, after losing it
 //
 // Environment:
 //
@@ -68,6 +71,9 @@ func main() {
 	server.SetupLogging("wavearchive")
 	if len(os.Args) > 1 && os.Args[1] == "replicate" {
 		os.Exit(replicate(os.Args[2:]))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "reindex" {
+		os.Exit(reindex(os.Args[2:]))
 	}
 	if len(os.Args) > 1 && os.Args[1] == "compact" {
 		os.Exit(compact(os.Args[2:]))
@@ -300,6 +306,65 @@ func compact(args []string) int {
 		slog.Info("compacted", "day", day.Format("2006-01-02"), "streams", st.Streams, "rewritten", st.Compacted,
 			"objects_before", st.ObjectsBefore, "objects_deleted", st.ObjectsDeleted, "orphans_deleted", st.OrphansDeleted,
 			"records", st.Records)
+	}
+	return 0
+}
+
+func reindex(args []string) int {
+	fs := flag.NewFlagSet("reindex", flag.ExitOnError)
+	from := fs.String("from", "", "first day, YYYY-MM-DD (default: the oldest)")
+	to := fs.String("to", "", "last day, YYYY-MM-DD (default: the newest)")
+	check := fs.Bool("check", false, "read and count, but write nothing")
+	_ = fs.Parse(args)
+	var o archive.ReindexOptions
+	o.Check = *check
+	for _, d := range []struct {
+		s string
+		t *time.Time
+	}{{*from, &o.From}, {*to, &o.To}} {
+		if d.s == "" {
+			continue
+		}
+		t, err := time.Parse(time.DateOnly, d.s)
+		if err != nil {
+			slog.Error("not a day (YYYY-MM-DD)", "value", d.s)
+			return 2
+		}
+		*d.t = t
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	arc, where, err := archive.FromEnv(ctx)
+	if err != nil {
+		slog.Error("open archive", "err", err)
+		return 1
+	}
+	s3, ok := arc.(*archive.S3)
+	if !ok {
+		slog.Info("only the s3 backend has an index; nothing to do", "backend", where)
+		return 0
+	}
+	if !o.Check {
+		if err := prepareIndex(ctx, s3, os.Getenv("CLICKHOUSE_MIGRATE")); err != nil {
+			slog.Error("archive index migrations", "err", err)
+			return 1
+		}
+	}
+	o.Progress = func(st archive.ReindexStats) {
+		slog.Info("reindexing", "objects", st.Objects, "of", st.Listed, "records", st.Records)
+	}
+	st, err := s3.Reindex(ctx, o)
+	for _, k := range st.Damaged {
+		slog.Warn("object not readable to its end; its records up to there are indexed", "object", k)
+	}
+	if err != nil {
+		slog.Error("reindex failed; run it again, it repeats nothing harmful", "objects", st.Objects, "err", err)
+		return 1
+	}
+	slog.Info("reindexed", "archive", where, "objects", st.Objects, "records", st.Records, "damaged", len(st.Damaged),
+		"written", !o.Check)
+	if len(st.Damaged) > 0 {
+		return 1
 	}
 	return 0
 }

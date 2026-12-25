@@ -1,0 +1,29 @@
+# Narrow the last rule to the second store's addresses.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: egress-backup
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: backup }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: rook-ceph }
+      ports:
+        - { protocol: TCP, port: 443 }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kaldera-data }
+      ports:
+        - { protocol: TCP, port: 8123 }
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: openbao }
+      ports:
+        - { protocol: TCP, port: 8200 }
+    - to:
+        - ipBlock: { cidr: 0.0.0.0/0 }
+      ports:
+        - { protocol: TCP, port: 443 }

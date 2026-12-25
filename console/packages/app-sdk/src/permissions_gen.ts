@@ -24,7 +24,7 @@ export const PERMISSION_INFO: Readonly<Record<string, PermissionInfo>> = {
   "alarms.rota.read": { type: "platform", relation: "viewer", delegable: true },
   "alarms.rota.update": { type: "platform", relation: "contributor", delegable: true },
   "alarms.settings.update": { type: "platform", relation: "reviewer", delegable: true },
-  "alarms.signals.write": { type: "platform", relation: "writer", delegable: false },
+  "alarms.signals.write": { type: "platform", relation: "signaller", delegable: false },
   "asl.calibrations.run": { type: "platform", relation: "reviewer", delegable: true },
   "asl.sources.read": { type: "platform", relation: "viewer", delegable: true },
   "assistant.chat.use": { type: "platform", relation: "assistant_user", delegable: true },

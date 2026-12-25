@@ -10,7 +10,7 @@ import { useEvents, useSolutionsMany, useVelocities } from "../api/client";
 import { REMOVABLE, type DeformationEvent, type Removable, type Solutions, type Velocity } from "../api/schemas";
 import { EventDialog } from "../events/EventDialog";
 import { day, dayTime, MAX_COMPARE, pm, plain, signed, STATION_COLORS } from "../shared/format";
-import { DfmWorkspace, ExportMenu, RangeControl, ReferenceControl, StationToggles, useDfmPermissions, useDT } from "../shared/frame";
+import { DfmWorkspace, ExportMenu, RangeControl, ReferenceControl, StationPicker, useDfmPermissions, useDT } from "../shared/frame";
 import { downloadCsv, downloadPng, downloadSvg, figure } from "../shared/exportFigure";
 import { TimePanels, type Panel, type TimeMark } from "../shared/TimePanels";
 import { useDfmNetwork } from "../shared/useNetwork";
@@ -90,7 +90,7 @@ export function GnssPage() {
     <>
       <RangeControl />
       {net.data && <ReferenceControl stations={net.data.stations} />}
-      <StationToggles label={t("stations")} stations={all} selected={selected} onChange={(s) => ws.set({ stations: s.join(",") })} max={MAX_COMPARE} colorOf={colorOf} />
+      <StationPicker label={t("stations")} stations={all} selected={selected} onChange={(s) => ws.set({ stations: s.join(",") })} max={MAX_COMPARE} colorOf={colorOf} />
       <PressGroup label={t("remove")} items={REMOVABLE.map((r) => ({ id: r, label: t(r === "trend" ? "removeTrend" : r === "seasonal" ? "removeSeasonal" : "removeSteps"), on: remove.includes(r) }))} onToggle={(id) => toggleList("remove", remove, id)} />
       <PressGroup label={t("show")} items={SHOW.map((s) => ({ id: s, label: t(s === "sigma" ? "showSigma" : s === "outliers" ? "showOutliers" : "showFit"), on: show(s) }))} onToggle={(id) => toggleList("hide", [...hidden], id)} />
     </>

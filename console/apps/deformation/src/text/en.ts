@@ -98,7 +98,6 @@ export const en = {
   refFixed: "Relative to {station}",
   refGlobal: "Global frame (IGS20)",
   stations: "Stations",
-  compareMax: "At most {count} stations at once",
   remove: "Remove",
   removeTrend: "Trend",
   removeSeasonal: "Seasonal",
@@ -230,6 +229,9 @@ export const en = {
 
   baselinesQuestion: "Are the stations moving apart?",
   baselinesDescription: "The change in length of every station pair. Lines across the summit lengthen when it inflates.",
+  matrixStations: "Stations in the matrix",
+  baselinesNoun: "baselines",
+  stationsNoun: "stations",
   matrixTitle: "Rate per pair, mm/yr",
   matrixDescription: "Pick a pair to see its length through time.",
   pairCell: "{a} to {b}: {rate} mm/yr",

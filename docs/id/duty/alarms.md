@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/alarms.md version 9b486dba2793 -->
+<!-- Translated from ../../duty/alarms.md version 3f8faa207e3d -->
 
 # Alarm & piket
 
@@ -27,7 +27,7 @@ mengambil apa yang dilaporkan setiap layanan pemilik, lalu menambahkan penerusan
 | Kriteria multiparameter | dievaluasi di sini, dengan data yang dibaca dari layanan pemiliknya | syarat-syarat sebuah kriteria terpenuhi bersamaan | sesuai yang diatur dalam kriteria |
 | Kembaran jaringan | `GET /v1/predictions` pada layanan twin, ditanyai secara berkala | sebuah prediksi terbuka | critical → medium, selain itu low |
 | Manual | `POST /v1/alarms` | seseorang memunculkannya | sesuai pilihan |
-| Sinyal layanan | `POST /v1/signals` dengan token layanan | sebuah layanan memunculkan atau menghilangkan kondisi yang memiliki kunci | sesuai yang dikirim |
+| Sinyal layanan | `POST /v1/signals` dengan token layanan | sebuah layanan memunculkan atau menghilangkan kondisi yang memiliki kunci; dengan cara ini detektor menyarankan [pengaturan swarm](../seismology/seismic.md#aplikasi-otomatis) | sesuai yang dikirim; low untuk detektor |
 
 Pembacaan berkala yang gagal tidak mengubah apa pun: alarm dari sumber itu tetap seperti semula, dan kegagalannya
 tampil di Pengaturan → Sumber. Mengakui alarm di sini tidak mengakuinya di layanan sumber.

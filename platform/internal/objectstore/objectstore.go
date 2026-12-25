@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/minio/minio-go/v7"
@@ -31,28 +32,35 @@ type Config struct {
 	Region    string
 	TLS       bool
 	CAFile    string // optional PEM bundle that signs the endpoint's certificate (the region CA for Ceph RGW)
+	MustExist bool   // refuse a missing bucket instead of creating it (a mistyped name must not look like an empty one)
 }
 
 // ConfigFromEnv reads S3_ENDPOINT, S3_BUCKET (default defaultBucket), S3_ACCESS_KEY, S3_SECRET_KEY, S3_REGION
 // (default us-east-1), S3_TLS and S3_CA_FILE. It refuses development credentials, and plaintext, with KALDERA_ENV=production.
 func ConfigFromEnv(defaultBucket string) (Config, error) {
+	return ConfigFromEnvPrefix("", defaultBucket)
+}
+
+// ConfigFromEnvPrefix reads the same variables for a second store: BACKUP_ gives BACKUP_S3_ENDPOINT.
+func ConfigFromEnvPrefix(prefix, defaultBucket string) (Config, error) {
+	p := prefix + "S3_"
 	c := Config{
-		Endpoint:  os.Getenv("S3_ENDPOINT"),
-		Bucket:    server.Addr("S3_BUCKET", defaultBucket),
-		AccessKey: os.Getenv("S3_ACCESS_KEY"),
-		SecretKey: os.Getenv("S3_SECRET_KEY"),
-		Region:    server.Addr("S3_REGION", "us-east-1"),
-		TLS:       os.Getenv("S3_TLS") == "true",
-		CAFile:    os.Getenv("S3_CA_FILE"),
+		Endpoint:  os.Getenv(p + "ENDPOINT"),
+		Bucket:    server.Addr(p+"BUCKET", defaultBucket),
+		AccessKey: os.Getenv(p + "ACCESS_KEY"),
+		SecretKey: os.Getenv(p + "SECRET_KEY"),
+		Region:    server.Addr(p+"REGION", "us-east-1"),
+		TLS:       os.Getenv(p+"TLS") == "true",
+		CAFile:    os.Getenv(p + "CA_FILE"),
 	}
-	if c.Endpoint == "" || c.AccessKey == "" || c.SecretKey == "" {
-		return c, errors.New("objectstore: S3_ENDPOINT, S3_ACCESS_KEY and S3_SECRET_KEY are required")
+	if c.Endpoint == "" || c.Bucket == "" || c.AccessKey == "" || c.SecretKey == "" {
+		return c, fmt.Errorf("objectstore: %[1]sENDPOINT, %[1]sBUCKET, %[1]sACCESS_KEY and %[1]sSECRET_KEY are required", p)
 	}
-	if err := server.RefuseDevSecret("S3_SECRET_KEY", c.SecretKey); err != nil {
+	if err := server.RefuseDevSecret(p+"SECRET_KEY", c.SecretKey); err != nil {
 		return c, err
 	}
 	if server.Production() && !c.TLS {
-		return c, errors.New("objectstore: S3_TLS=true is required with KALDERA_ENV=production")
+		return c, fmt.Errorf("objectstore: %sTLS=true is required with KALDERA_ENV=production", p)
 	}
 	return c, nil
 }
@@ -91,6 +99,9 @@ func New(ctx context.Context, c Config) (*Bucket, error) {
 	ok, err := cl.BucketExists(ctx, c.Bucket)
 	if err != nil {
 		return nil, fmt.Errorf("objectstore: bucket %s: %w", c.Bucket, err)
+	}
+	if !ok && c.MustExist {
+		return nil, fmt.Errorf("objectstore: bucket %s does not exist", c.Bucket)
 	}
 	if !ok {
 		if err := cl.MakeBucket(ctx, c.Bucket, minio.MakeBucketOptions{Region: c.Region}); err != nil {
@@ -209,6 +220,7 @@ type Object struct {
 	Key      string
 	Size     int64
 	Modified time.Time
+	ETag     string
 }
 
 // List returns every object under prefix.
@@ -218,7 +230,20 @@ func (b *Bucket) List(ctx context.Context, prefix string) ([]Object, error) {
 		if o.Err != nil {
 			return nil, o.Err
 		}
-		out = append(out, Object{Key: o.Key, Size: o.Size, Modified: o.LastModified})
+		out = append(out, Object{Key: o.Key, Size: o.Size, Modified: o.LastModified, ETag: strings.Trim(o.ETag, `"`)})
+	}
+	return out, nil
+}
+
+func (b *Bucket) Dirs(ctx context.Context, prefix string) ([]string, error) {
+	var out []string
+	for o := range b.client.ListObjects(ctx, b.name, minio.ListObjectsOptions{Prefix: prefix}) {
+		if o.Err != nil {
+			return nil, o.Err
+		}
+		if strings.HasSuffix(o.Key, "/") && o.Key != prefix {
+			out = append(out, o.Key)
+		}
 	}
 	return out, nil
 }

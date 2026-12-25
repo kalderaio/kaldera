@@ -12,6 +12,8 @@ resources:
   - gateway-certs.yaml
 
 components:
+  # Copies to a second object store (docs/operations/backups.md); must stay above the release:
+  # - ../../components/backup
   # The platform release: change this line to upgrade, revert it to roll back.
   - ../../../releases/v0.1.0
   # Crisis mode: uncomment the next line and push; remove it when the surge is over.

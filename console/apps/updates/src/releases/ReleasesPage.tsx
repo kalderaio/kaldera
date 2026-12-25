@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Package, Trash2 } from "lucide-react";
 import { STANDARD_FLAVOR, resourceName, usePermissions, useDeleteRelease, useFleetStations, useReleases, useRollouts, type FleetStation, type Release } from "@kalderaio/sdk";
-import { Badge, ConfirmDialog, Container, CopyButton, EmptyState, ErrorState, IconButton, Flashbar, Loading, PageHeader, ProportionBar, type SummaryTone } from "@kalderaio/ui";
+import { Badge, ConfirmDialog, Container, CopyButton, EmptyState, ErrorState, IconButton, Flashbar, ListFilter, Loading, PageHeader, Pager, ProportionBar, textMatches, usePaged, type SummaryTone } from "@kalderaio/ui";
 import { agentLabel, groupReleases, shortHash, versionInUse, type VersionGroup } from "../model";
 import { fmt, useUpdatesT } from "../text";
 
@@ -49,6 +49,7 @@ export function ReleasesPage() {
 function Versions({ releases, stations, inUse, onRemove }: { releases: Release[]; stations: FleetStation[]; inUse: (g: VersionGroup) => boolean; onRemove: (r: Release) => void }) {
   const t = useUpdatesT();
   const { versions, other } = groupReleases(releases, stations);
+  const { rows: shown, pager } = usePaged(versions, "", 10);
   if (versions.length === 0 && other.length === 0) return <EmptyState icon={Package} title={t("noReleases")} description={t("uploadBody")} />;
   const newest = (g: VersionGroup, i: number) => versions.findIndex((x) => x.flavor === g.flavor) === i;
   const tone = (g: VersionGroup, i: number): SummaryTone => (inUse(g) ? "info" : newest(g, i) ? "ok" : "muted");
@@ -65,9 +66,10 @@ function Versions({ releases, stations, inUse, onRemove }: { releases: Release[]
           />
         </Container>
       )}
-      {versions.map((g, i) => (
-        <VersionCard key={g.key} group={g} newest={newest(g, i)} inUse={inUse(g)} onRemove={onRemove} />
+      {shown.map((g) => (
+        <VersionCard key={g.key} group={g} newest={newest(g, versions.indexOf(g))} inUse={inUse(g)} onRemove={onRemove} />
       ))}
+      {versions.length > 10 && <Pager page={pager.page} pageSize={pager.pageSize} total={pager.total} onPage={pager.onPage} noun={t("versionsNoun")} />}
       {other.length > 0 && (
         <Container title={t("otherVersions")} description={t("otherVersionsHint")}>
           <StationChips stations={other} label={t("otherVersions")} withVersion />
@@ -132,23 +134,29 @@ function VersionCard({ group: g, newest, inUse, onRemove }: { group: VersionGrou
 
 function StationChips({ stations, label, withVersion }: { stations: FleetStation[]; label: string; withVersion?: boolean }) {
   const t = useUpdatesT();
+  const [query, setQuery] = useState("");
   return (
-    <ul aria-label={label} className="flex flex-wrap gap-1.5">
-      {[...stations]
-        .sort((a, b) => a.station_id.localeCompare(b.station_id))
-        .map((s) => (
-          <li key={s.station_id}>
-            <Link
-              to={`/stations/${encodeURIComponent(s.station_id)}`}
-              title={s.platform || t("noPlatform")}
-              className="inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-1 font-mono text-xs text-fg hover:bg-surface-2"
-            >
-              <span aria-hidden className={`size-2 rounded-full ${s.status === "online" ? "bg-ok" : "bg-fg-subtle"}`} />
-              {withVersion ? t("onVersion", { station: s.station_id, version: agentLabel(s.flavor, s.agent_version) }) : s.station_id}
-              {s.platform && <span className="text-fg-muted">{s.platform}</span>}
-            </Link>
-          </li>
-        ))}
-    </ul>
+    <div className="flex flex-col gap-2">
+      <ListFilter count={stations.length} value={query} onChange={setQuery} />
+      <ul aria-label={label} className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
+        {stations
+          .filter((s) => textMatches(query, `${s.station_id} ${s.platform} ${s.agent_version}`))
+          .sort((a, b) => a.station_id.localeCompare(b.station_id))
+          .sort((a, b) => a.station_id.localeCompare(b.station_id))
+          .map((s) => (
+            <li key={s.station_id}>
+              <Link
+                to={`/stations/${encodeURIComponent(s.station_id)}`}
+                title={s.platform || t("noPlatform")}
+                className="inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-1 font-mono text-xs text-fg hover:bg-surface-2"
+              >
+                <span aria-hidden className={`size-2 rounded-full ${s.status === "online" ? "bg-ok" : "bg-fg-subtle"}`} />
+                {withVersion ? t("onVersion", { station: s.station_id, version: agentLabel(s.flavor, s.agent_version) }) : s.station_id}
+                {s.platform && <span className="text-fg-muted">{s.platform}</span>}
+              </Link>
+            </li>
+          ))}
+      </ul>
+    </div>
   );
 }

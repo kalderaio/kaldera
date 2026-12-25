@@ -49,7 +49,7 @@ func (s *S3Objects) List(ctx context.Context, prefix string) ([]ListedObject, er
 	}
 	out := make([]ListedObject, len(objs))
 	for i, o := range objs {
-		out[i] = ListedObject{Key: o.Key, Modified: o.Modified}
+		out[i] = ListedObject{Key: o.Key, Size: o.Size, Modified: o.Modified}
 	}
 	return out, nil
 }
@@ -127,10 +127,14 @@ func (c *CHIndex) Starting(ctx context.Context, sid string, from, to time.Time) 
 func (c *CHIndex) Insert(ctx context.Context, es []Entry) error {
 	var buf bytes.Buffer
 	for _, e := range es {
-		row, _ := json.Marshal(map[string]any{
+		m := map[string]any{
 			"sid": e.SID, "start": e.Start.UTC().Format(chTime), "end": e.End.UTC().Format(chTime),
 			"samples": e.Samples, "crc": e.CRC, "object": e.Object, "offset": e.Offset, "length": e.Length,
-		})
+		}
+		if !e.Stored.IsZero() {
+			m["stored_at"] = e.Stored.UTC().Format("2006-01-02 15:04:05.000")
+		}
+		row, _ := json.Marshal(m)
 		buf.Write(row)
 		buf.WriteByte('\n')
 	}

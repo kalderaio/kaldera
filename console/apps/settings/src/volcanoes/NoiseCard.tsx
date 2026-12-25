@@ -46,18 +46,21 @@ export function noiseInvalid(n: Noise | undefined, stations: string[]): string[]
   return [...new Set(out)];
 }
 
-/** The volcano's stations on a ring: pairs as chords, autocorrelations as loops. */
-function PairNetwork({ stations, pairs, label }: { stations: string[]; pairs: string[]; label: string }) {
+const MAX_ON_RING = 14;
+
+/** Pairs as chords between stations on a ring, autocorrelations as loops. */
+function PairNetwork({ stations: all, pairs, label }: { stations: string[]; pairs: string[]; label: string }) {
   const W = 260;
   const H = 180;
   const cx = W / 2;
   const cy = H / 2 + 4;
   const r = Math.min(W, H) / 2 - 30;
+  const used = new Set(pairs.flatMap((p) => p.split("-")));
+  const stations = all.length > MAX_ON_RING ? all.filter((s) => used.has(s)) : all;
   const pos = new Map(stations.map((s, i) => {
     const a = (i / Math.max(stations.length, 1)) * Math.PI * 2 - Math.PI / 2;
     return [s, { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), a }];
   }));
-  const used = new Set(pairs.flatMap((p) => p.split("-")));
   return (
     <svg role="img" aria-label={label} viewBox={`0 0 ${W} ${H}`} className="h-[180px] w-full max-w-[320px]">
       {pairs.map((p) => {
@@ -78,9 +81,10 @@ function PairNetwork({ stations, pairs, label }: { stations: string[]; pairs: st
         return (
           <g key={s}>
             <circle cx={P.x} cy={P.y} r={5} fill={used.has(s) ? "var(--c-fg)" : "var(--c-surface)"} stroke="var(--c-fg-muted)" strokeWidth={1.5} />
-            <text x={P.x + (out ? 30 : -30)} y={P.y + 4} fontSize={12} textAnchor={out ? "start" : "end"} fill="var(--c-fg-muted)">
+            <title>{s}</title>
+            {stations.length <= MAX_ON_RING && <text x={P.x + (out ? 30 : -30)} y={P.y + 4} fontSize={12} textAnchor={out ? "start" : "end"} fill="var(--c-fg-muted)">
               {s.split(".")[1] ?? s}
-            </text>
+            </text>}
           </g>
         );
       })}
@@ -194,7 +198,7 @@ export function NoiseCard({ d, set, disabled }: Props) {
                     </Button>
                   </div>
                 )}
-                <ul className="flex flex-wrap gap-1.5">
+                <ul className="flex max-h-48 flex-wrap content-start gap-1.5 overflow-y-auto">
                   {pairs.map((p) => (
                     <li key={p} className={`flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs ${p.split("-").every((s) => stations.includes(s)) ? "border-line text-fg" : "border-bad text-bad"}`}>
                       {p}

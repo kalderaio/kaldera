@@ -2,10 +2,11 @@
  * Is the volcano inflating, deflating or stable? The verdict first, then the numbers behind it, the map of
  * velocities with the preferred source, and what changed in the window.
  */
+import { useState } from "react";
 import { Link } from "react-router";
 import { Activity, ArrowDownUp, Clock, Gauge, Minus, Radio, Ruler, TrendingDown, TrendingUp } from "lucide-react";
 import { useCurrentApp } from "@kalderaio/app-sdk";
-import { Card, CardHeader, EmptyState, ErrorState, Loading, StatTile, Table, Td, Th } from "@kalderaio/ui";
+import { Card, CardHeader, EmptyState, ErrorState, ListFilter, Loading, Pager, StatTile, Table, Td, textMatches, Th, usePaged } from "@kalderaio/ui";
 import { useEvents, useModels, useSummary, useVelocities } from "../api/client";
 import type { Change, DeformationState, Summary } from "../api/schemas";
 import { day, DOWN, pm, signed, UP, volume } from "../shared/format";
@@ -26,6 +27,9 @@ export function OverviewPage() {
   const vel = useVelocities(ws.win, ws.reference);
   const models = useModels();
   const events = useEvents();
+  const [query, setQuery] = useState("");
+  const velocities = vel.data?.velocities ?? [];
+  const { rows: shown, pager } = usePaged(velocities.filter((v) => textMatches(query, v.station)), query);
   const preferred = models.data?.find((m) => m.preferred) ?? null;
   const qs = ws.params.toString() ? `?${ws.params.toString()}` : "";
 
@@ -114,7 +118,7 @@ export function OverviewPage() {
             <div className="flex min-w-0 flex-col gap-[var(--d-gap-l)]">
               <Card>
                 <CardHeader title={t("changesTitle")} description={t("changesDescription")} />
-                <ul className="divide-y divide-line">
+                <ul tabIndex={0} aria-label={t("changesTitle")} className="max-h-96 divide-y divide-line overflow-y-auto">
                   {sum.data.changes.length === 0 && <li className="px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))] text-sm text-fg-muted">{t("changesNone")}</li>}
                   {sum.data.changes.map((c, i) => (
                     <ChangeItem key={i} c={c} s={sum.data} />
@@ -155,7 +159,7 @@ export function OverviewPage() {
 
           {vel.data && vel.data.velocities.length > 0 && (
             <Card className="mt-[var(--d-gap-l)]">
-              <CardHeader title={t("velocitiesTitle")} description={t("velocitiesDescription")} />
+              <CardHeader title={t("velocitiesTitle")} description={t("velocitiesDescription")} actions={<ListFilter count={velocities.length} value={query} onChange={setQuery} />} />
               <div className="overflow-x-auto">
                 <Table label={t("velocitiesTitle")}>
                   <thead>
@@ -169,7 +173,7 @@ export function OverviewPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {vel.data.velocities.map((v) => {
+                    {shown.map((v) => {
                       return (
                         <tr key={v.station}>
                           <Td>
@@ -191,6 +195,7 @@ export function OverviewPage() {
                   </tbody>
                 </Table>
               </div>
+              {velocities.length > 25 && <Pager {...pager} noun={t("stationsNoun")} />}
               <p className="border-t border-line px-[min(1rem,var(--d-pad))] py-2 text-xs text-fg-muted">{t("unitsNote", { reference: vel.data.reference, engine: vel.data.processing.engine })}{vel.data.processing.simulated && <span className="font-medium text-warn"> {t("simulatedNote")}</span>}</p>
             </Card>
           )}

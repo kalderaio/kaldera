@@ -2,8 +2,8 @@
  * Are the station pairs moving apart? The rate of every pair as a matrix (extension warm, shortening cool), and the
  * length change through time of the pair picked in it: the classic baseline-extension view.
  */
-import { useMemo } from "react";
-import { Card, CardHeader, EmptyState, ErrorState, Loading, Table, Td, Th } from "@kalderaio/ui";
+import { useMemo, useState } from "react";
+import { Card, CardHeader, EmptyState, ErrorState, ListFilter, Loading, MultiSelect, Pager, Table, Td, textMatches, Th, usePaged } from "@kalderaio/ui";
 import { useBaselines, useBaselineSeries, useEvents } from "../api/client";
 import type { Baseline } from "../api/schemas";
 import { marksFor } from "../gnss/GnssPage";
@@ -13,6 +13,8 @@ import { downloadCsv, downloadPng, downloadSvg, figure } from "../shared/exportF
 import { TimePanels } from "../shared/TimePanels";
 import { useDfmNetwork } from "../shared/useNetwork";
 import { useWorkspace } from "../shared/useWorkspace";
+
+const MATRIX_MAX = 8;
 
 /** Fill strength by how far the rate stands out from its uncertainty and how large it is. */
 function cellStyle(b: Baseline, max: number) {
@@ -32,9 +34,18 @@ export function BaselinesPage() {
   const fastest = [...list].sort((a, b) => b.rate - a.rate)[0];
   const pair = list.find((b) => b.id === ws.params.get("pair")) ?? fastest ?? null;
   const series = useBaselineSeries(pair?.id ?? null, ws.win);
-  const codes = net.data?.stations.map((s) => s.code) ?? [];
-  const max = Math.max(1, ...list.map((b) => Math.abs(b.rate)));
-  const find = (a: string, b: string) => list.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+  const all = net.data?.stations.map((s) => s.code) ?? [];
+  const byRate = useMemo(() => [...list].sort((a, b) => Math.abs(b.rate) - Math.abs(a.rate)), [list]);
+  const byPair = useMemo(() => new Map(list.flatMap((b) => [[`${b.a}|${b.b}`, b] as const, [`${b.b}|${b.a}`, b] as const])), [list]);
+  const asked = ws.params.get("matrix")?.split(",") ?? [];
+  const fast = new Set<string>();
+  for (const b of byRate) if (new Set([...fast, b.a, b.b]).size <= MATRIX_MAX) fast.add(b.a).add(b.b);
+  const picked = all.filter((c) => asked.includes(c));
+  const codes = all.length <= MATRIX_MAX ? all : picked.length > 1 ? picked : all.filter((c) => fast.has(c));
+  const [query, setQuery] = useState("");
+  const found = useMemo(() => byRate.filter((b) => textMatches(query, `${b.a} ${b.b}`)), [byRate, query]);
+  const { rows, pager } = usePaged(found, query);
+  const max = Math.max(1, Math.abs(byRate[0]?.rate ?? 0));
   const start = Date.parse(ws.range.from);
   const end = Date.parse(ws.range.to);
 
@@ -63,6 +74,9 @@ export function BaselinesPage() {
             <Card className="lg:col-start-1 lg:row-start-1 lg:rounded-none lg:shadow-none lg:border-0 lg:border-e">
               <CardHeader title={t("matrixTitle")} description={t("matrixDescription")} />
               <div className="overflow-x-auto p-[min(1rem,var(--d-pad))]">
+                {all.length > MATRIX_MAX && (
+                  <MultiSelect label={t("matrixStations")} fieldSize="xs" className="mb-2" options={all.map((c) => ({ value: c, label: c }))} value={codes} onChange={(v) => ws.set({ matrix: v.join(",") })} min={2} max={MATRIX_MAX} />
+                )}
                 <table className="border-separate border-spacing-1 text-xs" aria-label={t("matrixTitle")}>
                   <thead>
                     <tr>
@@ -78,8 +92,8 @@ export function BaselinesPage() {
                         <th scope="row" className="pe-2 text-end font-medium text-fg-muted">{a}</th>
                         {codes.slice(1).map((b, j) => {
                           if (j < i) return <td key={b} />;
-                          const x = find(a, b);
-                          if (!x) return <td key={b} className="h-10 min-w-12 rounded-md bg-surface-2 text-center text-fg-subtle">—</td>;
+                          const x = byPair.get(`${a}|${b}`);
+                          if (!x) return <td key={b} className="h-10 min-w-10 rounded-md bg-surface-2 text-center text-fg-subtle">—</td>;
                           const on = pair?.id === x.id;
                           return (
                             <td key={b} className="p-0">
@@ -88,7 +102,7 @@ export function BaselinesPage() {
                                 aria-pressed={on}
                                 aria-label={t("pairCell", { a: x.a, b: x.b, rate: pm(x.rate, x.rate_sigma) })}
                                 onClick={() => ws.set({ pair: x.id })}
-                                className={`h-10 w-full min-w-12 rounded-md border px-1 text-center tabular-nums focus-visible:outline-2 focus-visible:outline-accent ${on ? "border-fg ring-2 ring-fg" : "border-line"}`}
+                                className={`h-10 w-full min-w-10 rounded-md border px-1 text-center tabular-nums focus-visible:outline-2 focus-visible:outline-accent ${on ? "border-fg ring-2 ring-fg" : "border-line"}`}
                                 style={cellStyle(x, max)}
                               >
                                 {signed(x.rate, 0)}
@@ -130,7 +144,7 @@ export function BaselinesPage() {
               </div>
             </Card>
           <Card className="lg:col-start-1 lg:row-start-2 lg:min-h-0 lg:overflow-y-auto lg:rounded-none lg:shadow-none lg:border-0 lg:border-e lg:border-t">
-            <CardHeader title={t("allBaselines")} />
+            <CardHeader title={t("allBaselines")} actions={<ListFilter count={list.length} value={query} onChange={setQuery} className="w-36" />} />
             <div className="overflow-x-auto">
               <Table label={t("allBaselines")}>
                 <thead>
@@ -143,7 +157,7 @@ export function BaselinesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {[...list].sort((a, b) => Math.abs(b.rate) - Math.abs(a.rate)).map((b) => (
+                  {rows.map((b) => (
                     <tr key={b.id}>
                       <Td>
                         <button type="button" aria-pressed={pair?.id === b.id} className="font-medium text-link hover:underline" onClick={() => ws.set({ pair: b.id })}>{`${b.a} – ${b.b}`}</button>
@@ -157,6 +171,7 @@ export function BaselinesPage() {
                 </tbody>
               </Table>
             </div>
+            {list.length > 25 && <Pager {...pager} noun={t("baselinesNoun")} />}
           </Card>
         </div>
       )}

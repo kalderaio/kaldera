@@ -153,7 +153,8 @@ always granted on it.
 
 Narrow relations are granted on purpose and never implied by `viewer`: `precise_location_reader`, `device` (a
 station's own agent), `writer` (appends to streams), `measurer`, `locator` and `classifier` (applications on a
-catalogue, where its settings turn the task on), `remote_access_requester`, `app_user`, `log_reader` and `downloader`
+catalogue, where its settings turn the task on), `signaller` (a service that raises and clears
+its own alarms), `remote_access_requester`, `app_user`, `log_reader` and `downloader`
 (releases). In a catalogue, a reviewer edits any event and an analyst their own, except where the catalogue shares
 editing (the default one). Public reading is a grant to `user:*`. Any grant can end by itself (`valid_until`).
 

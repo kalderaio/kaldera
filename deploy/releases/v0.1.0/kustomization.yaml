@@ -7,6 +7,7 @@ images:
   - { name: kaldera/asl, newName: harbor.local/kaldera/asl, newTag: "0.1.0" }
   - { name: kaldera/assistant, newName: harbor.local/kaldera/assistant, newTag: "0.1.0" }
   - { name: kaldera/aviation, newName: harbor.local/kaldera/aviation, newTag: "0.1.0" }
+  - { name: kaldera/backup, newName: harbor.local/kaldera/backup, newTag: "0.1.0" }
   - { name: kaldera/broadcast, newName: harbor.local/kaldera/broadcast, newTag: "0.1.0" }
   - { name: kaldera/classifier, newName: harbor.local/kaldera/classifier, newTag: "0.1.0" }
   - { name: kaldera/console, newName: harbor.local/kaldera/console, newTag: "0.1.0" }
@@ -53,6 +54,46 @@ patches:
   - target: { kind: CronJob, name: archive-replicate }
     patch: |-
       - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: replicate }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-clickhouse }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-openbao }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-postgres }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-registry }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-releases }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-segments }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-segments-cold }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-thermal }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-verify }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
+      - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
+  - target: { kind: CronJob, name: backup-waveforms }
+    patch: |-
+      - { op: test, path: /spec/jobTemplate/spec/template/spec/containers/0/name, value: backup }
       - { op: add, path: /spec/jobTemplate/spec/template/spec/containers/0/env/-, value: { name: KALDERA_RELEASE, value: "0.1.0" } }
   - target: { kind: CronJob, name: clickhouse-retention }
     patch: |-

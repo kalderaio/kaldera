@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useNotify } from "@kalderaio/app-sdk";
 import { hasGeo, useNetwork } from "@kalderaio/registry";
-import { Button, Checkbox, ConfirmDialog, Container, EmptyState, ErrorState, Field, IconButton, Input, Loading, Select, Tabs, Textarea, Toggle, tabId, useNow } from "@kalderaio/ui";
+import { Button, Checkbox, ConfirmDialog, Container, EmptyState, ErrorState, Field, IconButton, Input, ListFilter, Loading, Select, tabId, Tabs, Textarea, textMatches, Toggle, useNow } from "@kalderaio/ui";
 import {
   useDeleteDetector, useDeleteGauge, useDeletePoint, useDeleteRiver, useSaveDetector, useSaveGauge, useSavePoint, useSaveRiver, useSaveThresholds, useSaveWarningSetup,
   type DetectorInput, type GaugeInput, type PointInput, type RiverInput,
@@ -119,7 +119,7 @@ function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => vo
 function Table({ caption, head, children }: { caption: string; head: string[]; children: ReactNode }) {
   const t = useLT();
   return (
-    <div className="overflow-x-auto">
+    <div className="max-h-[70dvh] overflow-auto">
       <table className="w-full min-w-[640px] text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="text-left text-xs text-fg-muted">
@@ -294,10 +294,11 @@ function GaugesTab({ d }: { d: LaharData }) {
   const t = useLT();
   const del = useDeleter<Gauge>(useDeleteGauge(), t("gaugeDeleted"));
   const [edit, setEdit] = useState<Gauge | "new" | null>(null);
+  const [query, setQuery] = useState("");
   return (
-    <Container title={t("gaugesTitle")} description={t("gaugesDescription")} actions={<Button variant="primary" onClick={() => setEdit("new")}><Plus className="size-4" />{t("addGauge")}</Button>}>
+    <Container title={t("gaugesTitle")} description={t("gaugesDescription")} actions={<><ListFilter count={d.gauges.length} value={query} onChange={setQuery} /><Button variant="primary" onClick={() => setEdit("new")}><Plus className="size-4" />{t("addGauge")}</Button></>}>
       <Table caption={t("gaugesTitle")} head={[t("gauge"), t("registryLink"), t("telemetry"), t("rivers"), t("active"), ""]}>
-        {d.gauges.map((g) => (
+        {d.gauges.filter((g) => textMatches(query, `${g.display_name} ${g.siteName ?? ""} ${g.station ?? ""}`)).map((g) => (
           <tr key={g.id} className="border-b border-line last:border-0">
             <td className="py-2 pe-3 font-medium text-fg">{g.display_name}</td>
             <td className="py-2 pe-3">{g.site_id ? (g.siteName ?? g.site_id) : t("notInRegistry")}</td>

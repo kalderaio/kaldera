@@ -4,7 +4,7 @@ import { Braces } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useNotify, useT } from "@kalderaio/app-sdk";
 import { apiFetch, formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@kalderaio/sdk";
-import { Button, Container, Dialog, EmptyState, ErrorState, Field, GeoMap, Input, Loading, PageHeader, Textarea, type MapPoint } from "@kalderaio/ui";
+import { Button, Container, Dialog, EmptyState, ErrorState, Field, GeoMap, Input, ListFilter, Loading, PageHeader, Textarea, textMatches, type MapPoint } from "@kalderaio/ui";
 import { DEFORMATION_API } from "../api/client";
 import { stationsResponse } from "../api/schemas";
 import { deformationMessages } from "../messages";
@@ -101,6 +101,8 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
   const saved = useMemo(() => structuredClone(entry.doc) as NetworkDoc, [entry]);
   const [d, setD] = useState<NetworkDoc>(saved);
   const [json, setJson] = useState(false);
+  const [query, setQuery] = useState("");
+  const [lineQuery, setLineQuery] = useState("");
   const [sel, setSel] = useState<string | null>(null);
   const save = useSaveSettingsDoc(BASE);
   const placed = useQuery({
@@ -191,8 +193,8 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           )}
         </Container>
         <div className="min-w-0">
-          <Container title={t("netStationsTitle")} description={t("netStationsHint", { n: d.stations.length })} flush>
-            <div className="sm:overflow-x-auto">
+          <Container title={t("netStationsTitle")} description={t("netStationsHint", { n: d.stations.length })} actions={<ListFilter count={d.stations.length} value={query} onChange={setQuery} />} flush>
+            <div className="max-h-[70dvh] overflow-auto">
               <table className="w-full text-sm max-sm:block">
                 <caption className="sr-only">{t("netStationsTitle")}</caption>
                 <thead className="text-xs text-fg-muted max-sm:sr-only">
@@ -205,7 +207,7 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
                   </tr>
                 </thead>
                 <tbody className="max-sm:block">
-                  {d.stations.map((s) => {
+                  {d.stations.filter((s) => textMatches(query, `${s.code} ${s.receiver ?? ""} ${s.antenna ?? ""}`)).map((s) => {
                     const p = pos.get(s.code);
                     return (
                       <tr key={s.code} className={clsx("border-b border-line last:border-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-2 max-sm:px-4 max-sm:py-3", sel === s.code && "bg-accent-soft")} onClick={() => setSel(s.code)}>
@@ -242,12 +244,12 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           </Container>
         </div>
         <div className="min-w-0 xl:col-span-2">
-          <Container title={t("netEdmTitle")} description={t("netEdmHint")}>
+          <Container title={t("netEdmTitle")} description={t("netEdmHint")} actions={<ListFilter count={d.edm?.length ?? 0} value={lineQuery} onChange={setLineQuery} />}>
             {(d.edm ?? []).length === 0 ? (
               <p className="text-sm text-fg-muted">{t("netNoEdm")}</p>
             ) : (
-              <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                {(d.edm ?? []).map((l) => (
+              <ul className="grid max-h-[60dvh] gap-2 overflow-y-auto sm:grid-cols-2 xl:grid-cols-4">
+                {(d.edm ?? []).filter((l) => textMatches(lineQuery, `${l.title} ${l.benchmark.name} ${l.reflector.name}`)).map((l) => (
                   <li key={l.id} className="flex items-end justify-between gap-3 rounded-lg border border-line px-3 py-2">
                     <div className="min-w-0 text-sm">
                       <div className="truncate font-medium">{l.title}</div>

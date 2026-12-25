@@ -74,6 +74,9 @@ export function Workspace({
   const guide = useContext(GuideContext);
   const [sideOpen, setSideOpen] = usePane(side);
   const [bottomOpen, setBottomOpen] = usePane(bottom);
+  // A folded table asks the server for nothing until it is first opened.
+  const bottomSeen = useRef(false);
+  bottomSeen.current ||= bottomOpen;
   return (
     <div className="flex flex-col gap-[var(--d-gap-s)] lg:h-[calc(100dvh-3rem)] lg:gap-0">
       <header className="flex shrink-0 flex-wrap items-center gap-x-[var(--d-gap-l)] gap-y-2 lg:border-b lg:border-line lg:bg-surface lg:px-[min(1rem,var(--d-pad))] lg:py-1.5">
@@ -123,7 +126,7 @@ export function Workspace({
                 </button>
               </h2>
               <div id={`${id}-bottom`} hidden={!bottomOpen} className="relative border-t border-line px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))] lg:max-h-[28dvh] lg:overflow-y-auto">
-                {bottom.children}
+                {bottomSeen.current && bottom.children}
               </div>
             </section>
           )}

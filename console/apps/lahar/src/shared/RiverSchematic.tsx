@@ -122,6 +122,16 @@ export function RiverSchematic({
     lastRight = x(p.distance_km) + half;
   }
   const labelPlace = (p: DownstreamPoint) => labelled.has(p.id);
+  const detName = (d: Detector) => (narrow ? d.display_name.split(" ").slice(-1)[0]! : d.display_name);
+  const seenAt = (d: Detector) => event?.stations.find((s) => s.detector_id === d.id);
+  const named = new Set<string>();
+  const rowEnd = [-Infinity, -Infinity];
+  dets.forEach((d, i) => {
+    const half = ((detName(d).length + (seenAt(d) ? 8 : 0)) * 7) / 2;
+    if (x(d.distance_km) - half < rowEnd[i % 2]! + 6) return;
+    named.add(d.id);
+    rowEnd[i % 2] = x(d.distance_km) + half;
+  });
   const halo = { stroke: "var(--c-surface)", strokeWidth: 3, paintOrder: "stroke" as const };
   const summary = t("schematicLabel", { river: river.display_name, detectors: dets.length, points: places.length, gauges: gauges.length });
 
@@ -187,15 +197,15 @@ export function RiverSchematic({
               const cx = x(d.distance_km);
               const cy = y(d.distance_km);
               const lift = compact ? 0 : 26 + (i % 2) * 18;
-              const seen = event?.stations.find((st) => st.detector_id === d.id);
+              const seen = seenAt(d);
               return (
                 <g key={d.id}>
                   <title>{`${d.display_name}: ${t(`detector_${s}`)}`}</title>
-                  {!compact && <line x1={cx} x2={cx} y1={cy - 8} y2={cy - lift} stroke="var(--c-line)" />}
+                  {!compact && named.has(d.id) && <line x1={cx} x2={cx} y1={cy - 8} y2={cy - lift} stroke="var(--c-line)" />}
                   <path d={`M${cx},${cy - 17}L${cx + 7},${cy - 5}L${cx - 7},${cy - 5}Z`} fill={DET_FILL[s]} stroke={s === "offline" ? "var(--c-fg-muted)" : "var(--c-surface)"} strokeWidth={1.5} strokeDasharray={s === "offline" ? "3 2" : undefined} />
-                  {!compact && (
+                  {!compact && named.has(d.id) && (
                     <text x={cx} y={cy - lift - 4} textAnchor="middle" fontSize={12} fill="var(--c-fg)" {...halo}>
-                      {narrow ? d.display_name.split(" ").slice(-1)[0] : d.display_name}
+                      {detName(d)}
                       {seen ? ` · ${formatDateTime(seen.onset, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` : ""}
                     </text>
                   )}

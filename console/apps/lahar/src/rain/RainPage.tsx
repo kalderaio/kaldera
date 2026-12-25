@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { useQueries } from "@tanstack/react-query";
 import { formatNumber, formatRelative } from "@kalderaio/app-sdk";
 import { apiFetch } from "@kalderaio/sdk";
-import { ChartPanel, EmptyState, ErrorState, Loading, Select, useNow, type StackedChart } from "@kalderaio/ui";
+import { ChartPanel, EmptyState, ErrorState, ListFilter, Loading, Pager, Select, type StackedChart, textMatches, useNow, usePaged } from "@kalderaio/ui";
 import { LAHAR_API, lk, useRainHistory, useRainSeries } from "../api/client";
 import { rainSeriesSchema, type River } from "../api/schemas";
 import { HOUR, idIntensity, rolling, stormCumulative } from "../model/rain";
@@ -246,17 +246,22 @@ function Comparison({ d, now, selected, onPick }: { d: LaharData; now: number; s
   const t = useLT();
   const end = Math.floor(now / HOUR) * HOUR;
   const from = end - 48 * HOUR;
+  const [query, setQuery] = useState("");
+  const { rows: gauges, pager } = usePaged(d.gauges.filter((g) => textMatches(query, `${g.display_name} ${g.siteName ?? ""}`)), query);
   const qs = useQueries({
-    queries: d.gauges.map((g) => {
+    queries: gauges.map((g) => {
       const p = { gauge: g.id, from: new Date(from).toISOString(), to: new Date(end).toISOString(), step: 3600 };
       return { queryKey: lk.rain(p), queryFn: () => apiFetch(`${LAHAR_API}/rain/series?${new URLSearchParams(Object.entries(p).map(([k, v]) => [k, String(v)]))}`, rainSeriesSchema), staleTime: 60_000 };
     }),
   });
-  const rows = d.gauges.map((g, i) => ({ id: g.id, label: g.display_name, values: qs[i]?.data?.values ?? [] }));
+  const rows = gauges.map((g, i) => ({ id: g.id, label: g.display_name, values: qs[i]?.data?.values ?? [] }));
   const riverNames = (ids: string[]) => ids.map((id) => d.rivers.find((r) => r.id === id)?.display_name).filter(Boolean).join(", ");
   return (
     <>
-      <p className="pb-2 text-xs text-fg-muted">{t("compareDescription")}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+        <p className="text-xs text-fg-muted">{t("compareDescription")}</p>
+        <ListFilter count={d.gauges.length} value={query} onChange={setQuery} />
+      </div>
       {qs.some((x) => x.isPending) ? <Loading /> : <RainMatrix rows={rows} from={from} onPick={onPick} selected={selected} />}
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
@@ -275,7 +280,7 @@ function Comparison({ d, now, selected, onPick }: { d: LaharData; now: number; s
             </tr>
           </thead>
           <tbody>
-            {d.gauges.map((g) => {
+            {gauges.map((g) => {
               const s = d.overview.gauges.find((x) => x.gauge_id === g.id);
               return (
                 <tr key={g.id} className="border-b border-line last:border-0">
@@ -297,6 +302,7 @@ function Comparison({ d, now, selected, onPick }: { d: LaharData; now: number; s
           </tbody>
         </table>
       </div>
+      {d.gauges.length > 25 && <Pager {...pager} noun={t("gaugesNoun")} />}
     </>
   );
 }

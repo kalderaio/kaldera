@@ -62,7 +62,7 @@
   },
   "alarms.signals.write": {
     "type": "platform",
-    "relation": "writer",
+    "relation": "signaller",
     "delegable": false
   },
   "asl.calibrations.run": {

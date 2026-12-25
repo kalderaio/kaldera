@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { describeControl, FieldError, fieldClass, fieldClassXs, inputClass } from "./primitives";
+import { SEARCH_FROM, SearchSelect, type PickOption } from "./pick";
 
 /** A labelled form control (children) with optional description, constraint and error text linked to it. */
 export function FormField({
@@ -66,7 +67,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   return <textarea ref={ref} aria-invalid={invalid || undefined} {...props} className={clsx(inputClass, "h-auto min-h-20 py-1.5", className)} />;
 });
 
-export type SelectOption = { value: string; label: string; disabled?: boolean };
+export type SelectOption = PickOption;
 
 export const Select = forwardRef<
   HTMLSelectElement,
@@ -80,6 +81,27 @@ export const Select = forwardRef<
     fieldSize?: "sm" | "xs";
   }
 >(function Select({ className, options, invalid, placeholder, width = "full", fieldSize = "sm", ...props }, ref) {
+  if (options.length > SEARCH_FROM && !props.multiple && props.value !== undefined) {
+    const { id, disabled, value, onChange, title } = props;
+    return (
+      <SearchSelect
+        id={id}
+        disabled={disabled}
+        title={title}
+        aria-label={props["aria-label"]}
+        aria-labelledby={props["aria-labelledby"]}
+        aria-describedby={props["aria-describedby"]}
+        aria-invalid={invalid || (props["aria-invalid"] as boolean | undefined) || undefined}
+        options={options}
+        value={String(value)}
+        onChange={onChange}
+        placeholder={placeholder}
+        width={width}
+        fieldSize={fieldSize}
+        className={className}
+      />
+    );
+  }
   return (
     <select ref={ref} aria-invalid={invalid || undefined} {...props} className={clsx(fieldSize === "xs" ? fieldClassXs : fieldClass, width === "full" && "w-full", className)}>
       {placeholder !== undefined && (

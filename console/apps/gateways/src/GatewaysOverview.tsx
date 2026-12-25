@@ -1,8 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { formatBytes, formatNumber, useT } from "@kalderaio/app-sdk";
 import { useGateways, type GatewayReport } from "@kalderaio/sdk";
-import { ageSeconds, ageText, Container, EmptyState, ErrorState, type Freshness, Loading, PageHeader, shortDuration, StatusBadge, StatusGlyph, StatusLegend, StatusMatrix, Table, Td, Th, useNow, Verdict } from "@kalderaio/ui";
+import { ageSeconds, ageText, Container, EmptyState, ErrorState, type Freshness, ListFilter, Loading, PageHeader, Pager, shortDuration, StatusBadge, StatusGlyph, StatusLegend, StatusMatrix, Table, Td, textMatches, Th, useNow, usePaged, Verdict } from "@kalderaio/ui";
 import { gatewaysMessages } from "./messages";
 import { coverage, gatewayState, pendingRecovery, problems, verdict, type Coverage, type Poll } from "./model";
 import { GatewayTopology, layerName, RateSparklines, usePollHistory } from "./shared";
@@ -33,6 +33,8 @@ function OverviewBody({ reports, now, polls }: { reports: GatewayReport[]; now: 
   const v = verdict(reports, now);
   const probs = problems(reports, now);
   const cov = useMemo(() => coverage(reports, now), [reports, now]);
+  const [query, setQuery] = useState("");
+  const { rows: shown, pager } = usePaged(reports.filter((r) => textMatches(query, r.id)), query);
   const headline =
     v.status === "ok"
       ? t("verdictOk", { total: v.total })
@@ -60,7 +62,7 @@ function OverviewBody({ reports, now, polls }: { reports: GatewayReport[]; now: 
             {t("allHealthy")}
           </p>
         ) : (
-          <ul className="flex flex-col gap-2 rounded-xl border border-bad/40 bg-bad-soft p-[min(1rem,var(--d-pad))]">
+          <ul className="flex max-h-96 flex-col gap-2 overflow-y-auto rounded-xl border border-bad/40 bg-bad-soft p-[min(1rem,var(--d-pad))]">
             {probs.map((p) => (
               <li key={`${p.gatewayId}-${p.type}`} className="flex flex-wrap items-baseline gap-x-[var(--d-gap-s)] gap-y-0.5 text-sm">
                 <StatusGlyph status="stopped" className="self-center" />
@@ -85,7 +87,7 @@ function OverviewBody({ reports, now, polls }: { reports: GatewayReport[]; now: 
 
       <div className="mt-[var(--d-gap-l)]">
         <Container title={t("rates")} description={t("ratesDescription")}>
-          <div className="flex flex-col gap-[var(--d-gap-l)]">
+          <div role="group" tabIndex={0} aria-label={t("rates")} className="flex max-h-[70dvh] flex-col gap-[var(--d-gap-l)] overflow-y-auto">
             {reports.map((r) => (
               <section key={r.id} aria-labelledby={`rates-${r.id}`}>
                 <h3 id={`rates-${r.id}`} className="type-subheading mb-2 font-mono text-fg">
@@ -99,7 +101,7 @@ function OverviewBody({ reports, now, polls }: { reports: GatewayReport[]; now: 
       </div>
 
       <div className="mt-[var(--d-gap-l)]">
-        <Container title={t("list")} flush>
+        <Container title={t("list")} actions={<ListFilter count={reports.length} value={query} onChange={setQuery} />} flush>
           <Table label={t("list")}>
             <thead>
               <tr>
@@ -113,7 +115,7 @@ function OverviewBody({ reports, now, polls }: { reports: GatewayReport[]; now: 
               </tr>
             </thead>
             <tbody>
-              {reports.map((r) => {
+              {shown.map((r) => {
                 const s = gatewayState(r, now);
                 return (
                   <tr key={r.id}>
@@ -141,6 +143,7 @@ function OverviewBody({ reports, now, polls }: { reports: GatewayReport[]; now: 
               })}
             </tbody>
           </Table>
+          {reports.length > 25 && <Pager {...pager} noun={t("gatewaysNoun")} />}
         </Container>
       </div>
     </>

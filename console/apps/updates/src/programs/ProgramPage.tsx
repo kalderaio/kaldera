@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { Boxes, Plus, Trash2 } from "lucide-react";
 import { resourceName, usePermissions, useDeleteProgramRelease, useFleetStations, usePrograms, useRollouts, useUnassignProgram, type FleetStation, type Program, type ProgramRelease, type Rollout } from "@kalderaio/sdk";
-import { Button, ConfirmDialog, Container, CopyButton, EmptyState, ErrorState, IconButton, Loading, PageHeader, Table, Td, TextLink, Th, Verdict } from "@kalderaio/ui";
+import { Button, ConfirmDialog, Container, CopyButton, EmptyState, ErrorState, IconButton, ListFilter, Loading, PageHeader, Pager, Table, Td, TextLink, textMatches, Th, usePaged, Verdict } from "@kalderaio/ui";
 import { countProgramMarks, programReleaseInUse, programStations, programVersions, shortHash, type ProgramStation } from "../model";
 import { WhoHasAccess } from "@kalderaio/registry";
 import { useAssignable } from "../perms";
@@ -83,14 +83,16 @@ function Stations({ program: p, rows, stations }: { program: Program; rows: Prog
   const [editing, setEditing] = useState<ProgramStation | null>(null);
   const [removing, setRemoving] = useState<ProgramStation | null>(null);
   const unassign = useUnassignProgram();
+  const [query, setQuery] = useState("");
+  const { rows: shown, pager } = usePaged(rows.filter((r) => textMatches(query, `${r.id} ${t(`pmark_${r.mark}`)} ${r.status?.version ?? ""}`)), query);
   return (
-    <Container title={t("programStationsTitle")} description={t("programStationsCount", { count: rows.length, failing: countProgramMarks(rows).failing })} flush>
+    <Container title={t("programStationsTitle")} description={t("programStationsCount", { count: rows.length, failing: countProgramMarks(rows).failing })} actions={<ListFilter count={rows.length} value={query} onChange={setQuery} />} flush>
       {rows.length === 0 ? (
         <p className="p-5 text-sm text-fg-muted">{t("programNoStationsBody")}</p>
       ) : (
         <>
           <div className="flex flex-col gap-3 border-b border-line p-5">
-            <ul aria-label={t("programStationsOf", { program: p.id })} className="flex flex-wrap gap-1.5">
+            <ul aria-label={t("programStationsOf", { program: p.id })} tabIndex={0} className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
               {rows.map((r) => (
                 <li key={r.id} className="inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-1 font-mono text-xs text-fg">
                   <ProgramGlyph mark={r.mark} />
@@ -121,7 +123,7 @@ function Stations({ program: p, rows, stations }: { program: Program; rows: Prog
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {shown.map((r) => (
                 <tr key={r.id}>
                   <Td mono>
                     <TextLink to={`/stations/${encodeURIComponent(r.id)}`}>
@@ -166,6 +168,7 @@ function Stations({ program: p, rows, stations }: { program: Program; rows: Prog
               ))}
             </tbody>
           </Table>
+          {rows.length > 25 && <Pager {...pager} noun={t("stationsNoun")} />}
         </>
       )}
       {editing && <AssignDrawer program={p} stations={stations} fixed={{ station: editing.id, version: editing.status?.target || editing.status?.version || "" }} onClose={() => setEditing(null)} />}
@@ -195,68 +198,72 @@ function Releases({ program: p, stations, rollouts }: { program: Program; statio
   const [removing, setRemoving] = useState<ProgramRelease | null>(null);
   const remove = useDeleteProgramRelease();
   const versions = programVersions(p);
+  const { rows: shown, pager } = usePaged(versions, p.id);
   return (
     <Container title={t("programReleasesTitle")} description={t("programReleasesCount", { count: versions.length })} flush>
       {versions.length === 0 ? (
         <p className="p-5 text-sm text-fg-muted">{t("programUploadBody")}</p>
       ) : (
-        <Table label={t("programReleasesTitle")}>
-          <thead>
-            <tr>
-              <Th>{t("fieldVersion")}</Th>
-              <Th>{t("stationPlatform")}</Th>
-              <Th align="right">{t("buildSize")}</Th>
-              <Th>{t("sha256")}</Th>
-              <Th>{t("colCommand")}</Th>
-              <Th>{t("colUploaded")}</Th>
-              {actionsCol && (
-                <Th>
-                  <span className="sr-only">{t("colActions")}</span>
-                </Th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {versions.flatMap((g) =>
-              g.releases.map((r) => {
-                const busy = programReleaseInUse(p, r, stations, rollouts);
-                return (
-                  <tr key={`${r.version}/${r.platform}`}>
-                    <Td mono>{r.version}</Td>
-                    <Td mono>{pt.platform(r.platform)}</Td>
-                    <Td align="right">{fmt.bytes(r.size)}</Td>
-                    <Td className="whitespace-nowrap">
-                      <code className="font-mono text-xs" title={r.sha256}>
-                        {shortHash(r.sha256)}
-                      </code>
-                      <CopyButton text={r.sha256} label={t("copySha", { version: r.version, platform: r.platform })} />
-                    </Td>
-                    <Td className="max-w-[16rem]">
-                      <code className="block truncate font-mono text-xs" title={r.command.join(" ")}>
-                        {r.command.join(" ") || "—"}
-                      </code>
-                    </Td>
-                    <Td className="whitespace-nowrap text-fg-muted">
-                      <span title={r.uploaded_at ? fmt.dateTime(r.uploaded_at) : undefined}>{t("buildUploaded", { when: r.uploaded_at ? fmt.ago(r.uploaded_at) : "—", who: r.uploaded_by || "—" })}</span>
-                    </Td>
-                    {actionsCol && (
-                      <Td>
-                        {canDelete(r) && <IconButton
-                          variant="ghost"
-                          icon={Trash2}
-                          label={t("deleteBuild", { version: r.version, platform: r.platform })}
-                          disabled={!!busy}
-                          disabledReason={busy === "assigned" ? t("deleteProgramAssigned") : busy === "rollout" ? t("deleteProgramInRollout") : undefined}
-                          onClick={() => setRemoving(r)}
-                        />}
+        <>
+          <Table label={t("programReleasesTitle")}>
+            <thead>
+              <tr>
+                <Th>{t("fieldVersion")}</Th>
+                <Th>{t("stationPlatform")}</Th>
+                <Th align="right">{t("buildSize")}</Th>
+                <Th>{t("sha256")}</Th>
+                <Th>{t("colCommand")}</Th>
+                <Th>{t("colUploaded")}</Th>
+                {actionsCol && (
+                  <Th>
+                    <span className="sr-only">{t("colActions")}</span>
+                  </Th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.flatMap((g) =>
+                g.releases.map((r) => {
+                  const busy = programReleaseInUse(p, r, stations, rollouts);
+                  return (
+                    <tr key={`${r.version}/${r.platform}`}>
+                      <Td mono>{r.version}</Td>
+                      <Td mono>{pt.platform(r.platform)}</Td>
+                      <Td align="right">{fmt.bytes(r.size)}</Td>
+                      <Td className="whitespace-nowrap">
+                        <code className="font-mono text-xs" title={r.sha256}>
+                          {shortHash(r.sha256)}
+                        </code>
+                        <CopyButton text={r.sha256} label={t("copySha", { version: r.version, platform: r.platform })} />
                       </Td>
-                    )}
-                  </tr>
-                );
-              }),
-            )}
-          </tbody>
-        </Table>
+                      <Td className="max-w-[16rem]">
+                        <code className="block truncate font-mono text-xs" title={r.command.join(" ")}>
+                          {r.command.join(" ") || "—"}
+                        </code>
+                      </Td>
+                      <Td className="whitespace-nowrap text-fg-muted">
+                        <span title={r.uploaded_at ? fmt.dateTime(r.uploaded_at) : undefined}>{t("buildUploaded", { when: r.uploaded_at ? fmt.ago(r.uploaded_at) : "—", who: r.uploaded_by || "—" })}</span>
+                      </Td>
+                      {actionsCol && (
+                        <Td>
+                          {canDelete(r) && <IconButton
+                            variant="ghost"
+                            icon={Trash2}
+                            label={t("deleteBuild", { version: r.version, platform: r.platform })}
+                            disabled={!!busy}
+                            disabledReason={busy === "assigned" ? t("deleteProgramAssigned") : busy === "rollout" ? t("deleteProgramInRollout") : undefined}
+                            onClick={() => setRemoving(r)}
+                          />}
+                        </Td>
+                      )}
+                    </tr>
+                  );
+                }),
+              )}
+            </tbody>
+          </Table>
+          {versions.length > 25 && <Pager {...pager} noun={t("versionsNoun")} />}
+        </>
       )}
       {removing && (
         <ConfirmDialog

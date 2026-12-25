@@ -1,4 +1,4 @@
-<!-- Translated from ../../console/design.md version b25e8a34fbd6 -->
+<!-- Translated from ../../console/design.md version c22b693d9c30 -->
 
 # Aturan desain
 
@@ -19,6 +19,7 @@ karena aksen indigo terlalu gelap untuk terlihat di atasnya.
 | Halaman analisis setinggi layar | `Workspace`, `ChartStack`, `FillHeight` |
 | Panel dan tata letak | `Container`, `SpaceBetween`, `ColumnLayout`, `KeyValuePairs`, `Tabs` |
 | Daftar | `Table`/`Th`/`Td`, `Pager` dengan `usePaged`, `When` untuk tanggal |
+| Memilih | `Select` untuk satu, `MultiSelect` untuk beberapa, `ListFilter` dengan `textMatches` di atas daftar atau tabel yang panjang |
 | Formulir | `Field`, `inputClass`, `Checkbox`, `Toggle`, `Button` (primary, secondary, ghost, danger, loading) |
 | Umpan balik | `Alert`, `Flashbar`, `Spinner`, `Loading`, `EmptyState`, `ErrorState`, `Dialog`, `Drawer` |
 | Status | `Verdict`, `StatusBadge`, `StatusGlyph`, `Status`, `Badge`, `StatTile` |
@@ -54,6 +55,13 @@ Mulailah dengan sedikit grafik yang diperlukan kebanyakan orang dan biarkan mere
 dengan nama pendek dari menu; pertanyaan yang dijawabnya dan satu kalimat penjelasan ditaruh di `about`, di balik ikon
 info, sehingga bilah tetap satu baris. Jangan mengulang tautan menu sebagai tab selama menu terbuka
 (`useSideNavigationShown`). Ringkasan, daftar, formulir, dan laporan dibaca dari atas ke bawah dan tetap dapat digulir.
+
+Sebuah jaringan bisa memiliki seratus stasiun dan beberapa ratus kanal, jadi halaman tidak boleh menganggap jumlahnya
+sedikit. Jangan membuat satu tombol, kotak centang, atau isian per stasiun: gunakan `Select` (otomatis mendapat kotak
+pencarian bila pilihannya lebih dari 12) atau `MultiSelect`, yang hanya memakan tempat satu isian sepanjang apa pun
+daftarnya. Daftar dan tabel yang panjang memakai `ListFilter` dan `usePaged`, dengan stasiun yang perlu perhatian di
+urutan pertama. `StatusMatrix` sudah memiliki pencarian dan "Hanya yang bermasalah". Grafik memberi warna pada beberapa
+deret saja, yang dipilih atau yang terkuat, dan menggambar sisanya dengan abu-abu. Coba halaman baru dengan 100 stasiun.
 
 Setiap grafik dapat disalin sebagai gambar atau disimpan sebagai PNG (untuk salindia) atau SVG (dapat disunting, teks
 tetap berupa teks). `FigureButton` menggambar ulang bagian terdekat, atau elemen yang ditandai `data-figure-root`,

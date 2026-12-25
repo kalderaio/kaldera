@@ -13,10 +13,13 @@ In a swarm the next event often comes while the last one still rings. With split
 swarm), a burst of 0.5 s that many times stronger than the 4 s before it starts an event of its own on a channel
 already triggered, min_stations must trigger within 3 s, and an event that begins with a burst is never joined to the
 one before it, in the detector or in the catalogue. It also cuts a rockfall or tremor that swells quickly into pieces,
-so it is for volcanoes in a swarm of earthquakes. First triggers become P picks. Events are posted as AUTO, automatic,
-preliminary, method stalta-v1, merged into an overlapping automatic event the ML picker already posted. Every trigger
-is stored as a pick of its own first (POST /v1/picks, method stalta-v1), and an event links its picks by id; triggers
-no network event takes are stored too, unassociated, for the associator.
+so it is for volcanoes in a swarm of earthquakes. The detector suggests turning it on when a swarm seems to start,
+and off when it seems over, through the alarms service (see swarm.py).
+
+First triggers become P picks. Events are posted as AUTO, automatic, preliminary, method stalta-v1, merged into an
+overlapping automatic event the ML picker already posted. Every trigger is stored as a pick of its own first (POST
+/v1/picks, method stalta-v1), and an event links its picks by id; triggers no network event takes are stored too,
+unassociated, for the associator.
 
 Rules:
   - A gap restarts the channel's filter and STA/LTA (30 s before it triggers again). Out-of-order records are ignored.
@@ -34,6 +37,7 @@ Usage:
 Environment:
   KALDERA_FDSN_URL, KALDERA_EVENTS_URL, KALDERA_TOKEN  SDK settings (service:detector: viewer of the stations,
                       analyst in main)
+  KALDERA_ALARMS_URL     the alarms service, for the swarm notices (signaller on the platform); unset: none are sent
   DETECTOR_SEEDLINK      default localhost:18000
   LEADER_LEASE, POD_NAME leader election among replicas (kaldera.lease); unset: this process posts
   DETECTOR_HTTP          health address, default :8109; /readyz is 200 while records arrived within the last minute
@@ -42,6 +46,7 @@ Environment:
 from .events import METHOD, post, post_all, post_picks, to_event, to_pick
 from .network import COINCIDENCE_S, MAX_EVENT_S, Detector, Network, Trigger
 from .stalta import BAND, LTA_S, MERGE_S, SPLIT_RATIO, STA_S, TRIGGER_OFF, TRIGGER_ON, Channel, Tuning
+from .swarm import Notifier, SwarmWatch
 from .volcanoes import VolcanoDetectors, plans
 
 __all__ = [
@@ -58,6 +63,8 @@ __all__ = [
     "Channel",
     "Detector",
     "Network",
+    "Notifier",
+    "SwarmWatch",
     "Trigger",
     "Tuning",
     "VolcanoDetectors",

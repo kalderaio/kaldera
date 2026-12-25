@@ -24,7 +24,7 @@ service reports and adds routing, paging, escalation and a record.
 | Multi-parameter criteria | evaluated here, on data read from the services that own it | the conditions of a criterion hold together | as the criterion sets |
 | Network twin | `GET /v1/predictions` on the twin service, polled | a prediction is open | critical → medium, otherwise low |
 | By hand | `POST /v1/alarms` | someone raises one | as chosen |
-| Service signal | `POST /v1/signals` with a service token | a service raises or clears a keyed condition | as sent |
+| Service signal | `POST /v1/signals` with a service token | a service raises or clears a keyed condition; the detector suggests a [swarm setting](../seismology/seismic.md#the-automatic-applications) this way | as sent; low for the detector |
 
 A poll that fails changes nothing: the alarms from that source stay as they were, and the failure shows under
 Settings → Sources. Acknowledging here does not acknowledge in the source service.

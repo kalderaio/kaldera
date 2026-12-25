@@ -62,7 +62,7 @@ export function EpicentreMap(c: Common & { half: number; stations: (StationPosit
             <path d={`M ${sx(s.x)} ${sy(s.y) - 6} l 5.5 9 h -11 z`} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={1}>
               <title>{`${s.network}.${s.code} · ${Math.round(s.elevation_m)} m`}</title>
             </path>
-            <text x={sx(s.x) + 7} y={sy(s.y) + 3} className="fill-fg text-xs font-semibold">{s.code}</text>
+            {c.stations.length <= 25 && <text x={sx(s.x) + 7} y={sy(s.y) + 3} className="fill-fg text-xs font-semibold">{s.code}</text>}
           </g>
         ))}
         {ring.length > 1 && (

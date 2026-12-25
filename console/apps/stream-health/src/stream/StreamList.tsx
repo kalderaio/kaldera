@@ -1,7 +1,8 @@
 /** Every stream, the stopped and late first, with its newest data, where it stops, why, and its quality flags. */
+import { useState } from "react";
 import { formatDateTime, useT } from "@kalderaio/app-sdk";
 import type { HealthReport, QcReport } from "@kalderaio/sdk";
-import { ageSeconds, Button, Container, shortDuration, StatusBadge, Table, TableFooter, Td, Th, type Freshness } from "@kalderaio/ui";
+import { ageSeconds, Button, Container, type Freshness, ListFilter, Pager, shortDuration, StatusBadge, Table, Td, textMatches, Th, usePaged } from "@kalderaio/ui";
 import { streamHealthMessages } from "../messages";
 import { streamFlags, streamStatus } from "../model";
 import { FlagList } from "../shared/flags";
@@ -10,9 +11,13 @@ import { HOP_KEY } from "../shared/labels";
 export function StreamList({ report, qc, at, now, onSelect }: { report: HealthReport; qc?: QcReport; at: number; now: number; onSelect: (sid: string) => void }) {
   const t = useT(streamHealthMessages);
   const order: Freshness[] = ["stopped", "unknown", "late", "ok"];
-  const rows = [...report.streams].sort((a, b) => order.indexOf(streamStatus(a, at)) - order.indexOf(streamStatus(b, at)) || a.sid.localeCompare(b.sid));
+  const [query, setQuery] = useState("");
+  const all = report.streams
+    .filter((s) => textMatches(query, `${s.sid} ${s.root_cause ?? ""}`))
+    .sort((a, b) => order.indexOf(streamStatus(a, at)) - order.indexOf(streamStatus(b, at)) || a.sid.localeCompare(b.sid));
+  const { rows, pager } = usePaged(all, query, 50);
   return (
-    <Container title={t("list")} flush>
+    <Container title={t("list")} actions={<ListFilter count={report.streams.length} value={query} onChange={setQuery} />} flush>
       <Table label={t("list")}>
         <thead>
           <tr>
@@ -51,7 +56,7 @@ export function StreamList({ report, qc, at, now, onSelect }: { report: HealthRe
           ))}
         </tbody>
       </Table>
-      <TableFooter shown={rows.length} total={rows.length} noun={t("streamsNoun")} />
+      <Pager {...pager} noun={t("streamsNoun")} />
     </Container>
   );
 }

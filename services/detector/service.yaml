@@ -7,8 +7,10 @@ inputs:
   streams: { channel: HHZ, via: seedlink } # realtime, from the platform's SeedLink server
 outputs:
   events: { write: /v1/events } # type AUTO, automatic, preliminary
+  signals: { write: /v1/signals } # suggests split_ratio when a swarm seems to start or end
 permissions:
   [
+    alarms.signals.write,
     events.catalogues.get,
     events.eventTypes.list,
     events.events.create,

@@ -33,6 +33,8 @@ func TestPermissions(t *testing.T) {
 	fx.must(200, "GET", "/v1/alarms", viewerTok, nil)
 	fx.must(403, "POST", "/v1/alarms", viewerTok, map[string]any{"title": "x", "severity": "low"})
 	fx.must(403, "POST", "/v1/signals", adminTok, signal("x", "low"))
+	fx.must(200, "POST", "/v1/signals", detectorTok, signal("swarm", "low"))
+	fx.must(403, "POST", "/v1/alarms", detectorTok, map[string]any{"title": "x", "severity": "low"})
 	fx.must(403, "POST", "/v1/teams", analystTok, map[string]any{})
 	fx.must(403, "POST", "/v1/rules", operatorTok, map[string]any{})
 	fx.must(403, "POST", "/v1/overrides", viewerTok, map[string]any{})

@@ -1,8 +1,7 @@
 /** The similarity service's tuning: reference stations, the correlation window drawn on a waveform, the linkage
  * threshold, template matching and the family-rate alarm drawn as bars against its threshold. */
-import clsx from "clsx";
 import { useT } from "@kalderaio/app-sdk";
-import { Container, Field, Input, Select, Toggle } from "@kalderaio/ui";
+import { Container, Field, Input, MultiSelect, Select, Toggle } from "@kalderaio/ui";
 import type { Band, Similarity, VolcanoDoc } from "../api/volcanoSettings";
 import { settingsMessages } from "../messages";
 
@@ -86,10 +85,6 @@ export function SimilarityCard({ d, set, disabled }: Props) {
   const patch = (p: Partial<Similarity>) => set((x) => ({ ...x, similarity: { enabled: false, ...x.similarity, ...p } }));
   const volcanoStations = d.stations ?? [];
   const picked = new Set(s?.stations ?? []);
-  const toggle = (code: string) => {
-    const cur = s?.stations ?? [];
-    patch({ stations: cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code].sort() });
-  };
   const pre = s?.pre_s ?? 0.5;
   const post = s?.post_s ?? 4;
   const lag = s?.max_lag_s ?? 0.5;
@@ -119,25 +114,11 @@ export function SimilarityCard({ d, set, disabled }: Props) {
           <>
             <fieldset className="min-w-0">
               <legend className="mb-1 text-sm font-medium text-fg">{t("simStations")}</legend>
-              <div className="flex flex-wrap gap-1.5">
-                {volcanoStations.length === 0 && <span className="text-sm text-fg-muted">{t("noStationsPicked")}</span>}
-                {volcanoStations.map((c) => {
-                  const on = picked.has(c);
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      disabled={disabled}
-                      aria-pressed={on}
-                      aria-label={on ? t("simLeave", { code: c }) : t("simUse", { code: c })}
-                      onClick={() => toggle(c)}
-                      className={clsx("rounded border px-1.5 py-0.5 font-mono text-xs", on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:text-fg")}
-                    >
-                      {c}
-                    </button>
-                  );
-                })}
-              </div>
+              {volcanoStations.length ? (
+                <MultiSelect label={t("simStations")} options={volcanoStations.map((c) => ({ value: c, label: c }))} value={s.stations ?? []} onChange={(stations) => patch({ stations })} empty={t("simAllStations")} disabled={disabled} />
+              ) : (
+                <span className="text-sm text-fg-muted">{t("noStationsPicked")}</span>
+              )}
               <p className="mt-1 text-xs text-fg-muted">{t("simStationsHint")}</p>
             </fieldset>
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

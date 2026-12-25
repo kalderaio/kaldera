@@ -101,7 +101,7 @@ export function NetworkPage() {
             {attention.length === 0 ? (
               <EmptyState title={t("attentionNone")} description={t("attentionNoneHint")} />
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="max-h-[70dvh] divide-y divide-line overflow-y-auto">
                 {attention.map((n) => {
                   const c = conditions.get(n.id)!;
                   return (
@@ -125,7 +125,7 @@ export function NetworkPage() {
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="min-w-0">
           <CardHeader title={t("replayTitle")} description={t("replayDescription", { days })} />
-          <div className="p-4">
+          <div role="group" tabIndex={0} aria-label={t("replayTitle")} className="max-h-[70dvh] overflow-y-auto p-4">
             {tl.data ? <Lanes label={t("replayTitle")} lanes={lanesFor(t, g, tl.data, laneIds)} from={Date.parse(tl.data.from)} to={Date.parse(tl.data.to) + tl.data.step_s * 1000} /> : <Loading label={t("loading")} />}
           </div>
         </Card>

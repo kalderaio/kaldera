@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/overview.md version 22fb35853dd2 -->
+<!-- Translated from ../../architecture/overview.md version d0dca61723eb -->
 
 # Layanan dan aliran data
 
@@ -42,6 +42,7 @@ layanan ada di halaman API pada aplikasi Pengembang, yang dibangun dari `contrac
 | `alarms` | 8119 | Papan alarm, perutean, jadwal piket, dan eskalasi ([alarms.md](../duty/alarms.md)). |
 | `gas` | 8120 | Geokimia gas: DOAS, MultiGAS, sampel, dan alarm gas ([gas.md](../measurements/gas.md)). |
 | `assistant` | 8128 | Asisten AI: percakapan pribadi yang dijawab penyedia model (nonaktif secara bawaan) melalui rute baca platform, dengan token yang didelegasikan orang tersebut; mengalirkan giliran percakapan sebagai server-sent events, menghitung pemakaian terhadap batas harian per orang dan per lokasi, dan menyimpan percakapan selama masa simpan yang ditetapkan di pengaturan. |
+| `backup` | | Penyalinan bucket, ClickHouse, dan OpenBao ke penyimpanan objek kedua melalui baris perintah, beserta pemulihannya ([backups.md](../operations/backups.md)). |
 | `inventory` | | Impor melalui baris perintah (SeisComP, StationXML, dengan perbandingan dry-run) ke inventaris aliran di registri, dan ekspornya. |
 
 Aplikasi di `services/` ditulis dengan Python: rantai seismik (detektor, pemilih fase ML, penentu lokasi di 8102,

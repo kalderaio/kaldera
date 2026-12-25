@@ -16,6 +16,7 @@ has its own `chrome-*` tokens and a periwinkle focus ring, because the indigo ac
 | Full-height analysis page | `Workspace`, `ChartStack`, `FillHeight` |
 | Panels and layout | `Container`, `SpaceBetween`, `ColumnLayout`, `KeyValuePairs`, `Tabs` |
 | Lists | `Table`/`Th`/`Td`, `Pager` with `usePaged`, `When` for dates |
+| Choosing | `Select` for one, `MultiSelect` for several, `ListFilter` with `textMatches` over a long list or table |
 | Forms | `Field`, `inputClass`, `Checkbox`, `Toggle`, `Button` (primary, secondary, ghost, danger, loading) |
 | Feedback | `Alert`, `Flashbar`, `Spinner`, `Loading`, `EmptyState`, `ErrorState`, `Dialog`, `Drawer` |
 | Status | `Verdict`, `StatusBadge`, `StatusGlyph`, `Status`, `Badge`, `StatTile` |
@@ -49,6 +50,12 @@ people need and let them turn on the rest. Title it with the menu's short name; 
 explanation go in `about`, behind the info icon, so the bar stays one row. Do not repeat the menu's links as tabs while
 the menu is open (`useSideNavigationShown`). Overviews, lists, forms and reports are read top to bottom and keep
 scrolling.
+
+A network can have a hundred stations and several hundred channels, so no page may assume a few. Never lay out one
+button, checkbox or field per station: use `Select` (it gets a search box by itself above 12 options) or `MultiSelect`,
+which take the space of one field however long the list is. Long lists and tables get a `ListFilter` and `usePaged`, with
+the stations that need attention first. `StatusMatrix` brings its own search and "Problems only". A chart gives colours
+to a few series, chosen or strongest, and draws the rest in grey. Try a new page with 100 stations.
 
 Every chart can be copied as an image or saved as PNG (for slides) or SVG (editable, text stays text). `FigureButton`
 redraws the nearest section, or element marked `data-figure-root`, in the light colours unless the reader turns that off,

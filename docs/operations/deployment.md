@@ -20,7 +20,7 @@ is air-gapped: images, charts and packages come from internal mirrors.
 | `deploy/k8s/base/` | Every platform service (one directory each), the namespace and the network policies |
 | `deploy/k8s/overlays/office/` | The office: site data as ConfigMaps (`config/`), Ingress hosts, gateway addresses, LAN policies, the release it runs |
 | `deploy/k8s/overlays/national/` | The national region ([federation.md](../architecture/federation.md)) |
-| `deploy/k8s/components/` | Kustomize components an overlay may turn on: `crisis` raises the minimum replicas ahead of a surge |
+| `deploy/k8s/components/` | Kustomize components an overlay may turn on: `crisis` raises the minimum replicas ahead of a surge, `backup` copies the data to a second store ([Backups](backups.md)) |
 | `deploy/k8s/notebooks/` | The `kaldera-notebooks` namespace for people's notebook servers: RBAC, network policies, limits |
 | `deploy/notebooks/` | JupyterHub's configuration, the notebook image (lab settings, starters) and the local platform proxy |
 | `deploy/images/` | Dockerfiles: `go.Dockerfile` builds any Go service, plus the Python apps and the console with its nginx |

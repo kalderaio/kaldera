@@ -136,7 +136,7 @@ type QCFinding struct {
 // Resource names a node in an incident.
 type Resource struct {
 	ID    string `json:"id"`
-	Kind  string `json:"kind"` // service, gateway, acquisition-server, station, post, stream, application
+	Kind  string `json:"kind"` // service, gateway, acquisition-server, station, post, stream, application, consumer-group, release, backup
 	Layer string `json:"layer"`
 }
 

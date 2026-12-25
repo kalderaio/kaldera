@@ -1,0 +1,13 @@
+# The health service watches the CronJobs; what it finds goes to the alarm board.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: health-backup-jobs }
+rules:
+  - { apiGroups: [batch], resources: [cronjobs], verbs: [list] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: health-backup-jobs }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: health-backup-jobs }
+subjects:
+  - { kind: ServiceAccount, name: health }

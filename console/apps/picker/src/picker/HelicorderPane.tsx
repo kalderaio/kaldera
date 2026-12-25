@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { ChevronDown, ChevronUp, Minus, Plus, Radio } from "lucide-react";
 import { useT } from "@kalderaio/app-sdk";
 import { shortLabel, type Channel, type LiveStatus } from "@kalderaio/sdk";
-import { FigureButton, IconButton, shortcutTip } from "@kalderaio/ui";
+import { FigureButton, IconButton, Select, shortcutTip } from "@kalderaio/ui";
 import { HelicorderView, formatInstant, type Helicorder, type WaveClient } from "@kalderaio/wavecharts";
 import { pickerMessages } from "../messages";
 import type { PickerSettings } from "../shared/util";
@@ -46,11 +46,7 @@ export function HelicorderPane({
   return (
     <section aria-label={t("helicorder")} className="flex min-h-0 min-w-0 flex-col overflow-hidden border-line bg-surface max-lg:rounded-xl max-lg:border max-lg:shadow-card">
       <div className="flex items-center gap-[var(--d-gap-s)] overflow-x-auto border-b border-line px-[var(--d-pad)] py-1">
-        <select aria-label={t("channel")} className={clsx(TOOL_SELECT, "max-w-[11rem]")} value={channel.sid} onChange={(e) => setSettings({ heliSid: e.target.value })}>
-          {channels.map((c) => (
-            <option key={c.sid} value={c.sid}>{shortLabel(c)}</option>
-          ))}
-        </select>
+        <Select aria-label={t("channel")} width="auto" className="w-44 shrink-0" value={channel.sid} onChange={(e) => setSettings({ heliSid: e.target.value })} options={channels.map((c) => ({ value: c.sid, label: shortLabel(c) }))} />
         <select aria-label={t("duration")} className={TOOL_SELECT} value={settings.durationH} onChange={(e) => setSettings({ durationH: Number(e.target.value) })}>
           {[3, 6, 12, 24].map((h) => (
             <option key={h} value={h}>{t("hours", { n: h })}</option>

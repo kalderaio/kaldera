@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatDateTime, formatRelative, useNotify } from "@kalderaio/app-sdk";
-import { Button, ChartStack, EmptyState, ErrorState, Field, Loading, Select, Table, Td, Textarea, Th, useNow } from "@kalderaio/ui";
+import { Button, ChartStack, EmptyState, ErrorState, Field, ListFilter, Loading, Select, Table, Td, Textarea, textMatches, Th, useNow } from "@kalderaio/ui";
 import { useInstruments, useOverview, useReadings, useReviewReading } from "../api/client";
 import { QUALITIES, type Alarm, type Instrument, type Quality, type Reading } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";
@@ -18,6 +18,7 @@ const RATIOS = [
 type RatioKey = (typeof RATIOS)[number]["key"];
 
 export function MultigasPage() {
+  const [query, setQuery] = useState("");
   const t = useGT();
   const { volcano } = useVolcano();
   const now = useNow(60_000);
@@ -55,8 +56,9 @@ export function MultigasPage() {
             <PlumeMap volcano={volcano} instruments={stations} overview={overview} selected={focus} />
             <PlumeLegend />
             <p className="text-xs text-fg-muted">{t("rimKey")}</p>
-            {stations.map((s) => (
-              <StationCard key={s.id} s={s} latest={all.find((r) => r.instrument_id === s.id)} now={now} selected={focus === s.id} onSelect={() => pick(s.id)} />
+            <ListFilter count={stations.length} value={query} onChange={setQuery} className="w-full" />
+            {[...stations].sort((a, b) => Number(b.id === focus) - Number(a.id === focus)).filter((s) => s.id === focus || textMatches(query, s.display_name)).map((s) => (
+              <StationCard brief={stations.length > 4 && s.id !== focus} key={s.id} s={s} latest={all.find((r) => r.instrument_id === s.id)} now={now} selected={focus === s.id} onSelect={() => pick(s.id)} />
             ))}
           </div>
         ),
@@ -86,14 +88,22 @@ function RatioKeyLine({ stations }: { stations: Instrument[] }) {
   const t = useGT();
   return (
     <ul className="flex flex-wrap gap-x-[var(--d-gap)] gap-y-1">
-      {stations.map((s, i) => <li key={s.id}>{`${["●", "■", "◆"][i % 3]} ${s.display_name}`}</li>)}
+      {stations.length <= 3 && stations.map((s, i) => <li key={s.id}>{`${["●", "■", "◆"][i]} ${s.display_name}`}</li>)}
       <li>{t("ratiosKey")}</li>
     </ul>
   );
 }
 
-function StationCard({ s, latest, now, selected, onSelect }: { s: Instrument; latest?: Reading; now: number; selected: boolean; onSelect: () => void }) {
+function StationCard({ s, latest, now, selected, onSelect, brief }: { brief: boolean; s: Instrument; latest?: Reading; now: number; selected: boolean; onSelect: () => void }) {
   const t = useGT();
+  if (brief)
+    return (
+      <button type="button" aria-label={`${s.display_name}: ${t("showOnlyStation")}`} onClick={onSelect} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-line bg-surface px-2 py-1.5 text-start text-xs hover:border-accent focus-visible:outline-2 focus-visible:outline-accent">
+        <span className="text-sm font-medium text-fg">{s.display_name}</span>
+        {latest && <QualityBadge q={latest.quality} />}
+        <span className="ms-auto tabular-nums text-fg-muted">{latest ? RATIOS.map((r) => `${r.label} ${ratio(latest[r.key], r.key === "h2o_so2" ? 0 : 2)}`).join(" · ") : t("noReadings")}</span>
+      </button>
+    );
   return (
     <div className={`flex flex-col gap-2 rounded-xl border bg-surface p-[min(1rem,var(--d-pad))] shadow-card ${selected ? "border-accent" : "border-line"}`}>
       <div className="flex flex-wrap items-center gap-2">
@@ -155,7 +165,7 @@ function RatioChart({ height: H, k, label, color, readings, stations, from, to, 
           </g>
         )}
         {pts.map((r) => {
-          const si = Math.max(0, stations.findIndex((s) => s.id === r.instrument_id)) % 3;
+          const si = stations.length > 3 ? 0 : Math.max(0, stations.findIndex((s) => s.id === r.instrument_id));
           const cx = x(Date.parse(r.at));
           const cy = y(r[k]!);
           const poor = r.quality === "poor";

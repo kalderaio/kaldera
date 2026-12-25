@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { RefreshCcw, Waves } from "lucide-react";
 import clsx from "clsx";
 import { useNotify } from "@kalderaio/app-sdk";
-import { Button, ChartStack, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, Select, type StackedChart } from "@kalderaio/ui";
+import { Button, ChartStack, ConfirmDialog, EmptyState, ErrorState, Field, Input, ListFilter, Loading, MultiSelect, Select, textMatches, type StackedChart } from "@kalderaio/ui";
 import { useCcf, useDvv, usePairs, useRecompute, useSeismicity, useTilt, useTiltStations } from "../api/client";
 import type { DvvSeries, Pair, Seismicity, TiltSeries, Volcano } from "../api/schemas";
 import { dayText, FcWorkspace, isoDay, NOISE, num, sec, seriesColor, useFcPermissions, useFT, useVolcano } from "../shared/frame";
@@ -70,12 +70,6 @@ function Dvv({ volcano }: { volcano: Volcano }) {
   const [ccfPair, setCcfPair] = useState<string | null>(null);
   const pair = ccfPair ?? allPairs[0] ?? null;
   const ccf = useCcf(volcano.id, pair, start, end);
-  const toggle = (p: string) => {
-    const next = new Set(on);
-    if (next.has(p)) next.delete(p);
-    else next.add(p);
-    setShown(next);
-  };
   const charts: StackedChart[] = [
     {
       id: "stack",
@@ -85,20 +79,7 @@ function Dvv({ volcano }: { volcano: Volcano }) {
       fallback: STACK_HEIGHT,
       actions: (
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label={t("pairsShown")} className="flex flex-wrap gap-1.5">
-            {allPairs.map((p, i) => (
-              <button
-                key={p}
-                type="button"
-                aria-pressed={on.has(p)}
-                onClick={() => toggle(p)}
-                className={clsx("flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs", on.has(p) ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:text-fg")}
-              >
-                <span aria-hidden className="h-0.5 w-3" style={{ background: seriesColor(i + 1) }} />
-                {p}
-              </button>
-            ))}
-          </div>
+          <MultiSelect label={t("pairsShown")} fieldSize="xs" width="auto" options={allPairs.map((p, i) => ({ value: p, label: p, color: seriesColor(i + 1) }))} value={[...on]} onChange={(v) => setShown(new Set(v))} />
           {(tiltSt.data?.length ?? 0) > 1 && (
             <Select aria-label={t("tiltStation")} width="auto" value={tiltStation ?? ""} onChange={(e) => setTiltPick(e.target.value)} options={(tiltSt.data ?? []).map((s) => ({ value: s, label: s }))} />
           )}
@@ -318,10 +299,13 @@ function tiltLane(t: ReturnType<typeof useFT>, s: TiltSeries | undefined, error:
 
 function PairList({ pairs, lookback, selected, onSelect }: { pairs: Pair[]; lookback: number; selected: string | null; onSelect: (p: string) => void }) {
   const t = useFT();
+  const [query, setQuery] = useState("");
   if (pairs.length === 0) return <p className="text-sm text-fg-muted">{t("noPairs")}</p>;
   return (
-    <ul className="flex flex-col gap-1.5" aria-label={t("pairsLabel", { n: pairs.length })}>
-      {pairs.map((p) => {
+    <>
+    <ListFilter count={pairs.length} value={query} onChange={setQuery} className="w-full" />
+    <ul className="flex max-h-[28rem] flex-col gap-1.5 overflow-y-auto" aria-label={t("pairsLabel", { n: pairs.length })}>
+      {pairs.filter((p) => textMatches(query, p.pair)).map((p) => {
         const cov = Math.max(0, Math.min(1, p.days / Math.max(lookback, 1)));
         return (
           <li key={p.pair} className={clsx("rounded-md border px-2 py-1.5", selected === p.pair ? "border-accent bg-accent-soft" : "border-line")}>
@@ -343,6 +327,7 @@ function PairList({ pairs, lookback, selected, onSelect }: { pairs: Pair[]; look
         );
       })}
     </ul>
+    </>
   );
 }
 

@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/auth.md version 9707f29f21cd -->
+<!-- Translated from ../../architecture/auth.md version c3a3529f3ab5 -->
 
 # Identitas dan otorisasi
 
@@ -169,7 +169,8 @@ kepemilikan, sehingga hak membaca dan memilih fase di sebuah katalog selalu dibe
 
 Relasi yang sempit diberikan dengan sengaja dan tidak pernah tersirat dari `viewer`: `precise_location_reader`, `device`
 (agen milik stasiun itu sendiri), `writer` (menambahkan data ke aliran), `measurer`, `locator`, dan `classifier`
-(aplikasi pada sebuah katalog, jika pengaturan katalog itu mengaktifkan tugasnya), `remote_access_requester`,
+(aplikasi pada sebuah katalog, jika pengaturan katalog itu mengaktifkan tugasnya), `signaller` (layanan yang memunculkan dan
+menghilangkan alarmnya sendiri), `remote_access_requester`,
 `app_user`, `log_reader`, dan `downloader` (rilis). Dalam sebuah katalog, reviewer mengubah peristiwa mana pun dan
 analyst hanya peristiwanya sendiri, kecuali jika katalog itu membagikan hak pengubahan (seperti katalog bawaan).
 Pembacaan oleh publik adalah pemberian akses kepada `user:*`. Setiap pemberian akses dapat berakhir dengan sendirinya

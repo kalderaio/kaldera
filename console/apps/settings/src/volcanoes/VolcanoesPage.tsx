@@ -1,11 +1,12 @@
 /** Each volcano's settings, edited by reviewers: its stations on the map, the automatic applications' tuning, the
  * velocity model as a depth profile and the spectral bands on a frequency axis. */
 import { useMemo, useState } from "react";
+import { useLocation } from "react-router";
 import clsx from "clsx";
 import { Braces, Plus } from "lucide-react";
 import { formatNumber, useNotify, useT } from "@kalderaio/app-sdk";
 import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@kalderaio/sdk";
-import { Button, Container, Dialog, EmptyState, ErrorState, Field, GeoMap, Input, Loading, PageHeader, Select, Textarea, Toggle, type MapPoint } from "@kalderaio/ui";
+import { Button, Container, Dialog, EmptyState, ErrorState, Field, GeoMap, Input, Loading, MultiSelect, PageHeader, Select, Textarea, Toggle, type MapPoint } from "@kalderaio/ui";
 import { logBands, NEW_VOLCANO, SETTINGS_BASE, useFdsnStations, type Band, type Layer, type VolcanoDoc, type WoodAnderson } from "../api/volcanoSettings";
 import { settingsMessages } from "../messages";
 import { SearchVolume } from "./SearchVolume";
@@ -40,7 +41,8 @@ export function VolcanoesPage() {
   const perms = usePlatformPermissions([UPDATE]);
   const can = perms.can(UPDATE);
   const reason = perms.reason(UPDATE);
-  const [picked, setPicked] = useState<string | null>(null);
+  const linked = new URLSearchParams(useLocation().search).get("volcano");
+  const [picked, setPicked] = useState<string | null>(linked);
   const [adding, setAdding] = useState(false);
   const header = (
     <PageHeader
@@ -311,20 +313,16 @@ function StationsMap({ d, set, disabled }: Edit) {
       ) : (
         <GeoMap label={t("stationsTitle")} points={points} links={[]} hiddenCount={0} onSelect={toggle} />
       )}
-      <div className="flex flex-wrap gap-1.5 border-t border-line px-5 py-3">
-        {members.size === 0 && <span className="text-sm text-fg-muted">{t("noStationsPicked")}</span>}
-        {[...members].map((c) => (
-          <button
-            key={c}
-            type="button"
-            disabled={disabled}
-            onClick={() => toggle(c)}
-            aria-label={t("removeStation", { code: c })}
-            className={clsx("rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs", missing.includes(c) ? "text-warn" : "text-fg", !disabled && "hover:line-through")}
-          >
-            {c}
-          </button>
-        ))}
+      <div className="flex flex-col gap-1.5 border-t border-line px-5 py-3">
+        <MultiSelect
+          label={t("stationsTitle")}
+          options={[...new Set([...known, ...members])].sort().map((c) => ({ value: c, label: c }))}
+          value={[...members].sort()}
+          onChange={(stations) => set((v) => ({ ...v, stations }))}
+          disabled={disabled}
+        />
+        {members.size === 0 && <p className="text-sm text-fg-muted">{t("noStationsPicked")}</p>}
+        {missing.length > 0 && <p className="text-xs text-warn">{t("stationsMissing", { count: missing.length, codes: missing.join(", ") })}</p>}
       </div>
     </Container>
   );

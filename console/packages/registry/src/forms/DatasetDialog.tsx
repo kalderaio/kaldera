@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useT } from "@kalderaio/i18n";
 import { registryMessages } from "../messages";
-import { Field, inputClass } from "@kalderaio/ui";
+import { Field, inputClass, Select } from "@kalderaio/ui";
 import type { NetworkDocument } from "../schema";
 import { createDataset, useRegistryWrite } from "../api";
 import { FormDialog } from "./FormDialog";
@@ -81,10 +81,7 @@ export function DatasetDialog({
         </div>
         {!siteId && (
           <Field label={t("siteOptional")}>
-            <select className={inputClass} value={site} onChange={(e) => setSite(e.target.value)}>
-              <option value="">{t("noSite")}</option>
-              {doc.sites.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}
-            </select>
+            <Select value={site} onChange={(e) => setSite(e.target.value)} options={[{ value: "", label: t("noSite") }, ...doc.sites.map((s) => ({ value: s.id, label: s.code }))]} />
           </Field>
         )}
         <Field label={t("processor")} hint={t("softwareAndVersionFor")}>

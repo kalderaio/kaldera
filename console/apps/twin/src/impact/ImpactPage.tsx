@@ -7,7 +7,7 @@ import { useSearchParams } from "react-router";
 import { Activity, Map as MapIcon, Plus, RadioTower, Save, X, Zap } from "lucide-react";
 import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
 import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Loading, Select, StatTile, Table, Td, Th, Toggle } from "@kalderaio/ui";
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Loading, Select, shortList, StatTile, Table, Td, Th, Toggle } from "@kalderaio/ui";
 import { useGraph, useImpact, useSnapshot } from "../api/client";
 import type { Condition, Impact, TwinGraph } from "../api/schemas";
 import type { Effect } from "../model/impact";
@@ -65,7 +65,7 @@ export function ImpactPage() {
         )}
       </div>
       {failed.length > 0 && (
-        <ul aria-label={t("impactFailing")} className="flex flex-wrap gap-1.5">
+        <ul aria-label={t("impactFailing")} className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
           {failed.map((id) => (
             <li key={id} className="inline-flex items-center gap-1 rounded-md border border-bad/50 bg-bad-soft py-0.5 ps-2 pe-0.5 text-xs font-medium text-fg">
               <Zap aria-hidden className="size-3 text-bad" />
@@ -136,19 +136,21 @@ function ImpactResult({ g, impact, failed, live, showPower, setShowPower, nameOf
     return m;
   }, [live, effects]);
   const areaDrop = s.locatable_km2_before > 0 ? Math.round((1 - s.locatable_km2_after / s.locatable_km2_before) * 100) : 0;
+  const [onlyAffected, setOnlyAffected] = useState(g.nodes.length > 40);
+  const affected = useMemo(() => new Set([...failed, ...effects.keys()]), [failed, effects]);
   const affectedEvents = impact.events.filter((e) => e.lost_stations.length > 0);
   return (
     <>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label={t("impStations")} icon={RadioTower} tone={s.stations_lost ? "bad" : "ok"} value={t("ofTotal", { n: s.stations_lost, total: s.stations_total })} hint={impact.stations_lost.length ? impact.stations_lost.join(", ") : impact.stations_degraded.length ? t("impDegradedOnly", { list: impact.stations_degraded.join(", ") }) : t("impNoneLost")} />
+        <StatTile label={t("impStations")} icon={RadioTower} tone={s.stations_lost ? "bad" : "ok"} value={t("ofTotal", { n: s.stations_lost, total: s.stations_total })} hint={impact.stations_lost.length ? shortList(impact.stations_lost) : impact.stations_degraded.length ? t("impDegradedOnly", { list: shortList(impact.stations_degraded) }) : t("impNoneLost")} />
         <StatTile label={t("impChannels")} icon={Activity} tone={s.channels_lost ? "bad" : "ok"} value={t("ofTotal", { n: s.channels_lost, total: s.channels_total })} hint={t("impChannelsHint")} />
         <StatTile label={t("impArea")} icon={MapIcon} tone={areaDrop > 0 ? "warn" : "ok"} value={t("km2", { v: formatNumber(s.locatable_km2_after, { maximumFractionDigits: 0 }) })} hint={t("impAreaHint", { before: formatNumber(s.locatable_km2_before, { maximumFractionDigits: 0 }), pct: areaDrop })} />
         <StatTile label={t("impEvents")} icon={Activity} tone={s.events_unlocatable ? "bad" : s.events_degraded ? "warn" : "neutral"} value={s.events_checked ? t("ofTotal", { n: s.events_degraded, total: s.events_checked }) : "—"} hint={s.events_checked ? t("impEventsHint", { count: s.events_unlocatable }) : t("impEventsNone")} />
       </div>
       <Card className="mb-4 min-w-0">
-        <CardHeader title={t("impGraphTitle")} description={t("impGraphDescription")} actions={<Toggle checked={showPower} onChange={setShowPower}>{t("showPower")}</Toggle>} />
+        <CardHeader title={t("impGraphTitle")} description={t("impGraphDescription")} actions={<><Toggle checked={onlyAffected} onChange={setOnlyAffected}>{t("onlyAffected")}</Toggle><Toggle checked={showPower} onChange={setShowPower}>{t("showPower")}</Toggle></>} />
         <div className="p-3">
-          <DependencyGraph graph={g} conditions={after} effects={effects} failed={new Set(failed)} hidePower={!showPower} label={t("impGraphTitle")} />
+          <DependencyGraph graph={g} conditions={after} effects={effects} failed={new Set(failed)} only={onlyAffected ? affected : undefined} hidePower={!showPower} label={t("impGraphTitle")} />
         </div>
       </Card>
       <Card className="mb-4 min-w-0">
@@ -194,7 +196,7 @@ function ImpactResult({ g, impact, failed, live, showPower, setShowPower, nameOf
                     <Td align="right"><span className="tabular-nums">{e.magnitude === null ? "—" : formatNumber(e.magnitude, { maximumFractionDigits: 1 })}</span></Td>
                     <Td align="right"><span className="tabular-nums">{t("evStationsValue", { before: e.stations_before, after: e.stations_after })}</span></Td>
                     <Td>{e.locatable_before && !e.locatable_after ? <Badge tone="bad">{t("evLostLocation")}</Badge> : e.locatable_after ? <Badge tone="ok">{t("evStillLocated")}</Badge> : <Badge tone="neutral">{t("evNotLocated")}</Badge>}</Td>
-                    <Td><span className="text-xs">{e.lost_stations.join(", ")}{e.basis === "estimated" ? ` · ${t("evEstimated")}` : ""}</span></Td>
+                    <Td><span className="text-xs" title={e.lost_stations.join(", ")}>{shortList(e.lost_stations)}{e.basis === "estimated" ? ` · ${t("evEstimated")}` : ""}</span></Td>
                   </tr>
                 ))}
               </tbody>
@@ -205,12 +207,12 @@ function ImpactResult({ g, impact, failed, live, showPower, setShowPower, nameOf
       {impact.channels_lost.length > 0 && (
         <Card className="mb-4 min-w-0">
           <CardHeader title={t("channelsTitle", { count: impact.channels_lost.length })} />
-          <ul className="flex flex-wrap gap-1.5 p-4">
+          <ul tabIndex={0} aria-label={t("channelsTitle", { count: impact.channels_lost.length })} className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto p-4">
             {impact.channels_lost.map((c) => <li key={c} className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-fg">{c.replace(/^FDSN:/, "")}</li>)}
           </ul>
         </Card>
       )}
-      <p className="mb-4 text-xs text-fg-muted">{t("impFailedList", { list: failed.map(nameOf).join(", ") })}</p>
+      <p className="mb-4 text-xs text-fg-muted">{t("impFailedList", { list: shortList(failed.map(nameOf), 12) })}</p>
       {children}
     </>
   );

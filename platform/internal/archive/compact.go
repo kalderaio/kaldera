@@ -31,6 +31,7 @@ type ObjectLister interface {
 // ListedObject is one object under a prefix.
 type ListedObject struct {
 	Key      string
+	Size     int64
 	Modified time.Time
 }
 

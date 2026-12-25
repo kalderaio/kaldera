@@ -112,6 +112,12 @@ already clipped by the swarm and never did.
 - ML's slope below 1 is not explained. Neither a band of 2 to 20 Hz nor leaving out clipped streams changed it. The published
   ML has distance terms and the service's has none.
 
+### Telling when a swarm starts
+
+The detector's [swarm notice](seismic.md#the-automatic-applications) counts sudden onsets shared by the stations. Here it counted 50 to
+101 an hour in the swarm's 16 hours, 33 in the hour after, then 0 to 12. It is raised at 20 and cleared at 10. Synthetic
+rockfalls gave 0.02 to 0.32 onsets each and tremor of 1 to 2 Hz 0.73. The threshold is set on this one swarm.
+
 ### Other ways to separate a swarm
 
 Tried on the same data, as the share of published events found within 1.5 s beyond chance:

@@ -128,6 +128,7 @@ export const en = {
 
   alarmTitle: "Alarm",
   alarmFacts: "About this alarm",
+  openAbout: "Open the page this is about",
   conditionActive: "Condition still reported",
   conditionClear: "Condition cleared at the source",
   shelvedUntil: "Shelved until {time} by {who}: {reason}",

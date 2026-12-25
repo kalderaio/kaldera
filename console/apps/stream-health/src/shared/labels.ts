@@ -17,6 +17,9 @@ export const KIND_KEY: Record<string, Key | undefined> = {
   stream: "kindStream",
   channel: "kindChannel",
   application: "kindApplication",
+  "consumer-group": "kindConsumerGroup",
+  release: "kindRelease",
+  backup: "kindBackup",
 };
 export const HOP_KEY: Record<Hop, Key> = { gateway: "hopGateway", ingest: "hopIngest", archive: "hopArchive" };
 export const LEGEND: Record<Freshness, Key> = { ok: "legendOk", late: "legendLate", stopped: "legendStopped", unknown: "legendUnknown" };

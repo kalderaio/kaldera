@@ -100,7 +100,6 @@ export const id: Record<Key, string> = {
   refFixed: "Relatif terhadap {station}",
   refGlobal: "Kerangka global (IGS20)",
   stations: "Stasiun",
-  compareMax: "Paling banyak {count} stasiun sekaligus",
   remove: "Hilangkan",
   removeTrend: "Tren",
   removeSeasonal: "Musiman",
@@ -232,6 +231,9 @@ export const id: Record<Key, string> = {
 
   baselinesQuestion: "Apakah stasiun saling menjauh?",
   baselinesDescription: "Perubahan panjang setiap pasangan stasiun. Garis yang melintasi puncak memanjang saat puncak mengembang.",
+  matrixStations: "Stasiun dalam matriks",
+  baselinesNoun: "baseline",
+  stationsNoun: "stasiun",
   matrixTitle: "Laju per pasangan, mm/tahun",
   matrixDescription: "Pilih pasangan untuk melihat panjangnya dari waktu ke waktu.",
   pairCell: "{a} ke {b}: {rate} mm/tahun",

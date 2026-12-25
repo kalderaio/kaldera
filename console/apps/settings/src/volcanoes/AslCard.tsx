@@ -1,9 +1,8 @@
 /** The asl service's tuning: stations, the search grid drawn around the summit, the amplitude model drawn as decay
  * with distance, site factors, and reduced displacement with its alarm. */
 import { Link } from "react-router";
-import clsx from "clsx";
 import { defineMessages, useT } from "@kalderaio/app-sdk";
-import { Container, Field, Input, Select, Toggle } from "@kalderaio/ui";
+import { Container, Field, Input, MultiSelect, Select, Toggle } from "@kalderaio/ui";
 import type { Band, VolcanoDoc } from "../api/volcanoSettings";
 
 export type Asl = {
@@ -107,12 +106,7 @@ export function AslCard({ d, set, disabled }: Props) {
   const patch = (p: Partial<Asl>) => set((x) => ({ ...x, asl: { enabled: false, dr: { enabled: false }, ...(x.asl as Asl | undefined), ...p } }));
   const volcanoStations = d.stations ?? [];
   const picked = s?.stations?.length ? s.stations : volcanoStations;
-  const toggle = (code: string) => {
-    const cur = s?.stations?.length ? s.stations : volcanoStations;
-    const next = cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code].sort();
-    const factors = Object.fromEntries(Object.entries(s?.site_factors ?? {}).filter(([k]) => next.includes(k)));
-    patch({ stations: next, site_factors: factors });
-  };
+  const pick = (stations: string[]) => patch({ stations, site_factors: Object.fromEntries(Object.entries(s?.site_factors ?? {}).filter(([k]) => stations.includes(k))) });
   const g = s?.grid ?? {};
   const dr = s?.dr ?? {};
   const halfKm = g.half_width_km ?? 6;
@@ -151,25 +145,11 @@ export function AslCard({ d, set, disabled }: Props) {
           <>
             <fieldset className="min-w-0">
               <legend className="mb-1 text-sm font-medium text-fg">{t("stations")}</legend>
-              <div className="flex flex-wrap gap-1.5">
-                {volcanoStations.length === 0 && <span className="text-sm text-fg-muted">{t("noStations")}</span>}
-                {volcanoStations.map((c) => {
-                  const used = picked.includes(c);
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      disabled={disabled}
-                      aria-pressed={used}
-                      aria-label={used ? t("leave", { code: c }) : t("use", { code: c })}
-                      onClick={() => toggle(c)}
-                      className={clsx("rounded border px-1.5 py-0.5 font-mono text-xs", used ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:text-fg")}
-                    >
-                      {c}
-                    </button>
-                  );
-                })}
-              </div>
+              {volcanoStations.length ? (
+                <MultiSelect label={t("stations")} options={volcanoStations.map((c) => ({ value: c, label: c }))} value={picked} onChange={pick} min={1} disabled={disabled} />
+              ) : (
+                <span className="text-sm text-fg-muted">{t("noStations")}</span>
+              )}
               <p className="mt-1 text-xs text-fg-muted">{t("stationsHint")}</p>
             </fieldset>
             <section className="flex flex-col gap-3 border-t border-line pt-4">
@@ -227,11 +207,12 @@ export function AslCard({ d, set, disabled }: Props) {
                   {t("calibrate")}
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2 overflow-y-auto p-0.5">
                 {picked.map((c) => (
-                  <Num key={c} label={c} value={s?.site_factors?.[c]} onChange={(v) => setFactor(c, v)} disabled={disabled} invalid={!within(s?.site_factors?.[c], 0.05, 20)} hint={t("factorHint")} />
+                  <Num key={c} label={c} value={s?.site_factors?.[c]} onChange={(v) => setFactor(c, v)} disabled={disabled} invalid={!within(s?.site_factors?.[c], 0.05, 20)} />
                 ))}
               </div>
+              <p className="text-xs text-fg-muted">{t("factorHint")}</p>
             </section>
             <section className="flex flex-col gap-3 border-t border-line pt-4">
               <h3 className="text-sm font-medium text-fg">{t("dr")}</h3>
@@ -257,10 +238,8 @@ export const aslSettingsMessages = defineMessages("app.settings.asl", {
     onStations: "{n} stations",
     needsSummit: "Set the summit under Location first: it centres the grid and is the vent for reduced displacement.",
     stations: "Stations",
-    stationsHint: "Click to use or leave out; empty uses every station of the volcano.",
+    stationsHint: "Every station of the volcano is used until you leave some out.",
     noStations: "Pick the volcano's stations first.",
-    use: "Use {code}",
-    leave: "Leave out {code}",
     model: "Amplitude model",
     decaySketch: "Amplitude against distance from 0.5 to 10 km with Q {q} at {f} Hz and {speed} km/s; the chosen spreading is drawn solid",
     decayRule: "Amplitude falls with geometric spreading (1/√r for surface waves, 1/r for body waves) and with attenuation exp(−π f r / Q β), at the band's centre frequency.",
@@ -297,10 +276,8 @@ export const aslSettingsMessages = defineMessages("app.settings.asl", {
     onStations: "{n} stasiun",
     needsSummit: "Atur puncak di bagian Lokasi terlebih dahulu: puncak menjadi pusat grid dan kawah untuk perpindahan tereduksi.",
     stations: "Stasiun",
-    stationsHint: "Klik untuk memakai atau melewatkan; kosong berarti semua stasiun gunung api.",
+    stationsHint: "Semua stasiun gunung api dipakai sampai ada yang Anda lewatkan.",
     noStations: "Pilih stasiun gunung api terlebih dahulu.",
-    use: "Pakai {code}",
-    leave: "Lewatkan {code}",
     model: "Model amplitudo",
     decaySketch: "Amplitudo terhadap jarak dari 0,5 sampai 10 km dengan Q {q} pada {f} Hz dan {speed} km/s; penyebaran yang dipilih digambar utuh",
     decayRule: "Amplitudo turun karena penyebaran geometris (1/√r untuk gelombang permukaan, 1/r untuk gelombang badan) dan atenuasi exp(−π f r / Q β), pada frekuensi tengah pita.",

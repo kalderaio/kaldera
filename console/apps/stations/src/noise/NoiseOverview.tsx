@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { formatNumber, useT } from "@kalderaio/app-sdk";
 import { useNoiseOverview, type NoiseChannel, type NoiseOverview as Overview } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, Loading, PageHeader, Select, StatTile } from "@kalderaio/ui";
+import { EmptyState, ErrorState, ListFilter, Loading, PageHeader, Pager, Select, StatTile, textMatches, usePaged } from "@kalderaio/ui";
 import { bandLabel, noiseMessages } from "./messages";
 import { MiniPsd } from "./MiniPsd";
 import { noiseState, sortByDistance, STATE_TONE, type SortOrder } from "./model";
@@ -45,6 +45,9 @@ export function NoiseOverview() {
 function OverviewBody({ data, order }: { data: Overview; order: SortOrder }) {
   const t = useT(noiseMessages);
   const { ranked, noResponse } = sortByDistance(data.channels, order);
+  const [query, setQuery] = useState("");
+  const found = ranked.map((c, i) => ({ c, rank: i + 1 })).filter(({ c }) => textMatches(query, channelOf(c.sid).code));
+  const { rows, pager } = usePaged(found, `${query}|${order}`, 48);
   const count = (s: string) => data.channels.filter((c) => noiseState(c) === s).length;
   return (
     <div className="flex flex-col gap-[var(--d-gap)]">
@@ -55,13 +58,15 @@ function OverviewBody({ data, order }: { data: Overview; order: SortOrder }) {
         <StatTile label={t("tilePending")} value={count("pending")} hint={t("tilePendingHint")} />
         <StatTile label={t("tileNoResponse")} value={noResponse.length} tone={noResponse.length ? "warn" : undefined} hint={t("tileNoResponseHint")} />
       </div>
+      <ListFilter count={ranked.length} value={query} onChange={setQuery} />
       <ul className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(256px, 1fr))" }} aria-label={t("gridLabel")}>
-        {ranked.map((c, i) => (
+        {rows.map(({ c, rank }) => (
           <li key={c.sid}>
-            <ChannelTile c={c} rank={i + 1} data={data} />
+            <ChannelTile c={c} rank={rank} data={data} />
           </li>
         ))}
       </ul>
+      {ranked.length > 48 && <Pager page={pager.page} pageSize={pager.pageSize} total={pager.total} onPage={pager.onPage} noun={t("tileChannels").toLowerCase()} />}
       {noResponse.length > 0 && (
         <section aria-labelledby="noise-no-response" className="rounded-md border border-line bg-surface p-[min(0.75rem,var(--d-pad))]">
           <h2 id="noise-no-response" className="text-sm font-semibold text-fg">{t("noResponseTitle")}</h2>
