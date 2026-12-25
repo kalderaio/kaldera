@@ -4,7 +4,7 @@
  * When the events service cannot be asked, the reference alone, in the catalogue's starting colours.
  */
 import { useMemo } from "react";
-import { useLocale } from "@kalderaio/app-sdk";
+import { useLocale } from "@openkaldera/app-sdk";
 import { DEFAULT_COLORS, EVENT_REFERENCE } from "../content/eventTypes";
 import { pick, type EventReference } from "../content/types";
 import { useEventTypes } from "../shared/useEventTypes";

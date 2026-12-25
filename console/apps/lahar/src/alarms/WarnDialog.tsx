@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
-import { useNotify, useShell } from "@kalderaio/app-sdk";
-import { Checkbox, EmptyState, Input, Loading, Select, Textarea, Field } from "@kalderaio/ui";
+import { useNotify, useShell } from "@openkaldera/app-sdk";
+import { Checkbox, EmptyState, Input, Loading, Select, Textarea, Field } from "@openkaldera/ui";
 import { createDraft, useBroadcastGroups, useBroadcastTemplates, type BroadcastGroup, type BroadcastTemplate } from "../api/broadcast";
 import { lk, useRecordWarning } from "../api/client";
 import type { Alarm, DownstreamPoint, FlowEvent, River } from "../api/schemas";

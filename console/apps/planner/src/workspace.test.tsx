@@ -3,8 +3,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { setToken } from "@kalderaio/sdk";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { setToken } from "@openkaldera/sdk";
 import "./mock";
 import { setMockActor } from "./mock/actor";
 import { plannerStore } from "./mock/state";

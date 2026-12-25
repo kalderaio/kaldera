@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // SeisComP inventory XML (schema versions 0.9 to 0.13 share these elements).

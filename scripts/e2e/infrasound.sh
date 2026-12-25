@@ -117,7 +117,7 @@ python3 - "$W/body" "$ARRAY" <<'PY' || fail "array geometry"
 import json, sys
 d, aid = json.load(open(sys.argv[1])), sys.argv[2]
 a = next(a for a in d["arrays"] if a["id"] == aid)
-assert a["name"] == f"//infrasound.kaldera.io/arrays/{aid}", a["name"]
+assert a["name"] == f"//infrasound.openkaldera.org/arrays/{aid}", a["name"]
 assert len(a["elements"]) >= 3 and a["aperture_m"] > 0 and a["vent"] is not None
 assert 0 <= a["vent"]["azimuth_deg"] < 360 and a["vent"]["distance_km"] > 0
 PY

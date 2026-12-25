@@ -10,7 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 // MaxFavoriteApps bounds a person's favourite apps.

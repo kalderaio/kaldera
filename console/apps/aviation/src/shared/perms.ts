@@ -1,4 +1,4 @@
-import { usePlatformPermissions } from "@kalderaio/sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
 
 export const AVIATION_PERMISSIONS = [
   "aviation.notices.list",

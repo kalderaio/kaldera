@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Plus, Trash2 } from "lucide-react";
-import { Button, Field, IconButton, Input, Select, Textarea, Toggle } from "@kalderaio/ui";
+import { Button, Field, IconButton, Input, Select, Textarea, Toggle } from "@openkaldera/ui";
 import { MATCHES, OPS, SEVERITIES, type Condition, type CriteriaInputs, type Criterion, type DrWave, type Match, type Measure, type Op, type Severity } from "../api/schemas";
 import { hoursText, useFT } from "../shared/frame";
 import { MAX_CONDITIONS, measuresFor, newCondition, withKind, type Kind, type Problem } from "../shared/rules";

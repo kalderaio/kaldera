@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 // AuditWho is who an audit line names: "by" the principal and, when a service acted for the person, "via" that

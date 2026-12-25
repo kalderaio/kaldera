@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import { useNotify, useT } from "@kalderaio/app-sdk";
+import { useNotify, useT } from "@openkaldera/app-sdk";
 import {
   formatDateTime,
   SettingsHistoryButton,
@@ -11,8 +11,8 @@ import {
   useSaveSettingsDoc,
   useSettingsDocs,
   type SettingsEntry,
-} from "@kalderaio/sdk";
-import { Button, Container, ErrorState, Field, Input, Loading, PageHeader } from "@kalderaio/ui";
+} from "@openkaldera/sdk";
+import { Button, Container, ErrorState, Field, Input, Loading, PageHeader } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { layerName } from "../shared/labels";
 import { countChanges, EMPTY_RULES, formatDuration, parseDuration, platformRulesSchema, toDoc, type PlatformRules } from "./rules";

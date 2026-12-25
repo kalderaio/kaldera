@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/kalderaio/kaldera/edge/internal/scream"
+	"github.com/openkaldera/kaldera/edge/internal/scream"
 )
 
 // Frame is one packet found in a capture.

@@ -2,7 +2,7 @@
  * One rule set for "how fresh is this" across the console, so a stream that is late on one page is late
  * on every page. The thresholds are a product decision; changing one changes every app.
  */
-import { format, formatSeconds } from "@kalderaio/i18n";
+import { format, formatSeconds } from "@openkaldera/i18n";
 import { uiMessages } from "./messages";
 
 /** The four states. Unknown is grey, never green: no data is not good news. */

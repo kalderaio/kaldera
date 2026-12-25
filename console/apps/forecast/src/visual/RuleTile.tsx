@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Badge } from "@kalderaio/ui";
+import { Badge } from "@openkaldera/ui";
 import type { ConditionState, Criterion, Severity } from "../api/schemas";
 import { hoursText, num, short, useFT } from "../shared/frame";
 import { gaugeFill, needed } from "../shared/rules";

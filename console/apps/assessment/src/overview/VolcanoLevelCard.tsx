@@ -1,7 +1,7 @@
 /** A volcano's alert level now, how long it has been in force, the report that decided it, and its last year. */
 import { Link } from "react-router";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Card, CardHeader, ErrorState, Loading } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Card, CardHeader, ErrorState, Loading } from "@openkaldera/ui";
 import { useLevels } from "../api/assessments";
 import type { Volcano } from "../api/schemas";
 import { LevelBadge } from "../levels/LevelBadge";

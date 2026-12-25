@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Removing records. The change log is append-only and hash-chained, so a removal is itself a logged change: who,

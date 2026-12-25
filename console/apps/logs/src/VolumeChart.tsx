@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { clsx } from "clsx";
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import { SeriesGlyph, seriesColor } from "./glyphs";
 import type { ChartData } from "./model";
 import { shortTime, useLogsT, type T } from "./text";

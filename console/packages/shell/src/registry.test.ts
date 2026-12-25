@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defineApp, defineMessages, type AppDefinition, type AppManifest } from "@kalderaio/app-sdk";
+import { defineApp, defineMessages, type AppDefinition, type AppManifest } from "@openkaldera/app-sdk";
 import { AppRegistry, RegistryError } from "./registry";
 import { breadcrumbsFor } from "./Console";
 

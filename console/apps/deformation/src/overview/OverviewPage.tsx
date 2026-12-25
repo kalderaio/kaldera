@@ -5,8 +5,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Activity, ArrowDownUp, Clock, Gauge, Minus, Radio, Ruler, TrendingDown, TrendingUp } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { Card, CardHeader, EmptyState, ErrorState, ListFilter, Loading, Pager, StatTile, Table, Td, textMatches, Th, usePaged } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { Card, CardHeader, EmptyState, ErrorState, ListFilter, Loading, Pager, StatTile, Table, Td, textMatches, Th, usePaged } from "@openkaldera/ui";
 import { useEvents, useModels, useSummary, useVelocities } from "../api/client";
 import type { Change, DeformationState, Summary } from "../api/schemas";
 import { day, DOWN, pm, signed, UP, volume } from "../shared/format";

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 const deviceToken = "dev-device-ST01-0000000000000001"

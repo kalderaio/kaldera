@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
 )
 
 // A token exchanged for an external app reads station status and changes desired state only as IAM approved the

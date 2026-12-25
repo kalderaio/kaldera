@@ -1,10 +1,10 @@
 import { AppWindow, ArrowRight, RefreshCw } from "lucide-react";
-import { useRich, useT } from "@kalderaio/app-sdk";
+import { useRich, useT } from "@openkaldera/app-sdk";
 import { tenantAppsMessages } from "./messages";
 import { specText } from "./ports";
-import { useCatalog } from "@kalderaio/sdk";
-import { Badge, Button, Card, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
-import type { TenantApp } from "@kalderaio/sdk";
+import { useCatalog } from "@openkaldera/sdk";
+import { Badge, Button, Card, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
+import type { TenantApp } from "@openkaldera/sdk";
 
 export function Apps() {
   const t = useT(tenantAppsMessages);

@@ -40,7 +40,7 @@ info:
     Settings are versioned documents: one per volcano (hotspots and camera defaults) and one per camera (input and
     ROIs). A change names the version it is made on (0 for the first; 409 when no longer current); a null document
     removes it. Times are RFC 3339. Every resource carries its full name, such as
-    //thermal.kaldera.io/insar/insar-1a2b3c4d5e. Errors are JSON: {"error": "..."}.
+    //thermal.openkaldera.org/insar/insar-1a2b3c4d5e. Errors are JSON: {"error": "..."}.
 servers:
   - url: https://platform.kaldera.internal
 security:

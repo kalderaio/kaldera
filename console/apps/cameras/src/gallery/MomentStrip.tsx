@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronsLeft, ChevronRight, ChevronsRight, Film, X } from "lucide-react";
-import { useMediaNear, type MediaStream, type Segment } from "@kalderaio/sdk";
-import { IconButton } from "@kalderaio/ui";
+import { useMediaNear, type MediaStream, type Segment } from "@openkaldera/sdk";
+import { IconButton } from "@openkaldera/ui";
 import { cameraName, isStill } from "../model";
 import { MediaImage } from "../shared/MediaImage";
 import { fmt, useCamerasT } from "../text";

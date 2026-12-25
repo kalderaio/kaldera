@@ -16,8 +16,8 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 // fakeDevice is the device service's station status and remote-access desired state.

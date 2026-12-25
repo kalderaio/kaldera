@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 const sid = "FDSN:XX_ST01_00_H_H_Z"

@@ -1,8 +1,8 @@
 import { clsx } from "clsx";
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import { useAppNavigate, useNotify } from "@kalderaio/app-sdk";
-import { Button, Dialog, ErrorState, FormField, IconButton, Input, Select, Textarea } from "@kalderaio/ui";
+import { useAppNavigate, useNotify } from "@openkaldera/app-sdk";
+import { Button, Dialog, ErrorState, FormField, IconButton, Input, Select, Textarea } from "@openkaldera/ui";
 import { useCreatePlan, usePatchPlan, useTemplates } from "../api/client";
 import type { Plan, TeamMember } from "../api/schemas";
 import { addDays, daysBetween } from "../model/dates";

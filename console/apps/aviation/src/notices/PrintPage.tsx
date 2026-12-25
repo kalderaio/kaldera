@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Printer } from "lucide-react";
-import { Button, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { Button, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { useDeliveries, useNotice } from "../api/hooks";
 import { ap } from "../shared/paths";
 import { fmt, useAT } from "../text";

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Archive, Ban, Film, Image, Pencil, Plus, RotateCcw, Star, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { useNetwork } from "@kalderaio/registry";
-import { useMediaStreams, usePlatformPermissions, type MediaStream } from "@kalderaio/sdk";
-import { Badge, Button, buttonClass, Checkbox, Container, ErrorState, Field, FieldError, IconButton, Input, Loading, MultiSelect, PageHeader, SegmentedControl, Select, Toggle } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { useNetwork } from "@openkaldera/registry";
+import { useMediaStreams, usePlatformPermissions, type MediaStream } from "@openkaldera/sdk";
+import { Badge, Button, buttonClass, Checkbox, Container, ErrorState, Field, FieldError, IconButton, Input, Loading, MultiSelect, PageHeader, SegmentedControl, Select, Toggle } from "@openkaldera/ui";
 import { cameraName } from "../model";
 import { fmt } from "../text";
 import { DELETION_STATES, SEVERITIES, useBuffers, useCancelDeletion, useDeletions, useResetOverride, useRetention, useRules, useSaveOverride, useSaveRules, type ClassPolicy, type DeletionState, type Override, type RetentionDefaults, type Rule } from "./api";

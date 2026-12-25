@@ -1,5 +1,5 @@
-import { format } from "@kalderaio/app-sdk";
-import { ageSeconds, shortDuration } from "@kalderaio/ui";
+import { format } from "@openkaldera/app-sdk";
+import { ageSeconds, shortDuration } from "@openkaldera/ui";
 import type { LinkProbe } from "./linkProbes";
 import { networkMessages } from "./messages";
 

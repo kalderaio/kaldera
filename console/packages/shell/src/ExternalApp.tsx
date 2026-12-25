@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { createBridgeHost, integrityOf, type AppManifest, type BridgeContext, type Notification, type TokenProvider } from "@kalderaio/app-sdk";
-import { format, useT } from "@kalderaio/i18n";
-import { Alert, Header, Spinner } from "@kalderaio/ui";
+import { createBridgeHost, integrityOf, type AppManifest, type BridgeContext, type Notification, type TokenProvider } from "@openkaldera/app-sdk";
+import { format, useT } from "@openkaldera/i18n";
+import { Alert, Header, Spinner } from "@openkaldera/ui";
 import { shellMessages } from "./messages";
 import { AppTokenRefused } from "./tokenProvider";
 

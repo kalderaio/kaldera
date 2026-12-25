@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Lock, Plus, Save, Undo2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { ApiError } from "@kalderaio/sdk";
-import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, Loading, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { ApiError } from "@openkaldera/sdk";
+import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, Loading, Textarea } from "@openkaldera/ui";
 import { useCriteria, useCriteriaInputs, useCriteriaState, usePutCriteria } from "../api/client";
 import type { CriteriaEntry, CriteriaInputs, Criterion, Place } from "../api/schemas";
 import { FcPage, Panel, RULES_READ, RULES_WRITE, short, useFcPermissions, useFT, useRulesVolcano, type FT } from "../shared/frame";

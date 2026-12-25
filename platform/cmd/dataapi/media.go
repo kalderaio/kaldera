@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 //	GET /v1/segments/streams?kind=image,video

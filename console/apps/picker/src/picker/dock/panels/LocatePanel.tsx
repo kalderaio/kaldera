@@ -5,9 +5,9 @@
  */
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import clsx from "clsx";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { ApiError, resourceName, usePermissions } from "@kalderaio/sdk";
-import { Button, fieldClassXs, PanelSection, SegmentedControl, shortcutTip } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { ApiError, resourceName, usePermissions } from "@openkaldera/sdk";
+import { Button, fieldClassXs, PanelSection, SegmentedControl, shortcutTip } from "@openkaldera/ui";
 import { locateEvent, locationModels, preferenceOf, saveAnalystOrigin, useStationPositions, type LocateResult, type Origin } from "../../../api";
 import { pickerMessages } from "../../../messages";
 import { geometry, positionOf } from "../../tools/geometry";

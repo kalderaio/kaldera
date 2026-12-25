@@ -36,14 +36,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/capture"
-	"github.com/kalderaio/kaldera/edge/internal/gateway"
-	"github.com/kalderaio/kaldera/edge/internal/scream"
-	"github.com/kalderaio/kaldera/shared/durable"
-	"github.com/kalderaio/kaldera/shared/gcf"
-	"github.com/kalderaio/kaldera/shared/mseed3"
-	"github.com/kalderaio/kaldera/shared/sds"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/capture"
+	"github.com/openkaldera/kaldera/edge/internal/gateway"
+	"github.com/openkaldera/kaldera/edge/internal/scream"
+	"github.com/openkaldera/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/gcf"
+	"github.com/openkaldera/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/sds"
 )
 
 type simStream struct {

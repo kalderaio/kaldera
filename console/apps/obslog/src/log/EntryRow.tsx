@@ -1,7 +1,7 @@
 /** One observation in a list: when and where, a small drawing of it, and what was seen as short labels. */
 import { Link } from "react-router";
 import { Camera, Lock } from "lucide-react";
-import { Badge } from "@kalderaio/ui";
+import { Badge } from "@openkaldera/ui";
 import type { Entry } from "../api/schemas";
 import { op } from "../shared/paths";
 import { fmt, useOT } from "../text";

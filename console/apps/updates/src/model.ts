@@ -1,6 +1,6 @@
-import type { Freshness } from "@kalderaio/ui";
-import type { Release } from "@kalderaio/sdk";
-import { STANDARD_FLAVOR, isActiveRollout, type FleetStation, type Program, type ProgramRelease, type Ring, type Rollout, type RolloutStation, type StationProgram } from "@kalderaio/sdk";
+import type { Freshness } from "@openkaldera/ui";
+import type { Release } from "@openkaldera/sdk";
+import { STANDARD_FLAVOR, isActiveRollout, type FleetStation, type Program, type ProgramRelease, type Ring, type Rollout, type RolloutStation, type StationProgram } from "@openkaldera/sdk";
 
 /** What a station's dot shows: one state per station, worst first. */
 export type StationMark = "failed" | "offline" | "unhealthy" | "updating" | "soaking" | "done" | "waiting";

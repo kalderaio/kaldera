@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // restoreProgram sets each station an aborted program rollout reached back to the release its desired state named

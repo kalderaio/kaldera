@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 // What StationXML writes, ImportStationXML reads back: every waveform channel with its epoch, rate, orientation and

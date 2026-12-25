@@ -1,11 +1,11 @@
-module github.com/kalderaio/kaldera/platform
+module github.com/openkaldera/kaldera/platform
 
 go 1.26.0
 
 require (
 	github.com/anthropics/anthropic-sdk-go/v2 v2.25.0
-	github.com/kalderaio/kaldera/contracts/go v0.0.0
-	github.com/kalderaio/kaldera/shared v0.0.0
+	github.com/openkaldera/kaldera/contracts/go v0.0.0
+	github.com/openkaldera/kaldera/shared v0.0.0
 	github.com/go-webauthn/webauthn v0.17.4
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.11.0
@@ -63,6 +63,6 @@ require (
 )
 
 replace (
-	github.com/kalderaio/kaldera/contracts/go => ../contracts/go
-	github.com/kalderaio/kaldera/shared => ../shared
+	github.com/openkaldera/kaldera/contracts/go => ../contracts/go
+	github.com/openkaldera/kaldera/shared => ../shared
 )

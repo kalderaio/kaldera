@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken/signedtokentest"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken/signedtokentest"
 )
 
 func appToken(t *testing.T, subject, app string) string {

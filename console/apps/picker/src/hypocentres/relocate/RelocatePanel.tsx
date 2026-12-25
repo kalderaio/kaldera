@@ -5,9 +5,9 @@
 import clsx from "clsx";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { usePermissions } from "@kalderaio/sdk";
-import { Button, Checkbox, ConfirmDialog, ErrorState, Loading, SegmentedControl } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { usePermissions } from "@openkaldera/sdk";
+import { Button, Checkbox, ConfirmDialog, ErrorState, Loading, SegmentedControl } from "@openkaldera/ui";
 import {
   catalogueResource,
   decideRelocation,

@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Camera } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { camerasMessages } from "./messages";
 
 const Wall = lazy(() => import("./wall/Wall").then((m) => ({ default: m.Wall })));

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { format, useT } from "@kalderaio/i18n";
+import { format, useT } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
-import { Field, inputClass } from "@kalderaio/ui";
+import { Field, inputClass } from "@openkaldera/ui";
 import { SITE_KINDS, SITE_ROLES, type NetworkDocument, type Site, type SiteKind, type SiteRole } from "../schema";
 import { KIND_LABEL, ROLE_LABEL, siteLabel } from "../sites";
 import { createSite, updateSite, useRegistryWrite } from "../api";

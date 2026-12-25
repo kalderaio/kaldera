@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router";
-import { Select } from "@kalderaio/ui";
+import { Select } from "@openkaldera/ui";
 
 /** Filters kept in the URL, so a filtered list can be shared and old addresses can land on one (?kind=post). */
 export function useUrlFilters<K extends string>(keys: readonly K[]): [Record<K, string>, (k: K, v: string) => void] {

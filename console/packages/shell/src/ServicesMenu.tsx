@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { clsx } from "clsx";
 import { AppWindow, Clock, Search, Star } from "lucide-react";
 import { Link } from "react-router";
-import { APP_CATEGORIES, categoryLabel, type AppCategory, type AppSummary } from "@kalderaio/app-sdk";
-import { useT } from "@kalderaio/i18n";
+import { APP_CATEGORIES, categoryLabel, type AppCategory, type AppSummary } from "@openkaldera/app-sdk";
+import { useT } from "@openkaldera/i18n";
 import { shellMessages } from "./messages";
 import { searchApps } from "./search";
 

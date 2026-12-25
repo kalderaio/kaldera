@@ -6,9 +6,9 @@
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Play, Star } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { ApiError, resourceName, usePermissions } from "@kalderaio/sdk";
-import { Badge, Button, fieldClassXs } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { ApiError, resourceName, usePermissions } from "@openkaldera/sdk";
+import { Badge, Button, fieldClassXs } from "@openkaldera/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { applyChange, catalogueResource, createRun, fetchEvent, INVERSION_TYPES, MAIN, runActive, setPreferredMomentTensor, useRun, useRuns, type CatalogEvent, type InversionType, type MomentTensor } from "../../api";
 import { pickerMessages } from "../../messages";

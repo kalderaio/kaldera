@@ -1,7 +1,7 @@
 {
  "/api/iam/v1/me": {
   "principal": "user:admin@kaldera.local",
-  "name": "//iam.kaldera.io/users/admin@kaldera.local",
+  "name": "//iam.openkaldera.org/users/admin@kaldera.local",
   "subject": "admin@kaldera.local",
   "kind": "user",
   "expires_at": "2026-11-28T02:52:40Z",
@@ -18,7 +18,7 @@
     "disabled": false,
     "created_at": "2026-11-28T01:42:52.885102+07:00",
     "principal": "user:admin@kaldera.local",
-    "name": "//iam.kaldera.io/users/admin@kaldera.local"
+    "name": "//iam.openkaldera.org/users/admin@kaldera.local"
    }
   ]
  },
@@ -71,7 +71,7 @@
     },
     "classification": "public",
     "display_name": "Volcano 1",
-    "name": "//registry.kaldera.io/volcanoes/volcano1"
+    "name": "//registry.openkaldera.org/volcanoes/volcano1"
    }
   ],
   "networks": [
@@ -84,7 +84,7 @@
     ],
     "classification": "internal",
     "display_name": "Volcano 1 development network",
-    "name": "//registry.kaldera.io/networks/net-volcano1"
+    "name": "//registry.openkaldera.org/networks/net-volcano1"
    }
   ],
   "sites": [
@@ -110,7 +110,7 @@
     "classification": "internal",
     "planned_only": false,
     "display_name": "Kantor Utama (Main City)",
-    "name": "//registry.kaldera.io/sites/site-kantor-main"
+    "name": "//registry.openkaldera.org/sites/site-kantor-main"
    },
    {
     "id": "site-kantor-ops",
@@ -134,7 +134,7 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Operations room",
-    "name": "//registry.kaldera.io/sites/site-kantor-ops"
+    "name": "//registry.openkaldera.org/sites/site-kantor-ops"
    },
    {
     "id": "site-kantor-server",
@@ -159,7 +159,7 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Server room",
-    "name": "//registry.kaldera.io/sites/site-kantor-server"
+    "name": "//registry.openkaldera.org/sites/site-kantor-server"
    },
    {
     "id": "site-kantor-store",
@@ -184,7 +184,7 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Equipment store",
-    "name": "//registry.kaldera.io/sites/site-kantor-store"
+    "name": "//registry.openkaldera.org/sites/site-kantor-store"
    },
    {
     "id": "site-pos-charlie",
@@ -214,7 +214,7 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Pos Pengamatan Charlie",
-    "name": "//registry.kaldera.io/sites/site-pos-charlie"
+    "name": "//registry.openkaldera.org/sites/site-pos-charlie"
    },
    {
     "id": "site-pos-delta",
@@ -244,7 +244,7 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Pos Pengamatan Delta",
-    "name": "//registry.kaldera.io/sites/site-pos-delta"
+    "name": "//registry.openkaldera.org/sites/site-pos-delta"
    },
    {
     "id": "site-pos-alpha",
@@ -274,7 +274,7 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Pos Pengamatan Alpha",
-    "name": "//registry.kaldera.io/sites/site-pos-alpha"
+    "name": "//registry.openkaldera.org/sites/site-pos-alpha"
    },
    {
     "id": "site-pos-bravo",
@@ -304,7 +304,7 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Pos Pengamatan Bravo",
-    "name": "//registry.kaldera.io/sites/site-pos-bravo"
+    "name": "//registry.openkaldera.org/sites/site-pos-bravo"
    },
    {
     "id": "site-pos-echo",
@@ -334,7 +334,7 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Pos Pengamatan Echo",
-    "name": "//registry.kaldera.io/sites/site-pos-echo"
+    "name": "//registry.openkaldera.org/sites/site-pos-echo"
    },
    {
     "id": "site-st01",
@@ -361,8 +361,8 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Summit west",
-    "name": "//registry.kaldera.io/sites/site-st01",
-    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST01"
+    "name": "//registry.openkaldera.org/sites/site-st01",
+    "station_name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01"
    },
    {
     "id": "site-st02",
@@ -388,8 +388,8 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Summit east",
-    "name": "//registry.kaldera.io/sites/site-st02",
-    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST02"
+    "name": "//registry.openkaldera.org/sites/site-st02",
+    "station_name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST02"
    },
    {
     "id": "site-st03",
@@ -415,8 +415,8 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Southern flank",
-    "name": "//registry.kaldera.io/sites/site-st03",
-    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST03"
+    "name": "//registry.openkaldera.org/sites/site-st03",
+    "station_name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST03"
    },
    {
     "id": "site-st04",
@@ -442,8 +442,8 @@
     "classification": "internal",
     "planned_only": false,
     "display_name": "Northern flank",
-    "name": "//registry.kaldera.io/sites/site-st04",
-    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST04"
+    "name": "//registry.openkaldera.org/sites/site-st04",
+    "station_name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST04"
    },
    {
     "id": "site-st05",
@@ -469,8 +469,8 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Gamma valley",
-    "name": "//registry.kaldera.io/sites/site-st05",
-    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST05"
+    "name": "//registry.openkaldera.org/sites/site-st05",
+    "station_name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST05"
    },
    {
     "id": "site-st06",
@@ -496,8 +496,8 @@
     "classification": "restricted",
     "planned_only": false,
     "display_name": "Beta valley",
-    "name": "//registry.kaldera.io/sites/site-st06",
-    "station_name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST06"
+    "name": "//registry.openkaldera.org/sites/site-st06",
+    "station_name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST06"
    }
   ],
   "instruments": [
@@ -510,7 +510,7 @@
     "placement": {
      "kind": "local"
     },
-    "name": "//registry.kaldera.io/instruments/ins-st01-seis"
+    "name": "//registry.openkaldera.org/instruments/ins-st01-seis"
    },
    {
     "id": "ins-st01-tilt",
@@ -522,7 +522,7 @@
      "kind": "local",
      "x": 1.5
     },
-    "name": "//registry.kaldera.io/instruments/ins-st01-tilt"
+    "name": "//registry.openkaldera.org/instruments/ins-st01-tilt"
    },
    {
     "id": "ins-st01-batt",
@@ -534,7 +534,7 @@
      "kind": "local",
      "y": 2
     },
-    "name": "//registry.kaldera.io/instruments/ins-st01-batt"
+    "name": "//registry.openkaldera.org/instruments/ins-st01-batt"
    },
    {
     "id": "ins-st02-seis",
@@ -545,7 +545,7 @@
     "placement": {
      "kind": "local"
     },
-    "name": "//registry.kaldera.io/instruments/ins-st02-seis"
+    "name": "//registry.openkaldera.org/instruments/ins-st02-seis"
    },
    {
     "id": "ins-st02-batt",
@@ -557,7 +557,7 @@
      "kind": "local",
      "y": 2
     },
-    "name": "//registry.kaldera.io/instruments/ins-st02-batt"
+    "name": "//registry.openkaldera.org/instruments/ins-st02-batt"
    }
   ],
   "sensor_channels": [
@@ -622,77 +622,77 @@
     "kind": "radio",
     "from_site_id": "site-st01",
     "to_site_id": "site-pos-alpha",
-    "name": "//registry.kaldera.io/links/link-st01"
+    "name": "//registry.openkaldera.org/links/link-st01"
    },
    {
     "id": "link-st02",
     "kind": "radio",
     "from_site_id": "site-st02",
     "to_site_id": "site-pos-echo",
-    "name": "//registry.kaldera.io/links/link-st02"
+    "name": "//registry.openkaldera.org/links/link-st02"
    },
    {
     "id": "link-st03",
     "kind": "radio",
     "from_site_id": "site-st03",
     "to_site_id": "site-pos-charlie",
-    "name": "//registry.kaldera.io/links/link-st03"
+    "name": "//registry.openkaldera.org/links/link-st03"
    },
    {
     "id": "link-st04",
     "kind": "radio",
     "from_site_id": "site-st04",
     "to_site_id": "site-pos-alpha",
-    "name": "//registry.kaldera.io/links/link-st04"
+    "name": "//registry.openkaldera.org/links/link-st04"
    },
    {
     "id": "link-st05",
     "kind": "radio",
     "from_site_id": "site-st05",
     "to_site_id": "site-pos-charlie",
-    "name": "//registry.kaldera.io/links/link-st05"
+    "name": "//registry.openkaldera.org/links/link-st05"
    },
    {
     "id": "link-st06",
     "kind": "radio",
     "from_site_id": "site-st06",
     "to_site_id": "site-pos-delta",
-    "name": "//registry.kaldera.io/links/link-st06"
+    "name": "//registry.openkaldera.org/links/link-st06"
    },
    {
     "id": "link-charlie",
     "kind": "radio",
     "from_site_id": "site-pos-charlie",
     "to_site_id": "site-kantor-main",
-    "name": "//registry.kaldera.io/links/link-charlie"
+    "name": "//registry.openkaldera.org/links/link-charlie"
    },
    {
     "id": "link-delta",
     "kind": "cellular",
     "from_site_id": "site-pos-delta",
     "to_site_id": "site-kantor-main",
-    "name": "//registry.kaldera.io/links/link-delta"
+    "name": "//registry.openkaldera.org/links/link-delta"
    },
    {
     "id": "link-alpha",
     "kind": "radio",
     "from_site_id": "site-pos-alpha",
     "to_site_id": "site-kantor-main",
-    "name": "//registry.kaldera.io/links/link-alpha"
+    "name": "//registry.openkaldera.org/links/link-alpha"
    },
    {
     "id": "link-bravo",
     "kind": "radio",
     "from_site_id": "site-pos-bravo",
     "to_site_id": "site-kantor-main",
-    "name": "//registry.kaldera.io/links/link-bravo"
+    "name": "//registry.openkaldera.org/links/link-bravo"
    },
    {
     "id": "link-echo",
     "kind": "cellular",
     "from_site_id": "site-pos-echo",
     "to_site_id": "site-kantor-main",
-    "name": "//registry.kaldera.io/links/link-echo"
+    "name": "//registry.openkaldera.org/links/link-echo"
    }
   ],
   "assets": [
@@ -709,7 +709,7 @@
      "x": 1,
      "y": 1
     },
-    "name": "//registry.kaldera.io/assets/ast-srv-01"
+    "name": "//registry.openkaldera.org/assets/ast-srv-01"
    },
    {
     "id": "ast-radio-01",
@@ -724,7 +724,7 @@
      "x": 2.5,
      "y": 4
     },
-    "name": "//registry.kaldera.io/assets/ast-radio-01"
+    "name": "//registry.openkaldera.org/assets/ast-radio-01"
    },
    {
     "id": "ast-mon-01",
@@ -739,7 +739,7 @@
      "x": 2,
      "y": 5
     },
-    "name": "//registry.kaldera.io/assets/ast-mon-01"
+    "name": "//registry.openkaldera.org/assets/ast-mon-01"
    },
    {
     "id": "ast-mon-02",
@@ -754,7 +754,7 @@
      "x": 5,
      "y": 5
     },
-    "name": "//registry.kaldera.io/assets/ast-mon-02"
+    "name": "//registry.openkaldera.org/assets/ast-mon-02"
    },
    {
     "id": "ast-spare-seis",
@@ -767,7 +767,7 @@
      "kind": "storage",
      "store": "Store B"
     },
-    "name": "//registry.kaldera.io/assets/ast-spare-seis"
+    "name": "//registry.openkaldera.org/assets/ast-spare-seis"
    },
    {
     "id": "ast-tilt-st01",
@@ -781,7 +781,7 @@
      "kind": "local",
      "x": 1.5
     },
-    "name": "//registry.kaldera.io/assets/ast-tilt-st01"
+    "name": "//registry.openkaldera.org/assets/ast-tilt-st01"
    },
    {
     "id": "ast-cam-alpha",
@@ -796,7 +796,7 @@
      "x": 3,
      "y": 1
     },
-    "name": "//registry.kaldera.io/assets/ast-cam-alpha"
+    "name": "//registry.openkaldera.org/assets/ast-cam-alpha"
    }
   ]
  },
@@ -868,7 +868,7 @@
      }
     ],
     "sample_interval_ms": 500,
-    "name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST01"
+    "name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01"
    },
    {
     "station_id": "ST02",
@@ -895,7 +895,7 @@
      }
     ],
     "sample_interval_ms": 1000,
-    "name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST02"
+    "name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST02"
    }
   ]
  },
@@ -1173,7 +1173,7 @@
       "DL2499": "screamsim status DL2499 second 320: GPS locked"
      }
     },
-    "name": "//device.kaldera.io/gateways/gw-dev-a"
+    "name": "//device.openkaldera.org/gateways/gw-dev-a"
    },
    {
     "id": "gw-dev-b",
@@ -1447,7 +1447,7 @@
       "DL2499": "screamsim status DL2499 second 320: GPS locked"
      }
     },
-    "name": "//device.kaldera.io/gateways/gw-dev-b"
+    "name": "//device.openkaldera.org/gateways/gw-dev-b"
    }
   ]
  },
@@ -1473,7 +1473,7 @@
     "unit": "count"
    }
   ],
-  "name": "//registry.kaldera.io/volcanoes/volcano1/stations/ST01"
+  "name": "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01"
  },
  "/api/fdsnws/v1/streams": {
   "streams": [

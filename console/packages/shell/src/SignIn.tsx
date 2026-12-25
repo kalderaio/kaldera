@@ -1,9 +1,9 @@
 import { useEffect, useReducer, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Navigate, useNavigate } from "react-router";
-import { ApiError, apiFetch, mfaMessages, statusResponseSchema, useLogin, usePublicSettings, useSession } from "@kalderaio/sdk";
-import { applyDefaultLocale, useT } from "@kalderaio/i18n";
-import { Button, Card, Field, inputClass, Logo, PasswordInput, useTheme, type Theme } from "@kalderaio/ui";
+import { ApiError, apiFetch, mfaMessages, statusResponseSchema, useLogin, usePublicSettings, useSession } from "@openkaldera/sdk";
+import { applyDefaultLocale, useT } from "@openkaldera/i18n";
+import { Button, Card, Field, inputClass, Logo, PasswordInput, useTheme, type Theme } from "@openkaldera/ui";
 import { shellMessages } from "./messages";
 import { initialSignIn, signInReducer } from "./signInFlow";
 import { SecondStep } from "./SignInSecondStep";

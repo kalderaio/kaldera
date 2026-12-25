@@ -4,11 +4,11 @@
  */
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { useRecordVolcano } from "@kalderaio/registry";
-import { AssistantDraftNotice, useAssistantDraft } from "@kalderaio/sdk";
-import { Card, CardHeader, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { useRecordVolcano } from "@openkaldera/registry";
+import { AssistantDraftNotice, useAssistantDraft } from "@openkaldera/sdk";
+import { Card, CardHeader, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { useAssessment, useEventTypes, useLevels, type Step } from "../api/assessments";
 import { useAssessmentStream } from "../api/stream";
 import { LevelBadge } from "../levels/LevelBadge";

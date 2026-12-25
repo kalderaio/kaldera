@@ -24,7 +24,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 const maxImportBytes = 32 << 20

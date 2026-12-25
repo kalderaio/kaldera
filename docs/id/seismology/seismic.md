@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/seismic.md version 2947431c0981 -->
+<!-- Translated from ../../seismology/seismic.md version 2240627370f8 -->
 
 # Rantai seismik: penerimaan data, pemilihan fase, lokasi, magnitudo, klasifikasi
 
@@ -288,7 +288,7 @@ kegempaan, hiposenter, kesesuaian pengklasifikasi, peringatan, dan katalog. Pane
 - **Peristiwa serupa**: tetangga dari layanan kemiripan (`useSimilarEvents`, lihat [similarity.md](similarity.md)).
 - **Bank filter** (`tools/filterBank.ts`) dan **rotasi ZRT** (`tools/rotation.ts`).
 
-Helikorder dan seismogram berasal dari `@kalderaio/wavecharts` (`console/packages/wavecharts`, di atas zrender). Sebuah
+Helikorder dan seismogram berasal dari `@openkaldera/wavecharts` (`console/packages/wavecharts`, di atas zrender). Sebuah
 worker mendekode respons bentuk gelombang dan selubung satu kali lalu menyimpannya bersama piramida min/maks; setiap
 tampilan meminta satu min dan satu maks per kolom piksel, sehingga biaya menggambar mengikuti lebar layar, bukan jumlah
 cuplikan. Filter (Butterworth, fase nol pada jendela yang sudah dimuat, kausal pada data langsung) dan spektrogram juga

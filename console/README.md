@@ -6,7 +6,7 @@ The web console: a shell with a Services menu, where each service is its own app
 | Path | What it is |
 |---|---|
 | `src/` | The host: the first-party app list (`apps.ts`) and this deployment's settings (`config.ts`). |
-| `apps/<name>/` | One built-in app each (`@kalderaio/app-<name>`). |
+| `apps/<name>/` | One built-in app each (`@openkaldera/app-<name>`). |
 | `packages/` | `shell`, `ui`, `sdk`, `app-sdk`, `i18n`, `registry` and `wavecharts`. |
 | `dev-apps/` | Example third-party apps, served by the dev server only. |
 | `vite.config.ts` | The dev server, and the `/api/<service>` proxy to each local service. |

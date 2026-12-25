@@ -1,4 +1,4 @@
-<!-- Translated from ../../edge/agent.md version 2617bbe4fa2d -->
+<!-- Translated from ../../edge/agent.md version 47ba5882f2a7 -->
 
 # Agen stasiun
 
@@ -14,7 +14,7 @@ Ada dua cara untuk melakukannya, keduanya berjalan langsung (native) di perangka
 |---|---|---|
 | Apa itu | Biner Anda sendiri, dalam bahasa apa pun, yang berkomunikasi dengan agen melalui soket Unix | Kode Go yang dikompilasi ke dalam biner agen khusus |
 | Pakai ketika | Anda menginginkan proses, bahasa, siklus rilis, atau pustaka sendiri | Anda menginginkan satu biner dan jam pencuplikan milik agen |
-| Go | `github.com/kalderaio/kaldera/edge/sdk/go` (paket `sdk`) | `github.com/kalderaio/kaldera/edge/driver` dan `edge/stationagent` |
+| Go | `github.com/openkaldera/kaldera/edge/sdk/go` (paket `sdk`) | `github.com/openkaldera/kaldera/edge/driver` dan `edge/stationagent` |
 | Rust | `edge/sdk/rust` (crate `kaldera-edge`) | Tidak mungkin |
 | Python | `edge/sdk/python` (paket `kaldera_edge`) | Tidak mungkin |
 | Bahasa lain | API lokal (`contracts/openapi/agent.yaml`): HTTP dan JSON melalui soket. | Tidak mungkin |

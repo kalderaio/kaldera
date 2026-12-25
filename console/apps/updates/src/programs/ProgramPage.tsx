@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useParams } from "react-router";
 import { Boxes, Plus, Trash2 } from "lucide-react";
-import { resourceName, usePermissions, useDeleteProgramRelease, useFleetStations, usePrograms, useRollouts, useUnassignProgram, type FleetStation, type Program, type ProgramRelease, type Rollout } from "@kalderaio/sdk";
-import { Button, ConfirmDialog, Container, CopyButton, EmptyState, ErrorState, IconButton, ListFilter, Loading, PageHeader, Pager, Table, Td, TextLink, textMatches, Th, usePaged, Verdict } from "@kalderaio/ui";
+import { resourceName, usePermissions, useDeleteProgramRelease, useFleetStations, usePrograms, useRollouts, useUnassignProgram, type FleetStation, type Program, type ProgramRelease, type Rollout } from "@openkaldera/sdk";
+import { Button, ConfirmDialog, Container, CopyButton, EmptyState, ErrorState, IconButton, ListFilter, Loading, PageHeader, Pager, Table, Td, TextLink, textMatches, Th, usePaged, Verdict } from "@openkaldera/ui";
 import { countProgramMarks, programReleaseInUse, programStations, programVersions, shortHash, type ProgramStation } from "../model";
-import { WhoHasAccess } from "@kalderaio/registry";
+import { WhoHasAccess } from "@openkaldera/registry";
 import { useAssignable } from "../perms";
 import { fmt, useUpdatesT } from "../text";
 import { AssignDrawer } from "./AssignDrawer";

@@ -3,7 +3,7 @@
  * them; a reconnection refetches everything, since changes meanwhile were not delivered.
  */
 import { useQueryClient } from "@tanstack/react-query";
-import { useCatalogueStream } from "@kalderaio/sdk";
+import { useCatalogueStream } from "@openkaldera/sdk";
 import { applyAssessment } from "./assessments";
 import { assessmentSchema } from "./schemas";
 

@@ -16,7 +16,7 @@ func TestPlanFromTemplate(t *testing.T) {
 	fx := newFixture(t)
 	p := fx.plan(operatorTok, map[string]any{"title": "Campaign", "template_id": "tpl-gnss-campaign", "start": fx.day(10), "stations": []string{"ST01", "ST02"}})
 	id := p["id"].(string)
-	if p["name"] != "//planner.kaldera.io/plans/"+id || p["end"] != fx.day(24) || p["kind"] != "gnss" || p["status"] != "draft" {
+	if p["name"] != "//planner.openkaldera.org/plans/"+id || p["end"] != fx.day(24) || p["kind"] != "gnss" || p["status"] != "draft" {
 		t.Fatalf("%v", p)
 	}
 	if team := p["team"].([]any); len(team) != 1 || team[0].(map[string]any)["email"] != operator || team[0].(map[string]any)["role"] != "lead" {
@@ -147,7 +147,7 @@ func TestListPlansAndTemplates(t *testing.T) {
 		t.Errorf("%+v", out)
 	}
 	tpl := fx.must(200, "GET", "/v1/templates", viewerTok, nil)["templates"].([]any)
-	if len(tpl) != 3 || tpl[0].(map[string]any)["name"] != "//planner.kaldera.io/templates/tpl-gnss-campaign" {
+	if len(tpl) != 3 || tpl[0].(map[string]any)["name"] != "//planner.openkaldera.org/templates/tpl-gnss-campaign" {
 		t.Errorf("%v", tpl)
 	}
 }

@@ -2,7 +2,7 @@
 // and calls Main:
 //
 //	import (
-//		"github.com/kalderaio/kaldera/edge/stationagent"
+//		"github.com/openkaldera/kaldera/edge/stationagent"
 //		_ "example.org/station/mydriver" // calls driver.Register in init
 //	)
 //
@@ -74,15 +74,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kalderaio/kaldera/edge/internal/agent"
-	"github.com/kalderaio/kaldera/edge/internal/bandwidth"
-	"github.com/kalderaio/kaldera/edge/internal/logship"
-	"github.com/kalderaio/kaldera/edge/internal/programs"
-	"github.com/kalderaio/kaldera/edge/internal/recorder"
-	"github.com/kalderaio/kaldera/edge/internal/remoteaccess"
-	"github.com/kalderaio/kaldera/edge/internal/update"
-	"github.com/kalderaio/kaldera/edge/internal/uplink"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/edge/internal/agent"
+	"github.com/openkaldera/kaldera/edge/internal/bandwidth"
+	"github.com/openkaldera/kaldera/edge/internal/logship"
+	"github.com/openkaldera/kaldera/edge/internal/programs"
+	"github.com/openkaldera/kaldera/edge/internal/recorder"
+	"github.com/openkaldera/kaldera/edge/internal/remoteaccess"
+	"github.com/openkaldera/kaldera/edge/internal/update"
+	"github.com/openkaldera/kaldera/edge/internal/uplink"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 // Version is reported in heartbeats; a custom agent may set its own before calling Main.

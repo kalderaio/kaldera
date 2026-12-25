@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MediaStream } from "@kalderaio/sdk";
+import type { MediaStream } from "@openkaldera/sdk";
 import { bytesPerDay, cameraName, cameraState, coverage, dayWindow, fromLocalInput, localDay, slots, sortCameras, toLocalInput, wallVerdict, storageSummary } from "./model";
 
 const NOW = Date.parse("2026-11-29T10:00:00Z");

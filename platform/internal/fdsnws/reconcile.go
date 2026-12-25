@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 // ReconcileStreams writes the containment the inventory defines, each stream in its station, so grants on a

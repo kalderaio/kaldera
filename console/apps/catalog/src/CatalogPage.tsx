@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { catalogMessages } from "./messages";
 import { Link } from "react-router";
-import { categoryLabel, useRich, useShell, useT, type AppSummary } from "@kalderaio/app-sdk";
-import { Alert, Badge, Button, Container, DataTable, FormField, Header, Input, Modal, SpaceBetween } from "@kalderaio/ui";
+import { categoryLabel, useRich, useShell, useT, type AppSummary } from "@openkaldera/app-sdk";
+import { Alert, Badge, Button, Container, DataTable, FormField, Header, Input, Modal, SpaceBetween } from "@openkaldera/ui";
 
 /** Every app in this console, built-in and installed, and the place to install or remove third-party apps. */
 const code = (c: React.ReactNode[]) => <code className="font-mono text-xs">{c}</code>;

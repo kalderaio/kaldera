@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { useT, format } from "@kalderaio/app-sdk";
+import { useT, format } from "@openkaldera/app-sdk";
 import { assetsMessages } from "./messages";
 import { Plus, ArrowRightLeft } from "lucide-react";
-import { resourceName, usePermissions } from "@kalderaio/sdk";
-import { BarList, Button, Container, EmptyState, ErrorState, FilterBar, Loading, PageHeader, ProportionBar, Status, Table, TableFooter, tally, Td, TextLink, Th, type SummaryTone, type Tone } from "@kalderaio/ui";
-import { lifecycleLabel, siteLocation, useCreateAnywhere, useNetwork } from "@kalderaio/registry";
-import type { NetworkDocument } from "@kalderaio/registry";
-import { AssetDialog, TransitionDialog } from "@kalderaio/registry";
+import { resourceName, usePermissions } from "@openkaldera/sdk";
+import { BarList, Button, Container, EmptyState, ErrorState, FilterBar, Loading, PageHeader, ProportionBar, Status, Table, TableFooter, tally, Td, TextLink, Th, type SummaryTone, type Tone } from "@openkaldera/ui";
+import { lifecycleLabel, siteLocation, useCreateAnywhere, useNetwork } from "@openkaldera/registry";
+import type { NetworkDocument } from "@openkaldera/registry";
+import { AssetDialog, TransitionDialog } from "@openkaldera/registry";
 
 export const LIFECYCLE_TONE: Record<string, Tone> = { in_stock: "info", installed: "ok", in_repair: "bad", decommissioned: "neutral" };
 

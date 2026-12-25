@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/version"
+	"github.com/openkaldera/kaldera/platform/internal/version"
 )
 
 // Skew reports services running different platform releases (the KALDERA_RELEASE each reports) once that has lasted

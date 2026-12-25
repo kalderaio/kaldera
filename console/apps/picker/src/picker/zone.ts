@@ -1,5 +1,5 @@
 /** The picker's time zone choices: the volcano's zone, UTC, and the browser's own zone when it differs. */
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import type { ZoneChoice } from "../shared/util";
 import { browserZone } from "./settings";
 

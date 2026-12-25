@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { MemoryRouter } from "react-router";
-import { setLocale } from "@kalderaio/i18n";
+import { setLocale } from "@openkaldera/i18n";
 import type { VolcanoDoc } from "../api/volcanoSettings";
 import { AslCard, aslInvalid, aslSettingsMessages, gridSide, type Asl } from "./AslCard";
 

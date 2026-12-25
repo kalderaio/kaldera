@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Field, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Field, Textarea } from "@openkaldera/ui";
 import { useAcknowledge } from "../api/client";
 import type { Alarm, River } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

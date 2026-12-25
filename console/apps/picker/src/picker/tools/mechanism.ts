@@ -1,5 +1,5 @@
 /** A focal mechanism as saved with the event: built from the grid search's result, and read back for drawing. */
-import type { FocalResult, PhasePick } from "@kalderaio/wavecharts";
+import type { FocalResult, PhasePick } from "@openkaldera/wavecharts";
 import type { CatalogEvent, FocalMechanismRecord } from "../../api";
 
 export const MECHANISM_METHOD = "first-motion-grid-v1";

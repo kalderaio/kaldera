@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, type AuthGrant, type LoginResponse } from "@kalderaio/sdk";
+import { ApiError, type AuthGrant, type LoginResponse } from "@openkaldera/sdk";
 import { initialSignIn, signInReducer, ticketGone, type SignInEvent, type SignInState } from "./signInFlow";
 
 const grant = (token: string): AuthGrant => ({ token, expires_at: "x", subject: "ana@obs", principal: "user:ana@obs", amr: ["pwd", "mfa", "hwk"], auth_time: "x" });

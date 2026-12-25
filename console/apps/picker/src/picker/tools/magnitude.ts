@@ -3,7 +3,7 @@
  * volcano's formulas and constants, the event values over the stations kept (ML the mean, Md the median, as the
  * magnitude application does), residuals, and what a save sends.
  */
-import { CODA_DEFAULTS, type AmplitudeMode, type CodaSettings } from "@kalderaio/wavecharts";
+import { CODA_DEFAULTS, type AmplitudeMode, type CodaSettings } from "@openkaldera/wavecharts";
 import type { CatalogEvent, Volcano } from "../../api";
 
 export type WaSettings = { amplitude: AmplitudeMode; a: number; b: number; c: number; calibrated: boolean };

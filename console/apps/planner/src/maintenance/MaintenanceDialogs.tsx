@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Checkbox, Dialog, ErrorState, FormField, IconButton, Input, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Checkbox, Dialog, ErrorState, FormField, IconButton, Input, Select, Textarea } from "@openkaldera/ui";
 import { useCreateSchedule, useMarkDone, usePatchSchedule } from "../api/client";
 import type { Schedule } from "../api/schemas";
 import { INTERVAL_UNITS, WORK_TYPES, type IntervalUnit, type WorkType } from "../model/domain";

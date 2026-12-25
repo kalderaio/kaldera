@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { ListChecks, Plus } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { Button, Container, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { Button, Container, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { useTasks } from "../api/client";
 import type { Plan } from "../api/schemas";
 import { isPlanEditable } from "../model/domain";

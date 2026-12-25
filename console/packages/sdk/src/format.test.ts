@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { setLocale } from "@kalderaio/i18n";
+import { setLocale } from "@openkaldera/i18n";
 import { channelHealth, formatBytes, formatRelative, parseTime, validateSampleInterval } from "./format";
 import { stationRowSchema, statusResponseSchema } from "./schemas";
 

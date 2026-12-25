@@ -5,10 +5,10 @@
  */
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Printer } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { usePlatformSettings } from "@kalderaio/sdk";
-import { Button, buttonClass, ErrorState, Loading } from "@kalderaio/ui";
-import { formatInstant, zoneLabel } from "@kalderaio/wavecharts";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { usePlatformSettings } from "@openkaldera/sdk";
+import { Button, buttonClass, ErrorState, Loading } from "@openkaldera/ui";
+import { formatInstant, zoneLabel } from "@openkaldera/wavecharts";
 import { useAssessment, useEventTypes, useVolcanoes } from "../api/assessments";
 import { LEVEL_META, onLevel } from "../levels/levels";
 import { assessmentMessages } from "../messages";

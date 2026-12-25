@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // SourceInput is a deformation source to model: a Mogi point source, or a rectangular dislocation (Okada). Positions

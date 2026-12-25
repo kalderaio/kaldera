@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // LinkInput is a new communications link between two places.

@@ -414,7 +414,7 @@ func TestStepUpStopsTheImport(t *testing.T) {
 	if it := item(p, "users", "ana@example.org"); it.Action != Unchanged {
 		t.Errorf("display_name is for review only: %+v", it)
 	}
-	if it := item(p, "bindings", "user:budi@example.org///iam.kaldera.io/platform/viewer"); it == nil || it.Action != Blocked {
+	if it := item(p, "bindings", "user:budi@example.org///iam.openkaldera.org/platform/viewer"); it == nil || it.Action != Blocked {
 		t.Errorf("a binding of someone the site lacks: %+v", it)
 	}
 	if strings.Contains(err.Error(), "test-token") {
@@ -500,8 +500,8 @@ func TestExportRoundTripsThroughImport(t *testing.T) {
 		map[string]any{"user": "ana@example.org", "expires_at": nil},
 		map[string]any{"user": "old@example.org", "expires_at": "2020-01-01T00:00:00Z"}}}}
 	f.colls["/api/iam/v1/bindings"] = []map[string]any{
-		{"principal": "group:g1", "resource": "//registry.kaldera.io/volcanoes/volcano1", "role": "analyst"},
-		{"principal": "user:ana@example.org", "resource": "//iam.kaldera.io/platform", "role": "viewer", "valid_until": "2020-01-01T00:00:00Z"}}
+		{"principal": "group:g1", "resource": "//registry.openkaldera.org/volcanoes/volcano1", "role": "analyst"},
+		{"principal": "user:ana@example.org", "resource": "//iam.openkaldera.org/platform", "role": "viewer", "valid_until": "2020-01-01T00:00:00Z"}}
 	s := fakeSiteFor(t, f)
 	sel, _ := Select([]string{"people"})
 	dir := t.TempDir()

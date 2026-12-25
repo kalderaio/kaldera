@@ -14,8 +14,8 @@ groups:
         expires_at: null
 bindings:
   - principal: group:volcano1-analysts
-    resource: //registry.kaldera.io/volcanoes/volcano1
+    resource: //registry.openkaldera.org/volcanoes/volcano1
     role: analyst
   - principal: user:budi@example.org
-    resource: //iam.kaldera.io/platform
+    resource: //iam.openkaldera.org/platform
     role: viewer

@@ -4,7 +4,7 @@
  * every application picks a change up within a minute. Fields this page does not edit are kept as they are.
  */
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, getToken } from "@kalderaio/sdk";
+import { ApiError, getToken } from "@openkaldera/sdk";
 
 export const SETTINGS_BASE = "/api/events/v1/settings";
 

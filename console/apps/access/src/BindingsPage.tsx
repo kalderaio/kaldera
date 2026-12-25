@@ -1,9 +1,9 @@
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
-import { WhoHasAccess } from "@kalderaio/registry";
-import { PLATFORM_NAME, useMe } from "@kalderaio/sdk";
-import { Container, PageHeader, Tabs } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { WhoHasAccess } from "@openkaldera/registry";
+import { PLATFORM_NAME, useMe } from "@openkaldera/sdk";
+import { Container, PageHeader, Tabs } from "@openkaldera/ui";
 import { PrincipalBindings } from "./bindings";
 import { accessMessages } from "./messages";
 import { buildResource, normalisePrincipal, pickResource, type PickedResource } from "./model";

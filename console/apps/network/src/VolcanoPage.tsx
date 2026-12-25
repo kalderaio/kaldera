@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
-import { Container, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
-import { KIND_LABEL, LocationPanel, siteLabel, useNetwork } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { Container, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
+import { KIND_LABEL, LocationPanel, siteLabel, useNetwork } from "@openkaldera/registry";
 import { networkMessages } from "./messages";
 
 /** A volcano: where it is, and the places that monitor it. */

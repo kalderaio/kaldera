@@ -2,8 +2,8 @@
  * Link states from the gateways' probes. A link is up when any still-reporting gateway that probes it sees
  * the far end answer, down only when every such gateway fails, and unknown when only stopped gateways probe it.
  */
-import type { GatewayReport } from "@kalderaio/sdk";
-import { ageSeconds, classify, type Freshness } from "@kalderaio/ui";
+import type { GatewayReport } from "@openkaldera/sdk";
+import { ageSeconds, classify, type Freshness } from "@openkaldera/ui";
 
 export type LinkProbe = {
   status: Extract<Freshness, "ok" | "stopped" | "unknown">;

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/kalderaio/kaldera/platform/internal/appmanifest"
+	"github.com/openkaldera/kaldera/platform/internal/appmanifest"
 )
 
 // App is what an app declared it needs. A check made with a token exchanged for the app passes only for these.

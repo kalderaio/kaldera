@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 // Post is an observation post: where observers watch the volcano from and which way they look at its summit.

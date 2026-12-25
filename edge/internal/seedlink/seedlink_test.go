@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 func record(t *testing.T, n, s, l, c string, start time.Time) []byte {

@@ -1,7 +1,7 @@
 import { lazy } from "react";
 import { AudioLines } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
-import { PerVolcano } from "@kalderaio/registry/volcanoes";
+import { defineApp } from "@openkaldera/app-sdk";
+import { PerVolcano } from "@openkaldera/registry/volcanoes";
 import { pickerMessages } from "./messages";
 import { PICKER_SHORTCUTS } from "./picker/shortcuts";
 

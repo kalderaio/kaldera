@@ -1,4 +1,4 @@
-import { defineMessages, useT } from "@kalderaio/app-sdk";
+import { defineMessages, useT } from "@openkaldera/app-sdk";
 
 export const en = {
   stillAge: "Still {time} · {age}",

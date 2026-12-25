@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { Camera as CameraIcon, Flame, Layers, Thermometer } from "lucide-react";
-import { formatRelative, useShell } from "@kalderaio/app-sdk";
-import { EmptyState, ErrorState, Flashbar, Loading, Sparkline, StatTile, useNow } from "@kalderaio/ui";
+import { formatRelative, useShell } from "@openkaldera/app-sdk";
+import { EmptyState, ErrorState, Flashbar, Loading, Sparkline, StatTile, useNow } from "@openkaldera/ui";
 import { useHotspots, useOverview, useVolcanoes, useVrp } from "../api/client";
 import { FRAME_ROI, type Alarm, type Camera, type Overview } from "../api/schemas";
 import { ThermalPage, useTT, useVolcano, type Volcano } from "../shared/frame";

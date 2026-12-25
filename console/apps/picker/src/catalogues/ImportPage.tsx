@@ -1,9 +1,9 @@
 /** Importing QuakeML into an external catalogue: plan it against a local catalogue, look at the plan, then apply it. */
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, Input, linkButtonClass, Loading, PageHeader, Select, type Tone } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, Input, linkButtonClass, Loading, PageHeader, Select, type Tone } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import {
   DEFAULT_TOLERANCE,
   MAIN,

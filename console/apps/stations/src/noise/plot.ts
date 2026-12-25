@@ -1,6 +1,6 @@
 /** Scales, colours and paths shared by the noise charts: log period on x, dB rel. 1 (m/s²)²/Hz on y. */
 import { useEffect, useRef, useState } from "react";
-import type { NoiseGrid } from "@kalderaio/sdk";
+import type { NoiseGrid } from "@openkaldera/sdk";
 
 // A perceptual sequential scale (dark indigo → teal → yellow), as the waveform spectrograms use.
 const SEQ: [number, number, number][] = [

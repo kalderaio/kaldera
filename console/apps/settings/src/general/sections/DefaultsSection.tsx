@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { LOCALES, useT } from "@kalderaio/app-sdk";
-import type { PlatformSettings } from "@kalderaio/sdk";
-import { Field, inputClass, Select } from "@kalderaio/ui";
+import { LOCALES, useT } from "@openkaldera/app-sdk";
+import type { PlatformSettings } from "@openkaldera/sdk";
+import { Field, inputClass, Select } from "@openkaldera/ui";
 import { settingsMessages } from "../../messages";
 import { SettingsSection } from "./SettingsSection";
 

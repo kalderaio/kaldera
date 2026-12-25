@@ -1,8 +1,8 @@
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { Ban, CheckCheck, HelpCircle, Inbox, MessageSquare, type LucideIcon } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, EmptyState, ErrorState, Loading, PageHeader, Pager, Select, usePaged } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, EmptyState, ErrorState, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
 import { useHandleReply, useReplies } from "../api/hooks";
 import { REPLY_KINDS, type Reply, type ReplyKind } from "../api/schemas";
 import { usePerms } from "../shared/perms";

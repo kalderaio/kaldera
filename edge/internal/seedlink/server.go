@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // Server is a SeedLink 3.1 server over in-memory rings, one per station, for the simulator and tests.

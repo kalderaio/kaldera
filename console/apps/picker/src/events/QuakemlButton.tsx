@@ -1,8 +1,8 @@
 /** Downloads QuakeML 1.2 with the session's token; reports a failure next to the button. */
 import { useState } from "react";
 import { Download } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { Button } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Button } from "@openkaldera/ui";
 import { downloadQuakeml } from "../api";
 import { pickerMessages } from "../messages";
 

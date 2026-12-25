@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { Link } from "react-router";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "./messages";
 
 const linkClass = "rounded-sm text-link underline-offset-2 hover:underline";

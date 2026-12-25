@@ -1,7 +1,7 @@
 /** The composer's form, one panel per group of ICAO elements. */
 import { clsx } from "clsx";
 import { Camera, Eye, Radar, Satellite, Plane, RotateCcw, Sparkles, X } from "lucide-react";
-import { Button, Checkbox, Container, FormField, Input, Select, Textarea } from "@kalderaio/ui";
+import { Button, Checkbox, Container, FormField, Input, Select, Textarea } from "@openkaldera/ui";
 import type { RegistryVolcano } from "../api/platform";
 import type { Observation } from "../api/schemas";
 import {

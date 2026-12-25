@@ -1,7 +1,7 @@
 /** The query's figures at a glance, above the chart: latest value, range, mean, samples and gaps. */
 import clsx from "clsx";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { formatDateTime } from "@kalderaio/sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatDateTime } from "@openkaldera/sdk";
 import { dataMessages } from "../messages";
 import type { Summary } from "./series";
 

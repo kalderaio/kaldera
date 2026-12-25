@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Ban, CheckCircle2, Copy, Download, FileCode2, Moon, Pencil, RotateCcw, Send, Trash2, XCircle } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, buttonClass, ConfirmDialog, Container, ErrorState, Flashbar, Loading, PageHeader, Tabs, tabId } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, buttonClass, ConfirmDialog, Container, ErrorState, Flashbar, Loading, PageHeader, Tabs, tabId } from "@openkaldera/ui";
 import { useBroadcast, useBroadcastAction, useChannels, useDeleteBroadcast, useGroups, useOrganisations, useRecipients, useSettings } from "../api/hooks";
 import type { Broadcast, Recipient } from "../api/schemas";
 import { capXml, reportCsv } from "../model/cap";

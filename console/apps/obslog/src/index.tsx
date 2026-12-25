@@ -1,6 +1,6 @@
 import { lazy, type ReactNode } from "react";
 import { Binoculars } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { obslogMessages } from "./messages";
 import { Frame } from "./shared/Frame";
 import type { ObslogPermission } from "./shared/perms";

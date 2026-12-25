@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/archive"
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/archive"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
 )
 
 func TestPrepareIndexRefusesUnknownModeAtOnce(t *testing.T) {

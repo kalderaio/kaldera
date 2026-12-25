@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { formatDateTime, formatRelative, useNotify } from "@kalderaio/app-sdk";
-import { Button, ChartStack, ConfirmDialog, EmptyState, ErrorState, Field, KeyValuePairs, Loading, SegmentedControl, Select, Textarea, useNow, type StackedChart } from "@kalderaio/ui";
+import { formatDateTime, formatRelative, useNotify } from "@openkaldera/app-sdk";
+import { Button, ChartStack, ConfirmDialog, EmptyState, ErrorState, Field, KeyValuePairs, Loading, SegmentedControl, Select, Textarea, useNow, type StackedChart } from "@openkaldera/ui";
 import { useDailyFlux, useDeleteTraverse, useInstruments, useReviewScan, useScan, useScans, useThresholds, useTraverse, useTraverses } from "../api/client";
 import { QUALITIES, type Quality, type Scan, type Traverse } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

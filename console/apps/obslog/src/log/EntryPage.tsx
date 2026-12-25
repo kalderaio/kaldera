@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { AssistantDraftNotice, useAssistantDraft, type AssistantDraftState } from "@kalderaio/sdk";
-import { Alert, Button, Card, ConfirmDialog, ErrorState, FormField, IconButton, Input, Loading, PageHeader, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { AssistantDraftNotice, useAssistantDraft, type AssistantDraftState } from "@openkaldera/sdk";
+import { Alert, Button, Card, ConfirmDialog, ErrorState, FormField, IconButton, Input, Loading, PageHeader, Select, Textarea } from "@openkaldera/ui";
 import { useDeleteEntry, useEntry, usePosts, useSaveEntry } from "../api/hooks";
 import { ACTIVITY_KINDS, GLOWS, INTENSITIES, PLUME_COLOURS, SOUNDS, SUMMITS, VISIBILITIES, WEATHERS, type Activity, type Entry, type EntryInput } from "../api/schemas";
 import { CheckChips, RadioChips } from "../shared/Chips";

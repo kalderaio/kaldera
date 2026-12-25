@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 
 /** The help centre's own texts (the content itself is in content/, in both languages). */
 export const helpMessages = defineMessages("app.help", {

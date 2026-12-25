@@ -1,4 +1,4 @@
-import { Badge } from "@kalderaio/ui";
+import { Badge } from "@openkaldera/ui";
 import type { Delivery, Notice } from "../api/schemas";
 import { useAT } from "../text";
 

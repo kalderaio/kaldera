@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { Store } from "@kalderaio/sdk";
-import { StatusBadge, StatusGlyph, type Freshness } from "@kalderaio/ui";
+import type { Store } from "@openkaldera/sdk";
+import { StatusBadge, StatusGlyph, type Freshness } from "@openkaldera/ui";
 import { ByteBars } from "./ByteBars";
 import { daysUntilFull, storeState } from "./model";
 import { useStorageText } from "./text";

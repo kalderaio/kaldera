@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import type { PlanAction } from "../model/domain";
 import {
   activityResponse, bulkResponse, docSchema, docsResponse, notificationsResponse, peopleResponse, personSchema, planSchema, plansResponse, scheduleSchema, schedulesResponse, taskSchema, tasksResponse,

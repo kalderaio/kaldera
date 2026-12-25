@@ -1,8 +1,8 @@
 /** What the report quotes from each service, drawn: observations, the alert level, earthquakes, deformation, rain and lahars, aviation. */
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { LEVEL_META } from "@kalderaio/app-assessment/levels";
-import { BarList, Card, CardHeader, Sparkline } from "@kalderaio/ui";
+import { LEVEL_META } from "@openkaldera/app-assessment/levels";
+import { BarList, Card, CardHeader, Sparkline } from "@openkaldera/ui";
 import type { Post, Snapshot } from "../api/schemas";
 import { Thumb } from "../shared/Frames";
 import { fmt, useOT } from "../text";

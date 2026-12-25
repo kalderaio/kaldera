@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Search } from "lucide-react";
-import { appText, categoryLabel } from "@kalderaio/app-sdk";
-import { useT } from "@kalderaio/i18n";
-import { STATUS_LABEL, useStationStatus } from "@kalderaio/sdk";
+import { appText, categoryLabel } from "@openkaldera/app-sdk";
+import { useT } from "@openkaldera/i18n";
+import { STATUS_LABEL, useStationStatus } from "@openkaldera/sdk";
 import { inboxMessages } from "./inbox/messages";
 import { shellMessages } from "./messages";
 import type { AppRegistry } from "./registry";

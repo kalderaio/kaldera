@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import { useState } from "react";
 import { Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { Badge, Button, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, FormField, IconButton, Input, Select, Textarea, type Tone } from "@kalderaio/ui";
+import { Badge, Button, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, FormField, IconButton, Input, Select, Textarea, type Tone } from "@openkaldera/ui";
 import { usePatchPlan } from "../api/client";
 import type { Plan, Risk } from "../api/schemas";
 import { RISK_STATUSES } from "../model/domain";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GatewayReport } from "@kalderaio/sdk";
+import type { GatewayReport } from "@openkaldera/sdk";
 import { appendLinkSample, appendPoll, beginFromInput, beginToInput, coverage, fdsnSid, lossPercent, probeState, seedlinkProblem, sortLinks, splitCodes, gatewayState, groupCounters, isSid, mappingState, problems, streamKey, suggestSid, unmappedOf, validCodes, withoutStream, withStream, rates, sawRestart, topology, verdict, type Poll, type SourceStatus } from "./model";
 
 const NOW = Date.parse("2026-11-28T00:10:00Z");

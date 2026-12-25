@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth/stepuptest"
+	"github.com/openkaldera/kaldera/platform/internal/auth/stepuptest"
 )
 
 // stepUp are the routes whose handlers also ask for the person's recent second factor: those that open a way into

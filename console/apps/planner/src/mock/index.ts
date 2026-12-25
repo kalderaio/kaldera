@@ -1,4 +1,4 @@
-import { MockApi, registerMockApi } from "@kalderaio/sdk";
+import { MockApi, registerMockApi } from "@openkaldera/sdk";
 
 // A test fixture only: it answers as the service does, for the UI tests and the accessibility sweep.
 import { PLANNER_API } from "../api/client";

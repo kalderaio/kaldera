@@ -13,9 +13,9 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth/stepuptest"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/auth/stepuptest"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
 )
 
 // The OpenAPI contract and the router agree in both directions, with the permission each operation needs.
@@ -132,7 +132,7 @@ func TestConversationsArePrivate(t *testing.T) {
 	}
 	fx.json("GET", "/v1/conversations?q=overnight", ana, nil, 200, &list)
 	if len(list.Conversations) != 1 || list.Conversations[0].Title != "what happened overnight?" || list.Conversations[0].ExpiresAt == nil ||
-		list.Conversations[0].Name != "//assistant.kaldera.io/conversations/"+id {
+		list.Conversations[0].Name != "//assistant.openkaldera.org/conversations/"+id {
 		t.Fatalf("own list: %+v", list.Conversations)
 	}
 	fx.json("PATCH", "/v1/conversations/"+id, ana, map[string]string{"title": "Night shift"}, 200, nil)

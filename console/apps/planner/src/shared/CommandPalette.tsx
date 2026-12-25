@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { ArrowRight, CalendarCheck, FileText, Search, SquareCheck, Wrench, Zap, type LucideIcon } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
+import { useCurrentApp } from "@openkaldera/app-sdk";
 import { usePlans, useSchedules, useTasks } from "../api/client";
 import { PALETTE_PAGES } from "./navigation";
 import { usePT } from "./text";

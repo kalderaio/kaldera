@@ -1,6 +1,6 @@
 /** A few assessments as compact linked rows: period, kind, status, the proposed level, the author. */
 import { Link } from "react-router";
-import { useLocale, useT } from "@kalderaio/app-sdk";
+import { useLocale, useT } from "@openkaldera/app-sdk";
 import type { Assessment } from "../api/schemas";
 import { LevelBadge } from "../levels/LevelBadge";
 import { assessmentMessages } from "../messages";

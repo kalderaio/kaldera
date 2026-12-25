@@ -1,7 +1,7 @@
 /** A station as the operator sees it: registry, health service and device service joined. */
-import { parseSid, sortFlags, worstSeverity, type HealthReport, type QcGps, type QcReport, type QcSoh, type RemoteAccessStatus, type SohSample, type StationRow, type StreamHealth, type TrackedIncident } from "@kalderaio/sdk";
-import type { NetworkDocument, Site } from "@kalderaio/registry";
-import { ageSeconds, classify, worst, type Freshness } from "@kalderaio/ui";
+import { parseSid, sortFlags, worstSeverity, type HealthReport, type QcGps, type QcReport, type QcSoh, type RemoteAccessStatus, type SohSample, type StationRow, type StreamHealth, type TrackedIncident } from "@openkaldera/sdk";
+import type { NetworkDocument, Site } from "@openkaldera/registry";
+import { ageSeconds, classify, worst, type Freshness } from "@openkaldera/ui";
 
 /** The agent's heartbeat. Never connected is unknown (grey), not stopped: nothing was expected yet. */
 export function heartbeatState(row: StationRow, now: number): Freshness {

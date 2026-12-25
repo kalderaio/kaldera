@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { GeoMap, type LonLat, type MapOverlay } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { GeoMap, type LonLat, type MapOverlay } from "@openkaldera/ui";
 import type { MapBlock } from "../../contract_gen";
 import { assistantMessages } from "../../messages";
 import { num, seriesColour, timeText, type Row } from "./rows";

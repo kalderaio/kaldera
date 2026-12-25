@@ -1,4 +1,4 @@
-"""Reference outputs for @kalderaio/wavecharts signal tools: SciPy iirnotch, lfilter, filtfilt and resample_poly,
+"""Reference outputs for @openkaldera/wavecharts signal tools: SciPy iirnotch, lfilter, filtfilt and resample_poly,
 and the detector service's STA/LTA (services/detector) on the same input.
 
 Run from the repository root with a Python that has SciPy:

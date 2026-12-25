@@ -1,6 +1,6 @@
 /** A type's schematic waveform as an SVG trace in the type's colour, with a time scale under it. */
 import { useMemo } from "react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import type { Signature } from "../content/types";
 import { helpMessages } from "../messages";
 import { pathOf, schematic } from "./signal";

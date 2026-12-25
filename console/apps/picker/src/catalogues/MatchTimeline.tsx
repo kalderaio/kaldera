@@ -1,6 +1,6 @@
 /** Two catalogues on one time axis: one side above, the other below, matched pairs joined across it. */
-import { useT } from "@kalderaio/app-sdk";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { useT } from "@openkaldera/app-sdk";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { pickerMessages } from "../messages";
 import { localTime } from "../shared/util";
 import { pairedKeys, timeExtent, type Drawing } from "./matchData";

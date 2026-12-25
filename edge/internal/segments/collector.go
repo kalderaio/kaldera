@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 type Collector struct {

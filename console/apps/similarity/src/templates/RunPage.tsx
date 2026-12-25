@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useRecordVolcano } from "@kalderaio/registry";
-import { fetchSeries, toColumns } from "@kalderaio/sdk";
-import { Badge, Button, Checkbox, ConfirmDialog, ErrorState, Loading, Select } from "@kalderaio/ui";
+import { useRecordVolcano } from "@openkaldera/registry";
+import { fetchSeries, toColumns } from "@openkaldera/sdk";
+import { Badge, Button, Checkbox, ConfirmDialog, ErrorState, Loading, Select } from "@openkaldera/ui";
 import { useRetractRun, useRun, useTemplates, useTrace } from "../api/client";
 import { retractionOf, type Detection, type RunDetail, type Template } from "../api/schemas";
 import { num, Panel, RETRACT, short, SimPage, useSimPermissions, useST, useVolcano, when } from "../shared/frame";

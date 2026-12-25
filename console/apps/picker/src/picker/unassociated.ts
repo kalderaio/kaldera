@@ -1,5 +1,5 @@
 /** Unassociated picks beside the event's: which to draw, taking one into the draft, and how a pick is sent back. */
-import type { CandidatePick, PhasePick, SeismoTrack } from "@kalderaio/wavecharts";
+import type { CandidatePick, PhasePick, SeismoTrack } from "@openkaldera/wavecharts";
 import type { Pick, PickInput } from "../api";
 
 const isPhase = (p: string): p is "P" | "S" => p === "P" || p === "S";

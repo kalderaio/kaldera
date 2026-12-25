@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 
 /** The Broadcast service, called as it is: warnings are composed, approved and sent there. */
 export const BROADCAST_API = "/api/broadcast/v1";

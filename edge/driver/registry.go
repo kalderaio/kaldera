@@ -5,7 +5,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Env is what a driver is built from.

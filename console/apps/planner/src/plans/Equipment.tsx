@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PackageCheck, Plus, X } from "lucide-react";
-import { Button, Container, EmptyState, IconButton, Input } from "@kalderaio/ui";
+import { Button, Container, EmptyState, IconButton, Input } from "@openkaldera/ui";
 import { usePatchPlan } from "../api/client";
 import type { Equipment as Item, Plan } from "../api/schemas";
 import { Meter } from "../shared/bits";

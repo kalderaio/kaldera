@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch, getToken } from "@kalderaio/sdk";
+import { apiFetch, getToken } from "@openkaldera/sdk";
 import { networkDocSchema } from "./schema";
 
 const REG = "/api/registry";

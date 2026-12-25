@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StreamInfo } from "@kalderaio/sdk";
+import type { StreamInfo } from "@openkaldera/sdk";
 import { linkedStation } from "./deepLink";
 import { MAX_RANGE_S, parseRange, stationStreams } from "./spectral";
 

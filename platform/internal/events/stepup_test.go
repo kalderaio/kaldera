@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/auth/stepuptest"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken/signedtokentest"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/auth/stepuptest"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken/signedtokentest"
 )
 
 // The routes the code steps up are those the contract marks, and publishing or withdrawing an assessment refuses a

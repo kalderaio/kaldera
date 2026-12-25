@@ -38,7 +38,7 @@ LOCATE_PATH = re.compile(r"^/v1/events/([0-9a-fA-F-]{36})/locate$")
 
 def event_name(ev: Event) -> str:
     """The event's resource name."""
-    return f"//events.kaldera.io/catalogues/{ev.get('catalogue') or 'main'}/events/{ev['id']}"
+    return f"//events.openkaldera.org/catalogues/{ev.get('catalogue') or 'main'}/events/{ev['id']}"
 
 
 def parse_request(body: Any, ev: Event) -> tuple[list[Pick], dict[tuple[str, str], float], Options]:  # noqa: ANN401

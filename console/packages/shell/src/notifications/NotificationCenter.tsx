@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { Bell, BellRing } from "lucide-react";
 import { Link } from "react-router";
-import { format, useT } from "@kalderaio/i18n";
+import { format, useT } from "@openkaldera/i18n";
 import { inboxMessages } from "../inbox/messages";
 import { desktopState, toggleDesktop, useDesktopAnnouncements, type DesktopState } from "./browserNotify";
 import { DesktopToggle } from "./DesktopToggle";

@@ -1,6 +1,6 @@
 /** An event's location; each arrival's residual is a bar around zero, so a bad pick stands out. */
-import { useT } from "@kalderaio/app-sdk";
-import { Badge, Card, CardHeader, EmptyState, Table, Td, Th } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Badge, Card, CardHeader, EmptyState, Table, Td, Th } from "@openkaldera/ui";
 import { originKind, originModel, type Origin } from "../api";
 import { pickerMessages } from "../messages";
 import { localTime } from "../shared/util";

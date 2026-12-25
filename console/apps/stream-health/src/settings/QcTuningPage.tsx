@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { useNotify, useT } from "@kalderaio/app-sdk";
-import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useQc, useSaveSettingsDoc, useSettingsDocs, type QcReport, type SettingsEntry } from "@kalderaio/sdk";
-import { Container, ErrorState, Field, Input, Loading, PageHeader, Textarea } from "@kalderaio/ui";
+import { useNotify, useT } from "@openkaldera/app-sdk";
+import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useQc, useSaveSettingsDoc, useSettingsDocs, type QcReport, type SettingsEntry } from "@openkaldera/sdk";
+import { Container, ErrorState, Field, Input, Loading, PageHeader, Textarea } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { BandEditor, bandProblems, NoiseBackfill, type Band } from "./NoiseTuning";
 import { countChanges, parseDuration } from "./rules";

@@ -3,8 +3,8 @@ package registry
 import (
 	"net/http"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
 )
 
 func (a *API) createAcquisition(w http.ResponseWriter, r *http.Request, who auth.Token) {

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { formatDateTime, formatNumber } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { Badge, ChartStack, EmptyState, ErrorState, Flashbar, Loading, SegmentedControl, Select, Workspace, type StackedChart } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { Badge, ChartStack, EmptyState, ErrorState, Flashbar, Loading, SegmentedControl, Select, Workspace, type StackedChart } from "@openkaldera/ui";
 import { useAlarms, useArrays, useDetections, useWindows } from "./api";
 import { ArrayGeometry } from "./ArrayGeometry";
 import { ArrayMap } from "./ArrayMap";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ActivityAlert, StationRow, TrackedIncident } from "@kalderaio/sdk";
+import type { ActivityAlert, StationRow, TrackedIncident } from "@openkaldera/sdk";
 import { badge, buildFeed, dismiss, fromAlarms, formatMeasure, fromAlerts, fromApps, fromIncidents, fromStations, isUnread, loadRead, markAllRead, markRead, newSince, readKey, saveRead, visible, wantsDesktop, EMPTY_READ, type FeedItem, type Texts } from ".";
 
 const tx: Texts = {
@@ -16,7 +16,7 @@ const alert = (o: Partial<ActivityAlert> = {}): ActivityAlert => ({
   id: "a1",
   volcano: "volcano1",
   rule_id: "vt-swarm",
-  name: "//events.kaldera.io/alerts/a1",
+  name: "//events.openkaldera.org/alerts/a1",
   display_name: "VT swarm",
   severity: "warning",
   measure: "count",

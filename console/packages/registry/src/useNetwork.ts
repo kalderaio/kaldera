@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { networkDocSchema, type NetworkDocument } from "./schema";
 
 /** The topology this caller may see. Restricted geography arrives already redacted by the registry. */

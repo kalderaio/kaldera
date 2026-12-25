@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Play, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Badge, Button, Checkbox, ConfirmDialog, Dialog, ErrorState, Field, Input, Loading, Toggle } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Badge, Button, Checkbox, ConfirmDialog, Dialog, ErrorState, Field, Input, Loading, Toggle } from "@openkaldera/ui";
 import { useCancelRun, useCreateRun, useDeleteTemplate, usePatchTemplate, useRuns, useTemplates } from "../api/client";
 import type { Run, Template } from "../api/schemas";
 import { num, Panel, short, SimPage, TEMPLATES, useSimPermissions, useST, useVolcano } from "../shared/frame";

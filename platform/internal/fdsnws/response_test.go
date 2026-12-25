@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 func TestResponseEndpoint(t *testing.T) {

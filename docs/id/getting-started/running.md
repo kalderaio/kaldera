@@ -1,4 +1,4 @@
-<!-- Translated from ../../getting-started/running.md version 76c45a3a6131 -->
+<!-- Translated from ../../getting-started/running.md version c8c65f63306a -->
 
 # Menjalankan platform secara lokal
 
@@ -75,7 +75,7 @@ sebuah izin secara manual:
 
 ```sh
 AUTHZ_URL=http://localhost:18060 bin/iam authz check device:ST01 ingest.batches.create \
-  //registry.kaldera.io/volcanoes/volcano1/stations/ST01
+  //registry.openkaldera.org/volcanoes/volcano1/stations/ST01
 ```
 
 Setelah mengubah `contracts/authz/model.fga`, pengujiannya, `permissions.yaml`, atau `contracts/resources.yaml`, jalankan

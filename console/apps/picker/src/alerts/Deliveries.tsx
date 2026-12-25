@@ -1,8 +1,8 @@
 /** Who was told about an alert: one chip per delivery; a failure shows its error on hover. */
 import clsx from "clsx";
 import { ArrowUpRight, Check, Clock, X } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { formatInstant } from "@kalderaio/wavecharts";
+import { useT } from "@openkaldera/app-sdk";
+import { formatInstant } from "@openkaldera/wavecharts";
 import { useDeliveries, type Delivery } from "../api";
 import { pickerMessages } from "../messages";
 import { ChannelIcon } from "./ChannelIcon";

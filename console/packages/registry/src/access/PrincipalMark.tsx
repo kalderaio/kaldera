@@ -1,5 +1,5 @@
 import { Bot, Cpu, Globe, UsersRound } from "lucide-react";
-import { Avatar } from "@kalderaio/sdk";
+import { Avatar } from "@openkaldera/sdk";
 import { principalId, principalKind } from "./model";
 
 export function PrincipalMark({ principal, size = 24 }: { principal: string; size?: number }) {

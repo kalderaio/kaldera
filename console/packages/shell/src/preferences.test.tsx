@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setToken } from "@kalderaio/sdk";
+import { setToken } from "@openkaldera/sdk";
 import { useFavorites } from "./preferences";
 
 type Call = { method: string; url: string; body?: unknown };

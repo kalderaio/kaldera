@@ -1,7 +1,7 @@
 // Package version says what a service runs. The image carries its source, set at build time:
 //
-//	go build -ldflags "-X github.com/kalderaio/kaldera/platform/internal/version.Commit=<sha> \
-//	  -X github.com/kalderaio/kaldera/platform/internal/version.Inputs=sha256:<hash of the build inputs>"
+//	go build -ldflags "-X github.com/openkaldera/kaldera/platform/internal/version.Commit=<sha> \
+//	  -X github.com/openkaldera/kaldera/platform/internal/version.Inputs=sha256:<hash of the build inputs>"
 //
 // The platform release comes from the pod: the release's kustomize component sets KALDERA_RELEASE on every workload,
 // so an image carried unchanged into a later release reports that release. Unset, the release is 0.0.0-dev; an unset

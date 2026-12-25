@@ -21,7 +21,7 @@ CAMERAS_UPDATE = "thermal.cameras.update"
 SETTINGS_UPDATE = "thermal.settings.update"
 HOTSPOTS_IMPORT = "thermal.hotspots.import"
 INSAR_IMPORT = "thermal.insar.import"
-BASE = "//thermal.kaldera.io/"
+BASE = "//thermal.openkaldera.org/"
 MAX_POINTS = 1500
 SPARK_POINTS = 96
 

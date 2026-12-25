@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { formatBytes, useT } from "@kalderaio/app-sdk";
-import { parseSid } from "@kalderaio/sdk";
-import { hasGeo, useNetwork } from "@kalderaio/registry";
-import { ageSeconds, ageText, BatteryGlyph, Container, type Freshness, GeoMap, ListFilter, Loading, type MapPoint, PageHeader, Pager, shortDuration, Sparkline, StatusGlyph, StatusLegend, textMatches, usePaged, Verdict } from "@kalderaio/ui";
+import { formatBytes, useT } from "@openkaldera/app-sdk";
+import { parseSid } from "@openkaldera/sdk";
+import { hasGeo, useNetwork } from "@openkaldera/registry";
+import { ageSeconds, ageText, BatteryGlyph, Container, type Freshness, GeoMap, ListFilter, Loading, type MapPoint, PageHeader, Pager, shortDuration, Sparkline, StatusGlyph, StatusLegend, textMatches, usePaged, Verdict } from "@openkaldera/ui";
 import { stationsMessages } from "./messages";
 import { batteryState, verdict, type Sample, type StationView } from "./model";
 import { flagKind } from "./flags";

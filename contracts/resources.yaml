@@ -1,6 +1,6 @@
-# Full name: //<service>.kaldera.io/<pattern>. authz_id defaults to the last variable.
+# Full name: //<service>.openkaldera.org/<pattern>. authz_id defaults to the last variable.
 # Generates contracts/go/resname and console/packages/sdk/src/resname.ts.
-domain: kaldera.io
+domain: openkaldera.org
 types:
   - { type: platform, service: iam, pattern: "platform", authz: platform, authz_id: "kaldera" }
   - { type: user, service: iam, pattern: "users/{user}", parent: platform, authz: user }

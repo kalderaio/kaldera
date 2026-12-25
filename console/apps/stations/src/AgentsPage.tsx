@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { stationsMessages } from "./messages";
 import { clsx } from "clsx";
-import { usePlatformPermissions, useStationStatus } from "@kalderaio/sdk";
+import { usePlatformPermissions, useStationStatus } from "@openkaldera/sdk";
 import { RegisterStation } from "./register/RegisterStation";
-import { Button, Container, EmptyState, ErrorState, FilterBar, Loading, PageHeader, TableFooter } from "@kalderaio/ui";
-import { formatNumber } from "@kalderaio/sdk";
-import type { StationStatus } from "@kalderaio/sdk";
-import { StationTable } from "@kalderaio/sdk";
+import { Button, Container, EmptyState, ErrorState, FilterBar, Loading, PageHeader, TableFooter } from "@openkaldera/ui";
+import { formatNumber } from "@openkaldera/sdk";
+import type { StationStatus } from "@openkaldera/sdk";
+import { StationTable } from "@openkaldera/sdk";
 
 const FILTERS: { value: "all" | StationStatus; label: "filterAll" | "filterOnline" | "filterOffline" | "filterNeverSeen" }[] = [
   { value: "all", label: "filterAll" },

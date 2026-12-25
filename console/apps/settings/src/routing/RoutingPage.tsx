@@ -3,9 +3,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { KeyRound, Plus, Send, Trash2 } from "lucide-react";
-import { formatNumber, useNotify, useT } from "@kalderaio/app-sdk";
-import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@kalderaio/sdk";
-import { Button, Container, EmptyState, ErrorState, Field, Input, Loading, PageHeader, Select, Toggle } from "@kalderaio/ui";
+import { formatNumber, useNotify, useT } from "@openkaldera/app-sdk";
+import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
+import { Button, Container, EmptyState, ErrorState, Field, Input, Loading, PageHeader, Select, Toggle } from "@openkaldera/ui";
 import {
   CHANNEL_KINDS, channelProblems, EMPTY_ROUTING, NAME_RE, ROUTING_BASE, ROUTING_SCOPE, routeMatches, routingProblems, SEVERITIES, TRANSITIONS,
   useTestChannel, type Channel, type ChannelKind, type Route, type RoutingDoc,

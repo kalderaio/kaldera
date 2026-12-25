@@ -19,7 +19,7 @@ func TestPeopleDirectory(t *testing.T) {
 		t.Fatalf("%+v", out.People)
 	}
 	p := fx.must(200, "GET", "/v1/people", viewerTok, nil)["people"].([]any)[0].(map[string]any)
-	if p["name"] != "//planner.kaldera.io/people/"+p["email"].(string) {
+	if p["name"] != "//planner.openkaldera.org/people/"+p["email"].(string) {
 		t.Errorf("%v", p)
 	}
 	fx.must(http.StatusForbidden, "PATCH", "/v1/people/"+analyst, analystTok, map[string]any{"team": "Geodesy"})
@@ -126,7 +126,7 @@ func TestDocs(t *testing.T) {
 	fx.refused(404, "plan not found", "POST", "/v1/plans/plan-nope/docs", analystTok, map[string]any{"title": "x"})
 	d := fx.must(201, "POST", path, analystTok, map[string]any{"title": "Briefing", "body": "## Plan\nAsk @oscar.operator."})
 	id := d["id"].(string)
-	if d["name"] != "//planner.kaldera.io/plans/"+p["id"].(string)+"/docs/"+id || d["version"] != 1.0 || d["created_by"] != analyst {
+	if d["name"] != "//planner.openkaldera.org/plans/"+p["id"].(string)+"/docs/"+id || d["version"] != 1.0 || d["created_by"] != analyst {
 		t.Fatalf("%v", d)
 	}
 	var n struct{ Notifications []Notification }

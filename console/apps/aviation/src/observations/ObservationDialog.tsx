@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Camera, ImageOff, X } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { mediaUrl, useMediaNear, useMediaObjectUrl } from "@kalderaio/sdk";
-import { Button, Checkbox, Dialog, FormField, Input, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { mediaUrl, useMediaNear, useMediaObjectUrl } from "@openkaldera/sdk";
+import { Button, Checkbox, Dialog, FormField, Input, Select, Textarea } from "@openkaldera/ui";
 import { useSaveObservation } from "../api/hooks";
 import { useCameras } from "../api/platform";
 import { OBS_COLOURS, OBS_DIRECTIONS, OBS_SOURCES, type Observation, type ObservationInput } from "../api/schemas";

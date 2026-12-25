@@ -5,7 +5,7 @@ import (
 	"math/cmplx"
 	"strings"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 // What a channel's PSD is corrected with.

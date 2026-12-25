@@ -2,8 +2,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { setLocale } from "@kalderaio/i18n";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { setLocale } from "@openkaldera/i18n";
 import { GuidePage } from "./guides/GuidesPages";
 
 function mount(path: string) {

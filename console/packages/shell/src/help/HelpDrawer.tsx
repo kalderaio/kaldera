@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, X } from "lucide-react";
 import { Link } from "react-router";
-import type { Region } from "@kalderaio/app-sdk";
-import { useT } from "@kalderaio/i18n";
-import { IconButton } from "@kalderaio/ui";
+import type { Region } from "@openkaldera/app-sdk";
+import { useT } from "@openkaldera/i18n";
+import { IconButton } from "@openkaldera/ui";
 import type { RegisteredApp } from "../registry";
 import { AboutSection, type ConsoleSupport } from "./AboutSection";
 import { AppHelpSection } from "./AppHelpSection";

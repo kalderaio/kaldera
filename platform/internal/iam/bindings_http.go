@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 func (s *Service) bindingRoutes(mux *http.ServeMux) {

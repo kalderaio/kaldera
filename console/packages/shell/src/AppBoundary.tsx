@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
-import { format } from "@kalderaio/i18n";
-import { Button } from "@kalderaio/ui";
+import { format } from "@openkaldera/i18n";
+import { Button } from "@openkaldera/ui";
 import { isChunkLoadError, reloadOnce } from "./chunkReload";
 import { shellMessages } from "./messages";
 

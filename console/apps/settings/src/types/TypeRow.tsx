@@ -1,8 +1,8 @@
 /** One type in the vocabulary: order controls, its chip, names, how many events use it (a bar), and its state. */
 import clsx from "clsx";
 import { ArrowDown, ArrowUp, Pencil } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { IconButton } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { IconButton } from "@openkaldera/ui";
 import type { EventType } from "../api/eventTypes";
 import { settingsMessages } from "../messages";
 import { TypeChip } from "../shared/TypeChip";

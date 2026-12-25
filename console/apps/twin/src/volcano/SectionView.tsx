@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import type { Scene } from "./api";
 import { ageOf, arrowScale, depthColor, depthRange, groundOf, onSection, sourceRadius, ticks } from "./geometry";
 import type { Layers } from "./layers";

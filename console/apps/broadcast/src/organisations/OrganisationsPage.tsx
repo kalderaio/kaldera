@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { Building2, GraduationCap, HeartPulse, Home, Landmark, Mountain, Newspaper, Plus, Search, Shield, Siren, Users, type LucideIcon } from "lucide-react";
-import { Button, EmptyState, ErrorState, inputClass, Loading, PageHeader } from "@kalderaio/ui";
+import { Button, EmptyState, ErrorState, inputClass, Loading, PageHeader } from "@openkaldera/ui";
 import { useContacts, useOrganisations } from "../api/hooks";
 import { ORG_TYPES, type OrgType } from "../api/schemas";
 import { reachOf } from "../contacts/consent";

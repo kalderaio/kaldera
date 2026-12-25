@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { ApiError, useChangeBindings, useIssueServiceToken, useServiceTokens } from "@kalderaio/sdk";
-import { Button, Dialog, ErrorState, Field, inputClass, OneTimeSecret, Select } from "@kalderaio/ui";
-import { createSite, isRetired, stationResource, useNetwork, useRegistryWrite } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { ApiError, useChangeBindings, useIssueServiceToken, useServiceTokens } from "@openkaldera/sdk";
+import { Button, Dialog, ErrorState, Field, inputClass, OneTimeSecret, Select } from "@openkaldera/ui";
+import { createSite, isRetired, stationResource, useNetwork, useRegistryWrite } from "@openkaldera/registry";
 import { stationsMessages } from "../messages";
 import { agentSettings, stationsNeedingToken } from "./model";
 

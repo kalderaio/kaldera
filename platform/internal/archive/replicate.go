@@ -10,7 +10,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 // Archive replication (the archive copy). The national region copies each remote-owned stream from

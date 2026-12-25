@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 
 export const gatewaysMessages = defineMessages("app.gateways", {
   en: {

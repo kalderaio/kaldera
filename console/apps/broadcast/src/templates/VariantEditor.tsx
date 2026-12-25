@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { clsx } from "clsx";
 import { Send } from "lucide-react";
-import { Button, Field, Input, Textarea } from "@kalderaio/ui";
+import { Button, Field, Input, Textarea } from "@openkaldera/ui";
 import type { ChannelKind, Variant, VariantInput } from "../api/schemas";
 import { SmsMeter } from "../previews/Previews";
 import { BROADCAST_VARIABLES, CONTACT_VARIABLES, TELEGRAM_LIMIT, WHATSAPP_LIMIT } from "../model/template";

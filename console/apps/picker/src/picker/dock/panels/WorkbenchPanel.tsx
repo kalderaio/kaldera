@@ -3,9 +3,9 @@
  * window), with the volcano's FI bands. While not following, it keeps the window it last had.
  */
 import { useMemo, useRef } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { shortLabel, useStreams } from "@kalderaio/sdk";
-import { staLtaTuning, Workbench, type FiSource, type Place, type StaLtaTuning, type WorkbenchPick } from "@kalderaio/wavecharts";
+import { useT } from "@openkaldera/app-sdk";
+import { shortLabel, useStreams } from "@openkaldera/sdk";
+import { staLtaTuning, Workbench, type FiSource, type Place, type StaLtaTuning, type WorkbenchPick } from "@openkaldera/wavecharts";
 import { summitOf, useStationPositions, type Volcano } from "../../../api";
 import { pickerMessages } from "../../../messages";
 import { seismicChannels } from "../../../shared/util";

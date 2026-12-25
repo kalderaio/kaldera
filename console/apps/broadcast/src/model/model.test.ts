@@ -177,7 +177,7 @@ describe("send checks and CAP", () => {
   });
   it("writes a CAP 1.2 alert", () => {
     const xml = capXml(
-      { ...draft, name: "//broadcast.kaldera.io/broadcasts/b1", id: "b1", status: "sent", cap: { event: "Volcanic activity", severity: "severe", urgency: "expected", certainty: "observed", area: "5 km", expires: "2026-12-02T00:00:00.000Z", instruction: "" }, template_version: null, held_until: null, created_at: "", created_by: "", updated_at: "2026-12-01T00:00:00Z", submitted_at: null, submitted_by: "", review: null, sent_at: "2026-12-01T01:00:00.000Z", sent_by: "", cancelled_at: null, cancelled_by: "", recipient_count: 0, stats: {}, totals: { total: 0, queued: 0, sent: 0, delivered: 0, read: 0, failed: 0, cancelled: 0, excluded: 0 }, acknowledged: 0, replies: 0, variables: { level: "III" } },
+      { ...draft, name: "//broadcast.openkaldera.org/broadcasts/b1", id: "b1", status: "sent", cap: { event: "Volcanic activity", severity: "severe", urgency: "expected", certainty: "observed", area: "5 km", expires: "2026-12-02T00:00:00.000Z", instruction: "" }, template_version: null, held_until: null, created_at: "", created_by: "", updated_at: "2026-12-01T00:00:00Z", submitted_at: null, submitted_by: "", review: null, sent_at: "2026-12-01T01:00:00.000Z", sent_by: "", cancelled_at: null, cancelled_by: "", recipient_count: 0, stats: {}, totals: { total: 0, queued: 0, sent: 0, delivered: 0, read: 0, failed: 0, cancelled: 0, excluded: 0 }, acknowledged: 0, replies: 0, variables: { level: "III" } },
       "warnings@example.org",
       "Observatory",
     );

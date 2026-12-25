@@ -1,10 +1,10 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Clock, Layers, UsersRound } from "lucide-react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import { shareableRoles, useAccessLabels } from "@kalderaio/registry";
-import { ApiError, useApplyPreset, useChangeBindings, usePermissions, usePlatformPermissions, usePresets, usePrincipalBindings, type Preset } from "@kalderaio/sdk";
-import { Button, Card, Container, Dialog, EmptyState, ErrorState, Field, Input, Loading, Select, Textarea } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { shareableRoles, useAccessLabels } from "@openkaldera/registry";
+import { ApiError, useApplyPreset, useChangeBindings, usePermissions, usePlatformPermissions, usePresets, usePrincipalBindings, type Preset } from "@openkaldera/sdk";
+import { Button, Card, Container, Dialog, EmptyState, ErrorState, Field, Input, Loading, Select, Textarea } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { bindingsByResource, buildResource, endOfDay, presetParams, type PickedResource } from "./model";
 import { ResourcePicker } from "./pickers";

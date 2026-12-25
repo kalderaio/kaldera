@@ -1,9 +1,9 @@
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { sdkMessages } from "./messages";
 import type { StationStatus } from "./schemas";
 
-// Station-specific formatting and limits. Generic formatting lives in @kalderaio/ui and is re-exported here.
-export { formatBytes, formatDateTime, formatNumber, formatRelative, formatTime, parseTime } from "@kalderaio/ui";
+// Station-specific formatting and limits. Generic formatting lives in @openkaldera/ui and is re-exported here.
+export { formatBytes, formatDateTime, formatNumber, formatRelative, formatTime, parseTime } from "@openkaldera/ui";
 
 /** Station status labels in the current locale. Call the function at render time. */
 export const STATUS_LABEL: Record<StationStatus, () => string> = {

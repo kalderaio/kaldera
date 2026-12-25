@@ -1,9 +1,9 @@
 /** The event-type vocabulary: the palette, then each type in display order with how many events use it. */
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Button, Card, CardHeader, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { Button, Card, CardHeader, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { useTypeMutations, useTypes, useTypeUsage, type EventType } from "../api/eventTypes";
 import { settingsMessages } from "../messages";
 import { ReadOnlyNote } from "../shared/ReadOnlyNote";

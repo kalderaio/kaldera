@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
-import { formatNumber } from "@kalderaio/i18n";
-import type { ConsumerGroup, ConsumerTopic, EventStreams } from "@kalderaio/sdk";
-import { Container, IconButton, Sparkline, StatusBadge } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/i18n";
+import type { ConsumerGroup, ConsumerTopic, EventStreams } from "@openkaldera/sdk";
+import { Container, IconButton, Sparkline, StatusBadge } from "@openkaldera/ui";
 import { consumerState, KNOWN_TOPICS, topicState, UNGROUPED_READERS } from "./model";
 import { useStreamText } from "./text";
 import type { Selection } from "./selection";

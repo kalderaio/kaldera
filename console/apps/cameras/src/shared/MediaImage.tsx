@@ -1,5 +1,5 @@
 import { ImageOff } from "lucide-react";
-import { mediaUrl, useMediaObjectUrl } from "@kalderaio/sdk";
+import { mediaUrl, useMediaObjectUrl } from "@openkaldera/sdk";
 import { useCamerasT } from "../text";
 
 export function MediaImage({ sid, sha256, alt, thumb = false, className = "" }: { sid: string; sha256: string; alt: string; thumb?: boolean; className?: string }) {

@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 // Profile pictures:

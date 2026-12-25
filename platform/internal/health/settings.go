@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 // The health rules are one settings document in the service's own database, "platform": staleness, owners by layer,

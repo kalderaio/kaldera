@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/segments"
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/segments"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 // Options wires a Manager to the station.

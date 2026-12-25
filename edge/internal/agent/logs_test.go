@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/fakeplatform"
-	"github.com/kalderaio/kaldera/edge/internal/logship"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/fakeplatform"
+	"github.com/openkaldera/kaldera/edge/internal/logship"
 )
 
 func TestHeartbeatAnswerRereadsDesiredState(t *testing.T) {

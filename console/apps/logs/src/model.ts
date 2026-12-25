@@ -1,5 +1,5 @@
-import { LOG_LEVELS, type LogFilters, type LogLevel, type LogVolume, type LogVolumeBy } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import { LOG_LEVELS, type LogFilters, type LogLevel, type LogVolume, type LogVolumeBy } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 
 export const PRESETS = [
   { id: "15m", seconds: 15 * 60 },

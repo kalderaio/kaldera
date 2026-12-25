@@ -1,4 +1,4 @@
-import { mockStore, resourceName } from "@kalderaio/sdk";
+import { mockStore, resourceName } from "@openkaldera/sdk";
 import type {
   Activity,
   Broadcast,

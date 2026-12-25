@@ -1,4 +1,4 @@
-import { authzObject, parseName, PLATFORM_NAME, type Grant } from "@kalderaio/sdk";
+import { authzObject, parseName, PLATFORM_NAME, type Grant } from "@openkaldera/sdk";
 
 /**
  * The roles a person or a group can be given on each type of resource, broadest first, as the authorization model

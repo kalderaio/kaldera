@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { networkDocSchema, type Acquisition, type LinkProbe } from "@kalderaio/registry";
-import type { FleetStation, GatewayReport } from "@kalderaio/sdk";
+import { networkDocSchema, type Acquisition, type LinkProbe } from "@openkaldera/registry";
+import type { FleetStation, GatewayReport } from "@openkaldera/sdk";
 import { agentSupportPending, byComputer, chainOf, countHealth, gapsOf, gatewayFor, healthOf, sidStation, stateCounts, verdictOf, type Live } from "./model";
 
 const NOW = Date.parse("2026-11-29T00:00:00Z");

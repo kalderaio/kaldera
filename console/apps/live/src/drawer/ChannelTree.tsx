@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Check, ChevronRight, Minus } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { addAll, LIVE_MAX_STREAMS, stationState, threeComponents, toggleStation, type Channel, type SelectionChange, type StationGroup, type TriState } from "@kalderaio/sdk";
-import { useVirtualList } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { addAll, LIVE_MAX_STREAMS, stationState, threeComponents, toggleStation, type Channel, type SelectionChange, type StationGroup, type TriState } from "@openkaldera/sdk";
+import { useVirtualList } from "@openkaldera/ui";
 import { liveMessages } from "../messages";
 
 const ROW = 32;

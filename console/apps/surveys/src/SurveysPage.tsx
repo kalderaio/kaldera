@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { surveysMessages } from "./messages";
 import { Plus } from "lucide-react";
-import { Badge, Button, Container, EmptyState, ErrorState, FilterBar, Loading, PageHeader, Table, TableFooter, Td, TextLink, Th } from "@kalderaio/ui";
-import { formatDateTime, formatNumber } from "@kalderaio/sdk";
-import { siteLabel, useCreateAnywhere, useNetwork, type NetworkDocument } from "@kalderaio/registry";
-import { DatasetDialog, ReadingDialog } from "@kalderaio/registry";
+import { Badge, Button, Container, EmptyState, ErrorState, FilterBar, Loading, PageHeader, Table, TableFooter, Td, TextLink, Th } from "@openkaldera/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/sdk";
+import { siteLabel, useCreateAnywhere, useNetwork, type NetworkDocument } from "@openkaldera/registry";
+import { DatasetDialog, ReadingDialog } from "@openkaldera/registry";
 
 const KINDS = ["all", "edm", "radar", "gbinsar", "seismic_derived", "manual", "other"] as const;
 const KIND_KEY = {

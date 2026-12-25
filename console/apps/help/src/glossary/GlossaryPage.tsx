@@ -1,8 +1,8 @@
 /** The glossary: an A–Z strip to jump with, a filter, and the terms as a definition list. */
 import { useMemo, useState } from "react";
 import clsx from "clsx";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Card, inputClass, PageHeader } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Card, inputClass, PageHeader } from "@openkaldera/ui";
 import { GLOSSARY } from "../content/glossary";
 import { pick } from "../content/types";
 import { helpMessages } from "../messages";

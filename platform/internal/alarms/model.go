@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 var (

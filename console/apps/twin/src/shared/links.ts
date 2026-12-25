@@ -1,4 +1,4 @@
-import { useCurrentApp } from "@kalderaio/app-sdk";
+import { useCurrentApp } from "@openkaldera/app-sdk";
 import type { TwinNode } from "../api/schemas";
 
 export const useBase = () => useCurrentApp()?.basePath ?? "/twin";

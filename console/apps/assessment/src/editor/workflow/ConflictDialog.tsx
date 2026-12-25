@@ -1,7 +1,7 @@
 /** Someone saved the report first (HTTP 412): load their version, or apply mine over it. */
-import { useT } from "@kalderaio/app-sdk";
-import { formatInstant } from "@kalderaio/wavecharts";
-import { ConfirmDialog } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { formatInstant } from "@openkaldera/wavecharts";
+import { ConfirmDialog } from "@openkaldera/ui";
 import type { Assessment } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";
 

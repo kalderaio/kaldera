@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import { X } from "lucide-react";
-import { formatNumber } from "@kalderaio/i18n";
-import type { Store } from "@kalderaio/sdk";
-import { Container, IconButton, Table, Td, Th } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/i18n";
+import type { Store } from "@openkaldera/sdk";
+import { Container, IconButton, Table, Td, Th } from "@openkaldera/ui";
 import { ByteBars } from "./ByteBars";
 import { compression, storeState } from "./model";
 import { useStorageText } from "./text";

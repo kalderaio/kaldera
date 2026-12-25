@@ -3,8 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { setToken } from "@kalderaio/sdk";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { setToken } from "@openkaldera/sdk";
 // The planner's mock API is a test fixture: it follows the contract the service implements.
 import "./mock";
 import { setMockActor } from "./mock/actor";

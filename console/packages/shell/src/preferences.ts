@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch, useMe, type Me } from "@kalderaio/sdk";
+import { apiFetch, useMe, type Me } from "@openkaldera/sdk";
 
 // Favourites follow the person: they are kept in their account and come with /v1/me. Recent apps and the selected
 // project are per-browser conveniences; every read and write of browser storage tolerates it being unavailable.

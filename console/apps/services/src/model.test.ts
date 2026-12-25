@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLATFORM_SERVICES } from "@kalderaio/sdk";
+import { PLATFORM_SERVICES } from "@openkaldera/sdk";
 import { appendLatency, DATA_PATH, downstream, GROUPS, groupOf, linkState, probeState } from "./model";
 
 describe("service health", () => {

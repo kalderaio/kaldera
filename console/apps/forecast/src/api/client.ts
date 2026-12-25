@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ApiError, apiFetch } from "@kalderaio/sdk";
+import { ApiError, apiFetch } from "@openkaldera/sdk";
 import {
   backtestSchema, ccfSchema, criteriaEntrySchema, criteriaInputsSchema, criteriaStateSchema, dvvSeriesSchema, eventVolcanoesSchema, inputsSchema, pairsSchema, previewSchema, seismicitySchema, storedFitSchema,
   tiltSeriesSchema, tiltStationsSchema, volcanoSchema, type CriteriaDoc, type CriteriaEntry, type Criterion, type FfmInput,

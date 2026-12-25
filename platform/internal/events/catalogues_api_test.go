@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 func (e *env) catalogue(b []byte) Catalogue {
@@ -81,7 +81,7 @@ func TestCatalogues(t *testing.T) {
 	code, _, b := e.do("GET", "/v1/catalogues/main", viewer, nil)
 	m := e.catalogue(b)
 	if code != 200 || m.Kind != "official" || m.Visibility != "members" || strings.Join(m.Volcanoes, ",") != "volcano1" ||
-		m.Name != "//events.kaldera.io/catalogues/main" || m.DisplayName != "Main" {
+		m.Name != "//events.openkaldera.org/catalogues/main" || m.DisplayName != "Main" {
 		t.Fatalf("main %d %s", code, b)
 	}
 	if code, _, _ := e.do("POST", "/v1/catalogues", viewer, map[string]any{"display_name": "x", "kind": "research"}); code != 403 {
@@ -92,7 +92,7 @@ func TestCatalogues(t *testing.T) {
 	}
 	c := e.research("swarm", nil)
 	if !owns(c, "ana") || c.CreatedBy != "ana" || c.Visibility != "members" || len(c.Members) != 3 ||
-		c.Name != "//events.kaldera.io/catalogues/swarm" {
+		c.Name != "//events.openkaldera.org/catalogues/swarm" {
 		t.Fatalf("created %+v", c)
 	}
 	if code, _, _ := e.do("POST", "/v1/catalogues", analyst, map[string]any{"id": "swarm", "display_name": "again", "kind": "research"}); code != 409 {
@@ -274,7 +274,7 @@ func TestCatalogueEvents(t *testing.T) {
 		t.Fatalf("main needs a role in main: %d", code)
 	}
 	if code, _, b := e.do("GET", "/v1/events/"+official.ID, readerT, nil); code != 200 ||
-		e.event(b).Name != "//events.kaldera.io/catalogues/main/events/"+official.ID {
+		e.event(b).Name != "//events.openkaldera.org/catalogues/main/events/"+official.ID {
 		t.Fatalf("a viewer of main reads it: %d %s", code, b)
 	}
 	if code, _, _ := e.do("GET", "/v1/event-types", userToken(t, "nobody"), nil); code != 200 {

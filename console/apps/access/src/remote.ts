@@ -1,7 +1,7 @@
-import type { RemoteGrant } from "@kalderaio/sdk";
-import type { TimelineLane } from "@kalderaio/ui";
+import type { RemoteGrant } from "@openkaldera/sdk";
+import type { TimelineLane } from "@openkaldera/ui";
 
-export { checkPublicKey, keyName, signInTooOld, sshCommand, type KeyCheck } from "@kalderaio/sdk";
+export { checkPublicKey, keyName, signInTooOld, sshCommand, type KeyCheck } from "@openkaldera/sdk";
 
 export type GrantState = "active" | "expired" | "revoked";
 

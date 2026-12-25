@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
 import type { PartStatus, VolcanoState } from "./api";
 import { LEVEL_COLOR, levelText, partText, SERIES_COLORS } from "./words";
 import { useTT } from "../shared/condition";

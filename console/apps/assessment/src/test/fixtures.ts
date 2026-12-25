@@ -40,7 +40,7 @@ export function snapshotJson(now = Date.now()) {
       ],
     },
     alerts: [
-      { id: "a1", volcano: "volcano1", rule_id: "vt-swarm", name: "//events.kaldera.io/alerts/a1", display_name: "VT swarm", severity: "warning", measure: "count", types: ["VTA", "VTB"], window_s: 3600, threshold: 15, state: "resolved", started_at: bins[6], updated_at: bins[8], resolved_at: bins[8], value: 12, peak: 18, event_ids: [], acknowledged_by: "sei", acknowledged_at: bins[7] },
+      { id: "a1", volcano: "volcano1", rule_id: "vt-swarm", name: "//events.openkaldera.org/alerts/a1", display_name: "VT swarm", severity: "warning", measure: "count", types: ["VTA", "VTB"], window_s: 3600, threshold: 15, state: "resolved", started_at: bins[6], updated_at: bins[8], resolved_at: bins[8], value: 12, peak: 18, event_ids: [], acknowledged_by: "sei", acknowledged_at: bins[7] },
     ],
   };
 }

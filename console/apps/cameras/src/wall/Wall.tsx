@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft, Camera, Maximize, Minimize, Monitor, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { Button, EmptyState, ErrorState, IconButton, Loading, StatusGlyph, useNow, type Freshness } from "@kalderaio/ui";
+import { Button, EmptyState, ErrorState, IconButton, Loading, StatusGlyph, useNow, type Freshness } from "@openkaldera/ui";
 import { groupByPlace, stillFor, type Cam } from "../cams";
 import { galleryHref, liveHref } from "../links";
 import { wallVerdict } from "../model";

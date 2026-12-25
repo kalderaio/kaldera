@@ -5,7 +5,7 @@ import type { NotificationType } from "../types";
  * The app's side of the bridge, for third-party apps running in the console's sandboxed iframe.
  * It has no dependency on React or on the shell, so any front-end stack can use it:
  *
- *   import { connectToShell } from "@kalderaio/app-sdk/bridge";
+ *   import { connectToShell } from "@openkaldera/app-sdk/bridge";
  *   const shell = connectToShell();
  *   const ctx = await shell.getContext();
  *   const { token } = await shell.getToken(["read:ST01"]);

@@ -2,7 +2,7 @@
  * The locator's search volume as a cross-section: the summit's height above sea level, the radius around it and
  * the deepest depth searched, to scale, so a misconfigured volume (a 1 km radius, a 100 km depth) is obvious.
  */
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { settingsMessages } from "../messages";
 
 export function SearchVolume({ radiusKm, depthKm, summitM, label }: { radiusKm: number; depthKm: number; summitM: number; label: string }) {

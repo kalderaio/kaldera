@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 // Second factors over HTTP: the sign-in's second step and step-up, a person's own factors, and the

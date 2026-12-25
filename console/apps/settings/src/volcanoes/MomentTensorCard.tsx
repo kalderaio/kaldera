@@ -1,8 +1,8 @@
 /** The moment tensor service's tuning: the stations drawn by distance from the summit against the largest distance,
  * the band, the velocity model and the inversion; manual runs use it too, the switch only starts automatic ones. */
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
-import { Container, Field, Input, MultiSelect, Select, Toggle } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Container, Field, Input, MultiSelect, Select, Toggle } from "@openkaldera/ui";
 import { useFdsnStations, type Band, type VolcanoDoc } from "../api/volcanoSettings";
 import { settingsMessages } from "../messages";
 

@@ -12,7 +12,7 @@ import (
 
 	"github.com/go-webauthn/webauthn/protocol"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
 )
 
 // totpNow is the code an authenticator app shows for secret (base32) at step offset from now.

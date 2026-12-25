@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setLocale } from "@kalderaio/i18n";
-import { setToken, type StreamInfo } from "@kalderaio/sdk";
+import { setLocale } from "@openkaldera/i18n";
+import { setToken, type StreamInfo } from "@openkaldera/sdk";
 import { RsamPage } from "./RsamPage";
 
 const json = (v: unknown) => new Response(JSON.stringify(v), { status: 200, headers: { "Content-Type": "application/json" } });

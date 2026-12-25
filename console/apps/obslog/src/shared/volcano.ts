@@ -1,4 +1,4 @@
-import { useChosenVolcano } from "@kalderaio/registry";
+import { useChosenVolcano } from "@openkaldera/registry";
 import { useVolcanoes } from "../api/hooks";
 
 /** The volcano the pages show, chosen in the top bar. `missing` is one the log does not have. */

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Plus, X } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { Button, Container, Field, Input, Select, Toggle } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Button, Container, Field, Input, Select, Toggle } from "@openkaldera/ui";
 import type { Band, VolcanoDoc } from "../api/volcanoSettings";
 import { settingsMessages } from "../messages";
 

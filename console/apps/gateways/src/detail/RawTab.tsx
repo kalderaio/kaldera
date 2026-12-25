@@ -1,6 +1,6 @@
-import { useT } from "@kalderaio/app-sdk";
-import type { GatewayReport } from "@kalderaio/sdk";
-import { Container, CopyButton } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import type { GatewayReport } from "@openkaldera/sdk";
+import { Container, CopyButton } from "@openkaldera/ui";
 import { gatewaysMessages } from "../messages";
 
 export function RawTab({ r }: { r: GatewayReport }) {

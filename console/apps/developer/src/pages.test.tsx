@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { MockApi, registerMockApi, setToken } from "@kalderaio/sdk";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { MockApi, registerMockApi, setToken } from "@openkaldera/sdk";
 import { OperationRow } from "./api/Operation";
 import { toService } from "./api/openapi";
 

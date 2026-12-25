@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
-import { Button, ErrorState, Field, Input, Select, StatTile } from "@kalderaio/ui";
+import { Button, ErrorState, Field, Input, Select, StatTile } from "@openkaldera/ui";
 import { useBacktest } from "../api/client";
 import type { Backtest as Result, Criterion } from "../api/schemas";
 import { hoursText, isoDay, num, sec, short, useFT, when } from "../shared/frame";

@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import { ChevronDown, ChevronUp, Maximize2, Minimize2, SlidersHorizontal } from "lucide-react";
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { AboutButton, type PageAbout } from "./about";
 import { FigureButton } from "./figure/FigureButton";
 import { GuideButton, GuideContext } from "./guide";

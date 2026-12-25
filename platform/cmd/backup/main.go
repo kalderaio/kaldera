@@ -40,10 +40,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/backup"
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
-	"github.com/kalderaio/kaldera/platform/internal/objectstore"
-	"github.com/kalderaio/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/backup"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/objectstore"
+	"github.com/openkaldera/kaldera/platform/internal/server"
 )
 
 const month = 30 * 24 * time.Hour

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Film } from "lucide-react";
-import type { MediaStream, Segment } from "@kalderaio/sdk";
-import { Button, scrollToReveal } from "@kalderaio/ui";
+import type { MediaStream, Segment } from "@openkaldera/sdk";
+import { Button, scrollToReveal } from "@openkaldera/ui";
 import { cameraName } from "../model";
 import { MediaImage } from "../shared/MediaImage";
 import { columnsFor, gridWindow, moveIndex, nearEnd } from "../shared/grid";

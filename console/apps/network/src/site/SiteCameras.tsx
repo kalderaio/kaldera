@@ -1,9 +1,9 @@
 import { Link } from "react-router";
 import { Settings } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import type { LiveFeed } from "@kalderaio/sdk";
-import { LivePlayer, useLiveStateText } from "@kalderaio/registry";
-import { buttonClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import type { LiveFeed } from "@openkaldera/sdk";
+import { LivePlayer, useLiveStateText } from "@openkaldera/registry";
+import { buttonClass } from "@openkaldera/ui";
 import { networkMessages } from "../messages";
 
 /** Feeds are set up in the Cameras app. */

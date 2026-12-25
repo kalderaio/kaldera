@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQueries, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { format, useLocale } from "@kalderaio/i18n";
+import { format, useLocale } from "@openkaldera/i18n";
 import { apiFetch } from "./api";
 import { sdkMessages } from "./messages";
 import { buildName, PLATFORM_NAME } from "./resname";

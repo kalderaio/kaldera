@@ -1,4 +1,4 @@
-import type { NotificationType } from "@kalderaio/app-sdk";
+import type { NotificationType } from "@openkaldera/app-sdk";
 import type { AppMessage, FeedItem, Severity } from "../types";
 
 const appSeverity: Record<NotificationType, Severity> = { error: "error", warning: "warning", info: "info", success: "success" };

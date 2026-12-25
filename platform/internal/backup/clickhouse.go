@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
-	"github.com/kalderaio/kaldera/platform/internal/objectstore"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/objectstore"
 )
 
 type Backups interface {

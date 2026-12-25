@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ExternalLink, FlaskConical, Layers, X } from "lucide-react";
-import { formatNumber } from "@kalderaio/app-sdk";
-import { buttonClass, IconButton, ProportionBar } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/app-sdk";
+import { buttonClass, IconButton, ProportionBar } from "@openkaldera/ui";
 import type { NodeState, Timeline, TwinGraph } from "../api/schemas";
 import { availability } from "../model/asof";
 import { dependencyGroups, upstreamOf } from "../model/graph";

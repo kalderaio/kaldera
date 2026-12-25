@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { Container, ErrorState, Loading, Toggle } from "@kalderaio/ui";
+import { Container, ErrorState, Loading, Toggle } from "@openkaldera/ui";
 import { useAudiencePreview, useChannels } from "../api/hooks";
 import { CHANNEL_KINDS, EXCLUSION_REASONS, type AudiencePreview, type BroadcastInput, type ChannelKind } from "../api/schemas";
 import { ChannelStatus } from "../channels/ChannelTile";

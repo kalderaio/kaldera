@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Play, RotateCcw, ShieldOff, Square, VideoOff } from "lucide-react";
-import { useT } from "@kalderaio/i18n";
-import { useWhep, type LiveFeed } from "@kalderaio/sdk";
-import { Button, IconButton } from "@kalderaio/ui";
+import { useT } from "@openkaldera/i18n";
+import { useWhep, type LiveFeed } from "@openkaldera/sdk";
+import { Button, IconButton } from "@openkaldera/ui";
 import { registryMessages } from "../messages";
 
 const PICTURE_TIMEOUT_MS = 12_000;

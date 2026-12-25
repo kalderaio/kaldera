@@ -1,7 +1,7 @@
 /** Catalogues: the official one (main), others for research and training, and external ones imported from another agency. */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch, resourceName, usePermissions } from "@kalderaio/sdk";
+import { apiFetch, resourceName, usePermissions } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { eventSchema } from "./schemas";
 
@@ -39,7 +39,7 @@ export const catalogueMemberSchema = z.object({
 export type CatalogueMember = z.infer<typeof catalogueMemberSchema>;
 
 export const catalogueSchema = z.object({
-  /** The full name, //events.kaldera.io/catalogues/{id}. */
+  /** The full name, //events.openkaldera.org/catalogues/{id}. */
   name: z.string().nullish().transform((v) => v ?? ""),
   id: z.string(),
   display_name: z.string().nullish().transform((v) => v ?? ""),
@@ -95,7 +95,7 @@ export function catalogueInput(c: Catalogue): CatalogueInput {
 
 /** The main catalogue as the console assumes it while the list is unavailable. */
 export const MAIN_FALLBACK: Catalogue = {
-  id: MAIN, name: "//events.kaldera.io/catalogues/main", display_name: "main", kind: "official", volcanoes: [], description: "", visibility: "members", settings: { automatic: [...AUTOMATIC_TASKS], source: null, match: null },
+  id: MAIN, name: "//events.openkaldera.org/catalogues/main", display_name: "main", kind: "official", volcanoes: [], description: "", visibility: "members", settings: { automatic: [...AUTOMATIC_TASKS], source: null, match: null },
   archived_at: null, created_at: "", created_by: "", members: [],
 };
 

@@ -1,5 +1,5 @@
 import { Keyboard } from "lucide-react";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import { helpMessages } from "./messages";
 import { Section } from "./Section";
 import { ShortcutTable } from "./ShortcutTable";

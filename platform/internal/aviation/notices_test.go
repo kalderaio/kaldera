@@ -34,7 +34,7 @@ func TestTwoPersonRule(t *testing.T) {
 	if n["volcano"] != "testvolcano" || n["remarks"] != "Dome growth continues." {
 		t.Fatalf("edit: %v", n)
 	}
-	if n["svo"] != "TEST OBSERVATORY" || n["name"] != "//aviation.kaldera.io/notices/"+id {
+	if n["svo"] != "TEST OBSERVATORY" || n["name"] != "//aviation.openkaldera.org/notices/"+id {
 		t.Fatalf("defaults and name: svo %v name %v", n["svo"], n["name"])
 	}
 	fx.refused(409, "two-person rule is on", "POST", "/v1/notices/"+id+"/send", reviewerTok, nil)
@@ -354,7 +354,7 @@ func TestObservations(t *testing.T) {
 		"frames": []any{map[string]any{"sid": "cam1", "sha256": "abc", "start": "2026-12-05T08:00:00Z", "station": "CAM1"}}}
 	o := fx.must(201, "POST", "/v1/observations", analystTok, body)
 	oid := o["id"].(string)
-	if o["name"] != "//aviation.kaldera.io/observations/"+oid || o["created_by"] != analyst {
+	if o["name"] != "//aviation.openkaldera.org/observations/"+oid || o["created_by"] != analyst {
 		t.Fatalf("observation: %v", o)
 	}
 	fx.refused(422, "observed_at is in the future", "POST", "/v1/observations", analystTok, map[string]any{"volcano": "testvolcano", "observed_at": "2026-12-06T08:00:00Z"})

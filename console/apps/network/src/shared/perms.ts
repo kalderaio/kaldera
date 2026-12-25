@@ -1,5 +1,5 @@
-import { usePermissions } from "@kalderaio/sdk";
-import { siteResource } from "@kalderaio/registry";
+import { usePermissions } from "@openkaldera/sdk";
+import { siteResource } from "@openkaldera/registry";
 
 /** Whether the caller may change or delete each place, asked in one batch for the whole list. */
 export function useManageablePlaces(ids: readonly string[]): (id: string) => boolean {

@@ -1,5 +1,5 @@
-import { useT } from "@kalderaio/app-sdk";
-import { Badge, StatusBadge } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Badge, StatusBadge } from "@openkaldera/ui";
 import { stationsMessages } from "./messages";
 import type { Key } from "./text";
 

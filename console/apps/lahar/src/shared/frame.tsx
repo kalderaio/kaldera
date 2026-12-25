@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { hasGeo, useChosenVolcano, useNetwork, VolcanoMissing } from "@kalderaio/registry";
-import { usePlatformPermissions } from "@kalderaio/sdk";
+import { useT } from "@openkaldera/app-sdk";
+import { hasGeo, useChosenVolcano, useNetwork, VolcanoMissing } from "@openkaldera/registry";
+import { usePlatformPermissions } from "@openkaldera/sdk";
 import { Lock } from "lucide-react";
-import { EmptyState, Loading, PageHeader, Workspace, type WorkspacePane } from "@kalderaio/ui";
+import { EmptyState, Loading, PageHeader, Workspace, type WorkspacePane } from "@openkaldera/ui";
 import { laharMessages } from "../messages";
 
 export const useLT = () => useT(laharMessages);

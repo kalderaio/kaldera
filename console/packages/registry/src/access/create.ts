@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { PLATFORM_NAME, usePermissions } from "@kalderaio/sdk";
+import { PLATFORM_NAME, usePermissions } from "@openkaldera/sdk";
 import type { NetworkDocument } from "../schema";
 import { siteResource } from "./names";
 

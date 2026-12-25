@@ -3,9 +3,9 @@ package main
 import (
 	"net/http"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
 )
 
 // access decides which stations and streams a caller sees. A viewer of the platform sees every one, registered or

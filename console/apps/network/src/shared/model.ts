@@ -1,6 +1,6 @@
-import { formatNumber } from "@kalderaio/sdk";
-import { dependents, hasGeo, isRetired, routeOf, roomsOf, type Link, type NetworkDocument, type Site } from "@kalderaio/registry";
-import type { MapStatus } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/sdk";
+import { dependents, hasGeo, isRetired, routeOf, roomsOf, type Link, type NetworkDocument, type Site } from "@openkaldera/registry";
+import type { MapStatus } from "@openkaldera/ui";
 import type { LinkProbe } from "../linkProbes";
 
 export type StatusMap = Map<string, "online" | "offline" | "never_seen">;

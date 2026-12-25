@@ -30,13 +30,13 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
-	"github.com/kalderaio/kaldera/platform/internal/live"
-	"github.com/kalderaio/kaldera/platform/internal/recordings"
-	"github.com/kalderaio/kaldera/platform/internal/segments"
-	"github.com/kalderaio/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/live"
+	"github.com/openkaldera/kaldera/platform/internal/recordings"
+	"github.com/openkaldera/kaldera/platform/internal/segments"
+	"github.com/openkaldera/kaldera/platform/internal/server"
 )
 
 func main() {

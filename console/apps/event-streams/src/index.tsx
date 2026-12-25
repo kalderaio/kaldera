@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Waypoints } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { eventStreamsMessages } from "./messages";
 
 const EventStreams = lazy(() => import("./EventStreams").then((m) => ({ default: m.EventStreams })));

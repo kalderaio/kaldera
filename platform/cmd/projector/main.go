@@ -41,12 +41,12 @@ import (
 
 	kafka "github.com/segmentio/kafka-go"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
-	"github.com/kalderaio/kaldera/platform/internal/kafkaconn"
-	"github.com/kalderaio/kaldera/platform/internal/segments"
-	"github.com/kalderaio/kaldera/platform/internal/server"
-	"github.com/kalderaio/kaldera/platform/internal/telemetry"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/kafkaconn"
+	"github.com/openkaldera/kaldera/platform/internal/segments"
+	"github.com/openkaldera/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/telemetry"
 )
 
 const group = "projector"

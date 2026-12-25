@@ -1,4 +1,4 @@
-import { Badge, type Tone } from "@kalderaio/ui";
+import { Badge, type Tone } from "@openkaldera/ui";
 import type { PlanStatus } from "../model/domain";
 import { usePT } from "../shared/text";
 

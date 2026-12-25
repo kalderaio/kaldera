@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // Topic names. They match deploy/strimzi/base/topics.yaml and scripts/local/stack-up.sh.

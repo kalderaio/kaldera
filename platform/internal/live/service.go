@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 type Service struct {

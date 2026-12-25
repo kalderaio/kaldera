@@ -12,11 +12,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 // AppID is the console app the assistant's callers exchange their token for.

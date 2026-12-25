@@ -1,7 +1,7 @@
 import { localXY } from "../model";
 
 /** Responses in the infrasound service's shapes for one volcano with one five-element array, relative to now. */
-const BASE = "//infrasound.kaldera.io/";
+const BASE = "//infrasound.openkaldera.org/";
 const VENT = { lon: 100.446, lat: -7.541 };
 const POS = [
   ["XX.IS01..BDF", 100.415, -7.57],

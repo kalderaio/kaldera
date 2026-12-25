@@ -1,4 +1,4 @@
-import { PERMISSION_INFO } from "@kalderaio/app-sdk";
+import { PERMISSION_INFO } from "@openkaldera/app-sdk";
 
 /** The parts of an external app's manifest the review shows. IAM checks the whole manifest when it is submitted. */
 export type ManifestDraft = {

@@ -3,9 +3,9 @@
  * Only a draft's evidence can be refreshed.
  */
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Button, Card, CardHeader } from "@kalderaio/ui";
-import { formatInstant, zoneLabel } from "@kalderaio/wavecharts";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Button, Card, CardHeader } from "@openkaldera/ui";
+import { formatInstant, zoneLabel } from "@openkaldera/wavecharts";
 import type { EventType, Snapshot, Volcano } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";
 import { AlertsList } from "./AlertsList";

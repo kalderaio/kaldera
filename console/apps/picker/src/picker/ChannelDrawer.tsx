@@ -2,9 +2,9 @@
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { shortLabel, type Channel } from "@kalderaio/sdk";
-import { Button, Checkbox, Drawer, IconButton, inputClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { shortLabel, type Channel } from "@openkaldera/sdk";
+import { Button, Checkbox, Drawer, IconButton, inputClass } from "@openkaldera/ui";
 import { pickerMessages } from "../messages";
 import { MAX_TRACKS } from "../shared/util";
 

@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from "react";
 import { ChevronRight, Cpu, Database, FileText, Gauge, Radio, Server } from "lucide-react";
 import { clsx } from "clsx";
-import { format } from "@kalderaio/app-sdk";
-import { osLabel, outputLabel, registryMessages, siteLocation, type Acquisition, type NetworkDocument } from "@kalderaio/registry";
-import { FRESHNESS_COLOR, StatusGlyph, type Freshness } from "@kalderaio/ui";
+import { format } from "@openkaldera/app-sdk";
+import { osLabel, outputLabel, registryMessages, siteLocation, type Acquisition, type NetworkDocument } from "@openkaldera/registry";
+import { FRESHNESS_COLOR, StatusGlyph, type Freshness } from "@openkaldera/ui";
 import { chainOf, type Live } from "../model";
 import { useAcquisitionT } from "../text";
 

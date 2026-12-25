@@ -4,10 +4,10 @@
  */
 import { useRef, type ReactNode } from "react";
 import { Columns3, Maximize2, Minus, Move, PanelRightOpen, Plus, RotateCcw, ScanSearch, SkipBack, Spline, ZoomIn, ZoomOut } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { Button, Checkbox, FigureButton, IconButton, SegmentedControl, shortcutTip } from "@kalderaio/ui";
-import type { SegmentedOption } from "@kalderaio/ui";
-import { SeismogramView, type Seismogram, type SeismoMode, type WaveClient } from "@kalderaio/wavecharts";
+import { useT } from "@openkaldera/app-sdk";
+import { Button, Checkbox, FigureButton, IconButton, SegmentedControl, shortcutTip } from "@openkaldera/ui";
+import type { SegmentedOption } from "@openkaldera/ui";
+import { SeismogramView, type Seismogram, type SeismoMode, type WaveClient } from "@openkaldera/wavecharts";
 import { pickerMessages } from "../messages";
 import type { PickerSettings } from "../shared/util";
 import { TOOL_SELECT } from "./toolbar";

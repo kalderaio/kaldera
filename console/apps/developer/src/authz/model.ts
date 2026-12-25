@@ -1,5 +1,5 @@
 /** The platform roles as the authorization model defines them, and the permission table joined with its routes. */
-import { PERMISSION_INFO } from "@kalderaio/app-sdk";
+import { PERMISSION_INFO } from "@openkaldera/app-sdk";
 
 export const ROLES = ["admin", "owner", "operator", "reviewer", "analyst", "contributor", "viewer"] as const;
 export type Role = (typeof ROLES)[number];
@@ -80,6 +80,6 @@ export function matchesPermission(p: PermissionRow, q: string): boolean {
 const SAMPLES: Record<string, string> = { volcano: "volcano1", station: "ST01", stream: "00-hhz", user: "someone@example.org", flavor: "standard", version: "1.4.0", arch: "linux-arm64", catalogue: "main", program: "so2" };
 
 /** A full name for a pattern, with sample ids. */
-export function sampleName(service: string, pattern: string, domain = "kaldera.io"): string {
+export function sampleName(service: string, pattern: string, domain = "openkaldera.org"): string {
   return `//${service}.${domain}/${pattern.replace(/\{(\w+)\}/g, (_, v: string) => SAMPLES[v] ?? `${v.replace(/_/g, "-")}-1`)}`;
 }

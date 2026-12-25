@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { radiationP } from "@kalderaio/wavecharts";
+import { radiationP } from "@openkaldera/wavecharts";
 import { compressionShare, dcTensor, decompose, eigen, hudson, momentMagnitude, perturbed, radiation, radiationGrid, toGcmt, toNed, type Ned } from "./momentTensor";
 
 const diag = (a: number, b: number, c: number): Ned => [

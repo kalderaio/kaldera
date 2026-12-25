@@ -18,7 +18,7 @@ import (
 	"syscall"
 	"time"
 
-	sdk "github.com/kalderaio/kaldera/edge/sdk/go"
+	sdk "github.com/openkaldera/kaldera/edge/sdk/go"
 )
 
 const (

@@ -1,4 +1,4 @@
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { networkMessages } from "../messages";
 
 /** The map's key: place symbols, and link lines by probe state when any link is probed. */

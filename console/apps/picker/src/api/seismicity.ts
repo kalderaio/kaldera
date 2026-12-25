@@ -1,7 +1,7 @@
 /** Counts and energy per day or hour. */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { withCatalogue } from "./catalogues";
 

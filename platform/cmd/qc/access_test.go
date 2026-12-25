@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
-	"github.com/kalderaio/kaldera/platform/internal/qc"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/qc"
 )
 
 func testAccess(t *testing.T) *access {

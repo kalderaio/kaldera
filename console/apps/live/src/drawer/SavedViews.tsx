@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { deleteView, loadViews, saveView, type SavedView } from "@kalderaio/sdk";
-import { Button, inputClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { deleteView, loadViews, saveView, type SavedView } from "@openkaldera/sdk";
+import { Button, inputClass } from "@openkaldera/ui";
 import { liveMessages } from "../messages";
 
 export function SavedViews({ codes, minutes, onLoad }: { codes: string[]; minutes: number; onLoad: (v: SavedView) => void }) {

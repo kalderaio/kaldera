@@ -1,5 +1,5 @@
 /** The twin's answers, computed from the sources and the preview history. */
-import { resourceName } from "@kalderaio/sdk";
+import { resourceName } from "@openkaldera/sdk";
 import type { Change, Condition, Forecast, Impact, Metrics, NodeState, Prediction, Reported, Snapshot, Timeline, TwinGraph, TwinSummary } from "../api/schemas";
 import { CONDITION_CHAR, stateAt, type StateChange } from "../model/asof";
 import { areaByQuality, coverageCells, eventEffect, gridAround, type LonLat } from "../model/coverage";

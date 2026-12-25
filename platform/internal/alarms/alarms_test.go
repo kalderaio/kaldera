@@ -45,7 +45,7 @@ func TestSignalLifecycleDedupAndFlaps(t *testing.T) {
 	fx := newFixture(t)
 	a := alarmOf(fx.must(200, "POST", "/v1/signals", feederTok, signal("ST02", "medium")))
 	id := a["id"].(string)
-	if a["state"] != "raised" || a["team_id"] != "tm-platform" || a["assignee"] != admin || a["name"] != "//alarms.kaldera.io/alarms/"+id || a["dedup_key"] != "health:ST02" {
+	if a["state"] != "raised" || a["team_id"] != "tm-platform" || a["assignee"] != admin || a["name"] != "//alarms.openkaldera.org/alarms/"+id || a["dedup_key"] != "health:ST02" {
 		t.Fatalf("raised and routed to the platform team's primary: %v", a)
 	}
 	fx.advance(time.Minute)
@@ -148,7 +148,7 @@ func TestEscalationLadder(t *testing.T) {
 	fx.tick()
 	pages := fx.pager.sent()
 	if len(pages) != 1 || pages[0].Emails[0] != admin || pages[0].Title != "[CRITICAL] Tremor burst" || !strings.Contains(pages[0].Text, "https://console.example.org/alarms/a/"+id) ||
-		pages[0].Ref != "//alarms.kaldera.io/alarms/"+id || strings.Join(pages[0].Channels, ",") != "email,sms" {
+		pages[0].Ref != "//alarms.openkaldera.org/alarms/"+id || strings.Join(pages[0].Channels, ",") != "email,sms" {
 		t.Fatalf("level 1 pages the primary at once: %+v", pages)
 	}
 	fx.advance(time.Minute)

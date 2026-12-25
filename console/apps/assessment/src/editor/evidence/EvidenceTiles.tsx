@@ -1,7 +1,7 @@
 /** The period in four figures, each against the previous period of the same length: events, energy, the largest, depths. */
 import clsx from "clsx";
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
 import type { Snapshot } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";
 import { change, formatEnergy, formatKm, formatMagnitude } from "../../shared/format";

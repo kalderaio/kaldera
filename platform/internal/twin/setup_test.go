@@ -17,10 +17,10 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
 )
 
 const (
@@ -76,7 +76,7 @@ func demoDoc() *wire.NetworkDocument {
 }
 
 func gateway(id string, online bool, stations []string, links ...GatewayLink) Gateway {
-	g := Gateway{ID: id, Name: "//device.kaldera.io/gateways/" + id, Online: online}
+	g := Gateway{ID: id, Name: "//device.openkaldera.org/gateways/" + id, Online: online}
 	for _, st := range stations {
 		for _, c := range []string{"00_H_H_Z", "00_H_H_N", "00_H_H_E", "_L_O_G"} {
 			g.Status.Streams = append(g.Status.Streams, struct {

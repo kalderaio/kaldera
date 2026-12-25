@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { useShell, useT } from "@kalderaio/app-sdk";
-import { usePlatformPermissions } from "@kalderaio/sdk";
+import { useShell, useT } from "@openkaldera/app-sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
 import { Lock } from "lucide-react";
-import { EmptyState, Loading, PageHeader } from "@kalderaio/ui";
+import { EmptyState, Loading, PageHeader } from "@openkaldera/ui";
 import { alarmsMessages } from "../messages";
 
 export const useAT = () => useT(alarmsMessages);

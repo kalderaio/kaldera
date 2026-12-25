@@ -2,8 +2,8 @@
 import { useId, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { Check, ChevronDown } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { inputClass } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { inputClass } from "@openkaldera/ui";
 import { typeInfo, type EventType } from "../api";
 import { pickerMessages } from "../messages";
 import { Popover } from "../shared/Popover";

@@ -1,7 +1,7 @@
 /** Message keys for kinds, hops, states and severities, and words for layers and flag kinds. */
-import { categoryLabel, type AppCategory } from "@kalderaio/app-sdk";
-import type { Hop } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import { categoryLabel, type AppCategory } from "@openkaldera/app-sdk";
+import type { Hop } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 
 export type Key = keyof (typeof streamHealthMessages)["en"];

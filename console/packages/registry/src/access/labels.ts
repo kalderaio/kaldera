@@ -1,4 +1,4 @@
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import { accessUiMessages } from "./messages";
 import { describeResource, principalId, principalKind } from "./model";
 

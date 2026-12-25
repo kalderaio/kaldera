@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/scream"
-	"github.com/kalderaio/kaldera/shared/gcf"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/scream"
+	"github.com/openkaldera/kaldera/shared/gcf"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 type fakeIngest struct {

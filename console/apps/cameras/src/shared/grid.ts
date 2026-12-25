@@ -1,4 +1,4 @@
-import { visibleRange } from "@kalderaio/ui";
+import { visibleRange } from "@openkaldera/ui";
 
 /** How many tiles of at least `min` pixels fit across `width`, never fewer than `least`. */
 export function columnsFor(width: number, min: number, gap: number, least = 2): number {

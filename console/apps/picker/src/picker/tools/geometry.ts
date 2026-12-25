@@ -1,5 +1,5 @@
 /** Where the event and the stations are: the source from the preferred origin (else the summit), distances and azimuths. */
-import { azimuthTo, distanceKm, netStaOf } from "@kalderaio/wavecharts";
+import { azimuthTo, distanceKm, netStaOf } from "@openkaldera/wavecharts";
 import { summitOf, type CatalogEvent, type StationPosition, type Volcano } from "../../api";
 
 export type Source = { latitude: number; longitude: number; depthKm: number; fromOrigin: boolean };

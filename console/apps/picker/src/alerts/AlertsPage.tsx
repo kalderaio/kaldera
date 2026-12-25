@@ -4,11 +4,11 @@
  */
 import clsx from "clsx";
 import { Check } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { usePermissions, usePlatformPermissions } from "@kalderaio/sdk";
-import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, Table, Td, Th } from "@kalderaio/ui";
-import { formatInstant, zoneLabel } from "@kalderaio/wavecharts";
+import { useT } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { usePermissions, usePlatformPermissions } from "@openkaldera/sdk";
+import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, Table, Td, Th } from "@openkaldera/ui";
+import { formatInstant, zoneLabel } from "@openkaldera/wavecharts";
 import { catalogueResource, MAIN, useAlertRules, useAlerts, useEventStream, useVolcanoes } from "../api";
 import { pickerMessages } from "../messages";
 import { Routing } from "./Routing";

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { hasGeo, useChosenVolcano, useNetwork, VolcanoMissing } from "@kalderaio/registry";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { EmptyState, Loading, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { hasGeo, useChosenVolcano, useNetwork, VolcanoMissing } from "@openkaldera/registry";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { EmptyState, Loading, PageHeader } from "@openkaldera/ui";
 import { thermalMessages } from "../messages";
 
 export const useTT = () => useT(thermalMessages);

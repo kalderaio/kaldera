@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 import { AlertTriangle, CheckCircle2, Info, Loader2, MinusCircle, XCircle } from "lucide-react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import type { ReactNode } from "react";
 

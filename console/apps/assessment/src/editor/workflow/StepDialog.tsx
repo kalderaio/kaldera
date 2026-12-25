@@ -3,8 +3,8 @@
  * states what it will do (freeze the report, change the level) before it is done.
  */
 import { useEffect, useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { ConfirmDialog, FormField, Textarea } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { ConfirmDialog, FormField, Textarea } from "@openkaldera/ui";
 import type { Step } from "../../api/assessments";
 import { assessmentMessages } from "../../messages";
 

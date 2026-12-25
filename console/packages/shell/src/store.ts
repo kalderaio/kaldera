@@ -1,4 +1,4 @@
-import { appManifestSchema, type AppManifest } from "@kalderaio/app-sdk";
+import { appManifestSchema, type AppManifest } from "@openkaldera/app-sdk";
 import { z } from "zod";
 
 /**

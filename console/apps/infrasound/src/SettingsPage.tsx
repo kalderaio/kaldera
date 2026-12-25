@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { Plus, Trash2 } from "lucide-react";
-import { formatDateTime } from "@kalderaio/i18n";
-import { useNotify, useT } from "@kalderaio/app-sdk";
-import { SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@kalderaio/sdk";
-import { Button, Container, Dialog, EmptyState, ErrorState, Field, Input, Loading, PageHeader } from "@kalderaio/ui";
+import { formatDateTime } from "@openkaldera/i18n";
+import { useNotify, useT } from "@openkaldera/app-sdk";
+import { SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
+import { Button, Container, Dialog, EmptyState, ErrorState, Field, Input, Loading, PageHeader } from "@openkaldera/ui";
 import { SETTINGS_BASE, useArrays } from "./api";
 import { ArrayGeometry } from "./ArrayGeometry";
 import { infrasoundMessages } from "./messages";

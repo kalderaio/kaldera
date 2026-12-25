@@ -1,5 +1,5 @@
-import { PROGRAM_RUN_STATES, PROGRAM_UPDATE_STATES, useFleetStations, type StationProgram } from "@kalderaio/sdk";
-import { KeyValuePairs, Loading } from "@kalderaio/ui";
+import { PROGRAM_RUN_STATES, PROGRAM_UPDATE_STATES, useFleetStations, type StationProgram } from "@openkaldera/sdk";
+import { KeyValuePairs, Loading } from "@openkaldera/ui";
 import { ANY_PLATFORM, PROGRAM_MARKS, programMark, type ProgramMark, type StationMark } from "../model";
 import { MarkGlyph } from "../MarkGlyph";
 import { fmt, useUpdatesT } from "../text";

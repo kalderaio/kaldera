@@ -1,7 +1,7 @@
 /** A schema as a readable tree: each property with its type, whether it is required, its unit, enum values and description. */
 import { clsx } from "clsx";
 import { ChevronRight } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { messages } from "../messages";
 import { deref, flatten, refName, typeLabel, unitOf, type Json, type JsonObject } from "./openapi";
 

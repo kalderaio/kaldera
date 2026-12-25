@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { useFleetStations, useGateways, usePlatformPermissions } from "@kalderaio/sdk";
-import { ErrorState, Loading } from "@kalderaio/ui";
-import { linkProbes, useNetwork, type NetworkDocument } from "@kalderaio/registry";
+import { useFleetStations, useGateways, usePlatformPermissions } from "@openkaldera/sdk";
+import { ErrorState, Loading } from "@openkaldera/ui";
+import { linkProbes, useNetwork, type NetworkDocument } from "@openkaldera/registry";
 import type { Live } from "../model";
 import { useAcquisitionT } from "../text";
 

@@ -52,7 +52,7 @@ info:
     configured month: "2025/26", or a calendar year "2026" when it starts in January.
 
     Times are RFC 3339; a time given in a body may be at most five minutes ahead. Every resource carries its full
-    name, such as //lahar.kaldera.io/rivers/gamma. Routes marked x-permission need that permission on the
+    name, such as //lahar.openkaldera.org/rivers/gamma. Routes marked x-permission need that permission on the
     platform. The actor of every change is the caller, read from the token.
 
     Errors are JSON: {"error": "..."}.
@@ -80,7 +80,7 @@ components:
       type: object
       required: [error]
       properties: { error: { type: string } }
-    ResourceName: { type: string, description: "A resource's full name, //lahar.kaldera.io/<collection>/<id>." }
+    ResourceName: { type: string, description: "A resource's full name, //lahar.openkaldera.org/<collection>/<id>." }
     Coord: { type: array, items: { type: number }, minItems: 2, maxItems: 2, description: "[lon, lat]" }
     AlarmState: { type: string, enum: [normal, watch, warning, flow] }
     Level: { type: object, required: [watch, warning], properties: { watch: { type: number }, warning: { type: number } } }

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { clsx } from "clsx";
 import { ChevronDown, ListTree } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { Markdown } from "../markdown/Markdown";
 import { headings, plain, type Block } from "../markdown/parse";
 import { useBase } from "../content/useContent";

@@ -1,4 +1,4 @@
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
 
 export const STATION_COLORS = ["var(--dfm-s1)", "var(--dfm-s2)", "var(--dfm-s3)", "var(--dfm-s4)"];
 /** Stations on one chart at once: four categorical hues stay distinguishable for every reader. */

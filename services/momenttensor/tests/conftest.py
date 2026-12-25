@@ -191,11 +191,11 @@ def token(sub: str, kind: str = "user") -> str:
     return f"{body}.signature"
 
 
-MAIN = "//events.kaldera.io/catalogues/main"
+MAIN = "//events.openkaldera.org/catalogues/main"
 PEOPLE: dict[str, dict[str, list[str]]] = {
     "analyst@example.org": {MAIN: ["momenttensor.runs.read", "momenttensor.runs.create"]},
     "viewer@example.org": {MAIN: ["momenttensor.runs.read"]},
-    "outsider@example.org": {"//events.kaldera.io/catalogues/private": ["momenttensor.runs.read"]},
+    "outsider@example.org": {"//events.openkaldera.org/catalogues/private": ["momenttensor.runs.read"]},
 }
 
 

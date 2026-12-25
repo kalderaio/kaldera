@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, ListChecks, SearchX } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, EmptyState, ErrorState, Input, Select } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, EmptyState, ErrorState, Input, Select } from "@openkaldera/ui";
 import { useBulkTasks, type BulkPatch } from "../api/client";
 import type { Task } from "../api/schemas";
 import { PRIORITIES, TASK_STATUSES } from "../model/domain";

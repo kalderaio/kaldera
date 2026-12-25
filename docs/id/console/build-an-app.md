@@ -1,17 +1,17 @@
-<!-- Translated from ../../console/build-an-app.md version 7dffe824a28d -->
+<!-- Translated from ../../console/build-an-app.md version b7ed6ff8e97f -->
 
 # Membuat aplikasi
 
 ## Aplikasi bawaan
 
-1. Salin `apps/hello-world` ke `apps/<id>` dan isi `"name": "@kalderaio/app-<id>"` di `package.json`-nya. Templat ini
+1. Salin `apps/hello-world` ke `apps/<id>` dan isi `"name": "@openkaldera/app-<id>"` di `package.json`-nya. Templat ini
    berlisensi Apache-2.0; isi `license` dan ganti `LICENSE` jika aplikasi Anda memakai lisensi lain.
 2. Ubah `src/index.tsx`:
 
    ```tsx
    import { lazy } from "react";
    import { Gauge } from "lucide-react";
-   import { defineApp } from "@kalderaio/app-sdk";
+   import { defineApp } from "@openkaldera/app-sdk";
    import { tiltMessages } from "./messages";
 
    const Home = lazy(() => import("./Home").then((m) => ({ default: m.Home })));
@@ -32,7 +32,7 @@
    dan `src/messages.ts`:
 
    ```ts
-   import { defineMessages } from "@kalderaio/app-sdk";
+   import { defineMessages } from "@openkaldera/app-sdk";
 
    export const tiltMessages = defineMessages("app.tilt", {
      en: { appName: "Tilt", appDescription: "Tilt vectors per station.", navOverview: "Overview",
@@ -42,15 +42,15 @@
    });
    ```
 
-3. Tambahkan `"@kalderaio/app-<id>": "0.1.0"` ke `console/package.json`, daftarkan aplikasi di `src/apps.ts`, lalu
+3. Tambahkan `"@openkaldera/app-<id>": "0.1.0"` ke `console/package.json`, daftarkan aplikasi di `src/apps.ts`, lalu
    jalankan `npm install`.
 
 Di dalam halaman:
 
 - `useShell()` memberikan proyek, wilayah, dan pengguna saat ini, serta `navigate` dan `notify`. `useAppNavigate()`
   bernavigasi relatif terhadap aplikasi.
-- `@kalderaio/sdk` memanggil platform dengan sesi pengguna dan memvalidasi setiap respons.
-- `@kalderaio/ui` memberikan kerangka halaman dan komponen (di bawah), sehingga aplikasi tampak seperti aplikasi
+- `@openkaldera/sdk` memanggil platform dengan sesi pengguna dan memvalidasi setiap respons.
+- `@openkaldera/ui` memberikan kerangka halaman dan komponen (di bawah), sehingga aplikasi tampak seperti aplikasi
   lainnya.
 - Teks berasal dari katalog aplikasi: `const t = useT(tiltMessages); t("stations", { count })`. Kalimat yang memuat kode
   atau tautan di dalamnya memakai `useRich` dengan tag (`"Copy <code>x</code>"`). Angka, tanggal, byte, dan durasi
@@ -67,7 +67,7 @@ Di dalam halaman:
 - Awali dengan gambaran keadaan ([design.md](design.md)): kesimpulan, ubin, grafik; tabel dan rincian muncul saat
   pengguna menelusuri lebih dalam.
 - Rute dengan `layout: "workspace"` digambar dari tepi ke tepi, tanpa breadcrumb atau padding (Picker memakainya);
-  halaman itu harus menyediakan sendiri jalan kembalinya. Gambarlah dengan `Workspace` dari `@kalderaio/ui`, dan isi
+  halaman itu harus menyediakan sendiri jalan kembalinya. Gambarlah dengan `Workspace` dari `@openkaldera/ui`, dan isi
   `contentWidth: "full"`. `help` dalam definisi (`AppHelp`: ringkasan, topik, pintasan dengan `group` opsional) mengisi
   panel bantuan dan Pusat bantuan. Topik yang memiliki `pages` (jalur rute) juga memberi halaman-halaman itu ikon buku,
   "Cara membaca", yang membuka topik tersebut di samping grafik. `useShell().openHelp()` membuka bantuan dari kontrol
@@ -86,7 +86,7 @@ atau pada sebuah rute jika berbeda dari aplikasinya:
 
 Shell menambahkan `?volcano=` jika sebuah tautan tidak memilikinya, dari gunung api yang terakhir dipakai, sebelum
 menggambar halaman. Berpindah gunung api mempertahankan jendela waktu dan membuang sisa kueri; dari halaman sebuah
-catatan, perpindahan itu naik ke daftar tempat catatan tersebut dibuka. Fungsi pembantu di `@kalderaio/registry`:
+catatan, perpindahan itu naik ke daftar tempat catatan tersebut dibuka. Fungsi pembantu di `@openkaldera/registry`:
 
 - `useChosenVolcano(list, preferred)` mencari gunung api dari alamat di daftar milik aplikasi sendiri. Jika tidak ada,
   tampilkan `VolcanoMissing`; jangan pernah beralih ke gunung api lain tanpa memberitahukannya.
@@ -140,7 +140,7 @@ repositori ini.
 Di dalam aplikasi, berkomunikasilah dengan konsol melalui bridge:
 
 ```ts
-import { connectToShell } from "@kalderaio/app-sdk/bridge";
+import { connectToShell } from "@openkaldera/app-sdk/bridge";
 
 const shell = connectToShell();
 const ctx = await shell.getContext();                 // aplikasi, proyek, wilayah, pengguna, tema

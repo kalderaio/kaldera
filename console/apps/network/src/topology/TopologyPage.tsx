@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
-import { Container, PageHeader } from "@kalderaio/ui";
-import { TopologyGraph, type TopoNode } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { Container, PageHeader } from "@openkaldera/ui";
+import { TopologyGraph, type TopoNode } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { WithNetwork } from "../shared/data";
 

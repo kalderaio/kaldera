@@ -5,9 +5,9 @@
 import { Link } from "react-router";
 import clsx from "clsx";
 import { Activity, AudioWaveform, PanelRightClose, Trash2, X } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Badge, Button, IconButton, inputClass, PanelSection, Select } from "@kalderaio/ui";
-import type { FiBands, PhasePick } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Badge, Button, IconButton, inputClass, PanelSection, Select } from "@openkaldera/ui";
+import type { FiBands, PhasePick } from "@openkaldera/wavecharts";
 import { STATUSES, type CatalogEvent, type EventType, type Pick } from "../api";
 import { pickerMessages } from "../messages";
 import { Magnitudes } from "../events/Magnitudes";

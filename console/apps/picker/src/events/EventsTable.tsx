@@ -2,9 +2,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Check, Sparkles } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Table, Td, Th } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Table, Td, Th } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { typeInfo, type CatalogEvent, type EventType } from "../api";
 import { pickerMessages } from "../messages";
 import { formatDuration, formatEnergy, formatMagnitude, localTime } from "../shared/util";

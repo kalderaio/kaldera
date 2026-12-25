@@ -1,6 +1,6 @@
 /** Stream health: where each stream stops between gateway, ingest and archive, and the layer at fault. */
-import { HOPS, parseSid, sortFlags, worstSeverity, type Hop, type HealthReport, type QcReport, type StreamHealth, type TrackedIncident } from "@kalderaio/sdk";
-import { ageSeconds, classify, worst, type Freshness } from "@kalderaio/ui";
+import { HOPS, parseSid, sortFlags, worstSeverity, type Hop, type HealthReport, type QcReport, type StreamHealth, type TrackedIncident } from "@openkaldera/sdk";
+import { ageSeconds, classify, worst, type Freshness } from "@openkaldera/ui";
 
 export const LAYERS = ["field-infrastructure", "connectivity", "acquisition", "streams", "data-services", "applications"] as const;
 

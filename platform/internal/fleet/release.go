@@ -14,9 +14,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/objectstore"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/objectstore"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 // MaxBytes bounds one build.

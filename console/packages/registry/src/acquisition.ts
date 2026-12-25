@@ -1,4 +1,4 @@
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import type { AcquisitionInput } from "./api";
 import { registryMessages } from "./messages";
 import type { Acquisition, NetworkDocument } from "./schema";

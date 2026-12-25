@@ -5,8 +5,8 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { AlertTriangle, CalendarClock, Cable, CheckCircle2, OctagonX } from "lucide-react";
-import { formatDateTime } from "@kalderaio/app-sdk";
-import { Card, CardHeader, EmptyState, ErrorState, Loading, SegmentedControl, StatTile, Timeline as Lanes, Toggle } from "@kalderaio/ui";
+import { formatDateTime } from "@openkaldera/app-sdk";
+import { Card, CardHeader, EmptyState, ErrorState, Loading, SegmentedControl, StatTile, Timeline as Lanes, Toggle } from "@openkaldera/ui";
 import { useChanges, useGraph, useSnapshot, useSummary, useTimeline } from "../api/client";
 import type { Condition, NodeState } from "../api/schemas";
 import { TimeSlider, useAsOf, useAsOfQuery } from "../shared/AsOf";

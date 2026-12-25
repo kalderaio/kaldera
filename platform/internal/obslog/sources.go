@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // ErrNoSource is what a source answers when its service is not configured.

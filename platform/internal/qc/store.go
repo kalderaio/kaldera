@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
 )
 
 // Store keeps QC minutes in ClickHouse (table qc_minute).

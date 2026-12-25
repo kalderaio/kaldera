@@ -1,9 +1,9 @@
 /** "Analyse" on a live channel: the analysis workbench over the window just shown, from the archive. */
 import { useMemo, useState, type RefObject } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { getToken, shortLabel, useStationContext, type Channel } from "@kalderaio/sdk";
-import { Drawer } from "@kalderaio/ui";
-import { cacheNamespace, netStaOf, WaveClient, Workbench } from "@kalderaio/wavecharts";
+import { useT } from "@openkaldera/app-sdk";
+import { getToken, shortLabel, useStationContext, type Channel } from "@openkaldera/sdk";
+import { Drawer } from "@openkaldera/ui";
+import { cacheNamespace, netStaOf, WaveClient, Workbench } from "@openkaldera/wavecharts";
 import { liveMessages } from "./messages";
 
 let client: WaveClient | null = null;

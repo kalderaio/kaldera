@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { ImageOff } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { mediaUrl, useMediaObjectUrl, useWhep, type WhepState } from "@kalderaio/sdk";
+import { useT } from "@openkaldera/app-sdk";
+import { mediaUrl, useMediaObjectUrl, useWhep, type WhepState } from "@openkaldera/sdk";
 import { pickerMessages } from "../../messages";
 
 export function MediaImg({ sid, sha256, alt, thumb = false, className }: { sid: string; sha256: string; alt: string; thumb?: boolean; className?: string }) {

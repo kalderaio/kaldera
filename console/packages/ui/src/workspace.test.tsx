@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { setLocale } from "@kalderaio/i18n";
+import { setLocale } from "@openkaldera/i18n";
 import { ChartStack, FillHeight, Workspace } from "./workspace";
 
 let large = false;

@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { CalendarCheck2, FilePen, FileSearch, FileCheck2 } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Button, Card, CardHeader, ErrorState, Loading } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Button, Card, CardHeader, ErrorState, Loading } from "@openkaldera/ui";
 import { AlreadyExists, createAssessment, useAssessments } from "../api/assessments";
 import type { Volcano } from "../api/schemas";
 import { assessmentMessages } from "../messages";

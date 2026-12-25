@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import { notificationMessages } from "./messages";
 import { sourceLabel } from "./severity";
 import { SOURCES, type FeedItem, type Source } from "./types";

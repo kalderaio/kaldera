@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { RotateCcw, RotateCw } from "lucide-react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
-import { Card, CardHeader, IconButton, SegmentedControl, Select, Toggle } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { Card, CardHeader, IconButton, SegmentedControl, Select, Toggle } from "@openkaldera/ui";
 import type { Scene } from "./api";
 import { DEPTH_RAMP, depthRange, groundOf } from "./geometry";
 import { ALL_LAYERS, SECTIONS, type Layers, type SceneView as ViewKind } from "./layers";

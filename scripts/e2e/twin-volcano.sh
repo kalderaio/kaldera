@@ -124,7 +124,7 @@ expect 403 "a viewer saves a run"
 twin "$ANALYST" POST "/volcanoes/$VOLCANO/runs" "$BODY"
 expect 201 "the analyst saves a run"
 RUN=$(json 'd["id"]')
-[[ $(json 'd["name"]') == "//twin.kaldera.io/forwardRuns/$RUN" && $(json 'd["created_by"]') == analyst@kaldera.local ]] || fail "the run's name or author"
+[[ $(json 'd["name"]') == "//twin.openkaldera.org/forwardRuns/$RUN" && $(json 'd["created_by"]') == analyst@kaldera.local ]] || fail "the run's name or author"
 twin "$VIEWER" GET "/volcanoes/$VOLCANO/runs"
 expect 200 "a viewer lists runs"
 [[ $(json 'any(r["id"] == "'"$RUN"'" for r in d["runs"])') == True ]] || fail "the viewer does not see the run"
@@ -147,7 +147,7 @@ twin "$VIEWER" GET /volcanoes
 OTHER=$(json '[v["id"] for v in d["volcanoes"] if v["id"] != "'"$VOLCANO"'"][0] if len(d["volcanoes"]) > 1 else ""')
 IAM_ADMIN=$(scripts/local/mfa-signin.py "$BASE/api/iam" -d '{"email":"admin@kaldera.local","password":"dev-admin-password-123"}' |
   python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])') || fail "sign-in of the admin"
-BOUND="{\"bindings\":[{\"resource\":\"//registry.kaldera.io/volcanoes/$VOLCANO\",\"role\":\"analyst\",\"principal\":\"user:viewer@kaldera.local\"}]}"
+BOUND="{\"bindings\":[{\"resource\":\"//registry.openkaldera.org/volcanoes/$VOLCANO\",\"role\":\"analyst\",\"principal\":\"user:viewer@kaldera.local\"}]}"
 call "$IAM_ADMIN" PUT "$BASE/api/iam/v1/bindings" "$BOUND"
 expect 200 "make the viewer an analyst of $VOLCANO"
 for _ in $(seq 1 15); do

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { ChevronLeft, ChevronRight, Crosshair, Film } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { uniqueSegments, useMediaPages, useMediaStreams, type Segment } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, IconButton, Loading, Select, useNow } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { uniqueSegments, useMediaPages, useMediaStreams, type Segment } from "@openkaldera/sdk";
+import { EmptyState, ErrorState, IconButton, Loading, Select, useNow } from "@openkaldera/ui";
 import { pickerMessages } from "../../../messages";
 import { formatDuration, localTime } from "../../../shared/util";
 import { galleryStreams, stillName } from "../cameras";

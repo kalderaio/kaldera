@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 func hourlySeries(start time.Time, vals ...float64) Series {

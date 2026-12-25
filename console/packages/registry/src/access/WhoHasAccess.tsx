@@ -1,9 +1,9 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { Building2, Check, ChevronDown, Clock, LayoutGrid, List, Search, Share2, UsersRound, type LucideIcon } from "lucide-react";
-import { formatDateTime, useLocale } from "@kalderaio/i18n";
-import { useChangeBindings, useIamGroups, usePermissions, usePlatformPermissions, useResourceAccess } from "@kalderaio/sdk";
-import { Button, Container, ErrorState, IconButton, Input, Loading, Select } from "@kalderaio/ui";
+import { formatDateTime, useLocale } from "@openkaldera/i18n";
+import { useChangeBindings, useIamGroups, usePermissions, usePlatformPermissions, useResourceAccess } from "@openkaldera/sdk";
+import { Button, Container, ErrorState, IconButton, Input, Loading, Select } from "@openkaldera/ui";
 import { useAccessLabels } from "./labels";
 import {
   accessByPrincipal,

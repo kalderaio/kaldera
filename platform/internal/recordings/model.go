@@ -19,7 +19,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 const (

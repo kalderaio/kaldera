@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import { ApiError, useIssueServiceToken, usePlatformPermissions, useRevokeServiceToken, useServiceTokens, type ServiceToken } from "@kalderaio/sdk";
-import { ageSeconds, Button, ConfirmDialog, Container, ErrorState, Field, Input, Loading, PageHeader, Pager, Select, shortDuration, StatusBadge, Table, Td, Th, usePaged, When, OneTimeSecret } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { ApiError, useIssueServiceToken, usePlatformPermissions, useRevokeServiceToken, useServiceTokens, type ServiceToken } from "@openkaldera/sdk";
+import { ageSeconds, Button, ConfirmDialog, Container, ErrorState, Field, Input, Loading, PageHeader, Pager, Select, shortDuration, StatusBadge, Table, Td, Th, usePaged, When, OneTimeSecret } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { LIFETIMES, tokenState, validTokenSubject } from "./model";
 import { Requires, type T } from "./shared";

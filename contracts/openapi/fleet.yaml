@@ -23,7 +23,7 @@ info:
     is assigned one, with its own configuration, which reaches the program only as environment variables.
 
     Releases, programs and rollouts are named by their full names (name), such as
-    //fleet.kaldera.io/programs/so2/releases/1.0.0/platforms/any. Routes marked x-permission need that permission
+    //fleet.openkaldera.org/programs/so2/releases/1.0.0/platforms/any. Routes marked x-permission need that permission
     (see the permissions table of the authorization model) on the platform, or on the resource the request names; the
     first release of a program needs fleet.releases.create on the platform, later ones fleet.programs.publish on the
     program. A station's agent may download every release. When OpenFGA cannot be reached, those routes answer 503.
@@ -43,7 +43,7 @@ components:
   schemas:
     ResourceName:
       type: string
-      description: A resource's full name, //<service>.kaldera.io/<collection>/<id>…
+      description: A resource's full name, //<service>.openkaldera.org/<collection>/<id>…
     Release:
       type: object
       properties:

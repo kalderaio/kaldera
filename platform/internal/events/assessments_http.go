@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
 )
 
 // The assessment API.

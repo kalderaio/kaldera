@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
 )
 
 // ErrInvalid wraps a validation failure; its message is written for the person who made the change.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PhasePick, SeismoTrack } from "@kalderaio/wavecharts";
+import type { PhasePick, SeismoTrack } from "@openkaldera/wavecharts";
 import type { CatalogEvent, StationPosition, Volcano } from "../../api";
 import { bankRange } from "../dock/panels/FilterBankPanel";
 import { defaultBands, formatBands, logBands, parseBands } from "./filterBank";

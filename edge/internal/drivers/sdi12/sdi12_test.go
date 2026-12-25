@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/edge/driver"
+	"github.com/openkaldera/kaldera/edge/driver"
 )
 
 func TestParseValues(t *testing.T) {

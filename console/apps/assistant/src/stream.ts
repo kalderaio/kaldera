@@ -2,7 +2,7 @@
  * One turn's answer, streamed as Server-Sent Events over fetch (the session token goes in the Authorization header,
  * which EventSource cannot send). The assistant never asks for a step-up: a refusal is reported as it came.
  */
-import { ApiError, errorCode, errorText, forgetAppTokens, readSse, tokenFor } from "@kalderaio/sdk";
+import { ApiError, errorCode, errorText, forgetAppTokens, readSse, tokenFor } from "@openkaldera/sdk";
 import type { Block, BlockRows, PageContext } from "./contract_gen";
 import { BASE, blockRowsSchema, blockSchema } from "./api";
 

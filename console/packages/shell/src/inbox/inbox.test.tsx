@@ -4,8 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axe from "axe-core";
-import { defineApp, defineMessages, useShell } from "@kalderaio/app-sdk";
-import { SessionProvider, setToken } from "@kalderaio/sdk";
+import { defineApp, defineMessages, useShell } from "@openkaldera/app-sdk";
+import { SessionProvider, setToken } from "@openkaldera/sdk";
 import { ConsoleApp, type ConsoleConfig } from "../Console";
 import { readKey } from "../notifications";
 import { MemoryAppStore } from "../store";

@@ -1,7 +1,7 @@
 /** The volcanoes as the events service's configuration defines them (read-only here). */
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { BASE } from "./eventTypes";
 
 const num = z.number().nullish();

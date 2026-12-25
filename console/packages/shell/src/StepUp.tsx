@@ -13,9 +13,9 @@ import {
   setStepUpHandler,
   useSession,
   type MfaChallenge,
-} from "@kalderaio/sdk";
-import { useT } from "@kalderaio/i18n";
-import { Dialog, Loading } from "@kalderaio/ui";
+} from "@openkaldera/sdk";
+import { useT } from "@openkaldera/i18n";
+import { Dialog, Loading } from "@openkaldera/ui";
 
 /**
  * Any request refused with "mfa_required" opens this dialog. Confirming a factor replaces the session's token with

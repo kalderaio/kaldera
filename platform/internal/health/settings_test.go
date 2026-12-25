@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 func TestValidateSettings(t *testing.T) {

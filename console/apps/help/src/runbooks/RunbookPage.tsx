@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
-import { EmptyState, Loading, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { EmptyState, Loading, PageHeader } from "@openkaldera/ui";
 import { helpMessages } from "../messages";
 import { BackLink } from "../shared/BackLink";
 import { Reader } from "../shared/Reader";

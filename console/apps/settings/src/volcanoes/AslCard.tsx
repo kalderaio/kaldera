@@ -1,8 +1,8 @@
 /** The asl service's tuning: stations, the search grid drawn around the summit, the amplitude model drawn as decay
  * with distance, site factors, and reduced displacement with its alarm. */
 import { Link } from "react-router";
-import { defineMessages, useT } from "@kalderaio/app-sdk";
-import { Container, Field, Input, MultiSelect, Select, Toggle } from "@kalderaio/ui";
+import { defineMessages, useT } from "@openkaldera/app-sdk";
+import { Container, Field, Input, MultiSelect, Select, Toggle } from "@openkaldera/ui";
 import type { Band, VolcanoDoc } from "../api/volcanoSettings";
 
 export type Asl = {

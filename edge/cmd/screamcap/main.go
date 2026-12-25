@@ -47,9 +47,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kalderaio/kaldera/edge/internal/capture"
-	"github.com/kalderaio/kaldera/edge/internal/scream"
-	"github.com/kalderaio/kaldera/shared/gcf"
+	"github.com/openkaldera/kaldera/edge/internal/capture"
+	"github.com/openkaldera/kaldera/edge/internal/scream"
+	"github.com/openkaldera/kaldera/shared/gcf"
 )
 
 func main() {

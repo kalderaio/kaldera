@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/i18n";
+import { defineMessages } from "@openkaldera/i18n";
 
 export const shellMessages = defineMessages("shell", {
   en: {

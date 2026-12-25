@@ -10,7 +10,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // refusal is an install error that is the build's fault; it is remembered so the build is not tried again.

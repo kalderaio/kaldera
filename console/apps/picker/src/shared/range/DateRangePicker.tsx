@@ -2,9 +2,9 @@
 import { useRef, useState } from "react";
 import clsx from "clsx";
 import { CalendarRange, Check, ChevronDown } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Button, inputClass } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Button, inputClass } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { pickerMessages } from "../../messages";
 import { Popover } from "../Popover";
 import { checkCustom, spanDays, zonedDate, type DateRange, type Preset } from "./range";

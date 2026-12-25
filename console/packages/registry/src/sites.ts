@@ -1,5 +1,5 @@
 /** Helpers over sites. */
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { registryMessages } from "./messages";
 import type { NetworkDocument, Site, SiteKind, SiteRole } from "./schema";
 

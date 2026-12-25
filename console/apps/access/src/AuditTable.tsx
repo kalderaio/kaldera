@@ -1,5 +1,5 @@
-import { useT } from "@kalderaio/app-sdk";
-import { Badge, Table, Td, Th, When } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Badge, Table, Td, Th, When } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import type { AuditEvent } from "./model";
 

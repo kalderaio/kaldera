@@ -136,7 +136,7 @@
  "/alarms": {
   "alarms": [
    {
-    "name": "//alarms.kaldera.io/alarms/al-vaultsample",
+    "name": "//alarms.openkaldera.org/alarms/al-vaultsample",
     "id": "al-vaultsample",
     "dedup_key": "manual:m-g2wk7ewrch",
     "source": "manual",
@@ -316,11 +316,11 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-95enicig5u",
+    "name": "//alarms.openkaldera.org/alarms/al-95enicig5u",
     "id": "al-95enicig5u",
     "dedup_key": "lahar:gamma",
     "source": "lahar",
-    "source_ref": "//lahar.kaldera.io/alarms/gamma",
+    "source_ref": "//lahar.openkaldera.org/alarms/gamma",
     "severity": "high",
     "title": "Lahar warning: gamma",
     "detail": "rain_24h watch, event_total watch, id_curve warning",
@@ -503,11 +503,11 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-6fbudqfk63",
+    "name": "//alarms.openkaldera.org/alarms/al-6fbudqfk63",
     "id": "al-6fbudqfk63",
     "dedup_key": "lahar:omicron",
     "source": "lahar",
-    "source_ref": "//lahar.kaldera.io/alarms/omicron",
+    "source_ref": "//lahar.openkaldera.org/alarms/omicron",
     "severity": "medium",
     "title": "Lahar watch: omicron",
     "detail": "id_curve watch",
@@ -683,7 +683,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-xtg2es97ph",
+    "name": "//alarms.openkaldera.org/alarms/al-xtg2es97ph",
     "id": "al-xtg2es97ph",
     "dedup_key": "health:consumer-group/qc",
     "source": "health",
@@ -889,7 +889,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-tb66bu3z75",
+    "name": "//alarms.openkaldera.org/alarms/al-tb66bu3z75",
     "id": "al-tb66bu3z75",
     "dedup_key": "health:station/XX.ST02",
     "source": "health",
@@ -1069,7 +1069,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-mdq73x89cw",
+    "name": "//alarms.openkaldera.org/alarms/al-mdq73x89cw",
     "id": "al-mdq73x89cw",
     "dedup_key": "health:post/site-pos-charlie",
     "source": "health",
@@ -1340,7 +1340,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-jxw3h8ztfd",
+    "name": "//alarms.openkaldera.org/alarms/al-jxw3h8ztfd",
     "id": "al-jxw3h8ztfd",
     "dedup_key": "health:station/XX.ST06",
     "source": "health",
@@ -1520,7 +1520,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-9ixs8eyb62",
+    "name": "//alarms.openkaldera.org/alarms/al-9ixs8eyb62",
     "id": "al-9ixs8eyb62",
     "dedup_key": "health:post/site-pos-alpha",
     "source": "health",
@@ -1791,11 +1791,11 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-5xvpdaqe4x",
+    "name": "//alarms.openkaldera.org/alarms/al-5xvpdaqe4x",
     "id": "al-5xvpdaqe4x",
     "dedup_key": "events:0165b0e2-32a9-4175-9f25-0e34819c6c8b",
     "source": "events",
-    "source_ref": "//events.kaldera.io/alerts/0165b0e2-32a9-4175-9f25-0e34819c6c8b",
+    "source_ref": "//events.openkaldera.org/alerts/0165b0e2-32a9-4175-9f25-0e34819c6c8b",
     "severity": "low",
     "title": "Automatic detections: volcano1",
     "detail": "count is 16 against a threshold of 15 over 60 min",
@@ -1875,7 +1875,7 @@
  "/alarms?state=closed": {
   "alarms": [
    {
-    "name": "//alarms.kaldera.io/alarms/al-ny7qtmee2i",
+    "name": "//alarms.openkaldera.org/alarms/al-ny7qtmee2i",
     "id": "al-ny7qtmee2i",
     "dedup_key": "health:station/XX.ST01",
     "source": "health",
@@ -2060,7 +2060,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-g3j9wu55jm",
+    "name": "//alarms.openkaldera.org/alarms/al-g3j9wu55jm",
     "id": "al-g3j9wu55jm",
     "dedup_key": "health:station/XX.ST05",
     "source": "health",
@@ -2245,7 +2245,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-dkxzpteran",
+    "name": "//alarms.openkaldera.org/alarms/al-dkxzpteran",
     "id": "al-dkxzpteran",
     "dedup_key": "health:station/XX.ST04",
     "source": "health",
@@ -2430,7 +2430,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-c6z7gcc4hg",
+    "name": "//alarms.openkaldera.org/alarms/al-c6z7gcc4hg",
     "id": "al-c6z7gcc4hg",
     "dedup_key": "health:station/XX.ST03",
     "source": "health",
@@ -2615,7 +2615,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-m7sww74ruc",
+    "name": "//alarms.openkaldera.org/alarms/al-m7sww74ruc",
     "id": "al-m7sww74ruc",
     "dedup_key": "health:station/XX.ST03",
     "source": "health",
@@ -2735,7 +2735,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-hkmvf6wasg",
+    "name": "//alarms.openkaldera.org/alarms/al-hkmvf6wasg",
     "id": "al-hkmvf6wasg",
     "dedup_key": "health:station/XX.ST04",
     "source": "health",
@@ -2855,7 +2855,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-fjbwkjhaih",
+    "name": "//alarms.openkaldera.org/alarms/al-fjbwkjhaih",
     "id": "al-fjbwkjhaih",
     "dedup_key": "health:station/XX.ST05",
     "source": "health",
@@ -2975,7 +2975,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-brxsczs8yh",
+    "name": "//alarms.openkaldera.org/alarms/al-brxsczs8yh",
     "id": "al-brxsczs8yh",
     "dedup_key": "health:station/XX.ST01",
     "source": "health",
@@ -3095,7 +3095,7 @@
     ]
    },
    {
-    "name": "//alarms.kaldera.io/alarms/al-vn3rxr2mm5",
+    "name": "//alarms.openkaldera.org/alarms/al-vn3rxr2mm5",
     "id": "al-vn3rxr2mm5",
     "dedup_key": "health:service/qc",
     "source": "health",
@@ -3230,7 +3230,7 @@
   ]
  },
  "/alarms/al-vaultsample": {
-  "name": "//alarms.kaldera.io/alarms/al-vaultsample",
+  "name": "//alarms.openkaldera.org/alarms/al-vaultsample",
   "id": "al-vaultsample",
   "dedup_key": "manual:m-g2wk7ewrch",
   "source": "manual",
@@ -4394,7 +4394,7 @@
  "/teams": {
   "teams": [
    {
-    "name": "//alarms.kaldera.io/teams/tm-duty",
+    "name": "//alarms.openkaldera.org/teams/tm-duty",
     "id": "tm-duty",
     "display_name": "Duty seismology (sample)",
     "description": "Sample team: the duty seismologist on 12-hour shifts.",
@@ -4464,7 +4464,7 @@
     }
    },
    {
-    "name": "//alarms.kaldera.io/teams/tm-platform",
+    "name": "//alarms.openkaldera.org/teams/tm-platform",
     "id": "tm-platform",
     "display_name": "Platform operations (sample)",
     "description": "Sample team: platform and field infrastructure on daily shifts.",
@@ -4802,7 +4802,7 @@
  "/rules": {
   "rules": [
    {
-    "name": "//alarms.kaldera.io/rules/ru-hazard",
+    "name": "//alarms.openkaldera.org/rules/ru-hazard",
     "id": "ru-hazard",
     "display_name": "Hazards to the duty seismologist",
     "order": 10,
@@ -4821,7 +4821,7 @@
     "updated_by": "seed"
    },
    {
-    "name": "//alarms.kaldera.io/rules/ru-people",
+    "name": "//alarms.openkaldera.org/rules/ru-people",
     "id": "ru-people",
     "display_name": "Alarms people raise",
     "order": 20,
@@ -4839,7 +4839,7 @@
     "updated_by": "seed"
    },
    {
-    "name": "//alarms.kaldera.io/rules/ru-platform",
+    "name": "//alarms.openkaldera.org/rules/ru-platform",
     "id": "ru-platform",
     "display_name": "Platform health",
     "order": 30,
@@ -4856,7 +4856,7 @@
     "updated_by": "seed"
    },
    {
-    "name": "//alarms.kaldera.io/rules/ru-forecasts",
+    "name": "//alarms.openkaldera.org/rules/ru-forecasts",
     "id": "ru-forecasts",
     "display_name": "Station forecasts (no page)",
     "order": 40,
@@ -4873,7 +4873,7 @@
     "updated_by": "seed"
    },
    {
-    "name": "//alarms.kaldera.io/rules/ru-rest",
+    "name": "//alarms.openkaldera.org/rules/ru-rest",
     "id": "ru-rest",
     "display_name": "Everything else (no page)",
     "order": 100,

@@ -35,7 +35,7 @@ from .network import EdmPoint, Network
 from .store import Event, Measurement, ModelRow, Solution, Store
 
 GLOBAL = "IGS20"
-DOMAIN = "//deformation.kaldera.io/"
+DOMAIN = "//deformation.openkaldera.org/"
 REMOVABLE = ("trend", "seasonal", "steps")
 MAX_WINDOW_DAYS = 1100
 RAPID_DAYS = 13

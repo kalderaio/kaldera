@@ -25,7 +25,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/sitedata"
+	"github.com/openkaldera/kaldera/platform/internal/sitedata"
 )
 
 func main() {

@@ -1,7 +1,7 @@
 /** Every keyboard shortcut: the console's own, then each app's, in the help drawer's two-column tables. */
-import { useShell, useT } from "@kalderaio/app-sdk";
-import { ShortcutTable } from "@kalderaio/shell";
-import { Card, CardHeader, PageHeader } from "@kalderaio/ui";
+import { useShell, useT } from "@openkaldera/app-sdk";
+import { ShortcutTable } from "@openkaldera/shell";
+import { Card, CardHeader, PageHeader } from "@openkaldera/ui";
 import { helpMessages } from "../messages";
 
 export function ShortcutsPage() {

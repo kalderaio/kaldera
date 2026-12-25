@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Save, Send, ShieldCheck, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { AssistantDraftNotice, useAssistantDraft } from "@kalderaio/sdk";
-import { Button, ConfirmDialog, ErrorState, Flashbar, Loading, PageHeader, useNow } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { AssistantDraftNotice, useAssistantDraft } from "@openkaldera/sdk";
+import { Button, ConfirmDialog, ErrorState, Flashbar, Loading, PageHeader, useNow } from "@openkaldera/ui";
 import { useDeleteNotice, useNotice, useNoticeAction, useNotices, useObservations, useRecipients, useSaveNotice, useSettings, useVolcanoStates } from "../api/hooks";
 import { useAlertLevel, useLatestAssessment, useLatestEvent, useRegistryVolcanoes } from "../api/platform";
 import type { Notice, Observation } from "../api/schemas";

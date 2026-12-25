@@ -1,7 +1,7 @@
 /** Assessments API. Edits and workflow steps carry the version they apply to (If-Match). */
 import { keepPreviousData, useQuery, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ApiError, apiFetch, getToken } from "@kalderaio/sdk";
+import { ApiError, apiFetch, getToken } from "@openkaldera/sdk";
 import { assessmentSchema, BASE, eventTypeSchema, levelsSchema, volcanoSchema, type Assessment, type AssessmentText, type Kind, type Status } from "./schemas";
 
 /**

@@ -1,4 +1,4 @@
-import { formatDateTime, formatNumber } from "@kalderaio/i18n";
+import { formatDateTime, formatNumber } from "@openkaldera/i18n";
 import { useRecT } from "../recordings/messages";
 import { fmt } from "../text";
 import { chartScale, type Projection } from "./projection";

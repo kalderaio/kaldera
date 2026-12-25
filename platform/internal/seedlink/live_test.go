@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 func recAt(t *testing.T, sid string, start time.Time, first int32) []byte {

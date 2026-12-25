@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
-	"github.com/kalderaio/kaldera/platform/internal/segments"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/segments"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 //	GET /v1/segments?sid=&from=&to=&order=&limit=    sid repeated, at most 50

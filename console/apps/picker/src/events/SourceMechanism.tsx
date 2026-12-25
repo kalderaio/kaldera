@@ -1,6 +1,6 @@
 /** An imported event's source in another agency's catalogue, and the analyst's saved focal mechanism. */
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Badge, Card, CardHeader } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Badge, Card, CardHeader } from "@openkaldera/ui";
 import type { CatalogEvent } from "../api";
 import { pickerMessages } from "../messages";
 import { Beachball } from "../picker/dock/panels/Beachball";

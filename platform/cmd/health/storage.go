@@ -7,10 +7,10 @@ import (
 	"os"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
-	"github.com/kalderaio/kaldera/platform/internal/health"
-	"github.com/kalderaio/kaldera/platform/internal/server"
-	"github.com/kalderaio/kaldera/platform/internal/storagestats"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/health"
+	"github.com/openkaldera/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/storagestats"
 )
 
 // startStorage measures the platform's stores every STORAGE_INTERVAL. Each store is optional:

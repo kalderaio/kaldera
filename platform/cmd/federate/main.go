@@ -37,8 +37,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/kalderaio/kaldera/platform/internal/federate"
-	"github.com/kalderaio/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/federate"
+	"github.com/openkaldera/kaldera/platform/internal/server"
 )
 
 func main() {

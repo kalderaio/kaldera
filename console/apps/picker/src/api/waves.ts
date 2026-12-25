@@ -1,6 +1,6 @@
 /** The shared chart data client. */
-import { getToken } from "@kalderaio/sdk";
-import { cacheNamespace, WaveClient } from "@kalderaio/wavecharts";
+import { getToken } from "@openkaldera/sdk";
+import { cacheNamespace, WaveClient } from "@openkaldera/wavecharts";
 
 let client: WaveClient | null = null;
 

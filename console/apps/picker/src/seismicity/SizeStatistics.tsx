@@ -2,8 +2,8 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import clsx from "clsx";
-import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { ChartStack, EmptyState, ErrorState, Loading, SegmentedControl, Select, type StackedChart } from "@kalderaio/ui";
+import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { ChartStack, EmptyState, ErrorState, Loading, SegmentedControl, Select, type StackedChart } from "@openkaldera/ui";
 import { typeInfo, useStatistics, type EventType, type Statistics } from "../api";
 import { pickerMessages } from "../messages";
 import { formatEnergy, localTime } from "../shared/util";

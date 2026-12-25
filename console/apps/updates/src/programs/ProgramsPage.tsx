@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import { Boxes } from "lucide-react";
 import { clsx } from "clsx";
-import { useFleetStations, usePrograms, type FleetStation, type Program } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, Flashbar, Loading, PageHeader, Verdict } from "@kalderaio/ui";
+import { useFleetStations, usePrograms, type FleetStation, type Program } from "@openkaldera/sdk";
+import { EmptyState, ErrorState, Flashbar, Loading, PageHeader, Verdict } from "@openkaldera/ui";
 import { countProgramMarks, programStations, programVersions, programsStatus, programsVerdict, type ProgramsVerdict } from "../model";
 import { useUpdatesT } from "../text";
 import { ProgramGlyph, ProgramLegend, useProgramText } from "./parts";

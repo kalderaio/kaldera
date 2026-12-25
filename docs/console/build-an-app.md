@@ -2,14 +2,14 @@
 
 ## Built-in app
 
-1. Copy `apps/hello-world` to `apps/<id>` and set `"name": "@kalderaio/app-<id>"` in its `package.json`. The template is
+1. Copy `apps/hello-world` to `apps/<id>` and set `"name": "@openkaldera/app-<id>"` in its `package.json`. The template is
    under Apache-2.0; set `license` and replace `LICENSE` if your app uses another one.
 2. Edit `src/index.tsx`:
 
    ```tsx
    import { lazy } from "react";
    import { Gauge } from "lucide-react";
-   import { defineApp } from "@kalderaio/app-sdk";
+   import { defineApp } from "@openkaldera/app-sdk";
    import { tiltMessages } from "./messages";
 
    const Home = lazy(() => import("./Home").then((m) => ({ default: m.Home })));
@@ -30,7 +30,7 @@
    and `src/messages.ts`:
 
    ```ts
-   import { defineMessages } from "@kalderaio/app-sdk";
+   import { defineMessages } from "@openkaldera/app-sdk";
 
    export const tiltMessages = defineMessages("app.tilt", {
      en: { appName: "Tilt", appDescription: "Tilt vectors per station.", navOverview: "Overview",
@@ -40,14 +40,14 @@
    });
    ```
 
-3. Add `"@kalderaio/app-<id>": "0.1.0"` to `console/package.json`, list the app in `src/apps.ts`, run `npm install`.
+3. Add `"@openkaldera/app-<id>": "0.1.0"` to `console/package.json`, list the app in `src/apps.ts`, run `npm install`.
 
 Inside pages:
 
 - `useShell()` gives the current project, region, user, `navigate` and `notify`. `useAppNavigate()` navigates
   relative to the app.
-- `@kalderaio/sdk` calls the platform with the user's session and validates every response.
-- `@kalderaio/ui` gives the page frame and components (below), so the app looks like every other app.
+- `@openkaldera/sdk` calls the platform with the user's session and validates every response.
+- `@openkaldera/ui` gives the page frame and components (below), so the app looks like every other app.
 - Text comes from the app's catalog: `const t = useT(tiltMessages); t("stations", { count })`. Sentences with inline
   code or links use `useRich` with tags (`"Copy <code>x</code>"`). Numbers, dates, bytes and durations use
   `formatNumber`, `formatDateTime`, `formatBytes`, `formatSeconds`, which follow the user's language. Use logical
@@ -62,7 +62,7 @@ Inside pages:
 - Lead with a picture of the state ([design.md](design.md)): a verdict, tiles, charts; tables and details on
   drill-down.
 - A route with `layout: "workspace"` is drawn edge to edge, without breadcrumbs or padding (the Picker uses it); the
-  page must give its own way back. Draw it with `Workspace` from `@kalderaio/ui`, and set `contentWidth: "full"`. `help` in the definition (`AppHelp`: summary, topics, shortcuts with an optional
+  page must give its own way back. Draw it with `Workspace` from `@openkaldera/ui`, and set `contentWidth: "full"`. `help` in the definition (`AppHelp`: summary, topics, shortcuts with an optional
   `group`) feeds the help drawer and the Help centre. A topic with `pages` (route paths) also gets those pages a book icon, "How to read", that opens it beside the charts. `useShell().openHelp()` opens help from the app's own
   controls.
 
@@ -79,7 +79,7 @@ route to differ from the app:
 
 The shell adds `?volcano=` when a link has none, from the last volcano used, before it draws the page. Switching keeps
 the time window and drops the rest of the query; from a record's page it goes up to the list the record was opened from.
-Helpers in `@kalderaio/registry`:
+Helpers in `@openkaldera/registry`:
 
 - `useChosenVolcano(list, preferred)` finds the address's volcano in the app's own list. When it is not there, show
   `VolcanoMissing`; never fall back to another volcano without saying so.
@@ -129,7 +129,7 @@ A third-party app is any web page plus a manifest. It needs no access to this re
 In the app, talk to the console through the bridge:
 
 ```ts
-import { connectToShell } from "@kalderaio/app-sdk/bridge";
+import { connectToShell } from "@openkaldera/app-sdk/bridge";
 
 const shell = connectToShell();
 const ctx = await shell.getContext();                 // app, project, region, user, theme

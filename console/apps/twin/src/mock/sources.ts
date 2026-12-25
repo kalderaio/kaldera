@@ -4,8 +4,8 @@
  * network when a source does not answer, so the preview works anywhere.
  */
 import { z } from "zod";
-import { networkDocSchema, type NetworkDocument } from "@kalderaio/registry";
-import { apiFetch, gatewayReportSchema, healthReportSchema, qcReportSchema, statusResponseSchema, trackedIncidentSchema, type HealthReport, type QcReport, type StationRow, type TrackedIncident } from "@kalderaio/sdk";
+import { networkDocSchema, type NetworkDocument } from "@openkaldera/registry";
+import { apiFetch, gatewayReportSchema, healthReportSchema, qcReportSchema, statusResponseSchema, trackedIncidentSchema, type HealthReport, type QcReport, type StationRow, type TrackedIncident } from "@openkaldera/sdk";
 import { stationOfSid, type GatewayInfo } from "../model/graph";
 import type { EventInput } from "../model/coverage";
 import { FALLBACK_NETWORK } from "./fallback";

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 func TestSeedMatchesDefaults(t *testing.T) {

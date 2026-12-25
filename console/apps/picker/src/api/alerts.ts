@@ -1,7 +1,7 @@
 /** Activity alerts, their rules, deliveries and routing. */
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch, getToken } from "@kalderaio/sdk";
+import { apiFetch, getToken } from "@openkaldera/sdk";
 import { BASE } from "./base";
 
 export const alertSchema = z.object({

@@ -1,6 +1,6 @@
 import { AlertCircle, CheckCircle2, Clock, LoaderCircle } from "lucide-react";
-import { formatBytes, useT } from "@kalderaio/i18n";
-import { Button } from "@kalderaio/ui";
+import { formatBytes, useT } from "@openkaldera/i18n";
+import { Button } from "@openkaldera/ui";
 import { registryMessages } from "../messages";
 import type { Upload } from "./useUploads";
 

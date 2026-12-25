@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
-import type { StreamInfo } from "@kalderaio/sdk";
+import type { StreamInfo } from "@openkaldera/sdk";
 import { useChannels, usePickerSettings } from "./settings";
 
 const stream = (station: string) => ({ sid: `XX.${station}..HHZ`, network: "XX", station, location: "", channel: "HHZ", kind: "waveform", sample_rate: 100 }) as unknown as StreamInfo;

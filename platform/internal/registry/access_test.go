@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
 )
 
 // viewerOf returns what a principal granted viewer on objects sees of d, through the authorization model.
@@ -147,15 +147,15 @@ func TestPreciseLocationReader(t *testing.T) {
 		case s.Code == "ST02" && s.Placement.Kind != Redacted:
 			t.Error("ST02 shown to a precise_location_reader of ST01 only")
 		}
-		if s.Name != "//registry.kaldera.io/sites/"+s.ID {
+		if s.Name != "//registry.openkaldera.org/sites/"+s.ID {
 			t.Errorf("site %s named %q", s.ID, s.Name)
 		}
-		if s.Code == "ST01" && s.StationName != "//registry.kaldera.io/volcanoes/volcano1/stations/ST01" {
+		if s.Code == "ST01" && s.StationName != "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01" {
 			t.Errorf("station named %q", s.StationName)
 		}
 	}
 	if len(doc.Assets) == 0 || doc.Assets[0].Name == "" || len(doc.SensorChannels) == 0 ||
-		doc.SensorChannels[0].Name != "//registry.kaldera.io/volcanoes/volcano1/stations/ST01/streams/XX_ST01_00_H_H_Z" {
+		doc.SensorChannels[0].Name != "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01/streams/XX_ST01_00_H_H_Z" {
 		t.Errorf("names missing: %+v %+v", doc.Assets, doc.SensorChannels)
 	}
 }

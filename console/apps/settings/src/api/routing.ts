@@ -5,7 +5,7 @@
  */
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 
 export const ROUTING_BASE = "/api/events/v1/alert-routing/settings";
 export const ROUTING_SCOPE = "routing";

@@ -43,7 +43,7 @@ func TestContactLifecycle(t *testing.T) {
 		"updated_by": "someone@else.example",
 	})
 	id := c["id"].(string)
-	if c["name"] != "//broadcast.kaldera.io/contacts/"+id || c["organisation_name"] != "Village 1 Office" || c["updated_by"] != operator {
+	if c["name"] != "//broadcast.openkaldera.org/contacts/"+id || c["organisation_name"] != "Village 1 Office" || c["updated_by"] != operator {
 		t.Fatalf("contact: %v", c)
 	}
 	if objs(c["phones"])[0]["number"] != "+6281200007777" || c["whatsapp"] != "+6281200007777" || objs(c["emails"])[0]["address"] != "ayu@example.org" {
@@ -142,7 +142,7 @@ func TestSuppressions(t *testing.T) {
 	fx := newFixture(t)
 	fx.refused(422, "address is not a valid sms address", "POST", "/v1/suppressions", operatorTok, map[string]any{"channel": "sms", "address": "abc"})
 	s := fx.must(201, "POST", "/v1/suppressions", operatorTok, map[string]any{"channel": "sms", "address": "0812-0000-1001", "reason": "complaint"})
-	if s["address"] != "+6281200001001" || s["created_by"] != operator || !strings.HasPrefix(s["name"].(string), "//broadcast.kaldera.io/suppressions/") {
+	if s["address"] != "+6281200001001" || s["created_by"] != operator || !strings.HasPrefix(s["name"].(string), "//broadcast.openkaldera.org/suppressions/") {
 		t.Fatalf("suppression: %v", s)
 	}
 	fx.refused(409, "already suppressed", "POST", "/v1/suppressions", operatorTok, map[string]any{"channel": "sms", "address": "+62 812 0000 1001"})

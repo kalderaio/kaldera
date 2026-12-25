@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { HealthReport, StreamHealth, TrackedIncident } from "@kalderaio/sdk";
+import type { HealthReport, StreamHealth, TrackedIncident } from "@openkaldera/sdk";
 import { flagCounts, flagNote, hopParts, ladder, matrixOf, streamFlags, streamStatus, verdict } from "./model";
 
 const AT = Date.parse("2026-11-28T00:10:00Z");

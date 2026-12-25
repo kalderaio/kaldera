@@ -2,9 +2,9 @@ import { useState } from "react";
 import { clsx } from "clsx";
 import { Check, ChevronDown, Languages, LogOut, Monitor, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { Link } from "react-router";
-import { LOCALES, setLocale, useLocale, useT } from "@kalderaio/i18n";
-import { Avatar, useMe, usePlatformPermissions } from "@kalderaio/sdk";
-import type { Theme } from "@kalderaio/ui";
+import { LOCALES, setLocale, useLocale, useT } from "@openkaldera/i18n";
+import { Avatar, useMe, usePlatformPermissions } from "@openkaldera/sdk";
+import type { Theme } from "@openkaldera/ui";
 import { shellMessages } from "../messages";
 import { chromeButton, menuItem, menuPanel, useDismiss, useMenuKeys } from "./menu";
 

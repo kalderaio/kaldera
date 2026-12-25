@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { formatDateTime } from "@kalderaio/i18n";
-import { useNotify, useT } from "@kalderaio/app-sdk";
-import { ApiError } from "@kalderaio/sdk";
-import { Button, ConfirmDialog, Container, Field, Flashbar, Input, Select, Toggle } from "@kalderaio/ui";
+import { formatDateTime } from "@openkaldera/i18n";
+import { useNotify, useT } from "@openkaldera/app-sdk";
+import { ApiError } from "@openkaldera/sdk";
+import { Button, ConfirmDialog, Container, Field, Flashbar, Input, Select, Toggle } from "@openkaldera/ui";
 import { useDeleteCamera, useSaveCamera, type CameraBody, type DomeCamera, type Roi } from "./api";
 import { domeMessages, type en } from "./messages";
 import { newBody, problems } from "./model";

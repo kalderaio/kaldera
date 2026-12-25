@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/i18n";
+import { defineMessages } from "@openkaldera/i18n";
 
 /** Words the design system owns. Components take any other text from their callers. */
 export const uiMessages = defineMessages("ui", {

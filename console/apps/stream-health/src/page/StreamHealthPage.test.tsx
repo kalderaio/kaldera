@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setLocale } from "@kalderaio/i18n";
-import { setToken, type StreamHealth } from "@kalderaio/sdk";
+import { setLocale } from "@openkaldera/i18n";
+import { setToken, type StreamHealth } from "@openkaldera/sdk";
 import { StreamHealthPage } from "./StreamHealthPage";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "Content-Type": "application/json" } });

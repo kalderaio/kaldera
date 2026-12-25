@@ -1,5 +1,5 @@
-import { formatNumber } from "@kalderaio/app-sdk";
-import type { SeriesColumns, StreamInfo } from "@kalderaio/sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
+import type { SeriesColumns, StreamInfo } from "@openkaldera/sdk";
 import type { rsamMessages } from "./messages";
 
 type T = (key: keyof typeof rsamMessages.en, values?: Record<string, string | number>) => string;

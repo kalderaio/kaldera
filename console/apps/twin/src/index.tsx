@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Boxes } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { twinMessages } from "./messages";
 
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })));

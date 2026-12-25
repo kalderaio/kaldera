@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 import { AlertTriangle, CheckCircle2, Eye, Waves, WifiOff, type LucideIcon } from "lucide-react";
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import type { AlarmState, DetectorState, GaugeState, PointKind } from "../api/schemas";
 import { useLT, type LT } from "./frame";
 

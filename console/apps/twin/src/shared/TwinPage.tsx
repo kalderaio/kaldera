@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PageHeader } from "@kalderaio/ui";
+import { PageHeader } from "@openkaldera/ui";
 import { useTT } from "./condition";
 
 /** Every page: the question in the header, then the answer. */

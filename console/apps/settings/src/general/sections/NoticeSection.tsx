@@ -1,7 +1,7 @@
 import { Megaphone } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import type { PlatformSettings } from "@kalderaio/sdk";
-import { Alert, Field, inputClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import type { PlatformSettings } from "@openkaldera/sdk";
+import { Alert, Field, inputClass } from "@openkaldera/ui";
 import { settingsMessages } from "../../messages";
 import { SettingsSection } from "./SettingsSection";
 

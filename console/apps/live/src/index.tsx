@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { AudioWaveform } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { liveMessages } from "./messages";
 
 const LivePage = lazy(() => import("./LivePage").then((m) => ({ default: m.LivePage })));

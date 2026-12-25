@@ -1,4 +1,4 @@
-import { format, formatNumber } from "@kalderaio/i18n";
+import { format, formatNumber } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import type { Freshness } from "../freshness";
 import { FRESHNESS_COLOR } from "./status";

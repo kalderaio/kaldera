@@ -1,6 +1,6 @@
 /** The volcano's velocity model: Vp and Vs as step lines against depth, with its name and whether it is calibrated. */
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Badge, Card, CardHeader, Table, Td, Th } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Badge, Card, CardHeader, Table, Td, Th } from "@openkaldera/ui";
 import { pickerMessages } from "../messages";
 import { ticks } from "./geometry";
 import { useWidth } from "./marks";

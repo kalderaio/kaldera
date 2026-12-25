@@ -6,9 +6,9 @@
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { ArrowDown, ArrowUp, CircleHelp, Save, Trash2 } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Button, IconButton, PanelSection } from "@kalderaio/ui";
-import type { FocalResult, Polarity } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Button, IconButton, PanelSection } from "@openkaldera/ui";
+import type { FocalResult, Polarity } from "@openkaldera/wavecharts";
 import { reviewMechanism, useStationPositions } from "../../../api";
 import { pickerMessages } from "../../../messages";
 import { firstMotions, modelLayers } from "../../tools/firstMotion";

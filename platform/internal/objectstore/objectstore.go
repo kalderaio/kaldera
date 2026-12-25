@@ -18,7 +18,7 @@ import (
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 
-	"github.com/kalderaio/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/server"
 )
 
 var ErrNotFound = errors.New("objectstore: no such object")

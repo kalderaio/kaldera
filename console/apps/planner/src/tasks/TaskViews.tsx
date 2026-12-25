@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CalendarDays, GanttChart, KanbanSquare, List } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { ErrorState, Loading } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { ErrorState, Loading } from "@openkaldera/ui";
 import { NewTaskButton, PlannerPage } from "../shared/Frame";
 import { ViewTabs } from "../shared/ViewTabs";
 import { usePT } from "../shared/text";

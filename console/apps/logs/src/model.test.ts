@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logParams, logVolumeSchema, mergeOlderLines, type LogLine } from "@kalderaio/sdk";
+import { logParams, logVolumeSchema, mergeOlderLines, type LogLine } from "@openkaldera/sdk";
 import {
   bucketRange,
   chartData,

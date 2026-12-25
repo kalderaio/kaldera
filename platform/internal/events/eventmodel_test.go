@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/migrate"
+	"github.com/openkaldera/kaldera/platform/internal/migrate"
 )
 
 func TestEventModelSettings(t *testing.T) {

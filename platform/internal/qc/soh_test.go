@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 func TestParseSOH(t *testing.T) {

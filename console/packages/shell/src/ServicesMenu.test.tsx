@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import type { AppSummary } from "@kalderaio/app-sdk";
+import type { AppSummary } from "@openkaldera/app-sdk";
 import { ServicesMenu } from "./ServicesMenu";
 import { searchApps } from "./search";
 import { pushRecent, toggleFavorite } from "./preferences";

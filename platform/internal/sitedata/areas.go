@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/alarms"
-	"github.com/kalderaio/kaldera/platform/internal/events"
+	"github.com/openkaldera/kaldera/platform/internal/alarms"
+	"github.com/openkaldera/kaldera/platform/internal/events"
 )
 
 // Areas are in import order: what a later area refers to comes first.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "./messages";
 import { Pagination } from "./table";
 import { fieldClass } from "./primitives";

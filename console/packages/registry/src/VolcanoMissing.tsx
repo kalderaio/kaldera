@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { MountainSnow } from "lucide-react";
-import { useT } from "@kalderaio/i18n";
-import { EmptyState } from "@kalderaio/ui";
+import { useT } from "@openkaldera/i18n";
+import { EmptyState } from "@openkaldera/ui";
 import { registryMessages } from "./messages";
 import { useVolcanoList } from "./volcanoes";
 

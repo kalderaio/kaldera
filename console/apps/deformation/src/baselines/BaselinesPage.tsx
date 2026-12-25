@@ -3,7 +3,7 @@
  * length change through time of the pair picked in it: the classic baseline-extension view.
  */
 import { useMemo, useState } from "react";
-import { Card, CardHeader, EmptyState, ErrorState, ListFilter, Loading, MultiSelect, Pager, Table, Td, textMatches, Th, usePaged } from "@kalderaio/ui";
+import { Card, CardHeader, EmptyState, ErrorState, ListFilter, Loading, MultiSelect, Pager, Table, Td, textMatches, Th, usePaged } from "@openkaldera/ui";
 import { useBaselines, useBaselineSeries, useEvents } from "../api/client";
 import type { Baseline } from "../api/schemas";
 import { marksFor } from "../gnss/GnssPage";

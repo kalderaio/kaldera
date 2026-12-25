@@ -18,7 +18,7 @@ info:
 
     Every object carries its full resource name as name; a human label, where it has one, is display_name. A station
     site also carries station_name, the name of the station it is (a resource of its own),
-    //registry.kaldera.io/volcanoes/{volcano}/stations/{code}; a station that monitors no volcano is named under
+    //registry.openkaldera.org/volcanoes/{volcano}/stations/{code}; a station that monitors no volcano is named under
     "-". Change-log entries carry object_name, the full name of the object they are about. The registry keeps the authorization model's containment
     relationships for what it holds.
 servers:
@@ -111,8 +111,8 @@ components:
         callers who are no precise_location_reader of the place.
       properties:
         id: { type: string }
-        name: { type: string, description: "Full name, //registry.kaldera.io/sites/{id}" }
-        station_name: { type: string, description: "Stations only: the station's full name, //registry.kaldera.io/volcanoes/{volcano}/stations/{code}" }
+        name: { type: string, description: "Full name, //registry.openkaldera.org/sites/{id}" }
+        station_name: { type: string, description: "Stations only: the station's full name, //registry.openkaldera.org/volcanoes/{volcano}/stations/{code}" }
         kind: { $ref: "#/components/schemas/SiteKind" }
         roles: { type: array, items: { $ref: "#/components/schemas/SiteRole" } }
         display_name: { type: string }

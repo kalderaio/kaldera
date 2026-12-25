@@ -3,7 +3,7 @@
  * After a reconnection the lists are refetched, since changes meanwhile were not delivered.
  */
 import { useQueryClient } from "@tanstack/react-query";
-import { useCatalogueStream } from "@kalderaio/sdk";
+import { useCatalogueStream } from "@openkaldera/sdk";
 import { alertSchema, applyAlert } from "./alerts";
 import { applyChange, type ChangeAction } from "./events";
 import { eventSchema, type CatalogEvent } from "./schemas";

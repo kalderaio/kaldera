@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Observation } from "@kalderaio/sdk";
+import type { Observation } from "@openkaldera/sdk";
 import { pageOf } from "./paging";
 import { summarise, toSeries } from "./series";
 

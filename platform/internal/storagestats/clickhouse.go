@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
 )
 
 func rows[T any](out []byte) ([]T, error) {

@@ -1,5 +1,5 @@
-import { formatNumber, formatSeconds } from "@kalderaio/i18n";
-import type { ActivityAlert } from "@kalderaio/sdk";
+import { formatNumber, formatSeconds } from "@openkaldera/i18n";
+import type { ActivityAlert } from "@openkaldera/sdk";
 import type { FeedItem, Severity, Texts } from "../types";
 
 /** A measure's value as people read it: counts whole, energy in J/kJ/MJ/GJ, magnitudes with one decimal. */

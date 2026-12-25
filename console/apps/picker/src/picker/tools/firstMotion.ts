@@ -2,7 +2,7 @@
  * First motions for a focal mechanism: each P pick marked up or down, at its station's azimuth from the source and
  * its takeoff angle in the volcano's velocity model (the locator's layers, else its uniform half-space).
  */
-import { takeoffAngle, type FirstMotion, type ModelLayer, type PhasePick } from "@kalderaio/wavecharts";
+import { takeoffAngle, type FirstMotion, type ModelLayer, type PhasePick } from "@openkaldera/wavecharts";
 import type { StationPosition, Volcano } from "../../api";
 import { velocityModel } from "../../hypocentres/velocity";
 import { geometry, positionOf, type Source } from "./geometry";

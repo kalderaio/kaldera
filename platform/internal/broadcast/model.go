@@ -3,7 +3,7 @@ package broadcast
 import (
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 // Stored documents. Fields the contract does not show are kept under "x" (or named like it) and hidden by the

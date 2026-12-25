@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { useMediaHistograms, useMediaUsage, type MediaStream } from "@kalderaio/sdk";
+import { useMediaHistograms, useMediaUsage, type MediaStream } from "@openkaldera/sdk";
 import { cameraName } from "../model";
 import { fmt, useCamerasT } from "../text";
 import { bucketFor, captureMatrix, fractionOf, level } from "../timeline";

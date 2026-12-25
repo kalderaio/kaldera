@@ -1,9 +1,9 @@
 /** The event catalogue: summary charts, then the list in numbered pages (a day of unrest holds hundreds of events). */
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { Button, Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { Button, Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { quakemlUrl, useAllEvents, useEvents, useEventStream, useEventTypes, useSeismicity, useVolcanoes } from "../api";
 import { suggestionDiffers } from "../picker/suggestion";
 import { pickerMessages } from "../messages";

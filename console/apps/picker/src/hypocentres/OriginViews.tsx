@@ -1,9 +1,9 @@
 /** The origin-view controls and the parts of compare mode: its legend and its table. */
 import clsx from "clsx";
 import { Link } from "react-router";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Table, Td, Th } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Table, Td, Th } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { pickerMessages } from "../messages";
 import { localTime } from "../shared/util";
 import type { Placed } from "./marks";

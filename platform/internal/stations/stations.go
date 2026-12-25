@@ -6,7 +6,7 @@ package stations
 import (
 	"sync"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Station is one registered station.

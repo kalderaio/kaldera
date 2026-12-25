@@ -1,7 +1,7 @@
 /** The event being picked or edited, saved and deleted with the version check (a refused save becomes a conflict). */
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { dataKey, type FiBands, type PhasePick, type Seismogram, type SeismoTrack, type WaveClient } from "@kalderaio/wavecharts";
+import { dataKey, type FiBands, type PhasePick, type Seismogram, type SeismoTrack, type WaveClient } from "@openkaldera/wavecharts";
 import { applyChange, ConflictError, createEvent, deleteEvent, updateEvent, type CatalogEvent, type EventInput, type Volcano } from "../api";
 import { adoptIds, pickInput } from "./unassociated";
 import type { PickerSettings } from "../shared/util";

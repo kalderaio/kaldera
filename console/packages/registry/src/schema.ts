@@ -46,7 +46,7 @@ export const siteSchema = z.object({
   id: z.string(),
   kind: z.enum(SITE_KINDS),
   roles: z.array(z.enum(SITE_ROLES)).nullish().transform((v) => v ?? []),
-  /** Full name, //registry.kaldera.io/sites/<id>. */
+  /** Full name, //registry.openkaldera.org/sites/<id>. */
   name: z.string().nullish().transform((v) => v ?? ""),
   /** Stations only: the full name of the station the site is. */
   station_name: z.string().nullish().transform((v) => v ?? ""),

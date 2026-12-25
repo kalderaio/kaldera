@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, Download, Pause, Play } from "lucide-react";
-import { downloadSegment, segmentFileName, type MediaStream, type Segment } from "@kalderaio/sdk";
-import { Button, buttonClass, Dialog } from "@kalderaio/ui";
+import { downloadSegment, segmentFileName, type MediaStream, type Segment } from "@openkaldera/sdk";
+import { Button, buttonClass, Dialog } from "@openkaldera/ui";
 import { cameraName, localDay } from "../model";
 import { fmt, useCamerasT } from "../text";
 import { MediaImage, MediaVideo } from "./MediaImage";

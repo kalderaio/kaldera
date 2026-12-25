@@ -1,4 +1,4 @@
-import { mockStore } from "@kalderaio/sdk";
+import { mockStore } from "@openkaldera/sdk";
 import type { Notification, Person, Plan, SavedView, Schedule, Task } from "../api/schemas";
 import { seedState } from "./seed";
 

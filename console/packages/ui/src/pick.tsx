@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Chan
 import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import { Check, ChevronDown } from "lucide-react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "./messages";
 import { focusables } from "./overlay/focus";
 import { fieldClass, fieldClassXs, inputClass } from "./primitives/Field";

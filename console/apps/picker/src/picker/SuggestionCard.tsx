@@ -1,7 +1,7 @@
 /** The classifier's suggestion beside the type: what it suggests, how sure it is, and the measures that decided it. */
 import { Check, Sparkles } from "lucide-react";
-import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { Badge, Button } from "@kalderaio/ui";
+import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { Badge, Button } from "@openkaldera/ui";
 import { typeInfo, type Classification, type EventType } from "../api";
 import { pickerMessages } from "../messages";
 import { formatDuration } from "../shared/util";

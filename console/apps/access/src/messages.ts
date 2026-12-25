@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 
 export const accessMessages = defineMessages("app.access", {
   en: {
@@ -340,7 +340,7 @@ export const accessMessages = defineMessages("app.access", {
     checkOnlySelf: "Only platform owners may ask about someone else.",
     checkPermission: "Permission",
     checkPermissionHint: "Such as registry.sites.readPreciseLocation.",
-    resourcePastePlaceholder: "//registry.kaldera.io/volcanoes/volcano1/stations/ST01",
+    resourcePastePlaceholder: "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01",
     checkAsk: "Check",
     checkEmpty: "The answer appears here.",
     checkYes: "Yes",
@@ -833,7 +833,7 @@ export const accessMessages = defineMessages("app.access", {
     checkOnlySelf: "Hanya pemilik platform yang boleh bertanya tentang orang lain.",
     checkPermission: "Izin",
     checkPermissionHint: "Misalnya registry.sites.readPreciseLocation.",
-    resourcePastePlaceholder: "//registry.kaldera.io/volcanoes/volcano1/stations/ST01",
+    resourcePastePlaceholder: "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01",
     checkAsk: "Periksa",
     checkEmpty: "Jawabannya muncul di sini.",
     checkYes: "Ya",

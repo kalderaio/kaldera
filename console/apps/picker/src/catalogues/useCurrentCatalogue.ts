@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { ShellContext } from "@kalderaio/app-sdk";
-import { useMe } from "@kalderaio/sdk";
+import { ShellContext } from "@openkaldera/app-sdk";
+import { useMe } from "@openkaldera/sdk";
 import { MAIN, MAIN_FALLBACK, useCatalogueRights, useCatalogues, type Catalogue, type CatalogueRights } from "../api/catalogues";
 import { PARAM, readStored, resolveCatalogue, switchedSearch, writeStored } from "./current";
 

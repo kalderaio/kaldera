@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 // Notice is a VONA from draft to sent. Once sent it is never written again: corrections are new notices that point

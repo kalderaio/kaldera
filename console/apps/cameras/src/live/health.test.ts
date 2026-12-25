@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedHealthSchema, liveFeedSchema, NO_STATS, type FeedHealth } from "@kalderaio/sdk";
+import { feedHealthSchema, liveFeedSchema, NO_STATS, type FeedHealth } from "@openkaldera/sdk";
 import { firstFrameScale, modeOf, offlineMinutesOf, summarize } from "./health";
 import { poorNetwork, streamOf } from "./useLivePicture";
 

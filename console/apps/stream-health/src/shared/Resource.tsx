@@ -1,5 +1,5 @@
-import { useT } from "@kalderaio/app-sdk";
-import type { HealthResource } from "@kalderaio/sdk";
+import { useT } from "@openkaldera/app-sdk";
+import type { HealthResource } from "@openkaldera/sdk";
 import { streamHealthMessages } from "../messages";
 import { KIND_KEY } from "./labels";
 

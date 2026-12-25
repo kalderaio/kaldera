@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/programcfg"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/programcfg"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 type Assignment struct {

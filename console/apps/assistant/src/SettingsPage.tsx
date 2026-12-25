@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { formatDateTime, useNotify, useT } from "@kalderaio/app-sdk";
-import { SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@kalderaio/sdk";
-import { Badge, Checkbox, Container, ErrorState, Field, Input, Loading, PageHeader, Select, Toggle } from "@kalderaio/ui";
+import { formatDateTime, useNotify, useT } from "@openkaldera/app-sdk";
+import { SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
+import { Badge, Checkbox, Container, ErrorState, Field, Input, Loading, PageHeader, Select, Toggle } from "@openkaldera/ui";
 import { SETTINGS_BASE, useStatus } from "./api";
 import type { Settings } from "./contract_gen";
 import { assistantMessages } from "./messages";

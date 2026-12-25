@@ -1,5 +1,5 @@
 {
-  "name": "@kalderaio/app-sdk",
+  "name": "@openkaldera/app-sdk",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -12,6 +12,6 @@
   "peerDependencies": {
     "react": "^19.3.1",
     "zod": "^4.6.7",
-    "@kalderaio/i18n": "0.1.0"
+    "@openkaldera/i18n": "0.1.0"
   }
 }

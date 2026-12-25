@@ -2,7 +2,7 @@
  * What the deformation service computes from its solutions: velocities, baselines, tilt products, EDM line rates,
  * the summary and Mogi runs. The browser preview runs it on the synthetic data with the same model code.
  */
-import { MockError, resourceName } from "@kalderaio/sdk";
+import { MockError, resourceName } from "@openkaldera/sdk";
 import type { Baseline, BaselineSeries, Change, DeformationEvent, EdmLine, EdmMeasurement, Summary, TiltSeries, Velocity, VelocitiesResponse } from "../api/schemas";
 import { REFERENCE_GLOBAL, REMOVABLE, type Removable } from "../api/schemas";
 import { fitComponent, MIN_FIT_DAYS, MS_PER_DAY, removeModel, robustOutliers } from "./science/fit";
@@ -14,7 +14,7 @@ import { epochOf, edmSeries, relativeSeries, summitLocal, tiltSeries, type RawSe
 
 export type Window = { from: number; to: number };
 const iso = (t: number) => new Date(t).toISOString();
-const name = (type: string, ...ids: string[]) => resourceName(type, ...ids) ?? `//deformation.kaldera.io/${ids.join("/")}`;
+const name = (type: string, ...ids: string[]) => resourceName(type, ...ids) ?? `//deformation.openkaldera.org/${ids.join("/")}`;
 
 export function parseWindow(q: URLSearchParams, now: number): Window {
   const to = q.get("to") ? Date.parse(q.get("to")!) : now;

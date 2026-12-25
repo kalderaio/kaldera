@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Settings2 } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { settingsMessages } from "./messages";
 
 const OverviewPage = lazy(() => import("./overview/OverviewPage").then((m) => ({ default: m.OverviewPage })));

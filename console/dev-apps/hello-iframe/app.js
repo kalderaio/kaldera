@@ -1,5 +1,5 @@
 // A dependency-free bridge client, so this example runs without a build step. Real apps import
-// connectToShell from "@kalderaio/app-sdk/bridge", which implements the same protocol with types.
+// connectToShell from "@openkaldera/app-sdk/bridge", which implements the same protocol with types.
 (function () {
   const out = document.getElementById("out");
   const pending = new Map();

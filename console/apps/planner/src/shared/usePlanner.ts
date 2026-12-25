@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { useShell } from "@kalderaio/app-sdk";
-import { usePlatformPermissions, useStationStatus } from "@kalderaio/sdk";
-import { useNetwork } from "@kalderaio/registry";
-import { useNow } from "@kalderaio/ui";
+import { useShell } from "@openkaldera/app-sdk";
+import { usePlatformPermissions, useStationStatus } from "@openkaldera/sdk";
+import { useNetwork } from "@openkaldera/registry";
+import { useNow } from "@openkaldera/ui";
 import { usePeopleQuery } from "../api/client";
 import type { Person } from "../api/schemas";
 import { today } from "../model/dates";

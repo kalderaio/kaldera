@@ -1,7 +1,7 @@
 /** Picks: how long they are kept, the associator that groups automatic picks into events (drawn as picks falling
  * inside the tolerance around the predicted P and S arrivals), and how many automatic origins an event keeps. */
-import { useT } from "@kalderaio/app-sdk";
-import { Container, Field, Input, Toggle } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Container, Field, Input, Toggle } from "@openkaldera/ui";
 import type { VolcanoDoc } from "../api/volcanoSettings";
 import { settingsMessages } from "../messages";
 

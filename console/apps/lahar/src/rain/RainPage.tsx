@@ -1,9 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQueries } from "@tanstack/react-query";
-import { formatNumber, formatRelative } from "@kalderaio/app-sdk";
-import { apiFetch } from "@kalderaio/sdk";
-import { ChartPanel, EmptyState, ErrorState, ListFilter, Loading, Pager, Select, type StackedChart, textMatches, useNow, usePaged } from "@kalderaio/ui";
+import { formatNumber, formatRelative } from "@openkaldera/app-sdk";
+import { apiFetch } from "@openkaldera/sdk";
+import { ChartPanel, EmptyState, ErrorState, ListFilter, Loading, Pager, Select, type StackedChart, textMatches, useNow, usePaged } from "@openkaldera/ui";
 import { LAHAR_API, lk, useRainHistory, useRainSeries } from "../api/client";
 import { rainSeriesSchema, type River } from "../api/schemas";
 import { HOUR, idIntensity, rolling, stormCumulative } from "../model/rain";

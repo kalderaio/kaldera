@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { PERMISSION_INFO } from "@kalderaio/app-sdk";
+import { PERMISSION_INFO } from "@openkaldera/app-sdk";
 import { ExternalAppsPanel } from "./ExternalApps";
 import { permissionDiff, readManifest, reviewPermissions } from "./appManifest";
 import { describePermission } from "./permissionText";
@@ -10,7 +10,7 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
 
 const weather = {
   id: "weather",
-  name: "//iam.kaldera.io/apps/weather",
+  name: "//iam.openkaldera.org/apps/weather",
   kind: "external",
   enabled: true,
   permissions: ["fdsnws.stations.read"],

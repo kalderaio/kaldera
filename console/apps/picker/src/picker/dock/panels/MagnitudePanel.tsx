@@ -6,9 +6,9 @@
 import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from "react";
 import clsx from "clsx";
 import { RotateCcw, Save, Trash2 } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Button, IconButton, PanelSection } from "@kalderaio/ui";
-import { dataKey, defaultPreFilter, type Correction, type PreFilter, type WorkbenchTrace } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Button, IconButton, PanelSection } from "@openkaldera/ui";
+import { dataKey, defaultPreFilter, type Correction, type PreFilter, type WorkbenchTrace } from "@openkaldera/wavecharts";
 import { reviewMagnitude, useStationPositions, type Volcano } from "../../../api";
 import { pickerMessages } from "../../../messages";
 import { magnitudeBasis, originHistory, originNames, preferredOriginId } from "../../../events/eventModel";

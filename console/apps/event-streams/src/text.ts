@@ -1,8 +1,8 @@
 /** The page's wording for rates, delays, topics and problems, in the current locale. */
-import { formatDateTime, formatNumber, formatSeconds } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
-import { PLATFORM_SERVICES } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, formatSeconds } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
+import { PLATFORM_SERVICES } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 import { eventStreamsMessages } from "./messages";
 import { KNOWN_TOPICS, retentionParts, type Problem } from "./model";
 

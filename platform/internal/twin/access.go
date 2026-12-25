@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 // view is what one caller may see of the twin. A holder of the route's permission on the platform sees everything;

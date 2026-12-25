@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 // runner keeps one version of one program running until stop.

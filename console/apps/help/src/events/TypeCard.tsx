@@ -1,7 +1,7 @@
 /** One event type as a tile: colour and code, its schematic, its band, onset and duration; it opens the type. */
 import { Link } from "react-router";
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { helpMessages } from "../messages";
 import { BandBar, Schematic } from "./Schematic";
 import type { CatalogType } from "./useCatalogTypes";

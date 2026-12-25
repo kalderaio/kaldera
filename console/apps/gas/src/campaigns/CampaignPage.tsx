@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { formatDateTime, useNotify, useShell } from "@kalderaio/app-sdk";
-import { useRecordVolcano } from "@kalderaio/registry";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@kalderaio/ui";
+import { formatDateTime, useNotify, useShell } from "@openkaldera/app-sdk";
+import { useRecordVolcano } from "@openkaldera/registry";
+import { Button, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@openkaldera/ui";
 import { useCampaign, useCustody, useDeleteCampaign, useDeleteSample, useEnterResults, useFumaroles, useSaveSample } from "../api/client";
 import { SAMPLE_METHODS, SPECIES, type Fumarole, type Sample } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

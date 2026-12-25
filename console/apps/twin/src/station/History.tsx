@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Card, CardHeader, Loading, SegmentedControl, Timeline as Lanes } from "@kalderaio/ui";
+import { Card, CardHeader, Loading, SegmentedControl, Timeline as Lanes } from "@openkaldera/ui";
 import { useChanges, useTimeline } from "../api/client";
 import type { ChangeSource, TwinGraph } from "../api/schemas";
 import { ChangeList, sourceText } from "../changes/ChangeList";

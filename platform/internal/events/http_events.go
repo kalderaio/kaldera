@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 func (a *API) types(w http.ResponseWriter, r *http.Request) {

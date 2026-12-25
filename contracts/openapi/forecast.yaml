@@ -150,7 +150,7 @@ components:
     StoredFit:
       type: object
       properties:
-        name: { type: string, description: "//forecast.kaldera.io/fits/{id}" }
+        name: { type: string, description: "//forecast.openkaldera.org/fits/{id}" }
         id: { type: string }
         volcano: { type: string }
         label: { type: string }

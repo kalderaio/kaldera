@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { formatDateTime, formatNumber, useAppNavigate, useRich, useShell, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber, useAppNavigate, useRich, useShell, useT } from "@openkaldera/app-sdk";
 import { helloWorldMessages } from "./messages";
-import { usePlatformPermissions, useStationStatus } from "@kalderaio/sdk";
-import { Button, Container, DataTable, Header, KeyValuePairs, SpaceBetween, StatusIndicator } from "@kalderaio/ui";
+import { usePlatformPermissions, useStationStatus } from "@openkaldera/sdk";
+import { Button, Container, DataTable, Header, KeyValuePairs, SpaceBetween, StatusIndicator } from "@openkaldera/ui";
 
 /**
  * Template pages: reading what the shell provides, calling the platform through the SDK, and building pages from

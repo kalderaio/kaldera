@@ -19,8 +19,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/ppsd"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/ppsd"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // LatencyBuckets are the upper bounds, in seconds, of the latency histogram; a last bucket counts the rest. 5 and 15

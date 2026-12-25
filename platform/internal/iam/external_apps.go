@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 // Manifest is an external app's manifest.json.

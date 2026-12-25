@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { ScrollText } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { logsMessages } from "./messages";
 
 const LogsPage = lazy(() => import("./LogsPage").then((m) => ({ default: m.LogsPage })));

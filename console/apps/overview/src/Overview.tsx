@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useQueries } from "@tanstack/react-query";
-import { categoryLabel, formatNumber, useT, type AppCategory } from "@kalderaio/app-sdk";
+import { categoryLabel, formatNumber, useT, type AppCategory } from "@openkaldera/app-sdk";
 import {
   ApiError,
   appendPoll,
@@ -13,9 +13,9 @@ import {
   useStreams,
   type HealthReport,
   type Poll,
-} from "@kalderaio/sdk";
-import { hasGeo, siteLabel, useNetwork, type NetworkDocument } from "@kalderaio/registry";
-import { ageSeconds, ageText, Container, ErrorState, type Freshness, GeoMap, ListFilter, Loading, type MapLink, type MapPoint, PageHeader, Pager, PipelineStrip, shortDuration, Sparkline, StatusBadge, StatusLegend, Table, Td, textMatches, Th, Timeline, useNow, usePaged, Verdict } from "@kalderaio/ui";
+} from "@openkaldera/sdk";
+import { hasGeo, siteLabel, useNetwork, type NetworkDocument } from "@openkaldera/registry";
+import { ageSeconds, ageText, Container, ErrorState, type Freshness, GeoMap, ListFilter, Loading, type MapLink, type MapPoint, PageHeader, Pager, PipelineStrip, shortDuration, Sparkline, StatusBadge, StatusLegend, Table, Td, textMatches, Th, Timeline, useNow, usePaged, Verdict } from "@openkaldera/ui";
 import { overviewMessages } from "./messages";
 import { incidentSpans, LAYER_APP, layerStates, siteStates, stationStates, verdict, type LayerId, type StationState } from "./situation";
 

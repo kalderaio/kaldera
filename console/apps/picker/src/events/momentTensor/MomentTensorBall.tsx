@@ -4,7 +4,7 @@
  * it, with the P and T axes.
  */
 import { useEffect, useMemo, useRef } from "react";
-import { nodalCurve, projectLower } from "@kalderaio/wavecharts";
+import { nodalCurve, projectLower } from "@openkaldera/wavecharts";
 import type { MomentTensor } from "../../api";
 import { radiationGrid, toNed } from "../../picker/tools/momentTensor";
 

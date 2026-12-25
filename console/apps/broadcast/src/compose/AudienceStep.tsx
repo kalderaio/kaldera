@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { clsx } from "clsx";
 import { Search, Undo2, UserMinus, X } from "lucide-react";
-import { Container, ErrorState, IconButton, inputClass, Loading } from "@kalderaio/ui";
+import { Container, ErrorState, IconButton, inputClass, Loading } from "@openkaldera/ui";
 import { useContacts, useGroups, useOrganisations } from "../api/hooks";
 import type { Audience, BroadcastInput } from "../api/schemas";
 import { resolveAudience } from "../model/audience";

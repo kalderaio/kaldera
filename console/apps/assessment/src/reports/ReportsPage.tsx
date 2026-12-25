@@ -1,10 +1,10 @@
 /** Every report, newest period first. A whole row opens the report; the period stays a link for the keyboard and new tabs. */
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Plus } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { VolcanoMissing } from "@kalderaio/registry";
-import { buttonClass, Card, EmptyState, ErrorState, fieldClass, Loading, PageHeader, Pagination, Select, Table, Td, Th } from "@kalderaio/ui";
-import { usePlatformPermissions } from "@kalderaio/sdk";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { VolcanoMissing } from "@openkaldera/registry";
+import { buttonClass, Card, EmptyState, ErrorState, fieldClass, Loading, PageHeader, Pagination, Select, Table, Td, Th } from "@openkaldera/ui";
+import { usePlatformPermissions } from "@openkaldera/sdk";
 import { useAssessments } from "../api/assessments";
 import { KINDS, STATUSES, type Kind, type Status } from "../api/schemas";
 import { useAssessmentStream } from "../api/stream";

@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch, usePlatformPermissions } from "@kalderaio/sdk";
+import { apiFetch, usePlatformPermissions } from "@openkaldera/sdk";
 
 /** InSAR datasets live in the thermal service (metadata in its database, rasters in its object store). */
 export const INSAR_API = "/api/thermal/v1/insar";

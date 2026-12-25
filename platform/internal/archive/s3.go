@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // ObjectStore is the part of S3 the archive uses.

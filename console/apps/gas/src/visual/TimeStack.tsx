@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Table2, LineChart } from "lucide-react";
-import { formatDateTime } from "@kalderaio/app-sdk";
-import { Button } from "@kalderaio/ui";
+import { formatDateTime } from "@openkaldera/app-sdk";
+import { Button } from "@openkaldera/ui";
 import { useGT } from "../shared/frame";
 import { niceTicks, num, useWidth } from "../shared/ui";
 

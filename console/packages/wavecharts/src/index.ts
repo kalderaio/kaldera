@@ -1,4 +1,4 @@
-// @kalderaio/wavecharts: seismic analysis charts. A helicorder and a seismogram on zrender, with data,
+// @openkaldera/wavecharts: seismic analysis charts. A helicorder and a seismogram on zrender, with data,
 // filtering and spectrograms in a worker, rendering in O(pixels) from min/max pyramids, and the analysis workbench.
 export { WaveClient, WaveDataError, type WaveClientOptions } from "./client";
 export {

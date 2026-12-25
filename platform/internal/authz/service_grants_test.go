@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 func TestServiceGrantsFitTheModel(t *testing.T) {
@@ -28,7 +28,7 @@ func TestServiceGrantsFitTheModel(t *testing.T) {
 		{"service:alarms", "forecast.data.read", resname.Platform},
 		{"service:qc", "registry.network.read", resname.Platform},
 		{"service:detector", "alarms.signals.write", resname.Platform},
-		{"service:locator", "events.events.create", "//events.kaldera.io/catalogues/main"},
+		{"service:locator", "events.events.create", "//events.openkaldera.org/catalogues/main"},
 	} {
 		ok, err := az.Check(context.Background(), c.user, c.perm, c.obj)
 		if err != nil || !ok {

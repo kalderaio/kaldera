@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 func world(t *testing.T, f *fakeSources) *World {
@@ -323,7 +323,7 @@ func TestScenarios(t *testing.T) {
 	fx.poll(0)
 	var sc Scenario
 	fx.must(201, "POST", "/v1/scenarios", analystTok, map[string]any{"title": " Alpha dark ", "failed": []string{"site-pos-alpha"}}, &sc)
-	if sc.Title != "Alpha dark" || sc.Summary.StationsLost != 3 || sc.CreatedBy != "ana@x.test" || !strings.HasPrefix(sc.Name, "//twin.kaldera.io/scenarios/") {
+	if sc.Title != "Alpha dark" || sc.Summary.StationsLost != 3 || sc.CreatedBy != "ana@x.test" || !strings.HasPrefix(sc.Name, "//twin.openkaldera.org/scenarios/") {
 		t.Errorf("created %+v", sc)
 	}
 	fx.must(200, "PATCH", "/v1/scenarios/"+sc.ID, adminTok, map[string]any{"failed": []string{"gw:gw-a", "gw:gw-b"}}, &sc)
@@ -441,7 +441,7 @@ func TestForecastsAndPredictions(t *testing.T) {
 	fx.must(200, "POST", path+"/restore", analystTok, nil, &p)
 	fx.refused(409, "only a dismissed", "POST", path+"/restore", analystTok, nil)
 	fx.refused(400, "task_id", "POST", path+"/task", analystTok, map[string]any{})
-	fx.must(200, "POST", path+"/task", analystTok, map[string]any{"task_id": "t-9", "task_name": "//planner.kaldera.io/tasks/t-9"}, &p)
+	fx.must(200, "POST", path+"/task", analystTok, map[string]any{"task_id": "t-9", "task_name": "//planner.openkaldera.org/tasks/t-9"}, &p)
 	if p.State != PredPlanned || p.TaskID != "t-9" {
 		t.Errorf("planned %+v", p)
 	}

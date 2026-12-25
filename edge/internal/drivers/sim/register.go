@@ -3,7 +3,7 @@ package sim
 import (
 	"encoding/json"
 
-	"github.com/kalderaio/kaldera/edge/driver"
+	"github.com/openkaldera/kaldera/edge/driver"
 )
 
 // The simulator reads {"anomaly_every": N} from its configuration and simulates the station's channels, or a default

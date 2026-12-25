@@ -47,7 +47,7 @@ that did is reported and its copy is left alone. `backup-verify` compares 200 ra
 medium alarm:
 
 - the last run failed (after its retries);
-- no run succeeded within the job's `kaldera.io/max-age` annotation: 30 hours for the daily jobs, 3 hours for PostgreSQL,
+- no run succeeded within the job's `openkaldera.org/max-age` annotation: 30 hours for the daily jobs, 3 hours for PostgreSQL,
   8 days for the weekly check. This also catches a job that is suspended or never starts;
 - the CronJobs are gone, or could not be read for 30 minutes.
 

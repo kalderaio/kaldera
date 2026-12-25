@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 import { broadcastsMessages } from "./broadcasts";
 import { channelsMessages } from "./channels";
 import { commonMessages } from "./common";

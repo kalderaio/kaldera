@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 func (fx *fixture) parents(object string) []string {
@@ -28,7 +28,7 @@ func TestNamesAndRelationships(t *testing.T) {
 	code, b := fx.upload("0.2.0", "linux-arm64", []byte("agent"), "")
 	var rel Release
 	json.Unmarshal(b, &rel)
-	if code != http.StatusCreated || rel.Name != "//fleet.kaldera.io/flavors/standard/releases/0.2.0/platforms/linux-arm64" {
+	if code != http.StatusCreated || rel.Name != "//fleet.openkaldera.org/flavors/standard/releases/0.2.0/platforms/linux-arm64" {
 		t.Fatalf("%d %s", code, b)
 	}
 	if p := fx.parents("release:agent/standard/0.2.0/linux-arm64"); len(p) != 1 || p[0] != authz.Platform {
@@ -44,12 +44,12 @@ func TestNamesAndRelationships(t *testing.T) {
 	_, b, _ = fx.do("GET", "/v1/programs", adminTok, nil, nil)
 	var progs struct{ Programs []Program }
 	json.Unmarshal(b, &progs)
-	if len(progs.Programs) != 1 || progs.Programs[0].Name != "//fleet.kaldera.io/programs/so2" || progs.Programs[0].ID != "so2" ||
-		progs.Programs[0].Releases[0].Name != "//fleet.kaldera.io/programs/so2/releases/1.0.0/platforms/any" {
+	if len(progs.Programs) != 1 || progs.Programs[0].Name != "//fleet.openkaldera.org/programs/so2" || progs.Programs[0].ID != "so2" ||
+		progs.Programs[0].Releases[0].Name != "//fleet.openkaldera.org/programs/so2/releases/1.0.0/platforms/any" {
 		t.Fatalf("%s", b)
 	}
 	ro := fx.start(`{"version":"0.2.0","canary":["ST01"],"waves":[100]}`)
-	if ro.Name != "//fleet.kaldera.io/rollouts/"+ro.ID {
+	if ro.Name != "//fleet.openkaldera.org/rollouts/"+ro.ID {
 		t.Fatalf("rollout name %q", ro.Name)
 	}
 	if p := fx.parents("rollout:" + ro.ID); len(p) != 1 || p[0] != authz.Platform {

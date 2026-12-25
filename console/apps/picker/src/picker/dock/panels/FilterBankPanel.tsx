@@ -4,9 +4,9 @@
  * S), or move the cursor with the arrow keys and press P or S.
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { fieldClassXs, PanelSection, Select } from "@kalderaio/ui";
-import { dataKey, formatInstant, type Phase } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { fieldClassXs, PanelSection, Select } from "@openkaldera/ui";
+import { dataKey, formatInstant, type Phase } from "@openkaldera/wavecharts";
 import clsx from "clsx";
 import { pickerMessages } from "../../../messages";
 import { bandFilter, defaultBands, formatBands, parseBands, type Band } from "../../tools/filterBank";

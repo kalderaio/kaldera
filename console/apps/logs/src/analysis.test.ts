@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logContextParams, logVolumeSchema, type LogLine } from "@kalderaio/sdk";
+import { logContextParams, logVolumeSchema, type LogLine } from "@openkaldera/sdk";
 import {
   contextAround,
   DEFAULT_PREFS,

@@ -1,8 +1,8 @@
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { clsx } from "clsx";
-import { formatDateTime, useLocale } from "@kalderaio/i18n";
-import { useChangeBindings, useIamGroups, useIamUsers, usePlatformPermissions, type Grant } from "@kalderaio/sdk";
-import { Button, Dialog, Field, Input, Select } from "@kalderaio/ui";
+import { formatDateTime, useLocale } from "@openkaldera/i18n";
+import { useChangeBindings, useIamGroups, useIamUsers, usePlatformPermissions, type Grant } from "@openkaldera/sdk";
+import { Button, Dialog, Field, Input, Select } from "@openkaldera/ui";
 import { useAccessLabels } from "./labels";
 import { directBindings, draftPrincipal, shareableRoles, untilInstant, validateShare, type ShareDraft, type ShareErrors } from "./model";
 import { PrincipalMark } from "./PrincipalMark";

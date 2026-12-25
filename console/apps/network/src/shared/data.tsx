@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { useGateways, useStationStatus } from "@kalderaio/sdk";
-import { ErrorState, Loading } from "@kalderaio/ui";
-import { useNetwork, type NetworkDocument } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { useGateways, useStationStatus } from "@openkaldera/sdk";
+import { ErrorState, Loading } from "@openkaldera/ui";
+import { useNetwork, type NetworkDocument } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { linkProbes } from "../linkProbes";
 import type { ProbeMap, StatusMap } from "./model";

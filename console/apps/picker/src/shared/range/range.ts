@@ -3,7 +3,7 @@
  * the volcano's zone ("1 to 28 November", inclusive), kept in the URL (?range=7d, or ?from=2026-11-01&to=2026-11-28)
  * and limited to a page's maximum span.
  */
-import { localParts, zoneOffsetMs } from "@kalderaio/wavecharts";
+import { localParts, zoneOffsetMs } from "@openkaldera/wavecharts";
 
 export type Preset = { id: string; days: number; label: string };
 

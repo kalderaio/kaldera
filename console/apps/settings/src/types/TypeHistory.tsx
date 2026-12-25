@@ -1,6 +1,6 @@
 /** The vocabulary's recent changes: who did what, when. */
-import { formatRelative, useT } from "@kalderaio/app-sdk";
-import { Card, CardHeader } from "@kalderaio/ui";
+import { formatRelative, useT } from "@openkaldera/app-sdk";
+import { Card, CardHeader } from "@openkaldera/ui";
 import { useTypeChanges } from "../api/eventTypes";
 import { settingsMessages } from "../messages";
 

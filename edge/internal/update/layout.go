@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 // Files in DATA_DIR. The trial, trial.starts and guard-rolled-back files are shared with the systemd guard script,

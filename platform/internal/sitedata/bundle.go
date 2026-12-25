@@ -16,7 +16,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 	"gopkg.in/yaml.v3"
 )
 

@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Archive, EyeOff } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { formatNumber, useGateways, useLiveFeeds, usePermissions, useStationStatus } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, Loading, PageHeader, StatusIndicator, Tabs } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { formatNumber, useGateways, useLiveFeeds, usePermissions, useStationStatus } from "@openkaldera/sdk";
+import { EmptyState, ErrorState, Loading, PageHeader, StatusIndicator, Tabs } from "@openkaldera/ui";
 import {
   ChangeHistory,
   Gallery,
@@ -18,8 +18,8 @@ import {
   useNetwork,
   WhoHasAccess,
   type NetworkDocument,
-} from "@kalderaio/registry";
-import { formatDateTime as formatDate } from "@kalderaio/i18n";
+} from "@openkaldera/registry";
+import { formatDateTime as formatDate } from "@openkaldera/i18n";
 import { networkMessages } from "../messages";
 import { linkProbes, type LinkProbe } from "../linkProbes";
 import { SiteCameras } from "./SiteCameras";

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { formatDateTime, formatRelative, useNotify } from "@kalderaio/app-sdk";
-import { Button, ChartStack, EmptyState, ErrorState, Field, ListFilter, Loading, Select, Table, Td, Textarea, textMatches, Th, useNow } from "@kalderaio/ui";
+import { formatDateTime, formatRelative, useNotify } from "@openkaldera/app-sdk";
+import { Button, ChartStack, EmptyState, ErrorState, Field, ListFilter, Loading, Select, Table, Td, Textarea, textMatches, Th, useNow } from "@openkaldera/ui";
 import { useInstruments, useOverview, useReadings, useReviewReading } from "../api/client";
 import { QUALITIES, type Alarm, type Instrument, type Quality, type Reading } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

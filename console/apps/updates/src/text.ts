@@ -1,5 +1,5 @@
-import { formatBytes, formatDateTime, formatRelative } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
+import { formatBytes, formatDateTime, formatRelative } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
 import { updatesMessages } from "./messages";
 
 export const useUpdatesT = () => useT(updatesMessages);

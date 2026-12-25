@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 // Heartbeat is a station's latest report.

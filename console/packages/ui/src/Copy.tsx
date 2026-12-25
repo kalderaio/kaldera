@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, Check, Copy } from "lucide-react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "./messages";
 import { Button, type ButtonVariant } from "./primitives";
 

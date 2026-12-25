@@ -2,8 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { MockApi, setToken } from "@kalderaio/sdk";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { MockApi, setToken } from "@openkaldera/sdk";
 import { resetBroadcastMock } from "../mock";
 import { fromAssistantDraft } from "./assistantDraft";
 import { ComposePage } from "./ComposePage";

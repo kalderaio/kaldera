@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Dialog, FormField, Textarea } from "@kalderaio/ui";
+import { Button, Dialog, FormField, Textarea } from "@openkaldera/ui";
 import { usePT } from "../shared/text";
 
 export function BlockDialog({ onClose, onSubmit }: { onClose: () => void; onSubmit: (reason: string) => void }) {

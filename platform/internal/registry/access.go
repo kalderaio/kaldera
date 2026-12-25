@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 // Caller is what one principal may see, from the authorization model.

@@ -5,10 +5,10 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, CheckCircle2, FilePenLine, Printer, RefreshCw, Send, Trash2, Undo2 } from "lucide-react";
-import { useNotify, useShell } from "@kalderaio/app-sdk";
-import { useRecordVolcano } from "@kalderaio/registry";
-import { AssistantDraftNotice, useAssistantDraft } from "@kalderaio/sdk";
-import { Alert, Badge, Button, buttonClass, Card, CardHeader, ConfirmDialog, ErrorState, FormField, Loading, PageHeader, Textarea, useNow } from "@kalderaio/ui";
+import { useNotify, useShell } from "@openkaldera/app-sdk";
+import { useRecordVolcano } from "@openkaldera/registry";
+import { AssistantDraftNotice, useAssistantDraft } from "@openkaldera/sdk";
+import { Alert, Badge, Button, buttonClass, Card, CardHeader, ConfirmDialog, ErrorState, FormField, Loading, PageHeader, Textarea, useNow } from "@openkaldera/ui";
 import { useCorrectReport, useDeleteReport, useDeliveries, usePosts, useReport, useReportStep, useUpdateReport, type ReportStep } from "../api/hooks";
 import type { Report } from "../api/schemas";
 import { op } from "../shared/paths";

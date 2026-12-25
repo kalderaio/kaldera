@@ -1,7 +1,7 @@
 import { useMemo, useState, type ChangeEvent } from "react";
 import { clsx } from "clsx";
 import { Plus, Puzzle } from "lucide-react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
 import {
   ApiError,
   usePlatformPermissions,
@@ -11,9 +11,9 @@ import {
   useSetAppEnabled,
   useUpdateApp,
   type IamApp,
-} from "@kalderaio/sdk";
-import { describeResource } from "@kalderaio/registry";
-import { Alert, Badge, Button, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, Field, KeyValuePairs, Loading, Textarea } from "@kalderaio/ui";
+} from "@openkaldera/sdk";
+import { describeResource } from "@openkaldera/registry";
+import { Alert, Badge, Button, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, Field, KeyValuePairs, Loading, Textarea } from "@openkaldera/ui";
 import { approvable, permissionDiff, readManifest, reviewPermissions, type ManifestDraft, type ReviewedPermission } from "./appManifest";
 import { accessMessages } from "./messages";
 import { usePermissionText } from "./permissionText";

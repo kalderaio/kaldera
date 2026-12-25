@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import { CheckCircle2, Crosshair } from "lucide-react";
 import { Link } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
-import { EmptyState, ErrorState, IconButton, Loading, PanelSection } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { EmptyState, ErrorState, IconButton, Loading, PanelSection } from "@openkaldera/ui";
 import { useAlertRules, useAlerts, type Alert, type RuleStatus } from "../../../api";
 import { SEVERITY_STYLE, formatMeasure, formatWindow, severityOf } from "../../../alerts/format";
 import { pickerMessages } from "../../../messages";

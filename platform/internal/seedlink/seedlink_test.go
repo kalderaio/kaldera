@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 var t0 = time.Date(2026, 11, 20, 0, 0, 0, 0, time.UTC) // in the past, so time windows are closed

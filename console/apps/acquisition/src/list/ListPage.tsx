@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { acquisitionStateLabel, methodLabel, outputLabel, protocolLabel } from "@kalderaio/registry";
-import { Container, EmptyState, PageHeader, Pager, Table, Td, Th, usePaged } from "@kalderaio/ui";
+import { acquisitionStateLabel, methodLabel, outputLabel, protocolLabel } from "@openkaldera/registry";
+import { Container, EmptyState, PageHeader, Pager, Table, Td, Th, usePaged } from "@openkaldera/ui";
 import { healthOf, HEALTH_ORDER, isRetired } from "../model";
 import { WithAcquisitions, type AcquisitionData } from "../shared/data";
 import { HealthBadge } from "../shared/HealthBadge";

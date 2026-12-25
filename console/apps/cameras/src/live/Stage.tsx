@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Camera, ChevronLeft, ChevronRight, Images, Loader2, Maximize, Minimize, PictureInPicture2, Play, Radio, RotateCcw, ShieldOff, Square, VideoOff } from "lucide-react";
-import { downloadSegment, useMediaNear, type LiveTransport, type MediaStream, type Segment } from "@kalderaio/sdk";
-import { ageText, Button, buttonClass, IconButton, StatusBadge } from "@kalderaio/ui";
+import { downloadSegment, useMediaNear, type LiveTransport, type MediaStream, type Segment } from "@openkaldera/sdk";
+import { ageText, Button, buttonClass, IconButton, StatusBadge } from "@openkaldera/ui";
 import { camStatus, type Cam } from "../cams";
 import { cameraName, isStill } from "../model";
 import { useFullscreen, useOnScreen } from "../shared/hooks";

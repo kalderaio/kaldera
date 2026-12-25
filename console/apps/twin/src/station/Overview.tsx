@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router";
-import { useDesiredState, useStationStatus } from "@kalderaio/sdk";
-import type { NetworkDocument } from "@kalderaio/registry";
-import { Badge, Card, CardHeader, EmptyState, PipelineStrip, Table, Td, Th } from "@kalderaio/ui";
+import { useDesiredState, useStationStatus } from "@openkaldera/sdk";
+import type { NetworkDocument } from "@openkaldera/registry";
+import { Badge, Card, CardHeader, EmptyState, PipelineStrip, Table, Td, Th } from "@openkaldera/ui";
 import type { NodeState, Reported, TwinGraph } from "../api/schemas";
 import { FRESH, conditionText, nodeLabel, useTT } from "../shared/condition";
 import { useBase } from "../shared/links";

@@ -2,9 +2,9 @@ import { useEffect, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { RefreshCw } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { usePlatformPermissions, useServiceHealth } from "@kalderaio/sdk";
-import { Button, Container, PageHeader, Pipeline, Sparkline, StatusBadge, StatusGlyph, Table, Td, Th, Verdict } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { usePlatformPermissions, useServiceHealth } from "@openkaldera/sdk";
+import { Button, Container, PageHeader, Pipeline, Sparkline, StatusBadge, StatusGlyph, Table, Td, Th, Verdict } from "@openkaldera/ui";
 import { servicesMessages } from "./messages";
 import { appendLatency, DATA_PATH, downstream, GROUPS, linkState, probeState, type GroupKey, type LatencySample } from "./model";
 

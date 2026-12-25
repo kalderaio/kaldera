@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/uplink"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/uplink"
 )
 
 type upload struct {

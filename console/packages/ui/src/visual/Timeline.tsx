@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { freshnessLabel, shortDuration, type Freshness } from "../freshness";
 import { uiMessages } from "../messages";
 import { FRESHNESS_COLOR } from "./status";

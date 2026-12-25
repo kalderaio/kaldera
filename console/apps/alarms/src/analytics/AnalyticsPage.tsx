@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Activity, Gauge, Timer, Waves } from "lucide-react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
-import { BarList, ErrorState, Loading, StatTile, Tabs } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { BarList, ErrorState, Loading, StatTile, Tabs } from "@openkaldera/ui";
 import { useAnalytics } from "../api/client";
 import { SEVERITIES, type Analytics } from "../api/schemas";
 import { AlarmsFrame, useAT } from "../shared/frame";

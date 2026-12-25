@@ -3,7 +3,7 @@
  * plume height, avalanches, incandescence, rain, flow detections and aviation notices), each with its summary.
  */
 import type { ReactNode } from "react";
-import { LEVEL_META } from "@kalderaio/app-assessment/levels";
+import { LEVEL_META } from "@openkaldera/app-assessment/levels";
 import type { Snapshot } from "../api/schemas";
 import { fmt, useOT, type OT } from "../text";
 import { useWidth } from "./useWidth";

@@ -3,8 +3,8 @@ package agent
 import (
 	"testing"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/driver"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/driver"
 )
 
 func frame(ch string, seq uint64) driver.Frame {

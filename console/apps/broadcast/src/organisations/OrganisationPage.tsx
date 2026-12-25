@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Pencil, Trash2, UserPlus, Users } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, Container, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, ConfirmDialog, Container, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { useContacts, useDeleteOrganisation, useOrganisations } from "../api/hooks";
 import { ContactForm } from "../contacts/ContactForm";
 import { ReachIcons, ReachStrip } from "../contacts/consent";

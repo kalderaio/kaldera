@@ -1,7 +1,7 @@
 /** The picker's analysis tools: an analyst's magnitude and focal mechanism saved to the catalogue, and similar events from the similarity service. */
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { send } from "./events";
 import type { CatalogEvent } from "./schemas";

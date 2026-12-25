@@ -1,7 +1,7 @@
 /** The volcano the pages show (chosen in the top bar), and who the user is and may do. */
-import { useChosenVolcano } from "@kalderaio/registry";
-import { useCurrentApp, useShell } from "@kalderaio/app-sdk";
-import { resourceName, usePermissions } from "@kalderaio/sdk";
+import { useChosenVolcano } from "@openkaldera/registry";
+import { useCurrentApp, useShell } from "@openkaldera/app-sdk";
+import { resourceName, usePermissions } from "@openkaldera/sdk";
 import { useVolcanoes } from "../api/assessments";
 import { ASSESSMENT_PERMISSIONS, rightsOf } from "./format";
 

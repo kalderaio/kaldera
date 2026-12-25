@@ -88,7 +88,7 @@ info:
     stations late or stopped, the window's latest four events and a preferred model chosen in the window. The window
     must span at least 30 days.
 
-    Every resource carries its full name, such as //deformation.kaldera.io/stations/ST01. Routes marked
+    Every resource carries its full name, such as //deformation.openkaldera.org/stations/ST01. Routes marked
     x-permission need that permission on the platform. The actor of every change (created_by, recorded_by) is the
     caller.
 
@@ -120,7 +120,7 @@ components:
       properties: { error: { type: string } }
     ResourceName:
       type: string
-      description: Full resource name, //deformation.kaldera.io/...
+      description: Full resource name, //deformation.openkaldera.org/...
     Numbers: { type: array, items: { type: number } }
     Times: { type: array, items: { type: string, format: date-time } }
     Processing:

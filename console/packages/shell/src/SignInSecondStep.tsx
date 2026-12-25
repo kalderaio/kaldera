@@ -14,9 +14,9 @@ import {
   totpOptions,
   webauthnSupported,
   type TotpOptions,
-} from "@kalderaio/sdk";
-import { useT } from "@kalderaio/i18n";
-import { Button, Loading } from "@kalderaio/ui";
+} from "@openkaldera/sdk";
+import { useT } from "@openkaldera/i18n";
+import { Button, Loading } from "@openkaldera/ui";
 import { ticketGone, type SignInEvent, type SignInState } from "./signInFlow";
 
 type Step = Extract<SignInState, { step: "verify" | "enrol" | "codes" }>;

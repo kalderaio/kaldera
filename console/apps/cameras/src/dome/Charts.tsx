@@ -1,5 +1,5 @@
-import { formatDateTime, formatNumber } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
 import type { Counts, Profile } from "./api";
 import { domeMessages } from "./messages";
 import { ticks } from "./model";

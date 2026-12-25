@@ -3,8 +3,8 @@
  * official terms and are shown in both languages; the English gloss follows them. Colours follow the public
  * convention (green, yellow, orange, red); the label colour is chosen for contrast on each.
  */
-import { ALERT_LEVELS } from "@kalderaio/registry/volcanoes";
-import { contrastRatio } from "@kalderaio/ui";
+import { ALERT_LEVELS } from "@openkaldera/registry/volcanoes";
+import { contrastRatio } from "@openkaldera/ui";
 import type { Level } from "../api/schemas";
 
 export type LevelMeta = { level: Level; rank: 1 | 2 | 3 | 4; numeral: string; name: string; gloss: "glossNormal" | "glossWaspada" | "glossSiaga" | "glossAwas"; color: string; soft: string };

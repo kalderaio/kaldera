@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { BellRing, Repeat } from "lucide-react";
-import { formatRelative } from "@kalderaio/app-sdk";
+import { formatRelative } from "@openkaldera/app-sdk";
 import type { Alarm } from "../api/schemas";
 import { useAT } from "./frame";
 import { fmtDuration, Person, SEV, SeverityBadge, sourceLabel, StateBadge, subjectText, usePeople } from "./ui";

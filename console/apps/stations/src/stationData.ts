@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { useHealth, useQc, useStationStatus, type StationRow } from "@kalderaio/sdk";
-import { useNetwork } from "@kalderaio/registry";
-import { useNow } from "@kalderaio/ui";
+import { useHealth, useQc, useStationStatus, type StationRow } from "@openkaldera/sdk";
+import { useNetwork } from "@openkaldera/registry";
+import { useNow } from "@openkaldera/ui";
 import { appendSample, stationViews, type Sample, type StationView } from "./model";
 
 // ---- agent history for the session (heartbeat state and backlog per poll) --------------------------

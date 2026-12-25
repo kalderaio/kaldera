@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, EyeOff, Plus, Radio, Tent, Waypoints } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { formatNumber, usePlatformPermissions } from "@kalderaio/sdk";
-import { Button, buttonClass, Container, Donut, GeoMap, PageHeader, StatTile, type MapLink, type MapPoint, type Tone } from "@kalderaio/ui";
-import { dependents, hasGeo, SiteDialog, siteLabel, type NetworkDocument } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { formatNumber, usePlatformPermissions } from "@openkaldera/sdk";
+import { Button, buttonClass, Container, Donut, GeoMap, PageHeader, StatTile, type MapLink, type MapPoint, type Tone } from "@openkaldera/ui";
+import { dependents, hasGeo, SiteDialog, siteLabel, type NetworkDocument } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { probeText } from "../probeText";
 import { WithNetwork, type NetworkData } from "../shared/data";

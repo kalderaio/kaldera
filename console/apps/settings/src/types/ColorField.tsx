@@ -1,8 +1,8 @@
 /** A type's colour and how well white and dark labels read on it (WCAG AA), so a poor colour is caught before saving. */
 import clsx from "clsx";
 import { CircleAlert, CircleCheck } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { inputClass } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { inputClass } from "@openkaldera/ui";
 import { settingsMessages } from "../messages";
 import { AA, labelContrast } from "../shared/contrast";
 

@@ -11,7 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/kalderaio/kaldera/platform/internal/live"
+	"github.com/openkaldera/kaldera/platform/internal/live"
 )
 
 func TestMemoryStore(t *testing.T) { storeContract(t, NewMemory()) }

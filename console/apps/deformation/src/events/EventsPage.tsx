@@ -4,8 +4,8 @@
  */
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Loading, Select, Table, Td, Th } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Loading, Select, Table, Td, Th } from "@openkaldera/ui";
 import { useDeleteEvent, useEvents } from "../api/client";
 import { EVENT_KINDS, type DeformationEvent, type EventKind } from "../api/schemas";
 import { timeTicks } from "../model/ticks";

@@ -1,10 +1,10 @@
-<!-- Translated from ../../console/design.md version c22b693d9c30 -->
+<!-- Translated from ../../console/design.md version 2754e3be2536 -->
 
 # Aturan desain
 
 ## Sistem desain
 
-`@kalderaio/ui`: bilah atas gelap, kanvas terang, panel putih bersudut lembut, tindakan utama berwarna biru. Inter
+`@openkaldera/ui`: bilah atas gelap, kanvas terang, panel putih bersudut lembut, tindakan utama berwarna biru. Inter
 (variabel) adalah huruf untuk teks dan JetBrains Mono huruf untuk kode. Teks isi berukuran 14px; tidak ada teks di bawah
 12px (diuji). Warnanya berasal dari lambang kaldera (`console/public/kaldera-mark.svg`): warna aksennya adalah indigo
 dari lambang itu (`#3B5BDB`, periwinkle `#8FA3FF` di tema gelap), dan warna suksesnya adalah teal dari lambang yang

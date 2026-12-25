@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router";
 import { AppWindow, Cpu, Package, type LucideIcon } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { PageHeader } from "@openkaldera/ui";
 import { useBase } from "../content/useContent";
 import { parseMarkdown, summarise } from "../markdown/parse";
 import { messages, type MessageKey } from "../messages";

@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 __all__ = ["PLATFORM", "Authorizer", "Caller", "Denied", "Fetch", "claims"]
 
-PLATFORM = "//iam.kaldera.io/platform"
+PLATFORM = "//iam.openkaldera.org/platform"
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
 )
 
 // Store keeps segments in ClickHouse (qc_psd): one row per channel and hour, the curve as tenths of a dB from its

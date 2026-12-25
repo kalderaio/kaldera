@@ -1,7 +1,7 @@
 /** Gateway states from the device service's reports. Rates come from differences between polls: there is no history API. */
-import type { GatewayLink } from "@kalderaio/sdk";
-import { parseSid, SEISMIC_INSTRUMENTS, type GatewayReport, type GatewayStatus } from "@kalderaio/sdk";
-import { ageSeconds, classify, gatewayStreamFreshness, worst, type Freshness } from "@kalderaio/ui";
+import type { GatewayLink } from "@openkaldera/sdk";
+import { parseSid, SEISMIC_INSTRUMENTS, type GatewayReport, type GatewayStatus } from "@openkaldera/sdk";
+import { ageSeconds, classify, gatewayStreamFreshness, worst, type Freshness } from "@openkaldera/ui";
 
 export type Condition = GatewayStatus["conditions"][number];
 
@@ -256,9 +256,9 @@ export function coverage(reports: GatewayReport[], now: number): Coverage {
   };
 }
 
-// ---- rates from polls: shared with the situation board, in @kalderaio/sdk (rates.ts) -----------------
+// ---- rates from polls: shared with the situation board, in @openkaldera/sdk (rates.ts) -----------------
 
-export { appendPoll, rates, RATE_WINDOW_MS, sawRestart, type Poll } from "@kalderaio/sdk";
+export { appendPoll, rates, RATE_WINDOW_MS, sawRestart, type Poll } from "@openkaldera/sdk";
 
 // ---- counters, explained ---------------------------------------------------------------------------
 

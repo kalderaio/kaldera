@@ -11,11 +11,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/archive"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/archive"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // Limits protect the service from requests that would read the whole archive.

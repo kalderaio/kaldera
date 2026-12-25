@@ -12,8 +12,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/driver"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/driver"
 )
 
 // Channel is one simulated measurement.

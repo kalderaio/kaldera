@@ -39,7 +39,7 @@ def test_arrays_windows_and_detections(served: Served) -> None:
         {"id": "testvolcano", "display_name": "Test volcano", "vent": {"lon": 100.446, "lat": -7.541}}
     ]
     a = body["arrays"][0]
-    assert a["name"] == "//infrasound.kaldera.io/arrays/IS-A" and a["label"] == "South-west array"
+    assert a["name"] == "//infrasound.openkaldera.org/arrays/IS-A" and a["label"] == "South-west array"
     assert len(a["elements"]) == 5 and a["elements"][0]["sid"] == "XX.IS01..BDF" and 200 < a["aperture_m"] < 400
     assert 30 < a["vent"]["azimuth_deg"] < 60 and a["seismic"] == "XX.ST01..HHZ" and a["error"] == ""
     assert a["counts_24h"] == {"explosion": 1, "degassing": 1} and a["last_detection"]["kind"] == "degassing"
@@ -54,7 +54,7 @@ def test_arrays_windows_and_detections(served: Served) -> None:
     s, d = c.call("GET", f"/v1/detections?{Q}")
     assert s == 200 and [x["kind"] for x in d["detections"]] == ["degassing", "explosion"]
     ex = d["detections"][1]
-    assert ex["name"] == f"//infrasound.kaldera.io/detections/{ex['id']}" and ex["reduced_pa"] > 5 and ex["asr"]
+    assert ex["name"] == f"//infrasound.openkaldera.org/detections/{ex['id']}" and ex["reduced_pa"] > 5 and ex["asr"]
     assert c.call("GET", f"/v1/detections?{Q}&kind=explosion")[1]["detections"] == [ex]
     assert c.call("GET", f"/v1/detections?{Q}&kind=lava")[0] == 400
     assert c.call("GET", f"/v1/detections/{ex['id']}") == (200, ex)
@@ -66,7 +66,7 @@ def test_alarms(served: Served) -> None:
     assert s == 200 and len(body["alarms"]) == 1
     a = body["alarms"][0]
     assert a["id"] == "testvolcano.explosion" and a["level"] == "watch" and a["count"] == 1
-    assert a["name"] == "//infrasound.kaldera.io/alarms/testvolcano.explosion" and "array IS-A" in a["detail"]
+    assert a["name"] == "//infrasound.openkaldera.org/alarms/testvolcano.explosion" and "array IS-A" in a["detail"]
     assert served.client.call("GET", "/v1/alarms?volcano=other")[1] == {"alarms": []}
 
 
@@ -75,7 +75,11 @@ def test_cameras_profiles_counts(served: Served) -> None:
     s, body = c.call("GET", "/v1/cameras")
     assert s == 200 and [x["sid"] for x in body["cameras"]] == [SID_V]
     cam = body["cameras"][0]
-    assert cam["name"] == f"//infrasound.kaldera.io/cameras/{SID_V}" and cam["version"] == 1 and cam["sky"] == "bright"
+    assert (
+        cam["name"] == f"//infrasound.openkaldera.org/cameras/{SID_V}"
+        and cam["version"] == 1
+        and cam["sky"] == "bright"
+    )
     assert cam["latest_profile"]["height_m"] > 0 and cam["processed_to"]
     assert [(x["sid"], x["configured"]) for x in body["streams"]] == [(SID_V, True), (SID_T, False)]
     s, p = c.call("GET", f"/v1/cameras/{CAM}/profiles?{Q}&points=2")

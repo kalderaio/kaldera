@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { format } from "@kalderaio/app-sdk";
-import type { SeriesColumns, StreamInfo } from "@kalderaio/sdk";
+import { format } from "@openkaldera/app-sdk";
+import type { SeriesColumns, StreamInfo } from "@openkaldera/sdk";
 import { rsamMessages } from "./messages";
 import {
   bandEdges,

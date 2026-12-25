@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef } from "react";
-import { fetchNewerLogLines, type LogFilters, type LogLine } from "@kalderaio/sdk";
+import { fetchNewerLogLines, type LogFilters, type LogLine } from "@openkaldera/sdk";
 import { TAIL_START, tailReducer, tailStart } from "./analysis";
 
 export const TAIL_MS = 3000;

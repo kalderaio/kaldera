@@ -1,4 +1,4 @@
-import { formatDateTime, formatNumber, formatRelative, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber, formatRelative, useT } from "@openkaldera/app-sdk";
 import { plannerMessages } from "../messages";
 import { daysBetween, parseDay, type Day } from "../model/dates";
 

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
 )
 
 // fakeLedgerCH is a ClickHouse HTTP endpoint that records every statement and reports the migrations in its ledger.

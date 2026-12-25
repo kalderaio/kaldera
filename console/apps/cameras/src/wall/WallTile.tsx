@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { Link } from "react-router";
 import { Film, Lock, Maximize2, MonitorPlay, MoreVertical, Play, Plus, VideoOff } from "lucide-react";
-import { preconnectLive, type LiveTransport, type MediaStream } from "@kalderaio/sdk";
-import { ageText, Select, StatusGlyph } from "@kalderaio/ui";
+import { preconnectLive, type LiveTransport, type MediaStream } from "@openkaldera/sdk";
+import { ageText, Select, StatusGlyph } from "@openkaldera/ui";
 import { camStatus, type Cam } from "../cams";
 import { liveHref } from "../links";
 import { isStill } from "../model";

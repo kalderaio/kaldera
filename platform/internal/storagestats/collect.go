@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
 )
 
 // Collector measures every configured store. A store that is not configured is still listed, so the console can

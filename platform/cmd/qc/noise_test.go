@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/ppsd"
-	"github.com/kalderaio/kaldera/platform/internal/qc"
+	"github.com/openkaldera/kaldera/platform/internal/ppsd"
+	"github.com/openkaldera/kaldera/platform/internal/qc"
 )
 
 type psdSink struct{ rows []ppsd.Segment }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { intlTag } from "@kalderaio/i18n";
+import { intlTag } from "@openkaldera/i18n";
 
 /** Plot insets shared by the spectrogram and the trends, so their time axes line up. */
 export const PLOT_LEFT = 64;

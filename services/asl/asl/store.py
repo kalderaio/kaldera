@@ -353,7 +353,7 @@ class PgStore(PgPool):
         with self._conn() as c:
             c.execute(
                 "INSERT INTO audit (actor, action, resource, detail) VALUES (%s, %s, %s, %s)",
-                (actor, action, "//asl.kaldera.io/" + resource, detail),
+                (actor, action, "//asl.openkaldera.org/" + resource, detail),
             )
 
 

@@ -25,9 +25,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/server"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
-	"github.com/kalderaio/kaldera/shared/devicetls"
+	"github.com/openkaldera/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/shared/devicetls"
 )
 
 // Token is one authenticated credential.

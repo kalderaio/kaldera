@@ -1,5 +1,5 @@
 import { useState, type PointerEvent, type ReactNode } from "react";
-import { mediaUrl, useMediaObjectUrl } from "@kalderaio/sdk";
+import { mediaUrl, useMediaObjectUrl } from "@openkaldera/sdk";
 import { FRAME_ROI, type Roi, type Sample } from "../api/schemas";
 import { useTT } from "../shared/frame";
 import { degC, metricOf, roiName, roiState, STATE_COLOR } from "../shared/ui";

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { FileText, Plus } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { formatDateTime } from "@kalderaio/sdk";
-import { Button, Container, EmptyState, Table, Td, Th } from "@kalderaio/ui";
-import { DatasetDialog, type NetworkDocument } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { formatDateTime } from "@openkaldera/sdk";
+import { Button, Container, EmptyState, Table, Td, Th } from "@openkaldera/ui";
+import { DatasetDialog, type NetworkDocument } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 
 export function SiteSurveysTab({ doc, siteId, recordReason }: { doc: NetworkDocument; siteId: string; recordReason: string | undefined }) {

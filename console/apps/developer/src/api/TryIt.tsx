@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
 import { clsx } from "clsx";
 import { Play, ShieldAlert, Terminal } from "lucide-react";
-import { formatBytes, formatNumber, useT } from "@kalderaio/app-sdk";
-import { Button, ErrorState, Input, Select } from "@kalderaio/ui";
+import { formatBytes, formatNumber, useT } from "@openkaldera/app-sdk";
+import { Button, ErrorState, Input, Select } from "@openkaldera/ui";
 import { Code } from "../markdown/Markdown";
 import { messages } from "../messages";
 import { baseFor, deref, exampleOf, type JsonObject, type Operation, type Param, type Service } from "./openapi";

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 // collectionArea is an area made of records a service keeps one by one.

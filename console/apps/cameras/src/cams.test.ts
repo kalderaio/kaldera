@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LiveFeed, MediaStream } from "@kalderaio/sdk";
+import type { LiveFeed, MediaStream } from "@openkaldera/sdk";
 import { camerasOf, camStatus, feedKey, groupByPlace, liveFor, recordedFor, stepCamera, stillFor } from "./cams";
 import { camFromSids, galleryHref, liveHref, momentHref } from "./links";
 

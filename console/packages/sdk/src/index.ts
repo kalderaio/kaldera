@@ -1,4 +1,4 @@
-// @kalderaio/sdk: typed client for the platform services. Every response is validated against a schema.
+// @openkaldera/sdk: typed client for the platform services. Every response is validated against a schema.
 // Calls go through the console's path prefixes (/api/<service>), so the browser needs no CORS and holds one token.
 export * from "./api";
 export * from "./session";

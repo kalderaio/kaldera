@@ -1,6 +1,6 @@
 /** Storage: when a store is filling up, how long it has left, and the page's headline. */
-import type { Storage, Store } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import type { Storage, Store } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 
 /** Free space below these fractions of the disk is late, then stopped. */
 export const LOW_FREE = 0.2;

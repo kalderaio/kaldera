@@ -25,14 +25,14 @@ One npm workspace. The host in `src/` only composes the shell with this deployme
 console/
   src/                    the host: main.tsx, apps.ts (first-party app list), config.ts (region, projects)
   packages/
-    ui/        @kalderaio/ui        design system: layout, primitives, tables, forms, feedback, charts, map, diagrams
-    i18n/      @kalderaio/i18n      message catalogues, formatting by language, the hard-coded-text check
-    sdk/       @kalderaio/sdk       typed platform client: requests, session, schemas, React Query hooks
-    registry/  @kalderaio/registry  registry domain kit: network document, write API, record dialogs, live player
-    app-sdk/   @kalderaio/app-sdk   the app contract: defineApp, shell hooks, manifests, scopes, iframe bridge
-    shell/     @kalderaio/shell     the frame: top bar, Services menu, routing, error isolation, sign-in, help
-    wavecharts/ @kalderaio/wavecharts helicorder and seismogram charts for analysis
-  apps/<id>/   @kalderaio/app-<id>  one package per first-party app
+    ui/        @openkaldera/ui        design system: layout, primitives, tables, forms, feedback, charts, map, diagrams
+    i18n/      @openkaldera/i18n      message catalogues, formatting by language, the hard-coded-text check
+    sdk/       @openkaldera/sdk       typed platform client: requests, session, schemas, React Query hooks
+    registry/  @openkaldera/registry  registry domain kit: network document, write API, record dialogs, live player
+    app-sdk/   @openkaldera/app-sdk   the app contract: defineApp, shell hooks, manifests, scopes, iframe bridge
+    shell/     @openkaldera/shell     the frame: top bar, Services menu, routing, error isolation, sign-in, help
+    wavecharts/ @openkaldera/wavecharts helicorder and seismogram charts for analysis
+  apps/<id>/   @openkaldera/app-<id>  one package per first-party app
   dev-apps/                         example third-party apps, served at /dev-apps/ by the dev server only
 ```
 

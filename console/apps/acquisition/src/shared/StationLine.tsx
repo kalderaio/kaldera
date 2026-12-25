@@ -1,5 +1,5 @@
-import { formatRelative } from "@kalderaio/i18n";
-import { StatusGlyph, type Freshness } from "@kalderaio/ui";
+import { formatRelative } from "@openkaldera/i18n";
+import { StatusGlyph, type Freshness } from "@openkaldera/ui";
 import type { Live } from "../model";
 import { useAcquisitionT } from "../text";
 

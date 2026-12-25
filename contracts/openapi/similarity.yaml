@@ -94,7 +94,7 @@ components:
       type: object
       required: [name, id, volcano, size]
       properties:
-        name: { type: string, examples: ["//similarity.kaldera.io/families/fam-1"] }
+        name: { type: string, examples: ["//similarity.openkaldera.org/families/fam-1"] }
         id: { type: string }
         volcano: { type: string }
         label: { type: string }
@@ -137,7 +137,7 @@ components:
       type: object
       required: [name, id, volcano, label, active]
       properties:
-        name: { type: string, examples: ["//similarity.kaldera.io/templates/tpl-1"] }
+        name: { type: string, examples: ["//similarity.openkaldera.org/templates/tpl-1"] }
         id: { type: string }
         volcano: { type: string }
         label: { type: string }
@@ -218,7 +218,7 @@ components:
       type: object
       required: [name, id, volcano_id, family_id, kind, level]
       properties:
-        name: { type: string, examples: ["//similarity.kaldera.io/alarms/volcano1.fam-1"] }
+        name: { type: string, examples: ["//similarity.openkaldera.org/alarms/volcano1.fam-1"] }
         id: { type: string }
         volcano_id: { type: string }
         family_id: { type: string }

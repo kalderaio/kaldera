@@ -1,6 +1,6 @@
-import { formatNumber } from "@kalderaio/app-sdk";
-import { useQc, useSohHistory } from "@kalderaio/sdk";
-import { BatteryGlyph, Card, CardHeader, EmptyState, Loading, MassPositionBars, Sparkline } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/app-sdk";
+import { useQc, useSohHistory } from "@openkaldera/sdk";
+import { BatteryGlyph, Card, CardHeader, EmptyState, Loading, MassPositionBars, Sparkline } from "@openkaldera/ui";
 import { useForecasts } from "../api/client";
 import type { NodeState } from "../api/schemas";
 import { useTT } from "../shared/condition";

@@ -2,7 +2,7 @@
  * "Try it": a read-only call made with the person's own sign-in, through the console's proxy (or an app's preview
  * model, as every app's calls are). Only GET is ever sent; anything else is shown as a command to run elsewhere.
  */
-import { getToken, mockFor } from "@kalderaio/sdk";
+import { getToken, mockFor } from "@openkaldera/sdk";
 import type { Param } from "./openapi";
 
 export const canSend = (method: string) => method.toUpperCase() === "GET";

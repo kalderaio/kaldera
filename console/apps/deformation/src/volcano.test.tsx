@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setLocale } from "@kalderaio/i18n";
-import { setToken } from "@kalderaio/sdk";
+import { setLocale } from "@openkaldera/i18n";
+import { setToken } from "@openkaldera/sdk";
 import { HasNetwork } from "./shared/HasNetwork";
 import { useWorkspace } from "./shared/useWorkspace";
 
 const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "Content-Type": "application/json" } });
-const station = (code: string, role: string) => ({ name: `//deformation.kaldera.io/stations/${code}`, code, role, lon: 100, lat: -7, height_m: 1000, receiver: "", antenna: "", first_epoch: "2026-01-01T00:00:00Z", last_epoch: null, state: "reporting" });
+const station = (code: string, role: string) => ({ name: `//deformation.openkaldera.org/stations/${code}`, code, role, lon: 100, lat: -7, height_m: 1000, receiver: "", antenna: "", first_epoch: "2026-01-01T00:00:00Z", last_epoch: null, state: "reporting" });
 
 function stub(volcanoes: string[]) {
   const asked: string[] = [];

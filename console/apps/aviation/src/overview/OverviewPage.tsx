@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { AlarmClock, CheckCircle2, FilePen, MailWarning, Plus, ShieldCheck } from "lucide-react";
-import { buttonClass, Card, Container, EmptyState, ErrorState, Loading, PageHeader, StatTile, useNow } from "@kalderaio/ui";
+import { buttonClass, Card, Container, EmptyState, ErrorState, Loading, PageHeader, StatTile, useNow } from "@openkaldera/ui";
 import { useNotices, useObservations, useVolcanoStates } from "../api/hooks";
 import { useAlertLevels, useRegistryVolcanoes, type PublicLevel, type RegistryVolcano } from "../api/platform";
 import type { Notice, VolcanoState } from "../api/schemas";

@@ -23,7 +23,7 @@ READ = "similarity.families.read"
 UPDATE = "similarity.families.update"
 TEMPLATES = "similarity.templates.update"
 RETRACT = "similarity.detections.retract"
-BASE = "//similarity.kaldera.io/"
+BASE = "//similarity.openkaldera.org/"
 MAX_RUN_DAYS = 31
 BINS = {"hour": 3600, "day": 86400, "week": 7 * 86400}
 RETRACT_STALE = timedelta(minutes=10)
@@ -128,7 +128,7 @@ class Api(Routes):
         """A processed event in the API's form."""
         return {
             "id": e.id,
-            "name": f"//events.kaldera.io/catalogues/main/events/{e.id}",
+            "name": f"//events.openkaldera.org/catalogues/main/events/{e.id}",
             "time": iso(e.time),
             "duration_s": e.duration_s,
             "type": e.type,

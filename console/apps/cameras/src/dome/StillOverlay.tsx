@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { formatNumber } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
 import type { Baseline, CameraBody, Profile } from "./api";
 import { domeMessages } from "./messages";
 import { ageOpacity, keyStep, moveBaseline, moveRect, outline, rectFromDrag, resizeRect, type BaseHandle } from "./model";

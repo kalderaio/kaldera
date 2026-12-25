@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Radio } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { stationsMessages } from "./messages";
 
 const StationDetail = lazy(() => import("./StationDetail").then((m) => ({ default: m.StationDetail })));

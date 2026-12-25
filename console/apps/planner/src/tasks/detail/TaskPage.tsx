@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useParams } from "react-router";
 import { BellOff, BellPlus, BookmarkPlus, Pencil, Trash2 } from "lucide-react";
-import { useAppNavigate, useNotify } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, Loading } from "@kalderaio/ui";
+import { useAppNavigate, useNotify } from "@openkaldera/app-sdk";
+import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, Loading } from "@openkaldera/ui";
 import { useCreateTaskTemplate, useDeleteTask, usePatchTask, useTask, useTasks } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { PlannerPage } from "../../shared/Frame";

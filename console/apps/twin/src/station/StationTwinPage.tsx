@@ -5,8 +5,8 @@
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ExternalLink } from "lucide-react";
-import { useNetwork } from "@kalderaio/registry";
-import { buttonClass, EmptyState, ErrorState, Loading, Tabs, tabId, Verdict } from "@kalderaio/ui";
+import { useNetwork } from "@openkaldera/registry";
+import { buttonClass, EmptyState, ErrorState, Loading, Tabs, tabId, Verdict } from "@openkaldera/ui";
 import { useGraph, useSnapshot, useTimeline } from "../api/client";
 import type { NodeState } from "../api/schemas";
 import { TimeSlider, useAsOf } from "../shared/AsOf";

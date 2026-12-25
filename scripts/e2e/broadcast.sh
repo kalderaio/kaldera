@@ -102,7 +102,7 @@ G=$(json 'd["id"]'); GROUPS_MADE+=("$G")
 call "$ADMIN" POST /contacts "{\"display_name\":\"E2E Ayu $RUN\",\"organisation_id\":\"org-village1\",\"phones\":[{\"label\":\"mobile\",\"number\":\"0812-0009-$N\"}],\"emails\":[{\"label\":\"work\",\"address\":\"E2E.Ayu.$RUN@Example.org\"}],\"groups\":[\"$G\"],\"consent\":{\"sms\":{\"status\":\"opted_in\",\"source\":\"written\"}},\"updated_by\":\"someone@else.example\"}"
 expect 201 "contact"
 C1=$(json 'd["id"]'); CONTACTS+=("$C1")
-[[ $(json 'd["updated_by"]') == admin@kaldera.local && $(json 'd["name"]') == "//broadcast.kaldera.io/contacts/$C1" ]] || fail "author or name"
+[[ $(json 'd["updated_by"]') == admin@kaldera.local && $(json 'd["name"]') == "//broadcast.openkaldera.org/contacts/$C1" ]] || fail "author or name"
 [[ $(json 'd["phones"][0]["number"]') == "+628120009$N" && $(json 'd["emails"][0]["address"]') == "e2e.ayu.$RUN@example.org" ]] || fail "normalised addresses"
 pass "an admin adds a contact: addresses normalised, the author is the token's person, the contact is named"
 call "$ADMIN" POST /contacts '{"display_name":"x","phones":[{"number":"12"}]}'; expect 422 "bad phone"

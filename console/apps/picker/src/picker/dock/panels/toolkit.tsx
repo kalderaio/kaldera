@@ -1,7 +1,7 @@
 /** Shared pieces of the analysis panels: an empty state, figures, a mini trace and loading windows into the worker. */
 import { useEffect, useState, type ReactNode } from "react";
 import clsx from "clsx";
-import { dataKey, FINAL_AFTER_MS, type WaveClient } from "@kalderaio/wavecharts";
+import { dataKey, FINAL_AFTER_MS, type WaveClient } from "@openkaldera/wavecharts";
 
 export function PanelNote({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
   return (

@@ -1,7 +1,7 @@
 import { lazy, type ReactNode } from "react";
 import { Mountain } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
-import { PerVolcano as PerVolcanoState } from "@kalderaio/registry/volcanoes";
+import { defineApp } from "@openkaldera/app-sdk";
+import { PerVolcano as PerVolcanoState } from "@openkaldera/registry/volcanoes";
 import { deformationMessages } from "./messages";
 import "./deformation.css";
 

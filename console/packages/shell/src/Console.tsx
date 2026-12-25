@@ -13,10 +13,10 @@ import {
   type Region,
   type ShellContextValue,
   type TokenProvider,
-} from "@kalderaio/app-sdk";
-import { createQueryClient, SessionProvider, useSession } from "@kalderaio/sdk";
-import { EmptyState, Spinner } from "@kalderaio/ui";
-import { format, useLocale, useT } from "@kalderaio/i18n";
+} from "@openkaldera/app-sdk";
+import { createQueryClient, SessionProvider, useSession } from "@openkaldera/sdk";
+import { EmptyState, Spinner } from "@openkaldera/ui";
+import { format, useLocale, useT } from "@openkaldera/i18n";
 import { ExternalApp } from "./ExternalApp";
 import { Frame } from "./frame/Frame";
 import type { ConsoleSupport } from "./help";

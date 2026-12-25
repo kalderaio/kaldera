@@ -1,7 +1,7 @@
 /** The raw watermarks behind a stream's hops: last sample, arrival, latency and records at each. */
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { HOPS, useArchiveWatermarks, useGateways, useIngestWatermarks, type Hop } from "@kalderaio/sdk";
-import { shortDuration, Table, Td, Th } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { HOPS, useArchiveWatermarks, useGateways, useIngestWatermarks, type Hop } from "@openkaldera/sdk";
+import { shortDuration, Table, Td, Th } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { HOP_KEY } from "../shared/labels";
 

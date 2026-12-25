@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/auth/stepuptest"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken/signedtokentest"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/auth/stepuptest"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken/signedtokentest"
 )
 
 func TestDelegationExpiry(t *testing.T) {

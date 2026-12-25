@@ -263,7 +263,7 @@ in `src/picker/tools`):
 - **Similar events**: neighbours from the similarity service (`useSimilarEvents`, see [similarity.md](similarity.md)).
 - **Filter bank** (`tools/filterBank.ts`) and **ZRT rotation** (`tools/rotation.ts`).
 
-The helicorder and seismogram come from `@kalderaio/wavecharts` (`console/packages/wavecharts`, on zrender). A
+The helicorder and seismogram come from `@openkaldera/wavecharts` (`console/packages/wavecharts`, on zrender). A
 worker decodes the waveform and envelope responses once and keeps them with min/max pyramids; each view asks it for
 one min and one max per pixel column, so drawing cost follows the screen width, not the sample count. Filters
 (Butterworth, zero-phase on a loaded window, causal on the live feed) and spectrograms also run in the worker.

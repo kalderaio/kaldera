@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Field, Input } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Field, Input } from "@openkaldera/ui";
 import { useImportHotspots } from "../api/client";
 import type { ImportResult } from "../api/schemas";
 import { ThermalPage, useThermalPermissions, useTT } from "../shared/frame";

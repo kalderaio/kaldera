@@ -15,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 // PG keeps the versions in a table of the service's own database, created by the service's migrations:

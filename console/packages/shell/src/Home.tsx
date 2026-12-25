@@ -1,13 +1,13 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { AppWindow } from "lucide-react";
 import { Link } from "react-router";
-import { useT } from "@kalderaio/i18n";
-import { ColumnLayout, Container, Header, Spinner } from "@kalderaio/ui";
+import { useT } from "@openkaldera/i18n";
+import { ColumnLayout, Container, Header, Spinner } from "@openkaldera/ui";
 import { shellMessages } from "./messages";
 import { AppBoundary } from "./AppBoundary";
 import { useGrantedRegistry } from "./NoAccess";
 import { useFavorites, useRecents } from "./preferences";
-import type { AppSummary } from "@kalderaio/app-sdk";
+import type { AppSummary } from "@openkaldera/app-sdk";
 import type { AppRegistry } from "./registry";
 import { layoutSections, type Group } from "./serviceColumns";
 

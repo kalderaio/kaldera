@@ -4,11 +4,11 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { formatDateTime, snapshotCanvases, useAssistantContext, useAssistantSnapshot, useLocale, useT } from "@kalderaio/app-sdk";
-import { useChosenVolcano, useRecordVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { ApiError, useStreams } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, Loading } from "@kalderaio/ui";
-import type { Helicorder, PickWindow, Seismogram } from "@kalderaio/wavecharts";
+import { formatDateTime, snapshotCanvases, useAssistantContext, useAssistantSnapshot, useLocale, useT } from "@openkaldera/app-sdk";
+import { useChosenVolcano, useRecordVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { ApiError, useStreams } from "@openkaldera/sdk";
+import { EmptyState, ErrorState, Loading } from "@openkaldera/ui";
+import type { Helicorder, PickWindow, Seismogram } from "@openkaldera/wavecharts";
 import { useQueryClient } from "@tanstack/react-query";
 import { applyChange, fetchEvent, typeInfo, useEventTypes, useStationPositions, useVolcanoes, waveClient, type CatalogEvent, type Pick } from "../api";
 import { pickerMessages } from "../messages";

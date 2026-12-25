@@ -3,7 +3,7 @@
  * ellipse (depth uncertainty in the section), stations in the view drawn and the others as ticks on the frame
  * towards them.
  */
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import type { StationPosition } from "../../../api";
 import { toKm } from "../../../hypocentres/geometry";
 import { ellipseExtent } from "../../tools/locate";

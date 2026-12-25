@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
-	"github.com/kalderaio/kaldera/platform/internal/devicestore"
-	"github.com/kalderaio/kaldera/platform/internal/stations"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/devicestore"
+	"github.com/openkaldera/kaldera/platform/internal/stations"
 )
 
 func testService(t *testing.T) *httptest.Server {
@@ -292,11 +292,11 @@ func TestAuthorization(t *testing.T) {
 	}
 	json.Unmarshal(b, &out)
 	if code != 200 || len(out.Stations) != 1 || out.Stations[0].StationID != "ST02" ||
-		out.Stations[0].Name != "//device.kaldera.io/stations/ST02/desiredState" {
+		out.Stations[0].Name != "//device.openkaldera.org/stations/ST02/desiredState" {
 		t.Fatalf("a viewer of ST02: %d %s", code, b)
 	}
 	if code, b := call(t, srv, "GET", "/v1/stations/ST01/desired-state", "device-token-1", ""); code != 200 ||
-		!strings.Contains(string(b), `"name":"//device.kaldera.io/stations/ST01/desiredState"`) {
+		!strings.Contains(string(b), `"name":"//device.openkaldera.org/stations/ST01/desiredState"`) {
 		t.Fatalf("desired state has no name: %s", b)
 	}
 }
@@ -325,7 +325,7 @@ func TestGatewayDesiredState(t *testing.T) {
 	}
 	code, b := call(t, srv, "GET", "/v1/gateways/gw-a/desired-state", "gateway-token-1", "")
 	var ds wire.GatewayDesiredState
-	if json.Unmarshal(b, &ds); code != 200 || ds.Version == "" || ds.Name != "//device.kaldera.io/gateways/gw-a" ||
+	if json.Unmarshal(b, &ds); code != 200 || ds.Version == "" || ds.Name != "//device.openkaldera.org/gateways/gw-a" ||
 		len(ds.Sources) != 1 || ds.Sources[0].Streams[0].SID != "FDSN:XX_ST01_00_H_H_Z" ||
 		len(ds.Probes) != 1 || ds.Probes[0].Target != "10.0.0.9:80" {
 		t.Fatalf("desired state: %d %s", code, b)

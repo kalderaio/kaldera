@@ -12,7 +12,7 @@ info:
     A warm feed is pulled by the relay all the time, so its first picture comes at once; the settings cap warm feeds
     per site, and a warm feed over the cap is pulled on demand (warm_held false).
 
-    Feeds are named by their full names (name), //live.kaldera.io/feeds/<id>, and sit in their site, so viewer on
+    Feeds are named by their full names (name), //live.openkaldera.org/feeds/<id>, and sit in their site, so viewer on
     the site (or anything containing it) lets one watch its feeds; a restricted place, or one the registry does not
     show the caller, also needs precise_location_reader on the site. Feed settings (the stream address, user name,
     transport, who changed them) are shown only to those who manage the feed (operator), since the address can name
@@ -240,7 +240,7 @@ components:
       type: object
       required: [name, id, site_id, label, path, state]
       properties:
-        name: { type: string, description: "Full name, //live.kaldera.io/feeds/<id>" }
+        name: { type: string, description: "Full name, //live.openkaldera.org/feeds/<id>" }
         id: { type: string }
         site_id: { type: string }
         asset_id: { type: string, description: "The camera asset, when one is named" }

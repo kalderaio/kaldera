@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // SeqModulus is the SeedLink sequence space (six hex digits).

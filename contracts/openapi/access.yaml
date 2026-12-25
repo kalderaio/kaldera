@@ -16,7 +16,7 @@ info:
     device token. A session ends at its end time by itself, or early with "end".
 
     Grants, station sessions and targets are named by their full names (name), such as
-    //access.kaldera.io/grants/ag-5a78c683f98636f2. Routes marked x-permission need that permission (see the
+    //access.openkaldera.org/grants/ag-5a78c683f98636f2. Routes marked x-permission need that permission (see the
     permissions table of the authorization model): asking for a certificate needs remote_access_requester on the
     target, opening or ending a station session the same on the station, revoking a grant owner on what it opens, and
     listing grants and sessions owner of the platform. Certificates are only for a person who signed in within the
@@ -53,7 +53,7 @@ components:
       type: object
       required: [name, id, subject, target, reason, fingerprint, serial, key_id, principal, issued_at, expires_at, revoked_at]
       properties:
-        name: { type: string, description: "Full name, //access.kaldera.io/grants/<id>" }
+        name: { type: string, description: "Full name, //access.openkaldera.org/grants/<id>" }
         id: { type: string, pattern: "^ag-[0-9a-f]{16}$" }
         subject: { type: string, description: Who asked; the email of a person signed in }
         target: { type: string }
@@ -73,7 +73,7 @@ components:
       type: object
       required: [name, id, label, hosts]
       properties:
-        name: { type: string, description: "Full name, //access.kaldera.io/targets/<id>" }
+        name: { type: string, description: "Full name, //access.openkaldera.org/targets/<id>" }
         id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{1,62}$" }
         label: { type: string }
         hosts:
@@ -112,7 +112,7 @@ components:
       required: [name, id, station, grant_id, subject, reason, hostname, created_at, until, ended_at, joins, last_join_at,
         join_key_ids, cleaned_at, state]
       properties:
-        name: { type: string, description: "Full name, //access.kaldera.io/stationSessions/<id>" }
+        name: { type: string, description: "Full name, //access.openkaldera.org/stationSessions/<id>" }
         id: { type: string, pattern: "^ss-[0-9a-f]{16}$" }
         station: { type: string }
         grant_id: { type: string, description: The grant of the session's certificate }

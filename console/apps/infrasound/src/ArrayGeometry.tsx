@@ -1,5 +1,5 @@
-import { formatNumber } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
 import { infrasoundMessages } from "./messages";
 import { niceStep } from "./model";
 import { useWidth } from "./useWidth";

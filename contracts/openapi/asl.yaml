@@ -116,7 +116,7 @@ components:
     Alarm:
       type: object
       properties:
-        name: { type: string, examples: ["//asl.kaldera.io/alarms/volcano1.dr_high"] }
+        name: { type: string, examples: ["//asl.openkaldera.org/alarms/volcano1.dr_high"] }
         id: { type: string }
         volcano_id: { type: string }
         kind: { type: string, enum: [dr_high] }
@@ -136,7 +136,7 @@ components:
       type: object
       required: [name, id, volcano, status, review]
       properties:
-        name: { type: string, examples: ["//asl.kaldera.io/calibrations/cal-1"] }
+        name: { type: string, examples: ["//asl.openkaldera.org/calibrations/cal-1"] }
         id: { type: string }
         volcano: { type: string }
         events: { type: integer }

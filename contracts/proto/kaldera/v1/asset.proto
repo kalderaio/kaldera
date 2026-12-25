@@ -4,7 +4,7 @@ package kaldera.v1;
 
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/kalderaio/kaldera/contracts/go/gen/kaldera/v1;kalderav1";
+option go_package = "github.com/openkaldera/kaldera/contracts/go/gen/kaldera/v1;kalderav1";
 
 // Placement positions an object. Only the fields for its kind are set.
 // Mirrors wire.Placement.

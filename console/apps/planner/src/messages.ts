@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 import { commonMessages } from "./text/common";
 import { fieldMessages } from "./text/field";
 import { opsMessages } from "./text/ops";

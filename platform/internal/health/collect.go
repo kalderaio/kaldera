@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 // Wiring is where the services the collector reads are: deployment configuration, from the environment.

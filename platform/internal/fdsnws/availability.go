@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/archive"
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/archive"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 // FDSN availability 1: /fdsnws/availability/1/query (one row per continuous span) and /extent (earliest to latest

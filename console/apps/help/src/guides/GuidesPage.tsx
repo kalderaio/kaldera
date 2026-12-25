@@ -1,8 +1,8 @@
 /** The guides, by area: one tile per task, with where it happens and how many steps it takes. */
 import { Link } from "react-router";
 import { ListOrdered, MapPin } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { PageHeader } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { PageHeader } from "@openkaldera/ui";
 import { GUIDES } from "../content/guides";
 import { pick } from "../content/types";
 import { helpMessages } from "../messages";

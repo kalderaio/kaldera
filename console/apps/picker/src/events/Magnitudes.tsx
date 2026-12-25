@@ -1,6 +1,6 @@
 /** Every magnitude of an event as chips, the preferred one first and marked. */
 import clsx from "clsx";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
 import type { CatalogEvent } from "../api";
 import { pickerMessages } from "../messages";
 import { orderedMagnitudes } from "../picker/suggestion";

@@ -14,7 +14,7 @@ info:
 
     Every request is checked by the authorization service. Routes marked x-permission need that permission (see
     the permissions table of the authorization model) on the resource the request names: the platform, a catalogue
-    (//events.kaldera.io/catalogues/{id}) or an event (//events.kaldera.io/catalogues/{id}/events/{event}).
+    (//events.openkaldera.org/catalogues/{id}) or an event (//events.openkaldera.org/catalogues/{id}/events/{event}).
     Assessments and alerts are the main catalogue's and are checked on it. When the authorization service cannot
     be reached, requests that need an answer from it fail with 503.
 
@@ -252,7 +252,7 @@ components:
       description: A volcano the catalogue serves, with its magnitude, alert-rule and locator settings.
       properties:
         id: { type: string }
-        name: { type: string, description: "The volcano's full resource name, //registry.kaldera.io/volcanoes/<id>" }
+        name: { type: string, description: "The volcano's full resource name, //registry.openkaldera.org/volcanoes/<id>" }
         display_name: { type: string }
         timezone: { type: string, description: IANA zone; day bins and assessment periods follow it. }
         magnitude:
@@ -698,7 +698,7 @@ components:
     RelocationRun:
       type: object
       properties:
-        name: { type: string, description: "//events.kaldera.io/catalogues/{catalogue}/relocations/{id}" }
+        name: { type: string, description: "//events.openkaldera.org/catalogues/{catalogue}/relocations/{id}" }
         id: { type: string, format: uuid }
         catalogue: { type: string }
         volcano: { type: string }
@@ -732,7 +732,7 @@ components:
     Event:
       type: object
       properties:
-        name: { type: string, description: "//events.kaldera.io/catalogues/{catalogue}/events/{id}" }
+        name: { type: string, description: "//events.openkaldera.org/catalogues/{catalogue}/events/{id}" }
         id: { type: string, format: uuid }
         catalogue: { type: string, description: The catalogue it belongs to; an event never moves to another. }
         volcano: { type: string }
@@ -982,7 +982,7 @@ components:
     Catalogue:
       type: object
       properties:
-        name: { type: string, description: "//events.kaldera.io/catalogues/{id}" }
+        name: { type: string, description: "//events.openkaldera.org/catalogues/{id}" }
         id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,62}$" }
         display_name: { type: string }
         kind: { type: string, enum: [official, research, training, external] }
@@ -1309,7 +1309,7 @@ components:
         id: { type: string }
         volcano: { type: string }
         rule_id: { type: string }
-        name: { type: string, description: "//events.kaldera.io/alerts/{id}" }
+        name: { type: string, description: "//events.openkaldera.org/alerts/{id}" }
         display_name: { type: string, description: The rule's display name. }
         severity: { type: string, enum: [info, warning, critical] }
         measure: { type: string, enum: [count, energy_j, magnitude_max] }
@@ -1359,7 +1359,7 @@ components:
         - { $ref: "#/components/schemas/AssessmentText" }
         - type: object
           properties:
-            name: { type: string, description: "//events.kaldera.io/assessments/{id}" }
+            name: { type: string, description: "//events.openkaldera.org/assessments/{id}" }
             id: { type: string }
             volcano: { type: string }
             kind: { type: string, enum: [daily, weekly, special] }

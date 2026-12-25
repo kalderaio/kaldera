@@ -1,5 +1,5 @@
 import { GanttChart, LayoutGrid } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
+import { useCurrentApp } from "@openkaldera/app-sdk";
 import { usePT } from "../shared/text";
 import { ViewTabs } from "../shared/ViewTabs";
 

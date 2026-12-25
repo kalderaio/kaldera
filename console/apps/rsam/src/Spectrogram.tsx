@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import type { SeriesColumns } from "@kalderaio/sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import type { SeriesColumns } from "@openkaldera/sdk";
 import { compactNumber, fmtTime, PLOT_LEFT, PLOT_RIGHT, tickText, token, useThemeTick, useWidth } from "./chartKit";
 import { rsamMessages } from "./messages";
 import { COLOURMAP, colourCss, colourIndex, hzText, logLimits, timeTicks, toPixelColumns, type Band } from "./spectral";

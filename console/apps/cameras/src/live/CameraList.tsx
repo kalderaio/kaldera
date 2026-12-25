@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Film, Image as ImageIcon, Pencil, Search, Trash2, Video } from "lucide-react";
-import { preconnectLive, type LiveFeed } from "@kalderaio/sdk";
-import { IconButton, StatusGlyph } from "@kalderaio/ui";
+import { preconnectLive, type LiveFeed } from "@openkaldera/sdk";
+import { IconButton, StatusGlyph } from "@openkaldera/ui";
 import { groupByPlace, type Cam, type CamKind, type CamStatus } from "../cams";
 import { useCamerasT } from "../text";
 

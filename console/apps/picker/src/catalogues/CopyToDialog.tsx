@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNotify, useT } from "@kalderaio/app-sdk";
-import { Button, Dialog, ErrorState, Field, Select } from "@kalderaio/ui";
+import { useNotify, useT } from "@openkaldera/app-sdk";
+import { Button, Dialog, ErrorState, Field, Select } from "@openkaldera/ui";
 import { MAIN, useCataloguesRights, useCopyToCatalogue } from "../api/catalogues";
 import { pickerMessages } from "../messages";
 import { catalogueName } from "./CatalogueSwitcher";

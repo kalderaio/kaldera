@@ -1,5 +1,5 @@
-import type { Project, Region } from "@kalderaio/app-sdk";
-import type { ConsoleSupport } from "@kalderaio/shell";
+import type { Project, Region } from "@openkaldera/app-sdk";
+import type { ConsoleSupport } from "@openkaldera/shell";
 
 const env = import.meta.env as Record<string, string | undefined>;
 

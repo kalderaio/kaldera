@@ -1,9 +1,9 @@
 import { useMemo, type MouseEvent } from "react";
 import clsx from "clsx";
 import { useQueries } from "@tanstack/react-query";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { fetchSeries, toColumns, useStationStatus, useStreams, type SeriesColumns, type StreamInfo } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, Loading, sparkPath, useNow } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { fetchSeries, toColumns, useStationStatus, useStreams, type SeriesColumns, type StreamInfo } from "@openkaldera/sdk";
+import { EmptyState, ErrorState, Loading, sparkPath, useNow } from "@openkaldera/ui";
 import { PANEL_BODY } from "./toolkit";
 import { pickerMessages } from "../../../messages";
 import { localTime } from "../../../shared/util";

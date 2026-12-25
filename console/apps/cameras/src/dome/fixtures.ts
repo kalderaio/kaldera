@@ -1,7 +1,7 @@
 /** Responses in the infrasound service's camera shapes: one tracked camera with a growing dome, one still stream not tracked. */
 export const TRACKED = "FDSN:XX_ST01_CM_Y_I_V";
 export const UNTRACKED = "FDSN:XX_ST01_CT_Y_I_T";
-const BASE = "//infrasound.kaldera.io/";
+const BASE = "//infrasound.openkaldera.org/";
 const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
 const HOUR = 3_600_000;
 

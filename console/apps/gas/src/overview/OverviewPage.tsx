@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { Activity, FlaskConical, Wind, Gauge } from "lucide-react";
-import { formatRelative } from "@kalderaio/app-sdk";
-import { ErrorState, Flashbar, Loading, StatTile, useNow, EmptyState } from "@kalderaio/ui";
+import { formatRelative } from "@openkaldera/app-sdk";
+import { ErrorState, Flashbar, Loading, StatTile, useNow, EmptyState } from "@openkaldera/ui";
 import { useDailyFlux, useInstruments, useOverview, useTrends } from "../api/client";
 import type { Alarm, Instrument, InstrumentState, Overview } from "../api/schemas";
 import { GasPage, useGT, useVolcano } from "../shared/frame";

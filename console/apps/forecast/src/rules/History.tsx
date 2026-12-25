@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { ConfirmDialog, ErrorState, IconButton, Loading } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { ConfirmDialog, ErrorState, IconButton, Loading } from "@openkaldera/ui";
 import { useCriteriaHistory, useRollbackCriteria } from "../api/client";
 import type { CriteriaEntry } from "../api/schemas";
 import { short, useFT } from "../shared/frame";

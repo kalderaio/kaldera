@@ -3,9 +3,9 @@
  * contact (falling back to the build's) and notice. Without them (IAM unreachable) the frame uses its defaults.
  */
 import { useEffect } from "react";
-import { applyDefaultLocale } from "@kalderaio/i18n";
-import { usePlatformSettings } from "@kalderaio/sdk";
-import type { Theme } from "@kalderaio/ui";
+import { applyDefaultLocale } from "@openkaldera/i18n";
+import { usePlatformSettings } from "@openkaldera/sdk";
+import type { Theme } from "@openkaldera/ui";
 import type { ConsoleSupport } from "../help";
 
 export function usePlatform(buildSupport?: ConsoleSupport) {

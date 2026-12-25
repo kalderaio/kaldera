@@ -1,5 +1,5 @@
 /** An assistant draft's fields for a periodic report: what to start, then the text. Known keys of the right type only. */
-import { zonedDate } from "@kalderaio/app-assessment/period";
+import { zonedDate } from "@openkaldera/app-assessment/period";
 import { REPORT_KINDS, type ReportKind } from "../api/schemas";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

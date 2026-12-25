@@ -5,10 +5,10 @@
 import clsx from "clsx";
 import { lazy, Suspense, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { ChartPanel, ChartStack, EmptyState, ErrorState, FillHeight, Loading, SegmentedControl, Table, Td, Th, useLargeScreen, Workspace, type StackedChart } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { ChartPanel, ChartStack, EmptyState, ErrorState, FillHeight, Loading, SegmentedControl, Table, Td, Th, useLargeScreen, Workspace, type StackedChart } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import {
   median,
   ORIGIN_VIEWS,

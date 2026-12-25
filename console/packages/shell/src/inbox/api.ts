@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
-import type { Notification } from "@kalderaio/app-sdk";
+import { apiFetch } from "@openkaldera/sdk";
+import type { Notification } from "@openkaldera/app-sdk";
 
 /** The inbox the alarms service keeps for each person: past alarms and the messages apps showed them. */
 const BASE = "/api/alarms/v1/inbox";

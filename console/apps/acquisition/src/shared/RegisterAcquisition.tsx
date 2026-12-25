@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { AcquisitionDialog, useCreateAnywhere, type NetworkDocument } from "@kalderaio/registry";
-import { Button, TextLink } from "@kalderaio/ui";
+import { AcquisitionDialog, useCreateAnywhere, type NetworkDocument } from "@openkaldera/registry";
+import { Button, TextLink } from "@openkaldera/ui";
 import { useAcquisitionT } from "../text";
 
 /** The Register acquisition button and its form; disabled with the reason for those who may not register one. */

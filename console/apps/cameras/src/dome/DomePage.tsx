@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Activity, Mountain, Ruler, Sparkles } from "lucide-react";
-import { formatDateTime, formatNumber } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
-import { mediaUrl, useMediaObjectUrl, useMediaStreams, usePlatformPermissions } from "@kalderaio/sdk";
-import { useNetwork } from "@kalderaio/registry";
-import { Container, EmptyState, ErrorState, Flashbar, Loading, SegmentedControl, Select, StatTile } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
+import { mediaUrl, useMediaObjectUrl, useMediaStreams, usePlatformPermissions } from "@openkaldera/sdk";
+import { useNetwork } from "@openkaldera/registry";
+import { Container, EmptyState, ErrorState, Flashbar, Loading, SegmentedControl, Select, StatTile } from "@openkaldera/ui";
 import { useCameraDetections, useCounts, useDomeCameras, useProfiles, type CameraBody, type DomeCamera } from "./api";
 import { CountsChart, CountsLegend, VolumeChart } from "./Charts";
 import { DetectionList } from "./Detections";

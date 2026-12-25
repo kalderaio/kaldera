@@ -1,5 +1,5 @@
 import { ArrowRightLeft } from "lucide-react";
-import { formatDateTime, useT } from "@kalderaio/i18n";
+import { formatDateTime, useT } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
 import { lifecycleLabel } from "../sites";
 import type { Milestone } from "./model";

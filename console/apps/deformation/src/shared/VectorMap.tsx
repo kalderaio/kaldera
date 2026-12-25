@@ -3,7 +3,7 @@
  * warm (uplift) or cool (subsidence) bar beside each station, and a fitted source. Arrow lengths keep a constant
  * on-screen scale, shown in the key below the map.
  */
-import { GeoMap, type MapPoint } from "@kalderaio/ui";
+import { GeoMap, type MapPoint } from "@openkaldera/ui";
 import type { Station } from "../api/schemas";
 import { errorEllipse } from "../model/geo";
 import { DOWN, UP, plain, signed } from "./format";

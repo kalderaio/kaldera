@@ -7,7 +7,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // ErrNotImplemented marks a driver method that has not been written yet.

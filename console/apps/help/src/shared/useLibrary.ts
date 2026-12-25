@@ -1,6 +1,6 @@
 /** The bundled runbooks, loaded once and kept for the session. */
 import { useQuery } from "@tanstack/react-query";
-import { loadRunbooks, type Runbook } from "@kalderaio/shell";
+import { loadRunbooks, type Runbook } from "@openkaldera/shell";
 
 export type Library = { runbooks: Runbook[] };
 

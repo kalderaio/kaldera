@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, Trash2, Undo2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, ErrorState, Field, Input, Loading, Select } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, ErrorState, Field, Input, Loading, Select } from "@openkaldera/ui";
 import { useCameraSettings, useSaveCamera } from "../api/client";
 import { FRAME_ROI, METRICS, ROI_KINDS, type Camera, type Metric, type RoiKind } from "../api/schemas";
 import { useTT } from "../shared/frame";

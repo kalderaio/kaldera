@@ -1,9 +1,9 @@
 /** The network's noise at a glance: one small PSD per seismic channel, sorted by how far it sits from the NLNM. */
 import { useState } from "react";
 import { Link } from "react-router";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { useNoiseOverview, type NoiseChannel, type NoiseOverview as Overview } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, ListFilter, Loading, PageHeader, Pager, Select, StatTile, textMatches, usePaged } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { useNoiseOverview, type NoiseChannel, type NoiseOverview as Overview } from "@openkaldera/sdk";
+import { EmptyState, ErrorState, ListFilter, Loading, PageHeader, Pager, Select, StatTile, textMatches, usePaged } from "@openkaldera/ui";
 import { bandLabel, noiseMessages } from "./messages";
 import { MiniPsd } from "./MiniPsd";
 import { noiseState, sortByDistance, STATE_TONE, type SortOrder } from "./model";

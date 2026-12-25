@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 
 export const INFRASOUND_API = "/api/infrasound/v1";
 export const SETTINGS_BASE = `${INFRASOUND_API}/settings`;

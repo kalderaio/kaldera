@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { CheckCircle2, Clock, Inbox, Megaphone, PlugZap, Send, ShieldCheck, Upload, type LucideIcon } from "lucide-react";
-import { BarList, buttonClass, Container, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { BarList, buttonClass, Container, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { useBroadcasts, useChannels, useDuplicates, useGroups, useSummary } from "../api/hooks";
 import type { Broadcast, Summary } from "../api/schemas";
 import { ChannelTile } from "../channels/ChannelTile";

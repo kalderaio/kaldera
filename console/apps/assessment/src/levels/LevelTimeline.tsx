@@ -2,7 +2,7 @@
  * The alert level through time as one band coloured by the level in force, hatched before the first recorded level.
  * The changes are also listed in text for screen readers.
  */
-import { useLocale, useT } from "@kalderaio/app-sdk";
+import { useLocale, useT } from "@openkaldera/app-sdk";
 import type { LevelChange } from "../api/schemas";
 import { assessmentMessages } from "../messages";
 import { useWidth } from "../shared/chart";

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Kick makes the controller look at the rollouts now instead of at its next tick.

@@ -1,10 +1,10 @@
-module github.com/kalderaio/kaldera/edge
+module github.com/openkaldera/kaldera/edge
 
 go 1.26
 
 require (
-	github.com/kalderaio/kaldera/contracts/go v0.0.0
-	github.com/kalderaio/kaldera/shared v0.0.0
+	github.com/openkaldera/kaldera/contracts/go v0.0.0
+	github.com/openkaldera/kaldera/shared v0.0.0
 )
 
 require (
@@ -70,6 +70,6 @@ require (
 )
 
 replace (
-	github.com/kalderaio/kaldera/contracts/go => ../contracts/go
-	github.com/kalderaio/kaldera/shared => ../shared
+	github.com/openkaldera/kaldera/contracts/go => ../contracts/go
+	github.com/openkaldera/kaldera/shared => ../shared
 )

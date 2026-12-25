@@ -13,10 +13,10 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/linkprobe"
-	"github.com/kalderaio/kaldera/shared/durable"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/linkprobe"
+	"github.com/openkaldera/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 const desiredFile = "desired.json"

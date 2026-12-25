@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { AlertTriangle, Gauge } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { useLiveHealth, useLiveSettings, usePlatformPermissions, useSaveLiveSettings, type FeedHealth } from "@kalderaio/sdk";
-import { Button, Container, EmptyState, ErrorState, Field, FieldError, inputClass, Loading, PageHeader, StatTile, StatusGlyph, useNow, type Freshness } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { useLiveHealth, useLiveSettings, usePlatformPermissions, useSaveLiveSettings, type FeedHealth } from "@openkaldera/sdk";
+import { Button, Container, EmptyState, ErrorState, Field, FieldError, inputClass, Loading, PageHeader, StatTile, StatusGlyph, useNow, type Freshness } from "@openkaldera/ui";
 import { feedKey, type Cam } from "../cams";
 import { liveHref } from "../links";
 import { useCams } from "../shared/hooks";

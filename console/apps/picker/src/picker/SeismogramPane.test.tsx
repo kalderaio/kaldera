@@ -1,11 +1,11 @@
 /** The seismogram toolbar: secondary actions are icon buttons named by their label, with the shortcut in the tooltip. */
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { Seismogram, WaveClient } from "@kalderaio/wavecharts";
+import type { Seismogram, WaveClient } from "@openkaldera/wavecharts";
 import { DEFAULT_SETTINGS } from "../shared/util";
 import { SeismogramPane } from "./SeismogramPane";
 
-vi.mock("@kalderaio/wavecharts", () => ({ SeismogramView: () => <div /> }));
+vi.mock("@openkaldera/wavecharts", () => ({ SeismogramView: () => <div /> }));
 
 function show(seis: Partial<Seismogram>) {
   render(

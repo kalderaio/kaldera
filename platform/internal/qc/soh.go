@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // State of health: battery voltage, temperature and mass positions, read per station from the digitiser's status

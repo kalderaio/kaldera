@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { placeLabels } from "@kalderaio/ui";
+import { placeLabels } from "@openkaldera/ui";
 import { graphSchema } from "../api/schemas";
 import { StationLabels } from "../volcano/StationLabels";
 import { DependencyGraph } from "./DependencyGraph";

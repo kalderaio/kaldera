@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Storage, Store } from "@kalderaio/sdk";
+import type { Storage, Store } from "@openkaldera/sdk";
 import { compression, daysUntilFull, storeState, verdict } from "./model";
 
 const GB = 1e9;

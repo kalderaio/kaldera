@@ -23,8 +23,8 @@
 //	GET  /v1/gateways/{id}/desired-state   the gateway itself. Its sources, stream mappings, canary and link probes,
 //	                                       built from the registry; the ETag is the version.
 //
-// A station is named by its desired state, //device.kaldera.io/stations/{id}/desiredState, and checked on the
-// station of the authorization model; a gateway is //device.kaldera.io/gateways/{id}, the principal device:{id}.
+// A station is named by its desired state, //device.openkaldera.org/stations/{id}/desiredState, and checked on the
+// station of the authorization model; a gateway is //device.openkaldera.org/gateways/{id}, the principal device:{id}.
 // Devices listed in AUTH_CERT_ONLY_DEVICES must present their certificate.
 //
 // Gateway status lets the health service and console see acquisition (layer 3) without reaching into the office LAN.
@@ -58,15 +58,15 @@ import (
 	"sort"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/devicestore"
-	"github.com/kalderaio/kaldera/platform/internal/registry"
-	"github.com/kalderaio/kaldera/platform/internal/server"
-	"github.com/kalderaio/kaldera/platform/internal/stations"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/devicestore"
+	"github.com/openkaldera/kaldera/platform/internal/registry"
+	"github.com/openkaldera/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/stations"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 const (

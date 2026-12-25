@@ -1,8 +1,8 @@
 import { useState, type ChangeEvent } from "react";
 import { Download, History, Upload } from "lucide-react";
-import { useNotify, useT, type Messages } from "@kalderaio/app-sdk";
-import { formatDateTime, formatRelative, usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, Button, Container, Dialog, EmptyState, ErrorState, Field, Flashbar, Input, ListFilter, Loading, PageHeader, Pager, Select, textMatches, usePaged } from "@kalderaio/ui";
+import { useNotify, useT, type Messages } from "@openkaldera/app-sdk";
+import { formatDateTime, formatRelative, usePlatformPermissions } from "@openkaldera/sdk";
+import { Badge, Button, Container, Dialog, EmptyState, ErrorState, Field, Flashbar, Input, ListFilter, Loading, PageHeader, Pager, Select, textMatches, usePaged } from "@openkaldera/ui";
 import { stationsMessages } from "../messages";
 import { downloadExport, importInventory, useApplyImport, useInventory, useInventoryHistory, useRollback, type EpochDiff, type ImportFormat, type ImportResult, type Network, type Stream } from "./api";
 import { EpochLegend, EpochTimeline, epochRange, type EpochLane, type EpochTone } from "./EpochTimeline";

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 // Collection describes one kind of record a service keeps, and how a bundle names it. Records are matched between

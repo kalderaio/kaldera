@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 const inventorySeed = "../../../deploy/local/config/inventory.json"

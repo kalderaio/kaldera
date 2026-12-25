@@ -1,6 +1,6 @@
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import type { GatewayReport } from "@kalderaio/sdk";
-import { ageSeconds, Container, shortDuration, StatusBadge, Table, Td, Th, Timeline } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import type { GatewayReport } from "@openkaldera/sdk";
+import { ageSeconds, Container, shortDuration, StatusBadge, Table, Td, Th, Timeline } from "@openkaldera/ui";
 import { gatewaysMessages } from "../messages";
 import { layerName } from "../shared";
 

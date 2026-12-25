@@ -21,7 +21,7 @@ from .store import FitRow, Recompute, Store, new_id
 READ = "forecast.data.read"
 FITS = "forecast.fits.update"
 SETTINGS = "forecast.settings.update"
-BASE = "//forecast.kaldera.io/"
+BASE = "//forecast.openkaldera.org/"
 MAX_SPAN_DAYS = 366
 MAX_BINS = 5000
 METHODS = ("linear", "mle")

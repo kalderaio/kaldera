@@ -1,4 +1,4 @@
-import { MockError, mockId, reply, resourceName, type MockApi } from "@kalderaio/sdk";
+import { MockError, mockId, reply, resourceName, type MockApi } from "@openkaldera/sdk";
 import { addDays, daysBetween } from "../model/dates";
 import { PLAN_ACTION_TARGET, PLAN_FLOW, PLAN_KINDS, RISK_STATUSES, TEAM_ROLES, isPlanEditable, type PlanAction } from "../model/domain";
 import { actor, asBody, bad, checkPeople, conflict, dayField, findPlan, forbidden, notFound, notify, nowIso, number, oneOf, planOut, strings, text, todayDay, type Body } from "./common";

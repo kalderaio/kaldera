@@ -101,7 +101,7 @@ status:
     - type: Flowing
       status: "False"
       reason: UpstreamUnavailable
-      cause: //telemetry-net.kaldera.io/projects/observatory-ops/locations/id-obs1/links/rpt-delta-stn01
+      cause: //telemetry-net.openkaldera.org/projects/observatory-ops/locations/id-obs1/links/rpt-delta-stn01
       layer: connectivity
       since: 2026-11-27T04:10:00Z
 ```
@@ -207,7 +207,7 @@ Applications are tenants of the platform, exactly as a SaaS product is a tenant 
   graph, so when an input stream stops, the application shows "impacted by" that stream rather than failing on its own:
 
   ```yaml
-  apiVersion: services.kaldera.io/v1
+  apiVersion: services.openkaldera.org/v1
   kind: Application
   metadata: { name: projects/observatory-ops/locations/id-obs1/applications/rsam }
   spec:

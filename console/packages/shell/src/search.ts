@@ -1,4 +1,4 @@
-import { categoryLabel, type AppSummary } from "@kalderaio/app-sdk";
+import { categoryLabel, type AppSummary } from "@openkaldera/app-sdk";
 
 /** Text an item can be found by. Weight (0 to 1) says how much a match there counts; `loose` also allows typos. */
 export type SearchField = { text: string; weight: number; loose?: boolean };

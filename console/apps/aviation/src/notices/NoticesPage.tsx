@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Download, Plus } from "lucide-react";
-import { buttonClass, Button, Container, DataTable, ErrorState, Input, Loading, PageHeader, Select, useNow, type Column } from "@kalderaio/ui";
+import { buttonClass, Button, Container, DataTable, ErrorState, Input, Loading, PageHeader, Select, useNow, type Column } from "@openkaldera/ui";
 import { useNotices, useVolcanoStates } from "../api/hooks";
 import { useRegistryVolcanoes } from "../api/platform";
 import { NOTICE_STATUSES, type Notice } from "../api/schemas";

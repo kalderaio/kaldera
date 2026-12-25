@@ -1,4 +1,4 @@
-import type { NoiseChannel } from "@kalderaio/sdk";
+import type { NoiseChannel } from "@openkaldera/sdk";
 import type { Tone } from "./MiniPsd";
 
 export type NoiseState = "dead" | "noisy" | "ok" | "pending" | "none";

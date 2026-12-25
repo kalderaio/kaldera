@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowRight, Download, FilePen, Printer, RotateCcw, ShieldCheck, Undo2 } from "lucide-react";
-import { useNotify, useShell } from "@kalderaio/app-sdk";
-import { buttonClass, Button, Container, CopyButton, Dialog, EmptyState, ErrorState, Flashbar, FormField, Loading, PageHeader, ProportionBar, Textarea } from "@kalderaio/ui";
+import { useNotify, useShell } from "@openkaldera/app-sdk";
+import { buttonClass, Button, Container, CopyButton, Dialog, EmptyState, ErrorState, Flashbar, FormField, Loading, PageHeader, ProportionBar, Textarea } from "@openkaldera/ui";
 import { useDeliveries, useNotice, useNoticeAction, useObservations, useRetryDeliveries } from "../api/hooks";
 import type { Delivery, Notice } from "../api/schemas";
 import { CodeChip } from "../shared/codes";

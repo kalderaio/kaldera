@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowRightLeft, Monitor, Trash2 } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { Button, Container, EmptyState, ErrorState, Loading, PageHeader, Status, Tabs, tabId } from "@kalderaio/ui";
-import { resourceName, usePermissions } from "@kalderaio/sdk";
-import { AssetOsDialog, ChangeHistory, deleteAsset, osLabel, DeleteDialog, Gallery, isCurrent, lifecycleLabel, LocationPanel, MaintenancePanel, placePath, registryMessages, siteLocation, TransitionDialog, useNetwork, WorkLog, workRecords } from "@kalderaio/registry";
-import { format } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
+import { Button, Container, EmptyState, ErrorState, Loading, PageHeader, Status, Tabs, tabId } from "@openkaldera/ui";
+import { resourceName, usePermissions } from "@openkaldera/sdk";
+import { AssetOsDialog, ChangeHistory, deleteAsset, osLabel, DeleteDialog, Gallery, isCurrent, lifecycleLabel, LocationPanel, MaintenancePanel, placePath, registryMessages, siteLocation, TransitionDialog, useNetwork, WorkLog, workRecords } from "@openkaldera/registry";
+import { format } from "@openkaldera/app-sdk";
 import { assetsMessages } from "./messages";
 import { LIFECYCLE_TONE } from "./AssetsPage";
 

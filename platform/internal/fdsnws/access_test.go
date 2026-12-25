@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/archive"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/archive"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
 )
 
 const dataselectQuery = "/fdsnws/dataselect/1/query?net=XX&sta=ST0?&cha=HH?&start=2026-11-28T00:00:05&end=2026-11-28T00:00:25"

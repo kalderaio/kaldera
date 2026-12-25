@@ -1,6 +1,6 @@
 import { RefreshCw } from "lucide-react";
-import { Alert, Button } from "@kalderaio/ui";
-import { useT } from "@kalderaio/i18n";
+import { Alert, Button } from "@openkaldera/ui";
+import { useT } from "@openkaldera/i18n";
 import { shellMessages } from "./messages";
 
 /** A newer release is served: offer a reload, never reload by itself (the user may be in the middle of something). */

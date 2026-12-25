@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { hasGeo, useNetwork } from "@kalderaio/registry";
-import { useLiveFeeds, useMediaStreams } from "@kalderaio/sdk";
+import { hasGeo, useNetwork } from "@openkaldera/registry";
+import { useLiveFeeds, useMediaStreams } from "@openkaldera/sdk";
 import { distanceM, type LonLat } from "../model/geo";
 
 export type CameraRef = { key: string; name: string; place: string; km: number; live: boolean };

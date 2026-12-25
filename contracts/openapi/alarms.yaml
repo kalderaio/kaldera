@@ -44,7 +44,7 @@ info:
     clearing stops the ladder. Each step records who was paged and how it went: sent, failed, no_one (nobody holds
     the role) or no_contact (no Broadcast contact has the email).
 
-    Times are RFC 3339. Every resource carries its full name, such as //alarms.kaldera.io/alarms/al-x. Routes
+    Times are RFC 3339. Every resource carries its full name, such as //alarms.openkaldera.org/alarms/al-x. Routes
     marked x-permission need that permission on the platform; the actor of every change is the caller.
 
     Criteria. Each volcano's multi-parameter rules are one versioned settings document (scope: the volcano id) in
@@ -86,7 +86,7 @@ components:
       type: object
       required: [error]
       properties: { error: { type: string } }
-    ResourceName: { type: string, description: "A resource's full name, //alarms.kaldera.io/<collection>/<id>." }
+    ResourceName: { type: string, description: "A resource's full name, //alarms.openkaldera.org/<collection>/<id>." }
     Severity: { type: string, enum: [critical, high, medium, low], description: "The priority, highest first." }
     Source: { type: string, enum: [events, health, lahar, aviation, twin, gas, similarity, criteria, manual, signal] }
     SubjectKind: { type: string, enum: [station, stream, post, gateway, acquisition-server, service, application, consumer-group, river, volcano, catalogue, other] }

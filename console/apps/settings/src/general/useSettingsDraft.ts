@@ -3,7 +3,7 @@
  * version it was edited from (a conflict keeps the draft and offers theirs).
  */
 import { useEffect, useState } from "react";
-import { SettingsConflict, usePlatformSettings, useSaveSettings, type PlatformSettings, type SettingsVersion } from "@kalderaio/sdk";
+import { SettingsConflict, usePlatformSettings, useSaveSettings, type PlatformSettings, type SettingsVersion } from "@openkaldera/sdk";
 
 export type Section = keyof PlatformSettings;
 

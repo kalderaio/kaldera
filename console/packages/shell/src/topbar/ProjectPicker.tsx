@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { clsx } from "clsx";
 import { Check, ChevronDown, FolderKanban, type LucideIcon } from "lucide-react";
-import type { Project } from "@kalderaio/app-sdk";
-import { useT } from "@kalderaio/i18n";
+import type { Project } from "@openkaldera/app-sdk";
+import { useT } from "@openkaldera/i18n";
 import { shellMessages } from "../messages";
 import { chromeButton, chromeIcon, menuItem, menuPanel, useDismiss, useMenuKeys } from "./menu";
 

@@ -95,7 +95,8 @@ def test_cameras_rois_collector_and_alarms(served: Served) -> None:
     kinds = {a["kind"]: a for a in al["alarms"]}
     assert kinds["roi_threshold"]["level"] == "warning" and kinds["roi_threshold"]["camera"] == THERMAL
     assert (
-        kinds["roi_threshold"]["name"] == "//thermal.kaldera.io/alarms/testvolcano.FDSN:XX_ST01_CM_Y_I_T.dome.threshold"
+        kinds["roi_threshold"]["name"]
+        == "//thermal.openkaldera.org/alarms/testvolcano.FDSN:XX_ST01_CM_Y_I_T.dome.threshold"
     )
     alarms.record(served.store, served.world, served.now[0])
     assert c.call("GET", "/v1/alarms")[1]["history"][0]["ended_at"] is None
@@ -152,7 +153,7 @@ def test_insar_import_grid_profile_point_delete(served: Served) -> None:
     q += "&heading_deg=-169&incidence_deg=39"
     s, ds = c.call("POST", f"/v1/insar/import?{q}&filename=ts.zip", who=A, raw=buf.getvalue())
     assert s == 201 and ds["title"] == "Sentinel-1 desc" and len(ds["epochs"]) == 2 and ds["incidence_deg"] == 39
-    assert ds["name"] == f"//thermal.kaldera.io/insar/{ds['id']}"
+    assert ds["name"] == f"//thermal.openkaldera.org/insar/{ds['id']}"
     assert c.call("POST", f"/v1/insar/import?{q}", who=A, raw=b"junk")[0] == 400
     assert c.call("POST", "/v1/insar/import?volcano=testvolcano&kind=sky", who=A, raw=tif(1))[0] == 400
     assert c.call("POST", "/v1/insar/import?volcano=testvolcano", who=V, raw=tif(1))[0] == 403

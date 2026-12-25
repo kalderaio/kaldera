@@ -1,7 +1,7 @@
 /** The ground around the volcano, from the twin's elevation tiles. */
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 
 const terrainSchema = z.object({
   origin: z.object({ lat: z.number(), lon: z.number(), elevation_m: z.number() }),

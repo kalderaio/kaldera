@@ -7,8 +7,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axe from "axe-core";
-import { defineApp, defineMessages } from "@kalderaio/app-sdk";
-import { SessionProvider, setToken } from "@kalderaio/sdk";
+import { defineApp, defineMessages } from "@openkaldera/app-sdk";
+import { SessionProvider, setToken } from "@openkaldera/sdk";
 import { ConsoleApp, type ConsoleConfig } from "./Console";
 import { MemoryAppStore } from "./store";
 
@@ -46,7 +46,7 @@ function respond(url: string): Response {
   if (path === "/api/events/v1/alerts")
     return json({
       alerts: [
-        { id: "a1", volcano: "volcano1", rule_id: "pdc", name: "//events.kaldera.io/alerts/a1", display_name: "Pyroclastic density current", severity: "critical", measure: "count", types: ["AWANPANAS"], window_s: 600, threshold: 1, state: "firing", started_at: iso(2), updated_at: iso(2), value: 1, peak: 1 },
+        { id: "a1", volcano: "volcano1", rule_id: "pdc", name: "//events.openkaldera.org/alerts/a1", display_name: "Pyroclastic density current", severity: "critical", measure: "count", types: ["AWANPANAS"], window_s: 600, threshold: 1, state: "firing", started_at: iso(2), updated_at: iso(2), value: 1, peak: 1 },
       ],
     });
   if (path === "/api/health/v1/health")

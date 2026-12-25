@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router";
-import { setToken } from "@kalderaio/sdk";
+import { setToken } from "@openkaldera/sdk";
 import { HypocentresPage } from "../HypocentresPage";
 
 type Events = { hover: (key: string | null, x: number, y: number) => void; select: (key: string | null) => void; lost: () => void };

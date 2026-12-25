@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Link } from "react-router";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
 import { assistantMessages } from "../../messages";
 import { num, timeText, type Row } from "./rows";
 

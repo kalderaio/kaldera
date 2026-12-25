@@ -7,7 +7,7 @@ contract here first, then regenerate and update the code.
 |---|---|---|
 | `openapi/` | OpenAPI 3.1 | Every HTTP API, one file per service |
 | `authz/` | OpenFGA, YAML | The authorization model, its tests, and the permission table that maps each route to a relation |
-| `resources.yaml` | YAML | Resource names (`//<service>.kaldera.io/<pattern>`) and the authorization object each maps to |
+| `resources.yaml` | YAML | Resource names (`//<service>.openkaldera.org/<pattern>`) and the authorization object each maps to |
 | `assistant/tools.yaml` | YAML | The AI assistant's reviewed allowlist: the read routes its model may call, the view tools, and the drafts only a person saves |
 | `events/` | Markdown | Kafka topics and the records and domain events on them |
 | `go/wire` | Go | JSON wire types shared by edge agents and platform services, imported directly |

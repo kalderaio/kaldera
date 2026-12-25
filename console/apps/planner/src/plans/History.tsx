@@ -1,5 +1,5 @@
 import { History as HistoryIcon } from "lucide-react";
-import { Container, EmptyState } from "@kalderaio/ui";
+import { Container, EmptyState } from "@openkaldera/ui";
 import type { Plan } from "../api/schemas";
 import { Avatar } from "../shared/bits";
 import { fmt, usePT } from "../shared/text";

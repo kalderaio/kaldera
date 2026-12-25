@@ -1,7 +1,7 @@
 /** Drawings of a volcano's physical settings: the velocity model as a depth profile, and spectral bands on a
  * frequency axis. Both draw at their container's width, so text keeps its size. */
 import { useEffect, useRef, useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import type { Band, Layer } from "../api/volcanoSettings";
 import { settingsMessages } from "../messages";
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { AgentActivity, StationData, StationHealth, StationSummary } from "./StationOverview";
 import { useStationViews } from "./stationData";
 import type { StationView } from "./model";
@@ -8,11 +8,11 @@ import { StationLogsPanel } from "./StationLogs";
 import { StationRemotePanel } from "./StationRemote";
 import { StationNoise } from "./noise/StationNoise";
 import { Link, useParams, useSearchParams } from "react-router";
-import { parseSid, resourceName, useDesiredState, useGaps, usePermissions, usePlatformPermissions, useSaveDesiredState, type DesiredStateInput } from "@kalderaio/sdk";
-import { MaintenancePanel, NO_VOLCANO, WhoHasAccess } from "@kalderaio/registry";
-import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Field, inputClass, Loading, PageHeader, StatTile, Table, Tabs, StatusIndicator, tabId, Td, Th, type Tone, buttonClass } from "@kalderaio/ui";
-import { BACKLOG_ATTENTION_BYTES, channelHealth, formatBytes, formatNumber, formatRelative, validateSampleInterval } from "@kalderaio/sdk";
-import type { StationRow } from "@kalderaio/sdk";
+import { parseSid, resourceName, useDesiredState, useGaps, usePermissions, usePlatformPermissions, useSaveDesiredState, type DesiredStateInput } from "@openkaldera/sdk";
+import { MaintenancePanel, NO_VOLCANO, WhoHasAccess } from "@openkaldera/registry";
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Field, inputClass, Loading, PageHeader, StatTile, Table, Tabs, StatusIndicator, tabId, Td, Th, type Tone, buttonClass } from "@openkaldera/ui";
+import { BACKLOG_ATTENTION_BYTES, channelHealth, formatBytes, formatNumber, formatRelative, validateSampleInterval } from "@openkaldera/sdk";
+import type { StationRow } from "@openkaldera/sdk";
 
 const TABS = ["overview", "health", "noise", "data", "maintenance", "agent", "logs", "remote", "access"] as const;
 type Tab = (typeof TABS)[number];

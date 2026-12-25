@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Camera, ImageOff, X } from "lucide-react";
 import { z } from "zod";
-import { apiFetch, mediaUrl, useMediaNear, useMediaObjectUrl } from "@kalderaio/sdk";
-import { Button, FormField, Select } from "@kalderaio/ui";
+import { apiFetch, mediaUrl, useMediaNear, useMediaObjectUrl } from "@openkaldera/sdk";
+import { Button, FormField, Select } from "@openkaldera/ui";
 import type { Frame } from "../api/schemas";
 import { fmt, useOT } from "../text";
 

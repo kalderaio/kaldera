@@ -1,9 +1,9 @@
 /** The open incidents gathered by cause, expanded on demand, narrowed to a layer from the ladder. */
 import { useMemo, useState } from "react";
 import { X } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import type { HealthReport } from "@kalderaio/sdk";
-import { Button, Container, StatusGlyph } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import type { HealthReport } from "@openkaldera/sdk";
+import { Button, Container, StatusGlyph } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { layerName } from "../shared/labels";
 import { groupIncidents } from "./group";

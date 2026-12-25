@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from "react";
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
 import { compactNumber, fmtTime, PLOT_LEFT, PLOT_RIGHT, tickText, token, useThemeTick, useWidth } from "./chartKit";
 import { rsamMessages } from "./messages";
 import { timeTicks, type Trend } from "./spectral";

@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { NotebookPen } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { notebooksMessages } from "./messages";
 
 const NotebooksPage = lazy(() => import("./NotebooksPage").then((m) => ({ default: m.NotebooksPage })));

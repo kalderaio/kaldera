@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Topic names. Match deploy/strimzi/base/topics.yaml.

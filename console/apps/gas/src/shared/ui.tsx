@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { formatNumber } from "@kalderaio/app-sdk";
-import { Badge, FigureButton } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/app-sdk";
+import { Badge, FigureButton } from "@openkaldera/ui";
 import type { Quality, SampleState } from "../api/schemas";
 import { useGT } from "./frame";
 

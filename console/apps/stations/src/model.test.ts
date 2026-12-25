@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HealthReport, StationRow, StreamHealth } from "@kalderaio/sdk";
-import type { NetworkDocument } from "@kalderaio/registry";
+import type { HealthReport, StationRow, StreamHealth } from "@openkaldera/sdk";
+import type { NetworkDocument } from "@openkaldera/registry";
 import { appendSample, batteryState, countdown, remoteLive, fullLogsLeft, hourCells, hourWindow, missingRuns, downsample, heartbeatState, massComponents, massState, segments, stationViews, verdict, type Sample } from "./model";
 
 const NOW = Date.parse("2026-11-28T00:10:00Z");

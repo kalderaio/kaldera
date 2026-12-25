@@ -328,7 +328,7 @@ def _now() -> datetime:
 def run_out(r: Run) -> dict[str, Any]:
     """A run in the API's form."""
     return {
-        "name": f"//similarity.kaldera.io/runs/{r.id}",
+        "name": f"//similarity.openkaldera.org/runs/{r.id}",
         "id": r.id,
         "volcano": r.volcano,
         "mode": r.mode,

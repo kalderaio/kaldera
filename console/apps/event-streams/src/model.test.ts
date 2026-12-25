@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConsumerGroup, ConsumerTopic, EventStreams, StreamTopic } from "@kalderaio/sdk";
+import type { ConsumerGroup, ConsumerTopic, EventStreams, StreamTopic } from "@openkaldera/sdk";
 import { consumerState, flow, groupState, retentionParts, topicState, totalRate, verdict } from "./model";
 
 const topic = (name: string, over: Partial<StreamTopic> = {}): StreamTopic => ({

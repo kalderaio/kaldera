@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/lease"
+	"github.com/openkaldera/kaldera/platform/internal/lease"
 )
 
 const (
 	// MaxAgeAnnotation on a backup CronJob is how old its last success may be.
-	MaxAgeAnnotation = "kaldera.io/max-age"
+	MaxAgeAnnotation = "openkaldera.org/max-age"
 	defaultMaxAge    = 30 * time.Hour
 	// Kubernetes records that a run ended before it records that the run succeeded.
 	failedGrace     = 5 * time.Minute

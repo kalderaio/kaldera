@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
-import { useT } from "@kalderaio/i18n";
-import { useMe } from "@kalderaio/sdk";
-import { Alert, Button, Checkbox, Container, EmptyState, inputClass, PageHeader, SegmentedControl, Spinner } from "@kalderaio/ui";
+import { useT } from "@openkaldera/i18n";
+import { useMe } from "@openkaldera/sdk";
+import { Alert, Button, Checkbox, Container, EmptyState, inputClass, PageHeader, SegmentedControl, Spinner } from "@openkaldera/ui";
 import { changeStoredRead, markAllRead, markRead, markUnread } from "../notifications/readState";
 import type { AppRegistry } from "../registry";
 import { fetchInbox, markInbox, type InboxFilter, type InboxItem, type InboxPage } from "./api";

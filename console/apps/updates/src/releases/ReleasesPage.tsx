@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Package, Trash2 } from "lucide-react";
-import { STANDARD_FLAVOR, resourceName, usePermissions, useDeleteRelease, useFleetStations, useReleases, useRollouts, type FleetStation, type Release } from "@kalderaio/sdk";
-import { Badge, ConfirmDialog, Container, CopyButton, EmptyState, ErrorState, IconButton, Flashbar, ListFilter, Loading, PageHeader, Pager, ProportionBar, textMatches, usePaged, type SummaryTone } from "@kalderaio/ui";
+import { STANDARD_FLAVOR, resourceName, usePermissions, useDeleteRelease, useFleetStations, useReleases, useRollouts, type FleetStation, type Release } from "@openkaldera/sdk";
+import { Badge, ConfirmDialog, Container, CopyButton, EmptyState, ErrorState, IconButton, Flashbar, ListFilter, Loading, PageHeader, Pager, ProportionBar, textMatches, usePaged, type SummaryTone } from "@openkaldera/ui";
 import { agentLabel, groupReleases, shortHash, versionInUse, type VersionGroup } from "../model";
 import { fmt, useUpdatesT } from "../text";
 

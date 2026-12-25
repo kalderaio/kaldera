@@ -113,7 +113,7 @@ pass "an ash-cloud height without an eruption cannot be submitted, and a bad ele
 # --- Two-person flow
 call "$ANALYST" POST /notices "{$ERUPTION}"; expect 201 "analyst drafts"
 N1=$(json 'd["id"]'); DRAFTS+=("$N1")
-[[ $(json 'd["name"]') == "//aviation.kaldera.io/notices/$N1" && $(json 'd["created_by"]') == analyst@kaldera.local ]] || fail "name or author"
+[[ $(json 'd["name"]') == "//aviation.openkaldera.org/notices/$N1" && $(json 'd["created_by"]') == analyst@kaldera.local ]] || fail "name or author"
 call "$ANALYST" POST "/notices/$N1/send"; expect 403 "analyst sends"
 call "$ANALYST" POST "/notices/$N1/submit"; expect 200 "analyst submits"
 NUMBER=$(json 'd["number"]'); TEXT=$(json 'd["text"]')

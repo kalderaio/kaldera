@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Timer } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { LogsView } from "@kalderaio/app-logs/view";
-import { useSetLogRequest, type LogRequest, type StationRow } from "@kalderaio/sdk";
-import { Button, ConfirmDialog, Field, Select, useNow } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { LogsView } from "@openkaldera/app-logs/view";
+import { useSetLogRequest, type LogRequest, type StationRow } from "@openkaldera/sdk";
+import { Button, ConfirmDialog, Field, Select, useNow } from "@openkaldera/ui";
 import { countdown, FULL_LOG_DURATIONS, fullLogsLeft, type FullLogDuration } from "./model";
 import { stationsMessages } from "./messages";
 

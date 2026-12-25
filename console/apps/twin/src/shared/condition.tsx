@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
-import { useT } from "@kalderaio/app-sdk";
-import { FRESHNESS_COLOR, StatusBadge, StatusGlyph, type Freshness } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { FRESHNESS_COLOR, StatusBadge, StatusGlyph, type Freshness } from "@openkaldera/ui";
 import type { Condition, NodeKind, TwinNode } from "../api/schemas";
 import { twinMessages } from "../messages";
 

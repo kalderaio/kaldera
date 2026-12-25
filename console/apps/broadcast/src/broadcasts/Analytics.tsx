@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { BarList, Container } from "@kalderaio/ui";
+import { BarList, Container } from "@openkaldera/ui";
 import type { Broadcast, Recipient } from "../api/schemas";
 import { CHANNEL_KINDS } from "../api/schemas";
 import { deliveryRate } from "../model/delivery";

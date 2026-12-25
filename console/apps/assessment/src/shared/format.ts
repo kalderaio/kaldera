@@ -1,5 +1,5 @@
 /** Numbers, energy, periods and rights as the assessment pages show them. */
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import type { Assessment } from "../api/schemas";
 import { lastDate, zonedDate } from "./period";
 

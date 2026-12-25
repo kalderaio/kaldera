@@ -6,8 +6,8 @@ import { MAIN_FALLBACK, type Catalogue, type CatalogueRights } from "../api/cata
 import { CatalogueSwitcher } from "./CatalogueSwitcher";
 import type { CurrentCatalogue } from "./useCurrentCatalogue";
 
-const training: Catalogue = { ...MAIN_FALLBACK, id: "training-2026", name: "//events.kaldera.io/catalogues/training-2026", display_name: "Training 2026", kind: "training" };
-const research: Catalogue = { ...MAIN_FALLBACK, id: "lab", name: "//events.kaldera.io/catalogues/lab", display_name: "Lab", kind: "research" };
+const training: Catalogue = { ...MAIN_FALLBACK, id: "training-2026", name: "//events.openkaldera.org/catalogues/training-2026", display_name: "Training 2026", kind: "training" };
+const research: Catalogue = { ...MAIN_FALLBACK, id: "lab", name: "//events.openkaldera.org/catalogues/lab", display_name: "Lab", kind: "research" };
 const rights: CatalogueRights = { role: "analyst", read: true, pick: true, review: false, manage: false, pending: false };
 
 function setup(catalogue: Catalogue) {

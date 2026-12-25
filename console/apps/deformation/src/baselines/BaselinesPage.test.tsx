@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { setLocale } from "@kalderaio/i18n";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { setLocale } from "@openkaldera/i18n";
 
 const codes = Array.from({ length: 100 }, (_, i) => `ST${String(i + 1).padStart(3, "0")}`);
 const list = codes.flatMap((a, i) => codes.slice(i + 1).map((b, j) => ({ id: `${a}-${b}`, a, b, length_m: 4000, rate: (i * 7 + j) % 40, rate_sigma: 1, change_mm: 1, n_epochs: 90 })));

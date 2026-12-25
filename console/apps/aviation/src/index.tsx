@@ -1,6 +1,6 @@
 import { lazy, type ReactNode } from "react";
 import { Plane } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { aviationMessages } from "./messages";
 import { Frame } from "./shared/Frame";
 import type { AviationPermission } from "./shared/perms";

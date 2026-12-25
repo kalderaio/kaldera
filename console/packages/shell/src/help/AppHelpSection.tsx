@@ -1,6 +1,6 @@
 import { ChevronRight, Info } from "lucide-react";
-import { appText } from "@kalderaio/app-sdk";
-import { useT } from "@kalderaio/i18n";
+import { appText } from "@openkaldera/app-sdk";
+import { useT } from "@openkaldera/i18n";
 import type { RegisteredApp } from "../registry";
 import { ShortcutTable } from "./ShortcutTable";
 import { helpMessages } from "./messages";

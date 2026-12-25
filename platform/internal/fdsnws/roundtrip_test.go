@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 // Export of an imported StationXML document is compared with a golden file (UPDATE_GOLDEN=1 rewrites it). The import

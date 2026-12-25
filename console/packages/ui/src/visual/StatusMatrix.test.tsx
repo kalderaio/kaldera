@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { setLocale } from "@kalderaio/i18n";
+import { setLocale } from "@openkaldera/i18n";
 import { StatusMatrix } from "./StatusMatrix";
 
 afterEach(cleanup);

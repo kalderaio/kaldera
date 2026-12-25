@@ -15,7 +15,7 @@ from .cameras import World
 from .settings import FRAME_ROI
 from .store import Store
 
-BASE = "//thermal.kaldera.io/alarms/"
+BASE = "//thermal.openkaldera.org/alarms/"
 
 
 def iso(t: datetime) -> str:

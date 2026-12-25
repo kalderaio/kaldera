@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { Pencil, Play, Trash2 } from "lucide-react";
-import { formatNumber, useNotify } from "@kalderaio/app-sdk";
-import { Button, Card, CardHeader, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, IconButton, Input, Loading, Table, Td, Textarea, Th, When } from "@kalderaio/ui";
+import { formatNumber, useNotify } from "@openkaldera/app-sdk";
+import { Button, Card, CardHeader, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, IconButton, Input, Loading, Table, Td, Textarea, Th, When } from "@openkaldera/ui";
 import { useCreateScenario, useDeleteScenario, usePatchScenario, useScenarios } from "../api/client";
 import type { ImpactSummary, Scenario } from "../api/schemas";
 import { useTT } from "../shared/condition";

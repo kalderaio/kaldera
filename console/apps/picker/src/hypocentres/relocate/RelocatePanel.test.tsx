@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setToken } from "@kalderaio/sdk";
+import { setToken } from "@openkaldera/sdk";
 import { volcanoSchema } from "../../api";
 import { RelocatePanel, type SelectMode } from "./RelocatePanel";
 import type { Pt } from "./selection";
@@ -16,7 +16,7 @@ const marks = [{ id: "a", x: 0.2, y: 0.2 }, { id: "b", x: 0.5, y: 0.4 }, { id: "
 const at = (dKm: number, depth: number) => ({ time: iso(T0), latitude: summit.latitude + dKm / 111.19, longitude: summit.longitude, depth_km: depth, method: "nonlinloc-generic-v1" });
 
 const run = (status: string, extra: Record<string, unknown> = {}) => ({
-  name: "//events.kaldera.io/catalogues/main/relocations/r1", id: "r1", catalogue: "main", volcano: "volcano1", status,
+  name: "//events.openkaldera.org/catalogues/main/relocations/r1", id: "r1", catalogue: "main", volcano: "volcano1", status,
   options: { cc: true, max_pair_km: 5, model: "faster" }, selection: { kind: "lasso", label: "Lasso", polygon: [[0, 0], [1, 0], [1, 1]] },
   event_count: 2, stage: "", progress_done: 0, progress_total: 0, created_by: "sei", created_at: iso(T0), updated_at: iso(T0), ...extra,
 });

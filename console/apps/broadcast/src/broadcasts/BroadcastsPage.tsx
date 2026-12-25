@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { Megaphone, Search } from "lucide-react";
-import { buttonClass, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select, usePaged } from "@kalderaio/ui";
+import { buttonClass, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
 import { useBroadcasts } from "../api/hooks";
 import { BROADCAST_STATUSES, PRIORITIES, type Broadcast, type BroadcastStatus } from "../api/schemas";
 import { deliveryRate } from "../model/delivery";

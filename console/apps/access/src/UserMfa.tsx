@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ShieldCheck, ShieldOff } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { mfaErrorText, mfaMessages, useResetUserMfa, usePlatformPermissions, type IamUser } from "@kalderaio/sdk";
-import { Button, ConfirmDialog, Container } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { mfaErrorText, mfaMessages, useResetUserMfa, usePlatformPermissions, type IamUser } from "@openkaldera/sdk";
+import { Button, ConfirmDialog, Container } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 
 /** Whether a person has a second factor, as a shield and a word. */

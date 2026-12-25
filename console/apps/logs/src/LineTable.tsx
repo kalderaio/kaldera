@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { clsx } from "clsx";
-import type { LogLine } from "@kalderaio/sdk";
-import { Button, useVirtualList } from "@kalderaio/ui";
+import type { LogLine } from "@openkaldera/sdk";
+import { Button, useVirtualList } from "@openkaldera/ui";
 import { lineId, type Column } from "./analysis";
 import { SeriesGlyph } from "./glyphs";
 import { levelLabel, rowTime, useLogsT } from "./text";

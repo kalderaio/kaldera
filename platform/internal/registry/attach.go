@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Upload rules. Each kind has its own size limit and its own accepted types.

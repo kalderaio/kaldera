@@ -1,8 +1,8 @@
 /** Incidents that closed, newest first: ten at a time, the rest a click away. */
 import { useState } from "react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import { useIncidentHistory } from "@kalderaio/sdk";
-import { ageSeconds, Button, Container, EmptyState, ErrorState, shortDuration, Table, TableFooter, Td, Th } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { useIncidentHistory } from "@openkaldera/sdk";
+import { ageSeconds, Button, Container, EmptyState, ErrorState, shortDuration, Table, TableFooter, Td, Th } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { Resource } from "../shared/Resource";
 

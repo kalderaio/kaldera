@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import type { Freshness } from "../freshness";
 import { ListFilter, SEARCH_FROM, textMatches } from "../pick";
 import { uiMessages } from "../messages";

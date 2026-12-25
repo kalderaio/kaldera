@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 func TestGroupValidation(t *testing.T) {
@@ -54,7 +54,7 @@ func TestGroupsLiveInTheModel(t *testing.T) {
 	}
 	group := map[string]any{"id": "interns", "display_name": "Interns", "members": []map[string]any{{"user": "Intern@X.test", "expires_at": soon}}}
 	code, got := e.do("POST", "/v1/groups", e.admin, group)
-	if code != 201 || got["name"] != "//iam.kaldera.io/groups/interns" || len(got["members"].([]any)) != 1 {
+	if code != 201 || got["name"] != "//iam.openkaldera.org/groups/interns" || len(got["members"].([]any)) != 1 {
 		t.Fatalf("create: %d %v", code, got)
 	}
 	if code, _ := e.do("POST", "/v1/groups", e.admin, group); code != 409 {
@@ -82,9 +82,9 @@ func TestGroupsLiveInTheModel(t *testing.T) {
 
 	// The group's grants are bindings; its members see them through /v1/me and their checks.
 	bindings := []map[string]any{
-		{"resource": "//iam.kaldera.io/apps/picker", "role": "app_user", "principal": "group:interns"},
-		{"resource": "//iam.kaldera.io/apps/help", "role": "app_user", "principal": "group:interns"},
-		{"resource": "//events.kaldera.io/catalogues/main", "role": "viewer", "principal": "group:interns"},
+		{"resource": "//iam.openkaldera.org/apps/picker", "role": "app_user", "principal": "group:interns"},
+		{"resource": "//iam.openkaldera.org/apps/help", "role": "app_user", "principal": "group:interns"},
+		{"resource": "//events.openkaldera.org/catalogues/main", "role": "viewer", "principal": "group:interns"},
 	}
 	if code, got := e.do("PUT", "/v1/bindings", e.admin, map[string]any{"bindings": bindings}); code != 200 {
 		t.Fatalf("bind: %d %v", code, got)
@@ -168,15 +168,15 @@ func TestGroupsLiveInTheModel(t *testing.T) {
 		}
 	}
 	for action, want := range map[string][2]string{
-		"group.create":  {"//iam.kaldera.io/groups/interns", "Interns"},
-		"group.update":  {"//iam.kaldera.io/groups/interns", "Interns"},
-		"group.delete":  {"//iam.kaldera.io/groups/interns", "members=2 grants=3"},
-		"group.members": {"//iam.kaldera.io/groups/interns", "+viewer@x.test"},
-		"binding.set":   {"//events.kaldera.io/catalogues/main", "viewer to group:interns"},
-		"user.create":   {"//iam.kaldera.io/users/intern@x.test", ""},
+		"group.create":  {"//iam.openkaldera.org/groups/interns", "Interns"},
+		"group.update":  {"//iam.openkaldera.org/groups/interns", "Interns"},
+		"group.delete":  {"//iam.openkaldera.org/groups/interns", "members=2 grants=3"},
+		"group.members": {"//iam.openkaldera.org/groups/interns", "+viewer@x.test"},
+		"binding.set":   {"//events.openkaldera.org/catalogues/main", "viewer to group:interns"},
+		"user.create":   {"//iam.openkaldera.org/users/intern@x.test", ""},
 	} {
 		a, ok := seen[action]
-		if !ok || a.Target != want[0] || !strings.Contains(a.Detail, want[1]) || a.Actor != "//iam.kaldera.io/users/admin@x.test" {
+		if !ok || a.Target != want[0] || !strings.Contains(a.Detail, want[1]) || a.Actor != "//iam.openkaldera.org/users/admin@x.test" {
 			t.Errorf("audit %s: %+v (want %v)", action, a, want)
 		}
 	}

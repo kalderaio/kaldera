@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { List, PanelLeftClose, PanelLeftOpen, Plus, Video } from "lucide-react";
-import { resourceName, useDeleteLiveFeed, usePermissions, type LiveFeed } from "@kalderaio/sdk";
-import { siteResource } from "@kalderaio/registry";
-import { Button, ConfirmDialog, Drawer, EmptyState, ErrorState, Flashbar, IconButton, Loading, useNow } from "@kalderaio/ui";
+import { resourceName, useDeleteLiveFeed, usePermissions, type LiveFeed } from "@openkaldera/sdk";
+import { siteResource } from "@openkaldera/registry";
+import { Button, ConfirmDialog, Drawer, EmptyState, ErrorState, Flashbar, IconButton, Loading, useNow } from "@openkaldera/ui";
 import { camStatus, liveFor, recordedFor, stepCamera, stillFor, type Cam } from "../cams";
 import { galleryHref, liveHref } from "../links";
 import { isStill, localDay } from "../model";

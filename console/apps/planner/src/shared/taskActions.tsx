@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate, useSearchParams, type LinkProps } from "react-router";
-import { useCurrentApp, useNotify } from "@kalderaio/app-sdk";
-import { useLargeScreen } from "@kalderaio/ui";
+import { useCurrentApp, useNotify } from "@openkaldera/app-sdk";
+import { useLargeScreen } from "@openkaldera/ui";
 import { usePatchTask } from "../api/client";
 import type { Task } from "../api/schemas";
 import type { TaskStatus } from "../model/domain";

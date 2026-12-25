@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { KeyRound } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { accessMessages } from "./messages";
 
 const AccessOverview = lazy(() => import("./OverviewPage").then((m) => ({ default: m.AccessOverview })));

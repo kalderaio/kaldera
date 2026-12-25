@@ -1,4 +1,4 @@
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { sdkMessages } from "./messages";
 
 /** Platform services the console manages. `prefix` is the proxy path used by the browser. */

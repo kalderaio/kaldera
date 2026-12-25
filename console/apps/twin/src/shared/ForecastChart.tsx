@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
 import type { Forecast } from "../api/schemas";
 import { useTT, type TT } from "./condition";
 

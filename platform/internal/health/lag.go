@@ -5,7 +5,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/kafkastats"
+	"github.com/openkaldera/kaldera/platform/internal/kafkastats"
 )
 
 const defaultLagAfter = 15 * time.Minute

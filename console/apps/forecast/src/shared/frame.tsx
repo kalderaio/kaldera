@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lock, ShieldAlert } from "lucide-react";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Workspace, type WorkspacePane } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Workspace, type WorkspacePane } from "@openkaldera/ui";
 import { useEventVolcanoes, useVolcanoes } from "../api/client";
 import type { Place, Volcano } from "../api/schemas";
 import { forecastMessages } from "../messages";

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useRef, useState } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toChannel, type StreamInfo } from "@kalderaio/sdk";
+import { toChannel, type StreamInfo } from "@openkaldera/sdk";
 import { ChannelDrawer } from "./ChannelDrawer";
 
 const s = (sta: string, cha: string, loc = "00"): StreamInfo => ({

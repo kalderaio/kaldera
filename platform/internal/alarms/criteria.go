@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 // Multi-parameter criteria: each volcano's rules that combine signals over windows ("VT count over 6 h above 20 and

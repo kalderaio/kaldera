@@ -1,7 +1,7 @@
 /** The catalogue's vocabulary: event types and the volcanoes (catalogues) with their settings. */
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch, snapshotOptions, withSnapshot } from "@kalderaio/sdk";
+import { apiFetch, snapshotOptions, withSnapshot } from "@openkaldera/sdk";
 import { BASE } from "./base";
 
 export const eventTypeSchema = z.object({

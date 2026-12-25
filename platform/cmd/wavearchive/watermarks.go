@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/archive"
-	"github.com/kalderaio/kaldera/platform/internal/waveform"
+	"github.com/openkaldera/kaldera/platform/internal/archive"
+	"github.com/openkaldera/kaldera/platform/internal/waveform"
 )
 
 // markWindow bounds the index scan behind GET /v1/watermarks: streams silent for longer are not listed.

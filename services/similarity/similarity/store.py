@@ -606,7 +606,7 @@ class PgStore(PgPool):
         with self._conn() as c:
             c.execute(
                 "INSERT INTO audit (actor, action, resource, detail) VALUES (%s, %s, %s, %s)",
-                (actor, action, "//similarity.kaldera.io/" + resource, detail),
+                (actor, action, "//similarity.openkaldera.org/" + resource, detail),
             )
 
     _EV = "id, volcano, time, duration_s, type, magnitude, amplitude, latitude, longitude, depth_km, version, signature"

@@ -5,9 +5,9 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { PanelSection, Select } from "@kalderaio/ui";
-import { dataKey, netStaOf } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { PanelSection, Select } from "@openkaldera/ui";
+import { dataKey, netStaOf } from "@openkaldera/wavecharts";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchEvent, useSimilarEvents, type CatalogEvent } from "../../../api";
 import { pickerMessages } from "../../../messages";

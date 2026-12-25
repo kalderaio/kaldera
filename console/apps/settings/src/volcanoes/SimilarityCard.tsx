@@ -1,7 +1,7 @@
 /** The similarity service's tuning: reference stations, the correlation window drawn on a waveform, the linkage
  * threshold, template matching and the family-rate alarm drawn as bars against its threshold. */
-import { useT } from "@kalderaio/app-sdk";
-import { Container, Field, Input, MultiSelect, Select, Toggle } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Container, Field, Input, MultiSelect, Select, Toggle } from "@openkaldera/ui";
 import type { Band, Similarity, VolcanoDoc } from "../api/volcanoSettings";
 import { settingsMessages } from "../messages";
 

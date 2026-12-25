@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
-import { CopyButton } from "@kalderaio/ui";
+import { CopyButton } from "@openkaldera/ui";
 import { aftnOffending, type Problem } from "../model/vona";
 import { useAT } from "../text";
 

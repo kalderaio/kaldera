@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { clsx } from "clsx";
 import { ArrowLeftRight, NotebookPen, Trash2, UserPlus } from "lucide-react";
-import { formatDateTime, formatRelative } from "@kalderaio/app-sdk";
-import { Button, EmptyState, ErrorState, Field, IconButton, Input, Loading, Select, Textarea, useNow } from "@kalderaio/ui";
+import { formatDateTime, formatRelative } from "@openkaldera/app-sdk";
+import { Button, EmptyState, ErrorState, Field, IconButton, Input, Loading, Select, Textarea, useNow } from "@openkaldera/ui";
 import { useCreateOverride, useDeleteOverride, useOverrides, useRota, useSwap, useWriteHandover } from "../api/client";
 import type { TeamRota } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

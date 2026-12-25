@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * @kalderaio/ui stylesheet. The host imports it once. Tailwind scans every workspace package for classes.
+ * @openkaldera/ui stylesheet. The host imports it once. Tailwind scans every workspace package for classes.
  */
 @source "../../";
 @source "../../../apps";

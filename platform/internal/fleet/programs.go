@@ -10,8 +10,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 // MaxUnpackedBytes bounds a program bundle once unpacked.

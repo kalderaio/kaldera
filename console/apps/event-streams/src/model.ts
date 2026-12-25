@@ -1,6 +1,6 @@
 /** Event streams rules: topic purposes, consumer states and the writer → topic → consumer flow. */
-import type { ConsumerGroup, ConsumerTopic, EventStreams, StreamTopic } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import type { ConsumerGroup, ConsumerTopic, EventStreams, StreamTopic } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 
 /** A consumer more than this far behind is late. */
 export const LATE_AFTER_S = 60;

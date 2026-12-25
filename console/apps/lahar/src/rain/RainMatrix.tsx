@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatDateTime } from "@kalderaio/app-sdk";
+import { formatDateTime } from "@openkaldera/app-sdk";
 import { rainClass } from "../model/rain";
 import { useWidth } from "../shared/charts";
 import { useLT } from "../shared/frame";

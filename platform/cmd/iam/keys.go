@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/kalderaio/kaldera/platform/internal/iam"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/iam"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 // loadKeys reads the keys IAM signs and verifies with, from the environment.

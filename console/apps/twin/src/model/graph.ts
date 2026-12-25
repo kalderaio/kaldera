@@ -3,8 +3,8 @@
  * A needs B. Dependencies of one node in the same group are alternatives (two gateways carrying the same streams);
  * different groups are all needed (power and telemetry).
  */
-import type { NetworkDocument } from "@kalderaio/registry";
-import { resourceName } from "@kalderaio/sdk";
+import type { NetworkDocument } from "@openkaldera/registry";
+import { resourceName } from "@openkaldera/sdk";
 import type { DependencyRole, NodeKind, TwinEdge, TwinGraph, TwinNode } from "../api/schemas";
 
 export type GatewayInfo = { id: string; name: string; stations: string[]; streams: string[] };

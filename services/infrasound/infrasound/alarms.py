@@ -29,7 +29,7 @@ def standing(
         level = "warning" if top.reduced_pa >= a.warning_reduced_pa else "watch"
         out.append(
             {
-                "name": f"//infrasound.kaldera.io/alarms/{vid}.explosion",
+                "name": f"//infrasound.openkaldera.org/alarms/{vid}.explosion",
                 "id": f"{vid}.explosion",
                 "volcano_id": vid,
                 "kind": "explosion",

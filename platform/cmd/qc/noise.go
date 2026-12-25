@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
-	"github.com/kalderaio/kaldera/platform/internal/ppsd"
-	"github.com/kalderaio/kaldera/platform/internal/qc"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/ppsd"
+	"github.com/openkaldera/kaldera/platform/internal/qc"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // Every replica computes the noise PSDs from the records it reads anyway; the leader stores the segments (qc_psd).

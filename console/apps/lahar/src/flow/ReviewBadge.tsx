@@ -1,4 +1,4 @@
-import { Badge } from "@kalderaio/ui";
+import { Badge } from "@openkaldera/ui";
 import type { ReviewState } from "../api/schemas";
 import { useLT } from "../shared/frame";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveFeedSchema, type LiveFeed, type MediaStream } from "@kalderaio/sdk";
+import { liveFeedSchema, type LiveFeed, type MediaStream } from "@openkaldera/sdk";
 import { dockCameras, galleryStreams } from "./cameras";
 import { clampDock, DOCK_DEFAULT, DOCK_MAX, DOCK_MIN, drumEndFor, eventsRange, jumpWindow, linkedRange, nearestIndex, parseDock, pickerFocus, toggled, withDock } from "./state";
 

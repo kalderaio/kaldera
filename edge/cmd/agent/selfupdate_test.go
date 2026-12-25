@@ -16,16 +16,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/fakeplatform"
-	"github.com/kalderaio/kaldera/edge/internal/update"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/fakeplatform"
+	"github.com/openkaldera/kaldera/edge/internal/update"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 func build(t *testing.T, dir, version string) string {
 	t.Helper()
 	out := filepath.Join(dir, "agent")
-	cmd := exec.Command("go", "build", "-o", out, "-ldflags", "-X github.com/kalderaio/kaldera/edge/stationagent.Version="+version, ".")
+	cmd := exec.Command("go", "build", "-o", out, "-ldflags", "-X github.com/openkaldera/kaldera/edge/stationagent.Version="+version, ".")
 	if b, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build %s: %v\n%s", version, err, b)
 	}

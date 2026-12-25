@@ -9,8 +9,8 @@ import (
 
 	"github.com/segmentio/kafka-go"
 
-	"github.com/kalderaio/kaldera/platform/internal/alarms"
-	"github.com/kalderaio/kaldera/platform/internal/kafkaconn"
+	"github.com/openkaldera/kaldera/platform/internal/alarms"
+	"github.com/openkaldera/kaldera/platform/internal/kafkaconn"
 )
 
 const alertTopic = "alert.activity.v1"

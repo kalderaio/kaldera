@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Camera, ExternalLink } from "lucide-react";
-import { useObservations } from "@kalderaio/sdk";
+import { useObservations } from "@openkaldera/sdk";
 import type { Detector, DetectorStatus, FlowEvent, River } from "../api/schemas";
 import { useFlowSeries } from "../api/client";
 import { cameraHref, nearestCamera, useCameras } from "../shared/cameras";

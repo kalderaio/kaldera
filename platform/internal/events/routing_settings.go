@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 // The alert routing is one versioned settings document (scope "routing") in the events database: channels, which

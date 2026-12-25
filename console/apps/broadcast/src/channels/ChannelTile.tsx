@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import type { ReactNode } from "react";
 import { FlaskConical } from "lucide-react";
-import { Status } from "@kalderaio/ui";
+import { Status } from "@openkaldera/ui";
 import type { Channel } from "../api/schemas";
 import { CHANNEL_HUE, CHANNEL_ICON } from "../shared/ui";
 import { fmt, useBT } from "../text";

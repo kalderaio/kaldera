@@ -2,8 +2,8 @@
 import { useId } from "react";
 import clsx from "clsx";
 import { ChevronRight } from "lucide-react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import { ageSeconds, Button, shortDuration, StatusGlyph } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { ageSeconds, Button, shortDuration, StatusGlyph } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { layerName } from "../shared/labels";
 import { Resource } from "../shared/Resource";

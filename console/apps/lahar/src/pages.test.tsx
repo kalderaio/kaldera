@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { setLocale } from "@kalderaio/i18n";
-import { setToken } from "@kalderaio/sdk";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { setLocale } from "@openkaldera/i18n";
+import { setToken } from "@openkaldera/sdk";
 import demo from "../../../src/test/fixtures/demo.json";
 import { laharApi } from "./test/fixtures";
 import { AlarmsPage } from "./alarms/AlarmsPage";

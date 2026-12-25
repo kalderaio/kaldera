@@ -1,4 +1,4 @@
-import { formatDateTime } from "@kalderaio/app-sdk";
+import { formatDateTime } from "@openkaldera/app-sdk";
 import type { Detector, DetectorState, DetectorStatus, DownstreamPoint, FlowEvent, Gauge, GaugeStatus, PointKind, River } from "../api/schemas";
 import { chainageKm } from "../model/geo";
 import { frontNowKm } from "../model/flow";

@@ -30,8 +30,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/fdsnws"
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/fdsnws"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 func main() {

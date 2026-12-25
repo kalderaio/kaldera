@@ -1,4 +1,4 @@
-import { formatDateTime } from "@kalderaio/app-sdk";
+import { formatDateTime } from "@openkaldera/app-sdk";
 import type { Prediction } from "../api/schemas";
 import { useTT } from "../shared/condition";
 import { predictionTitle } from "./PredictionCard";

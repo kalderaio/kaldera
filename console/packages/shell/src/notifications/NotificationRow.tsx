@@ -1,8 +1,8 @@
 import { clsx } from "clsx";
 import { X } from "lucide-react";
 import { Link } from "react-router";
-import { formatRelative, useT } from "@kalderaio/i18n";
-import { IconButton } from "@kalderaio/ui";
+import { formatRelative, useT } from "@openkaldera/i18n";
+import { IconButton } from "@openkaldera/ui";
 import { notificationMessages } from "./messages";
 import { severityStyle, sourceItemLabel } from "./severity";
 import type { FeedItem } from "./types";

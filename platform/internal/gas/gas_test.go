@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 type fakeSources struct{}
@@ -335,7 +335,7 @@ func TestInstrumentsAndTraverses(t *testing.T) {
 	base["scan"] = map[string]any{"plane_bearing_deg": 0, "cone_deg": 90, "min_angle_deg": -80, "max_angle_deg": 80, "step_deg": 4}
 	fx.must(403, "POST", "/v1/instruments", contribTok, base)
 	in := fx.must(201, "POST", "/v1/instruments", adminTok, base)
-	if in["name"] != "//gas.kaldera.io/instruments/doas-test" {
+	if in["name"] != "//gas.openkaldera.org/instruments/doas-test" {
 		t.Fatalf("name %v", in["name"])
 	}
 	fx.refused(409, "exists", "POST", "/v1/instruments", adminTok, base)

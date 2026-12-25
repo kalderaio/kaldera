@@ -1,6 +1,6 @@
 /** A rule as a gauge of its value against its threshold. */
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { type RuleStatus } from "../api";
 import { pickerMessages } from "../messages";
 import { SEVERITY_STYLE, formatMeasure, formatWindow, severityOf } from "./format";

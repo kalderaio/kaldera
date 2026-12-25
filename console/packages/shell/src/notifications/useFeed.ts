@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import { useQuery } from "@tanstack/react-query";
-import { apiFetch, useFiringAlerts, useHealth, usePlatformPermissions, useStationStatus } from "@kalderaio/sdk";
+import { apiFetch, useFiringAlerts, useHealth, usePlatformPermissions, useStationStatus } from "@openkaldera/sdk";
 import { buildFeed } from "./feed";
 import { notificationMessages } from "./messages";
 import { fromAlarms, myAlarmsResponse } from "./sources/alarms";

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/archive"
+	"github.com/openkaldera/kaldera/platform/internal/archive"
 )
 
 // usageCache measures the archive at most every ten minutes: walking a large SDS tree or summing the index is not

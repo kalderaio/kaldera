@@ -11,7 +11,7 @@ There are two ways to do that, both native on the device.
 |---|---|---|
 | What it is | Your own binary, in any language, talking to the agent over a Unix socket | Go code compiled into a custom agent binary |
 | Use it when | You want your own process, language, release cycle or libraries | You want one binary and the agent's sampling clock |
-| Go | `github.com/kalderaio/kaldera/edge/sdk/go` (package `sdk`) | `github.com/kalderaio/kaldera/edge/driver` and `edge/stationagent` |
+| Go | `github.com/openkaldera/kaldera/edge/sdk/go` (package `sdk`) | `github.com/openkaldera/kaldera/edge/driver` and `edge/stationagent` |
 | Rust | `edge/sdk/rust` (crate `kaldera-edge`) | Not possible |
 | Python | `edge/sdk/python` (package `kaldera_edge`) | Not possible |
 | Other languages | The local API (`contracts/openapi/agent.yaml`): HTTP and JSON over the socket. | Not possible |

@@ -1,5 +1,5 @@
 /** Service health: services by layer, their data-path dependencies, and this browser's probe latency. */
-import type { Freshness } from "@kalderaio/ui";
+import type { Freshness } from "@openkaldera/ui";
 
 export const GROUPS = [
   { key: "acquisition", services: ["device", "ingest"] },

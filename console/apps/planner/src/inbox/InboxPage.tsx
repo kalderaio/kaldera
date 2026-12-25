@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 import { AtSign, BellRing, CheckCheck, ClipboardCheck, FileText, MessageSquare, UserPlus, type LucideIcon } from "lucide-react";
-import { Button, Container, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { Button, Container, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { useMarkRead, useNotifications } from "../api/client";
 import type { Notification } from "../api/schemas";
 import { Avatar } from "../shared/bits";

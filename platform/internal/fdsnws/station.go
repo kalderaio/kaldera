@@ -5,7 +5,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 // StationXML 1.2 (FDSN). Only the elements the registry can fill are written; the schema makes the rest optional.

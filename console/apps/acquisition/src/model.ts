@@ -1,6 +1,6 @@
-import { edgeComputers, isLegacyMethod, type Acquisition, type LinkProbe, type NetworkDocument } from "@kalderaio/registry";
-import type { FleetStation, GatewayReport } from "@kalderaio/sdk";
-import { ageSeconds, classify, type Freshness, type SummaryTone } from "@kalderaio/ui";
+import { edgeComputers, isLegacyMethod, type Acquisition, type LinkProbe, type NetworkDocument } from "@openkaldera/registry";
+import type { FleetStation, GatewayReport } from "@openkaldera/sdk";
+import { ageSeconds, classify, type Freshness, type SummaryTone } from "@openkaldera/ui";
 
 type Asset = NetworkDocument["assets"][number];
 

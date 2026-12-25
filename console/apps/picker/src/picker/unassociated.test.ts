@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SeismoTrack } from "@kalderaio/wavecharts";
+import type { SeismoTrack } from "@openkaldera/wavecharts";
 import { eventSchema, pickSchema } from "../api";
 import { kindOf, magnitudeBasis, momentTensors, originHistory, originNames } from "../events/eventModel";
 import { buildInput } from "./useDraft";

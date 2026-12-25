@@ -1,4 +1,4 @@
-import type { FeedHealth } from "@kalderaio/sdk";
+import type { FeedHealth } from "@openkaldera/sdk";
 
 export type HealthSummary = {
   feeds: number;

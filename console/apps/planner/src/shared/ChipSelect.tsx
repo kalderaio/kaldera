@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { useId } from "react";
-import { Select, type SelectOption } from "@kalderaio/ui";
+import { Select, type SelectOption } from "@openkaldera/ui";
 import { usePT } from "./text";
 
 /** Several values as removable chips, added from a select: works with a keyboard and a screen reader as is. */

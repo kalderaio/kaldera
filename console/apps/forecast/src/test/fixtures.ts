@@ -81,7 +81,7 @@ function ffmResult() {
 
 export const FIT_ID = "ff-0000000001";
 const params = { start: iso(NOW - 8 * DAY), end: iso(NOW), bin_h: 4, methods: ["linear", "mle"], p: null, fit_start: null, observed_tf: null };
-const storedFit = { name: `//forecast.kaldera.io/fits/${FIT_ID}`, id: FIT_ID, volcano: VOLCANO, label: "VT swarm acceleration", input: { kind: "event_rate", types: ["VTA", "VTB"] }, params, result: ffmResult(), note: "Checked against RSAM.", created_by: "reviewer@example.org", created_at: iso(NOW - 2 * H) };
+const storedFit = { name: `//forecast.openkaldera.org/fits/${FIT_ID}`, id: FIT_ID, volcano: VOLCANO, label: "VT swarm acceleration", input: { kind: "event_rate", types: ["VTA", "VTB"] }, params, result: ffmResult(), note: "Checked against RSAM.", created_by: "reviewer@example.org", created_at: iso(NOW - 2 * H) };
 const fitSummary = (() => {
   const r = storedFit.result;
   return { ...storedFit, result: { label: r.label, fits: r.fits, warnings: r.warnings, unit: r.unit, observed_tf: null, skill: Object.fromEntries(Object.entries(r.skill).map(([m, s]) => [m, { ...s, hindcasts: undefined }])) } };
@@ -249,7 +249,7 @@ export function contextApi(url: string): Response | null {
   const path = url.split("?")[0]!;
   if (path === "/api/events/v1/seismicity") return json(seismicity());
   if (path === "/api/events/v1/volcanoes") return json({ volcanoes: volcanoes.volcanoes.map((v) => ({ id: v.id, display_name: v.display_name })) });
-  if (path === "/api/deformation/v1/tilt/stations") return json({ stations: [{ name: "//deformation.kaldera.io/tilt/ST02", station: "ST02", azimuth_x_deg: 0, radial_azimuth_deg: 120, distance_m: 2400, temperature_coefficient: 0, live: null }] });
+  if (path === "/api/deformation/v1/tilt/stations") return json({ stations: [{ name: "//deformation.openkaldera.org/tilt/ST02", station: "ST02", azimuth_x_deg: 0, radial_azimuth_deg: 120, distance_m: 2400, temperature_coefficient: 0, live: null }] });
   if (path === "/api/deformation/v1/tilt/series") return json(tilt());
   return null;
 }

@@ -1,5 +1,5 @@
-import { formatNumber } from "@kalderaio/app-sdk";
-import { Button, Card, CardHeader, Field, Input, SegmentedControl } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/app-sdk";
+import { Button, Card, CardHeader, Field, Input, SegmentedControl } from "@openkaldera/ui";
 import type { SceneSource, SourceInput, SourceOut } from "./api";
 import { useTT } from "../shared/condition";
 

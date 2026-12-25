@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { clsx } from "clsx";
-import { ListFilter, textMatches } from "@kalderaio/ui";
+import { ListFilter, textMatches } from "@openkaldera/ui";
 import type { Condition, TwinGraph } from "../api/schemas";
 import { dependents as dependentsMap, upstreamOf } from "../model/graph";
 import type { Effect } from "../model/impact";

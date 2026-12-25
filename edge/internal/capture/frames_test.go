@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/edge/internal/scream"
-	"github.com/kalderaio/kaldera/shared/gcf"
+	"github.com/openkaldera/kaldera/edge/internal/scream"
+	"github.com/openkaldera/kaldera/shared/gcf"
 )
 
 func v31(block []byte, length int, seq uint16) []byte {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { ChartStack, ErrorState, Loading, Select } from "@kalderaio/ui";
+import { ChartStack, ErrorState, Loading, Select } from "@openkaldera/ui";
 import { useThresholds, useTrends } from "../api/client";
 import { ALARM_KINDS, type Part, type Trends } from "../api/schemas";
 import { GasWorkspace, useGT, useVolcano, type GT } from "../shared/frame";

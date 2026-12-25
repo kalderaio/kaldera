@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { ClipboardList } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { surveysMessages } from "./messages";
 
 const SurveysPage = lazy(() => import("./SurveysPage").then((m) => ({ default: m.SurveysPage })));

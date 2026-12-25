@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { defineApp, defineMessages } from "@kalderaio/app-sdk";
-import { SessionProvider, setToken } from "@kalderaio/sdk";
+import { defineApp, defineMessages } from "@openkaldera/app-sdk";
+import { SessionProvider, setToken } from "@openkaldera/sdk";
 import { ConsoleApp, type ConsoleConfig } from "./Console";
 import { MemoryAppStore } from "./store";
 

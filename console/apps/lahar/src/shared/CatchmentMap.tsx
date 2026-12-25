@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { fitProjection } from "@kalderaio/ui";
+import { fitProjection } from "@openkaldera/ui";
 import { sideLabels } from "./labels";
 import type { Alarm, Detector, DetectorStatus, DownstreamPoint, FlowEvent, Gauge, GaugeStatus, River } from "../api/schemas";
 import { along, type Coord } from "../model/geo";

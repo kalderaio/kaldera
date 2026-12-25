@@ -1,7 +1,7 @@
 /** An event's summary where its helicorder box was clicked, with Open (seismogram and form) and Details (catalogue). */
 import { Link } from "react-router";
-import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { Button } from "@kalderaio/ui";
+import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { Button } from "@openkaldera/ui";
 import { typeInfo, type CatalogEvent, type EventType } from "../api";
 import { pickerMessages } from "../messages";
 import { Popover } from "../shared/Popover";

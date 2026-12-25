@@ -4,8 +4,8 @@
  * response itself. Hosts give it a client, channels and a range; it is the same panel in every app.
  */
 import { useEffect, useId, useMemo, useState } from "react";
-import { formatNumber, useT } from "@kalderaio/i18n";
-import { Badge, Button, fieldClassXs, FigureButton, IconButton, Select, Tabs } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/i18n";
+import { Badge, Button, fieldClassXs, FigureButton, IconButton, Select, Tabs } from "@openkaldera/ui";
 import { Pin, X } from "lucide-react";
 import type { WaveClient } from "../client";
 import { defaultPreFilter, OUTPUT_UNIT, responseCurve, type Output, type PreFilter } from "../dsp/deconvolve";

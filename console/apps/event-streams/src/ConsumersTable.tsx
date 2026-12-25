@@ -1,6 +1,6 @@
-import { formatNumber } from "@kalderaio/i18n";
-import type { ConsumerGroup, ConsumerTopic } from "@kalderaio/sdk";
-import { Container, EmptyState, Sparkline, StatusBadge, Table, Td, Th } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/i18n";
+import type { ConsumerGroup, ConsumerTopic } from "@openkaldera/sdk";
+import { Container, EmptyState, Sparkline, StatusBadge, Table, Td, Th } from "@openkaldera/ui";
 import { consumerState } from "./model";
 import { useStreamText } from "./text";
 import type { Selection } from "./selection";

@@ -4,8 +4,8 @@
  */
 import { Link } from "react-router";
 import { Lock } from "lucide-react";
-import { VolcanoMissing } from "@kalderaio/registry";
-import { Badge, Card, EmptyState, ErrorState, Loading, PageHeader, useNow } from "@kalderaio/ui";
+import { VolcanoMissing } from "@openkaldera/registry";
+import { Badge, Card, EmptyState, ErrorState, Loading, PageHeader, useNow } from "@openkaldera/ui";
 import { usePosts, useShifts } from "../api/hooks";
 import type { Shift } from "../api/schemas";
 import { op } from "../shared/paths";

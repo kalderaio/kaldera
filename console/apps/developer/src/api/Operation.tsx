@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { ChevronRight, KeyRound } from "lucide-react";
-import { PERMISSION_INFO, useT } from "@kalderaio/app-sdk";
-import { Badge, CopyButton } from "@kalderaio/ui";
+import { PERMISSION_INFO, useT } from "@openkaldera/app-sdk";
+import { Badge, CopyButton } from "@openkaldera/ui";
 import { useBase } from "../content/useContent";
 import { Code, Markdown } from "../markdown/Markdown";
 import { parseMarkdown } from "../markdown/parse";

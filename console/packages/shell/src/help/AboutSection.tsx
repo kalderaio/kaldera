@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { LifeBuoy } from "lucide-react";
-import type { Region } from "@kalderaio/app-sdk";
-import { useT } from "@kalderaio/i18n";
-import { Logo } from "@kalderaio/ui";
+import type { Region } from "@openkaldera/app-sdk";
+import { useT } from "@openkaldera/i18n";
+import { Logo } from "@openkaldera/ui";
 import { fetchConsoleVersion, isDevRelease, type ConsoleVersion } from "../consoleVersion";
 import { helpMessages } from "./messages";
 import { Section } from "./Section";

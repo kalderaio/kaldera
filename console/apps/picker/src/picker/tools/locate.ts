@@ -3,7 +3,7 @@
  * the solutions compared (the preferred, the locator's automatic and the trial's), and each pick's takeoff angle in
  * the chosen model.
  */
-import { netStaOf, takeoffAngle, type ModelLayer, type PhasePick } from "@kalderaio/wavecharts";
+import { netStaOf, takeoffAngle, type ModelLayer, type PhasePick } from "@openkaldera/wavecharts";
 import { chooseOrigin, HOMOGENEOUS_MODEL, type CatalogEvent, type LocateRequest, type Origin, type StationPosition, type Volcano } from "../../api";
 
 export const WEIGHTS = [0, 0.25, 0.5, 1, 2, 4] as const;

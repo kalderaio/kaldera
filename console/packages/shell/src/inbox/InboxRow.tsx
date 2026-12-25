@@ -1,8 +1,8 @@
 import { clsx } from "clsx";
 import { Mail, MailOpen } from "lucide-react";
 import { Link } from "react-router";
-import { formatDateTime, useT } from "@kalderaio/i18n";
-import { Badge, IconButton, type Tone } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/i18n";
+import { Badge, IconButton, type Tone } from "@openkaldera/ui";
 import { notificationMessages } from "../notifications/messages";
 import { severityStyle } from "../notifications/severity";
 import type { Severity } from "../notifications/types";

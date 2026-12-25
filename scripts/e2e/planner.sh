@@ -83,7 +83,7 @@ expect 400 "a client-supplied author"
 call "$ANALYST" POST /tasks "{\"title\":\"e2e check battery $RUN\",\"stations\":[\"ST01\"],\"assets\":[\"ins-st01-batt\"],\"assignees\":[\"admin@kaldera.local\"]}"
 expect 201 "analyst creates a task"
 T1=$(json 'd["id"]'); CREATED_TASKS+=("$T1")
-[[ $(json 'd["created_by"]') == analyst@kaldera.local && $(json 'd["name"]') == "//planner.kaldera.io/tasks/$T1" ]] || fail "author or name"
+[[ $(json 'd["created_by"]') == analyst@kaldera.local && $(json 'd["name"]') == "//planner.openkaldera.org/tasks/$T1" ]] || fail "author or name"
 pass "an analyst creates a task about a registry instrument; the author is the token's person and the task is named"
 
 call "$ADMIN" GET /notifications

@@ -1,5 +1,5 @@
-// @kalderaio/ui: the console design system. Layout, primitives, data display, forms, feedback, charts, maps
-// and diagrams. Import the stylesheet once in the host: import "@kalderaio/ui/styles.css".
+// @openkaldera/ui: the console design system. Layout, primitives, data display, forms, feedback, charts, maps
+// and diagrams. Import the stylesheet once in the host: import "@openkaldera/ui/styles.css".
 export * from "./primitives";
 export * from "./layout";
 export * from "./workspace";

@@ -13,8 +13,8 @@ describe("camera live", () => {
     expect(sessionUrl(null)).toBeNull();
   });
   it("reads a viewer's feed without settings, and an admin's with them", () => {
-    const viewer = liveFeedSchema.parse({ name: "//live.kaldera.io/feeds/a", id: "a", site_id: "s", label: "A", path: "live/a", state: null });
-    expect(viewer).toMatchObject({ name: "//live.kaldera.io/feeds/a", source_url: null, has_password: null, state: null, asset_id: "" });
+    const viewer = liveFeedSchema.parse({ name: "//live.openkaldera.org/feeds/a", id: "a", site_id: "s", label: "A", path: "live/a", state: null });
+    expect(viewer).toMatchObject({ name: "//live.openkaldera.org/feeds/a", source_url: null, has_password: null, state: null, asset_id: "" });
     const admin = liveFeedSchema.parse({ id: "a", site_id: "s", label: "A", path: "live/a", state: { ready: true, viewers: 2 }, source_url: "rtsp://h/s", has_password: true });
     expect(admin.has_password).toBe(true);
     expect(admin).toMatchObject({ sub_path: "", warm: false, jitter_ms: 500, hls: false, still_sid: "" });

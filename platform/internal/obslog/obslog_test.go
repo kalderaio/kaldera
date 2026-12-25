@@ -78,7 +78,7 @@ func TestLogFlow(t *testing.T) {
 	}))
 	e := fx.must(201, "POST", "/v1/entries", observerTok, entryBody(post, at, nil))
 	shift := "sh-" + post + "-20261205-1200"
-	if e["shift_id"] != shift || e["name"] != "//obslog.kaldera.io/entries/"+e["id"].(string) {
+	if e["shift_id"] != shift || e["name"] != "//obslog.openkaldera.org/entries/"+e["id"].(string) {
 		t.Fatalf("entry: %v", e)
 	}
 	id := e["id"].(string)

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Pencil, Undo2 } from "lucide-react";
-import { formatDateTime, formatRelative, useT } from "@kalderaio/i18n";
-import { Badge, Button, Drawer } from "@kalderaio/ui";
+import { formatDateTime, formatRelative, useT } from "@openkaldera/i18n";
+import { Badge, Button, Drawer } from "@openkaldera/ui";
 import { Viewer } from "../gallery/Viewer";
 import { registryMessages } from "../messages";
 import { FileThumb } from "./FileThumb";

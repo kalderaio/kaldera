@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Vel is a velocity in mm/yr with its 1σ (zero for a model).

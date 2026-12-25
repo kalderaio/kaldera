@@ -1,8 +1,8 @@
 /** Stations × channels, three marks per stream (gateway, ingest, archive) and its worst QC flag in the corner. */
 import { useMemo } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { parseSid, type HealthReport, type QcReport } from "@kalderaio/sdk";
-import { FlagMark, shortDuration, StatusLegend, StatusMatrix, type Freshness } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { parseSid, type HealthReport, type QcReport } from "@openkaldera/sdk";
+import { FlagMark, shortDuration, StatusLegend, StatusMatrix, type Freshness } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { flagNote, hopParts, matrixOf, streamFlags, streamStatus, type HopPart } from "../model";
 import { kindName, LEGEND, SEV_KEY, type Translate } from "../shared/labels";

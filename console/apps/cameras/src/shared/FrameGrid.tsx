@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Film } from "lucide-react";
-import { uniqueSegments, useMediaPages, type MediaStream, type Segment } from "@kalderaio/sdk";
-import { Button, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { uniqueSegments, useMediaPages, type MediaStream, type Segment } from "@openkaldera/sdk";
+import { Button, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { momentHref } from "../links";
 import { cameraName } from "../model";
 import { fmt, useCamerasT } from "../text";

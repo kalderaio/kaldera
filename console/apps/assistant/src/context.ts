@@ -1,4 +1,4 @@
-import { formatNumber, type AssistantPageContext, type AssistantPanelProps } from "@kalderaio/app-sdk";
+import { formatNumber, type AssistantPageContext, type AssistantPanelProps } from "@openkaldera/app-sdk";
 import type { PageContext } from "./contract_gen";
 
 /** What is sent with a question: the page's app and route and what it published, without the chip's names. */

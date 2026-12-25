@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Waves } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { laharMessages } from "./messages";
 import "./lahar.css";
 

@@ -2,8 +2,8 @@
 performance.mark("console:start");
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
-import "@kalderaio/ui/styles.css";
-import { renderConsole } from "@kalderaio/shell";
+import "@openkaldera/ui/styles.css";
+import { renderConsole } from "@openkaldera/shell";
 import { FIRST_PARTY_APPS } from "./apps";
 import { PROJECTS, REGION, SHOW_PROJECTS, SUPPORT } from "./config";
 

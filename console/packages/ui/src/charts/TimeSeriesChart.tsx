@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { ChevronLeft, ChevronRight, Maximize2, Table2, LineChart as ChartIcon, ZoomIn, ZoomOut } from "lucide-react";
-import { format, formatNumber, intlTag } from "@kalderaio/i18n";
+import { format, formatNumber, intlTag } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import { FigureButton } from "../figure/FigureButton";
 import { Button } from "../primitives";

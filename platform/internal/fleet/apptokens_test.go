@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
 )
 
 // A token exchanged for an external app reads and changes releases only as IAM approved the app for, even for an

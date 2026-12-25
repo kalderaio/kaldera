@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 import { commonMessages } from "./common";
 import { editorMessages } from "./editor";
 import { evidenceMessages } from "./evidence";

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
-import type { AssistantPanelProps } from "@kalderaio/app-sdk";
-import { useT } from "@kalderaio/i18n";
-import { Spinner } from "@kalderaio/ui";
+import type { AssistantPanelProps } from "@openkaldera/app-sdk";
+import { useT } from "@openkaldera/i18n";
+import { Spinner } from "@openkaldera/ui";
 import { AppBoundary } from "../AppBoundary";
 import { shellMessages } from "../messages";
 import type { RegisteredApp } from "../registry";

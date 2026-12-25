@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HealthReport, TrackedIncident } from "@kalderaio/sdk";
-import type { NetworkDocument } from "@kalderaio/registry";
+import type { HealthReport, TrackedIncident } from "@openkaldera/sdk";
+import type { NetworkDocument } from "@openkaldera/registry";
 import { incidentSpans, layerStates, lowestFault, siteStates, stationStates, streamState, verdict } from "./situation";
 
 const NOW = Date.parse("2026-11-28T00:10:00Z");

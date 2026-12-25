@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/segments"
+	"github.com/openkaldera/kaldera/platform/internal/segments"
 )
 
 // Segment is one stored file as the segment index has it.

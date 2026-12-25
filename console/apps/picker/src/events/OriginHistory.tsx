@@ -5,10 +5,10 @@
 import { useState } from "react";
 import clsx from "clsx";
 import { Star } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { ApiError } from "@kalderaio/sdk";
-import { Badge, Button, Card, CardHeader } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { ApiError } from "@openkaldera/sdk";
+import { Badge, Button, Card, CardHeader } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { setPreferredOrigin, useStationPositions, type CatalogEvent, type Origin } from "../api";
 import { pickerMessages } from "../messages";
 import { LocateCompare, type Mark } from "../picker/dock/panels/LocateCompare";

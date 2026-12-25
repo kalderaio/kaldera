@@ -3,7 +3,7 @@
  * fault isolation), stations that need attention, alarms paged to the signed-in person, and messages apps sent
  * through the shell.
  */
-import type { NotificationType } from "@kalderaio/app-sdk";
+import type { NotificationType } from "@openkaldera/app-sdk";
 
 /** Severity, worst first. Every severity is shown with a text label as well as a colour and an icon. */
 export type Severity = "critical" | "error" | "warning" | "info" | "success";

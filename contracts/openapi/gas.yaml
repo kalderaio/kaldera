@@ -52,7 +52,7 @@ info:
 
     Records carry origin: instrument, import, manual or sample (generated development data, never measurements).
     Times are RFC 3339; a time in a body may be at most five minutes ahead. Every resource carries its full name,
-    such as //gas.kaldera.io/instruments/doas-west. Errors are JSON: {"error": "..."}.
+    such as //gas.openkaldera.org/instruments/doas-west. Errors are JSON: {"error": "..."}.
 servers:
   - url: https://platform.kaldera.internal
 security:

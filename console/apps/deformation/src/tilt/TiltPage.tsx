@@ -5,8 +5,8 @@
  */
 import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { useObservations } from "@kalderaio/sdk";
-import { Button, ChartStack, EmptyState, ErrorState, Loading, Select, type StackedChart } from "@kalderaio/ui";
+import { useObservations } from "@openkaldera/sdk";
+import { Button, ChartStack, EmptyState, ErrorState, Loading, Select, type StackedChart } from "@openkaldera/ui";
 import { useEvents, useTilt, useTiltStations } from "../api/client";
 import type { TiltSeries, TiltStation } from "../api/schemas";
 import { marksFor } from "../gnss/GnssPage";

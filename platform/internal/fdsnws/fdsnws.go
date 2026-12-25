@@ -25,7 +25,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 // ErrBadRequest marks a client error. Handlers answer 400 with its message.

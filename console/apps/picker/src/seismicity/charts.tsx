@@ -1,6 +1,6 @@
 /** Seismicity charts as SVG: each is one image named by a sentence, its numbers in the table or legend beside it. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import { localParts } from "../shared/time";
 
 export function useWidth(min = 280): [React.RefObject<HTMLDivElement | null>, number] {

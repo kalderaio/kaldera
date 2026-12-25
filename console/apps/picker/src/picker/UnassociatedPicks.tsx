@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import clsx from "clsx";
 import { Plus } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Button } from "@kalderaio/ui";
-import type { PhasePick, PickWindow, Seismogram, SeismoTrack } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Button } from "@openkaldera/ui";
+import type { PhasePick, PickWindow, Seismogram, SeismoTrack } from "@openkaldera/wavecharts";
 import { usePicks, type Pick } from "../api";
 import { pickerMessages } from "../messages";
 import { Popover } from "../shared/Popover";

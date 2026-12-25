@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Field, Select, Tabs, tabId } from "@kalderaio/ui";
+import { Field, Select, Tabs, tabId } from "@openkaldera/ui";
 import { useChannels, useContacts } from "../api/hooks";
 import type { ChannelKind, Contact, Language, VariantInput } from "../api/schemas";
 import { addressFor } from "../model/address";

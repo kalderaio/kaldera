@@ -41,8 +41,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/version"
-	"github.com/kalderaio/kaldera/shared/devicetls"
+	"github.com/openkaldera/kaldera/platform/internal/version"
+	"github.com/openkaldera/kaldera/shared/devicetls"
 )
 
 // Addr returns the value of env, or def when the variable is unset.

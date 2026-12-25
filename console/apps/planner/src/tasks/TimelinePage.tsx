@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { GanttChart } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { EmptyState, SegmentedControl } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { EmptyState, SegmentedControl } from "@openkaldera/ui";
 import type { Task } from "../api/schemas";
 import { addDays } from "../model/dates";
 import { criticalPath, taskSpan, timelineRange } from "../model/plans";

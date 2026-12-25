@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 func TestFeedPermissions(t *testing.T) {
@@ -50,7 +50,7 @@ func TestFeedPermissions(t *testing.T) {
 	var out struct{ Feeds []feedOut }
 	_, body := call(t, "GET", api.URL+"/v1/feeds", "tok-viewer-00000", nil)
 	json.Unmarshal([]byte(body), &out)
-	if len(out.Feeds) != 1 || out.Feeds[0].Name != "//live.kaldera.io/feeds/cam" || out.Feeds[0].SourceURL != "" {
+	if len(out.Feeds) != 1 || out.Feeds[0].Name != "//live.openkaldera.org/feeds/cam" || out.Feeds[0].SourceURL != "" {
 		t.Fatalf("viewer: %s", body)
 	}
 	_, body = call(t, "GET", api.URL+"/v1/feeds", "tok-siteop-00000", nil)

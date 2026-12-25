@@ -1,7 +1,7 @@
 /** The catalogue's filters: the date range, status, evaluation mode and types (toggled as coloured pills). */
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
-import { Checkbox, Select } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Checkbox, Select } from "@openkaldera/ui";
 import { STATUSES, type EventType } from "../api";
 import { pickerMessages } from "../messages";
 import { labelColor } from "../shared/labelColor";

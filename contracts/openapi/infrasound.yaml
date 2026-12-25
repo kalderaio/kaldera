@@ -84,7 +84,7 @@ components:
       type: object
       required: [name, id, volcano, array_id, kind, onset, origin, duration_s, baz_deg, baz_dev_deg, velocity_m_s, correlation, peak_pa, reduced_pa, distance_km, simulated]
       properties:
-        name: { type: string, description: "//infrasound.kaldera.io/detections/{id}" }
+        name: { type: string, description: "//infrasound.openkaldera.org/detections/{id}" }
         id: { type: string }
         volcano: { type: string }
         array_id: { type: string }
@@ -108,7 +108,7 @@ components:
       type: object
       required: [name, id, volcano, label, channel, elements, missing, aperture_m, simulated, counts_24h, processing]
       properties:
-        name: { type: string, description: "//infrasound.kaldera.io/arrays/{id}" }
+        name: { type: string, description: "//infrasound.openkaldera.org/arrays/{id}" }
         id: { type: string }
         volcano: { type: string }
         label: { type: string }
@@ -155,7 +155,7 @@ components:
       type: object
       required: [name, id, volcano_id, kind, level, value, threshold, count, window_min, array_id, since, detail]
       properties:
-        name: { type: string, description: "//infrasound.kaldera.io/alarms/{volcano}.explosion" }
+        name: { type: string, description: "//infrasound.openkaldera.org/alarms/{volcano}.explosion" }
         id: { type: string }
         volcano_id: { type: string }
         kind: { type: string, enum: [explosion] }
@@ -216,7 +216,7 @@ components:
         - type: object
           required: [name, sid, version, updated_by]
           properties:
-            name: { type: string, description: "//infrasound.kaldera.io/cameras/{sid}" }
+            name: { type: string, description: "//infrasound.openkaldera.org/cameras/{sid}" }
             sid: { type: string }
             version: { type: integer }
             updated_by: { type: string }

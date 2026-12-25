@@ -1,4 +1,4 @@
-import { mockId, reply, resourceName, type MockApi } from "@kalderaio/sdk";
+import { mockId, reply, resourceName, type MockApi } from "@openkaldera/sdk";
 import { INTERVAL_UNITS } from "../model/domain";
 import { addInterval } from "../model/maintenance";
 import { actor, asBody, bad, checkPeople, conflict, dayField, findSchedule, nowIso, number, oneOf, scheduleOut, strings, text, todayDay, type Body } from "./common";

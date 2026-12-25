@@ -247,7 +247,7 @@ components:
     DesiredState:
       type: object
       properties:
-        name: { type: string, description: "Full resource name, //device.kaldera.io/stations/{id}/desiredState; ignored in requests" }
+        name: { type: string, description: "Full resource name, //device.openkaldera.org/stations/{id}/desiredState; ignored in requests" }
         station_id: { type: string }
         version: { type: integer, description: Set by the service; bumped on every change }
         sample_interval_ms: { type: integer, minimum: 10, maximum: 3600000 }
@@ -316,7 +316,7 @@ components:
     GatewayReport:
       type: object
       properties:
-        name: { type: string, description: "Full resource name, //device.kaldera.io/gateways/{id}" }
+        name: { type: string, description: "Full resource name, //device.openkaldera.org/gateways/{id}" }
         id: { type: string }
         received_at: { type: string, format: date-time }
         online: { type: boolean, description: The last status is at most 30 seconds old }
@@ -326,7 +326,7 @@ components:
       type: object
       required: [gateway_id, version, sources]
       properties:
-        name: { type: string, description: "Full resource name, //device.kaldera.io/gateways/{id}" }
+        name: { type: string, description: "Full resource name, //device.openkaldera.org/gateways/{id}" }
         gateway_id: { type: string }
         version: { type: string, description: A digest of the content }
         canary_sid: { type: string }
@@ -611,7 +611,7 @@ paths:
       summary: What the station should run (device)
       description: |
         The station's own agent (its device relation) or an operator of the station. A station never configured
-        gets the default. A station is named by its desired state, //device.kaldera.io/stations/{id}/desiredState,
+        gets the default. A station is named by its desired state, //device.openkaldera.org/stations/{id}/desiredState,
         and checked on the station; the response carries that name.
       parameters:
         - $ref: "#/components/parameters/StationPath"

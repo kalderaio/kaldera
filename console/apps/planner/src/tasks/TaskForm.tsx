@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Checkbox, Dialog, ErrorState, FormField, Input, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Checkbox, Dialog, ErrorState, FormField, Input, Select, Textarea } from "@openkaldera/ui";
 import { useCreateTask, usePatchTask, usePlans, useTaskTemplates, type TaskInput } from "../api/client";
 import type { Task } from "../api/schemas";
 import { INTERVAL_UNITS, PRIORITIES, TASK_KINDS, TASK_STATUSES, type IntervalUnit } from "../model/domain";

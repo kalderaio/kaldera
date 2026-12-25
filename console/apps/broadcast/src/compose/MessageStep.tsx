@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { Button, Container, ErrorState, Field, Input, Loading, Select, Tabs, tabId, Textarea } from "@kalderaio/ui";
+import { Button, Container, ErrorState, Field, Input, Loading, Select, Tabs, tabId, Textarea } from "@openkaldera/ui";
 import { useContacts, useGroups, useOrganisations, useTemplates } from "../api/hooks";
 import { LANGUAGES, type BroadcastInput, type Cap, type Language } from "../api/schemas";
 import { resolveAudience } from "../model/audience";

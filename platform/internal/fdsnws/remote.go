@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // Remote is one other region's FDSN web services, for the federated query.

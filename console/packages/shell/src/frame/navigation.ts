@@ -1,6 +1,6 @@
-import { appText, type AppDefinition, type AppNavItem, type AppRoute } from "@kalderaio/app-sdk";
-import { format } from "@kalderaio/i18n";
-import type { BreadcrumbItem, SideNavigationItem } from "@kalderaio/ui";
+import { appText, type AppDefinition, type AppNavItem, type AppRoute } from "@openkaldera/app-sdk";
+import { format } from "@openkaldera/i18n";
+import type { BreadcrumbItem, SideNavigationItem } from "@openkaldera/ui";
 import { shellMessages } from "../messages";
 import type { RegisteredApp } from "../registry";
 

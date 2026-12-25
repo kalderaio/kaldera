@@ -47,7 +47,7 @@ info:
     a Twilio-style SMS gateway, the Telegram Bot API) chosen by the deployment. Providers report receipts and replies
     to /v1/webhooks/{provider}, each verified by the provider's signature or shared secret.
 
-    Every resource carries its full name (name), such as //broadcast.kaldera.io/contacts/c-1001. Routes marked
+    Every resource carries its full name (name), such as //broadcast.openkaldera.org/contacts/c-1001. Routes marked
     x-permission need that permission on the platform. Errors are JSON objects {"error": "..."}.
 servers:
   - url: https://platform.kaldera.internal
@@ -70,7 +70,7 @@ components:
       type: object
       required: [error]
       properties: { error: { type: string } }
-    ResourceName: { type: string, description: "A resource's full name, //broadcast.kaldera.io/<collection>/<id>." }
+    ResourceName: { type: string, description: "A resource's full name, //broadcast.openkaldera.org/<collection>/<id>." }
     ChannelKind: { type: string, enum: [whatsapp, email, sms, telegram] }
     Language: { type: string, enum: [id, en] }
     Priority: { type: string, enum: [routine, advisory, warning, emergency] }

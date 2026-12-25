@@ -1,6 +1,6 @@
 /** The aviation colour code and the public alert level, drawn the same way everywhere in the app. */
 import { clsx } from "clsx";
-import { contrastRatio } from "@kalderaio/ui";
+import { contrastRatio } from "@openkaldera/ui";
 import type { CodeOrNil } from "../model/vona";
 import type { PublicLevel } from "../api/platform";
 import { useAT } from "../text";

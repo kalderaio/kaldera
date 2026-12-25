@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Clock, Download, SlidersHorizontal, X } from "lucide-react";
-import { downloadSegment, uniqueSegments, useMediaPages, useMediaUsage, type MediaStream, type Segment } from "@kalderaio/sdk";
-import { Button, Drawer, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { downloadSegment, uniqueSegments, useMediaPages, useMediaUsage, type MediaStream, type Segment } from "@openkaldera/sdk";
+import { Button, Drawer, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { camFromSids, liveHref } from "../links";
 import { useCams, useWide } from "../shared/hooks";
 import { Viewer } from "../shared/Viewer";

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type RefObject } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { addAll, bandsOf, filterChannels, groupByStation, LIVE_MAX_STREAMS, verticals, type Channel, type ChannelFilter, type Component, type InstrumentGroup, type SavedView, type SelectionChange } from "@kalderaio/sdk";
-import { Button, Drawer, inputClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { addAll, bandsOf, filterChannels, groupByStation, LIVE_MAX_STREAMS, verticals, type Channel, type ChannelFilter, type Component, type InstrumentGroup, type SavedView, type SelectionChange } from "@openkaldera/sdk";
+import { Button, Drawer, inputClass } from "@openkaldera/ui";
 import { liveMessages } from "./messages";
 import { ChannelTree } from "./drawer/ChannelTree";
 import { ChipGroup, FilterChip } from "./drawer/FilterChips";

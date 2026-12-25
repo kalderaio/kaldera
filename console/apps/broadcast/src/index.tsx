@@ -1,6 +1,6 @@
 import { lazy, type ReactNode } from "react";
 import { Megaphone } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { broadcastMessages } from "./messages";
 import { Frame } from "./shared/Frame";
 import type { BroadcastPermission } from "./shared/perms";

@@ -7,7 +7,7 @@ import (
 	"context"
 	"embed"
 	"fmt"
-	"github.com/kalderaio/kaldera/platform/internal/migrate"
+	"github.com/openkaldera/kaldera/platform/internal/migrate"
 	"io"
 	"net/http"
 	"net/url"

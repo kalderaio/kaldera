@@ -1,6 +1,6 @@
 /** The bundled content, loaded when the app first opens (its own chunk) and prepared once per language. */
 import { useQuery } from "@tanstack/react-query";
-import { PERMISSION_INFO, useCurrentApp, useLocale } from "@kalderaio/app-sdk";
+import { PERMISSION_INFO, useCurrentApp, useLocale } from "@openkaldera/app-sdk";
 import { toService, type Service } from "../api/openapi";
 import { permissionRows, type PermissionRow } from "../authz/model";
 import { buildIndex, type Entry } from "../search/search";

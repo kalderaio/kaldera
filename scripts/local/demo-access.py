@@ -29,7 +29,7 @@ from typing import Any
 IAM = "http://localhost:8091"
 EVENTS = "http://localhost:8099"
 ADMIN = ("admin@kaldera.local", "dev-admin-password-123")
-PLATFORM = "//iam.kaldera.io/platform"
+PLATFORM = "//iam.openkaldera.org/platform"
 VOLCANO = "volcano1"
 
 PEOPLE = {
@@ -96,7 +96,7 @@ def wait_ready() -> None:
 
 
 def station(code: str) -> str:
-    return f"//registry.kaldera.io/volcanoes/{VOLCANO}/stations/{code}"
+    return f"//registry.openkaldera.org/volcanoes/{VOLCANO}/stations/{code}"
 
 
 def iso(t: datetime) -> str:
@@ -132,7 +132,7 @@ def people(admin: str) -> None:
         {
             "bindings": [
                 {
-                    "resource": "//registry.kaldera.io/sites/site-pos-alpha",
+                    "resource": "//registry.openkaldera.org/sites/site-pos-alpha",
                     "role": "operator",
                     "principal": "user:analyst@kaldera.local",
                 },
@@ -204,7 +204,7 @@ def external_app(admin: str) -> None:
         keywords=["example", "field", "notes"],
     )
     ok_if(409, call, "POST", f"{IAM}/v1/apps", admin, {"manifest": manifest, "approved_permissions": APP_PERMISSIONS})
-    app = f"//iam.kaldera.io/apps/{APP_ID}"
+    app = f"//iam.openkaldera.org/apps/{APP_ID}"
     call(
         "PUT",
         f"{IAM}/v1/bindings",

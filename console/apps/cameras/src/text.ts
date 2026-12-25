@@ -1,5 +1,5 @@
-import { formatBytes, formatDateTime, formatNumber, formatSeconds } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
+import { formatBytes, formatDateTime, formatNumber, formatSeconds } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
 import { camerasMessages } from "./messages";
 
 export const useCamerasT = () => useT(camerasMessages);

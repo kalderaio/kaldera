@@ -9,9 +9,9 @@ import (
 
 	kafka "github.com/segmentio/kafka-go"
 
-	"github.com/kalderaio/kaldera/platform/internal/kafkaconn"
-	"github.com/kalderaio/kaldera/platform/internal/kafkastats"
-	"github.com/kalderaio/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/kafkaconn"
+	"github.com/openkaldera/kaldera/platform/internal/kafkastats"
+	"github.com/openkaldera/kaldera/platform/internal/server"
 )
 
 // startStreams samples Kafka every STREAMS_INTERVAL into a history. Nil when KAFKA_BROKERS is unset.

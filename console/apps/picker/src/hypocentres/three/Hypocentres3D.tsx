@@ -6,8 +6,8 @@
 import { Pause, Play, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Button, Checkbox, IconButton, SegmentedControl, Select, useThemeTick } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Button, Checkbox, IconButton, SegmentedControl, Select, useThemeTick } from "@openkaldera/ui";
 import { useEvent, type StationPosition } from "../../api";
 import { pickerMessages } from "../../messages";
 import { formatMagnitude, localTime } from "../../shared/util";

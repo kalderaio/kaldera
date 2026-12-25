@@ -1,6 +1,6 @@
 /** Quality flags in words: a severity badge, and a compact list for table cells. */
-import { useT } from "@kalderaio/app-sdk";
-import { Badge, FlagMark, StatusBadge } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Badge, FlagMark, StatusBadge } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import type { StreamFlag } from "../model";
 import { kindName, SEV_KEY } from "./labels";

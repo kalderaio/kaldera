@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { BarChart3, Download } from "lucide-react";
-import { BarList, Button, Container, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { BarList, Button, Container, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { usePlans, useSchedules, useTasks } from "../api/client";
 import type { Task } from "../api/schemas";
 import { addDays, daysBetween } from "../model/dates";

@@ -1,6 +1,6 @@
 /** Everything searchable, in the current language: guides, event types, runbooks, terms, app help. */
 import { useMemo } from "react";
-import { useLocale, useShell } from "@kalderaio/app-sdk";
+import { useLocale, useShell } from "@openkaldera/app-sdk";
 import { EVENT_REFERENCE } from "../content/eventTypes";
 import { GLOSSARY } from "../content/glossary";
 import { GUIDES } from "../content/guides";

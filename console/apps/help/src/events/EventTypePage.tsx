@@ -1,8 +1,8 @@
 /** One event type: its signal large, then what it is, how it looks, what it means and how to pick it. */
 import { Link, useParams } from "react-router";
 import { ArrowLeft, ArrowRight, Eye, Info, Spline, TrendingUp } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Card, EmptyState, PageHeader } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Card, EmptyState, PageHeader } from "@openkaldera/ui";
 import { pick } from "../content/types";
 import { helpMessages } from "../messages";
 import { BackLink } from "../shared/BackLink";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { NetworkDocument } from "@kalderaio/registry";
-import { networkDocSchema } from "@kalderaio/registry";
+import type { NetworkDocument } from "@openkaldera/registry";
+import { networkDocSchema } from "@openkaldera/registry";
 import fixtures from "../../../../src/test/fixtures/demo.json";
 import type { Snapshot, Timeline } from "../api/schemas";
 import { FALLBACK_NETWORK } from "../mock/fallback";

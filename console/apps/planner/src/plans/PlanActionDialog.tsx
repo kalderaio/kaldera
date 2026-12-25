@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Checkbox, ConfirmDialog, FormField, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Checkbox, ConfirmDialog, FormField, Textarea } from "@openkaldera/ui";
 import { usePlanAction } from "../api/client";
 import type { Plan } from "../api/schemas";
 import type { PlanAction } from "../model/domain";

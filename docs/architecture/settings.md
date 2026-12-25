@@ -152,7 +152,7 @@ saves through `/api/events/v1/settings` with the version it loaded and keeps fie
 shows its version, author and time, a history with rollback, and an advanced JSON editor. Export and import of all
 volcanoes are at the top. Editing needs `events.settings.update`; without it the page is read-only.
 
-Other apps edit their own service's documents with the same shared panels from `@kalderaio/sdk`: Stream health
+Other apps edit their own service's documents with the same shared panels from `@openkaldera/sdk`: Stream health
 (QC tuning and health rules), Deformation and Infrasound.
 
 See also [Platform model](platform-model.md), [Noise and QC](../seismology/noise-qc.md),

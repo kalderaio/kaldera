@@ -1,4 +1,4 @@
-import { MockApi, MockError, mockId, mockStore, registerMockApi, reply, resourceName } from "@kalderaio/sdk";
+import { MockApi, MockError, mockId, mockStore, registerMockApi, reply, resourceName } from "@openkaldera/sdk";
 import type { Scenario } from "../api/schemas";
 import { TWIN_API } from "../api/paths";
 import { changes, forecasts, impact, predictions, resetWorld, snapshotAt, summary, timeline, world, type PredictionState } from "./engine";

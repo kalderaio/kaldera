@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import { usePageTitle } from "../pageTitle";
 import { AlertTriangle, CheckCircle2, ChevronRight, Info, Search, XCircle } from "lucide-react";
 import { useId, useState } from "react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { FigureButton } from "../figure/FigureButton";
 import { uiMessages } from "../messages";
 import type { LucideIcon } from "lucide-react";

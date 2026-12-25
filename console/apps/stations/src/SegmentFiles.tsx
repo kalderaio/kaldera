@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { formatBytes, formatDateTime, useShell, useT } from "@kalderaio/app-sdk";
-import { downloadSegment, useSegmentCompleteness, useSegments, useStreams, type Segment, type StreamInfo } from "@kalderaio/sdk";
-import { Button, Container, ErrorState, Loading, StatusGlyph, Table, TableFooter, Td, Th, shortDuration } from "@kalderaio/ui";
+import { formatBytes, formatDateTime, useShell, useT } from "@openkaldera/app-sdk";
+import { downloadSegment, useSegmentCompleteness, useSegments, useStreams, type Segment, type StreamInfo } from "@openkaldera/sdk";
+import { Button, Container, ErrorState, Loading, StatusGlyph, Table, TableFooter, Td, Th, shortDuration } from "@openkaldera/ui";
 import { stationsMessages } from "./messages";
 import { HOUR_MS, hourCells, hourWindow, missingRuns } from "./model";
 

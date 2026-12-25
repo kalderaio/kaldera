@@ -1,5 +1,5 @@
 /** The side panel beside the charts: which panel is open (in the URL), its width, and the time it follows. */
-import type { PickWindow } from "@kalderaio/wavecharts";
+import type { PickWindow } from "@openkaldera/wavecharts";
 
 export const DOCK_PANELS = ["workbench", "locate", "magnitude", "refine", "mechanism", "momenttensor", "similar", "bank", "cameras", "gallery", "events", "alerts", "trend"] as const;
 export type DockPanelId = (typeof DOCK_PANELS)[number];

@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Download, History, Save, Upload } from "lucide-react";
-import { useT } from "@kalderaio/i18n";
-import { Badge, Button, Dialog, ErrorState, Field, Flashbar, Input, Loading } from "@kalderaio/ui";
+import { useT } from "@openkaldera/i18n";
+import { Badge, Button, Dialog, ErrorState, Field, Flashbar, Input, Loading } from "@openkaldera/ui";
 import { formatDateTime } from "./format";
 import { sdkMessages } from "./messages";
 import { downloadSettings, importSettings, useImportSettingsDoc, useRollbackSettingsDoc, useSettingsDocHistory, type SettingsDiff } from "./settingsDocs";

@@ -27,7 +27,7 @@ describe("tasks", () => {
     const ok = await call("POST", "/tasks", { title: "Check fence", stations: ["ST01"], due: "2026-12-10" });
     expect(ok.status).toBe(201);
     expect(ok.body).toMatchObject({ title: "Check fence", status: "todo", watchers: [ADMIN], created_by: ADMIN });
-    expect(ok.body.name).toMatch(/^\/\/planner\.kaldera\.io\/tasks\//);
+    expect(ok.body.name).toMatch(/^\/\/planner\.openkaldera\.org\/tasks\//);
   });
 
   it("refuses done while a dependency or a subtask is open, and refuses cycles", async () => {

@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Signal } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { rsamMessages } from "./messages";
 
 const RsamPage = lazy(() => import("./RsamPage").then((m) => ({ default: m.RsamPage })));

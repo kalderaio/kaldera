@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import clsx from "clsx";
 import { Bell } from "lucide-react";
 import { Link } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { useAlerts } from "../../api";
 import { SEVERITY_STYLE, formatMeasure, severityOf } from "../../alerts/format";
 import { pickerMessages } from "../../messages";

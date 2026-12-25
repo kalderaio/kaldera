@@ -8,10 +8,10 @@ import (
 
 	kafka "github.com/segmentio/kafka-go"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/dataaccess"
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/platform/internal/segments"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/dataaccess"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/segments"
 )
 
 // postSegment takes one file of a segment stream: GNSS RINEX, a camera image, a spectrum.

@@ -1,5 +1,5 @@
 /** Values with SI prefixes for the workbench's axes and readouts ("1.2 µm/s"), and log-axis ticks. */
-import { formatNumber } from "@kalderaio/i18n";
+import { formatNumber } from "@openkaldera/i18n";
 
 const PREFIXES: [number, string][] = [
   [1, ""],

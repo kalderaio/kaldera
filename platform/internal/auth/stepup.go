@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 // StepUpMaxAge is how recent a person's second factor must be for a critical action.

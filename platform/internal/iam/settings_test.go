@@ -15,8 +15,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken/signedtokentest"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken/signedtokentest"
 )
 
 // settingsEnv is an IAM service on its own schema of TEST_POSTGRES_URL, with an administrator and a viewer of the
@@ -175,7 +175,7 @@ func TestSettings(t *testing.T) {
 	for _, a := range evs {
 		if a.Action == "settings.update" {
 			found = true
-			if a.Actor != "//iam.kaldera.io/users/admin@x.test" || a.Target != "//iam.kaldera.io/platform" || !strings.Contains(a.Detail, "observatory.name") || !strings.Contains(a.Detail, "defaults.theme") {
+			if a.Actor != "//iam.openkaldera.org/users/admin@x.test" || a.Target != "//iam.openkaldera.org/platform" || !strings.Contains(a.Detail, "observatory.name") || !strings.Contains(a.Detail, "defaults.theme") {
 				t.Fatalf("audit: %+v", a)
 			}
 		}

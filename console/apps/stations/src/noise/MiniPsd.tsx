@@ -1,5 +1,5 @@
 /** A small PSD against the noise models: the band between NLNM and NHNM shaded, the median (or the open hour) drawn. */
-import type { NoiseGrid } from "@kalderaio/sdk";
+import type { NoiseGrid } from "@openkaldera/sdk";
 import { gridPath, logX } from "./plot";
 
 export const MINI_RANGE: [number, number] = [0.05, 100];

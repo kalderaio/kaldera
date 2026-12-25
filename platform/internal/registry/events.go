@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // CloudEvent is a registry change as a CloudEvents 1.0 structured-mode JSON message. The data carries

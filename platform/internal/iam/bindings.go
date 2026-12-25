@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 // Binding grants a role (a relation of the resource's type) on a resource to a principal: user:<email>,

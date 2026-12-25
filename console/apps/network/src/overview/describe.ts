@@ -1,5 +1,5 @@
-import { format } from "@kalderaio/app-sdk";
-import { dependents, KIND_LABEL, ROLE_LABEL, routeOf, siteLabel, type NetworkDocument } from "@kalderaio/registry";
+import { format } from "@openkaldera/app-sdk";
+import { dependents, KIND_LABEL, ROLE_LABEL, routeOf, siteLabel, type NetworkDocument } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { probeText } from "../probeText";
 import { placeStatus, positionText, type ProbeMap, type StatusMap } from "../shared/model";

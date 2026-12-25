@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Paperclip, X } from "lucide-react";
-import { format, formatBytes, formatDateTime, useT } from "@kalderaio/i18n";
-import { Button, Field, inputClass, IconButton } from "@kalderaio/ui";
+import { format, formatBytes, formatDateTime, useT } from "@openkaldera/i18n";
+import { Button, Field, inputClass, IconButton } from "@openkaldera/ui";
 import { addEvent, uploadAttachment, useRegistryWrite } from "../api";
 import { FormDialog } from "../forms";
 import { ACCEPT, checkUpload, type Attachment } from "../gallery/media";

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, ErrorState, Field, Input, Loading, Select, Toggle } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, ErrorState, Field, Input, Loading, Select, Toggle } from "@openkaldera/ui";
 import { useCameras, useCameraSettings, useSaveCamera, useSaveVolcano, useVolcanoes, useVolcanoHistory, useVolcanoSettings } from "../api/client";
 import { CONFIDENCES, type Camera, type Tuning } from "../api/schemas";
 import { ThermalPage, useThermalPermissions, useTT, useVolcano } from "../shared/frame";

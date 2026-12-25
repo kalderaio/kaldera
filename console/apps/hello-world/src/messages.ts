@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 
 /**
  * The app's catalog. Keys are the same in both languages (a test checks), values are ICU MessageFormat:
@@ -12,7 +12,7 @@ export const helloWorldMessages = defineMessages("app.hello-world", {
     navHome: "Home",
     navAbout: "How it works",
     helloWorld: "Hello world",
-    aMinimalAppBuilt: "A minimal app built with @kalderaio/app-sdk, @kalderaio/sdk and @kalderaio/ui.",
+    aMinimalAppBuilt: "A minimal app built with @openkaldera/app-sdk, @openkaldera/sdk and @openkaldera/ui.",
     howItWorks: "How it works",
     sayHello: "Say hello",
     helloHeader: "Hello from the template app",
@@ -40,7 +40,7 @@ export const helloWorldMessages = defineMessages("app.hello-world", {
     theFilesOfA: "The files of a console app, and what each one does.",
     aboutIndex: "<code>src/index.tsx</code> calls <code>defineApp()</code>: id, catalog, layer, routes and side navigation. The console mounts the app at <code>/hello-world</code>.",
     aboutShell: "Pages use <code>useShell()</code> for project, region, user, navigation and notifications.",
-    aboutSdk: "Data comes from <code>@kalderaio/sdk</code>. Every response is checked against a schema.",
+    aboutSdk: "Data comes from <code>@openkaldera/sdk</code>. Every response is checked against a schema.",
     aboutI18n: "Every string is in <code>src/messages.ts</code>, in English and Indonesian. Pages call <code>useT(messages)</code>, and <code>useRich</code> for sentences with inline code or links. A test fails on a key missing in either language or on hard-coded text in JSX.",
     theAppRunsInside: "The app runs inside an error boundary: if it throws, only its own content area shows the error.",
     aboutShip: "To ship it, add it to <code>console/src/apps.ts</code>.",
@@ -51,7 +51,7 @@ export const helloWorldMessages = defineMessages("app.hello-world", {
     navHome: "Beranda",
     navAbout: "Cara kerjanya",
     helloWorld: "Halo dunia",
-    aMinimalAppBuilt: "Aplikasi minimal yang dibangun dengan @kalderaio/app-sdk, @kalderaio/sdk, dan @kalderaio/ui.",
+    aMinimalAppBuilt: "Aplikasi minimal yang dibangun dengan @openkaldera/app-sdk, @openkaldera/sdk, dan @openkaldera/ui.",
     howItWorks: "Cara kerjanya",
     sayHello: "Sapa",
     helloHeader: "Halo dari aplikasi templat",
@@ -79,7 +79,7 @@ export const helloWorldMessages = defineMessages("app.hello-world", {
     theFilesOfA: "Berkas-berkas aplikasi konsol, dan fungsi masing-masing.",
     aboutIndex: "<code>src/index.tsx</code> memanggil <code>defineApp()</code>: id, katalog, lapisan, rute, dan navigasi samping. Konsol memasang aplikasi di <code>/hello-world</code>.",
     aboutShell: "Halaman memakai <code>useShell()</code> untuk proyek, wilayah, pengguna, navigasi, dan notifikasi.",
-    aboutSdk: "Data berasal dari <code>@kalderaio/sdk</code>. Setiap respons diperiksa terhadap skema.",
+    aboutSdk: "Data berasal dari <code>@openkaldera/sdk</code>. Setiap respons diperiksa terhadap skema.",
     aboutI18n: "Setiap teks ada di <code>src/messages.ts</code>, dalam bahasa Inggris dan Indonesia. Halaman memanggil <code>useT(messages)</code>, dan <code>useRich</code> untuk kalimat dengan kode atau tautan. Sebuah tes gagal jika ada kunci yang hilang di salah satu bahasa atau ada teks tertulis langsung di JSX.",
     theAppRunsInside: "Aplikasi berjalan di dalam batas galat: jika terjadi galat, hanya area kontennya sendiri yang menampilkannya.",
     aboutShip: "Untuk merilisnya, tambahkan ke <code>console/src/apps.ts</code>.",

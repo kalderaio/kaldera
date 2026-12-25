@@ -1,4 +1,4 @@
-import { MockApi, MockError, mockId, registerMockApi, reply, resourceName } from "@kalderaio/sdk";
+import { MockApi, MockError, mockId, registerMockApi, reply, resourceName } from "@openkaldera/sdk";
 import type {
   Audience,
   BroadcastInput,

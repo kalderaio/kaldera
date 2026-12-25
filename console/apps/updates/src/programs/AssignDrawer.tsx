@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent } from "react";
 import { X } from "lucide-react";
-import { useAssignProgram, type FleetStation, type Program } from "@kalderaio/sdk";
-import { FormDialog } from "@kalderaio/registry";
-import { Button, Field, Flashbar, IconButton, inputClass, Select } from "@kalderaio/ui";
+import { useAssignProgram, type FleetStation, type Program } from "@openkaldera/sdk";
+import { FormDialog } from "@openkaldera/registry";
+import { Button, Field, Flashbar, IconButton, inputClass, Select } from "@openkaldera/ui";
 import { CONFIG_MAX_KEYS, configEnvName, validateConfig, versionsForPlatform, type ConfigRow } from "../model";
 import { useUpdatesT } from "../text";
 

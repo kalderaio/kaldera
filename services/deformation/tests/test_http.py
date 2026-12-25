@@ -43,7 +43,7 @@ def test_stations(served: Served) -> None:
     assert status == 200
     assert body["volcano"]["id"] == "volcano1"
     st = {s["code"]: s for s in body["stations"]}
-    assert st["ST01"]["name"] == "//deformation.kaldera.io/stations/ST01"
+    assert st["ST01"]["name"] == "//deformation.openkaldera.org/stations/ST01"
     assert st["REF1"]["role"] == "reference"
     assert st["ST06"]["state"] == "late" and st["ST01"]["state"] == "reporting"
 
@@ -95,7 +95,7 @@ def test_a_step_event_reaches_every_fit_at_once(served: Served) -> None:
             "step": True,
         },
     )
-    assert status == 201 and ev["created_by"] == A and ev["name"] == f"//deformation.kaldera.io/events/{ev['id']}"
+    assert status == 201 and ev["created_by"] == A and ev["name"] == f"//deformation.openkaldera.org/events/{ev['id']}"
     after = c.call("GET", f"/v1/solutions?station=ST02&{WIN}")[1]
     assert ev["id"] in [x["event_id"] for x in after["steps"]]
     assert ev["id"] not in [x["event_id"] for x in before["steps"]]
@@ -138,7 +138,7 @@ def test_baselines(served: Served) -> None:
     status, b = c.call("GET", f"/v1/baselines?{WIN}")
     assert status == 200 and len(b["baselines"]) == 21
     one = next(x for x in b["baselines"] if x["id"] == "ST01-ST03")
-    assert one["name"] == "//deformation.kaldera.io/baselines/ST01-ST03" and one["length_m"] > 1000
+    assert one["name"] == "//deformation.openkaldera.org/baselines/ST01-ST03" and one["length_m"] > 1000
     status, s = c.call("GET", f"/v1/baselines/ST01-ST03/series?{WIN}")
     assert status == 200 and s["dl"][0] == 0 and len(s["t"]) == len(s["dl"]) == len(s["sdl"])
     assert c.call("GET", "/v1/baselines/ST03-ST01/series")[0] == 404
@@ -187,7 +187,7 @@ def test_edm_lines_and_measurements(served: Served) -> None:
     assert status == 422 and "more than 0.5 m" in err["error"]
     status, m = _record(c, "cha-rf1", measured_at="2026-05-31T03:00:20Z", distance_m=last - 0.004, notes="clear sky")
     assert status == 201 and m["recorded_by"] == A and m["campaign"] == "2026-05" and m["sigma_mm"] == 3
-    assert m["name"] == f"//deformation.kaldera.io/edmLines/cha-rf1/measurements/{m['id']}"
+    assert m["name"] == f"//deformation.openkaldera.org/edmLines/cha-rf1/measurements/{m['id']}"
     assert _record(c, "cha-rf1", measured_at="2026-05-31T03:00:50Z", distance_m=last)[1] == {
         "error": "the line already has a measurement at that minute"
     }
@@ -265,7 +265,7 @@ def test_models(served: Served) -> None:
     preferred = [m for m in ms["models"] if m["preferred"]]
     assert len(preferred) == 1 and preferred[0]["title"] == "Summit source, last 90 days"
     p = preferred[0]
-    assert p["name"] == f"//deformation.kaldera.io/models/{p['id']}" and p["kind"] == "mogi"
+    assert p["name"] == f"//deformation.openkaldera.org/models/{p['id']}" and p["kind"] == "mogi"
     assert len(p["observed"]) == len(p["predicted"]) == len(p["residuals"]) >= 3
     body = {
         "from": "2026-03-01T00:00:00Z",

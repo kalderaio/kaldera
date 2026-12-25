@@ -37,7 +37,7 @@ info:
 
     Nodes are named by their id in the graph: a station by its code (ST01), a place by its registry site id, a link
     by its registry link id, power:<site id>, gw:<gateway id>, host:<asset id>, and platform. Scenarios and
-    predictions have full names (name), such as //twin.kaldera.io/scenarios/sc-1. Routes marked x-permission need
+    predictions have full names (name), such as //twin.openkaldera.org/scenarios/sc-1. Routes marked x-permission need
     that permission (see the permissions table of the authorization model) on the platform to see everything.
     Reads are filtered per object like the sources they come from: without the platform permission, the graph,
     snapshot, timeline, changes, summary, impact, forecasts and predictions show only the nodes the caller may read
@@ -83,7 +83,7 @@ components:
   schemas:
     ResourceName:
       type: string
-      description: A resource's full name, //<service>.kaldera.io/<collection>/<id>…
+      description: A resource's full name, //<service>.openkaldera.org/<collection>/<id>…
     Condition:
       type: string
       enum: [ok, degraded, down, unknown, planned]

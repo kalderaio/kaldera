@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { CircleCheck, PartyPopper } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { Container, EmptyState, ErrorState, IconButton, Loading, SegmentedControl } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { Container, EmptyState, ErrorState, IconButton, Loading, SegmentedControl } from "@openkaldera/ui";
 import { usePlans, useSchedules, useTasks } from "../api/client";
 import type { Task } from "../api/schemas";
 import { addDays } from "../model/dates";

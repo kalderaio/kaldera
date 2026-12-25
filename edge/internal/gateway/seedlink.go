@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/seedlink"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/seedlink"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // seedlinkSource reads a SeedLink 3.1 server: one connection for all the stations the desired state names. Each

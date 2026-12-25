@@ -29,7 +29,7 @@ fail() { echo "FAIL: $*" >&2; echo "--- logs in $W" >&2; exit 1; }
 step "build the services and two agent versions ($PLATFORM)"
 (cd platform && go build -o "$W/device" ./cmd/device && go build -o "$W/fleet" ./cmd/fleet && go build -o "$W/registry" ./cmd/registry)
 for v in 1.0.0 1.1.0; do
-  (cd edge && go build -ldflags "-X github.com/kalderaio/kaldera/edge/stationagent.Version=$v" -o "$W/agent-$v" ./cmd/agent)
+  (cd edge && go build -ldflags "-X github.com/openkaldera/kaldera/edge/stationagent.Version=$v" -o "$W/agent-$v" ./cmd/agent)
 done
 mkdir -p "$W/broken"
 printf 'package main\n\nimport "os"\n\nfunc main() { os.Exit(3) }\n' >"$W/broken/main.go"

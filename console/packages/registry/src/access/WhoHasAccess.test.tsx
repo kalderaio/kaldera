@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WhoHasAccess } from "./WhoHasAccess";
 
-const SITE = "//registry.kaldera.io/sites/site-st01";
+const SITE = "//registry.openkaldera.org/sites/site-st01";
 const json = (v: unknown) => new Response(JSON.stringify(v), { status: 200, headers: { "Content-Type": "application/json" } });
 
 function stub(allowed: (permission: string) => boolean) {
@@ -23,7 +23,7 @@ function stub(allowed: (permission: string) => boolean) {
             { principal: "user:ana@obs.example", roles: ["owner", "operator", "viewer"], source: { resource: SITE, role: "owner" } },
             { principal: "user:budi@obs.example", roles: ["viewer"], valid_until: "2027-01-31T00:00:00Z", source: { resource: SITE, role: "viewer", group: "group:interns" } },
             { principal: "group:interns", roles: ["viewer"], source: { resource: SITE, role: "viewer" } },
-            { principal: "user:*", roles: ["viewer"], source: { resource: "//iam.kaldera.io/platform", role: "viewer", inherited: true } },
+            { principal: "user:*", roles: ["viewer"], source: { resource: "//iam.openkaldera.org/platform", role: "viewer", inherited: true } },
           ],
         });
       return json({});

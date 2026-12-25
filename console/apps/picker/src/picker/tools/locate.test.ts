@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PhasePick } from "@kalderaio/wavecharts";
+import type { PhasePick } from "@openkaldera/wavecharts";
 import { eventSchema, locationModels, volcanoSchema } from "../../api";
 import { automaticOrigin, ellipseExtent, layersOf, picksDirty, residualsOf, stepWeight, trialRequest, trialRows } from "./locate";
 

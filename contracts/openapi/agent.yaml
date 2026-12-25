@@ -7,7 +7,7 @@ info:
     it. Served over a Unix socket (AGENT_SOCKET, default /run/kaldera/agent.sock on a device), never over the
     network. The socket's file permissions are the access control: there is no token.
 
-    Any language works. Clients: Go (github.com/kalderaio/kaldera/edge/sdk/go), Rust (crate kaldera-edge, edge/sdk/rust) and Python (package kaldera_edge, edge/sdk/python).
+    Any language works. Clients: Go (github.com/openkaldera/kaldera/edge/sdk/go), Rust (crate kaldera-edge, edge/sdk/rust) and Python (package kaldera_edge, edge/sdk/python).
 
     Errors are JSON: {"error": "...", "retryable": true|false}. Retryable means the same request can succeed later
     (the agent is restarting, or its file queue is full); otherwise sending it again cannot succeed.

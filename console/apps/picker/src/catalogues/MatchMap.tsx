@@ -1,5 +1,5 @@
 /** Two catalogues' epicentres around the summit: one side as circles, the other as squares, matched pairs joined. */
-import { formatNumber, useT } from "@kalderaio/app-sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
 import { pickerMessages } from "../messages";
 import { formatMagnitude, localTime } from "../shared/util";
 import { centreOf, mapHalfWidth, pairedKeys, scaleBarKm, toKm, type DrawPoint, type Drawing } from "./matchData";

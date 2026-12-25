@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { History } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { auditMessages } from "./messages";
 
 const AuditPage = lazy(() => import("./AuditPage").then((m) => ({ default: m.AuditPage })));

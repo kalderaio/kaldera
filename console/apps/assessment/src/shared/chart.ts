@@ -1,6 +1,6 @@
 /** Small helpers for the SVG charts: the container's width, nice axis maxima, bin labels in the zone. */
 import { useEffect, useRef, useState } from "react";
-import { localParts } from "@kalderaio/wavecharts";
+import { localParts } from "@openkaldera/wavecharts";
 
 export function useWidth(min = 240, initial = 640): [React.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null);

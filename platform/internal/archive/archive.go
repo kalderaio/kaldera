@@ -12,8 +12,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
-	"github.com/kalderaio/kaldera/shared/sds"
+	"github.com/openkaldera/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/sds"
 )
 
 // Stats counts what Add did, cumulatively.

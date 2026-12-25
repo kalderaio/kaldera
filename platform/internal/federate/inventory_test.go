@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
 )
 
 func inv(net string, stations ...string) *inventory.Inventory {

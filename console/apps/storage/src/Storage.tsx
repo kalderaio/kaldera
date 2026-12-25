@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
 import { RefreshCw } from "lucide-react";
-import { useEventStreams, useStorage, type Storage as View } from "@kalderaio/sdk";
-import { Button, ErrorState, Loading, PageHeader, Verdict, type Freshness } from "@kalderaio/ui";
+import { useEventStreams, useStorage, type Storage as View } from "@openkaldera/sdk";
+import { Button, ErrorState, Loading, PageHeader, Verdict, type Freshness } from "@openkaldera/ui";
 import { verdict } from "./model";
 import { StoreDetail } from "./StoreDetail";
 import { StoreTile, TileFrame } from "./StoreTile";

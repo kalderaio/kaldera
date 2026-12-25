@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Activity, RefreshCw, Server, ShieldAlert, Users } from "lucide-react";
-import { formatNumber } from "@kalderaio/i18n";
-import { useEventStreams, type EventStreams as View } from "@kalderaio/sdk";
-import { Button, Container, ErrorState, Loading, PageHeader, StatTile, Verdict, type Freshness } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/i18n";
+import { useEventStreams, type EventStreams as View } from "@openkaldera/sdk";
+import { Button, Container, ErrorState, Loading, PageHeader, StatTile, Verdict, type Freshness } from "@openkaldera/ui";
 import { ConsumersTable } from "./ConsumersTable";
 import { Detail } from "./Detail";
 import { FlowDiagram } from "./FlowDiagram";

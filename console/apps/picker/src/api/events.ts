@@ -1,7 +1,7 @@
 /** Reading and saving events (optimistic concurrency), and applying a change to every cached view. */
 import { keepPreviousData, useQuery, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ApiError, apiFetch, getToken } from "@kalderaio/sdk";
+import { ApiError, apiFetch, getToken } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { withCatalogue } from "./catalogues";
 import { CatalogEvent, EventInput, eventSchema, revisionSchema } from "./schemas";

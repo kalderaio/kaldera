@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TrackedIncident } from "@kalderaio/sdk";
+import type { TrackedIncident } from "@openkaldera/sdk";
 import { groupIncidents, stationOf } from "./group";
 
 const inc = (id: string, layer: string, reason: string, opened = "2026-11-28T04:00:00Z", kind = "channel"): TrackedIncident => ({

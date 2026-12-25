@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/stations"
-	"github.com/kalderaio/kaldera/platform/internal/telemetry"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/stations"
+	"github.com/openkaldera/kaldera/platform/internal/telemetry"
 )
 
 func registry(t *testing.T) *stations.Registry {

@@ -4,8 +4,8 @@
  */
 import { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, GeoMap, Input, ListFilter, Loading, Table, Td, textMatches, Th, type MapLink, type MapPoint } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, GeoMap, Input, ListFilter, Loading, Table, Td, textMatches, Th, type MapLink, type MapPoint } from "@openkaldera/ui";
 import { useAddMeasurement, useDeleteMeasurement, useEdmLines, useEdmMeasurements } from "../api/client";
 import type { EdmLine, EdmMeasurement } from "../api/schemas";
 import { DOWN, UP, dayTime, plain, signed } from "../shared/format";

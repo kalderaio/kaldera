@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { AlertTriangle, Cpu } from "lucide-react";
-import { acquisitionStateLabel, osLabel, siteLocation, type Acquisition, type NetworkDocument } from "@kalderaio/registry";
-import { Badge, Card, Container, EmptyState, PageHeader, ProportionBar, TextLink, Verdict } from "@kalderaio/ui";
+import { acquisitionStateLabel, osLabel, siteLocation, type Acquisition, type NetworkDocument } from "@openkaldera/registry";
+import { Badge, Card, Container, EmptyState, PageHeader, ProportionBar, TextLink, Verdict } from "@openkaldera/ui";
 import { agentSupportPending, byComputer, countHealth, gapsOf, healthOf, isRetired, STATE_BAR, stateCounts, verdictOf, type ComputerGroup, type Live } from "../model";
 import { Chain } from "../shared/Chain";
 import { WithAcquisitions } from "../shared/data";

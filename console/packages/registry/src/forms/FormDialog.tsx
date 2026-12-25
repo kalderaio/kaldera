@@ -1,8 +1,8 @@
 import type { FormEvent } from "react";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
-import { Dialog, Drawer } from "@kalderaio/ui";
-import { Button, ErrorState } from "@kalderaio/ui";
+import { Dialog, Drawer } from "@openkaldera/ui";
+import { Button, ErrorState } from "@openkaldera/ui";
 
 /**
  * Shared shell for every registry form: a dialog, an error area, and submit and cancel buttons. `panel` shows it

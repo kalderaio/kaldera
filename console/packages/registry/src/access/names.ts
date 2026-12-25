@@ -1,4 +1,4 @@
-import { resourceName } from "@kalderaio/sdk";
+import { resourceName } from "@openkaldera/sdk";
 import type { NetworkDocument, Site } from "../schema";
 
 /** Stations outside any volcano are named under this placeholder, as the registry names them. */

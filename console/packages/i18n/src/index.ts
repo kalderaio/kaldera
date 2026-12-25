@@ -1,5 +1,5 @@
 /**
- * @kalderaio/i18n: every user-visible string in the console goes through here.
+ * @openkaldera/i18n: every user-visible string in the console goes through here.
  *
  *   const m = defineMessages("network", { en: { title: "Network", sites: "{count, plural, one {# site} other {# sites}}" },
  *                                          id: { title: "Jaringan", sites: "{count, plural, other {# lokasi}}" } });

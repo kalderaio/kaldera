@@ -1,4 +1,4 @@
-import type { Freshness } from "@kalderaio/ui";
+import type { Freshness } from "@openkaldera/ui";
 import { stationsMessages } from "./messages";
 
 export type Key = keyof (typeof stationsMessages)["en"];

@@ -1,5 +1,5 @@
 import { Lock } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { settingsMessages } from "../messages";
 
 /** Shown on every page to a user who may look but not change. */

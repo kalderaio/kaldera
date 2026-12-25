@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fleetStationSchema, isActiveRollout, releasesResponseSchema, rolloutSchema, rolloutsResponseSchema } from "./fleet";
 
 const release = {
-  name: "//fleet.kaldera.io/flavors/standard/releases/0.2.0/platforms/linux-arm64",
+  name: "//fleet.openkaldera.org/flavors/standard/releases/0.2.0/platforms/linux-arm64",
   flavor: "standard",
   version: "0.2.0",
   platform: "linux-arm64",

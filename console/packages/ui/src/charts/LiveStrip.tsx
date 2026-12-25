@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { format, intlTag } from "@kalderaio/i18n";
+import { format, intlTag } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import { useThemeTick } from "../theme";
 

@@ -2,8 +2,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { CalendarClock } from "lucide-react";
-import { formatNumber } from "@kalderaio/app-sdk";
-import { BatteryGlyph, EmptyState, ErrorState, ListFilter, Loading, Pager, SegmentedControl, textMatches, usePaged } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/app-sdk";
+import { BatteryGlyph, EmptyState, ErrorState, ListFilter, Loading, Pager, SegmentedControl, textMatches, usePaged } from "@openkaldera/ui";
 import { useGraph, usePredictions, useSnapshot, useTimeline } from "../api/client";
 import type { Condition } from "../api/schemas";
 import { TimeSlider, useAsOf, useAsOfQuery } from "../shared/AsOf";

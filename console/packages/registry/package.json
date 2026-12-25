@@ -1,5 +1,5 @@
 {
-  "name": "@kalderaio/registry",
+  "name": "@openkaldera/registry",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -10,9 +10,9 @@
     "./volcanoes": "./src/volcanoes.ts"
   },
   "peerDependencies": {
-    "@kalderaio/i18n": "0.1.0",
-    "@kalderaio/sdk": "0.1.0",
-    "@kalderaio/ui": "0.1.0",
+    "@openkaldera/i18n": "0.1.0",
+    "@openkaldera/sdk": "0.1.0",
+    "@openkaldera/ui": "0.1.0",
     "@tanstack/react-query": "^5.104.3",
     "react-router": "^8.4.0",
     "react": "^19.3.1",

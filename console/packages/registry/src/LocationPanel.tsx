@@ -1,6 +1,6 @@
 import { Lock } from "lucide-react";
-import { useT, formatNumber } from "@kalderaio/app-sdk";
-import { Container, FloorPlan, GeoMap, type MapLink, type MapPoint, type PlanAsset, type PlanRoom } from "@kalderaio/ui";
+import { useT, formatNumber } from "@openkaldera/app-sdk";
+import { Container, FloorPlan, GeoMap, type MapLink, type MapPoint, type PlanAsset, type PlanRoom } from "@openkaldera/ui";
 import { registryMessages } from "./messages";
 import { lifecycleLabel, roomsOf, siteLabel } from "./sites";
 import { fromSummit, locate, neighbours, summitFor, type LonLat, type Target } from "./location";

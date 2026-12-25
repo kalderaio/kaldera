@@ -5,7 +5,7 @@
  */
 import { useMemo, useRef, useState } from "react";
 import { Flag } from "lucide-react";
-import { Badge, Button, Card, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { Badge, Button, Card, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { useEvents, useSolutionsMany, useVelocities } from "../api/client";
 import { REMOVABLE, type DeformationEvent, type Removable, type Solutions, type Velocity } from "../api/schemas";
 import { EventDialog } from "../events/EventDialog";

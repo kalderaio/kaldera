@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/qc"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/qc"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // sink is the qc_minute table: one row per stream and minute, a later write replacing an earlier one.

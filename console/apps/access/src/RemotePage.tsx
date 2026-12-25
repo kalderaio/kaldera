@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { KeyRound, ShieldOff, Timer } from "lucide-react";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
 import {
   ApiError,
   resourceName,
@@ -16,8 +16,8 @@ import {
   type RemoteGrant,
   type RemoteTargets,
   type SshCertificate,
-} from "@kalderaio/sdk";
-import { WhoHasAccess } from "@kalderaio/registry";
+} from "@openkaldera/sdk";
+import { WhoHasAccess } from "@openkaldera/registry";
 import {
   Alert,
   ageSeconds,
@@ -44,7 +44,7 @@ import {
   useNow,
   usePaged,
   When,
-} from "@kalderaio/ui";
+} from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { checkPublicKey, DURATIONS, grantLanes, grantMinutes, grantState, keyName, signInTooOld, sshCommand, timeLeft, type KeyCheck } from "./remote";
 import type { T } from "./shared";

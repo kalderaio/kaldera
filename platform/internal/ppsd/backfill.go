@@ -4,8 +4,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // Backfillable lists, sorted, the waveform streams with an epoch overlapping [from, to) whose response lets their

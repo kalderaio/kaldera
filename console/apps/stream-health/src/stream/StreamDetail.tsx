@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import { parseSid, SeriesChart, type StreamHealth } from "@kalderaio/sdk";
-import { ageSeconds, Button, buttonClass, Pipeline, shortDuration, StatusGlyph } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { parseSid, SeriesChart, type StreamHealth } from "@openkaldera/sdk";
+import { ageSeconds, Button, buttonClass, Pipeline, shortDuration, StatusGlyph } from "@openkaldera/ui";
 import { hopWord } from "../matrix/StreamMatrix";
 import { streamHealthMessages } from "../messages";
 import { hopParts, type StreamFlag } from "../model";

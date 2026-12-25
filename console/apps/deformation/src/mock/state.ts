@@ -1,4 +1,4 @@
-import { mockStore } from "@kalderaio/sdk";
+import { mockStore } from "@openkaldera/sdk";
 import type { DeformationEvent, EdmMeasurement, ModelRun } from "../api/schemas";
 
 /** A seeded event keeps its place relative to today (the sample data moves with the calendar); others are absolute. */

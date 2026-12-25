@@ -11,7 +11,7 @@ import (
 
 	kafka "github.com/segmentio/kafka-go"
 
-	"github.com/kalderaio/kaldera/platform/internal/qc"
+	"github.com/openkaldera/kaldera/platform/internal/qc"
 )
 
 // Every replica reads every partition from the same point and so computes the same minutes and flags, and any of

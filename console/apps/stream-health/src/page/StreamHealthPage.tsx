@@ -1,9 +1,9 @@
 /** Stream health. Each part is bounded, so many incidents do not make a long page. */
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
-import { useHealth, useQc } from "@kalderaio/sdk";
-import { ageSeconds, Container, ErrorState, Loading, PageHeader, shortDuration, useNow, Verdict } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { useHealth, useQc } from "@openkaldera/sdk";
+import { ageSeconds, Container, ErrorState, Loading, PageHeader, shortDuration, useNow, Verdict } from "@openkaldera/ui";
 import { linkedSid, linkedWindow } from "../deepLink";
 import { History } from "../history/History";
 import { OpenIncidents } from "../incidents/OpenIncidents";

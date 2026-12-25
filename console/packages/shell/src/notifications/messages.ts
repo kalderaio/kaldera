@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/i18n";
+import { defineMessages } from "@openkaldera/i18n";
 
 /** The notification centre (the bell in the top bar). */
 export const notificationMessages = defineMessages("shell-notifications", {

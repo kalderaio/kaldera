@@ -5,8 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { planPermissionRequests, PermissionBatcher, usePermissions, usePlatformPermissions } from "./permissions";
 import { PLATFORM_NAME } from "./resname";
 
-const ST01 = "//registry.kaldera.io/volcanoes/volcano1/stations/ST01";
-const ST02 = "//registry.kaldera.io/volcanoes/volcano1/stations/ST02";
+const ST01 = "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01";
+const ST02 = "//registry.openkaldera.org/volcanoes/volcano1/stations/ST02";
 
 describe("planPermissionRequests", () => {
   it("sends every resource × permission in one request when it fits", () => {

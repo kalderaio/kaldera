@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { BatteryWarning, Cable, ChevronDown, ChevronUp, ClipboardList, Gauge, HardDrive, type LucideIcon } from "lucide-react";
-import { formatDateTime, formatRelative } from "@kalderaio/app-sdk";
-import { Badge, Button, buttonClass } from "@kalderaio/ui";
+import { formatDateTime, formatRelative } from "@openkaldera/app-sdk";
+import { Badge, Button, buttonClass } from "@openkaldera/ui";
 import { useRestorePrediction } from "../api/client";
 import type { Forecast, Prediction, PredictionKind } from "../api/schemas";
 import { useTT, type TT } from "../shared/condition";

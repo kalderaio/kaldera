@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { PLATFORM_NAME, resourceName, usePermissions, type GatewayReport } from "@kalderaio/sdk";
-import { usePutGatewaySource, useNetwork, type Gateway, type GatewaySource, type GatewaySourceInput, type NetworkDocument } from "@kalderaio/registry";
-import { ageSeconds, Alert, Button, Container, ErrorState, IconButton, inputClass, Loading, shortDuration, StatusBadge, Table, Td, Th } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { PLATFORM_NAME, resourceName, usePermissions, type GatewayReport } from "@openkaldera/sdk";
+import { usePutGatewaySource, useNetwork, type Gateway, type GatewaySource, type GatewaySourceInput, type NetworkDocument } from "@openkaldera/registry";
+import { ageSeconds, Alert, Button, Container, ErrorState, IconButton, inputClass, Loading, shortDuration, StatusBadge, Table, Td, Th } from "@openkaldera/ui";
 import { gatewaysMessages } from "../messages";
 import {
   beginFromInput,

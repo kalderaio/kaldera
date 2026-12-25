@@ -6,9 +6,9 @@
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { Check, CheckCheck, Play, Plus } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Button, fieldClassXs, IconButton, PanelSection } from "@kalderaio/ui";
-import { dataKey } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Button, fieldClassXs, IconButton, PanelSection } from "@openkaldera/ui";
+import { dataKey } from "@openkaldera/wavecharts";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchEvent, useSimilarEvents, type CatalogEvent } from "../../../api";
 import { pickerMessages } from "../../../messages";

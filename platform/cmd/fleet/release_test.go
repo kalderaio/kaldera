@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 func run(t *testing.T, args ...string) (int, string, string) {

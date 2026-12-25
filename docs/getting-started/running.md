@@ -64,7 +64,7 @@ matches the one compiled into them, so no model id is configured. The demo then 
 
 ```sh
 AUTHZ_URL=http://localhost:18060 bin/iam authz check device:ST01 ingest.batches.create \
-  //registry.kaldera.io/volcanoes/volcano1/stations/ST01
+  //registry.openkaldera.org/volcanoes/volcano1/stations/ST01
 ```
 
 After changing `contracts/authz/model.fga`, its tests, `permissions.yaml` or `contracts/resources.yaml`, run

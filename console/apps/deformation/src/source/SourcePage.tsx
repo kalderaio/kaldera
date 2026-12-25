@@ -5,8 +5,8 @@
  */
 import { useState } from "react";
 import { Pencil, Play, Star, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, MultiSelect, Select, Table, Td, Textarea, Th } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, MultiSelect, Select, Table, Td, Textarea, Th } from "@openkaldera/ui";
 import { useDeleteModel, useModels, usePatchModel, usePreferModel, useRunModel } from "../api/client";
 import { REFERENCE_GLOBAL, type ModelRun } from "../api/schemas";
 import { day, dayTime, isoDay, plain, pm, signed, volume } from "../shared/format";

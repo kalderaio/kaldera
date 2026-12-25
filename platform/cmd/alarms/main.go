@@ -46,11 +46,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/alarms"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/server"
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/alarms"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 func main() {

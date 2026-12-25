@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MockApi, registerMockApi, setToken, clearToken } from "@kalderaio/sdk";
+import { MockApi, registerMockApi, setToken, clearToken } from "@openkaldera/sdk";
 import { resolveHref, rewriteLinks, slug } from "./content/links";
 import { guideBlurbs, toLibrary } from "./content/library";
 import { orderGuides, readTranslation } from "./build/contentPlugin";
@@ -309,8 +309,8 @@ describe("authorization model", () => {
   });
 
   it("writes example names from patterns", () => {
-    expect(sampleName("registry", "volcanoes/{volcano}/stations/{station}")).toBe("//registry.kaldera.io/volcanoes/volcano1/stations/ST01");
-    expect(sampleName("planner", "tasks/{task}")).toBe("//planner.kaldera.io/tasks/task-1");
+    expect(sampleName("registry", "volcanoes/{volcano}/stations/{station}")).toBe("//registry.openkaldera.org/volcanoes/volcano1/stations/ST01");
+    expect(sampleName("planner", "tasks/{task}")).toBe("//planner.openkaldera.org/tasks/task-1");
   });
 });
 

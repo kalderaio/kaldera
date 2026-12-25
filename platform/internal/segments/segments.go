@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/objectstore"
+	"github.com/openkaldera/kaldera/platform/internal/objectstore"
 )
 
 // Topic carries segment metadata records, keyed by SID.

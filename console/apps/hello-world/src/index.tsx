@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Sparkles } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { helloWorldMessages } from "./messages";
 
 const HelloAbout = lazy(() => import("./HelloPages").then((m) => ({ default: m.HelloAbout })));

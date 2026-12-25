@@ -1,4 +1,4 @@
-// @kalderaio/registry: the registry domain kit shared by the field-infrastructure, survey and audit apps:
+// @openkaldera/registry: the registry domain kit shared by the field-infrastructure, survey and audit apps:
 // the network document and its schema, the read hook, write calls, the record dialogs and the topology view.
 export * from "./schema";
 export * from "./sites";

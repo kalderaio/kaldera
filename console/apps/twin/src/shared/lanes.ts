@@ -1,4 +1,4 @@
-import type { TimelineLane } from "@kalderaio/ui";
+import type { TimelineLane } from "@openkaldera/ui";
 import type { Timeline, TwinGraph } from "../api/schemas";
 import { charCondition } from "../model/asof";
 import { FRESH, conditionText, nodeLabel, type TT } from "./condition";

@@ -1,7 +1,7 @@
 /** Catalogue statistics (frequency–magnitude, b-value, strain release), and every event of a range for client-side analysis. */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { withCatalogue } from "./catalogues";
 import { eventsUrl, type EventQuery } from "./events";

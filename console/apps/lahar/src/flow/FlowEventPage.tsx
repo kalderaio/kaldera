@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Camera, Images } from "lucide-react";
-import { formatDateTime, formatRelative, formatNumber } from "@kalderaio/app-sdk";
-import { Button, Container, EmptyState, ErrorState, KeyValuePairs, Loading, useNow } from "@kalderaio/ui";
+import { formatDateTime, formatRelative, formatNumber } from "@openkaldera/app-sdk";
+import { Button, Container, EmptyState, ErrorState, KeyValuePairs, Loading, useNow } from "@openkaldera/ui";
 import { useFlowEvent } from "../api/client";
 import { AlarmActions } from "../alarms/AlarmActions";
 import { kmh } from "../model/flow";

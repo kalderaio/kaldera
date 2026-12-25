@@ -1,6 +1,6 @@
 import { ShieldCheck } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import type { PlatformSettings } from "@kalderaio/sdk";
+import { useT } from "@openkaldera/app-sdk";
+import type { PlatformSettings } from "@openkaldera/sdk";
 import { settingsMessages } from "../../messages";
 import { SettingsSection } from "./SettingsSection";
 

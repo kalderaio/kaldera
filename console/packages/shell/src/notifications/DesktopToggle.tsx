@@ -1,5 +1,5 @@
 import { BellOff, BellRing } from "lucide-react";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import type { DesktopState } from "./browserNotify";
 import { notificationMessages } from "./messages";
 

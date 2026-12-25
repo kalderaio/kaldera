@@ -1,9 +1,9 @@
 import { clsx } from "clsx";
 import { useSearchParams } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
-import { WhoHasAccess } from "@kalderaio/registry";
-import { resourceName, useExternalApps } from "@kalderaio/sdk";
-import { Container, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { WhoHasAccess } from "@openkaldera/registry";
+import { resourceName, useExternalApps } from "@openkaldera/sdk";
+import { Container, PageHeader } from "@openkaldera/ui";
 import { AppIconOf, useConsoleApps } from "./AppPicker";
 import { ExternalAppsPanel } from "./ExternalApps";
 import { accessMessages } from "./messages";

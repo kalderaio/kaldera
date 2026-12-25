@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Server } from "lucide-react";
 import { z } from "zod";
-import { useT } from "@kalderaio/app-sdk";
-import { apiFetch } from "@kalderaio/sdk";
-import { Button, EmptyState, Flashbar, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { apiFetch } from "@openkaldera/sdk";
+import { Button, EmptyState, Flashbar, PageHeader } from "@openkaldera/ui";
 import { notebooksMessages } from "./messages";
 import { RENEW_EVERY_MS, TOKEN_TTL_SECONDS, connectHub, originOf, type HubEvent } from "./hubSession";
 

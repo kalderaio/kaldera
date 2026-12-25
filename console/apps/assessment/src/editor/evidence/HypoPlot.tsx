@@ -3,7 +3,7 @@
  * horizontal scale, dots coloured by type. Kilometres from the summit (or from the events' centre when the volcano
  * has no summit configured); depth below sea level, negative above it.
  */
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import type { Hypocentre } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";
 import { formatKm } from "../../shared/format";

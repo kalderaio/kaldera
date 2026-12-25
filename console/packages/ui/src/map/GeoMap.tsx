@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { Maximize2, Minus, Plus } from "lucide-react";
-import { format, formatNumber } from "@kalderaio/i18n";
+import { format, formatNumber } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import { fitProjection, metresPerPixel, type LonLat } from "./projection";
 import { freshnessLabel, type Freshness } from "../freshness";

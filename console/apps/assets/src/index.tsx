@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Package } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { assetsMessages } from "./messages";
 
 const AssetPage = lazy(() => import("./AssetPage").then((m) => ({ default: m.AssetPage })));

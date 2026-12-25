@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { clsx } from "clsx";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
-import { formatRelative } from "@kalderaio/app-sdk";
-import { Button, Checkbox, ConfirmDialog, ErrorState, Field, IconButton, Input, Loading, Select, Textarea, Toggle, useNow } from "@kalderaio/ui";
+import { formatRelative } from "@openkaldera/app-sdk";
+import { Button, Checkbox, ConfirmDialog, ErrorState, Field, IconButton, Input, Loading, Select, Textarea, Toggle, useNow } from "@openkaldera/ui";
 import { useDeleteRule, useDeleteTeam, useRules, useSaveRule, useSaveTeam, useSummary, useTeams, type RuleInput, type TeamInput } from "../api/client";
 import { PAGE_CHANNELS, SEVERITIES, SHIFT_HOURS, SOURCES, SUBJECT_KINDS, TARGETS, type Level, type Rule, type Severity, type Team } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

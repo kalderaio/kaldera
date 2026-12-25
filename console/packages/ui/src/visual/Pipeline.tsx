@@ -1,5 +1,5 @@
 import { useId, useRef, type KeyboardEvent } from "react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { freshnessLabel, type Freshness } from "../freshness";
 import { uiMessages } from "../messages";
 import { FRESHNESS_COLOR, StatusGlyph } from "./status";

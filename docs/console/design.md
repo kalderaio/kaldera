@@ -2,7 +2,7 @@
 
 ## Design system
 
-`@kalderaio/ui`: a dark top bar, a light canvas, white panels with soft corners, blue primary actions.
+`@openkaldera/ui`: a dark top bar, a light canvas, white panels with soft corners, blue primary actions.
 Inter (variable) is the text face and JetBrains Mono the code face. Body text is 14px; nothing is set below 12px
 (tested). The colours come from the kaldera mark (`console/public/kaldera-mark.svg`): the accent is its indigo
 (`#3B5BDB`, periwinkle `#8FA3FF` in the dark theme), success its teal. The top bar is midnight in both themes and

@@ -4,7 +4,7 @@ Hand readings and files to the station agent from a Go program on the station. T
 and link loss and uploads them; a call returns once the agent has them on disk. Standard library only.
 
 ```go
-import sdk "github.com/kalderaio/kaldera/edge/sdk/go"
+import sdk "github.com/openkaldera/kaldera/edge/sdk/go"
 
 agent := sdk.Dial("") // $KALDERA_AGENT_SOCKET, else /run/kaldera/agent.sock
 batch := &sdk.Batcher{Client: agent}

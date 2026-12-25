@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { snapshotOptions, withSnapshot } from "./snapshot";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { ApiError, apiFetch, getToken } from "./api";
 import { sdkMessages } from "./messages";
 

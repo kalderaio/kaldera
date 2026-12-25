@@ -426,7 +426,7 @@ def build_command(
     for k, v in {
         "org.opencontainers.image.title": img.name,
         "org.opencontainers.image.revision": commit,
-        "io.kaldera.inputs": inputs,
+        "org.openkaldera.inputs": inputs,
     }.items():
         cmd += ["--label", f"{k}={v}"]
     if cache == "gha":

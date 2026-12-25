@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/platform/internal/ppsd"
-	"github.com/kalderaio/kaldera/platform/internal/qc"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/ppsd"
+	"github.com/openkaldera/kaldera/platform/internal/qc"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // The noise backfill computes the PSD segments missing from qc_psd over the last days from the archive, read

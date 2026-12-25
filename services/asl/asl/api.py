@@ -19,7 +19,7 @@ from .store import Calibration, DrRow, Location, Store, new_id
 
 READ = "asl.sources.read"
 CALIBRATE = "asl.calibrations.run"
-BASE = "//asl.kaldera.io/"
+BASE = "//asl.openkaldera.org/"
 MAX_RANGE = timedelta(days=31)
 MAX_POINTS = 5000
 

@@ -1,4 +1,4 @@
-import { MockError, mockId } from "@kalderaio/sdk";
+import { MockError, mockId } from "@openkaldera/sdk";
 import type { Plan, Schedule, Task } from "../api/schemas";
 import { isDay, today } from "../model/dates";
 import { maintenanceState, nextDue } from "../model/maintenance";

@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import {
   alarmRecordSchema, alarmSchema, detectionSchema, familiesSchema, familySchema, matrixSchema, rateSeriesSchema, retractionOf, runDetailSchema, runSchema, summarySchema, templateSchema, traceSchema,
   volcanoSchema, waveformsSchema,

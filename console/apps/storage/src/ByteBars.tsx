@@ -1,4 +1,4 @@
-import { formatDateTime } from "@kalderaio/i18n";
+import { formatDateTime } from "@openkaldera/i18n";
 import { useStorageText } from "./text";
 
 type Day = { day: string; bytes: number };

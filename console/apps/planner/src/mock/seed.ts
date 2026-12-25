@@ -1,4 +1,4 @@
-import { resourceName } from "@kalderaio/sdk";
+import { resourceName } from "@openkaldera/sdk";
 import type { Person, Task } from "../api/schemas";
 import { addDays, dayOf, parseDay, type Day } from "../model/dates";
 import { addInterval } from "../model/maintenance";

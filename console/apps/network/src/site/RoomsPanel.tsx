@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { format, useT } from "@kalderaio/app-sdk";
-import { Button, Container, EmptyState, FloorPlan, Status, type PlanAsset, type PlanRoom, type Tone } from "@kalderaio/ui";
-import { isRetired, lifecycleLabel, registryMessages, RoomDialog, roomsOf, type NetworkDocument, type Site } from "@kalderaio/registry";
+import { format, useT } from "@openkaldera/app-sdk";
+import { Button, Container, EmptyState, FloorPlan, Status, type PlanAsset, type PlanRoom, type Tone } from "@openkaldera/ui";
+import { isRetired, lifecycleLabel, registryMessages, RoomDialog, roomsOf, type NetworkDocument, type Site } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 
 const TONE: Record<string, Tone> = { installed: "ok", in_stock: "info", in_repair: "bad", decommissioned: "neutral" };

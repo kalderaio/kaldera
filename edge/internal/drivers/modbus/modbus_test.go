@@ -9,7 +9,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/kalderaio/kaldera/edge/driver"
+	"github.com/openkaldera/kaldera/edge/driver"
 )
 
 // device is a fake Modbus device: holding and input registers by address.

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { sessionIssuedAt, type RemoteGrant } from "@kalderaio/sdk";
+import { sessionIssuedAt, type RemoteGrant } from "@openkaldera/sdk";
 import { checkPublicKey, grantLanes, grantMinutes, grantState, keyName, signInTooOld, sshCommand, timeLeft } from "./remote";
 
 const KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEVoQh+I1EjDzNK40DdQOXbEMzghbY5POwbOMUNq0DpS ops@laptop";
 const NOW = Date.parse("2026-11-29T12:00:00Z");
 const at = (min: number) => new Date(NOW + min * 60_000).toISOString();
 const grant = (over: Partial<RemoteGrant>): RemoteGrant => ({
-  name: "//access.kaldera.io/grants/ag-1", id: "ag-1", subject: "ana@x", target: "platform-servers", reason: "disk swap", fingerprint: "SHA256:x", serial: "01", key_id: "ana@x ag-1",
+  name: "//access.openkaldera.org/grants/ag-1", id: "ag-1", subject: "ana@x", target: "platform-servers", reason: "disk swap", fingerprint: "SHA256:x", serial: "01", key_id: "ana@x ag-1",
   principal: "kaladmin", issued_at: at(-30), expires_at: at(30), revoked_at: null, revoked_by: "", ...over,
 });
 

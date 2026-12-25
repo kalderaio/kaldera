@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { UsersRound } from "lucide-react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import { useIamGroups, usePlatformPermissions, useUpdateIamUser, type IamUser } from "@kalderaio/sdk";
-import { Button, Container, Field, Input } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { useIamGroups, usePlatformPermissions, useUpdateIamUser, type IamUser } from "@openkaldera/sdk";
+import { Button, Container, Field, Input } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { dateValue, endOfDay } from "./model";
 

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { ChevronDown, ChevronUp, Maximize2, X } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { EmptyState, ErrorState, IconButton, Loading, buttonClass } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { EmptyState, ErrorState, IconButton, Loading, buttonClass } from "@openkaldera/ui";
 import { useTask } from "../api/client";
 import { useTaskActions } from "../shared/taskActions";
 import { usePT } from "../shared/text";

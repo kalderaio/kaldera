@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Blocks } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { catalogMessages } from "./messages";
 
 const CatalogPage = lazy(() => import("./CatalogPage").then((m) => ({ default: m.CatalogPage })));

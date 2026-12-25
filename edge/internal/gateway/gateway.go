@@ -47,12 +47,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/buffer"
-	"github.com/kalderaio/kaldera/edge/internal/linkprobe"
-	"github.com/kalderaio/kaldera/edge/internal/scream"
-	"github.com/kalderaio/kaldera/shared/durable"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/buffer"
+	"github.com/openkaldera/kaldera/edge/internal/linkprobe"
+	"github.com/openkaldera/kaldera/edge/internal/scream"
+	"github.com/openkaldera/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // Source is a data server the gateway reads, as its local file names it. Its stream mapping comes from the desired

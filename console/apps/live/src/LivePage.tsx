@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { AudioWaveform, Pause, Play, Plus } from "lucide-react";
-import { formatNumber, formatSeconds, useT } from "@kalderaio/app-sdk";
+import { formatNumber, formatSeconds, useT } from "@openkaldera/app-sdk";
 import {
   ChannelBuffer,
   StripDecimator,
@@ -21,8 +21,8 @@ import {
   type LiveStatus,
   type SavedView,
   type SortOrder,
-} from "@kalderaio/sdk";
-import { Badge, Button, Card, EmptyState, ErrorState, Field, FigureButton, IconButton, inputClass, Loading, LiveStrip, PageHeader, SegmentedControl, type LiveStripHandle } from "@kalderaio/ui";
+} from "@openkaldera/sdk";
+import { Badge, Button, Card, EmptyState, ErrorState, Field, FigureButton, IconButton, inputClass, Loading, LiveStrip, PageHeader, SegmentedControl, type LiveStripHandle } from "@openkaldera/ui";
 import { AnalyseDrawer } from "./AnalyseDrawer";
 import { ChannelDrawer } from "./ChannelDrawer";
 import { liveMessages } from "./messages";

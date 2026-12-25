@@ -1,5 +1,5 @@
 import { useMemo, type KeyboardEvent } from "react";
-import { format, useT } from "@kalderaio/i18n";
+import { format, useT } from "@openkaldera/i18n";
 import { registryMessages } from "./messages";
 import { KIND_LABEL } from "./sites";
 import { COLUMNS, columnLabel, layoutTopology, type TopoKind, type TopoNode } from "./topology";

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, Diamond, Map as MapIcon } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { Checkbox, Container, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { Checkbox, Container, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { usePlans, useTasks } from "../api/client";
 import type { Plan, Task } from "../api/schemas";
 import { addDays, daysBetween } from "../model/dates";

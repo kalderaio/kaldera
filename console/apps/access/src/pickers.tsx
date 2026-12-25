@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { useIamGroups, useIamUsers, usePlatformPermissions } from "@kalderaio/sdk";
-import { Field, Input, Select } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { useIamGroups, useIamUsers, usePlatformPermissions } from "@openkaldera/sdk";
+import { Field, Input, Select } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { buildResource, pickResource, PICKABLE_TYPES, resourceFields, type PickedResource, type ResourceResult } from "./model";
 

@@ -23,7 +23,7 @@ func TestOverviewEvaluatesTheSample(t *testing.T) {
 	}
 	alarms := objs(o["alarms"])
 	gamma := byKey(alarms, "river_id", "gamma")
-	if gamma["state"] != "flow" || gamma["flow_event_id"] != "fe-gamma-now" || gamma["name"] != "//lahar.kaldera.io/alarms/gamma" {
+	if gamma["state"] != "flow" || gamma["flow_event_id"] != "fe-gamma-now" || gamma["name"] != "//lahar.openkaldera.org/alarms/gamma" {
 		t.Fatalf("gamma: %v", gamma)
 	}
 	if k := reasonKinds(gamma); k[0] != "flow:flow" || !slices.Contains(k, "rain_1h:warning") {
@@ -75,7 +75,7 @@ func TestRivers(t *testing.T) {
 	fx.refused(409, "already exists", "POST", "/v1/rivers", reviewerTok, map[string]any{"display_name": "gamma", "volcano_id": "volcano1", "channel": line, "catchment": ring})
 	r := fx.must(201, "POST", "/v1/rivers", reviewerTok, map[string]any{"display_name": "Zeta", "volcano_id": "volcano1", "channel": line, "catchment": ring})
 	id := r["id"].(string)
-	if r["sector"] != "S" || r["name"] != "//lahar.kaldera.io/rivers/"+id {
+	if r["sector"] != "S" || r["name"] != "//lahar.openkaldera.org/rivers/"+id {
 		t.Fatalf("river: %v", r)
 	}
 	r = fx.must(200, "PATCH", "/v1/rivers/"+id, reviewerTok, map[string]any{"deposit": map[string]any{"volume_m3": 1000, "source": "survey", "note": "x"}})
@@ -288,7 +288,7 @@ func TestLahars(t *testing.T) {
 		"rain": map[string]any{"event_mm": 61.5}, "impact": map[string]any{"severity": "minor", "kinds": []string{"sand_mining"}, "summary": "Trucks withdrew."},
 		"warnings": []map[string]any{{"at": "2026-11-20T07:40:00Z", "summary": "Road closure", "broadcast_id": "bc-1"}}})
 	id := n["id"].(string)
-	if n["season"] != "2026/27" || n["created_by"] != analyst || n["name"] != "//lahar.kaldera.io/lahars/"+id {
+	if n["season"] != "2026/27" || n["created_by"] != analyst || n["name"] != "//lahar.openkaldera.org/lahars/"+id {
 		t.Fatalf("lahar: %v", n)
 	}
 	if e := fx.must(200, "GET", "/v1/flow-events/fe-gamma-now", viewerTok, nil); e["lahar_id"] != id {

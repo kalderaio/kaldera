@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Checkbox, Dialog, ErrorState, Field, IconButton, Input, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Checkbox, Dialog, ErrorState, Field, IconButton, Input, Select, Textarea } from "@openkaldera/ui";
 import { useContacts, useGroups, useOrganisations, useSaveContact } from "../api/hooks";
 import { CHANNEL_KINDS, CONSENT_SOURCES, EMAIL_LABELS, LANGUAGES, PHONE_LABELS, type ChannelKind, type Contact, type ContactInput, type ConsentSource } from "../api/schemas";
 import { formatPhone, isEmail, isTelegram, normalisePhone } from "../model/address";

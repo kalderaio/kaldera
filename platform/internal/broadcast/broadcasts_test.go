@@ -61,7 +61,7 @@ func TestDraftValidationAndPreview(t *testing.T) {
 	fx.refused(403, "forbidden", "POST", "/v1/broadcasts", analystTok, emailDraft(nil))
 	// A draft may have no message yet.
 	b := fx.must(201, "POST", "/v1/broadcasts", operatorTok, map[string]any{"title": "Later", "created_by": "x@example.org"})
-	if b["status"] != "draft" || b["created_by"] != operator || len(b["content"].([]any)) != 0 || b["name"] != "//broadcast.kaldera.io/broadcasts/"+b["id"].(string) {
+	if b["status"] != "draft" || b["created_by"] != operator || len(b["content"].([]any)) != 0 || b["name"] != "//broadcast.openkaldera.org/broadcasts/"+b["id"].(string) {
 		t.Fatalf("draft: %v", b)
 	}
 

@@ -1,4 +1,4 @@
-import { mockId, reply, resourceName, type MockApi } from "@kalderaio/sdk";
+import { mockId, reply, resourceName, type MockApi } from "@openkaldera/sdk";
 import type { Person } from "../api/schemas";
 import { ABSENCE_KINDS } from "../model/domain";
 import { actor, asBody, bad, dayField, notFound, nowIso, oneOf, text } from "./common";

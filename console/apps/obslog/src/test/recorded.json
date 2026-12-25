@@ -9,7 +9,7 @@
  ],
  "posts": [
   {
-   "name": "//obslog.kaldera.io/posts/post-2cagqncvgz",
+   "name": "//obslog.openkaldera.org/posts/post-2cagqncvgz",
    "id": "post-2cagqncvgz",
    "volcano": "volcano1",
    "display_name": "Sample post N (example)",
@@ -43,7 +43,7 @@
    }
   },
   {
-   "name": "//obslog.kaldera.io/posts/post-s23wxa8y25",
+   "name": "//obslog.openkaldera.org/posts/post-s23wxa8y25",
    "id": "post-s23wxa8y25",
    "volcano": "volcano1",
    "display_name": "Sample post S (example)",
@@ -75,7 +75,7 @@
    }
   },
   {
-   "name": "//obslog.kaldera.io/posts/post-wh79kx3me6",
+   "name": "//obslog.openkaldera.org/posts/post-wh79kx3me6",
    "id": "post-wh79kx3me6",
    "volcano": "volcano1",
    "display_name": "Sample post W (example)",
@@ -111,7 +111,7 @@
  ],
  "entries": [
   {
-   "name": "//obslog.kaldera.io/entries/obs-c4kwqpwv9w",
+   "name": "//obslog.openkaldera.org/entries/obs-c4kwqpwv9w",
    "id": "obs-c4kwqpwv9w",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261205-1800",
@@ -140,7 +140,7 @@
    "updated_at": "2026-12-05T12:50:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-d7mq4ibwdd",
+   "name": "//obslog.openkaldera.org/entries/obs-d7mq4ibwdd",
    "id": "obs-d7mq4ibwdd",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-1800",
@@ -177,7 +177,7 @@
    "updated_at": "2026-12-05T12:35:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-6h3z5fy2j2",
+   "name": "//obslog.openkaldera.org/entries/obs-6h3z5fy2j2",
    "id": "obs-6h3z5fy2j2",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261205-1200",
@@ -206,7 +206,7 @@
    "updated_at": "2026-12-05T08:33:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-t2kxzrwdva",
+   "name": "//obslog.openkaldera.org/entries/obs-t2kxzrwdva",
    "id": "obs-t2kxzrwdva",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-1200",
@@ -235,7 +235,7 @@
    "updated_at": "2026-12-05T08:32:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-c7rr3dg49r",
+   "name": "//obslog.openkaldera.org/entries/obs-c7rr3dg49r",
    "id": "obs-c7rr3dg49r",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-1200",
@@ -272,7 +272,7 @@
    "updated_at": "2026-12-05T08:09:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-iahynuc789",
+   "name": "//obslog.openkaldera.org/entries/obs-iahynuc789",
    "id": "obs-iahynuc789",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-1200",
@@ -301,7 +301,7 @@
    "updated_at": "2026-12-05T07:08:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-p23ksw74jf",
+   "name": "//obslog.openkaldera.org/entries/obs-p23ksw74jf",
    "id": "obs-p23ksw74jf",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-1200",
@@ -338,7 +338,7 @@
    "updated_at": "2026-12-05T06:34:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-6qsie2w2e2",
+   "name": "//obslog.openkaldera.org/entries/obs-6qsie2w2e2",
    "id": "obs-6qsie2w2e2",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261205-1200",
@@ -382,7 +382,7 @@
    "updated_at": "2026-12-05T06:32:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-tz9wbkm82y",
+   "name": "//obslog.openkaldera.org/entries/obs-tz9wbkm82y",
    "id": "obs-tz9wbkm82y",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-1200",
@@ -411,7 +411,7 @@
    "updated_at": "2026-12-05T05:20:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-k5a8ykft5f",
+   "name": "//obslog.openkaldera.org/entries/obs-k5a8ykft5f",
    "id": "obs-k5a8ykft5f",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261205-1200",
@@ -440,7 +440,7 @@
    "updated_at": "2026-12-05T05:12:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-tpztmyqrn8",
+   "name": "//obslog.openkaldera.org/entries/obs-tpztmyqrn8",
    "id": "obs-tpztmyqrn8",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-1200",
@@ -484,7 +484,7 @@
    "updated_at": "2026-12-05T05:04:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-sq8fcezq5g",
+   "name": "//obslog.openkaldera.org/entries/obs-sq8fcezq5g",
    "id": "obs-sq8fcezq5g",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-0600",
@@ -513,7 +513,7 @@
    "updated_at": "2026-12-05T03:58:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-7dn536fuam",
+   "name": "//obslog.openkaldera.org/entries/obs-7dn536fuam",
    "id": "obs-7dn536fuam",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-0600",
@@ -559,7 +559,7 @@
    "updated_at": "2026-12-05T03:48:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-2w3kyubgeg",
+   "name": "//obslog.openkaldera.org/entries/obs-2w3kyubgeg",
    "id": "obs-2w3kyubgeg",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261205-0600",
@@ -588,7 +588,7 @@
    "updated_at": "2026-12-05T02:28:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-d7xvw9i9n5",
+   "name": "//obslog.openkaldera.org/entries/obs-d7xvw9i9n5",
    "id": "obs-d7xvw9i9n5",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-0600",
@@ -632,7 +632,7 @@
    "updated_at": "2026-12-05T02:13:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-tcqvt8dwcb",
+   "name": "//obslog.openkaldera.org/entries/obs-tcqvt8dwcb",
    "id": "obs-tcqvt8dwcb",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-0600",
@@ -661,7 +661,7 @@
    "updated_at": "2026-12-05T02:07:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-84qtgrz7us",
+   "name": "//obslog.openkaldera.org/entries/obs-84qtgrz7us",
    "id": "obs-84qtgrz7us",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-0600",
@@ -690,7 +690,7 @@
    "updated_at": "2026-12-05T01:00:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-jx93znc6si",
+   "name": "//obslog.openkaldera.org/entries/obs-jx93znc6si",
    "id": "obs-jx93znc6si",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-0600",
@@ -734,7 +734,7 @@
    "updated_at": "2026-12-05T00:53:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-uxy5wcmbh4",
+   "name": "//obslog.openkaldera.org/entries/obs-uxy5wcmbh4",
    "id": "obs-uxy5wcmbh4",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-0600",
@@ -771,7 +771,7 @@
    "updated_at": "2026-12-04T23:34:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-q4fxyecpkn",
+   "name": "//obslog.openkaldera.org/entries/obs-q4fxyecpkn",
    "id": "obs-q4fxyecpkn",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-0600",
@@ -800,7 +800,7 @@
    "updated_at": "2026-12-04T23:06:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-vq4yjmw89n",
+   "name": "//obslog.openkaldera.org/entries/obs-vq4yjmw89n",
    "id": "obs-vq4yjmw89n",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-0000",
@@ -844,7 +844,7 @@
    "updated_at": "2026-12-04T22:02:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-whwzbkvtas",
+   "name": "//obslog.openkaldera.org/entries/obs-whwzbkvtas",
    "id": "obs-whwzbkvtas",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261205-0000",
@@ -873,7 +873,7 @@
    "updated_at": "2026-12-04T21:53:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-rnaq4thxd3",
+   "name": "//obslog.openkaldera.org/entries/obs-rnaq4thxd3",
    "id": "obs-rnaq4thxd3",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261205-0000",
@@ -902,7 +902,7 @@
    "updated_at": "2026-12-04T20:23:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-36qah5tpmn",
+   "name": "//obslog.openkaldera.org/entries/obs-36qah5tpmn",
    "id": "obs-36qah5tpmn",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-0000",
@@ -941,7 +941,7 @@
    "updated_at": "2026-12-04T20:21:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-54yh5n7uin",
+   "name": "//obslog.openkaldera.org/entries/obs-54yh5n7uin",
    "id": "obs-54yh5n7uin",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261205-0000",
@@ -978,7 +978,7 @@
    "updated_at": "2026-12-04T19:00:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-ea4zcgyjtg",
+   "name": "//obslog.openkaldera.org/entries/obs-ea4zcgyjtg",
    "id": "obs-ea4zcgyjtg",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261205-0000",
@@ -1015,7 +1015,7 @@
    "updated_at": "2026-12-04T18:44:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-ta9b8rk8sg",
+   "name": "//obslog.openkaldera.org/entries/obs-ta9b8rk8sg",
    "id": "obs-ta9b8rk8sg",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261205-0000",
@@ -1059,7 +1059,7 @@
    "updated_at": "2026-12-04T17:16:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-7546azyeru",
+   "name": "//obslog.openkaldera.org/entries/obs-7546azyeru",
    "id": "obs-7546azyeru",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-1800",
@@ -1088,7 +1088,7 @@
    "updated_at": "2026-12-04T16:03:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-6u5qbfmsqf",
+   "name": "//obslog.openkaldera.org/entries/obs-6u5qbfmsqf",
    "id": "obs-6u5qbfmsqf",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-1800",
@@ -1117,7 +1117,7 @@
    "updated_at": "2026-12-04T15:36:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-3dptcmqc9w",
+   "name": "//obslog.openkaldera.org/entries/obs-3dptcmqc9w",
    "id": "obs-3dptcmqc9w",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-1800",
@@ -1154,7 +1154,7 @@
    "updated_at": "2026-12-04T14:39:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-hd48nuaks6",
+   "name": "//obslog.openkaldera.org/entries/obs-hd48nuaks6",
    "id": "obs-hd48nuaks6",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-1800",
@@ -1198,7 +1198,7 @@
    "updated_at": "2026-12-04T14:34:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-2ubaf5y98r",
+   "name": "//obslog.openkaldera.org/entries/obs-2ubaf5y98r",
    "id": "obs-2ubaf5y98r",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-1800",
@@ -1227,7 +1227,7 @@
    "updated_at": "2026-12-04T14:08:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-b8zaxp2ea3",
+   "name": "//obslog.openkaldera.org/entries/obs-b8zaxp2ea3",
    "id": "obs-b8zaxp2ea3",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-1800",
@@ -1256,7 +1256,7 @@
    "updated_at": "2026-12-04T12:44:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-jygfw8dqbz",
+   "name": "//obslog.openkaldera.org/entries/obs-jygfw8dqbz",
    "id": "obs-jygfw8dqbz",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-1800",
@@ -1285,7 +1285,7 @@
    "updated_at": "2026-12-04T12:42:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-h8spwthv2a",
+   "name": "//obslog.openkaldera.org/entries/obs-h8spwthv2a",
    "id": "obs-h8spwthv2a",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-1800",
@@ -1324,7 +1324,7 @@
    "updated_at": "2026-12-04T12:39:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-8eu42d268v",
+   "name": "//obslog.openkaldera.org/entries/obs-8eu42d268v",
    "id": "obs-8eu42d268v",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-1800",
@@ -1353,7 +1353,7 @@
    "updated_at": "2026-12-04T11:27:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-9mtusee5ra",
+   "name": "//obslog.openkaldera.org/entries/obs-9mtusee5ra",
    "id": "obs-9mtusee5ra",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-1200",
@@ -1382,7 +1382,7 @@
    "updated_at": "2026-12-04T10:04:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-3inp26tgti",
+   "name": "//obslog.openkaldera.org/entries/obs-3inp26tgti",
    "id": "obs-3inp26tgti",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-1200",
@@ -1411,7 +1411,7 @@
    "updated_at": "2026-12-04T09:46:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-ez4exjuhyf",
+   "name": "//obslog.openkaldera.org/entries/obs-ez4exjuhyf",
    "id": "obs-ez4exjuhyf",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-1200",
@@ -1448,7 +1448,7 @@
    "updated_at": "2026-12-04T08:06:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-7zcnrgr9k3",
+   "name": "//obslog.openkaldera.org/entries/obs-7zcnrgr9k3",
    "id": "obs-7zcnrgr9k3",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-1200",
@@ -1494,7 +1494,7 @@
    "updated_at": "2026-12-04T06:59:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-exy4vz3e25",
+   "name": "//obslog.openkaldera.org/entries/obs-exy4vz3e25",
    "id": "obs-exy4vz3e25",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-1200",
@@ -1523,7 +1523,7 @@
    "updated_at": "2026-12-04T05:34:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-axpx36zdpn",
+   "name": "//obslog.openkaldera.org/entries/obs-axpx36zdpn",
    "id": "obs-axpx36zdpn",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-1200",
@@ -1560,7 +1560,7 @@
    "updated_at": "2026-12-04T05:24:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-uvw3ck68in",
+   "name": "//obslog.openkaldera.org/entries/obs-uvw3ck68in",
    "id": "obs-uvw3ck68in",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-1200",
@@ -1599,7 +1599,7 @@
    "updated_at": "2026-12-04T05:01:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-qk38sugu2f",
+   "name": "//obslog.openkaldera.org/entries/obs-qk38sugu2f",
    "id": "obs-qk38sugu2f",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-0600",
@@ -1628,7 +1628,7 @@
    "updated_at": "2026-12-04T03:55:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-qxanjivgtr",
+   "name": "//obslog.openkaldera.org/entries/obs-qxanjivgtr",
    "id": "obs-qxanjivgtr",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-0600",
@@ -1657,7 +1657,7 @@
    "updated_at": "2026-12-04T03:49:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-6h22ie97i5",
+   "name": "//obslog.openkaldera.org/entries/obs-6h22ie97i5",
    "id": "obs-6h22ie97i5",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-0600",
@@ -1696,7 +1696,7 @@
    "updated_at": "2026-12-04T02:27:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-tsyqbhqd8n",
+   "name": "//obslog.openkaldera.org/entries/obs-tsyqbhqd8n",
    "id": "obs-tsyqbhqd8n",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-0600",
@@ -1725,7 +1725,7 @@
    "updated_at": "2026-12-04T02:14:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-xer8bvwh9j",
+   "name": "//obslog.openkaldera.org/entries/obs-xer8bvwh9j",
    "id": "obs-xer8bvwh9j",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-0600",
@@ -1769,7 +1769,7 @@
    "updated_at": "2026-12-04T02:06:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-t6nx72e67k",
+   "name": "//obslog.openkaldera.org/entries/obs-t6nx72e67k",
    "id": "obs-t6nx72e67k",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-0600",
@@ -1806,7 +1806,7 @@
    "updated_at": "2026-12-04T00:34:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-bppcfjfkuu",
+   "name": "//obslog.openkaldera.org/entries/obs-bppcfjfkuu",
    "id": "obs-bppcfjfkuu",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-0600",
@@ -1852,7 +1852,7 @@
    "updated_at": "2026-12-03T23:37:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-wuy3ny74pv",
+   "name": "//obslog.openkaldera.org/entries/obs-wuy3ny74pv",
    "id": "obs-wuy3ny74pv",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-0600",
@@ -1881,7 +1881,7 @@
    "updated_at": "2026-12-03T23:07:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-h5w7sdz34a",
+   "name": "//obslog.openkaldera.org/entries/obs-h5w7sdz34a",
    "id": "obs-h5w7sdz34a",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-0000",
@@ -1910,7 +1910,7 @@
    "updated_at": "2026-12-03T22:04:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-szd5hxkukz",
+   "name": "//obslog.openkaldera.org/entries/obs-szd5hxkukz",
    "id": "obs-szd5hxkukz",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-0000",
@@ -1956,7 +1956,7 @@
    "updated_at": "2026-12-03T20:32:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-dcam87369c",
+   "name": "//obslog.openkaldera.org/entries/obs-dcam87369c",
    "id": "obs-dcam87369c",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-0000",
@@ -1993,7 +1993,7 @@
    "updated_at": "2026-12-03T20:32:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-nrq5vmmm38",
+   "name": "//obslog.openkaldera.org/entries/obs-nrq5vmmm38",
    "id": "obs-nrq5vmmm38",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261204-0000",
@@ -2022,7 +2022,7 @@
    "updated_at": "2026-12-03T20:20:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-zbzwk4pjye",
+   "name": "//obslog.openkaldera.org/entries/obs-zbzwk4pjye",
    "id": "obs-zbzwk4pjye",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261204-0000",
@@ -2051,7 +2051,7 @@
    "updated_at": "2026-12-03T18:53:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-qhhpmxvwqe",
+   "name": "//obslog.openkaldera.org/entries/obs-qhhpmxvwqe",
    "id": "obs-qhhpmxvwqe",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-0000",
@@ -2080,7 +2080,7 @@
    "updated_at": "2026-12-03T18:52:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-ktes5k6dxp",
+   "name": "//obslog.openkaldera.org/entries/obs-ktes5k6dxp",
    "id": "obs-ktes5k6dxp",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261204-0000",
@@ -2109,7 +2109,7 @@
    "updated_at": "2026-12-03T17:02:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-mpwqx2date",
+   "name": "//obslog.openkaldera.org/entries/obs-mpwqx2date",
    "id": "obs-mpwqx2date",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-1800",
@@ -2146,7 +2146,7 @@
    "updated_at": "2026-12-03T14:27:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-24x5qcsyus",
+   "name": "//obslog.openkaldera.org/entries/obs-24x5qcsyus",
    "id": "obs-24x5qcsyus",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-1800",
@@ -2175,7 +2175,7 @@
    "updated_at": "2026-12-03T14:02:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-jsh2ahx5ib",
+   "name": "//obslog.openkaldera.org/entries/obs-jsh2ahx5ib",
    "id": "obs-jsh2ahx5ib",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-1800",
@@ -2204,7 +2204,7 @@
    "updated_at": "2026-12-03T12:46:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-c5ga8ycnsd",
+   "name": "//obslog.openkaldera.org/entries/obs-c5ga8ycnsd",
    "id": "obs-c5ga8ycnsd",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-1800",
@@ -2233,7 +2233,7 @@
    "updated_at": "2026-12-03T12:46:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-mwubsb6gmz",
+   "name": "//obslog.openkaldera.org/entries/obs-mwubsb6gmz",
    "id": "obs-mwubsb6gmz",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-1800",
@@ -2277,7 +2277,7 @@
    "updated_at": "2026-12-03T12:43:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-nn523a9xuh",
+   "name": "//obslog.openkaldera.org/entries/obs-nn523a9xuh",
    "id": "obs-nn523a9xuh",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-1800",
@@ -2316,7 +2316,7 @@
    "updated_at": "2026-12-03T11:35:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-n6iv99echb",
+   "name": "//obslog.openkaldera.org/entries/obs-n6iv99echb",
    "id": "obs-n6iv99echb",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-1800",
@@ -2360,7 +2360,7 @@
    "updated_at": "2026-12-03T11:11:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-vbf6hg8u2r",
+   "name": "//obslog.openkaldera.org/entries/obs-vbf6hg8u2r",
    "id": "obs-vbf6hg8u2r",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-1200",
@@ -2389,7 +2389,7 @@
    "updated_at": "2026-12-03T08:35:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-ihjwe6ktff",
+   "name": "//obslog.openkaldera.org/entries/obs-ihjwe6ktff",
    "id": "obs-ihjwe6ktff",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-1200",
@@ -2418,7 +2418,7 @@
    "updated_at": "2026-12-03T08:30:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-htvmk494p2",
+   "name": "//obslog.openkaldera.org/entries/obs-htvmk494p2",
    "id": "obs-htvmk494p2",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-1200",
@@ -2447,7 +2447,7 @@
    "updated_at": "2026-12-03T08:25:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-iif993cd4h",
+   "name": "//obslog.openkaldera.org/entries/obs-iif993cd4h",
    "id": "obs-iif993cd4h",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-1200",
@@ -2476,7 +2476,7 @@
    "updated_at": "2026-12-03T07:00:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-mqz6gkahyq",
+   "name": "//obslog.openkaldera.org/entries/obs-mqz6gkahyq",
    "id": "obs-mqz6gkahyq",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-1200",
@@ -2520,7 +2520,7 @@
    "updated_at": "2026-12-03T05:35:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-cviw84nnkw",
+   "name": "//obslog.openkaldera.org/entries/obs-cviw84nnkw",
    "id": "obs-cviw84nnkw",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-1200",
@@ -2564,7 +2564,7 @@
    "updated_at": "2026-12-03T05:31:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-iz6e7gajxq",
+   "name": "//obslog.openkaldera.org/entries/obs-iz6e7gajxq",
    "id": "obs-iz6e7gajxq",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-1200",
@@ -2593,7 +2593,7 @@
    "updated_at": "2026-12-03T05:29:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-m94hebfnnm",
+   "name": "//obslog.openkaldera.org/entries/obs-m94hebfnnm",
    "id": "obs-m94hebfnnm",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-0600",
@@ -2637,7 +2637,7 @@
    "updated_at": "2026-12-03T04:09:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-bmj356ibw2",
+   "name": "//obslog.openkaldera.org/entries/obs-bmj356ibw2",
    "id": "obs-bmj356ibw2",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-0600",
@@ -2681,7 +2681,7 @@
    "updated_at": "2026-12-03T03:54:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-kk5ehhzjvv",
+   "name": "//obslog.openkaldera.org/entries/obs-kk5ehhzjvv",
    "id": "obs-kk5ehhzjvv",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-0600",
@@ -2720,7 +2720,7 @@
    "updated_at": "2026-12-03T03:38:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-x76kntfh44",
+   "name": "//obslog.openkaldera.org/entries/obs-x76kntfh44",
    "id": "obs-x76kntfh44",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-0600",
@@ -2749,7 +2749,7 @@
    "updated_at": "2026-12-03T02:38:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-fepsbiv362",
+   "name": "//obslog.openkaldera.org/entries/obs-fepsbiv362",
    "id": "obs-fepsbiv362",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-0600",
@@ -2793,7 +2793,7 @@
    "updated_at": "2026-12-03T02:35:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-u79shenkuj",
+   "name": "//obslog.openkaldera.org/entries/obs-u79shenkuj",
    "id": "obs-u79shenkuj",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-0600",
@@ -2830,7 +2830,7 @@
    "updated_at": "2026-12-03T01:01:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-ewzxj22kte",
+   "name": "//obslog.openkaldera.org/entries/obs-ewzxj22kte",
    "id": "obs-ewzxj22kte",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-0600",
@@ -2859,7 +2859,7 @@
    "updated_at": "2026-12-03T00:51:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-w4fi3najge",
+   "name": "//obslog.openkaldera.org/entries/obs-w4fi3najge",
    "id": "obs-w4fi3najge",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-0600",
@@ -2888,7 +2888,7 @@
    "updated_at": "2026-12-03T00:45:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-38ycm94358",
+   "name": "//obslog.openkaldera.org/entries/obs-38ycm94358",
    "id": "obs-38ycm94358",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-0600",
@@ -2932,7 +2932,7 @@
    "updated_at": "2026-12-02T23:36:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-jq3e7a2rxy",
+   "name": "//obslog.openkaldera.org/entries/obs-jq3e7a2rxy",
    "id": "obs-jq3e7a2rxy",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-0600",
@@ -2976,7 +2976,7 @@
    "updated_at": "2026-12-02T23:30:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-qp77rs69vx",
+   "name": "//obslog.openkaldera.org/entries/obs-qp77rs69vx",
    "id": "obs-qp77rs69vx",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-0600",
@@ -3020,7 +3020,7 @@
    "updated_at": "2026-12-02T23:01:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-eqykpncneu",
+   "name": "//obslog.openkaldera.org/entries/obs-eqykpncneu",
    "id": "obs-eqykpncneu",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-0000",
@@ -3049,7 +3049,7 @@
    "updated_at": "2026-12-02T21:57:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-42k2x5mczz",
+   "name": "//obslog.openkaldera.org/entries/obs-42k2x5mczz",
    "id": "obs-42k2x5mczz",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-0000",
@@ -3093,7 +3093,7 @@
    "updated_at": "2026-12-02T21:43:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-nf465ttm4k",
+   "name": "//obslog.openkaldera.org/entries/obs-nf465ttm4k",
    "id": "obs-nf465ttm4k",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-0000",
@@ -3122,7 +3122,7 @@
    "updated_at": "2026-12-02T20:38:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-rkwg82ea4c",
+   "name": "//obslog.openkaldera.org/entries/obs-rkwg82ea4c",
    "id": "obs-rkwg82ea4c",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-0000",
@@ -3151,7 +3151,7 @@
    "updated_at": "2026-12-02T20:01:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-2sjrnhvsa3",
+   "name": "//obslog.openkaldera.org/entries/obs-2sjrnhvsa3",
    "id": "obs-2sjrnhvsa3",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-0000",
@@ -3180,7 +3180,7 @@
    "updated_at": "2026-12-02T19:07:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-irja4j9edf",
+   "name": "//obslog.openkaldera.org/entries/obs-irja4j9edf",
    "id": "obs-irja4j9edf",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-0000",
@@ -3211,7 +3211,7 @@
    "updated_at": "2026-12-02T19:05:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-s9j53ry8ip",
+   "name": "//obslog.openkaldera.org/entries/obs-s9j53ry8ip",
    "id": "obs-s9j53ry8ip",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-0000",
@@ -3240,7 +3240,7 @@
    "updated_at": "2026-12-02T18:34:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-498q285g2q",
+   "name": "//obslog.openkaldera.org/entries/obs-498q285g2q",
    "id": "obs-498q285g2q",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261203-0000",
@@ -3269,7 +3269,7 @@
    "updated_at": "2026-12-02T17:39:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-3fxnheppfh",
+   "name": "//obslog.openkaldera.org/entries/obs-3fxnheppfh",
    "id": "obs-3fxnheppfh",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261203-0000",
@@ -3313,7 +3313,7 @@
    "updated_at": "2026-12-02T17:37:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-wpz4f5buky",
+   "name": "//obslog.openkaldera.org/entries/obs-wpz4f5buky",
    "id": "obs-wpz4f5buky",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261203-0000",
@@ -3357,7 +3357,7 @@
    "updated_at": "2026-12-02T17:20:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-ewyjkfij5s",
+   "name": "//obslog.openkaldera.org/entries/obs-ewyjkfij5s",
    "id": "obs-ewyjkfij5s",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261202-1800",
@@ -3394,7 +3394,7 @@
    "updated_at": "2026-12-02T15:43:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-3tu5hzbdtw",
+   "name": "//obslog.openkaldera.org/entries/obs-3tu5hzbdtw",
    "id": "obs-3tu5hzbdtw",
    "post_id": "post-s23wxa8y25",
    "shift_id": "sh-post-s23wxa8y25-20261202-1800",
@@ -3425,7 +3425,7 @@
    "updated_at": "2026-12-02T15:42:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-nc39er33br",
+   "name": "//obslog.openkaldera.org/entries/obs-nc39er33br",
    "id": "obs-nc39er33br",
    "post_id": "post-wh79kx3me6",
    "shift_id": "sh-post-wh79kx3me6-20261202-1800",
@@ -3469,7 +3469,7 @@
    "updated_at": "2026-12-02T14:20:00Z"
   },
   {
-   "name": "//obslog.kaldera.io/entries/obs-ygcuf3wr84",
+   "name": "//obslog.openkaldera.org/entries/obs-ygcuf3wr84",
    "id": "obs-ygcuf3wr84",
    "post_id": "post-2cagqncvgz",
    "shift_id": "sh-post-2cagqncvgz-20261202-1800",
@@ -3508,7 +3508,7 @@
  ],
  "shifts": [
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261205-1800",
    "id": "sh-post-wh79kx3me6-20261205-1800",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3525,7 +3525,7 @@
    "sign_comment": ""
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261205-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261205-1800",
    "id": "sh-post-2cagqncvgz-20261205-1800",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3542,7 +3542,7 @@
    "sign_comment": ""
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261205-1200",
    "id": "sh-post-wh79kx3me6-20261205-1200",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3559,7 +3559,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261205-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261205-1200",
    "id": "sh-post-s23wxa8y25-20261205-1200",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3576,7 +3576,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261205-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261205-1200",
    "id": "sh-post-2cagqncvgz-20261205-1200",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3593,7 +3593,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261205-0600",
    "id": "sh-post-wh79kx3me6-20261205-0600",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3610,7 +3610,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261205-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261205-0600",
    "id": "sh-post-s23wxa8y25-20261205-0600",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3627,7 +3627,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261205-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261205-0600",
    "id": "sh-post-2cagqncvgz-20261205-0600",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3644,7 +3644,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261205-0000",
    "id": "sh-post-wh79kx3me6-20261205-0000",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3661,7 +3661,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261205-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261205-0000",
    "id": "sh-post-s23wxa8y25-20261205-0000",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3678,7 +3678,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261205-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261205-0000",
    "id": "sh-post-2cagqncvgz-20261205-0000",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3695,7 +3695,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261204-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261204-1800",
    "id": "sh-post-wh79kx3me6-20261204-1800",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3712,7 +3712,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261204-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261204-1800",
    "id": "sh-post-s23wxa8y25-20261204-1800",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3729,7 +3729,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261204-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261204-1800",
    "id": "sh-post-2cagqncvgz-20261204-1800",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3746,7 +3746,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261204-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261204-1200",
    "id": "sh-post-wh79kx3me6-20261204-1200",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3763,7 +3763,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261204-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261204-1200",
    "id": "sh-post-s23wxa8y25-20261204-1200",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3780,7 +3780,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261204-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261204-1200",
    "id": "sh-post-2cagqncvgz-20261204-1200",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3797,7 +3797,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261204-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261204-0600",
    "id": "sh-post-wh79kx3me6-20261204-0600",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3814,7 +3814,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261204-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261204-0600",
    "id": "sh-post-s23wxa8y25-20261204-0600",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3831,7 +3831,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261204-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261204-0600",
    "id": "sh-post-2cagqncvgz-20261204-0600",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3848,7 +3848,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261204-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261204-0000",
    "id": "sh-post-wh79kx3me6-20261204-0000",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3865,7 +3865,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261204-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261204-0000",
    "id": "sh-post-s23wxa8y25-20261204-0000",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3882,7 +3882,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261204-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261204-0000",
    "id": "sh-post-2cagqncvgz-20261204-0000",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3899,7 +3899,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261203-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261203-1800",
    "id": "sh-post-wh79kx3me6-20261203-1800",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3916,7 +3916,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261203-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261203-1800",
    "id": "sh-post-s23wxa8y25-20261203-1800",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3933,7 +3933,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261203-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261203-1800",
    "id": "sh-post-2cagqncvgz-20261203-1800",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -3950,7 +3950,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261203-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261203-1200",
    "id": "sh-post-wh79kx3me6-20261203-1200",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -3967,7 +3967,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261203-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261203-1200",
    "id": "sh-post-s23wxa8y25-20261203-1200",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -3984,7 +3984,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261203-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261203-1200",
    "id": "sh-post-2cagqncvgz-20261203-1200",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -4001,7 +4001,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261203-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261203-0600",
    "id": "sh-post-wh79kx3me6-20261203-0600",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -4018,7 +4018,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261203-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261203-0600",
    "id": "sh-post-s23wxa8y25-20261203-0600",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -4035,7 +4035,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261203-0600",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261203-0600",
    "id": "sh-post-2cagqncvgz-20261203-0600",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -4052,7 +4052,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261203-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261203-0000",
    "id": "sh-post-wh79kx3me6-20261203-0000",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -4069,7 +4069,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261203-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261203-0000",
    "id": "sh-post-s23wxa8y25-20261203-0000",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -4086,7 +4086,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261203-0000",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261203-0000",
    "id": "sh-post-2cagqncvgz-20261203-0000",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -4103,7 +4103,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261202-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261202-1800",
    "id": "sh-post-wh79kx3me6-20261202-1800",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -4120,7 +4120,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-s23wxa8y25-20261202-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-s23wxa8y25-20261202-1800",
    "id": "sh-post-s23wxa8y25-20261202-1800",
    "post_id": "post-s23wxa8y25",
    "volcano": "volcano1",
@@ -4137,7 +4137,7 @@
    "sign_comment": "Sample shift handover."
   },
   {
-   "name": "//obslog.kaldera.io/shifts/sh-post-2cagqncvgz-20261202-1800",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-2cagqncvgz-20261202-1800",
    "id": "sh-post-2cagqncvgz-20261202-1800",
    "post_id": "post-2cagqncvgz",
    "volcano": "volcano1",
@@ -4156,7 +4156,7 @@
  ],
  "shift_details": {
   "sh-post-wh79kx3me6-20261205-1200": {
-   "name": "//obslog.kaldera.io/shifts/sh-post-wh79kx3me6-20261205-1200",
+   "name": "//obslog.openkaldera.org/shifts/sh-post-wh79kx3me6-20261205-1200",
    "id": "sh-post-wh79kx3me6-20261205-1200",
    "post_id": "post-wh79kx3me6",
    "volcano": "volcano1",
@@ -4173,7 +4173,7 @@
    "sign_comment": "Sample shift handover.",
    "entries": [
     {
-     "name": "//obslog.kaldera.io/entries/obs-k5a8ykft5f",
+     "name": "//obslog.openkaldera.org/entries/obs-k5a8ykft5f",
      "id": "obs-k5a8ykft5f",
      "post_id": "post-wh79kx3me6",
      "shift_id": "sh-post-wh79kx3me6-20261205-1200",
@@ -4202,7 +4202,7 @@
      "updated_at": "2026-12-05T05:12:00Z"
     },
     {
-     "name": "//obslog.kaldera.io/entries/obs-6qsie2w2e2",
+     "name": "//obslog.openkaldera.org/entries/obs-6qsie2w2e2",
      "id": "obs-6qsie2w2e2",
      "post_id": "post-wh79kx3me6",
      "shift_id": "sh-post-wh79kx3me6-20261205-1200",
@@ -4246,7 +4246,7 @@
      "updated_at": "2026-12-05T06:32:00Z"
     },
     {
-     "name": "//obslog.kaldera.io/entries/obs-6h3z5fy2j2",
+     "name": "//obslog.openkaldera.org/entries/obs-6h3z5fy2j2",
      "id": "obs-6h3z5fy2j2",
      "post_id": "post-wh79kx3me6",
      "shift_id": "sh-post-wh79kx3me6-20261205-1200",
@@ -4279,7 +4279,7 @@
  },
  "reports": [
   {
-   "name": "//obslog.kaldera.io/reports/rpt-ketbku5hsb",
+   "name": "//obslog.openkaldera.org/reports/rpt-ketbku5hsb",
    "id": "rpt-ketbku5hsb",
    "volcano": "volcano1",
    "volcano_name": "Volcano 1",
@@ -6021,7 +6021,7 @@
    ]
   },
   {
-   "name": "//obslog.kaldera.io/reports/rpt-amxgdb6nnd",
+   "name": "//obslog.openkaldera.org/reports/rpt-amxgdb6nnd",
    "id": "rpt-amxgdb6nnd",
    "volcano": "volcano1",
    "volcano_name": "Volcano 1",

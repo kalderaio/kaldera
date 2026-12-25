@@ -2,10 +2,10 @@
 import { useRef, type ReactNode } from "react";
 import clsx from "clsx";
 import { ChevronDown, ChevronUp, Minus, Plus, Radio } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { shortLabel, type Channel, type LiveStatus } from "@kalderaio/sdk";
-import { FigureButton, IconButton, Select, shortcutTip } from "@kalderaio/ui";
-import { HelicorderView, formatInstant, type Helicorder, type WaveClient } from "@kalderaio/wavecharts";
+import { useT } from "@openkaldera/app-sdk";
+import { shortLabel, type Channel, type LiveStatus } from "@openkaldera/sdk";
+import { FigureButton, IconButton, Select, shortcutTip } from "@openkaldera/ui";
+import { HelicorderView, formatInstant, type Helicorder, type WaveClient } from "@openkaldera/wavecharts";
 import { pickerMessages } from "../messages";
 import type { PickerSettings } from "../shared/util";
 import { TOOL_SELECT } from "./toolbar";

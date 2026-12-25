@@ -1,9 +1,9 @@
 /** Adding or changing one event type in a side drawer, with a live preview; a type no event uses can be deleted. */
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { apiErrorText } from "@kalderaio/sdk";
-import { Button, ConfirmDialog, Dialog, Drawer, Field, Toggle, inputClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { apiErrorText } from "@openkaldera/sdk";
+import { Button, ConfirmDialog, Dialog, Drawer, Field, Toggle, inputClass } from "@openkaldera/ui";
 import { RESERVED_TYPE, useTypeMutations, type EventType } from "../api/eventTypes";
 import { settingsMessages } from "../messages";
 import { TypeChip } from "../shared/TypeChip";

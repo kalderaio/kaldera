@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/scream"
-	"github.com/kalderaio/kaldera/edge/internal/seedlink"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/scream"
+	"github.com/openkaldera/kaldera/edge/internal/seedlink"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // slRecord is one second of a synthetic 100 Hz stream as a 512-byte miniSEED 2.4 Steim-2 record.

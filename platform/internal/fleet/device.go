@@ -11,8 +11,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 // StationStatus is one row of the device service's GET /v1/stations/status.

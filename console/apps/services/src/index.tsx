@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Server } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { servicesMessages } from "./messages";
 
 const Services = lazy(() => import("./Services").then((m) => ({ default: m.Services })));

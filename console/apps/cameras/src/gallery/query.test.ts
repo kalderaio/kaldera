@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MediaStream } from "@kalderaio/sdk";
+import type { MediaStream } from "@openkaldera/sdk";
 import { around, parseQuery, searched, toggleCam, windowOf, writeQuery } from "./query";
 
 const s = (sid: string, kind: string) => ({ sid, kind }) as MediaStream;

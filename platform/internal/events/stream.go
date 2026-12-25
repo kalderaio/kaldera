@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
 )
 
 // Hub fans catalogue changes out to the open SSE streams of this replica. Changes from every replica arrive

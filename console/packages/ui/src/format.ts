@@ -7,7 +7,7 @@ import {
   formatNumber as i18nNumber,
   formatRelative as i18nRelative,
   intlTag,
-} from "@kalderaio/i18n";
+} from "@openkaldera/i18n";
 
 import { uiMessages as m } from "./messages";
 

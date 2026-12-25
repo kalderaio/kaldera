@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/objectstore"
+	"github.com/openkaldera/kaldera/platform/internal/objectstore"
 )
 
 type mem struct {

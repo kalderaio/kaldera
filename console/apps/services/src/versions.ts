@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import { apiFetch } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 
 export const VERSION_STATES = ["skewed", "unreachable", "unknown", "carried", "current"] as const;
 export type VersionState = (typeof VERSION_STATES)[number];

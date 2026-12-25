@@ -53,7 +53,7 @@
 //	                  in internal/kafkaconn. Kafka being down does not make this service unready: it reports it.
 //	                  Consumer groups too far behind (rules "kafka_lag") become incidents in the streams layer.
 //	HEALTH_BACKUP_JOBS  optional: the label selector of the backup CronJobs in POD_NAMESPACE; one that failed or has
-//	                  not succeeded for its kaldera.io/max-age is an incident
+//	                  not succeeded for its openkaldera.org/max-age is an incident
 //	STORAGE_INTERVAL  default 5m; CLICKHOUSE_* and STORAGE_POSTGRES_URL are optional (cmd/health/storage.go)
 package main
 
@@ -72,15 +72,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/platform/internal/auth"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/health"
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/platform/internal/kafkastats"
-	"github.com/kalderaio/kaldera/platform/internal/lease"
-	"github.com/kalderaio/kaldera/platform/internal/server"
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/auth"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/health"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/kafkastats"
+	"github.com/openkaldera/kaldera/platform/internal/lease"
+	"github.com/openkaldera/kaldera/platform/internal/server"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 func main() {

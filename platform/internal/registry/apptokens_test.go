@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
 )
 
 // A token exchanged for an external app sees and changes only what IAM approved the app for, even for an admin.

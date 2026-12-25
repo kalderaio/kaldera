@@ -1,7 +1,7 @@
 /** First-class picks: the ones no event references yet, for the analyst to pull into an event. */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { withCatalogue } from "./catalogues";
 import { pickSchema } from "./schemas";

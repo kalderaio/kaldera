@@ -3,11 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { setToken } from "@kalderaio/sdk";
+import { setToken } from "@openkaldera/sdk";
 import { ImportPage } from "./ImportPage";
 
 const catalogue = (id: string, over: Record<string, unknown> = {}) => ({
-  name: `//events.kaldera.io/catalogues/${id}`, id, display_name: id, kind: "research", volcanoes: ["volcano1"], description: "", visibility: "members", settings: { automatic: [] },
+  name: `//events.openkaldera.org/catalogues/${id}`, id, display_name: id, kind: "research", volcanoes: ["volcano1"], description: "", visibility: "members", settings: { automatic: [] },
   archived_at: null, created_at: "2026-11-01T00:00:00Z", created_by: "a", members: [], ...over,
 });
 const EXTERNAL = catalogue("regional", {

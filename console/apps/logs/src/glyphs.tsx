@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import type { LogLevel } from "@kalderaio/sdk";
+import type { LogLevel } from "@openkaldera/sdk";
 import { OTHER } from "./model";
 
 export const LEVEL_COLOR: Record<LogLevel, string> = {

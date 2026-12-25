@@ -33,7 +33,7 @@ def alarms(tunings: dict[str, Tuning], store: Store, now: datetime, volcano: str
             continue
         out.append(
             {
-                "name": f"//asl.kaldera.io/alarms/{vid}.dr_high",
+                "name": f"//asl.openkaldera.org/alarms/{vid}.dr_high",
                 "id": f"{vid}.dr_high",
                 "volcano_id": vid,
                 "kind": "dr_high",

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Repeat } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { Input, MultiSelect, Select } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { Input, MultiSelect, Select } from "@openkaldera/ui";
 import { usePatchTask, usePlans, useSchedules, type TaskInput } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { isDay } from "../../model/dates";

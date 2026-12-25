@@ -1,7 +1,7 @@
 /** Wires the helicorder to the settings, the page and the live feed. */
 import { useEffect, useRef, useState } from "react";
-import { openLive, shortLabel, type Channel, type LiveStatus } from "@kalderaio/sdk";
-import type { Helicorder, PickWindow } from "@kalderaio/wavecharts";
+import { openLive, shortLabel, type Channel, type LiveStatus } from "@openkaldera/sdk";
+import type { Helicorder, PickWindow } from "@openkaldera/wavecharts";
 import type { PickerSettings } from "../shared/util";
 
 export function useHelicorder(

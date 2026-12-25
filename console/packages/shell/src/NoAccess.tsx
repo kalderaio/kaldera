@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import { Link } from "react-router";
 import { LockKeyhole } from "lucide-react";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import type { ConsoleSupport } from "./help";
 import { shellMessages } from "./messages";
 import type { AppRegistry } from "./registry";

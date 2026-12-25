@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // FromRegistry reads the stations of a network document: every station place that is not retired, by its station

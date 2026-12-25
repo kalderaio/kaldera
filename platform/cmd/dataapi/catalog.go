@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"sort"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/platform/internal/appmanifest"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/appmanifest"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 // app is a tenant app's manifest, and where it is declared in the repository (services/<folder>/service.yaml).

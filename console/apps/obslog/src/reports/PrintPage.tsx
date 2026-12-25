@@ -1,7 +1,7 @@
 /** The report on paper: the period strip, the observations, what each service recorded, the narrative and who signed it. */
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Printer } from "lucide-react";
-import { Button, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { Button, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { usePosts, useReport } from "../api/hooks";
 import { op } from "../shared/paths";
 import { fmt, useOT } from "../text";

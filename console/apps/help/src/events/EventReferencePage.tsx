@@ -1,6 +1,6 @@
 /** The volcanic event reference: every type as a tile with its schematic signal, in the catalogue's order. */
-import { useT } from "@kalderaio/app-sdk";
-import { PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { PageHeader } from "@openkaldera/ui";
 import { helpMessages } from "../messages";
 import { TypeCard } from "./TypeCard";
 import { useCatalogTypes } from "./useCatalogTypes";

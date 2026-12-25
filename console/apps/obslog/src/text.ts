@@ -1,4 +1,4 @@
-import { formatDateTime, formatNumber, formatRelative, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber, formatRelative, useT } from "@openkaldera/app-sdk";
 import { obslogMessages } from "./messages";
 
 export const useOT = () => useT(obslogMessages);

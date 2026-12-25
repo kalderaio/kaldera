@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // ErrCorrupt means a day file is damaged before its last record.

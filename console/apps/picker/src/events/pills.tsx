@@ -1,6 +1,6 @@
 /** An event's status and type as small pills. */
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { pickerMessages } from "../messages";
 import { labelColor } from "../shared/labelColor";
 

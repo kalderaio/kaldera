@@ -1,5 +1,5 @@
 /** Open incidents grouped by layer and reason (eighteen dead channels are one problem seen eighteen times). */
-import { parseSid, type TrackedIncident } from "@kalderaio/sdk";
+import { parseSid, type TrackedIncident } from "@openkaldera/sdk";
 import { LAYERS } from "../model";
 
 export type StationCount = { station: string; count: number };

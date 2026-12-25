@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Gauge } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { overviewMessages } from "./messages";
 
 const Overview = lazy(() => import("./Overview").then((m) => ({ default: m.Overview })));

@@ -1,4 +1,4 @@
-import { ApiError, type AuthGrant, type EnrolResult, type LoginResponse } from "@kalderaio/sdk";
+import { ApiError, type AuthGrant, type EnrolResult, type LoginResponse } from "@openkaldera/sdk";
 
 export type EnrolMethod = "webauthn" | "totp";
 

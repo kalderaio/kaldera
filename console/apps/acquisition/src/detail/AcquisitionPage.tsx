@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Archive, Pencil, Trash2 } from "lucide-react";
-import { formatRelative } from "@kalderaio/i18n";
+import { formatRelative } from "@openkaldera/i18n";
 import {
   AcquisitionDialog,
   acquisitionStateLabel,
@@ -16,10 +16,10 @@ import {
   updateAcquisition,
   type Acquisition,
   type NetworkDocument,
-} from "@kalderaio/registry";
-import { format } from "@kalderaio/app-sdk";
-import { resourceName, usePermissions } from "@kalderaio/sdk";
-import { Badge, Button, Container, EmptyState, Flashbar, KeyValuePairs, PageHeader, StatusGlyph, StatusIndicator, TextLink, Verdict, When } from "@kalderaio/ui";
+} from "@openkaldera/registry";
+import { format } from "@openkaldera/app-sdk";
+import { resourceName, usePermissions } from "@openkaldera/sdk";
+import { Badge, Button, Container, EmptyState, Flashbar, KeyValuePairs, PageHeader, StatusGlyph, StatusIndicator, TextLink, Verdict, When } from "@openkaldera/ui";
 import { gatewayFor, gatewayFresh, HEALTH_STATUS, healthOf, isAgentMethod, type Live } from "../model";
 import { Chain } from "../shared/Chain";
 import { WithAcquisitions } from "../shared/data";

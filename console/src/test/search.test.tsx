@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SessionProvider } from "@kalderaio/sdk";
+import { SessionProvider } from "@openkaldera/sdk";
 import { AppRegistry } from "../../packages/shell/src/registry";
 import { CommandPalette } from "../../packages/shell/src/CommandPalette";
 import { FIRST_PARTY_APPS } from "../apps";

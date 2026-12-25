@@ -1,6 +1,6 @@
-import { formatDateTime, formatNumber } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
-import { Badge } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
+import { Badge } from "@openkaldera/ui";
 import type { Detection } from "./api";
 import { infrasoundMessages } from "./messages";
 

@@ -1,8 +1,8 @@
 /** The operations runbooks, as tiles. */
 import { Link } from "react-router";
 import { ClipboardList } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { EmptyState, Loading, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { EmptyState, Loading, PageHeader } from "@openkaldera/ui";
 import { helpMessages } from "../messages";
 import { useLibrary } from "../shared/useLibrary";
 

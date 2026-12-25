@@ -1,4 +1,4 @@
-import { mockId, reply, resourceName, type MockApi } from "@kalderaio/sdk";
+import { mockId, reply, resourceName, type MockApi } from "@openkaldera/sdk";
 import type { Task } from "../api/schemas";
 import { addInterval } from "../model/maintenance";
 import { INTERVAL_UNITS, PRIORITIES, TASK_KINDS, TASK_STATUSES } from "../model/domain";

@@ -4,9 +4,9 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { useT } from "@kalderaio/app-sdk";
-import { apiFetch, usePlatformPermissions } from "@kalderaio/sdk";
-import { Card, CardHeader, ErrorState, Loading } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { apiFetch, usePlatformPermissions } from "@openkaldera/sdk";
+import { Card, CardHeader, ErrorState, Loading } from "@openkaldera/ui";
 import { assessmentMessages } from "../../messages";
 
 const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;

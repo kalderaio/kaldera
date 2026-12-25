@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import { format, type Messages } from "@kalderaio/i18n";
+import { format, type Messages } from "@openkaldera/i18n";
 import { sdkMessages } from "./messages";
 import type { AssistantPanel } from "./assistant";
 

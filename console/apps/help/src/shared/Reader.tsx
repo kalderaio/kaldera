@@ -1,6 +1,6 @@
 /** A Markdown document in a readable column (the runbooks' reader). */
-import { Markdown } from "@kalderaio/shell";
-import { Card } from "@kalderaio/ui";
+import { Markdown } from "@openkaldera/shell";
+import { Card } from "@openkaldera/ui";
 
 export function Reader({ source }: { source: string }) {
   return (

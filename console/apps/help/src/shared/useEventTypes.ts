@@ -1,7 +1,7 @@
 /** The catalogue's event types (codes, names, colours, in use or not), live from the events service. */
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 
 const typeSchema = z.object({
   code: z.string(),

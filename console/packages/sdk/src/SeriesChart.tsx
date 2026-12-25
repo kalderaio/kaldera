@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { TimeSeriesChart, type TimeRange } from "@kalderaio/ui";
+import { TimeSeriesChart, type TimeRange } from "@openkaldera/ui";
 import { toColumns, useSeries } from "./waveforms";
 
 /** Debounces a value: it settles `ms` after the last change, so a drag-zoom or a resize makes one request. */

@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 const programUsage = `usage:

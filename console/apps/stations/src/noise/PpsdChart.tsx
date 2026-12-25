@@ -3,8 +3,8 @@
  * models, the median and mode, and the hour still open. A crosshair follows the pointer or the arrow keys.
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import type { NoiseGrid, NoisePpsd } from "@kalderaio/sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import type { NoiseGrid, NoisePpsd } from "@openkaldera/sdk";
 import { noiseMessages } from "./messages";
 import { decadeTicks, gridPath, logX, nearestIndex, periodRange, periodText, rgb, sequential, useWidth } from "./plot";
 

@@ -1,4 +1,4 @@
-import type { Phase, PhasePick, SeismoTrack, WaveClient } from "@kalderaio/wavecharts";
+import type { Phase, PhasePick, SeismoTrack, WaveClient } from "@openkaldera/wavecharts";
 import type { CatalogEvent, EventType, Volcano } from "../../api";
 import type { PickerSettings } from "../../shared/util";
 import type { PickerFocus } from "./state";

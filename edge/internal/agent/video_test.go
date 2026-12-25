@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/kalderaio/kaldera/edge/internal/segments"
+	"github.com/openkaldera/kaldera/edge/internal/segments"
 )
 
 func TestIsVideo(t *testing.T) {

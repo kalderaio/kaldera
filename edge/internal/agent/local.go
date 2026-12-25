@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/driver"
-	"github.com/kalderaio/kaldera/edge/internal/segments"
-	sdk "github.com/kalderaio/kaldera/edge/sdk/go"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/driver"
+	"github.com/openkaldera/kaldera/edge/internal/segments"
+	sdk "github.com/openkaldera/kaldera/edge/sdk/go"
 )
 
 const maxObserveBody = 8 << 20

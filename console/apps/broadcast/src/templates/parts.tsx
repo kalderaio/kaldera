@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 import { CalendarClock, CloudFog, Construction, FileText, Footprints, Mountain, Users, type LucideIcon } from "lucide-react";
-import { Status } from "@kalderaio/ui";
+import { Status } from "@openkaldera/ui";
 import type { Purpose, TemplateStatus, WaApproval } from "../api/schemas";
 import { useBT } from "../text";
 

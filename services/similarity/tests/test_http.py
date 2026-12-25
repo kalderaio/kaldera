@@ -38,7 +38,7 @@ def test_volcanoes_summary_and_families(served: Served) -> None:
     s, fams = c.call("GET", f"/v1/families?{Q}")
     assert s == 200 and len(fams["families"]) == 3 and fams["unclustered"] == 12
     f = fams["families"][0]
-    assert f["name"] == f"//similarity.kaldera.io/families/{f['id']}" and f["size"] == 8 and len(f["members"]) == 8
+    assert f["name"] == f"//similarity.openkaldera.org/families/{f['id']}" and f["size"] == 8 and len(f["members"]) == 8
     assert f["mean_cc"] > 0.95 and f["rate"]["recent"] == 8 and f["rate"]["firing"]
     assert c.call("GET", "/v1/families?volcano=testvolcano&start=x")[0] == 400
 

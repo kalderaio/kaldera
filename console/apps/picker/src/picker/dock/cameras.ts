@@ -1,4 +1,4 @@
-import type { LiveFeed, MediaStream } from "@kalderaio/sdk";
+import type { LiveFeed, MediaStream } from "@openkaldera/sdk";
 
 /** A camera in the panel: a live feed (with its station's still for when video is off), or a stills stream alone. */
 export type DockCam = { key: string; name: string; station: string | null; feed: LiveFeed | null; still: MediaStream | null };

@@ -1,8 +1,8 @@
 import { useId, useSyncExternalStore } from "react";
 import { Maximize2, Plus, X } from "lucide-react";
 import { Link } from "react-router";
-import { usePublishedAssistantContext, useT, type AssistantPanelProps } from "@kalderaio/app-sdk";
-import { IconButton } from "@kalderaio/ui";
+import { usePublishedAssistantContext, useT, type AssistantPanelProps } from "@openkaldera/app-sdk";
+import { IconButton } from "@openkaldera/ui";
 import { useConversation } from "./api";
 import { Chat } from "./chat/Chat";
 import { assistantMessages } from "./messages";

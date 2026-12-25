@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { keepPreviousData, useQueries } from "@tanstack/react-query";
-import { fetchSeries, toColumns, type SeriesColumns, type SeriesRequest, type StreamInfo } from "@kalderaio/sdk";
+import { fetchSeries, toColumns, type SeriesColumns, type SeriesRequest, type StreamInfo } from "@openkaldera/sdk";
 import { pointStep } from "./spectral";
 
 /** Points per band in the spectrogram: about one per pixel column of a wide screen. */

@@ -1,4 +1,4 @@
-import type { NetworkDocument, Site } from "@kalderaio/registry";
+import type { NetworkDocument, Site } from "@openkaldera/registry";
 
 const geo = (lon: number, lat: number) => ({ kind: "geo" as const, lon, lat });
 const site = (id: string, kind: Site["kind"], display_name: string, lon: number, lat: number, extra: Partial<Site> = {}): Site => ({

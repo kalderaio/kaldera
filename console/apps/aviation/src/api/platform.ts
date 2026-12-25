@@ -5,8 +5,8 @@
 import { useMemo } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch, fetchSeries, toColumns, useStreams } from "@kalderaio/sdk";
-import { useNetwork } from "@kalderaio/registry";
+import { apiFetch, fetchSeries, toColumns, useStreams } from "@openkaldera/sdk";
+import { useNetwork } from "@openkaldera/registry";
 
 export type RegistryVolcano = { id: string; display_name: string; gvp_number: string; country: string; lat: number | null; lon: number | null; elevation_m: number | null };
 

@@ -1,5 +1,5 @@
-import { APP_CATEGORIES, APP_ID_PATTERN, CATEGORY_IDS, appDescription, appName, categoryLabel, type AppCategory, type AppDefinition, type AppManifest, type AppSummary } from "@kalderaio/app-sdk";
-import { format } from "@kalderaio/i18n";
+import { APP_CATEGORIES, APP_ID_PATTERN, CATEGORY_IDS, appDescription, appName, categoryLabel, type AppCategory, type AppDefinition, type AppManifest, type AppSummary } from "@openkaldera/app-sdk";
+import { format } from "@openkaldera/i18n";
 import { shellMessages } from "./messages";
 
 /** An app the shell can mount: compiled in (builtin) or installed at runtime (external, sandboxed iframe). */

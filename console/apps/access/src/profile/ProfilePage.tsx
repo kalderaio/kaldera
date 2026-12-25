@@ -1,8 +1,8 @@
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { ImageUp, Trash2 } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { Avatar, useMe, useRemoveMyAvatar, useRenameMe, useSetMyAvatar } from "@kalderaio/sdk";
-import { Button, Container, ErrorState, Field, inputClass, Loading, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Avatar, useMe, useRemoveMyAvatar, useRenameMe, useSetMyAvatar } from "@openkaldera/sdk";
+import { Button, Container, ErrorState, Field, inputClass, Loading, PageHeader } from "@openkaldera/ui";
 import { accessMessages } from "../messages";
 import { SecurityCard } from "./SecurityCard";
 

@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Activity as ActivityIcon, CalendarCheck, FileText, SquareCheck, Wrench, type LucideIcon } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
-import { EmptyState, ErrorState, Loading, Select } from "@kalderaio/ui";
+import { useCurrentApp } from "@openkaldera/app-sdk";
+import { EmptyState, ErrorState, Loading, Select } from "@openkaldera/ui";
 import { useActivity } from "../api/client";
 import type { FeedEntry } from "../api/schemas";
 import { addDays, dayOf } from "../model/dates";

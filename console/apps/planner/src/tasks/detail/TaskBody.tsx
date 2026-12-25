@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
-import { Button, Container, Flashbar } from "@kalderaio/ui";
+import { Button, Container, Flashbar } from "@openkaldera/ui";
 import { useTasks } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { isOverdue, openBlockers } from "../../model/tasks";

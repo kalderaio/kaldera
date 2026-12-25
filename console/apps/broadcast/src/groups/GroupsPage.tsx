@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Filter, ListPlus, Users } from "lucide-react";
-import { Badge, Button, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { Badge, Button, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { useGroups, useOrganisations } from "../api/hooks";
 import type { Group, Organisation } from "../api/schemas";
 import { usePerms } from "../shared/perms";

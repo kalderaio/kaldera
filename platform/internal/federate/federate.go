@@ -28,8 +28,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/durable"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // Config describes one source region.

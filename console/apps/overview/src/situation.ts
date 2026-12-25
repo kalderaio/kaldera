@@ -1,7 +1,7 @@
 /** The situation board's answers: are we blind anywhere, where and why, and since when. */
-import { parseSid, type HealthReport, type StreamHealth, type TrackedIncident } from "@kalderaio/sdk";
-import type { NetworkDocument } from "@kalderaio/registry";
-import { ageSeconds, classify, worst, type Freshness } from "@kalderaio/ui";
+import { parseSid, type HealthReport, type StreamHealth, type TrackedIncident } from "@openkaldera/sdk";
+import type { NetworkDocument } from "@openkaldera/registry";
+import { ageSeconds, classify, worst, type Freshness } from "@openkaldera/ui";
 
 /** The platform layers, bottom to top, and the app that owns each. */
 export const LAYER_ORDER = ["field-infrastructure", "connectivity", "acquisition", "streams", "data-services", "applications"] as const;

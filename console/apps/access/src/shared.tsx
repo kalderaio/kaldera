@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { ageSeconds, EmptyState, Loading, shortDuration } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { ageSeconds, EmptyState, Loading, shortDuration } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 
 export type T = ReturnType<typeof useT<keyof (typeof accessMessages)["en"]>>;

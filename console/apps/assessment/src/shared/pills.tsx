@@ -1,6 +1,6 @@
 /** An assessment's status and kind as small labels. */
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import type { Kind, Status } from "../api/schemas";
 import { assessmentMessages } from "../messages";
 

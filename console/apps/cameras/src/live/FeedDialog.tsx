@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { feedIdFrom, useLiveSettings, useSaveLiveFeed, type LiveFeed, type LiveFeedInput, type MediaStream } from "@kalderaio/sdk";
-import { FormDialog, isRetired, KIND_LABEL, siteLabel, type NetworkDocument } from "@kalderaio/registry";
-import { Checkbox, Field, inputClass, Select } from "@kalderaio/ui";
+import { feedIdFrom, useLiveSettings, useSaveLiveFeed, type LiveFeed, type LiveFeedInput, type MediaStream } from "@openkaldera/sdk";
+import { FormDialog, isRetired, KIND_LABEL, siteLabel, type NetworkDocument } from "@openkaldera/registry";
+import { Checkbox, Field, inputClass, Select } from "@openkaldera/ui";
 import { cameraName } from "../model";
 import { fmt, useCamerasT } from "../text";
 import { useStreamT } from "./streamMessages";

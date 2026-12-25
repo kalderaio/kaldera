@@ -1,9 +1,9 @@
 /** A station's noise: per seismic channel its PPSD against the noise models, noise by time of day, and band levels. */
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { useNoiseOverview, useNoisePpsd, usePublicSettings, type NoiseBand, type NoisePpsd } from "@kalderaio/sdk";
-import { Container, EmptyState, ErrorState, Loading, Select, StatTile } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { useNoiseOverview, useNoisePpsd, usePublicSettings, type NoiseBand, type NoisePpsd } from "@openkaldera/sdk";
+import { Container, EmptyState, ErrorState, Loading, Select, StatTile } from "@openkaldera/ui";
 import { bandLabel, noiseMessages } from "./messages";
 import { localZone, noiseState } from "./model";
 import { channelOf } from "./plot";

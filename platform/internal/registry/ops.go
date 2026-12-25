@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Lifecycle rules for assets. A transition is allowed only along an edge listed here.

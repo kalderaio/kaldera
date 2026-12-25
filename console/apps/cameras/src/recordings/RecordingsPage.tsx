@@ -1,10 +1,10 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Ban, Film, Pin, PinOff, Plus, Settings2 } from "lucide-react";
-import { formatRelative } from "@kalderaio/i18n";
-import { useNotify } from "@kalderaio/app-sdk";
-import { useMediaStreams, usePlatformPermissions, type MediaStream } from "@kalderaio/sdk";
-import { Badge, Button, buttonClass, Checkbox, Container, Dialog, EmptyState, ErrorState, Field, FieldError, IconButton, Input, ListFilter, Loading, Pager, SegmentedControl, Select, StatusGlyph, textMatches, useNow, usePaged } from "@kalderaio/ui";
+import { formatRelative } from "@openkaldera/i18n";
+import { useNotify } from "@openkaldera/app-sdk";
+import { useMediaStreams, usePlatformPermissions, type MediaStream } from "@openkaldera/sdk";
+import { Badge, Button, buttonClass, Checkbox, Container, Dialog, EmptyState, ErrorState, Field, FieldError, IconButton, Input, ListFilter, Loading, Pager, SegmentedControl, Select, StatusGlyph, textMatches, useNow, usePaged } from "@openkaldera/ui";
 import { cameraAtHref } from "../links";
 import { useAppPath } from "../shared/ViewSwitch";
 import { fmt } from "../text";

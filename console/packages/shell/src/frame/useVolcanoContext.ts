@@ -4,8 +4,8 @@
  */
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
-import type { VolcanoScope } from "@kalderaio/app-sdk";
-import { useVolcanoList, VOLCANO_PARAM, type VolcanoRef } from "@kalderaio/registry/volcanoes";
+import type { VolcanoScope } from "@openkaldera/app-sdk";
+import { useVolcanoList, VOLCANO_PARAM, type VolcanoRef } from "@openkaldera/registry/volcanoes";
 import type { RegisteredApp } from "../registry";
 import { routeFor } from "./navigation";
 

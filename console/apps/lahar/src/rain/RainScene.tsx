@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { clsx } from "clsx";
-import { fitProjection } from "@kalderaio/ui";
+import { fitProjection } from "@openkaldera/ui";
 import type { AlarmState, GaugeStatus, RainTotals, Thresholds } from "../api/schemas";
 import type { Coord } from "../model/geo";
 import { useWidth } from "../shared/charts";

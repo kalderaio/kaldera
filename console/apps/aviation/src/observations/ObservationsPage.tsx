@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { Button, ConfirmDialog, Container, DataTable, ErrorState, IconButton, Loading, PageHeader, Select, useNow, type Column } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { Button, ConfirmDialog, Container, DataTable, ErrorState, IconButton, Loading, PageHeader, Select, useNow, type Column } from "@openkaldera/ui";
 import { useDeleteObservation, useNotices, useObservations } from "../api/hooks";
 import { useRegistryVolcanoes, useRsam, useSeismicRate } from "../api/platform";
 import type { Observation } from "../api/schemas";

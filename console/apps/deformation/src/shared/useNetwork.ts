@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { hasGeo, useNetwork } from "@kalderaio/registry";
+import { hasGeo, useNetwork } from "@openkaldera/registry";
 import { useStations } from "../api/client";
 import type { Station } from "../api/schemas";
 

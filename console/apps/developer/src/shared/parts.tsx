@@ -2,8 +2,8 @@ import { useEffect, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { clsx } from "clsx";
 import { ArrowLeft } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { useDeveloper, type Developer } from "../content/useContent";
 import { messages } from "../messages";
 

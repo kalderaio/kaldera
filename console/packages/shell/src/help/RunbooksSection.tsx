@@ -1,5 +1,5 @@
 import { BookOpen } from "lucide-react";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import { helpMessages } from "./messages";
 import type { Runbook } from "./runbooks";
 import { Section } from "./Section";

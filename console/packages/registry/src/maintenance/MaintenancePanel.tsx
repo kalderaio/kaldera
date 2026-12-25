@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { z } from "zod";
 import { CalendarClock, Wrench } from "lucide-react";
-import { defineMessages, formatDateTime, useT } from "@kalderaio/i18n";
-import { apiFetch, usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, Container, type Tone } from "@kalderaio/ui";
+import { defineMessages, formatDateTime, useT } from "@openkaldera/i18n";
+import { apiFetch, usePlatformPermissions } from "@openkaldera/sdk";
+import { Badge, Container, type Tone } from "@openkaldera/ui";
 
 const PLANNER = "/api/planner/v1";
 

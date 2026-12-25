@@ -39,7 +39,7 @@ login() { call "" POST /v1/auth/login "{\"email\":\"$1\",\"password\":\"$2\"}"; 
 cleanup() {
   set +e
   [[ -n $ADMIN ]] && curl -s -o /dev/null -X DELETE -H "Authorization: Bearer $ADMIN" "$IAM/v1/bindings" \
-    -d "{\"bindings\":[{\"resource\":\"//iam.kaldera.io/platform\",\"role\":\"reviewer\",\"principal\":\"user:$A\"}]}"
+    -d "{\"bindings\":[{\"resource\":\"//iam.openkaldera.org/platform\",\"role\":\"reviewer\",\"principal\":\"user:$A\"}]}"
   rm -rf "$W"
 }
 trap cleanup EXIT
@@ -54,7 +54,7 @@ done
 pass "the administrator signed in with a second factor and created two people"
 
 # --- A person with a high-impact role must enrol first
-call "$ADMIN" PUT /v1/bindings "{\"bindings\":[{\"resource\":\"//iam.kaldera.io/platform\",\"role\":\"reviewer\",\"principal\":\"user:$A\"}]}"
+call "$ADMIN" PUT /v1/bindings "{\"bindings\":[{\"resource\":\"//iam.openkaldera.org/platform\",\"role\":\"reviewer\",\"principal\":\"user:$A\"}]}"
 [[ $CODE == 200 || $CODE == 204 ]] || fail "grant reviewer: $CODE"
 login "$A" "$PW"
 expect 200 "sign-in of A"
@@ -101,7 +101,7 @@ pass "the last factor of someone who must have MFA is kept"
 login "$B" "$PW"
 [[ $(json '"token" in d') == True ]] || fail "B, with no high-impact role, should get a session"
 B_TOKEN=$(json 'd["token"]')
-GRANT="{\"bindings\":[{\"resource\":\"//iam.kaldera.io/platform\",\"role\":\"viewer\",\"principal\":\"user:$A\"}]}"
+GRANT="{\"bindings\":[{\"resource\":\"//iam.openkaldera.org/platform\",\"role\":\"viewer\",\"principal\":\"user:$A\"}]}"
 call "$B_TOKEN" PUT /v1/bindings "$GRANT"
 expect 403 "granting roles without a second factor"
 [[ $(json 'd["code"]') == mfa_required ]] || fail "step-up error code"

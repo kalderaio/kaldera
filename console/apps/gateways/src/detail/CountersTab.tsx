@@ -1,6 +1,6 @@
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import type { GatewayReport } from "@kalderaio/sdk";
-import { Container } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import type { GatewayReport } from "@openkaldera/sdk";
+import { Container } from "@openkaldera/ui";
 import { gatewaysMessages } from "../messages";
 import { groupCounters } from "../model";
 

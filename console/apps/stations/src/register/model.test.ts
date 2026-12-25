@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NetworkDocument } from "@kalderaio/registry";
+import type { NetworkDocument } from "@openkaldera/registry";
 import { agentSettings, stationsNeedingToken } from "./model";
 
 const doc = {

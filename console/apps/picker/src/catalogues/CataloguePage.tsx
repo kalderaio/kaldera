@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Check, Minus, Plus, Trash2 } from "lucide-react";
-import { useNotify, useT } from "@kalderaio/app-sdk";
-import { useIamGroups, usePlatformPermissions } from "@kalderaio/sdk";
-import { WhoHasAccess } from "@kalderaio/registry";
-import { Alert, Button, Card, CardHeader, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, IconButton, Input, KeyValuePairs, linkButtonClass, Loading, PageHeader, Select, Textarea, Toggle } from "@kalderaio/ui";
+import { useNotify, useT } from "@openkaldera/app-sdk";
+import { useIamGroups, usePlatformPermissions } from "@openkaldera/sdk";
+import { WhoHasAccess } from "@openkaldera/registry";
+import { Alert, Button, Card, CardHeader, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, IconButton, Input, KeyValuePairs, linkButtonClass, Loading, PageHeader, Select, Textarea, Toggle } from "@openkaldera/ui";
 import {
   AUTOMATIC_TASKS,
   catalogueInput,

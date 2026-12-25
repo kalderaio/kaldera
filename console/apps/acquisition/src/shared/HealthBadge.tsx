@@ -1,4 +1,4 @@
-import { StatusBadge } from "@kalderaio/ui";
+import { StatusBadge } from "@openkaldera/ui";
 import { HEALTH_STATUS, type Health } from "../model";
 import { useAcquisitionT } from "../text";
 

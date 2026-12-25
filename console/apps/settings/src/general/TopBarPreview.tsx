@@ -1,6 +1,6 @@
 /** What the top bar and the window title will read, drawn in the console's own chrome colours. */
-import { useT } from "@kalderaio/app-sdk";
-import { Logo } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Logo } from "@openkaldera/ui";
 import { settingsMessages } from "../messages";
 
 export function TopBarPreview({ name, shortName, label }: { name: string; shortName: string; label: string }) {

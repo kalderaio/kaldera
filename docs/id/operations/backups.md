@@ -1,4 +1,4 @@
-<!-- Translated from ../../operations/backups.md version 62b6f1f1034b -->
+<!-- Translated from ../../operations/backups.md version 678e22f78c70 -->
 
 # Pencadangan
 
@@ -54,7 +54,7 @@ benar. Objek bentuk gelombang tidak pernah berubah, jadi objek yang berubah dila
 alarm tingkat sedang:
 
 - proses terakhir gagal (setelah percobaan ulangnya);
-- tidak ada proses yang berhasil dalam batas anotasi `kaldera.io/max-age` milik job: 30 jam untuk job harian, 3 jam untuk
+- tidak ada proses yang berhasil dalam batas anotasi `openkaldera.org/max-age` milik job: 30 jam untuk job harian, 3 jam untuk
   PostgreSQL, 8 hari untuk pemeriksaan mingguan. Ini juga menangkap job yang ditangguhkan atau tidak pernah mulai;
 - CronJob tidak ada, atau tidak dapat dibaca selama 30 menit.
 

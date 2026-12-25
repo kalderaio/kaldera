@@ -2,7 +2,7 @@ import { clsx } from "clsx";
 import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink } from "react-router";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { GuideButton, GuideContext, GuidePane, type Guide } from "./guide";
 import { uiMessages } from "./messages";
 import { useLargeScreen } from "./workspace";

@@ -1,8 +1,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
-import { categoryLabel, formatBytes, formatNumber, useT, type AppCategory } from "@kalderaio/app-sdk";
-import type { GatewayReport } from "@kalderaio/sdk";
-import { Pipeline, Sparkline, type Freshness } from "@kalderaio/ui";
+import { categoryLabel, formatBytes, formatNumber, useT, type AppCategory } from "@openkaldera/app-sdk";
+import type { GatewayReport } from "@openkaldera/sdk";
+import { Pipeline, Sparkline, type Freshness } from "@openkaldera/ui";
 import { gatewaysMessages } from "./messages";
 import { appendPoll, rates, sawRestart, SCREAM, SEEDLINK, topology, type Poll } from "./model";
 

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { categoryLabel, useT, type AppCategory } from "@kalderaio/app-sdk";
-import { PLATFORM_SERVICES, usePlatformPermissions } from "@kalderaio/sdk";
-import { Container, EmptyState, ErrorState, formatRelative, Loading, PageHeader, SegmentedControl, StatusBadge, Table, Td, Th, useNow, Verdict } from "@kalderaio/ui";
+import { categoryLabel, useT, type AppCategory } from "@openkaldera/app-sdk";
+import { PLATFORM_SERVICES, usePlatformPermissions } from "@openkaldera/sdk";
+import { Container, EmptyState, ErrorState, formatRelative, Loading, PageHeader, SegmentedControl, StatusBadge, Table, Td, Th, useNow, Verdict } from "@openkaldera/ui";
 import { servicesMessages } from "./messages";
 import { differs, overallStatus, sortVersions, useVersions, versionCounts, versionStatus, VERSION_STATES, type ServiceVersion, type Versions, type VersionState } from "./versions";
 

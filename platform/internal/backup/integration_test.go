@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/archive"
-	"github.com/kalderaio/kaldera/platform/internal/clickhouse"
-	"github.com/kalderaio/kaldera/platform/internal/objectstore"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/archive"
+	"github.com/openkaldera/kaldera/platform/internal/clickhouse"
+	"github.com/openkaldera/kaldera/platform/internal/objectstore"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // These tests DROP the ClickHouse tables and empty buckets: run them only through scripts/e2e/backup.sh, whose variables

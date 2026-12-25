@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, Flag, MapPin, Tag, User } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Dialog, ErrorState, FormField, Input } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Dialog, ErrorState, FormField, Input } from "@openkaldera/ui";
 import { useCreateTask } from "../api/client";
 import type { TaskStatus } from "../model/domain";
 import { parseQuickAdd } from "../model/quickAdd";

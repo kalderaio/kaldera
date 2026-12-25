@@ -1,7 +1,7 @@
 /** Relocation runs on the catalogue (queued here, worked by the locator), and the similarity families to select from. */
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { withCatalogue } from "./catalogues";
 import { num, originSchema } from "./schemas";

@@ -1,6 +1,6 @@
 /** Every step the report went through: who, when, and what they said (returns and withdrawals carry a reason). */
-import { useT } from "@kalderaio/app-sdk";
-import { formatInstant } from "@kalderaio/wavecharts";
+import { useT } from "@openkaldera/app-sdk";
+import { formatInstant } from "@openkaldera/wavecharts";
 import type { Transition } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";
 

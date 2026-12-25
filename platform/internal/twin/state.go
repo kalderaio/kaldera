@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Poll is one reading of the sources. A source that did not answer keeps its last good reading, so a short outage

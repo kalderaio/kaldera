@@ -1,6 +1,6 @@
 /** Interactive location: a trial from the locator (nothing stored) and saving it as the analyst's origin. */
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { send } from "./events";
 import { arrivalSchema, num, originSchema, type CatalogEvent } from "./schemas";

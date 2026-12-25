@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
 )
 
 func TestTasksNeedTheirPermissions(t *testing.T) {
@@ -29,7 +29,7 @@ func TestCreateTaskNamesItAndTheCallerIsItsAuthor(t *testing.T) {
 	fx := newFixture(t)
 	x := fx.task(analystTok, map[string]any{"title": "  Check the vault ", "assignees": []string{operator}, "stations": []string{"ST01"}})
 	id := x["id"].(string)
-	if x["name"] != "//planner.kaldera.io/tasks/"+id || x["title"] != "Check the vault" || x["created_by"] != analyst {
+	if x["name"] != "//planner.openkaldera.org/tasks/"+id || x["title"] != "Check the vault" || x["created_by"] != analyst {
 		t.Fatalf("%v", x)
 	}
 	if w := strs(x["watchers"]); len(w) != 2 || w[0] != analyst || w[1] != operator {

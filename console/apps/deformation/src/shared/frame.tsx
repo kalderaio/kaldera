@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { Download } from "lucide-react";
-import { useShell, useT } from "@kalderaio/app-sdk";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { AboutButton, Button, fieldClass, FigureButton, GuideButton, MultiSelect, type PageAbout, PageHeader, SegmentedControl, Select, useSideNavigationShown } from "@kalderaio/ui";
+import { useShell, useT } from "@openkaldera/app-sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { AboutButton, Button, fieldClass, FigureButton, GuideButton, MultiSelect, type PageAbout, PageHeader, SegmentedControl, Select, useSideNavigationShown } from "@openkaldera/ui";
 import { REFERENCE_GLOBAL, type Station } from "../api/schemas";
 import { PRESETS, type Preset } from "../model/range";
 import { deformationMessages } from "../messages";

@@ -118,7 +118,7 @@ type RoomPlan struct {
 type Site struct {
 	ID string `json:"id"`
 	// Name is the site's full resource name; StationName, on a station site, is the station's, a resource of its
-	// own (//registry.kaldera.io/volcanoes/{volcano}/stations/{code}) that streams and grants hang from.
+	// own (//registry.openkaldera.org/volcanoes/{volcano}/stations/{code}) that streams and grants hang from.
 	Name           string         `json:"name,omitempty"`
 	StationName    string         `json:"station_name,omitempty"`
 	Kind           string         `json:"kind"`

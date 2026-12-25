@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 const releaseUsage = `usage:

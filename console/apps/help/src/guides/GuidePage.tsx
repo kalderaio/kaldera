@@ -1,8 +1,8 @@
 /** One guide: its steps as a numbered track, its tips, and a button to where the work happens. */
 import { Link, useParams } from "react-router";
 import { ArrowRight, Lightbulb } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Card, EmptyState, linkButtonClass, PageHeader } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Card, EmptyState, linkButtonClass, PageHeader } from "@openkaldera/ui";
 import { guideById } from "../content/guides";
 import { pick } from "../content/types";
 import { helpMessages } from "../messages";

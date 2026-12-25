@@ -1,5 +1,5 @@
 import { useId, type FormEvent, type ReactNode } from "react";
-import { Button, Dialog } from "@kalderaio/ui";
+import { Button, Dialog } from "@openkaldera/ui";
 import { useLT } from "./frame";
 
 /** A dialog holding one form: submit and cancel in the footer, the service's refusal above them. */

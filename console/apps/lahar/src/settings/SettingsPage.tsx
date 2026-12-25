@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { hasGeo, useNetwork } from "@kalderaio/registry";
-import { Button, Checkbox, ConfirmDialog, Container, EmptyState, ErrorState, Field, IconButton, Input, ListFilter, Loading, Select, tabId, Tabs, Textarea, textMatches, Toggle, useNow } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { hasGeo, useNetwork } from "@openkaldera/registry";
+import { Button, Checkbox, ConfirmDialog, Container, EmptyState, ErrorState, Field, IconButton, Input, ListFilter, Loading, Select, tabId, Tabs, Textarea, textMatches, Toggle, useNow } from "@openkaldera/ui";
 import {
   useDeleteDetector, useDeleteGauge, useDeletePoint, useDeleteRiver, useSaveDetector, useSaveGauge, useSavePoint, useSaveRiver, useSaveThresholds, useSaveWarningSetup,
   type DetectorInput, type GaugeInput, type PointInput, type RiverInput,

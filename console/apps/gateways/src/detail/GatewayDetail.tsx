@@ -1,7 +1,7 @@
 import { Link, useParams, useSearchParams } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
-import { useGateways } from "@kalderaio/sdk";
-import { ageSeconds, EmptyState, ErrorState, Loading, PageHeader, shortDuration, tabId, Tabs, useNow, Verdict } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { useGateways } from "@openkaldera/sdk";
+import { ageSeconds, EmptyState, ErrorState, Loading, PageHeader, shortDuration, tabId, Tabs, useNow, Verdict } from "@openkaldera/ui";
 import { gatewaysMessages } from "../messages";
 import { gatewayState } from "../model";
 import { sourceKindName, usePollHistory } from "../shared";

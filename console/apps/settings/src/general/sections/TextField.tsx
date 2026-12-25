@@ -1,5 +1,5 @@
-import { useT } from "@kalderaio/app-sdk";
-import { Field, inputClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Field, inputClass } from "@openkaldera/ui";
 import { settingsMessages } from "../../messages";
 
 /** A text setting with its limit shown as the user nears it. */

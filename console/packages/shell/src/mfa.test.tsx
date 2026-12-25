@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { useState } from "react";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { defineApp, defineMessages } from "@kalderaio/app-sdk";
-import { apiFetch, getToken, SessionProvider, setToken } from "@kalderaio/sdk";
-import { setLocale } from "@kalderaio/i18n";
+import { defineApp, defineMessages } from "@openkaldera/app-sdk";
+import { apiFetch, getToken, SessionProvider, setToken } from "@openkaldera/sdk";
+import { setLocale } from "@openkaldera/i18n";
 import { z } from "zod";
 import { ConsoleApp, type ConsoleConfig } from "./Console";
 import { MemoryAppStore } from "./store";

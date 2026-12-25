@@ -1,9 +1,9 @@
 /** A catalogue against main for one period: how many events agree, their types, and how close the picks are. */
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { Card, CardHeader, EmptyState, ErrorState, Field, linkButtonClass, Loading, PageHeader, ProportionBar, Select, StatTile, Table, Td, Th } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { Card, CardHeader, EmptyState, ErrorState, Field, linkButtonClass, Loading, PageHeader, ProportionBar, Select, StatTile, Table, Td, Th } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { MAIN, typeInfo, useAllEvents, useCatalogueDoc, useCompare, useEventTypes, useVolcanoes } from "../api";
 import { ConfusionMatrix } from "../classifier/ConfusionMatrix";
 import { TypePill } from "../events/pills";

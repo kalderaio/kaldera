@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 
 export const catalogMessages = defineMessages("app.catalog", {
   en: {
@@ -24,7 +24,7 @@ export const catalogMessages = defineMessages("app.catalog", {
     builtInAppPlatform: "Built-in app (platform team)",
     builtInHowTo: "Copy <code>console/apps/hello-world</code>, give it an id, and add it to <code>console/src/apps.ts</code>. It is compiled into the console and uses the design system and SDK directly.",
     installedAppAnyDeveloper: "Installed app (any developer)",
-    installedHowTo: "Publish a web page and a <code>manifest.json</code> with its id, version, entry, integrity hash and the permissions it uses. Use <code>@kalderaio/app-sdk/bridge</code> to get context, the locale and a token for the app. Then install it here from the manifest URL.",
+    installedHowTo: "Publish a web page and a <code>manifest.json</code> with its id, version, entry, integrity hash and the permissions it uses. Use <code>@openkaldera/app-sdk/bridge</code> to get context, the locale and a token for the app. Then install it here from the manifest URL.",
     installAnApp: "Install an app",
     theConsoleFetchesThe: "The console fetches the manifest, checks it, and adds the app to the Services menu.",
     cancel: "Cancel",
@@ -60,7 +60,7 @@ export const catalogMessages = defineMessages("app.catalog", {
     builtInAppPlatform: "Aplikasi bawaan (tim platform)",
     builtInHowTo: "Salin <code>console/apps/hello-world</code>, beri id, lalu tambahkan ke <code>console/src/apps.ts</code>. Aplikasi ini dikompilasi ke dalam konsol dan langsung memakai sistem desain dan SDK.",
     installedAppAnyDeveloper: "Aplikasi terpasang (pengembang mana pun)",
-    installedHowTo: "Terbitkan halaman web dan <code>manifest.json</code> berisi id, versi, entri, hash integritas, dan izin yang dipakainya. Gunakan <code>@kalderaio/app-sdk/bridge</code> untuk mendapatkan konteks, bahasa, dan token untuk aplikasi. Lalu pasang di sini dari URL manifes.",
+    installedHowTo: "Terbitkan halaman web dan <code>manifest.json</code> berisi id, versi, entri, hash integritas, dan izin yang dipakainya. Gunakan <code>@openkaldera/app-sdk/bridge</code> untuk mendapatkan konteks, bahasa, dan token untuk aplikasi. Lalu pasang di sini dari URL manifes.",
     installAnApp: "Pasang aplikasi",
     theConsoleFetchesThe: "Konsol mengambil manifes, memeriksanya, dan menambahkan aplikasi ke menu Layanan.",
     cancel: "Batal",

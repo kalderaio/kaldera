@@ -50,7 +50,7 @@ def test_preview_and_fit_round_trip(served: Served) -> None:
         "POST", "/v1/ffm/fits", who="reviewer@example.org", body={**BODY, "label": "VT swarm", "note": "n"}
     )
     assert st == 201, made
-    assert made["name"] == "//forecast.kaldera.io/fits/" + made["id"]
+    assert made["name"] == "//forecast.openkaldera.org/fits/" + made["id"]
     assert made["created_by"] == "reviewer@example.org"
     st, lst = c.call("GET", "/v1/ffm/fits?volcano=testvolcano")
     assert st == 200 and [f["id"] for f in lst["fits"]] == [made["id"]]

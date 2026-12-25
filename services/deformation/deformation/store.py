@@ -435,7 +435,7 @@ class MemoryStore:
 
     def audit(self, actor: str, action: str, resource: str, detail: str = "", via: str = "") -> None:
         """Record a change."""
-        self.audit_log.append((actor, via, action, "//deformation.kaldera.io/" + resource, detail))
+        self.audit_log.append((actor, via, action, "//deformation.openkaldera.org/" + resource, detail))
 
 
 class PgStore(PgPool):
@@ -447,7 +447,7 @@ class PgStore(PgPool):
     def _audit(self, c: Any, actor: str, action: str, resource: str, detail: str = "", via: str = "") -> None:  # noqa: ANN401
         c.execute(
             "INSERT INTO audit (actor, via, action, resource, detail) VALUES (%s, %s, %s, %s, %s)",
-            (actor, via, action, "//deformation.kaldera.io/" + resource, detail),
+            (actor, via, action, "//deformation.openkaldera.org/" + resource, detail),
         )
 
     def version(self) -> int:

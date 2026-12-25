@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button, Container, Input } from "@kalderaio/ui";
+import { Button, Container, Input } from "@openkaldera/ui";
 import { useCreateTask } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { Meter } from "../../shared/bits";

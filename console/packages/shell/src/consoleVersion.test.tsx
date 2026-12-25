@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
-import { setLocale } from "@kalderaio/i18n";
+import { setLocale } from "@openkaldera/i18n";
 import { UPDATE_CHECK_MS, useNewRelease } from "./consoleVersion";
 import { UpdateBanner } from "./UpdateBanner";
 

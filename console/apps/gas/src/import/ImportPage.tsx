@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
-import { formatDateTime, useNotify, useShell } from "@kalderaio/app-sdk";
-import { Button, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@kalderaio/ui";
+import { formatDateTime, useNotify, useShell } from "@openkaldera/app-sdk";
+import { Button, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@openkaldera/ui";
 import { useCampaigns, useCreateTraverse, useImport, useInstruments } from "../api/client";
 import { SPEED_SOURCES, type ImportResult } from "../api/schemas";
 import { GasPage, useGasPermissions, useGT, useVolcano, type GT } from "../shared/frame";

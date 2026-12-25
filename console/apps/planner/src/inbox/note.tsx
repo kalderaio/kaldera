@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { useCurrentApp } from "@kalderaio/app-sdk";
+import { useCurrentApp } from "@openkaldera/app-sdk";
 import { useMarkRead } from "../api/client";
 import type { Notification } from "../api/schemas";
 import { TaskLink } from "../shared/taskActions";

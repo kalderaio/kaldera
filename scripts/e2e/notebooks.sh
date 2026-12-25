@@ -24,7 +24,7 @@ ADMIN=$(login admin@kaldera.local dev-admin-password-123) || fail "the demo is n
 
 step "the researcher may use Notebooks"
 curl -sf -X PUT "$IAM/v1/bindings" -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
-  -d "{\"bindings\":[{\"resource\":\"//iam.kaldera.io/apps/notebooks\",\"role\":\"app_user\",\"principal\":\"user:$WHO\"}]}" >/dev/null
+  -d "{\"bindings\":[{\"resource\":\"//iam.openkaldera.org/apps/notebooks\",\"role\":\"app_user\",\"principal\":\"user:$WHO\"}]}" >/dev/null
 USER_TOKEN=$(login "$WHO" dev-researcher-password-123)
 NB=$(exchange "$USER_TOKEN" notebooks)
 PICKER=$(exchange "$USER_TOKEN" picker)

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { formatDateTime, formatRelative } from "@kalderaio/app-sdk";
-import { Button, Container, EmptyState, ErrorState, Field, Loading, Select, useNow } from "@kalderaio/ui";
+import { formatDateTime, formatRelative } from "@openkaldera/app-sdk";
+import { Button, Container, EmptyState, ErrorState, Field, Loading, Select, useNow } from "@openkaldera/ui";
 import type { FlowEvent } from "../api/schemas";
 import { kmh } from "../model/flow";
 import { LaharPage, useLaharPermissions, useLT } from "../shared/frame";

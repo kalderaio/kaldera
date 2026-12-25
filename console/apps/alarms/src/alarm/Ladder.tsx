@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { formatDateTime } from "@kalderaio/app-sdk";
+import { formatDateTime } from "@openkaldera/app-sdk";
 import type { Alarm, Rung } from "../api/schemas";
 import { useAT, type AT } from "../shared/frame";
 import { fmtDuration, hhmm, Person, targetLabel, usePeople } from "../shared/ui";

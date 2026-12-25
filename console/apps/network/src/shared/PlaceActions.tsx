@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Archive, ArchiveRestore, Pencil, Trash2, type LucideIcon } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { usePermissions } from "@kalderaio/sdk";
-import { Button, IconButton } from "@kalderaio/ui";
-import { DeleteDialog, deleteSite, isRetired, registryMessages, restoreSite, retireSite, SiteDialog, siteLabel, siteResource, useRegistryWrite, type NetworkDocument, type Site } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { usePermissions } from "@openkaldera/sdk";
+import { Button, IconButton } from "@openkaldera/ui";
+import { DeleteDialog, deleteSite, isRetired, registryMessages, restoreSite, retireSite, SiteDialog, siteLabel, siteResource, useRegistryWrite, type NetworkDocument, type Site } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { busyEquipment, historyOf } from "./model";
 

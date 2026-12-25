@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { clsx } from "clsx";
-import { formatNumber } from "@kalderaio/app-sdk";
-import type { LogLine } from "@kalderaio/sdk";
-import { Button } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/app-sdk";
+import type { LogLine } from "@openkaldera/sdk";
+import { Button } from "@openkaldera/ui";
 import { groupPatterns, patternSearch } from "./analysis";
 import { SeriesGlyph } from "./glyphs";
 import { levelLabel, useLogsT } from "./text";

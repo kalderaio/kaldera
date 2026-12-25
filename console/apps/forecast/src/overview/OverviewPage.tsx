@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { useCriteriaInputs, useCriteriaState, useDvv, useFits } from "../api/client";
 import type { StoredFit, Volcano } from "../api/schemas";
 import { DecisionNotice, FcPage, num, Panel, RULES_READ, short, useFcPermissions, useFT, useVolcano, when } from "../shared/frame";

@@ -1,5 +1,5 @@
 import { Activity, Box, CalendarCheck, Cpu, FileCog, Network, Siren, StickyNote, type LucideIcon } from "lucide-react";
-import { Badge, EmptyState, Loading, When } from "@kalderaio/ui";
+import { Badge, EmptyState, Loading, When } from "@openkaldera/ui";
 import type { Change, ChangeKind, ChangeSource, TwinGraph } from "../api/schemas";
 import { ConditionGlyph, conditionText, nodeLabel, reasonText, useTT, type TT } from "../shared/condition";
 

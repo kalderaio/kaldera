@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GatewayLink, GatewayReport } from "@kalderaio/sdk";
+import type { GatewayLink, GatewayReport } from "@openkaldera/sdk";
 import { linkProbes } from "./linkProbes";
 
 const NOW = Date.parse("2026-11-28T00:10:00Z");

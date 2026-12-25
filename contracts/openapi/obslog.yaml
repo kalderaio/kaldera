@@ -58,7 +58,7 @@ info:
     last two are retryable through deliveries/retry. GET /v1/reports/{id}/deliveries folds in Broadcast's
     per-recipient states.
 
-    Every resource carries its full name, such as //obslog.kaldera.io/reports/rpt-1. Routes marked x-permission
+    Every resource carries its full name, such as //obslog.openkaldera.org/reports/rpt-1. Routes marked x-permission
     need that permission on the platform. The actor of every change is the caller, read from the token.
 
     Errors are JSON: {"error": "..."}. 400 is a body that is not a JSON object; 422 a field or rule.
@@ -90,7 +90,7 @@ components:
       type: object
       required: [error]
       properties: { error: { type: string } }
-    ResourceName: { type: string, description: "A resource's full name, //obslog.kaldera.io/<collection>/<id>." }
+    ResourceName: { type: string, description: "A resource's full name, //obslog.openkaldera.org/<collection>/<id>." }
     NullableTime: { oneOf: [{ type: string, format: date-time }, { type: "null" }] }
     NullableNumber: { oneOf: [{ type: number }, { type: "null" }] }
     Direction: { type: string, enum: [N, NE, E, SE, S, SW, W, NW] }

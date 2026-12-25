@@ -1,10 +1,10 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CircleCheck, CircleX } from "lucide-react";
-import { PERMISSION_NAMES, useT } from "@kalderaio/app-sdk";
-import { useAccessLabels } from "@kalderaio/registry";
-import { checkAccess, usePlatformPermissions, type CheckResult } from "@kalderaio/sdk";
-import { Button, Card, Container, ErrorState, Field, Input, PageHeader } from "@kalderaio/ui";
+import { PERMISSION_NAMES, useT } from "@openkaldera/app-sdk";
+import { useAccessLabels } from "@openkaldera/registry";
+import { checkAccess, usePlatformPermissions, type CheckResult } from "@openkaldera/sdk";
+import { Button, Card, Container, ErrorState, Field, Input, PageHeader } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { buildResource, normalisePrincipal, validateCheck, type CheckErrors, type PickedResource } from "./model";
 import { PrincipalField, ResourcePicker } from "./pickers";

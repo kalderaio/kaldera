@@ -1,5 +1,5 @@
-import type { LiveFeed, MediaStream } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import type { LiveFeed, MediaStream } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 import { cameraName, cameraState, isStill } from "./model";
 
 export type CamKind = "live" | "still" | "clip";

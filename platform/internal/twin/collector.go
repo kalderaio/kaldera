@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Poll reads every source once and makes the twin's current state from it. A source that does not answer keeps its

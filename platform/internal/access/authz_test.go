@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 func TestRequesterOnTarget(t *testing.T) {
@@ -20,7 +20,7 @@ func TestRequesterOnTarget(t *testing.T) {
 	rec := e.call("GET", "/v1/access/targets", tok, nil)
 	var ts struct{ Targets []Target }
 	json.Unmarshal(rec.Body.Bytes(), &ts)
-	if rec.Code != 200 || len(ts.Targets) != 1 || ts.Targets[0].Name != "//access.kaldera.io/targets/platform-servers" {
+	if rec.Code != 200 || len(ts.Targets) != 1 || ts.Targets[0].Name != "//access.openkaldera.org/targets/platform-servers" {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 	other := userToken(t, "nobody@example.org", time.Now().Add(-time.Minute))
@@ -43,7 +43,7 @@ func TestRequesterOnTarget(t *testing.T) {
 		Grant struct{ ID, Name string }
 	}
 	json.Unmarshal(rec.Body.Bytes(), &out)
-	if out.Grant.Name != "//access.kaldera.io/grants/"+out.Grant.ID {
+	if out.Grant.Name != "//access.openkaldera.org/grants/"+out.Grant.ID {
 		t.Fatalf("grant name %q", out.Grant.Name)
 	}
 	// Revoking and listing are for the target's owners.
@@ -77,7 +77,7 @@ func TestRequesterOnStation(t *testing.T) {
 		if want == http.StatusCreated {
 			var out struct{ Session struct{ ID, Name string } }
 			json.Unmarshal(rec.Body.Bytes(), &out)
-			if out.Session.Name != "//access.kaldera.io/stationSessions/"+out.Session.ID {
+			if out.Session.Name != "//access.openkaldera.org/stationSessions/"+out.Session.ID {
 				t.Fatalf("session name %q", out.Session.Name)
 			}
 		}

@@ -25,7 +25,7 @@ EVENT = {
         {"sid": "FDSN:XX_ST02_00_H_H_Z", "phase": "S", "time": "2026-11-28T01:00:02.5Z"},
     ],
 }
-RESOURCE = f"//events.kaldera.io/catalogues/study/events/{EID}"
+RESOURCE = f"//events.openkaldera.org/catalogues/study/events/{EID}"
 
 
 class Iam:

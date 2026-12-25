@@ -11,10 +11,10 @@ import {
   type Project,
   type Region,
   type ShellContextValue,
-} from "@kalderaio/app-sdk";
-import { useMe, usePlatformPermissions, useSession } from "@kalderaio/sdk";
-import { Alert, AppLayout, BreadcrumbGroup, FlashbarStack, LogoMono, SideNavigation, Spinner, usePageTitleFor, useSmallScreen, useTheme, type FlashItem } from "@kalderaio/ui";
-import { format, useT } from "@kalderaio/i18n";
+} from "@openkaldera/app-sdk";
+import { useMe, usePlatformPermissions, useSession } from "@openkaldera/sdk";
+import { Alert, AppLayout, BreadcrumbGroup, FlashbarStack, LogoMono, SideNavigation, Spinner, usePageTitleFor, useSmallScreen, useTheme, type FlashItem } from "@openkaldera/ui";
+import { format, useT } from "@openkaldera/i18n";
 import { AppBoundary } from "../AppBoundary";
 import { AssistantHost, isAssistantKey } from "../assistant/AssistantHost";
 import { CommandPalette } from "../CommandPalette";

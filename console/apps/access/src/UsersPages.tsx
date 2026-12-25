@@ -1,8 +1,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { ApiError, Avatar, useApplyPreset, useAudit, useCreateIamUser, useIamGroups, useIamUsers, usePlatformPermissions, usePresets } from "@kalderaio/sdk";
-import { Badge, Button, Container, EmptyState, ErrorState, Field, inputClass, Loading, PageHeader, Pager, Select, Table, Td, Th, usePaged, When } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { ApiError, Avatar, useApplyPreset, useAudit, useCreateIamUser, useIamGroups, useIamUsers, usePlatformPermissions, usePresets } from "@openkaldera/sdk";
+import { Badge, Button, Container, EmptyState, ErrorState, Field, inputClass, Loading, PageHeader, Pager, Select, Table, Td, Th, usePaged, When } from "@openkaldera/ui";
 import { PrincipalBindings } from "./bindings";
 import { accessMessages } from "./messages";
 import { eventsFor, groupsOf } from "./model";

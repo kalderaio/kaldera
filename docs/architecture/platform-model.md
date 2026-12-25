@@ -125,14 +125,14 @@ This section defines what every resource has in common. Sections 5 and later onl
 Every resource uses the KRM envelope with AIP naming:
 
 ```yaml
-apiVersion: field.kaldera.io/v1          # <service>.kaldera.io/<version>
+apiVersion: field.openkaldera.org/v1          # <service>.openkaldera.org/<version>
 kind: Platform
 metadata:
   name: projects/volcano1/locations/id-obs1/platforms/stn01   # full relative name (AIP-122), unique, immutable
   uid: 0193a6f2-6c1e-7b4e-9a51-2f0c3d8e7a10                # UUIDv7, never reused
   displayName: Crater rim station enclosure
   labels: { volcano: "999999", flank: north, power: solar }  # for selection; not for authorization
-  annotations: { kaldera.io/notes: "rebuilt after 2023 PDC" }
+  annotations: { openkaldera.org/notes: "rebuilt after 2023 PDC" }
   classification: restricted          # public | internal | restricted (see auth.md)
   externalIds:                        # identifiers from other systems; looked up via :lookup
     wovodat: "ST-1182"
@@ -203,7 +203,7 @@ Every resource has three identifiers, each for a different reader:
 A full resource name adds the service, for use across services and in audit records:
 
 ```
-//field.kaldera.io/projects/volcano1/locations/id-obs1/platforms/stn01
+//field.openkaldera.org/projects/volcano1/locations/id-obs1/platforms/stn01
 ```
 
 FDSN codes are uppercase and short. Resource IDs are their lowercase forms, and the exact FDSN code is
@@ -232,13 +232,13 @@ Every create, update, transition and delete emits a CloudEvent:
 ```json
 {
   "specversion": "1.0",
-  "type": "io.kaldera.field.v1.installation.recorded",
-  "source": "//field.kaldera.io/projects/volcano1/locations/id-obs1",
+  "type": "org.openkaldera.field.v1.installation.recorded",
+  "source": "//field.openkaldera.org/projects/volcano1/locations/id-obs1",
   "subject": "installations/0193a6f2-...",
   "id": "0193a6f3-...",
   "time": "2026-11-27T02:10:00Z",
-  "kalderaactor": "//iam.kaldera.io/users/ani.w",
-  "dataschema": "https://schemas.kaldera.io/field/v1/installation.json",
+  "kalderaactor": "//iam.openkaldera.org/users/ani.w",
+  "dataschema": "https://schemas.openkaldera.org/field/v1/installation.json",
   "data": { }
 }
 ```
@@ -423,7 +423,7 @@ response. That is what StationXML exports and what deconvolution uses.
 **Stream** (the central declared resource):
 
 ```yaml
-apiVersion: streams.kaldera.io/v1
+apiVersion: streams.openkaldera.org/v1
 kind: Stream
 metadata:
   name: projects/volcano1/locations/id-obs1/networks/xx/stations/stn01/streams/00-hhz

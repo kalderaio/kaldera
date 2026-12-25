@@ -1,8 +1,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { Clock, HardDrive, RadioTower, RotateCcw, Waves } from "lucide-react";
-import { formatBytes, formatNumber, useT } from "@kalderaio/app-sdk";
-import type { GatewayLink, GatewayReport } from "@kalderaio/sdk";
-import { ageSeconds, Container, countStates, shortDuration, Sparkline, StatTile, StatusBadge, StatusGlyph, Table, Td, Th } from "@kalderaio/ui";
+import { formatBytes, formatNumber, useT } from "@openkaldera/app-sdk";
+import type { GatewayLink, GatewayReport } from "@openkaldera/sdk";
+import { ageSeconds, Container, countStates, shortDuration, Sparkline, StatTile, StatusBadge, StatusGlyph, Table, Td, Th } from "@openkaldera/ui";
 import { gatewaysMessages } from "../messages";
 import { appendLinkSample, lossPercent, pendingRecovery, probeState, SEEDLINK, sortLinks, sourceState, streamStates, type LinkSample, type Poll, type SourceStatus } from "../model";
 import { GatewayTopology, RateSparklines, sourceKindName } from "../shared";

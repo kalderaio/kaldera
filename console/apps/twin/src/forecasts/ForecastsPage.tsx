@@ -5,8 +5,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { CalendarClock, CheckCircle2, ClipboardList, EyeOff } from "lucide-react";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Card, CardHeader, EmptyState, ErrorState, Loading, SegmentedControl, StatTile } from "@kalderaio/ui";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { Card, CardHeader, EmptyState, ErrorState, Loading, SegmentedControl, StatTile } from "@openkaldera/ui";
 import { useForecasts, useGraph, usePredictions } from "../api/client";
 import type { Prediction, PredictionState } from "../api/schemas";
 import { nodeLabel, useTT } from "../shared/condition";

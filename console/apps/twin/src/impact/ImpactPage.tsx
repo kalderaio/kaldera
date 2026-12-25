@@ -5,9 +5,9 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Activity, Map as MapIcon, Plus, RadioTower, Save, X, Zap } from "lucide-react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Loading, Select, shortList, StatTile, Table, Td, Th, Toggle } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorState, Loading, Select, shortList, StatTile, Table, Td, Th, Toggle } from "@openkaldera/ui";
 import { useGraph, useImpact, useSnapshot } from "../api/client";
 import type { Condition, Impact, TwinGraph } from "../api/schemas";
 import type { Effect } from "../model/impact";

@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { Thermometer } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { thermalMessages } from "./messages";
 import "./thermal.css";
 

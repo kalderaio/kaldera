@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ChevronLeft, ChevronRight, MonitorPlay } from "lucide-react";
-import { useMediaStreams, type MediaStream } from "@kalderaio/sdk";
-import { ageText, buttonClass, Container, EmptyState, ErrorState, IconButton, inputClass, Loading, PageHeader, StatTile, StatusBadge, useNow } from "@kalderaio/ui";
+import { useMediaStreams, type MediaStream } from "@openkaldera/sdk";
+import { ageText, buttonClass, Container, EmptyState, ErrorState, IconButton, inputClass, Loading, PageHeader, StatTile, StatusBadge, useNow } from "@openkaldera/ui";
 import { ageOf, cameraName, cameraState, dayWindow, isStill, localDay } from "../model";
 import { liveHref } from "../links";
 import { FrameGrid } from "../shared/FrameGrid";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ErrorState, Loading, Select, Table, Td, Th, useNow } from "@kalderaio/ui";
+import { ErrorState, Loading, Select, Table, Td, Th, useNow } from "@openkaldera/ui";
 import { useHotspots, useImports, useVolcanoes, useVrp } from "../api/client";
 import type { Hotspot } from "../api/schemas";
 import { ThermalPage, useThermalPermissions, useTT, useVolcano } from "../shared/frame";

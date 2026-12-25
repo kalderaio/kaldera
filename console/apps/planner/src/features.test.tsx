@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ReactNode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { setToken } from "@kalderaio/sdk";
-import { MaintenancePanel } from "@kalderaio/registry";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { setToken } from "@openkaldera/sdk";
+import { MaintenancePanel } from "@openkaldera/registry";
 import { PlanPage } from "./plans/PlanPage";
 import { SchedulePage } from "./maintenance/SchedulePage";
 import { TodayPage } from "./today/TodayPage";

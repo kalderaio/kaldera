@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, Crosshair, Percent, Ruler, Save, Sigma } from "lucide-react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
-import { resourceName, usePermissions } from "@kalderaio/sdk";
-import { Button, Card, CardHeader, ErrorState, Loading, StatTile, Table, Td, Th } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { resourceName, usePermissions } from "@openkaldera/sdk";
+import { Button, Card, CardHeader, ErrorState, Loading, StatTile, Table, Td, Th } from "@openkaldera/ui";
 import { useForward, useScene, useVolcanoes, type ForwardResult } from "./api";
 import { PlanView } from "./PlanView";
 import { RunDialog, RunsCard } from "./Runs";

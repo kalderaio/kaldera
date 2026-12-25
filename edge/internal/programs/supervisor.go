@@ -23,10 +23,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/internal/update"
-	"github.com/kalderaio/kaldera/shared/durable"
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/internal/update"
+	"github.com/openkaldera/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 const (

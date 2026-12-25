@@ -1,7 +1,7 @@
 import { Link, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Languages } from "lucide-react";
-import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { Alert, PageHeader } from "@kalderaio/ui";
+import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { Alert, PageHeader } from "@openkaldera/ui";
 import type { Guide } from "../content/library";
 import { useBase, useDeveloper } from "../content/useContent";
 import { headings } from "../markdown/parse";

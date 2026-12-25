@@ -1,4 +1,4 @@
-import { format, formatNumber } from "@kalderaio/i18n";
+import { format, formatNumber } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 
 /** Polyline segments over values; null breaks the line. */

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Layers } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { usePlatformPermissions, usePresets } from "@kalderaio/sdk";
-import { Button, Card, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { usePlatformPermissions, usePresets } from "@openkaldera/sdk";
+import { Button, Card, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { ApplyPresetDialog, PresetBindings } from "./bindings";
 import { accessMessages } from "./messages";
 

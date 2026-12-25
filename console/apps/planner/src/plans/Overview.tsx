@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Container } from "@kalderaio/ui";
+import { Container } from "@openkaldera/ui";
 import type { Plan } from "../api/schemas";
 import { Avatar } from "../shared/bits";
 import { fmt, usePT } from "../shared/text";

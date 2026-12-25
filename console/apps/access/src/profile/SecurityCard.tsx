@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
 import {
   ErrorLine,
   MethodArt,
@@ -21,8 +21,8 @@ import {
   type MyMfa,
   type Passkey,
   type TotpOptions,
-} from "@kalderaio/sdk";
-import { Badge, Button, ConfirmDialog, Container, ErrorState, Flashbar, formatRelative, Loading, Table, Td, Th } from "@kalderaio/ui";
+} from "@openkaldera/sdk";
+import { Badge, Button, ConfirmDialog, Container, ErrorState, Flashbar, formatRelative, Loading, Table, Td, Th } from "@openkaldera/ui";
 
 const date = (iso: string) => formatDateTime(iso, { dateStyle: "medium" });
 

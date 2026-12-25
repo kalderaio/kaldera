@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
-import { Button, Container, IconButton, Input } from "@kalderaio/ui";
+import { Button, Container, IconButton, Input } from "@openkaldera/ui";
 import { usePatchTask } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { checklistProgress } from "../../model/tasks";

@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kalderaio/kaldera/platform/internal/broadcast"
+	"github.com/openkaldera/kaldera/platform/internal/broadcast"
 )
 
 // Person is what tells people apart. A bundle names a person by their email when they have one, else by their

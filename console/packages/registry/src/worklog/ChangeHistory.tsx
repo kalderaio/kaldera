@@ -1,5 +1,5 @@
-import { format, useT } from "@kalderaio/i18n";
-import { Badge, Container, EmptyState, Pager, Table, Td, Th, usePaged, When } from "@kalderaio/ui";
+import { format, useT } from "@openkaldera/i18n";
+import { Badge, Container, EmptyState, Pager, Table, Td, Th, usePaged, When } from "@openkaldera/ui";
 import { registryMessages } from "../messages";
 import type { NetworkDocument } from "../schema";
 import { changeHistory } from "./model";

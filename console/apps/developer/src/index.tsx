@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { CodeXml } from "lucide-react";
-import { defineApp, defineMessages, type AppNavItem } from "@kalderaio/app-sdk";
+import { defineApp, defineMessages, type AppNavItem } from "@openkaldera/app-sdk";
 import guideNav from "virtual:developer-nav";
 import { messages as ownMessages } from "./messages";
 

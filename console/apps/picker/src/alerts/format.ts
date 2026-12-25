@@ -1,6 +1,6 @@
 /** How alerts read: severity styles, a rule's value in its unit, and its window. */
 import { AlertTriangle, Info, OctagonAlert } from "lucide-react";
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import { formatEnergy, formatMagnitude } from "../shared/util";
 
 export type Severity = "critical" | "warning" | "info";

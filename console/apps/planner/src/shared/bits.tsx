@@ -3,8 +3,8 @@ import {
   ArrowDown, ArrowUp, ChevronsUp, ClipboardCheck, Circle, CircleCheck, CircleDot, CircleSlash, Compass, Database, FileText, Hammer, HardHat, ListTodo, Minus, Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { initialsOf } from "@kalderaio/sdk";
-import type { Tone } from "@kalderaio/ui";
+import { initialsOf } from "@openkaldera/sdk";
+import type { Tone } from "@openkaldera/ui";
 import type { Priority, TaskKind, TaskStatus } from "../model/domain";
 import { usePT } from "./text";
 import { usePeople } from "./usePlanner";

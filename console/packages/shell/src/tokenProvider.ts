@@ -1,6 +1,6 @@
 import { tokenGrantSchema } from "./tokenSchema";
-import { ApiError, apiFetch } from "@kalderaio/sdk";
-import type { TokenProvider } from "@kalderaio/app-sdk";
+import { ApiError, apiFetch } from "@openkaldera/sdk";
+import type { TokenProvider } from "@openkaldera/app-sdk";
 
 /** IAM refused the exchange: the person may not open the app, or the app is disabled. */
 export class AppTokenRefused extends Error {

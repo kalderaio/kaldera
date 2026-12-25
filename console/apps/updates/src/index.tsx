@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { PackageCheck } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { updatesMessages } from "./messages";
 
 const RolloutsPage = lazy(() => import("./rollouts/RolloutsPage").then((m) => ({ default: m.RolloutsPage })));

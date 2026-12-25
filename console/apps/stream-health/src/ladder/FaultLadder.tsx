@@ -1,8 +1,8 @@
 /** Every layer bottom up, one compact rung each; a rung is a toggle that narrows the open incidents to its layer. */
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
-import type { HealthReport } from "@kalderaio/sdk";
-import { Container, StatusGlyph } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import type { HealthReport } from "@openkaldera/sdk";
+import { Container, StatusGlyph } from "@openkaldera/ui";
 import { groupIncidents } from "../incidents/group";
 import { streamHealthMessages } from "../messages";
 import { ladder } from "../model";

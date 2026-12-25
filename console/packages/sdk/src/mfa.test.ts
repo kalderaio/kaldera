@@ -4,7 +4,7 @@ import { enrolResultSchema, mfaChallengeSchema, mfaVerify, myMfaSchema, totpDigi
 import { mfaErrorText } from "./MfaParts";
 import { loginResponseSchema } from "./schemas";
 import { PasskeyCancelled } from "./webauthn";
-import { setLocale } from "@kalderaio/i18n";
+import { setLocale } from "@openkaldera/i18n";
 
 const grant = { token: "t", expires_at: "2026-12-20T10:00:00Z", subject: "ana@obs", principal: "user:ana@obs" };
 

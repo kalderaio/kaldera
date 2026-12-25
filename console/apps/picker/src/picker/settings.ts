@@ -1,7 +1,7 @@
 /** The picker's remembered choices and the window last looked at (localStorage), and the channels they select. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { shortLabel, type StreamInfo } from "@kalderaio/sdk";
-import type { PickWindow, SeismoTrack } from "@kalderaio/wavecharts";
+import { shortLabel, type StreamInfo } from "@openkaldera/sdk";
+import type { PickWindow, SeismoTrack } from "@openkaldera/wavecharts";
 import { defaultTracks, loadSettings, saveSettings, seismicChannels, type PickerSettings } from "../shared/util";
 
 export function usePickerSettings() {

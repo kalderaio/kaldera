@@ -1,5 +1,5 @@
 /** Pieces of the moment tensor view: the signed decomposition bars and the observed vs synthetic waveforms. */
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import type { Fit } from "../../api";
 
 /** ISO and CLVD from −1 to 1 around zero, DC from 0 to 1; |ISO| + |CLVD| + DC = 1. */

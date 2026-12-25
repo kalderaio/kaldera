@@ -1,5 +1,5 @@
 import type { Waveforms } from "../api/schemas";
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import { short, useST, useWidth } from "../shared/frame";
 
 const STACK = 40;

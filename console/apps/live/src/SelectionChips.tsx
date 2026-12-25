@@ -1,8 +1,8 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { shortLabel, type Channel } from "@kalderaio/sdk";
-import { Button } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { shortLabel, type Channel } from "@openkaldera/sdk";
+import { Button } from "@openkaldera/ui";
 import { liveMessages } from "./messages";
 
 const VISIBLE = 16;

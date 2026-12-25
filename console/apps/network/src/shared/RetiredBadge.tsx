@@ -1,7 +1,7 @@
-import { useT } from "@kalderaio/app-sdk";
-import { formatDateTime } from "@kalderaio/i18n";
-import { Badge } from "@kalderaio/ui";
-import type { Site } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { formatDateTime } from "@openkaldera/i18n";
+import { Badge } from "@openkaldera/ui";
+import type { Site } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 
 /** "Retired" with the date and reason as a tooltip. */

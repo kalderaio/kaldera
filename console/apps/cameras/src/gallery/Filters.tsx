@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
-import type { MediaStream } from "@kalderaio/sdk";
-import { Checkbox, inputClass, SegmentedControl } from "@kalderaio/ui";
+import type { MediaStream } from "@openkaldera/sdk";
+import { Checkbox, inputClass, SegmentedControl } from "@openkaldera/ui";
 import { cameraName, fromLocalInput, PRESETS, toLocalInput } from "../model";
 import { useCamerasT } from "../text";
 import { KINDS, toggleCam, type GalleryQuery, type KindFilter } from "./query";

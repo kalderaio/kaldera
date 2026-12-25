@@ -1,8 +1,8 @@
 /** Every stream, the stopped and late first, with its newest data, where it stops, why, and its quality flags. */
 import { useState } from "react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import type { HealthReport, QcReport } from "@kalderaio/sdk";
-import { ageSeconds, Button, Container, type Freshness, ListFilter, Pager, shortDuration, StatusBadge, Table, Td, textMatches, Th, usePaged } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import type { HealthReport, QcReport } from "@openkaldera/sdk";
+import { ageSeconds, Button, Container, type Freshness, ListFilter, Pager, shortDuration, StatusBadge, Table, Td, textMatches, Th, usePaged } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { streamFlags, streamStatus } from "../model";
 import { FlagList } from "../shared/flags";

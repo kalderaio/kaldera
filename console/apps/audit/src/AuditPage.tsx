@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { auditMessages } from "./messages";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
-import { useAuditPage, useDebounced, usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, BarList, Container, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, Loading, PageHeader, Pager, Status, Table, Tabs, tabId, tally, Td, Th, When } from "@kalderaio/ui";
-import { useNetwork } from "@kalderaio/registry";
-import { siteLabel, useChangesPage, verifyChain } from "@kalderaio/registry";
+import { useAuditPage, useDebounced, usePlatformPermissions } from "@openkaldera/sdk";
+import { Badge, BarList, Container, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, Loading, PageHeader, Pager, Status, Table, Tabs, tabId, tally, Td, Th, When } from "@openkaldera/ui";
+import { useNetwork } from "@openkaldera/registry";
+import { siteLabel, useChangesPage, verifyChain } from "@openkaldera/registry";
 import { useQuery } from "@tanstack/react-query";
 
 type Tab = "changes" | "access";

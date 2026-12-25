@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { CalendarClock, Plus, Trash2, Users } from "lucide-react";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
 import {
   ApiError,
   Avatar,
@@ -17,7 +17,7 @@ import {
   useUpdateGroup,
   type Group,
   type GroupMember,
-} from "@kalderaio/sdk";
+} from "@openkaldera/sdk";
 import {
   Badge,
   Button,
@@ -37,8 +37,8 @@ import {
   Td,
   Textarea,
   Th,
-} from "@kalderaio/ui";
-import { WhoHasAccess } from "@kalderaio/registry";
+} from "@openkaldera/ui";
+import { WhoHasAccess } from "@openkaldera/registry";
 import { PrincipalBindings } from "./bindings";
 import { accessMessages } from "./messages";
 import { dateValue, endOfDay, expiringMembers, groupIdFrom } from "./model";

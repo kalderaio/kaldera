@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/kafkastats"
+	"github.com/openkaldera/kaldera/platform/internal/kafkastats"
 )
 
 func secs(s float64) *float64 { return &s }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type RefObject } from "react";
-import { useLiveFeeds, useMediaStreams } from "@kalderaio/sdk";
-import { useNetwork } from "@kalderaio/registry";
+import { useLiveFeeds, useMediaStreams } from "@openkaldera/sdk";
+import { useNetwork } from "@openkaldera/registry";
 import { camerasOf } from "../cams";
 
 /** Live feeds and recorded streams as one list; either service may be missing, the other still shows. */

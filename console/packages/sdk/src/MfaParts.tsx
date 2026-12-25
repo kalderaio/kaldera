@@ -2,8 +2,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Download } from "lucide-react";
 import qrcode from "qrcode-generator";
-import { format, useT } from "@kalderaio/i18n";
-import { Button, Checkbox, CopyButton, Field, inputClass } from "@kalderaio/ui";
+import { format, useT } from "@openkaldera/i18n";
+import { Button, Checkbox, CopyButton, Field, inputClass } from "@openkaldera/ui";
 import { ApiError } from "./api";
 import { totpDigits, type TotpOptions, type VerifyInput } from "./mfa";
 import { mfaMessages } from "./mfaMessages";

@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { KeyRound, Network, Timer, UserRound } from "lucide-react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
 import {
   ApiError,
   checkPublicKey,
@@ -20,7 +20,7 @@ import {
   type StationRow,
   type StationSession,
   type StationSessionResult,
-} from "@kalderaio/sdk";
+} from "@openkaldera/sdk";
 import {
   Alert,
   Button,
@@ -38,7 +38,7 @@ import {
   Textarea,
   useNow,
   type Tone,
-} from "@kalderaio/ui";
+} from "@openkaldera/ui";
 import { countdown, REMOTE_DURATIONS, remoteLive, type RemoteLive } from "./model";
 import { stationsMessages } from "./messages";
 

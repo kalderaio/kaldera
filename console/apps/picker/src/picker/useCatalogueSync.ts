@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { EventSpan, Helicorder, PhasePick, PickWindow, Polarity, Seismogram, SeismoTrack } from "@kalderaio/wavecharts";
+import type { EventSpan, Helicorder, PhasePick, PickWindow, Polarity, Seismogram, SeismoTrack } from "@openkaldera/wavecharts";
 import { fetchEvent, typeInfo, useEvents, useEventStream, type CatalogEvent, type EventType, type Volcano } from "../api";
 import type { PickerSettings } from "../shared/util";
 import { paddedWindow } from "./deepLink";

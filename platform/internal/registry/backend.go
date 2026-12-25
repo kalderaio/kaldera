@@ -14,11 +14,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/migrate"
-	"github.com/kalderaio/kaldera/platform/internal/objectstore"
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/migrate"
+	"github.com/openkaldera/kaldera/platform/internal/objectstore"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 // errConflict means another writer committed first; the change is retried on the newer document.

@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 // Tools is the tool layer: it calls each allowlisted route on the service that owns it with the person's delegated

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Checkbox, Field, Input, MultiSelect, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Checkbox, Field, Input, MultiSelect, Select, Textarea } from "@openkaldera/ui";
 import { useCreateEvent, usePatchEvent } from "../api/client";
 import { EVENT_KINDS, type DeformationEvent, type EventKind } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

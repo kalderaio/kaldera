@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2, UserPlus } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Badge, Button, ConfirmDialog, DataTable, Dialog, FormField, IconButton, Input, Select, Textarea, Toggle, type Column } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Badge, Button, ConfirmDialog, DataTable, Dialog, FormField, IconButton, Input, Select, Textarea, Toggle, type Column } from "@openkaldera/ui";
 import { useDeleteRecipient, useRecipients, useSaveRecipient } from "../api/hooks";
 import { createBroadcastContact, useBroadcastContacts, type BroadcastContact } from "../api/platform";
 import { RECIPIENT_KINDS, type Recipient, type RecipientInput } from "../api/schemas";

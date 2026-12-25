@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { formatDateTime, formatNumber } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
 import type { CameraDetection, Roi } from "./api";
 import { domeMessages } from "./messages";
 import { useWidth } from "./useWidth";

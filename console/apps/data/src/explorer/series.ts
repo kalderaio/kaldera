@@ -1,5 +1,5 @@
-import type { Observation } from "@kalderaio/sdk";
-import type { ChartSeries } from "@kalderaio/ui";
+import type { Observation } from "@openkaldera/sdk";
+import type { ChartSeries } from "@openkaldera/ui";
 
 /**
  * Observations to the chart's columnar form. A jump of more than five median sample intervals is a gap, drawn as

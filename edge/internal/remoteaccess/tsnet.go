@@ -13,7 +13,7 @@ import (
 	"tailscale.com/logtail"
 	"tailscale.com/tsnet"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 var noUploads sync.Once

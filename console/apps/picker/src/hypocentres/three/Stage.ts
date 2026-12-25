@@ -36,7 +36,7 @@ import {
   type Object3D,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { CAPTURE_EVENT } from "@kalderaio/ui";
+import { CAPTURE_EVENT } from "@openkaldera/ui";
 import { niceStep, ticks } from "../geometry";
 import { acrossSlice, cellIndices, contours, ellipsoidBasis, ellipsoidOf, groundProfile, heightRange, hillshade, nearestMark, ramp, RELIEF, sliceEnds, toWorld, type Grid, type Rgb, type Slice, type Uncertain } from "./maths";
 

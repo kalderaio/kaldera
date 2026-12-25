@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import { AlertTriangle, CheckCircle2, Info, Loader2, X, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "./messages";
 
 export type AlertType = "success" | "error" | "warning" | "info";

@@ -1,6 +1,6 @@
-import { formatNumber } from "@kalderaio/i18n";
-import type { StreamTopic } from "@kalderaio/sdk";
-import { Container, Sparkline, StatusBadge, Table, Td, Th } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/i18n";
+import type { StreamTopic } from "@openkaldera/sdk";
+import { Container, Sparkline, StatusBadge, Table, Td, Th } from "@openkaldera/ui";
 import { topicState } from "./model";
 import { useStreamText } from "./text";
 import type { Selection } from "./selection";

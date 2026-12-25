@@ -1,4 +1,4 @@
-import type { TrackedIncident } from "@kalderaio/sdk";
+import type { TrackedIncident } from "@openkaldera/sdk";
 import type { FeedItem, Texts } from "../types";
 
 /** Low layers are diagnosed on the stream health page; services and applications on the services page. */

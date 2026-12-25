@@ -1,7 +1,7 @@
 import { useMemo, type MouseEvent } from "react";
 import clsx from "clsx";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { EmptyState, ErrorState, Loading, useNow } from "@kalderaio/ui";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { EmptyState, ErrorState, Loading, useNow } from "@openkaldera/ui";
 import { typeInfo, useEvents, type CatalogEvent } from "../../../api";
 import { TypePill } from "../../../events/pills";
 import { pickerMessages } from "../../../messages";

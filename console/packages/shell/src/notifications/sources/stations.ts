@@ -1,4 +1,4 @@
-import { BACKLOG_ATTENTION_BYTES, formatBytes, type StationRow } from "@kalderaio/sdk";
+import { BACKLOG_ATTENTION_BYTES, formatBytes, type StationRow } from "@openkaldera/sdk";
 import type { FeedItem, Texts } from "../types";
 
 /** Offline stations (warning) and stations with a large upload backlog (information). */

@@ -1,10 +1,10 @@
 /** General settings. Administrators edit; everyone else reads. */
 import clsx from "clsx";
 import { Check } from "lucide-react";
-import { formatDateTime, useT } from "@kalderaio/app-sdk";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { apiErrorText } from "@kalderaio/sdk";
-import { Button, Card, ConfirmDialog, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { apiErrorText } from "@openkaldera/sdk";
+import { Button, Card, ConfirmDialog, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { settingsMessages } from "../messages";
 import { ReadOnlyNote } from "../shared/ReadOnlyNote";
 import { DefaultsSection } from "./sections/DefaultsSection";

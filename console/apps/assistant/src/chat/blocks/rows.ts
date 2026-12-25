@@ -1,4 +1,4 @@
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
 import type { ChartBlock, Column } from "../../contract_gen";
 
 export type Row = Record<string, unknown>;

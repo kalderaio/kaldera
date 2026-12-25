@@ -9,7 +9,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 type Store interface {

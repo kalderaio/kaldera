@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { setToken } from "@kalderaio/sdk";
+import { setToken } from "@openkaldera/sdk";
 import { acknowledgeAlert } from "./alerts";
 
 const acknowledged = {
   id: "al-1",
-  name: "//events.kaldera.io/alerts/al-1",
+  name: "//events.openkaldera.org/alerts/al-1",
   volcano: "volcano1",
   rule_id: "vt-swarm",
   display_name: "VT swarm",

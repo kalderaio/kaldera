@@ -5,8 +5,8 @@
  */
 import { Link } from "react-router";
 import { ArrowUpRight, Flame, Satellite } from "lucide-react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
-import { Badge, Card, CardHeader } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { Badge, Card, CardHeader } from "@openkaldera/ui";
 import type { ThermalState } from "./api";
 import { partText } from "./words";
 import { useTT } from "../shared/condition";

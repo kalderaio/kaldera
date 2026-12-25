@@ -28,7 +28,7 @@ RUN=$(date +%s)
 ALICE_EMAIL="alice-$RUN@kaldera.local"
 ALICE_PW="alice-long-password-42"
 GROUP="smoke-$RUN"
-STATION() { echo "//registry.kaldera.io/volcanoes/volcano1/stations/$1"; }
+STATION() { echo "//registry.openkaldera.org/volcanoes/volcano1/stations/$1"; }
 PASS=0
 FAILS=0
 pass() { PASS=$((PASS + 1)); echo "PASS  $*"; }
@@ -166,7 +166,7 @@ check "$([[ $code == 200 && -n $ALICE ]] && echo 1)" "alice signs in (HTTP $code
 call POST "$IAM/v1/users" "$ALICE" "{\"email\":\"mallory-$RUN@kaldera.local\",\"password\":\"long-enough-password-2\"}"
 check "$([[ $code == 403 ]] && echo 1)" "alice cannot create users (HTTP $code)"
 
-call PUT "$IAM/v1/bindings" "$ALICE" "{\"bindings\":[{\"resource\":\"//iam.kaldera.io/platform\",\"role\":\"admin\",\"principal\":\"user:$ALICE_EMAIL\"}]}"
+call PUT "$IAM/v1/bindings" "$ALICE" "{\"bindings\":[{\"resource\":\"//iam.openkaldera.org/platform\",\"role\":\"admin\",\"principal\":\"user:$ALICE_EMAIL\"}]}"
 check "$([[ $code == 403 ]] && echo 1)" "alice cannot grant herself admin (HTTP $code)"
 
 call PUT "$IAM/v1/bindings" "$ALICE" "{\"bindings\":[{\"resource\":\"$(STATION ST02)\",\"role\":\"viewer\",\"principal\":\"user:$ALICE_EMAIL\"}]}"
@@ -230,8 +230,8 @@ check "$([[ $code == 403 ]] && echo 1)" "alice cannot mint device tokens (HTTP $
 echo "== token exchange (console apps)"
 call POST "$IAM/v1/tokens:exchange" "$ALICE" '{"audience":"stations","ttl_seconds":300}'
 check "$([[ $code == 403 ]] && echo 1)" "alice may not open the stations app before it is granted (HTTP $code)"
-call PUT "$IAM/v1/bindings" "$ADMIN" "{\"bindings\":[{\"resource\":\"//iam.kaldera.io/apps/stations\",\"role\":\"app_user\",\"principal\":\"user:$ALICE_EMAIL\"},
-  {\"resource\":\"//iam.kaldera.io/apps/help\",\"role\":\"app_user\",\"principal\":\"user:$ALICE_EMAIL\"}]}"
+call PUT "$IAM/v1/bindings" "$ADMIN" "{\"bindings\":[{\"resource\":\"//iam.openkaldera.org/apps/stations\",\"role\":\"app_user\",\"principal\":\"user:$ALICE_EMAIL\"},
+  {\"resource\":\"//iam.openkaldera.org/apps/help\",\"role\":\"app_user\",\"principal\":\"user:$ALICE_EMAIL\"}]}"
 check "$([[ $code == 200 ]] && echo 1)" "admin lets alice open the stations and help apps (HTTP $code)"
 call POST "$IAM/v1/tokens:exchange" "$ALICE" '{"audience":"stations","ttl_seconds":300}'
 APP=$(field token)

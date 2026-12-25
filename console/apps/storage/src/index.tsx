@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { HardDrive } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { storageMessages } from "./messages";
 
 const Storage = lazy(() => import("./Storage").then((m) => ({ default: m.Storage })));

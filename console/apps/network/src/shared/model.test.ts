@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NetworkDocument, Site } from "@kalderaio/registry";
+import type { NetworkDocument, Site } from "@openkaldera/registry";
 import type { LinkProbe } from "../linkProbes";
 import { busyEquipment, carriedBy, historyOf, linkRows, linksState, placeRows, stationRows, type ProbeMap, type StatusMap } from "./model";
 

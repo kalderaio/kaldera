@@ -1,5 +1,5 @@
 /** The open event's moment tensors in the side panel: the same view as the event page, narrow. */
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { pickerMessages } from "../../../messages";
 import { MomentTensorView } from "../../../events/momentTensor/MomentTensorView";
 import type { DockContext } from "../context";

@@ -3,7 +3,7 @@
  * pointer never re-renders React.
  */
 import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from "react";
-import type { Seismogram, SeismoMode, SeismoTrack } from "@kalderaio/wavecharts";
+import type { Seismogram, SeismoMode, SeismoTrack } from "@openkaldera/wavecharts";
 import type { PickerSettings } from "../shared/util";
 import type { DraftState } from "./useDraft";
 

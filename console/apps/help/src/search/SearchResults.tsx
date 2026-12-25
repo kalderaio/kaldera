@@ -1,7 +1,7 @@
 /** Search hits: kind, title and a snippet around the match; each opens its page. */
 import { Link } from "react-router";
 import { BookOpen, ClipboardList, HelpCircle, Spline, Type, type LucideIcon } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { helpMessages } from "../messages";
 import type { EntryKind, Hit } from "./index";
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
-import { ConfirmDialog, Field, Textarea } from "@kalderaio/ui";
+import { ConfirmDialog, Field, Textarea } from "@openkaldera/ui";
 import { useRegistryWrite } from "../api";
 
 /** Asks for a reason, then runs a delete. The registry refuses a delete without one; the change log keeps it. */

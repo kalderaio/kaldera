@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
 // Token exchange: a signed-in user trades their token for a short-lived one for a first-party app or an enabled

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 // Client calls the platform's services the way the console does: BASE/api/<service>/v1/..., with a person's token.

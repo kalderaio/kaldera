@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AtSign, Clock } from "lucide-react";
-import { Button, Container, ErrorState, FormField, Input, Select, Tabs, Textarea } from "@kalderaio/ui";
+import { Button, Container, ErrorState, FormField, Input, Select, Tabs, Textarea } from "@openkaldera/ui";
 import { useComment, useLogTime } from "../../api/client";
 import type { Activity, Task } from "../../api/schemas";
 import { handleOf, splitMentions } from "../../model/mentions";

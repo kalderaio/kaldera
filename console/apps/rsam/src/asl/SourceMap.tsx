@@ -2,7 +2,7 @@
  * The volcano map: the source track coloured by time and sized by amplitude, each window's uncertainty ellipse, the
  * search grid, the ASL stations, the lahar rivers' channels and the observation posts.
  */
-import { GeoMap, type MapPoint } from "@kalderaio/ui";
+import { GeoMap, type MapPoint } from "@openkaldera/ui";
 import type { Grid, Location, Post, River } from "./api";
 import { lineSwatch, Legend, rampSwatch } from "./charts";
 import { useAT } from "./messages";

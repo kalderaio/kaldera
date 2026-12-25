@@ -54,7 +54,7 @@ info:
     from the data API. An observation cited by a submitted or sent notice cannot be deleted (409); a draft's citation
     goes with it.
 
-    Every resource carries its full name, such as //aviation.kaldera.io/notices/vona-1. Routes marked x-permission
+    Every resource carries its full name, such as //aviation.openkaldera.org/notices/vona-1. Routes marked x-permission
     need that permission on the platform. The actor of every change is the caller, read from the token.
 
     Errors are JSON: {"error": "..."}. 400 is a body that is not a JSON object; 422 a field or rule.
@@ -81,7 +81,7 @@ components:
       properties: { error: { type: string } }
     ResourceName:
       type: string
-      description: A resource's full name, //aviation.kaldera.io/<collection>/<id>.
+      description: A resource's full name, //aviation.openkaldera.org/<collection>/<id>.
     NullableTime: { oneOf: [{ type: string, format: date-time }, { type: "null" }] }
     NullableNumber: { oneOf: [{ type: number }, { type: "null" }] }
     NullableString: { oneOf: [{ type: string }, { type: "null" }] }

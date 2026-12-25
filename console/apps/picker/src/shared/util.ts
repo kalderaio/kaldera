@@ -1,7 +1,7 @@
 /** Formatting and settings shared by the picker's pages. */
-import { formatNumber } from "@kalderaio/app-sdk";
-import { toChannel, type Channel, type StreamInfo } from "@kalderaio/sdk";
-import { formatInstant } from "@kalderaio/wavecharts";
+import { formatNumber } from "@openkaldera/app-sdk";
+import { toChannel, type Channel, type StreamInfo } from "@openkaldera/sdk";
+import { formatInstant } from "@openkaldera/wavecharts";
 
 /** Energy in joules with an SI prefix: "3.2 MJ". Observatories report MJ; 10¹² erg = 0.1 MJ. */
 export function formatEnergy(j: number | null | undefined): string {

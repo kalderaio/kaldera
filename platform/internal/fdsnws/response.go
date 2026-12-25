@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 // ChannelResponse is the body of GET /v1/response: one stream epoch's orientation, position and instrument

@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/driver"
-	"github.com/kalderaio/kaldera/edge/internal/buffer"
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/driver"
+	"github.com/openkaldera/kaldera/edge/internal/buffer"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 const sequencesFile = "sequences.json"

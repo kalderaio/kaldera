@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import { ApiError } from "@kalderaio/sdk";
+import { ApiError } from "@openkaldera/sdk";
 import type { Block, BlockDataNow, BlockRows, PageContext } from "./contract_gen";
 import { cancelTurn, createConversation, keys, type Detail } from "./api";
 import { streamTurn, type TurnEvent, type TurnImage } from "./stream";

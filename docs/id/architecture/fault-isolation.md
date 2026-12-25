@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/fault-isolation.md version 439b16d17997 -->
+<!-- Translated from ../../architecture/fault-isolation.md version 0fbf54ea1931 -->
 
 # Lapisan, kontrak, dan isolasi gangguan
 
@@ -104,7 +104,7 @@ status:
     - type: Flowing
       status: "False"
       reason: UpstreamUnavailable
-      cause: //telemetry-net.kaldera.io/projects/observatory-ops/locations/id-obs1/links/rpt-delta-stn01
+      cause: //telemetry-net.openkaldera.org/projects/observatory-ops/locations/id-obs1/links/rpt-delta-stn01
       layer: connectivity
       since: 2026-11-27T04:10:00Z
 ```
@@ -214,7 +214,7 @@ Aplikasi adalah tenant platform, persis seperti produk SaaS adalah tenant cloud 
   aliran itu, bukan gagal dengan sendirinya:
 
   ```yaml
-  apiVersion: services.kaldera.io/v1
+  apiVersion: services.openkaldera.org/v1
   kind: Application
   metadata: { name: projects/observatory-ops/locations/id-obs1/applications/rsam }
   spec:

@@ -1,5 +1,5 @@
 import { Footprints, StickyNote, Wrench } from "lucide-react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
 import type { WorkKind, WorkRecord } from "./model";
 

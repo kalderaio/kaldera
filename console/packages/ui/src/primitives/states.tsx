@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";

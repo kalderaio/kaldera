@@ -4,7 +4,7 @@ package kaldera.v1;
 
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/kalderaio/kaldera/contracts/go/gen/kaldera/v1;kalderav1";
+option go_package = "github.com/openkaldera/kaldera/contracts/go/gen/kaldera/v1;kalderav1";
 
 // Heartbeat is sent by an agent so the platform can see link state and
 // backlog (POST /v1/stations/{id}/heartbeat). Mirrors wire.Heartbeat.

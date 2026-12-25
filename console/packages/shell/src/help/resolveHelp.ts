@@ -1,4 +1,4 @@
-import { appText, type AppRoute, type ResolvedAppHelp } from "@kalderaio/app-sdk";
+import { appText, type AppRoute, type ResolvedAppHelp } from "@openkaldera/app-sdk";
 import type { AppRegistry, RegisteredApp } from "../registry";
 
 /** Every first-party app's help, texts resolved in the current language (for the help centre app). */

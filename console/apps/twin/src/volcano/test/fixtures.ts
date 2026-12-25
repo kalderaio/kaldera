@@ -19,7 +19,7 @@ export function volcanoData(now = Date.now()) {
   if (d.state.thermal.status !== "ok") Object.assign(d.state, { thermal: thermalPart(d.state.times, now) });
   const run = {
     id: "fr-1",
-    name: "//twin.kaldera.io/forwardRuns/fr-1",
+    name: "//twin.openkaldera.org/forwardRuns/fr-1",
     volcano: "volcano1",
     title: "Preferred source, checked",
     notes: "Same as the fitted model.",
@@ -79,7 +79,7 @@ export function twinVolcanoApi(url: string, init?: RequestInit, data = volcanoDa
   if (rest === "/runs" && method === "GET") return json({ runs: data.runs });
   if (rest === "/runs" && method === "POST") {
     const b = JSON.parse(String(init?.body ?? "{}"));
-    return json({ ...data.runs[0], id: "fr-2", name: "//twin.kaldera.io/forwardRuns/fr-2", title: b.title, notes: b.notes }, 201);
+    return json({ ...data.runs[0], id: "fr-2", name: "//twin.openkaldera.org/forwardRuns/fr-2", title: b.title, notes: b.notes }, 201);
   }
   const one = /^\/runs\/([^/]+)$/.exec(rest);
   if (one && method === "DELETE") return new Response(null, { status: 204 });

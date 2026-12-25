@@ -174,7 +174,7 @@ edge-dist:
 		os=$${t%%/*}; rest=$${t#*/}; arch=$${rest%%/*}; arm=$$(echo $$rest | cut -s -d/ -f2); \
 		out=dist/edge/$$os-$$arch$${arm:+v$$arm}; mkdir -p $$out; \
 		echo "agent $(EDGE_VERSION) $$t"; \
-		(cd edge && GOOS=$$os GOARCH=$$arch GOARM=$$arm CGO_ENABLED=0 go build -trimpath -tags $(EDGE_TAGS) -ldflags "-s -w -X github.com/kalderaio/kaldera/edge/stationagent.Version=$(EDGE_VERSION)" -o ../$$out/agent ./cmd/agent) || exit 1; \
+		(cd edge && GOOS=$$os GOARCH=$$arch GOARM=$$arm CGO_ENABLED=0 go build -trimpath -tags $(EDGE_TAGS) -ldflags "-s -w -X github.com/openkaldera/kaldera/edge/stationagent.Version=$(EDGE_VERSION)" -o ../$$out/agent ./cmd/agent) || exit 1; \
 	done
 
 console-build:

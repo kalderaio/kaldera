@@ -1,6 +1,6 @@
 /** The fields of an external catalogue's source and of matching tolerances, shared by creating, editing and importing. */
-import { useT } from "@kalderaio/app-sdk";
-import { Field, Input, Textarea } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Field, Input, Textarea } from "@openkaldera/ui";
 import type { ExternalSource } from "../api";
 import { pickerMessages } from "../messages";
 import { TOLERANCE_MAX, type ToleranceForm } from "./matchData";

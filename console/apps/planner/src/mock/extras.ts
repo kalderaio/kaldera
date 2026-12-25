@@ -1,4 +1,4 @@
-import { resourceName, type MockApi } from "@kalderaio/sdk";
+import { resourceName, type MockApi } from "@openkaldera/sdk";
 import type { FeedEntry, PlanDoc, TaskTemplate } from "../api/schemas";
 import { notFound, nowIso } from "./common";
 import { plannerStore } from "./state";

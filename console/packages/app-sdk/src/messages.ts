@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/i18n";
+import { defineMessages } from "@openkaldera/i18n";
 
 /** Labels the app contract owns: categories, which follow the platform layers. */
 export const sdkMessages = defineMessages("app-sdk", {

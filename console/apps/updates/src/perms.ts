@@ -1,5 +1,5 @@
-import { resourceName, usePermissions } from "@kalderaio/sdk";
-import { NO_VOLCANO } from "@kalderaio/registry";
+import { resourceName, usePermissions } from "@openkaldera/sdk";
+import { NO_VOLCANO } from "@openkaldera/registry";
 
 /** Fleet stations carry no volcano; a station's authorization object does not depend on it. */
 export const fleetStation = (id: string) => resourceName("station", NO_VOLCANO, id);

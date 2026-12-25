@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { BookOpen, ClipboardList, Keyboard, Spline, Type, type LucideIcon } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { GLOSSARY } from "../content/glossary";
 import { GUIDES } from "../content/guides";
 import { useCatalogTypes } from "../events/useCatalogTypes";

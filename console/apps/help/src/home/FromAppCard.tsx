@@ -1,10 +1,10 @@
 /** Arriving from an app (?from=<id>): that app's own help first, its topics and shortcuts, and a way back. */
 import { Link } from "react-router";
 import { ArrowLeft, ChevronRight } from "lucide-react";
-import type { ResolvedAppHelp } from "@kalderaio/app-sdk";
-import { useT } from "@kalderaio/app-sdk";
-import { ShortcutTable } from "@kalderaio/shell";
-import { Card, CardHeader } from "@kalderaio/ui";
+import type { ResolvedAppHelp } from "@openkaldera/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
+import { ShortcutTable } from "@openkaldera/shell";
+import { Card, CardHeader } from "@openkaldera/ui";
 import { helpMessages } from "../messages";
 
 export function FromAppCard({ help }: { help: ResolvedAppHelp }) {

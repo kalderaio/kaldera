@@ -4,11 +4,11 @@
  */
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { ChartStack, EmptyState, ErrorState, Loading, SegmentedControl, Table, Td, Th, Workspace, type StackedChart } from "@kalderaio/ui";
+import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { ChartStack, EmptyState, ErrorState, Loading, SegmentedControl, Table, Td, Th, Workspace, type StackedChart } from "@openkaldera/ui";
 import { readChartThemeColors } from "../shared/theme";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { typeInfo, useEventStream, useEventTypes, useSeismicity, useVolcanoes } from "../api";
 import { FiringAlertsBanner } from "../alerts/FiringAlertsBanner";
 import { EnergyChart, SmallMultiples, type BinSeries } from "./charts";

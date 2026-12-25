@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 import { LayoutGrid } from "lucide-react";
-import { useShell, type AppSummary } from "@kalderaio/app-sdk";
+import { useShell, type AppSummary } from "@openkaldera/app-sdk";
 
 export function useConsoleApps(): AppSummary[] {
   return [...useShell().catalog.apps].sort((a, b) => a.name.localeCompare(b.name));

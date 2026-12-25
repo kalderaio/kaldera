@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { hasGeo, useNetwork } from "@kalderaio/registry";
+import { hasGeo, useNetwork } from "@openkaldera/registry";
 import { useDetectors, useFlowEvents, useGauges, useOverview, usePoints, useRivers } from "../api/client";
 import type { Detector, Gauge } from "../api/schemas";
 import { useVolcano } from "./frame";

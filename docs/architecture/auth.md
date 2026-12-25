@@ -158,7 +158,7 @@ its own alarms), `remote_access_requester`, `app_user`, `log_reader` and `downlo
 (releases). In a catalogue, a reviewer edits any event and an analyst their own, except where the catalogue shares
 editing (the default one). Public reading is a grant to `user:*`. Any grant can end by itself (`valid_until`).
 
-**Resources have full names**, `//<service>.kaldera.io/<collection>/<id>…`, listed with their authorization type
+**Resources have full names**, `//<service>.openkaldera.org/<collection>/<id>…`, listed with their authorization type
 in `contracts/resources.yaml`; Go (`contracts/go/resname`) and TypeScript helpers are generated from it. Existing ids
 stay; the object in the model is `<type>:<the service's id>` (`station:ST01`, `catalogue:main`), so a grant survives
 a change of the name's parent.

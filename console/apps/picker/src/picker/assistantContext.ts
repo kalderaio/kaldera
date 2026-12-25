@@ -1,4 +1,4 @@
-import type { AssistantPageContext } from "@kalderaio/app-sdk";
+import type { AssistantPageContext } from "@openkaldera/app-sdk";
 
 /** The seismogram's filter ("bp:1:15", "hp:1", "lp:1") as the assistant's context reads it. */
 export function assistantFilter(f: string | null): AssistantPageContext["filter"] {

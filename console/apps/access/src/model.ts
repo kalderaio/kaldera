@@ -1,6 +1,6 @@
-import { buildName, parseName, PLATFORM_NAME, RESOURCE_TYPES, type Binding, type Preset } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
-import { SHAREABLE_ROLES } from "@kalderaio/registry";
+import { buildName, parseName, PLATFORM_NAME, RESOURCE_TYPES, type Binding, type Preset } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
+import { SHAREABLE_ROLES } from "@openkaldera/registry";
 
 export type AuditEvent = { at: string; actor: string; via?: string; action: string; target: string; detail: string };
 
@@ -14,7 +14,7 @@ export function expiryState(expiresAt: string | null | undefined, now: number, w
 
 /** Everything the log says about one person: what they did, and what was done to them (by email or full name). */
 export function eventsFor(events: AuditEvent[], who: string): AuditEvent[] {
-  const names = new Set([who, `user:${who}`, `//iam.kaldera.io/users/${who}`]);
+  const names = new Set([who, `user:${who}`, `//iam.openkaldera.org/users/${who}`]);
   return events.filter((e) => names.has(e.actor) || names.has(e.target)).sort((a, b) => b.at.localeCompare(a.at));
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { VolcanoMissing } from "@kalderaio/registry";
-import { ApiError } from "@kalderaio/sdk";
+import { VolcanoMissing } from "@openkaldera/registry";
+import { ApiError } from "@openkaldera/sdk";
 import { useStations, useVolcanoId } from "../api/client";
 import { useDT } from "./frame";
 

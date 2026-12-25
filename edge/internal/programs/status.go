@@ -3,7 +3,7 @@ package programs
 import (
 	"sort"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Status is every program's state for the heartbeat: the ones the desired state names and the ones stopped in

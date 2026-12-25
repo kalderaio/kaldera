@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/version"
+	"github.com/openkaldera/kaldera/platform/internal/version"
 )
 
 func TestMiddlewareRecoversAndTags(t *testing.T) {

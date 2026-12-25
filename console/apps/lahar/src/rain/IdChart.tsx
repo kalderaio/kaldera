@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
 import type { RainEvent, Thresholds } from "../api/schemas";
 import { idIntensity } from "../model/rain";
 import { useWidth } from "../shared/charts";

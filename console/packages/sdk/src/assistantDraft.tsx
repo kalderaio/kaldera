@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { z } from "zod";
-import { defineMessages, useT } from "@kalderaio/i18n";
-import { Alert } from "@kalderaio/ui";
+import { defineMessages, useT } from "@openkaldera/i18n";
+import { Alert } from "@openkaldera/ui";
 import { apiFetch, registerAppToken } from "./api";
 
 export type AssistantDraftKind = "vona" | "broadcast" | "assessment" | "obslog_report" | "obslog_entry";

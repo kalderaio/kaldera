@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react";
-import { format, useT } from "@kalderaio/app-sdk";
-import { resourceName, usePermissions } from "@kalderaio/sdk";
-import { Button, Container, EmptyState, FilterBar, PageHeader, StatTile, Table, TableFooter, Td, TextLink, Th, IconButton } from "@kalderaio/ui";
-import { DeleteDialog, LINK_KINDS, LinkDialog, registryMessages, removeLink, siteLabel, type Link as RegLink, type Site } from "@kalderaio/registry";
+import { format, useT } from "@openkaldera/app-sdk";
+import { resourceName, usePermissions } from "@openkaldera/sdk";
+import { Button, Container, EmptyState, FilterBar, PageHeader, StatTile, Table, TableFooter, Td, TextLink, Th, IconButton } from "@openkaldera/ui";
+import { DeleteDialog, LINK_KINDS, LinkDialog, registryMessages, removeLink, siteLabel, type Link as RegLink, type Site } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { probeText } from "../probeText";
 import { LinkDot } from "../places/LinkDot";

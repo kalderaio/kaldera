@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { ArrowUpRight, Search } from "lucide-react";
-import { Drawer, EmptyState, inputClass, Pager, Select, usePaged } from "@kalderaio/ui";
+import { Drawer, EmptyState, inputClass, Pager, Select, usePaged } from "@openkaldera/ui";
 import { CHANNEL_KINDS, RECIPIENT_STATUSES, type Exclusion, type Recipient } from "../api/schemas";
 import { displayAddress } from "../model/address";
 import { ChannelName, RecipientStatusBadge } from "../shared/ui";

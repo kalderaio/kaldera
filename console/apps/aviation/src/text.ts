@@ -1,4 +1,4 @@
-import { formatDateTime, formatNumber, formatRelative, useT } from "@kalderaio/app-sdk";
+import { formatDateTime, formatNumber, formatRelative, useT } from "@openkaldera/app-sdk";
 import { aviationMessages } from "./messages";
 
 export const useAT = () => useT(aviationMessages);

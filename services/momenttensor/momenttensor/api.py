@@ -100,7 +100,7 @@ def options(b: dict[str, Any]) -> dict[str, Any]:
 
 def catalogue(catalogue_id: str) -> str:
     """A catalogue's resource name."""
-    return f"//events.kaldera.io/catalogues/{catalogue_id or 'main'}"
+    return f"//events.openkaldera.org/catalogues/{catalogue_id or 'main'}"
 
 
 class Api(Routes):

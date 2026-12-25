@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 type fakeVolcano struct {
@@ -132,7 +132,7 @@ func volcanoFixture(t *testing.T) (*fixture, *fakeVolcano) {
 		f.doc.Sites[5].Disciplines = []string{"seismic", "deformation"}
 	})
 	v := &fakeVolcano{now: fx.clock, down: map[string]bool{}, seriesFor: map[string][]SeriesPoint{}}
-	m := SourceModel{ID: "mdl-1", Name: "//deformation.kaldera.io/models/mdl-1", Kind: "mogi", Title: "Summit source", CreatedAt: fx.clock.Add(-48 * time.Hour), Preferred: true,
+	m := SourceModel{ID: "mdl-1", Name: "//deformation.openkaldera.org/models/mdl-1", Kind: "mogi", Title: "Summit source", CreatedAt: fx.clock.Add(-48 * time.Hour), Preferred: true,
 		From: fx.clock.Add(-90 * 24 * time.Hour), To: fx.clock.Add(-48 * time.Hour)}
 	m.Source.EastKm, m.Source.NorthKm, m.Source.DepthKm, m.Source.DVM3PerYr = -0.107, -0.376, 2.054, 2390340
 	v.models = []SourceModel{m}
@@ -411,7 +411,7 @@ func TestForwardRuns(t *testing.T) {
 	fx.refused(400, "title is required", "POST", "/v1/volcanoes/volcano1/runs", analystTok, map[string]any{"source": body["source"]})
 	var run ForwardRun
 	fx.must(201, "POST", "/v1/volcanoes/volcano1/runs", analystTok, body, &run)
-	if run.Name != "//twin.kaldera.io/forwardRuns/"+run.ID || run.CreatedBy != "ana@x.test" || len(run.Result.Stations) != 3 || run.Result.Source.Kind != "mogi" {
+	if run.Name != "//twin.openkaldera.org/forwardRuns/"+run.ID || run.CreatedBy != "ana@x.test" || len(run.Result.Stations) != 3 || run.Result.Source.Kind != "mogi" {
 		t.Fatalf("%+v", run)
 	}
 	var list struct{ Runs []ForwardRun }

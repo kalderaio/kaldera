@@ -9,9 +9,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
-	"github.com/kalderaio/kaldera/edge/driver"
-	"github.com/kalderaio/kaldera/edge/stationagent"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/edge/driver"
+	"github.com/openkaldera/kaldera/edge/stationagent"
 )
 
 // counter reports how many seconds the station has been up, on channel "uptime".

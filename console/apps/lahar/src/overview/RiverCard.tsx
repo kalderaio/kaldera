@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { clsx } from "clsx";
-import { formatDateTime } from "@kalderaio/app-sdk";
+import { formatDateTime } from "@openkaldera/app-sdk";
 import type { River } from "../api/schemas";
 import { useLT } from "../shared/frame";
 import { AlarmBadge, alarmStyle, DetectorBadge, mm, ThresholdBar, volume } from "../shared/ui";

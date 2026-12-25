@@ -1,8 +1,8 @@
 /** Raw samples, 50 rows a page, newest first, so a long query never puts thousands of rows in the page. */
 import { useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { formatDateTime, formatNumber, type Observation } from "@kalderaio/sdk";
-import { Pagination, Table, Td, Th } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { formatDateTime, formatNumber, type Observation } from "@openkaldera/sdk";
+import { Pagination, Table, Td, Th } from "@openkaldera/ui";
 import { dataMessages } from "../messages";
 import { pageOf } from "./paging";
 

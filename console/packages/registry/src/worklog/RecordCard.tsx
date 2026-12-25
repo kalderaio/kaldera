@@ -1,6 +1,6 @@
 import { CornerDownRight, MapPin } from "lucide-react";
-import { formatDateTime, formatRelative, useT } from "@kalderaio/i18n";
-import { Badge } from "@kalderaio/ui";
+import { formatDateTime, formatRelative, useT } from "@openkaldera/i18n";
+import { Badge } from "@openkaldera/ui";
 import { registryMessages } from "../messages";
 import { FileThumb } from "./FileThumb";
 import { KIND_DOT, KIND_ICON, KIND_TONE, kindLabel } from "./kinds";

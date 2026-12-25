@@ -41,7 +41,7 @@ func TestHTTPSources(t *testing.T) {
 			"/v1/changes": `{"events":[{"id":"evt-1","at":"2026-12-04T18:18:46Z","actor":"ana","object_type":"asset","object_id":"ast-cam","kind":"maintenance","summary":"housing check","site_id":"site-pos-alpha"}]}`,
 		}),
 		Device: fakeService(t, map[string]string{
-			"/v1/gateways":        `{"gateways":[{"id":"gw-dev-a","name":"//device.kaldera.io/gateways/gw-dev-a","online":true,"status":{"streams":[{"sid":"FDSN:XX_ST01_00_H_H_Z","records":60}],"links":[{"link_id":"link-alpha","up":true,"rtt_ms":18.6,"loss":0}]}}]}`,
+			"/v1/gateways":        `{"gateways":[{"id":"gw-dev-a","name":"//device.openkaldera.org/gateways/gw-dev-a","online":true,"status":{"streams":[{"sid":"FDSN:XX_ST01_00_H_H_Z","records":60}],"links":[{"link_id":"link-alpha","up":true,"rtt_ms":18.6,"loss":0}]}}]}`,
 			"/v1/stations/status": `{"stations":[{"station_id":"ST01","status":"online","agent_version":"0.1.0","desired_version":8,"channels":[{"id":"tilt-x","unit":"urad"}],"sample_interval_ms":1000}]}`,
 		}),
 		QCURL: fakeService(t, map[string]string{
@@ -52,7 +52,7 @@ func TestHTTPSources(t *testing.T) {
 			"/v1/incidents/history": `{"incidents":[{"key":"k1","opened_at":"2026-12-04T10:00:00Z","resolved_at":"2026-12-04T11:00:00Z","reason":"gateway offline","root":{"kind":"gateway","id":"gw-dev-b","layer":"connectivity"}}]}`,
 		}),
 		Planner: fakeService(t, map[string]string{
-			"/v1/maintenance": `{"schedules":[{"id":"ms-1","name":"//planner.kaldera.io/maintenance/ms-1","station":"ST01","title":"Power system check","log":[{"id":"ml-1","day":"2026-11-14","by":"fajar","at":"2026-11-14T07:00:00Z","notes":""}]}]}`,
+			"/v1/maintenance": `{"schedules":[{"id":"ms-1","name":"//planner.openkaldera.org/maintenance/ms-1","station":"ST01","title":"Power system check","log":[{"id":"ml-1","day":"2026-11-14","by":"fajar","at":"2026-11-14T07:00:00Z","notes":""}]}]}`,
 			"/v1/tasks":       `{"tasks":[{"id":"t-1","title":"Replace battery","status":"done","stations":["ST01"],"activity":[{"id":"a-1","at":"2026-11-01T02:00:00Z","by":"admin","kind":"created","from":"","to":""}]}]}`,
 		}),
 		EventsURL: fakeService(t, map[string]string{

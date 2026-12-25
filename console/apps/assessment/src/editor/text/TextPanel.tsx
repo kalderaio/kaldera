@@ -4,8 +4,8 @@
  */
 import { useState } from "react";
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
-import { FormField, Tabs, Textarea } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { FormField, Tabs, Textarea } from "@openkaldera/ui";
 import type { AssessmentText, Level } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";
 import { LevelPicker } from "./LevelPicker";

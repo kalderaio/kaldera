@@ -4,7 +4,7 @@
  * when the mechanism disagrees) and the P and T axes.
  */
 import { useEffect, useRef, type RefObject } from "react";
-import { nodalCurve, projectLower, radiationP, unprojectLower, type FocalResult, type Mechanism } from "@kalderaio/wavecharts";
+import { nodalCurve, projectLower, radiationP, unprojectLower, type FocalResult, type Mechanism } from "@openkaldera/wavecharts";
 import type { MotionRow } from "../../tools/firstMotion";
 
 const R = 100;

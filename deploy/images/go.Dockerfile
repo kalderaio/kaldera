@@ -17,7 +17,7 @@ ARG CMD
 ARG COMMIT=
 ARG INPUTS=
 ARG GOPROXY=https://goproxy.office.kaldera.lan
-ENV CGO_ENABLED=0 GOFLAGS=-trimpath GOPROXY=${GOPROXY} GONOSUMDB=github.com/kalderaio/kaldera GOTOOLCHAIN=local
+ENV CGO_ENABLED=0 GOFLAGS=-trimpath GOPROXY=${GOPROXY} GONOSUMDB=github.com/openkaldera/kaldera GOTOOLCHAIN=local
 WORKDIR /src
 # go.work names every module, so each is copied even when only one is built.
 COPY go.work go.work.sum ./
@@ -28,7 +28,7 @@ COPY edge edge
 RUN test -n "${MODULE}" -a -n "${CMD}" || (echo "MODULE and CMD are required" && exit 1)
 RUN --mount=type=cache,target=/root/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
     cd "${MODULE}" && GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" go build -o /out/app \
-      -ldflags="-s -w -buildid= -X github.com/kalderaio/kaldera/platform/internal/version.Commit=${COMMIT} -X github.com/kalderaio/kaldera/platform/internal/version.Inputs=${INPUTS}" \
+      -ldflags="-s -w -buildid= -X github.com/openkaldera/kaldera/platform/internal/version.Commit=${COMMIT} -X github.com/openkaldera/kaldera/platform/internal/version.Inputs=${INPUTS}" \
       "./cmd/${CMD}"
 
 FROM ${DISTROLESS}/static-debian12:nonroot

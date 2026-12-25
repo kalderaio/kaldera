@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
-import { useAuditPage } from "@kalderaio/sdk";
-import { Container, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { useAuditPage } from "@openkaldera/sdk";
+import { Container, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { AuditTable } from "./AuditTable";
 import { Requires } from "./shared";

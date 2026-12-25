@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { ApiError, apiFetch, errorText, forgetAppTokens, tokenFor } from "@kalderaio/sdk";
+import { ApiError, apiFetch, errorText, forgetAppTokens, tokenFor } from "@openkaldera/sdk";
 import { BLOCK_KINDS, type Block, type BlockDataNow, type BlockRows, type Citation, type Conversation, type ConversationDetail, type Status, type Turn, type UsageRow } from "./contract_gen";
 
 export const BASE = "/api/assistant/v1";

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Dialog, Field, Input, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Dialog, Field, Input, Select, Textarea } from "@openkaldera/ui";
 import { INSAR_KINDS, INSAR_UNITS, useImportInsar, type ImportMeta } from "./api";
 import { useIT } from "./messages";
 

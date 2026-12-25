@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Images, LayoutGrid, MonitorPlay } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
+import { useCurrentApp } from "@openkaldera/app-sdk";
 import { useCamerasT } from "../text";
 
 export type ViewId = "live" | "wall" | "gallery";

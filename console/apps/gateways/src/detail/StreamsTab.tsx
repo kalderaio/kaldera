@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { parseSid, type GatewayReport } from "@kalderaio/sdk";
-import { ageSeconds, ageText, Container, countStates, inputClass, shortDuration, StatusBadge, Td, useVirtualList, type Freshness } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { parseSid, type GatewayReport } from "@openkaldera/sdk";
+import { ageSeconds, ageText, Container, countStates, inputClass, shortDuration, StatusBadge, Td, useVirtualList, type Freshness } from "@openkaldera/ui";
 import { gatewaysMessages } from "../messages";
 import { streamStates } from "../model";
 

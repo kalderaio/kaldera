@@ -1,9 +1,9 @@
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { Check, ChevronDown, Minus } from "lucide-react";
-import { formatNumber } from "@kalderaio/app-sdk";
-import { LOG_LEVELS, type LogLevel } from "@kalderaio/sdk";
-import { Input } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/app-sdk";
+import { LOG_LEVELS, type LogLevel } from "@openkaldera/sdk";
+import { Input } from "@openkaldera/ui";
 import { excludeLevel, facetRows, includeLevel, levelState, toggleFacet, type FacetKind, type FacetState } from "./analysis";
 import { SeriesGlyph } from "./glyphs";
 import type { LevelCounts, View } from "./model";

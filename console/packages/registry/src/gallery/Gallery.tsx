@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent } from "react";
 import { EyeOff, FileText, Film, ImagePlus, Play, Upload } from "lucide-react";
-import { formatBytes, formatDateTime, useT } from "@kalderaio/i18n";
-import { Button, Container, EmptyState } from "@kalderaio/ui";
+import { formatBytes, formatDateTime, useT } from "@openkaldera/i18n";
+import { Button, Container, EmptyState } from "@openkaldera/ui";
 import { registryMessages } from "../messages";
 import type { NetworkDocument } from "../schema";
 import { ACCEPT, extensionOf, galleryItems, mediaGroup, mediaTime, type Attachment, type MediaFilter } from "./media";

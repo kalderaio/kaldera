@@ -1,1 +1,1 @@
-export { linkProbes, type LinkProbe } from "@kalderaio/registry";
+export { linkProbes, type LinkProbe } from "@openkaldera/registry";

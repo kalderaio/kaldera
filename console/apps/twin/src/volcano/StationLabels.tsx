@@ -1,4 +1,4 @@
-import { placeLabels } from "@kalderaio/ui";
+import { placeLabels } from "@openkaldera/ui";
 
 /** The stations' codes, moved clear of each other; one with no room is left to the tooltip on its mark. */
 export function StationLabels({ at, box, scale }: { at: { code: string; x: number; y: number }[]; box: { x: number; y: number; w: number; h: number }; scale: number }) {

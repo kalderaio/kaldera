@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { formatDateTime, useNotify, useShell } from "@kalderaio/app-sdk";
-import { Button, EmptyState, ErrorState, Field, Input, Loading, Textarea } from "@kalderaio/ui";
+import { formatDateTime, useNotify, useShell } from "@openkaldera/app-sdk";
+import { Button, EmptyState, ErrorState, Field, Input, Loading, Textarea } from "@openkaldera/ui";
 import { useCampaigns, useSamples, useSaveCampaign } from "../api/client";
 import { SAMPLE_STATES, type Campaign } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

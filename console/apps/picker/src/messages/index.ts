@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/app-sdk";
+import { defineMessages } from "@openkaldera/app-sdk";
 import { alertsMessages } from "./alerts";
 import { cataloguesMessages } from "./catalogues";
 import { classificationMessages } from "./classification";

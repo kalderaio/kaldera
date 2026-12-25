@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { CalendarPlus, LayoutTemplate, ListChecks, Plus, Repeat, Trash2, X } from "lucide-react";
-import { useCurrentApp, useNotify } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, FormField, IconButton, Input, Loading, Select, Textarea, buttonClass } from "@kalderaio/ui";
+import { useCurrentApp, useNotify } from "@openkaldera/app-sdk";
+import { Button, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, FormField, IconButton, Input, Loading, Select, Textarea, buttonClass } from "@openkaldera/ui";
 import { useCreateTaskTemplate, useDeleteTaskTemplate, useTaskTemplates, useTemplates } from "../api/client";
 import type { TaskTemplate } from "../api/schemas";
 import { INTERVAL_UNITS, PRIORITIES, TASK_KINDS, type IntervalUnit, type Priority, type TaskKind } from "../model/domain";

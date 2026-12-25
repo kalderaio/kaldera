@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, EyeOff, FileText, ShieldCheck, Trash2 } from "lucide-react";
-import { formatBytes, formatDateTime, useT } from "@kalderaio/i18n";
-import { Button, Dialog } from "@kalderaio/ui";
+import { formatBytes, formatDateTime, useT } from "@openkaldera/i18n";
+import { Button, Dialog } from "@openkaldera/ui";
 import { removeAttachment } from "../api";
 import { DeleteDialog } from "../forms";
 import { registryMessages } from "../messages";

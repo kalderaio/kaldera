@@ -1,4 +1,4 @@
-import { MockApi, MockError, registerMockApi, reply } from "@kalderaio/sdk";
+import { MockApi, MockError, registerMockApi, reply } from "@openkaldera/sdk";
 import { DEFORMATION_API } from "../api/client";
 import { EVENT_KINDS, type EventKind } from "../api/schemas";
 import { mockActor } from "./actor";
@@ -12,7 +12,7 @@ import { deformationStore, type StoredEvent, type StoredMeasurement } from "./st
 
 const iso = (t: number) => new Date(t).toISOString();
 const obj = (b: unknown): Record<string, unknown> => (b && typeof b === "object" && !Array.isArray(b) ? (b as Record<string, unknown>) : {});
-const modelName = (id: string) => `//deformation.kaldera.io/models/${id}`;
+const modelName = (id: string) => `//deformation.openkaldera.org/models/${id}`;
 
 /** The first time models are asked for, the sample holds one run over the last 90 days, chosen as preferred. */
 function ensureModels(now: number) {
@@ -74,7 +74,7 @@ export function deformationMockApi(opts: { latencyMs?: number; now?: () => numbe
       volcano: VOLCANO,
       volcanoes: [VOLCANO.id],
       stations: stationStates(n).map(({ g, first, last, state }) => ({
-        name: `//deformation.kaldera.io/stations/${g.code}`,
+        name: `//deformation.openkaldera.org/stations/${g.code}`,
         code: g.code,
         role: g.role,
         lon: g.lon,
@@ -166,7 +166,7 @@ export function deformationMockApi(opts: { latencyMs?: number; now?: () => numbe
       source: "manual",
     };
     deformationStore.update((s) => ({ ...s, measurements: [...s.measurements, m] }));
-    return reply(201, { ...m, name: `//deformation.kaldera.io/edmLines/${line.id}/measurements/${m.id}` });
+    return reply(201, { ...m, name: `//deformation.openkaldera.org/edmLines/${line.id}/measurements/${m.id}` });
   });
   api.delete("/edm/lines/{id}/measurements/{measurement}", ({ params }) => {
     const n = now();

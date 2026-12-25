@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { formatBytes, formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { parseSid, useGaps, useQc, useQcMinutes, useSohHistory } from "@kalderaio/sdk";
-import { LocationPanel, placePath, useNetwork } from "@kalderaio/registry";
-import { ageSeconds, ageText, Button, conditionLabel, Container, type Freshness, Loading, MassPositionBars, shortDuration, Sparkline, StatTile, StatusBadge, StatusGlyph, Timeline, type Tone, Verdict } from "@kalderaio/ui";
+import { formatBytes, formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { parseSid, useGaps, useQc, useQcMinutes, useSohHistory } from "@openkaldera/sdk";
+import { LocationPanel, placePath, useNetwork } from "@openkaldera/registry";
+import { ageSeconds, ageText, Button, conditionLabel, Container, type Freshness, Loading, MassPositionBars, shortDuration, Sparkline, StatTile, StatusBadge, StatusGlyph, Timeline, type Tone, Verdict } from "@openkaldera/ui";
 import { stationsMessages } from "./messages";
 import { SegmentFiles } from "./SegmentFiles";
 import { batteryState, dataState, downsample, massComponents, massState, segments, type Sample, type StationView } from "./model";

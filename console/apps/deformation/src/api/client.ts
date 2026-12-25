@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useSearchParams } from "react-router";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import {
   baselineSeriesSchema, baselinesResponse, edmLinesResponse, edmMeasurementSchema, edmMeasurementsResponse, eventSchema, eventsResponse, modelSchema, modelsResponse,
   solutionsSchema, stationsResponse, summarySchema, tiltSeriesSchema, tiltStationsResponse, velocitiesResponse,

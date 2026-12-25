@@ -14,7 +14,7 @@ info:
     to a principal, optionally until a time. Roles granted on a resource reach everything it contains. Groups,
     their memberships and app access are bindings too; GET /v1/me reports them.
 
-    Resources are named by their full names, such as //registry.kaldera.io/volcanoes/v1/stations/ST01; every
+    Resources are named by their full names, such as //registry.openkaldera.org/volcanoes/v1/stations/ST01; every
     audit entry names its actor and target that way.
 
     Routes marked x-permission need that permission (see the permissions table of the authorization model) on the
@@ -101,7 +101,7 @@ components:
       required: [id, name, kind, enabled, permissions]
       properties:
         id: { type: string }
-        name: { type: string, description: "Full resource name, //iam.kaldera.io/apps/<id>" }
+        name: { type: string, description: "Full resource name, //iam.openkaldera.org/apps/<id>" }
         kind:
           type: string
           enum: [first_party, external]
@@ -162,8 +162,8 @@ components:
       examples: ["user:ana@example.org", "group:interns", "service:magnitude", "device:ST01", "user:*"]
     ResourceName:
       type: string
-      description: A resource's full name, //<service>.kaldera.io/<collection>/<id>…
-      examples: ["//registry.kaldera.io/volcanoes/v1/stations/ST01", "//events.kaldera.io/catalogues/main"]
+      description: A resource's full name, //<service>.openkaldera.org/<collection>/<id>…
+      examples: ["//registry.openkaldera.org/volcanoes/v1/stations/ST01", "//events.openkaldera.org/catalogues/main"]
     Binding:
       type: object
       required: [resource, role, principal]

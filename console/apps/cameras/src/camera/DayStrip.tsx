@@ -1,4 +1,4 @@
-import { useMediaHistogram } from "@kalderaio/sdk";
+import { useMediaHistogram } from "@openkaldera/sdk";
 import { coverage, dayWindow, slots } from "../model";
 import { fmt, useCamerasT } from "../text";
 

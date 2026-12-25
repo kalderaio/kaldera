@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { Cpu, MapPin, Package, Radio, type LucideIcon } from "lucide-react";
-import { siteLocation, useNetwork } from "@kalderaio/registry";
+import { siteLocation, useNetwork } from "@openkaldera/registry";
 import { usePT } from "./text";
 import { useStations } from "./usePlanner";
 

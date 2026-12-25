@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { Loader2, Pause, Play, RotateCcw, ShieldOff, Video, VideoOff } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { useLiveFeeds, useMediaStreams } from "@kalderaio/sdk";
-import { useNetwork } from "@kalderaio/registry";
-import { EmptyState, ErrorState, IconButton, Loading, PanelSection } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { useLiveFeeds, useMediaStreams } from "@openkaldera/sdk";
+import { useNetwork } from "@openkaldera/registry";
+import { EmptyState, ErrorState, IconButton, Loading, PanelSection } from "@openkaldera/ui";
 import { PANEL_TOP } from "./toolkit";
 import { pickerMessages } from "../../../messages";
 import { localTime } from "../../../shared/util";

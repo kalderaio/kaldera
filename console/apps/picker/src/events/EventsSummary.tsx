@@ -3,9 +3,9 @@
  * so a range of thousands of events never downloads them.
  */
 import { useMemo } from "react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
-import { Card, CardHeader, StatTile, TextLink } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { useLocale, useT } from "@openkaldera/app-sdk";
+import { Card, CardHeader, StatTile, TextLink } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { typeInfo, type EventType, type Seismicity } from "../api";
 import { pickerMessages } from "../messages";
 import { StackedBars, type BinSeries } from "../seismicity/charts";

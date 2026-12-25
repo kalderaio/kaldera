@@ -3,8 +3,8 @@
  * with its trigger lines, and a stack of several channels aligned on picks or correlation lags.
  */
 import { useMemo, useState } from "react";
-import { formatNumber, useT } from "@kalderaio/i18n";
-import { Checkbox, fieldClassXs, Select } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/i18n";
+import { Checkbox, fieldClassXs, Select } from "@openkaldera/ui";
 import type { WaveClient } from "../client";
 import { dataKey } from "../chart/seismogram/format";
 import type { StackMethod } from "../dsp/stack";

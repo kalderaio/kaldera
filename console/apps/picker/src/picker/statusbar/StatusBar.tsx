@@ -1,7 +1,7 @@
 /** The workspace's one status line under both charts; it replaces a page header so the charts get the height. */
 import type { ReactNode, RefObject } from "react";
 import { Keyboard } from "lucide-react";
-import { useShell, useT } from "@kalderaio/app-sdk";
+import { useShell, useT } from "@openkaldera/app-sdk";
 import { pickerMessages } from "../../messages";
 
 export function StatusBar({ hint, cursorRef, children }: { hint: string; cursorRef: RefObject<HTMLDivElement | null>; children: ReactNode }) {

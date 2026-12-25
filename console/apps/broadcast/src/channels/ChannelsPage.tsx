@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, FlaskConical, Plus, Settings2, XCircle } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Dialog, ErrorState, Field, Flashbar, Input, Loading, PageHeader, PasswordInput, Toggle } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Dialog, ErrorState, Field, Flashbar, Input, Loading, PageHeader, PasswordInput, Toggle } from "@openkaldera/ui";
 import { useChannels, useSaveChannel, useTestChannel } from "../api/hooks";
 import type { Channel } from "../api/schemas";
 import { CHANNEL_FIELDS, fieldProblem, validAddress } from "../model/address";

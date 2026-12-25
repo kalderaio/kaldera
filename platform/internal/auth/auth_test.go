@@ -19,9 +19,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken"
-	"github.com/kalderaio/kaldera/platform/internal/signedtoken/signedtokentest"
-	"github.com/kalderaio/kaldera/shared/devicetls"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
+	"github.com/openkaldera/kaldera/platform/internal/signedtoken/signedtokentest"
+	"github.com/openkaldera/kaldera/shared/devicetls"
 )
 
 func TestCertificateAndCertOnlyDevices(t *testing.T) {

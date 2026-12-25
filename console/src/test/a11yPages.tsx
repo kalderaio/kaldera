@@ -9,10 +9,10 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axe from "axe-core";
-import { ConsoleApp } from "@kalderaio/shell";
-import { MemoryAppStore } from "@kalderaio/shell";
-import { clearToken, requestStepUp, SessionProvider, setToken } from "@kalderaio/sdk";
-import { setLocale } from "@kalderaio/i18n";
+import { ConsoleApp } from "@openkaldera/shell";
+import { MemoryAppStore } from "@openkaldera/shell";
+import { clearToken, requestStepUp, SessionProvider, setToken } from "@openkaldera/sdk";
+import { setLocale } from "@openkaldera/i18n";
 import { FIRST_PARTY_APPS } from "../apps";
 import { PROJECTS, REGION } from "../config";
 import fixtures from "./fixtures/demo.json";
@@ -24,7 +24,7 @@ import { DOCK_PANELS } from "../../apps/picker/src/picker/dock/state";
 import { DEFAULT_SETTINGS } from "../../apps/picker/src/shared/util";
 // workbench
 // The analysis workbench reads a channel's response and raw samples from FDSN: a synthetic minute here.
-import { encodeWaveform, WaveClient } from "@kalderaio/wavecharts";
+import { encodeWaveform, WaveClient } from "@openkaldera/wavecharts";
 // end workbench
 // The deformation service answers from its preview model, registered here as a fixture.
 import "../../apps/deformation/src/mock";
@@ -207,7 +207,7 @@ const COPIED_EVENT = "30000000-0000-4000-8000-000000000000";
 // Catalogues: main, a training catalogue the admin owns (with a group member) and an archived research one.
 const OWNER = { kind: "user", id: "admin@kaldera.local", role: "owner" };
 const catalogueDoc = (id: string, over: Record<string, unknown> = {}) => ({
-  name: `//events.kaldera.io/catalogues/${id}`, id, display_name: id, kind: "research", volcanoes: ["volcano1"], description: "", visibility: "members", settings: { automatic: [] },
+  name: `//events.openkaldera.org/catalogues/${id}`, id, display_name: id, kind: "research", volcanoes: ["volcano1"], description: "", visibility: "members", settings: { automatic: [] },
   archived_at: null, created_at: "2026-11-01T00:00:00Z", created_by: "admin@kaldera.local", members: [OWNER], ...over,
 });
 const CATALOGUES = [
@@ -308,7 +308,7 @@ function eventsApi(path: string, url: string): Response | null {
       { code: "AWANPANAS", name_en: "Pyroclastic density current", name_id: "Awan panas guguran", color: "#c92a2a", observation: "", sort: 60, active: true },
     ] });
   const event = (i: number) => ({
-    name: `//events.kaldera.io/catalogues/main/events/00000000-0000-4000-8000-00000000000${i}`, id: `00000000-0000-4000-8000-00000000000${i}`, volcano: "volcano1", time: at(600 * (i + 1)), duration_s: 18, type: i % 2 ? "VTB" : "VTA", certainty: "known",
+    name: `//events.openkaldera.org/catalogues/main/events/00000000-0000-4000-8000-00000000000${i}`, id: `00000000-0000-4000-8000-00000000000${i}`, volcano: "volcano1", time: at(600 * (i + 1)), duration_s: 18, type: i % 2 ? "VTB" : "VTA", certainty: "known",
     evaluation_mode: i === 0 ? "automatic" : "manual", evaluation_status: "confirmed", first_station: "FDSN:XX_ST01_00_H_H_Z", note: "", method: i === 0 ? "stalta-v1+phasenet-instance-v1" : "",
     author: "ana", created_at: at(500), updated_at: at(500), version: 1, magnitude: 1.4, magnitude_type: "ML", magnitude_method: "ML-amax-v1", energy_j: 2.5e6, energy_method: "GR-1956", measured_at: at(490),
     picks: [{ sid: "FDSN:XX_ST01_00_H_H_Z", phase: "P", time: at(600 * (i + 1)), uncertainty_s: 0.08, probability: 0.91, polarity: "", onset: "", mode: "automatic", author: "app:mlpicker" }],
@@ -401,7 +401,7 @@ function eventsApi(path: string, url: string): Response | null {
   if (p === "/alert-rules") return json({ rules: [rule("vt-swarm", "VT swarm", "count", 15, 18, "warning"), rule("energy-day", "Daily seismic energy", "energy_j", 5e9, 1.2e9, "warning"), rule("pdc", "Pyroclastic density current", "count", 1, 0, "critical")] });
   if (p === "/alerts") {
     const state = new URLSearchParams(url.split("?")[1] ?? "").get("state");
-    const alert = (id: string, st: string) => ({ id, volcano: "volcano1", rule_id: "vt-swarm", name: `//events.kaldera.io/alerts/${id}`, display_name: "VT swarm", severity: "warning", measure: "count", types: ["VTA", "VTB"], window_s: 3600, threshold: 15, state: st, started_at: at(1800), updated_at: at(60), resolved_at: st === "resolved" ? at(30) : null, value: 18, peak: 21, event_ids: ["00000000-0000-4000-8000-000000000000"], acknowledged_by: st === "resolved" ? "sei" : "", acknowledged_at: st === "resolved" ? at(900) : null });
+    const alert = (id: string, st: string) => ({ id, volcano: "volcano1", rule_id: "vt-swarm", name: `//events.openkaldera.org/alerts/${id}`, display_name: "VT swarm", severity: "warning", measure: "count", types: ["VTA", "VTB"], window_s: 3600, threshold: 15, state: st, started_at: at(1800), updated_at: at(60), resolved_at: st === "resolved" ? at(30) : null, value: 18, peak: 21, event_ids: ["00000000-0000-4000-8000-000000000000"], acknowledged_by: st === "resolved" ? "sei" : "", acknowledged_at: st === "resolved" ? at(900) : null });
     return json({ alerts: state === "resolved" ? [alert("a2", "resolved")] : [alert("a1", "firing")] });
   }
   // Activity assessment: a draft daily report with its evidence, one in review, one published, and the level.
@@ -427,10 +427,10 @@ let fleetIdle = false;
 function fleetApi(path: string): Response | null {
   if (!path.startsWith("/api/fleet/v1/")) return null;
   const at = (sec: number) => new Date(Date.now() - sec * 1000).toISOString();
-  const build = (version: string, platform: string, ago: number) => ({ name: `//fleet.kaldera.io/flavors/standard/releases/${version}/platforms/${platform}`, flavor: "standard", version, platform, sha256: "9f".repeat(32), size: 8_123_456, signature: "c2ln", url: `/v1/releases/standard/${version}/${platform}`, uploaded_at: at(ago), uploaded_by: "admin@kaldera.local" });
+  const build = (version: string, platform: string, ago: number) => ({ name: `//fleet.openkaldera.org/flavors/standard/releases/${version}/platforms/${platform}`, flavor: "standard", version, platform, sha256: "9f".repeat(32), size: 8_123_456, signature: "c2ln", url: `/v1/releases/standard/${version}/${platform}`, uploaded_at: at(ago), uploaded_by: "admin@kaldera.local" });
   const station = (id: string, ring: number, over: Record<string, unknown>) => ({ station_id: id, ring, platform: "linux-arm64", from_version: "0.1.0", version: "0.1.0", update_state: "", online: true, healthy: true, passed: false, detail: "", ...over });
   const halted = {
-    name: "//fleet.kaldera.io/rollouts/ro-2", id: "ro-2", version: "0.2.0", state: "halted", halt_reason: "ST03 rolled back: health check failed after restart", soak_minutes: 30, timeout_minutes: 60,
+    name: "//fleet.openkaldera.org/rollouts/ro-2", id: "ro-2", version: "0.2.0", state: "halted", halt_reason: "ST03 rolled back: health check failed after restart", soak_minutes: 30, timeout_minutes: 60,
     rings: [
       { name: "canary", stations: ["ST01"], state: "passed", started_at: at(7200), passed_at: at(5000) },
       { name: "wave 1", stations: ["ST02", "ST03"], state: "failed", started_at: at(5000), passed_at: null },
@@ -443,14 +443,14 @@ function fleetApi(path: string): Response | null {
     ],
     created_at: at(7200), created_by: "admin@kaldera.local", updated_at: at(60),
   };
-  const done = { ...halted, name: "//fleet.kaldera.io/rollouts/ro-1", id: "ro-1", version: "0.1.0", state: "completed", halt_reason: "", rings: [{ name: "wave 1", stations: ["ST01", "ST03"], state: "passed", started_at: at(864_000), passed_at: at(860_000) }], stations: [station("ST01", 0, { passed: true }), station("ST03", 0, { passed: true })], created_at: at(864_000) };
-  const sensor = { ...done, name: "//fleet.kaldera.io/rollouts/ro-0", id: "ro-0", program: "so2-sensor", version: "1.2.0", created_at: at(1_200_000) };
-  const bundle = (program: string, version: string, platform: string, command: string[], ago: number) => ({ name: `//fleet.kaldera.io/programs/${program}/releases/${version}/platforms/${platform}`, program, version, platform, sha256: "7a".repeat(32), size: 412_345, signature: "c2ln", url: `/v1/programs/${program}/releases/${version}/${platform}`, command, uploaded_at: at(ago), uploaded_by: "admin@kaldera.local" });
+  const done = { ...halted, name: "//fleet.openkaldera.org/rollouts/ro-1", id: "ro-1", version: "0.1.0", state: "completed", halt_reason: "", rings: [{ name: "wave 1", stations: ["ST01", "ST03"], state: "passed", started_at: at(864_000), passed_at: at(860_000) }], stations: [station("ST01", 0, { passed: true }), station("ST03", 0, { passed: true })], created_at: at(864_000) };
+  const sensor = { ...done, name: "//fleet.openkaldera.org/rollouts/ro-0", id: "ro-0", program: "so2-sensor", version: "1.2.0", created_at: at(1_200_000) };
+  const bundle = (program: string, version: string, platform: string, command: string[], ago: number) => ({ name: `//fleet.openkaldera.org/programs/${program}/releases/${version}/platforms/${platform}`, program, version, platform, sha256: "7a".repeat(32), size: 412_345, signature: "c2ln", url: `/v1/programs/${program}/releases/${version}/${platform}`, command, uploaded_at: at(ago), uploaded_by: "admin@kaldera.local" });
   if (path === "/api/fleet/v1/programs")
     return json({ programs: [
-      { name: "//fleet.kaldera.io/programs/so2-sensor", id: "so2-sensor", releases: [bundle("so2-sensor", "1.3.0", "any", ["python3", "-m", "so2_sensor"], 3600), bundle("so2-sensor", "1.2.0", "any", ["python3", "-m", "so2_sensor"], 1_300_000)], stations: ["ST01", "ST04"] },
-      { name: "//fleet.kaldera.io/programs/tilt-reader", id: "tilt-reader", releases: [bundle("tilt-reader", "0.4.1", "linux-arm64", ["./tilt-reader", "--serial", "/dev/ttyUSB0"], 86_400)], stations: ["ST01"] },
-      { name: "//fleet.kaldera.io/programs/camera-sync", id: "camera-sync", releases: [bundle("camera-sync", "0.1.0", "linux-armv7", ["./camera-sync"], 86_400)], stations: [] },
+      { name: "//fleet.openkaldera.org/programs/so2-sensor", id: "so2-sensor", releases: [bundle("so2-sensor", "1.3.0", "any", ["python3", "-m", "so2_sensor"], 3600), bundle("so2-sensor", "1.2.0", "any", ["python3", "-m", "so2_sensor"], 1_300_000)], stations: ["ST01", "ST04"] },
+      { name: "//fleet.openkaldera.org/programs/tilt-reader", id: "tilt-reader", releases: [bundle("tilt-reader", "0.4.1", "linux-arm64", ["./tilt-reader", "--serial", "/dev/ttyUSB0"], 86_400)], stations: ["ST01"] },
+      { name: "//fleet.openkaldera.org/programs/camera-sync", id: "camera-sync", releases: [bundle("camera-sync", "0.1.0", "linux-armv7", ["./camera-sync"], 86_400)], stations: [] },
     ] });
   if (path === "/api/fleet/v1/releases") return json({ releases: [build("0.2.0", "linux-arm64", 9000), build("0.2.0", "linux-armv7", 9000), build("0.1.0", "linux-arm64", 900_000)] });
   if (path === "/api/fleet/v1/rollouts") return json({ rollouts: fleetIdle ? [done, sensor] : [halted, done, sensor] });
@@ -525,10 +525,10 @@ function logsApi(path: string, url: string): Response | null {
  */
 function withAcquisitions(): unknown {
   const doc = structuredClone(FIX["/api/registry/v1/network"]) as { assets: unknown[]; instruments: unknown[]; events?: unknown[]; acquisitions?: unknown[]; gateways?: unknown[] };
-  const pc = (id: string, tag: string, os: string, site: string, model: string) => ({ id, name: `//registry.kaldera.io/assets/${id}`, asset_tag: tag, kind: "edge-computer", model, serial: "", lifecycle: "installed", site_id: site, placement: { kind: site.startsWith("site-kantor-") ? "room" : "local", x: 1, y: 1 }, os });
+  const pc = (id: string, tag: string, os: string, site: string, model: string) => ({ id, name: `//registry.openkaldera.org/assets/${id}`, asset_tag: tag, kind: "edge-computer", model, serial: "", lifecycle: "installed", site_id: site, placement: { kind: site.startsWith("site-kantor-") ? "room" : "local", x: 1, y: 1 }, os });
   doc.assets.push(pc("ast-pc-alpha", "AST-0008", "linux", "site-pos-alpha", "Demo fanless PC"), pc("ast-pc-ops", "AST-0009", "windows", "site-kantor-ops", "Demo desktop"), pc("ast-gw-01", "AST-0010", "linux", "site-kantor-server", "Demo 1U gateway"));
-  doc.instruments.push({ id: "ins-bravo-wx", name: "//registry.kaldera.io/instruments/ins-bravo-wx", site_id: "site-pos-bravo", kind: "weather", model: "Demo weather station", serial: "WX-01", placement: { kind: "local" } });
-  const acq = (over: Record<string, unknown>) => ({ name: `//registry.kaldera.io/acquisitions/${String(over.id)}`, instrument_ids: [], method: "agent-driver", protocol: "modbus-tcp", link_ids: [], output: "platform", state: "managed", ...over });
+  doc.instruments.push({ id: "ins-bravo-wx", name: "//registry.openkaldera.org/instruments/ins-bravo-wx", site_id: "site-pos-bravo", kind: "weather", model: "Demo weather station", serial: "WX-01", placement: { kind: "local" } });
+  const acq = (over: Record<string, unknown>) => ({ name: `//registry.openkaldera.org/acquisitions/${String(over.id)}`, instrument_ids: [], method: "agent-driver", protocol: "modbus-tcp", link_ids: [], output: "platform", state: "managed", ...over });
   doc.acquisitions = [
     acq({ id: "acq-st01-tilt", display_name: "ST01 tilt", instrument_ids: ["ins-st01-tilt"], host_asset_id: "ast-pc-alpha", station_code: "ST01", endpoint: "10.10.1.20:502", link_ids: ["link-st01"], software: "agent 0.1.0" }),
     acq({ id: "acq-bravo-weather", display_name: "Bravo weather", instrument_ids: ["ins-bravo-wx"], host_asset_id: "ast-pc-ops", method: "legacy-script", protocol: "tcp", link_ids: ["link-bravo"], output: "database", output_detail: "postgres telemetry.weather_raw", software: "weather_logger.py", state: "legacy", notes: "Runs from the Task Scheduler." }),
@@ -538,7 +538,7 @@ function withAcquisitions(): unknown {
   doc.gateways = [
     { id: "gw-dev-b", display_name: "Office gateway B", host_asset_id: "ast-gw-01", canary_sid: "FDSN:XX_GWB__L_Y_C", link_ids: [], sources: [{ id: "scream", kind: "scream", streams: [{ system_id: "DL2401", stream_id: "ST01Z2", sid: "FDSN:XX_ST01_00_H_H_Z" }, { system_id: "DL2401", stream_id: "ST0100", sid: "FDSN:XX_ST01__L_O_G" }] }, { id: "office-sl", kind: "seedlink", streams: [{ network: "XX", station: "SL01", location: "00", channel: "HHZ", sid: "FDSN:XX_SL01_00_H_H_Z" }], seedlink: { stations: ["XX_SL01", "XX_SL02"], select: ["00HH?"], begin: "2026-12-01T00:00:00Z" } }] },
   ];
-  doc.events = [...(doc.events ?? []), { id: "ev-acq-1", at: new Date(Date.now() - 86_400_000).toISOString(), actor: "admin@kaldera.local", object_type: "acquisition", object_id: "acq-st01-tilt", object_name: "//registry.kaldera.io/acquisitions/acq-st01-tilt", kind: "created", summary: "Recorded ST01 tilt", detail: "", attachment_ids: [], prev_hash: "0".repeat(64), hash: "1".repeat(64) }];
+  doc.events = [...(doc.events ?? []), { id: "ev-acq-1", at: new Date(Date.now() - 86_400_000).toISOString(), actor: "admin@kaldera.local", object_type: "acquisition", object_id: "acq-st01-tilt", object_name: "//registry.openkaldera.org/acquisitions/acq-st01-tilt", kind: "created", summary: "Recorded ST01 tilt", detail: "", attachment_ids: [], prev_hash: "0".repeat(64), hash: "1".repeat(64) }];
   return doc;
 }
 
@@ -556,7 +556,7 @@ function stationsWithComponents(): unknown {
           ] }
         : s,
     ),
-    { station_id: "ST04", name: "//registry.kaldera.io/volcanoes/volcano1/stations/ST04", status: "online", last_seen: seen, pending_bytes: 0, agent_version: "0.2.0", desired_version: 1, channels: [], sample_interval_ms: 1000, platform: "linux-arm64", components: [{ name: "battery-monitor", ok: false, detail: "no reply from 10.10.4.30:502" }],
+    { station_id: "ST04", name: "//registry.openkaldera.org/volcanoes/volcano1/stations/ST04", status: "online", last_seen: seen, pending_bytes: 0, agent_version: "0.2.0", desired_version: 1, channels: [], sample_interval_ms: 1000, platform: "linux-arm64", components: [{ name: "battery-monitor", ok: false, detail: "no reply from 10.10.4.30:502" }],
       programs: [{ name: "so2-sensor", version: "1.2.0", target: "1.3.0", run: "backoff", update: "trial", restarts: 6, detail: "exit status 1: serial port /dev/ttyS1 not found", since: seen }] },
   ];
   return raw;
@@ -601,13 +601,13 @@ function accessApi(path: string, url = path): Response | null {
   if (!path.startsWith("/api/access/")) return null;
   const at = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
   const g = (id: string, subject: string, issued: number, minutes: number, over: Record<string, unknown> = {}) => ({
-    name: `//access.kaldera.io/grants/${id}`, id, subject, target: "platform-servers", reason: "Replace the failed disk on core-2", fingerprint: "SHA256:Fs1xX54jBr1kaC+grFPwjLed5mCboYoT5XfNuPstQgE",
+    name: `//access.openkaldera.org/grants/${id}`, id, subject, target: "platform-servers", reason: "Replace the failed disk on core-2", fingerprint: "SHA256:Fs1xX54jBr1kaC+grFPwjLed5mCboYoT5XfNuPstQgE",
     serial: "ab00000000000001", key_id: `${subject} ${id}`, principal: "kaladmin", issued_at: at(issued), expires_at: at(issued + minutes), revoked_at: null, ...over,
   });
   const active = g("ag-0000000000000003", "admin@kaldera.local", -20, 60);
   const stationGrant = g("ag-0000000000000004", "admin@kaldera.local", -10, 30, { target: "station:ST01", principal: "kalstation", reason: "Check the tilt digitiser" });
   const session = (station: string, grant: string) => ({
-    name: "//access.kaldera.io/stationSessions/ss-0000000000000001", id: "ss-0000000000000001", station, grant_id: grant, subject: "admin@kaldera.local", reason: "Check the tilt digitiser", hostname: `station-${station.toLowerCase()}`,
+    name: "//access.openkaldera.org/stationSessions/ss-0000000000000001", id: "ss-0000000000000001", station, grant_id: grant, subject: "admin@kaldera.local", reason: "Check the tilt digitiser", hostname: `station-${station.toLowerCase()}`,
     created_at: at(-10), until: at(20), ended_at: null, joins: 1, last_join_at: at(-9), join_key_ids: ["7"], cleaned_at: null, state: "active",
   });
   // The list is always asked for one station; the same path without a query is opening a session.
@@ -615,11 +615,11 @@ function accessApi(path: string, url = path): Response | null {
   if (path === "/api/access/v1/access/grants")
     return json({ grants: [stationGrant, active, g("ag-0000000000000002", "ana@kaldera.local", -1500, 240, { revoked_at: at(-1440), revoked_by: "admin@kaldera.local" }), g("ag-0000000000000001", "budi@kaldera.local", -4000, 120)] });
   if (path === "/api/access/v1/access/targets")
-    return json({ targets: [{ name: "//access.kaldera.io/targets/platform-servers", id: "platform-servers", label: "Platform servers", hosts: ["core-1.office.example.lan", "core-2.office.example.lan"] }], principal: "kaladmin", duration_minutes: { min: 15, max: 480, default: 60 }, fresh_session_minutes: 15, stations: { enabled: true, principal: "kalstation", duration_minutes: { min: 5, max: 120, default: 30 } } });
+    return json({ targets: [{ name: "//access.openkaldera.org/targets/platform-servers", id: "platform-servers", label: "Platform servers", hosts: ["core-1.office.example.lan", "core-2.office.example.lan"] }], principal: "kaladmin", duration_minutes: { min: 15, max: 480, default: 60 }, fresh_session_minutes: 15, stations: { enabled: true, principal: "kalstation", duration_minutes: { min: 5, max: 120, default: 30 } } });
   if (path.startsWith("/api/access/v1/access/station-sessions/") && path.endsWith("/end"))
     return json({ session: { ...session("ST01", stationGrant.id), ended_at: at(0), ended_by: "admin@kaldera.local", state: "ended" } });
   if (path === "/api/access/v1/access/station-sessions")
-    return json({ session: session("ST04", "ag-0000000000000005"), grant: { ...stationGrant, name: "//access.kaldera.io/grants/ag-0000000000000005", id: "ag-0000000000000005", target: "station:ST04" }, certificate: "ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAI admin@kaldera.local",
+    return json({ session: session("ST04", "ag-0000000000000005"), grant: { ...stationGrant, name: "//access.openkaldera.org/grants/ag-0000000000000005", id: "ag-0000000000000005", target: "station:ST04" }, certificate: "ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAI admin@kaldera.local",
       known_hosts_line: "station-st04,station-st04.ts.office.example.lan ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEVoQh+I1EjDzNK40DdQOXbEMzghbY5POwbOMUNq0DpS", ssh_command: "ssh -i ~/.ssh/id_ed25519 -o CertificateFile=~/.ssh/id_ed25519-cert.pub kalstation@station-st04", login: "kalstation", hostname: "station-st04", expires_at: at(20) });
   if (path === "/api/access/v1/access/ssh-certificates")
     return json({ grant: active, certificate: "ssh-ed25519-cert-v01@openssh.com AAAAIHNzaC1lZDI1NTE5LWNlcnQtdjAxQG9wZW5zc2guY29tAAAAI admin@kaldera.local", known_hosts_line: "@cert-authority * ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEVoQh+I1EjDzNK40DdQOXbEMzghbY5POwbOMUNq0DpS", ssh_command: "ssh -i ~/.ssh/id_ed25519 -o CertificateFile=~/.ssh/id_ed25519-cert.pub kaladmin@core-1.office.example.lan", login: "kaladmin", hosts: ["core-1.office.example.lan", "core-2.office.example.lan"], expires_at: active.expires_at });
@@ -762,7 +762,7 @@ function respond(url: string): Response {
   if (path === "/api/iam/v1/auth/login") return json({ mfa: "verify", ticket: "tk", ticket_expires_at: new Date(Date.now() + 600_000).toISOString(), methods: ["webauthn", "totp", "recovery"] });
   if (path === "/api/iam/v1/auth/mfa/challenge") return json({ challenge_id: "c-step", methods: ["totp", "recovery"], webauthn: null });
   // end mfa
-  if (path === "/api/iam/v1/me" && meApps) return json({ principal: "user:intern@kaldera.local", name: "//iam.kaldera.io/users/intern@kaldera.local", subject: "intern@kaldera.local", kind: "user", apps: meApps, groups: ["g-interns"], expires_at: new Date(Date.now() + 3600_000).toISOString() });
+  if (path === "/api/iam/v1/me" && meApps) return json({ principal: "user:intern@kaldera.local", name: "//iam.openkaldera.org/users/intern@kaldera.local", subject: "intern@kaldera.local", kind: "user", apps: meApps, groups: ["g-interns"], expires_at: new Date(Date.now() + 3600_000).toISOString() });
   // The signed-in administrator may do everything asked.
   if (path === "/api/iam/v1/me/permissions") {
     const q = new URLSearchParams(url.split("?")[1] ?? "");
@@ -776,21 +776,21 @@ function respond(url: string): Response {
       { principal: "user:ana@kaldera.local", roles: ["owner", "operator", "viewer"], source: { resource, object: "x", role: "owner", inherited: false } },
       { principal: "group:g-interns", roles: ["viewer"], valid_until: until, source: { resource, object: "x", role: "viewer", inherited: false } },
       { principal: "user:intern@kaldera.local", roles: ["viewer"], valid_until: until, source: { resource, object: "x", role: "viewer", group: "group:g-interns", inherited: false } },
-      { principal: "user:admin@kaldera.local", roles: ["owner", "operator", "viewer"], source: { resource: "//iam.kaldera.io/platform", object: "platform:kaldera", role: "admin", inherited: true } },
-      { principal: "user:*", roles: ["viewer"], source: { resource: "//iam.kaldera.io/platform", object: "platform:kaldera", role: "viewer", inherited: true } },
+      { principal: "user:admin@kaldera.local", roles: ["owner", "operator", "viewer"], source: { resource: "//iam.openkaldera.org/platform", object: "platform:kaldera", role: "admin", inherited: true } },
+      { principal: "user:*", roles: ["viewer"], source: { resource: "//iam.openkaldera.org/platform", object: "platform:kaldera", role: "viewer", inherited: true } },
     ] });
   }
   if (path === "/api/iam/v1/bindings" && url.includes("principal=")) {
     const principal = new URLSearchParams(url.split("?")[1] ?? "").get("principal") ?? "";
     return json({ principal, bindings: [
-      { resource: "//iam.kaldera.io/platform", role: principal.startsWith("group:") ? "viewer" : "admin", principal },
-      { resource: "//events.kaldera.io/catalogues/main", role: "reviewer", principal, valid_until: new Date(Date.now() + 5 * 86_400_000).toISOString() },
-      { resource: "//registry.kaldera.io/volcanoes/volcano1/stations/ST01", role: "operator", principal: "group:g-interns" },
+      { resource: "//iam.openkaldera.org/platform", role: principal.startsWith("group:") ? "viewer" : "admin", principal },
+      { resource: "//events.openkaldera.org/catalogues/main", role: "reviewer", principal, valid_until: new Date(Date.now() + 5 * 86_400_000).toISOString() },
+      { resource: "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01", role: "operator", principal: "group:g-interns" },
     ] });
   }
   if (path === "/api/iam/v1/users") {
     const base = FIX["/api/iam/v1/users"] as { users: unknown[] };
-    return json({ users: [...base.users.map((u) => ({ ...(u as object), mfa_enrolled: true })), { name: "//iam.kaldera.io/users/intern@kaldera.local", principal: "user:intern@kaldera.local", email: "intern@kaldera.local", display_name: "Intern", disabled: false, expires_at: new Date(Date.now() + 5 * 86_400_000).toISOString(), created_at: new Date(Date.now() - 30 * 86_400_000).toISOString() }] });
+    return json({ users: [...base.users.map((u) => ({ ...(u as object), mfa_enrolled: true })), { name: "//iam.openkaldera.org/users/intern@kaldera.local", principal: "user:intern@kaldera.local", email: "intern@kaldera.local", display_name: "Intern", disabled: false, expires_at: new Date(Date.now() + 5 * 86_400_000).toISOString(), created_at: new Date(Date.now() - 30 * 86_400_000).toISOString() }] });
   }
   if (path === "/api/iam/v1/check") {
     const q = new URLSearchParams(url.split("?")[1] ?? "");
@@ -799,14 +799,14 @@ function respond(url: string): Response {
   }
   if (path.startsWith("/api/iam/v1/groups") || path === "/api/iam/v1/presets") {
     const day = 86_400_000;
-    const interns = { name: "//iam.kaldera.io/groups/g-interns", id: "g-interns", display_name: "Interns 2026/2", description: "Semester interns: picking practice in their own catalogue.",
+    const interns = { name: "//iam.openkaldera.org/groups/g-interns", id: "g-interns", display_name: "Interns 2026/2", description: "Semester interns: picking practice in their own catalogue.",
       members: [{ user: "intern@kaldera.local", expires_at: new Date(Date.now() + 3 * day).toISOString() }, { user: "admin@kaldera.local", expires_at: null }] };
-    const guests = { name: "//iam.kaldera.io/groups/g-guests", id: "g-guests", display_name: "Guests", description: "", members: [] };
+    const guests = { name: "//iam.openkaldera.org/groups/g-guests", id: "g-guests", display_name: "Guests", description: "", members: [] };
     if (path === "/api/iam/v1/presets")
       return json({ presets: [
-        { id: "viewer", display_name: "Viewer", description: "Reads every station and the official catalogue; every app.", bindings: [{ role: "viewer", resource: "//iam.kaldera.io/platform" }, { role: "viewer", resource: "//events.kaldera.io/catalogues/main" }, { role: "app_user", resource: "//iam.kaldera.io/platform" }] },
-        { id: "guest", display_name: "Guest", description: "A few public-facing apps; data of listed stations, or none.", bindings: [{ role: "app_user", resource: "//iam.kaldera.io/apps/cameras" }, { role: "app_user", resource: "//iam.kaldera.io/apps/help" }, { role: "viewer", param: "stations", type: "station" }] },
-        { id: "intern", display_name: "Intern", description: "Reads every station; picker and network.", bindings: [{ role: "app_user", resource: "//iam.kaldera.io/apps/picker" }, { role: "viewer", resource: "//iam.kaldera.io/platform" }] },
+        { id: "viewer", display_name: "Viewer", description: "Reads every station and the official catalogue; every app.", bindings: [{ role: "viewer", resource: "//iam.openkaldera.org/platform" }, { role: "viewer", resource: "//events.openkaldera.org/catalogues/main" }, { role: "app_user", resource: "//iam.openkaldera.org/platform" }] },
+        { id: "guest", display_name: "Guest", description: "A few public-facing apps; data of listed stations, or none.", bindings: [{ role: "app_user", resource: "//iam.openkaldera.org/apps/cameras" }, { role: "app_user", resource: "//iam.openkaldera.org/apps/help" }, { role: "viewer", param: "stations", type: "station" }] },
+        { id: "intern", display_name: "Intern", description: "Reads every station; picker and network.", bindings: [{ role: "app_user", resource: "//iam.openkaldera.org/apps/picker" }, { role: "viewer", resource: "//iam.openkaldera.org/platform" }] },
       ] });
     if (path === "/api/iam/v1/groups") return json({ groups: [interns, guests] });
     if (path === "/api/iam/v1/groups/g-interns") return json(interns);
@@ -833,8 +833,8 @@ function respond(url: string): Response {
     return json({
       relay: "ok",
       feeds: [
-        { name: "//live.kaldera.io/feeds/st01-crater", id: "st01-crater", site_id: "site-st01", label: "Crater, live", path: "live/st01-crater", state: { ready: false, viewers: 0 } },
-        { name: "//live.kaldera.io/feeds/alpha-crater", id: "alpha-crater", site_id: "site-pos-alpha", label: "Alpha crater view", path: "live/alpha-crater", state: { ready: true, viewers: 1 } },
+        { name: "//live.openkaldera.org/feeds/st01-crater", id: "st01-crater", site_id: "site-st01", label: "Crater, live", path: "live/st01-crater", state: { ready: false, viewers: 0 } },
+        { name: "//live.openkaldera.org/feeds/alpha-crater", id: "alpha-crater", site_id: "site-pos-alpha", label: "Alpha crater view", path: "live/alpha-crater", state: { ready: true, viewers: 1 } },
       ],
     });
   if (path === "/api/data/v1/segments/histogram" || path === "/api/data/v1/segments/usage") {
@@ -868,7 +868,7 @@ function respond(url: string): Response {
     const now = Date.now();
     const kinds = ["create", "update", "transition", "maintenance"];
     const actors = ["admin@kaldera.local", "ana@kaldera.local", "budi@kaldera.local"];
-    return json({ events: Array.from({ length: 24 }, (_, i) => ({ id: `ev-${i}`, at: new Date(now - (i * 13 + 2) * 3600_000).toISOString(), actor: actors[i % 3], object_type: "asset", object_id: "ast-srv-01", object_name: "//registry.kaldera.io/assets/ast-srv-01", kind: kinds[i % 4], summary: `Change ${i}`, detail: "", attachment_ids: [], prev_hash: "0".repeat(64), hash: String(i).padStart(64, "a") })) });
+    return json({ events: Array.from({ length: 24 }, (_, i) => ({ id: `ev-${i}`, at: new Date(now - (i * 13 + 2) * 3600_000).toISOString(), actor: actors[i % 3], object_type: "asset", object_id: "ast-srv-01", object_name: "//registry.openkaldera.org/assets/ast-srv-01", kind: kinds[i % 4], summary: `Change ${i}`, detail: "", attachment_ids: [], prev_hash: "0".repeat(64), hash: String(i).padStart(64, "a") })) });
   }
   if (path === "/api/qc/v1/qc/soh") return new Response(sohHistory(), { status: 200, headers: { "Content-Type": "application/x-ndjson" } });
   if (path === "/api/qc/v1/qc/minutes") return new Response(qcMinutes(), { status: 200, headers: { "Content-Type": "application/x-ndjson" } });

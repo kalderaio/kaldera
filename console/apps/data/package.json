@@ -1,5 +1,5 @@
 {
-  "name": "@kalderaio/app-data",
+  "name": "@openkaldera/app-data",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -9,9 +9,9 @@
     ".": "./src/index.tsx"
   },
   "peerDependencies": {
-    "@kalderaio/app-sdk": "0.1.0",
-    "@kalderaio/sdk": "0.1.0",
-    "@kalderaio/ui": "0.1.0",
+    "@openkaldera/app-sdk": "0.1.0",
+    "@openkaldera/sdk": "0.1.0",
+    "@openkaldera/ui": "0.1.0",
     "react": "^19.3.1"
   }
 }

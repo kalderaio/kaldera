@@ -1,8 +1,8 @@
 /** The page's wording for stores, sizes and durations, in the current locale. */
-import { formatBytes, formatDateTime, formatNumber, intlTag } from "@kalderaio/i18n";
-import { useT } from "@kalderaio/app-sdk";
-import type { Store } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import { formatBytes, formatDateTime, formatNumber, intlTag } from "@openkaldera/i18n";
+import { useT } from "@openkaldera/app-sdk";
+import type { Store } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 import { storageMessages } from "./messages";
 import { freeFraction, type StoreIssue } from "./model";
 

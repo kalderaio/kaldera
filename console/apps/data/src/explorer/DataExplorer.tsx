@@ -1,10 +1,10 @@
 /** The chart fills the page; raw samples are under it on demand, a page at a time (the full range is the server's CSV export). */
 import { useMemo, useState } from "react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { useSearchParams } from "react-router";
 import { RefreshCw, Download } from "lucide-react";
-import { downloadExport, observationsExportUrl, useObservations, useStationStatus } from "@kalderaio/sdk";
-import { Button, EmptyState, ErrorState, FillHeight, Select, TimeSeriesChart, Workspace } from "@kalderaio/ui";
+import { downloadExport, observationsExportUrl, useObservations, useStationStatus } from "@openkaldera/sdk";
+import { Button, EmptyState, ErrorState, FillHeight, Select, TimeSeriesChart, Workspace } from "@openkaldera/ui";
 import { dataMessages } from "../messages";
 import { SamplesTable } from "./SamplesTable";
 import { summarise, toSeries } from "./series";

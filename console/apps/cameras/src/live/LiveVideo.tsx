@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
-import type { LiveFeed, LiveTransport } from "@kalderaio/sdk";
-import { ageText } from "@kalderaio/ui";
+import type { LiveFeed, LiveTransport } from "@openkaldera/sdk";
+import { ageText } from "@openkaldera/ui";
 import { MediaImage } from "../shared/MediaImage";
 import { fmt } from "../text";
 import { useStreamT } from "./streamMessages";

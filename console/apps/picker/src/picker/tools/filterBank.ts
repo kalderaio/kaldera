@@ -1,5 +1,5 @@
 /** The filter bank's bands: the volcano's SSAM range (log-spaced), else a sensible log-spaced set, or the analyst's own. */
-import { parseFilter } from "@kalderaio/wavecharts";
+import { parseFilter } from "@openkaldera/wavecharts";
 import type { Volcano } from "../../api";
 
 export type Band = [number, number];

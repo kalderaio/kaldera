@@ -15,7 +15,7 @@ def _token(claims: dict[str, object]) -> str:
 
 def _allow(url: str, token: str) -> tuple[int, bytes]:
     perm = url.split("permission=")[1]
-    res = {"results": [{"resource": "//iam.kaldera.io/platform", "permission": perm, "allowed": True}]}
+    res = {"results": [{"resource": "//iam.openkaldera.org/platform", "permission": perm, "allowed": True}]}
     return 200, json.dumps(res).encode()
 
 

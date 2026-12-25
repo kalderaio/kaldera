@@ -95,7 +95,7 @@ class Api(Routes):
             assert st is not None
             out.append(
                 {
-                    "name": f"//deformation.kaldera.io/stations/{code}",
+                    "name": f"//deformation.openkaldera.org/stations/{code}",
                     "code": code,
                     "role": st.role,
                     "lon": st.lon,
@@ -257,7 +257,7 @@ class Api(Routes):
     def event_out(self, e: Event) -> dict[str, Any]:
         """The API form of an event."""
         return {
-            "name": f"//deformation.kaldera.io/events/{e.id}",
+            "name": f"//deformation.openkaldera.org/events/{e.id}",
             "id": e.id,
             "volcano": e.volcano,
             "kind": e.kind,

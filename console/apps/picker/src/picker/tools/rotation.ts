@@ -2,7 +2,7 @@
  * The seismogram rotated to Z, R, T: each station with both horizontals among the tracks shows radial and
  * transverse in their place, for its back-azimuth (from the location, else from particle motion).
  */
-import type { SeismoTrack } from "@kalderaio/wavecharts";
+import type { SeismoTrack } from "@openkaldera/wavecharts";
 
 export type HorizontalPair = { station: string; base: string; h1: SeismoTrack; h2: SeismoTrack; z: string | null };
 

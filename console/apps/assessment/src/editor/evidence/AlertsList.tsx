@@ -1,7 +1,7 @@
 /** The activity alerts that were firing at any time in the period, with their peak against the threshold. */
 import clsx from "clsx";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { formatInstant } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatInstant } from "@openkaldera/wavecharts";
 import type { AssessmentAlert } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";
 import { formatEnergy } from "../../shared/format";

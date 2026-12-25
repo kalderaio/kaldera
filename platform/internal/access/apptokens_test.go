@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kalderaio/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
 )
 
 // A token exchanged for an external app sees only the targets IAM approved the app to list, and never gets a

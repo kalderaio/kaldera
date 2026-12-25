@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Lock } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { ApiError } from "@kalderaio/sdk";
-import { Container, DailyBars, EmptyState, ErrorState, Field, Input, Loading, PageHeader, SegmentedControl, StatTile, Table, Td, Th } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { ApiError } from "@openkaldera/sdk";
+import { Container, DailyBars, EmptyState, ErrorState, Field, Input, Loading, PageHeader, SegmentedControl, StatTile, Table, Td, Th } from "@openkaldera/ui";
 import { useUsage } from "./api";
 import type { UsageRow } from "./contract_gen";
 import { assistantMessages } from "./messages";

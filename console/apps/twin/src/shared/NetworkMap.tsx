@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { GeoMap, type MapKind, type MapLink, type MapOverlay, type MapPoint } from "@kalderaio/ui";
-import { useNetwork } from "@kalderaio/registry";
+import { GeoMap, type MapKind, type MapLink, type MapOverlay, type MapPoint } from "@openkaldera/ui";
+import { useNetwork } from "@openkaldera/registry";
 import type { Condition, Coverage, TwinGraph } from "../api/schemas";
 import { cellCentre } from "../model/coverage";
 import { conditionText, FRESH, reasonText, useTT } from "./condition";

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
-import { formatDateTime, formatRelative } from "@kalderaio/app-sdk";
-import { EmptyState, ErrorState, Loading, Timeline, useNow, type TimelineLane } from "@kalderaio/ui";
+import { formatDateTime, formatRelative } from "@openkaldera/app-sdk";
+import { EmptyState, ErrorState, Loading, Timeline, useNow, type TimelineLane } from "@openkaldera/ui";
 import { useBroadcastRef } from "../api/broadcast";
 import { SEVERITY, type Alarm, type AlarmState, type River, type WarningRecord } from "../api/schemas";
 import { LaharPage, useLaharPermissions, useLT } from "../shared/frame";

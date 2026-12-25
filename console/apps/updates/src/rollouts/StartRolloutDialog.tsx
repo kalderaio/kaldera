@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { STANDARD_FLAVOR, useFleetStations, usePrograms, useReleases, useStartRollout } from "@kalderaio/sdk";
-import { FormDialog } from "@kalderaio/registry";
-import { Checkbox, Field, Flashbar, Loading, Select, inputClass } from "@kalderaio/ui";
+import { STANDARD_FLAVOR, useFleetStations, usePrograms, useReleases, useStartRollout } from "@openkaldera/sdk";
+import { FormDialog } from "@openkaldera/registry";
+import { Checkbox, Field, Flashbar, Loading, Select, inputClass } from "@openkaldera/ui";
 import { WAVE_PRESETS, missingBuilds, parseWaves, programVersions, ringSizes } from "../model";
 import { useUpdatesT } from "../text";
 

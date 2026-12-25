@@ -5,8 +5,8 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { ArrowRight } from "lucide-react";
-import { formatDateTime } from "@kalderaio/app-sdk";
-import { Card, CardHeader, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, Input, Loading, SegmentedControl, Select } from "@kalderaio/ui";
+import { formatDateTime } from "@openkaldera/app-sdk";
+import { Card, CardHeader, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, Input, Loading, SegmentedControl, Select } from "@openkaldera/ui";
 import { useChanges, useGraph, useSnapshot } from "../api/client";
 import { CHANGE_KINDS, CHANGE_SOURCES, type ChangeKind, type ChangeSource } from "../api/schemas";
 import { diffConditions } from "../model/asof";

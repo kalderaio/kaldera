@@ -1,8 +1,8 @@
 /** The report's status and the actions valid for it and the user's rights; actions shown but refused say why. */
 import { Link } from "react-router";
 import { Printer } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { Button, buttonClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Button, buttonClass } from "@openkaldera/ui";
 import type { Step } from "../../api/assessments";
 import type { Assessment } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";

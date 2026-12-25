@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/lease"
+	"github.com/openkaldera/kaldera/platform/internal/lease"
 )
 
 func TestBackupIncidents(t *testing.T) {
@@ -77,7 +77,7 @@ func TestBackupsThatCannotBeRead(t *testing.T) {
 
 func TestListCronJobs(t *testing.T) {
 	body := `{"items":[
-		{"metadata":{"name":"backup-a","creationTimestamp":"2026-12-01T00:00:00Z","annotations":{"kaldera.io/max-age":"3h"}},"spec":{"suspend":false},
+		{"metadata":{"name":"backup-a","creationTimestamp":"2026-12-01T00:00:00Z","annotations":{"openkaldera.org/max-age":"3h"}},"spec":{"suspend":false},
 		 "status":{"active":[{"name":"backup-a-1"}],"lastScheduleTime":"2026-12-05T05:00:00Z","lastSuccessfulTime":"2026-12-05T04:01:00Z"}},
 		{"metadata":{"name":"backup-b","creationTimestamp":"2026-12-01T00:00:00Z"},"spec":{"suspend":true},"status":{}}]}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

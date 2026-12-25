@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { X } from "lucide-react";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import { Button, ErrorState, IconButton } from "../primitives";
 import { focusables, modalStack } from "./focus";

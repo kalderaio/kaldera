@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { intlTag } from "@kalderaio/i18n";
-import { BarList } from "@kalderaio/ui";
-import { COLORMAP } from "@kalderaio/wavecharts/spectrogram";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { intlTag } from "@openkaldera/i18n";
+import { BarList } from "@openkaldera/ui";
+import { COLORMAP } from "@openkaldera/wavecharts/spectrogram";
 import type { ChartBlock } from "../../contract_gen";
 import { assistantMessages } from "../../messages";
 import { extent, num, numberText, seconds, seriesColour, timeText, token, type Row } from "./rows";

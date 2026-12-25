@@ -8,8 +8,8 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/ppsd"
-	"github.com/kalderaio/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/ppsd"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 // QC's tuning is one settings document ("default") in the service's own database: the thresholds that raise flags,

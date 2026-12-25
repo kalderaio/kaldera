@@ -25,7 +25,7 @@ func TestPagesGoAtOnceToNamedStaff(t *testing.T) {
 	fx.clock = time.Date(2026, 11, 2, 15, 0, 0, 0, time.UTC) // 22:00 in Jakarta: quiet hours hold routine broadcasts
 	siti := fx.contactEmail("Siti Rahmawati")
 	page := map[string]any{"title": "Alarm: ST02 silent", "text": "Every stream of ST02 stopped. Acknowledge in the console.",
-		"emails": []string{siti, "nobody@example.org"}, "ref": "//alarms.kaldera.io/alarms/al-1"}
+		"emails": []string{siti, "nobody@example.org"}, "ref": "//alarms.openkaldera.org/alarms/al-1"}
 
 	fx.refused(403, "forbidden", "POST", "/v1/pages", analystTok, page)
 	fx.refused(422, "emails must name 1 to 20 people", "POST", "/v1/pages", operatorTok, map[string]any{"title": "x", "text": "y"})

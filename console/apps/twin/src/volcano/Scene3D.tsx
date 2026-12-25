@@ -1,4 +1,4 @@
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import { useMemo, useRef } from "react";
 import type { Scene } from "./api";
 import { ageOf, arrowScale, depthColor, depthRange, groundOf, project, sourceRadius, ticks, type P3, type View } from "./geometry";

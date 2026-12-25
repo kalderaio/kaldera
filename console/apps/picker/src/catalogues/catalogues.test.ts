@@ -24,8 +24,8 @@ describe("catalogue rights", () => {
   });
 
   it("asks about the catalogue by its full name", () => {
-    expect(catalogueResource("interns-2026")).toBe("//events.kaldera.io/catalogues/interns-2026");
-    expect(catalogueResource({ id: "x", name: "//events.kaldera.io/catalogues/x" })).toBe("//events.kaldera.io/catalogues/x");
+    expect(catalogueResource("interns-2026")).toBe("//events.openkaldera.org/catalogues/interns-2026");
+    expect(catalogueResource({ id: "x", name: "//events.openkaldera.org/catalogues/x" })).toBe("//events.openkaldera.org/catalogues/x");
   });
 
   it("keeps an owner outside main", () => {

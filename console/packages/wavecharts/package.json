@@ -1,5 +1,5 @@
 {
-  "name": "@kalderaio/wavecharts",
+  "name": "@openkaldera/wavecharts",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -10,8 +10,8 @@
     "./spectrogram": "./src/spectrogram.ts"
   },
   "peerDependencies": {
-    "@kalderaio/i18n": "0.1.0",
-    "@kalderaio/ui": "0.1.0",
+    "@openkaldera/i18n": "0.1.0",
+    "@openkaldera/ui": "0.1.0",
     "lucide-react": "^1.58.0",
     "react": "^19.3.1"
   },

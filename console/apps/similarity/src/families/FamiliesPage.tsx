@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Activity, AudioWaveform, BellRing, Layers, Repeat } from "lucide-react";
-import { EmptyState, ErrorState, Flashbar, Loading, Select, StatTile } from "@kalderaio/ui";
+import { EmptyState, ErrorState, Flashbar, Loading, Select, StatTile } from "@openkaldera/ui";
 import { useAlarms, useFamilies, useSummary } from "../api/client";
 import type { Alarm, FamilySummary, Summary } from "../api/schemas";
 import { familyName, num, short, SimPage, useST, useVolcano } from "../shared/frame";

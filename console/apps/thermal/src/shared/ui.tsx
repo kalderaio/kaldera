@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
-import { Badge, FigureButton } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { Badge, FigureButton } from "@openkaldera/ui";
 import { FRAME_ROI, type Roi, type Sample } from "../api/schemas";
 import { useTT, type TT } from "./frame";
 

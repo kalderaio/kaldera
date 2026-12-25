@@ -1,4 +1,4 @@
-// @kalderaio/shell: the console frame, app registry, routing, sign-in, and the host for sandboxed third-party apps.
+// @openkaldera/shell: the console frame, app registry, routing, sign-in, and the host for sandboxed third-party apps.
 export { ConsoleApp, renderConsole, breadcrumbsFor, type ConsoleConfig } from "./Console";
 export type { ConsoleSupport } from "./help";
 export { AppRegistry, RegistryError, type RegisteredApp } from "./registry";

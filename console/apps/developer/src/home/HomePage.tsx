@@ -1,8 +1,8 @@
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { AppWindow, ArrowRight, BookOpen, FileText, Hash, KeyRound, Rocket, Route, Search, ShieldCheck, type LucideIcon } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { BarList, Card, EmptyState, PageHeader, inputClass } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { BarList, Card, EmptyState, PageHeader, inputClass } from "@openkaldera/ui";
 import { resolveHref } from "../content/links";
 import { useBase, type Developer } from "../content/useContent";
 import { shortTitle } from "../api/openapi";

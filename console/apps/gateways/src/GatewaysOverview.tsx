@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { formatBytes, formatNumber, useT } from "@kalderaio/app-sdk";
-import { useGateways, type GatewayReport } from "@kalderaio/sdk";
-import { ageSeconds, ageText, Container, EmptyState, ErrorState, type Freshness, ListFilter, Loading, PageHeader, Pager, shortDuration, StatusBadge, StatusGlyph, StatusLegend, StatusMatrix, Table, Td, textMatches, Th, useNow, usePaged, Verdict } from "@kalderaio/ui";
+import { formatBytes, formatNumber, useT } from "@openkaldera/app-sdk";
+import { useGateways, type GatewayReport } from "@openkaldera/sdk";
+import { ageSeconds, ageText, Container, EmptyState, ErrorState, type Freshness, ListFilter, Loading, PageHeader, Pager, shortDuration, StatusBadge, StatusGlyph, StatusLegend, StatusMatrix, Table, Td, textMatches, Th, useNow, usePaged, Verdict } from "@openkaldera/ui";
 import { gatewaysMessages } from "./messages";
 import { coverage, gatewayState, pendingRecovery, problems, verdict, type Coverage, type Poll } from "./model";
 import { GatewayTopology, layerName, RateSparklines, usePollHistory } from "./shared";

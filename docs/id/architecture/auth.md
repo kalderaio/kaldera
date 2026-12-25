@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/auth.md version c3a3529f3ab5 -->
+<!-- Translated from ../../architecture/auth.md version 9e5e4c757de2 -->
 
 # Identitas dan otorisasi
 
@@ -176,7 +176,7 @@ analyst hanya peristiwanya sendiri, kecuali jika katalog itu membagikan hak peng
 Pembacaan oleh publik adalah pemberian akses kepada `user:*`. Setiap pemberian akses dapat berakhir dengan sendirinya
 (`valid_until`).
 
-**Sumber daya memiliki nama lengkap**, `//<service>.kaldera.io/<collection>/<id>…`, yang didaftar beserta tipe
+**Sumber daya memiliki nama lengkap**, `//<service>.openkaldera.org/<collection>/<id>…`, yang didaftar beserta tipe
 otorisasinya di `contracts/resources.yaml`; kode pembantu Go (`contracts/go/resname`) dan TypeScript dibangkitkan dari
 berkas itu. Id yang sudah ada tetap dipakai; objek dalam model adalah `<type>:<the service's id>` (`station:ST01`,
 `catalogue:main`), sehingga pemberian akses tetap berlaku ketika induk nama itu berubah.

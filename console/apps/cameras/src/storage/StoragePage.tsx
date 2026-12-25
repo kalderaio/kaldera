@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { HardDrive } from "lucide-react";
-import { formatDateTime } from "@kalderaio/i18n";
-import { useMediaStreams, useMediaUsage, useStorage, type MediaStream, type MediaUsage } from "@kalderaio/sdk";
-import { Container, EmptyState, ErrorState, Loading, PageHeader, StatTile, buttonClass } from "@kalderaio/ui";
+import { formatDateTime } from "@openkaldera/i18n";
+import { useMediaStreams, useMediaUsage, useStorage, type MediaStream, type MediaUsage } from "@openkaldera/sdk";
+import { Container, EmptyState, ErrorState, Loading, PageHeader, StatTile, buttonClass } from "@openkaldera/ui";
 import { bytesPerDay, cameraName, isStill, storageSummary } from "../model";
 import { fmt, useCamerasT } from "../text";
 import { cameraPath } from "../links";

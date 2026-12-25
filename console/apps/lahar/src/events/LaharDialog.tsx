@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Checkbox, Field, Input, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Checkbox, Field, Input, Select, Textarea } from "@openkaldera/ui";
 import { useSaveLahar, type LaharInput } from "../api/client";
 import { IMPACT_KINDS, IMPACT_SEVERITIES, type Lahar, type River } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

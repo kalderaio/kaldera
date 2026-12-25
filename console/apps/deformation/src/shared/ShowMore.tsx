@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@kalderaio/ui";
+import { Button } from "@openkaldera/ui";
 import { useDT } from "./frame";
 
 const PAGE = 100;

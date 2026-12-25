@@ -151,7 +151,7 @@ for (const comp of components) {
 let out = src;
 for (const e of edits.sort((a, b) => b.start - a.start || b.end - a.end)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
 const needsFormat = out.includes(`format(${M},`);
-const imports = [`import { ${["useT", needsFormat ? "format" : null].filter(Boolean).join(", ")} } from "@kalderaio/i18n";`, `import { ${M} } from "${importPath}";`];
+const imports = [`import { ${["useT", needsFormat ? "format" : null].filter(Boolean).join(", ")} } from "@openkaldera/i18n";`, `import { ${M} } from "${importPath}";`];
 const firstImportEnd = out.indexOf("\n", out.search(/^import .*;$/m));
 if (!out.includes(`from "${importPath}"`)) out = out.slice(0, firstImportEnd + 1) + imports.join("\n") + "\n" + out.slice(firstImportEnd + 1);
 

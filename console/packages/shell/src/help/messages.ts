@@ -1,4 +1,4 @@
-import { defineMessages } from "@kalderaio/i18n";
+import { defineMessages } from "@openkaldera/i18n";
 
 /** The help centre (the help icon in the top bar, or ?). */
 export const helpMessages = defineMessages("shell-help", {

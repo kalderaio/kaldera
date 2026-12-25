@@ -1,4 +1,4 @@
-import { formatDateTime } from "@kalderaio/i18n";
+import { formatDateTime } from "@openkaldera/i18n";
 import { fmt, useCamerasT } from "../text";
 
 const dayLabel = (day: string) => formatDateTime(`${day}T00:00:00Z`, { day: "numeric", month: "short", timeZone: "UTC" });

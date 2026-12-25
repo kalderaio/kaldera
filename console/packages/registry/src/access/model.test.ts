@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Grant } from "@kalderaio/sdk";
+import type { Grant } from "@openkaldera/sdk";
 import { accessByPrincipal, accessSummary, directBindings, draftPrincipal, filterAccess, PEOPLE_ONLY_TYPES, SHAREABLE_ROLES, validateShare } from "./model";
 import { stationResource } from "./names";
 
-const ST01 = "//registry.kaldera.io/volcanoes/volcano1/stations/ST01";
-const VOLCANO = "//registry.kaldera.io/volcanoes/volcano1";
-const PLATFORM = "//iam.kaldera.io/platform";
+const ST01 = "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01";
+const VOLCANO = "//registry.openkaldera.org/volcanoes/volcano1";
+const PLATFORM = "//iam.openkaldera.org/platform";
 
 const g = (principal: string, roles: string[], source: Partial<Grant["source"]>, valid_until: string | null = null): Grant => ({
   principal,
@@ -102,7 +102,7 @@ describe("validateShare", () => {
     expect(validateShare({ ...ok, principal: "" }, ST01, now)).toEqual({ principal: "required" });
     expect(validateShare({ ...ok, principal: "ana" }, ST01, now)).toEqual({ principal: "email" });
     expect(validateShare({ ...ok, kind: "group", principal: "Interns!" }, ST01, now)).toEqual({ principal: "groupId" });
-    expect(validateShare({ ...ok, kind: "group", principal: "interns" }, "//iam.kaldera.io/groups/staff", now)).toEqual({ principal: "groupNotAllowed", role: "role" });
+    expect(validateShare({ ...ok, kind: "group", principal: "interns" }, "//iam.openkaldera.org/groups/staff", now)).toEqual({ principal: "groupNotAllowed", role: "role" });
     expect(validateShare({ ...ok, role: "analyst" }, ST01, now)).toEqual({ role: "role" });
     expect(validateShare({ ...ok, role: "" }, ST01, now)).toEqual({ role: "required" });
     expect(validateShare({ ...ok, until: "2026-11-28" }, ST01, now)).toEqual({ until: "past" });

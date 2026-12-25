@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, Plus } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, Button, Container, EmptyState, FilterBar, PageHeader, Table, TableFooter, Td, Th } from "@kalderaio/ui";
-import { KIND_LABEL, ROLE_LABEL, SITE_ROLES, SiteDialog, siteLabel, type SiteKind } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { Badge, Button, Container, EmptyState, FilterBar, PageHeader, Table, TableFooter, Td, Th } from "@openkaldera/ui";
+import { KIND_LABEL, ROLE_LABEL, SITE_ROLES, SiteDialog, siteLabel, type SiteKind } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { WithNetwork, type NetworkData } from "../shared/data";
 import { FilterSelect, RetiredToggle, useUrlFilters } from "../shared/filters";

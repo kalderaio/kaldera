@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/durable"
+	"github.com/openkaldera/kaldera/shared/durable"
 )
 
 var ErrSpoolFull = errors.New("segments: spool full")

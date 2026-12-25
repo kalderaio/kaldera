@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
-import { DataTable, type Column as TableColumn } from "@kalderaio/ui";
+import { DataTable, type Column as TableColumn } from "@openkaldera/ui";
 import type { Column } from "../../contract_gen";
 import { consoleRoute } from "../Answer";
 import { cellText, num, seconds, type Row } from "./rows";

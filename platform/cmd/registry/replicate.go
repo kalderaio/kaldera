@@ -9,8 +9,8 @@ import (
 
 	kafka "github.com/segmentio/kafka-go"
 
-	"github.com/kalderaio/kaldera/platform/internal/kafkaconn"
-	"github.com/kalderaio/kaldera/platform/internal/registry"
+	"github.com/openkaldera/kaldera/platform/internal/kafkaconn"
+	"github.com/openkaldera/kaldera/platform/internal/registry"
 )
 
 // replicator follows every "<region>.resource.events.registry" topic MirrorMaker 2 writes here, from the

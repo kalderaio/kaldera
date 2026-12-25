@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { setLocale } from "@kalderaio/i18n";
+import { setLocale } from "@openkaldera/i18n";
 import { ageSeconds, ageText, classify, countStates, gatewayStreamFreshness, shortDuration, THRESHOLDS, worst } from "./freshness";
 import { sparkPath } from "./visual/Sparkline";
 

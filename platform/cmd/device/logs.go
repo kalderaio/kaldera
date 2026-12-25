@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 const maxFullLogs = 2 * time.Hour

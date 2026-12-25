@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { ExternalLink, Shapes } from "lucide-react";
-import { useLocale, useT } from "@kalderaio/app-sdk";
+import { useLocale, useT } from "@openkaldera/app-sdk";
 import type { Citation, ClassificationBlock } from "../../contract_gen";
 import { assistantMessages } from "../../messages";
 

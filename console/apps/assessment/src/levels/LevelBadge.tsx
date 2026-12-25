@@ -1,6 +1,6 @@
 /** A volcano alert level as a coloured block: the numeral, the official name, and the English gloss. */
 import clsx from "clsx";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import type { Level } from "../api/schemas";
 import { assessmentMessages } from "../messages";
 import { LEVEL_META, onLevel } from "./levels";

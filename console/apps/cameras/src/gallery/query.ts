@@ -1,4 +1,4 @@
-import type { MediaStream } from "@kalderaio/sdk";
+import type { MediaStream } from "@openkaldera/sdk";
 import { isStill } from "../model";
 
 export type KindFilter = "all" | "still" | "clip";

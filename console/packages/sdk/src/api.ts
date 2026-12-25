@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { sdkMessages } from "./messages";
 import { mockFor } from "./mockApi";
 

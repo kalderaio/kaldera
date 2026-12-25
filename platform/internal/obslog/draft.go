@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Snapshot is a report's data over its period, read from the owning services when the draft is made or refreshed and

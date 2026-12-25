@@ -1,5 +1,5 @@
 /** Counts per type per bin over the period, stacked and coloured by type (hours for a daily report, days otherwise). */
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import { binLabel, labelEvery, niceMax, useWidth } from "../../shared/chart";
 
 export type Series = { key: string; label: string; color: string; values: number[] };

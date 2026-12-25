@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/settings.md version 020145695cf8 -->
+<!-- Translated from ../../architecture/settings.md version 803a01f166d3 -->
 
 # Pengaturan di basis data
 
@@ -158,7 +158,7 @@ mempertahankan bidang yang tidak dieditnya. Setiap gunung api menampilkan versi,
 dikembalikan ke versi sebelumnya, serta editor JSON tingkat lanjut. Ekspor dan impor semua gunung api ada di bagian atas.
 Mengedit memerlukan `events.settings.update`; tanpa izin itu halaman hanya dapat dibaca.
 
-Aplikasi lain mengedit dokumen layanannya sendiri dengan panel bersama yang sama dari `@kalderaio/sdk`: Kesehatan aliran
+Aplikasi lain mengedit dokumen layanannya sendiri dengan panel bersama yang sama dari `@openkaldera/sdk`: Kesehatan aliran
 (penyetelan QC dan aturan health), Deformasi, dan Infrasonik.
 
 Lihat juga [Model platform](platform-model.md), [Derau dan QC](../seismology/noise-qc.md),

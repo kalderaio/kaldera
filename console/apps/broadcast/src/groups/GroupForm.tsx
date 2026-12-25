@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { clsx } from "clsx";
 import { useNavigate } from "react-router";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Dialog, ErrorState, Field, Input, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Dialog, ErrorState, Field, Input, Textarea } from "@openkaldera/ui";
 import { useContacts, useGroups, useOrganisations, useSaveGroup } from "../api/hooks";
 import { CHANNEL_KINDS, GROUP_COLOURS, LANGUAGES, ORG_TYPES, type Group, type GroupInput, type SegmentRules } from "../api/schemas";
 import { emptyRules, matchesRules, rulesEmpty } from "../model/audience";

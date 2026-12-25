@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/shared/gcf"
+	"github.com/openkaldera/kaldera/shared/gcf"
 )
 
 func startServer(t *testing.T, startSeq uint16, ring int) (*Server, string) {

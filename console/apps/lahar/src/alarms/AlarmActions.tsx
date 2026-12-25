@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BellRing, Check, Megaphone } from "lucide-react";
-import { Button } from "@kalderaio/ui";
+import { Button } from "@openkaldera/ui";
 import type { Alarm, DownstreamPoint, FlowEvent, River } from "../api/schemas";
 import { useLaharPermissions, useLT } from "../shared/frame";
 import { AckDialog } from "./AckDialog";

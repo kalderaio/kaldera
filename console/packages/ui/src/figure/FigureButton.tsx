@@ -1,7 +1,7 @@
 import { Check, Download, Loader2 } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { format } from "@kalderaio/i18n";
+import { format } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import { IconButton, type ButtonSize } from "../primitives/Button";
 import { captureSvg, figureName, holdsFigure, inLightColours, saveBlob, svgToPng, type FigureSvg } from "./capture";

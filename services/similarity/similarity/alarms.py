@@ -86,7 +86,7 @@ def alarms(store: Store, tunings: dict[str, Tuning], now: datetime, volcano: str
             name = r.label or r.family
             out.append(
                 {
-                    "name": f"//similarity.kaldera.io/alarms/{vid}.{r.family}",
+                    "name": f"//similarity.openkaldera.org/alarms/{vid}.{r.family}",
                     "id": f"{vid}.{r.family}",
                     "volcano_id": vid,
                     "family_id": r.family,

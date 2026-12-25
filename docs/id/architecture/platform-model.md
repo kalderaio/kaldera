@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/platform-model.md version 6772c19803c5 -->
+<!-- Translated from ../../architecture/platform-model.md version 981b3d127dd4 -->
 
 # Model platform: lapisan, sumber daya, dan standar
 
@@ -129,14 +129,14 @@ setiap sumber daya itu sendiri.
 Setiap sumber daya memakai amplop KRM dengan penamaan AIP:
 
 ```yaml
-apiVersion: field.kaldera.io/v1          # <service>.kaldera.io/<version>
+apiVersion: field.openkaldera.org/v1          # <service>.openkaldera.org/<version>
 kind: Platform
 metadata:
   name: projects/volcano1/locations/id-obs1/platforms/stn01   # nama relatif lengkap (AIP-122), unik, tidak dapat diubah
   uid: 0193a6f2-6c1e-7b4e-9a51-2f0c3d8e7a10                # UUIDv7, tidak pernah dipakai ulang
   displayName: Crater rim station enclosure
   labels: { volcano: "999999", flank: north, power: solar }  # untuk pemilihan; bukan untuk otorisasi
-  annotations: { kaldera.io/notes: "rebuilt after 2023 PDC" }
+  annotations: { openkaldera.org/notes: "rebuilt after 2023 PDC" }
   classification: restricted          # public | internal | restricted (lihat auth.md)
   externalIds:                        # pengenal dari sistem lain; dicari melalui :lookup
     wovodat: "ST-1182"
@@ -208,7 +208,7 @@ Setiap sumber daya memiliki tiga pengenal, masing-masing untuk pembaca yang berb
 Nama sumber daya lengkap menambahkan layanannya, untuk dipakai lintas layanan dan dalam catatan audit:
 
 ```
-//field.kaldera.io/projects/volcano1/locations/id-obs1/platforms/stn01
+//field.openkaldera.org/projects/volcano1/locations/id-obs1/platforms/stn01
 ```
 
 Kode FDSN pendek dan memakai huruf kapital. ID sumber daya adalah bentuk huruf kecilnya, dan kode FDSN yang persis disimpan
@@ -237,13 +237,13 @@ Setiap pembuatan, pembaruan, transisi, dan penghapusan memancarkan sebuah CloudE
 ```json
 {
   "specversion": "1.0",
-  "type": "io.kaldera.field.v1.installation.recorded",
-  "source": "//field.kaldera.io/projects/volcano1/locations/id-obs1",
+  "type": "org.openkaldera.field.v1.installation.recorded",
+  "source": "//field.openkaldera.org/projects/volcano1/locations/id-obs1",
   "subject": "installations/0193a6f2-...",
   "id": "0193a6f3-...",
   "time": "2026-11-27T02:10:00Z",
-  "kalderaactor": "//iam.kaldera.io/users/ani.w",
-  "dataschema": "https://schemas.kaldera.io/field/v1/installation.json",
+  "kalderaactor": "//iam.openkaldera.org/users/ani.w",
+  "dataschema": "https://schemas.openkaldera.org/field/v1/installation.json",
   "data": { }
 }
 ```
@@ -433,7 +433,7 @@ lengkap. Itulah yang diekspor StationXML dan yang dipakai dekonvolusi.
 **Stream** (sumber daya utama yang dideklarasikan):
 
 ```yaml
-apiVersion: streams.kaldera.io/v1
+apiVersion: streams.openkaldera.org/v1
 kind: Stream
 metadata:
   name: projects/volcano1/locations/id-obs1/networks/xx/stations/stn01/streams/00-hhz

@@ -1,5 +1,5 @@
 /** The label colour that reads best on an event type's colour (white or near-black), as the settings app checks it. */
-import { contrastRatio } from "@kalderaio/ui";
+import { contrastRatio } from "@openkaldera/ui";
 
 const DARK = "#0b0d11";
 const LIGHT = "#ffffff";

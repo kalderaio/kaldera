@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { LineChart } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
+import { defineApp } from "@openkaldera/app-sdk";
 import { dataMessages } from "./messages";
 
 const DataExplorer = lazy(() => import("./explorer/DataExplorer").then((m) => ({ default: m.DataExplorer })));

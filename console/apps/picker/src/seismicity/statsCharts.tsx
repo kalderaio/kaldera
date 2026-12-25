@@ -1,5 +1,5 @@
 /** Size statistics as SVG: the frequency–magnitude distribution, the b-value over time, and cumulative release by type. */
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import { localParts } from "../shared/time";
 import { niceMax, useWidth } from "./charts";
 import { logTicks, magnitudeTicks, type FmdData, type TypeLine } from "./statsData";

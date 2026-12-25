@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/dsp"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/dsp"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 func rec(start time.Time, rate float64, vals ...int32) *mseed3.Record {

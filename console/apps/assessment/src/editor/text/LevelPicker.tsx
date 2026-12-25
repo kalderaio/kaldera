@@ -4,7 +4,7 @@
  */
 import clsx from "clsx";
 import { ArrowDown, ArrowUp, Equal } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { LEVELS, type Level } from "../../api/schemas";
 import { LevelBadge } from "../../levels/LevelBadge";
 import { direction, LEVEL_META, onLevel } from "../../levels/levels";

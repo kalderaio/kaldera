@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Pencil } from "lucide-react";
-import { formatRelative } from "@kalderaio/app-sdk";
-import { useRecordVolcano } from "@kalderaio/registry";
-import { Button, ErrorState, Loading, Select, useNow } from "@kalderaio/ui";
+import { formatRelative } from "@openkaldera/app-sdk";
+import { useRecordVolcano } from "@openkaldera/registry";
+import { Button, ErrorState, Loading, Select, useNow } from "@openkaldera/ui";
 import { useCamera, useFrames, useSeries, useVolcanoes } from "../api/client";
 import { FRAME_ROI, type Camera, type Frame, type Sample } from "../api/schemas";
 import { ThermalPage, useThermalPermissions, useTT } from "../shared/frame";

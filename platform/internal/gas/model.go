@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
 )
 
 func nameOf(typ, id string) string { return resname.MustBuild(typ, id) }

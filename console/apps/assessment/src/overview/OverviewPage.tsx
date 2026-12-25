@@ -1,9 +1,9 @@
 /** Assessment overview. */
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { VolcanoMissing } from "@kalderaio/registry";
-import { buttonClass, Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { VolcanoMissing } from "@openkaldera/registry";
+import { buttonClass, Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { useAssessments } from "../api/assessments";
 import { useAssessmentStream } from "../api/stream";
 import { assessmentMessages } from "../messages";

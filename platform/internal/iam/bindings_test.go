@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/resname"
-	"github.com/kalderaio/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
 var (
@@ -107,8 +107,8 @@ func TestBindings(t *testing.T) {
 		"device:ST01 [device] via " + st01 + "#device false group=<nil>",
 		"group:geodesy [viewer] via " + v1 + "#viewer true group=<nil>",
 		"user:gina@x.test [viewer] via " + v1 + "#viewer true group=group:geodesy",
-		"user:admin@x.test [operator owner precise_location_reader remote_access_requester viewer] via //iam.kaldera.io/platform#admin true group=<nil>",
-		"user:viewer@x.test [viewer] via //iam.kaldera.io/platform#viewer true group=<nil>",
+		"user:admin@x.test [operator owner precise_location_reader remote_access_requester viewer] via //iam.openkaldera.org/platform#admin true group=<nil>",
+		"user:viewer@x.test [viewer] via //iam.openkaldera.org/platform#viewer true group=<nil>",
 	} {
 		if !lines[want] {
 			t.Errorf("missing %q in\n%s", want, strings.Join(keysOf(lines), "\n"))
@@ -308,7 +308,7 @@ func TestTokensNameOnlyThePrincipal(t *testing.T) {
 	}) {
 		t.Errorf("an admin's picker token is not narrowed to what the picker declared: %v", perms)
 	}
-	if code, apps := e.do("GET", "/v1/apps/app.picker", pickerApp, nil); code != 200 || apps["name"] != "//iam.kaldera.io/apps/picker" || !slices.Contains(toStrings(apps["permissions"]), "events.events.update") {
+	if code, apps := e.do("GET", "/v1/apps/app.picker", pickerApp, nil); code != 200 || apps["name"] != "//iam.openkaldera.org/apps/picker" || !slices.Contains(toStrings(apps["permissions"]), "events.events.update") {
 		t.Errorf("app: %d %v", code, apps)
 	}
 	if code, _ := e.do("GET", "/v1/apps/nope", pickerApp, nil); code != 404 {
@@ -343,11 +343,11 @@ func TestTokensNameOnlyThePrincipal(t *testing.T) {
 
 func TestObjectNames(t *testing.T) {
 	for obj, want := range map[string]string{
-		"platform:kaldera": "//iam.kaldera.io/platform",
+		"platform:kaldera": "//iam.openkaldera.org/platform",
 		"volcano:v1":       v1,
 		"catalogue:main":   mainName,
-		"app:picker":       "//iam.kaldera.io/apps/picker",
-		"device:ST01":      "//device.kaldera.io/devices/ST01",
+		"app:picker":       "//iam.openkaldera.org/apps/picker",
+		"device:ST01":      "//device.openkaldera.org/devices/ST01",
 		"station:ST01":     "",
 	} {
 		if got := objectName(obj, nil); got != want {

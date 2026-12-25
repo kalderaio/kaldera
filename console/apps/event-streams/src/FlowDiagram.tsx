@@ -1,5 +1,5 @@
-import type { EventStreams } from "@kalderaio/sdk";
-import { Pipeline, StatusLegend, type Freshness, type PipelineLink, type PipelineNode } from "@kalderaio/ui";
+import type { EventStreams } from "@openkaldera/sdk";
+import { Pipeline, StatusLegend, type Freshness, type PipelineLink, type PipelineNode } from "@openkaldera/ui";
 import { consumerState, flow, groupState, KNOWN_TOPICS, topicState } from "./model";
 import { useStreamText } from "./text";
 import type { Selection } from "./selection";

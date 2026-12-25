@@ -1,9 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type RefObject } from "react";
 import { clsx } from "clsx";
 import { CalendarRange, ChevronDown, Search, X } from "lucide-react";
-import { formatNumber } from "@kalderaio/app-sdk";
-import { LOG_LEVELS, useDebounced, type LogLevel } from "@kalderaio/sdk";
-import { Button, Checkbox, Input } from "@kalderaio/ui";
+import { formatNumber } from "@openkaldera/app-sdk";
+import { LOG_LEVELS, useDebounced, type LogLevel } from "@openkaldera/sdk";
+import { Button, Checkbox, Input } from "@openkaldera/ui";
 import { SeriesGlyph } from "./glyphs";
 import { fromLocalInput, levelOn, PRESETS, rangeProblem, resolveRange, toggleLevel, toLocalInput, type LevelCounts, type Range } from "./model";
 import { levelLabel, rangePhrase, useLogsT } from "./text";

@@ -1,6 +1,6 @@
 /** The picker's dialogs: confirming a delete, and resolving a save conflict (shortcuts are in the help centre). */
-import { useT } from "@kalderaio/app-sdk";
-import { ConfirmDialog } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { ConfirmDialog } from "@openkaldera/ui";
 import { pickerMessages } from "../messages";
 import type { Conflict } from "./useDraft";
 

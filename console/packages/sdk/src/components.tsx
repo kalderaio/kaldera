@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { formatBytes, formatRelative, StatusIndicator, Table, Td, Th } from "@kalderaio/ui";
-import { useT } from "@kalderaio/i18n";
+import { formatBytes, formatRelative, StatusIndicator, Table, Td, Th } from "@openkaldera/ui";
+import { useT } from "@openkaldera/i18n";
 import { BACKLOG_ATTENTION_BYTES } from "./format";
 import { sdkMessages } from "./messages";
 import type { StationRow } from "./schemas";

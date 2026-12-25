@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Dialog, ErrorState, Field, Input, Select, Textarea } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Dialog, ErrorState, Field, Input, Select, Textarea } from "@openkaldera/ui";
 import { useCreatePlannerTask, useDismissPrediction } from "../api/client";
 import type { Forecast, Prediction } from "../api/schemas";
 import { useTT } from "../shared/condition";

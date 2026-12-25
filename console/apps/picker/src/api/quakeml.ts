@@ -1,5 +1,5 @@
 /** QuakeML export downloads. */
-import { ApiError, getToken } from "@kalderaio/sdk";
+import { ApiError, getToken } from "@openkaldera/sdk";
 import { BASE } from "./base";
 import { EventQuery, eventsUrl } from "./events";
 

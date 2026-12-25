@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
-import { EmptyState, Loading, PageHeader } from "@kalderaio/ui";
+import { EmptyState, Loading, PageHeader } from "@openkaldera/ui";
 import { useOT } from "../text";
 import { usePerms, type ObslogPermission } from "./perms";
 

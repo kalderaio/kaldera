@@ -1,5 +1,5 @@
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import type { LogLevel } from "@kalderaio/sdk";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import type { LogLevel } from "@openkaldera/sdk";
 import { logsMessages } from "./messages";
 import { timeMs, type Range } from "./model";
 

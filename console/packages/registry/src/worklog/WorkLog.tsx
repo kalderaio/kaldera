@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, Wrench } from "lucide-react";
-import { format, formatDateTime, formatRelative, useT } from "@kalderaio/i18n";
-import { Button, Container, EmptyState, Select } from "@kalderaio/ui";
+import { format, formatDateTime, formatRelative, useT } from "@openkaldera/i18n";
+import { Button, Container, EmptyState, Select } from "@openkaldera/ui";
 import { addEvent } from "../api";
 import { DeleteDialog } from "../forms";
 import { registryMessages } from "../messages";

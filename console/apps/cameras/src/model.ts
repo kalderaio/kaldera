@@ -1,5 +1,5 @@
-import type { MediaStream } from "@kalderaio/sdk";
-import type { Freshness } from "@kalderaio/ui";
+import type { MediaStream } from "@openkaldera/sdk";
+import type { Freshness } from "@openkaldera/ui";
 
 /** A camera is late after this many missed intervals, and stopped after STOPPED_AFTER. */
 export const LATE_AFTER = 3;

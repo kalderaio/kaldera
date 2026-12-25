@@ -1,5 +1,5 @@
-import { GeoMap, type MapPoint } from "@kalderaio/ui";
-import { useT } from "@kalderaio/app-sdk";
+import { GeoMap, type MapPoint } from "@openkaldera/ui";
+import { useT } from "@openkaldera/app-sdk";
 import type { ArraysResponse, Detection } from "./api";
 import { infrasoundMessages } from "./messages";
 import { destination } from "./model";

@@ -1,10 +1,10 @@
 /** How the classifier's suggestions compare with analysts' final types: the confusion matrix first, then the details. */
 import { useMemo } from "react";
 import { Link } from "react-router";
-import { formatNumber, useLocale, useT } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, StatTile, Table, Td, Th } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, StatTile, Table, Td, Th } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { typeInfo, useAllEvents, useEventTypes, useVolcanoes, type EventType } from "../api";
 import { TypePill } from "../events/pills";
 import { CatalogueSwitcher } from "../catalogues/CatalogueSwitcher";

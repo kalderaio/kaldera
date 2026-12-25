@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { format, useT } from "@kalderaio/i18n";
+import { format, useT } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
-import { Field, inputClass, Select } from "@kalderaio/ui";
+import { Field, inputClass, Select } from "@openkaldera/ui";
 import { osLabel } from "../acquisition";
 import { ASSET_OS, type NetworkDocument } from "../schema";
 import { KIND_LABEL, lifecycleLabel, siteLabel, siteLocation } from "../sites";

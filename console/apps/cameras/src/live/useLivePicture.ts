@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { reportLiveSession, SessionMeter, useHls, useWhep, type LiveFeed, type LiveTransport, type WhepState, type WhepStats } from "@kalderaio/sdk";
+import { reportLiveSession, SessionMeter, useHls, useWhep, type LiveFeed, type LiveTransport, type WhepState, type WhepStats } from "@openkaldera/sdk";
 
 const PICTURE_TIMEOUT_MS = 12_000;
 

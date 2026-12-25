@@ -2,8 +2,8 @@
 import { useState } from "react";
 import clsx from "clsx";
 import { ArrowRight, Timer } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { Button, Card, CardHeader, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { Button, Card, CardHeader, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { testChannel, useRouting, type Routing as RoutingDoc } from "../api";
 import { pickerMessages } from "../messages";
 import { ChannelIcon } from "./ChannelIcon";

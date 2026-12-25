@@ -1,7 +1,7 @@
 import { lazy } from "react";
 import { Sparkles } from "lucide-react";
-import { defineApp } from "@kalderaio/app-sdk";
-import { registerAppToken } from "@kalderaio/sdk";
+import { defineApp } from "@openkaldera/app-sdk";
+import { registerAppToken } from "@openkaldera/sdk";
 import { assistantMessages } from "./messages";
 
 // The service accepts only the person's token exchanged for this app.

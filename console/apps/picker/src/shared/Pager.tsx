@@ -1,7 +1,7 @@
 /** Numbered pages under a table: "51–100 of 734", the page size, and first, previous, page n of m, next, last. */
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { IconButton, Select } from "@kalderaio/ui";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { IconButton, Select } from "@openkaldera/ui";
 import { pickerMessages } from "../messages";
 
 export const PAGE_SIZES = [25, 50, 100, 200] as const;

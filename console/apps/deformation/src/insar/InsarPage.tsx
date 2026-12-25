@@ -4,8 +4,8 @@
  */
 import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from "react";
 import { Lock, Pause, Play, Trash2, Upload } from "lucide-react";
-import { formatDateTime, formatNumber, useNotify } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Loading, Select } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useNotify } from "@openkaldera/app-sdk";
+import { Button, ConfirmDialog, EmptyState, ErrorState, Loading, Select } from "@openkaldera/ui";
 import { useSolutions, useStations } from "../api/client";
 import type { Station } from "../api/schemas";
 import { timeTicks } from "../model/ticks";

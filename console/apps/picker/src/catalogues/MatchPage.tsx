@@ -1,9 +1,9 @@
 /** Two catalogues matched by origin time, epicentral distance and magnitude: where and when they agree, and what one lacks. */
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import { Card, CardHeader, EmptyState, ErrorState, Field, linkButtonClass, Loading, PageHeader, ProportionBar, Select, StatTile } from "@kalderaio/ui";
-import { zoneLabel } from "@kalderaio/wavecharts";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { Card, CardHeader, EmptyState, ErrorState, Field, linkButtonClass, Loading, PageHeader, ProportionBar, Select, StatTile } from "@openkaldera/ui";
+import { zoneLabel } from "@openkaldera/wavecharts";
 import { DEFAULT_TOLERANCE, MAIN, summitOf, useCatalogueDoc, useCatalogueRights, useCatalogues, useMatch, useVolcanoes, type Catalogue, type EventPoint, type Matching } from "../api";
 import { pickerMessages } from "../messages";
 import { DateRangePicker } from "../shared/range/DateRangePicker";

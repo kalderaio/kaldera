@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // VolcanoState is a volcano's fused state over a window, every measure on the same bins.

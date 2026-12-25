@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { PLATFORM_NAME } from "@kalderaio/sdk";
+import { PLATFORM_NAME } from "@openkaldera/sdk";
 import {
   bindingsByResource,
   buildResource,
@@ -23,12 +23,12 @@ import {
   validTokenSubject,
   type AuditEvent,
 } from "./model";
-import { PERMISSION_NAMES } from "@kalderaio/app-sdk";
+import { PERMISSION_NAMES } from "@openkaldera/app-sdk";
 
 const NOW = Date.parse("2026-11-28T12:00:00Z");
 const iso = (s: number) => new Date(NOW - s * 1000).toISOString();
 const ev = (ago: number, actor: string, action: string, target: string, detail = ""): AuditEvent => ({ at: iso(ago), actor, action, target, detail });
-const STATION = "//registry.kaldera.io/volcanoes/volcano1/stations/ST01";
+const STATION = "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01";
 
 describe("expiry", () => {
   it("uses the shared states: expired stops, the last hour is late, unknown is grey", () => {
@@ -41,7 +41,7 @@ describe("expiry", () => {
 
 describe("audit", () => {
   it("collects what a person did and what was done to them, by email or full name, newest first", () => {
-    const log = [ev(30, "user:admin@x", "token.issue", "//iam.kaldera.io/services/rsam"), ev(600, "user:admin@x", "user.create", "//iam.kaldera.io/users/ana@x"), ev(90_000, "ana@x", "binding.set", STATION)];
+    const log = [ev(30, "user:admin@x", "token.issue", "//iam.openkaldera.org/services/rsam"), ev(600, "user:admin@x", "user.create", "//iam.openkaldera.org/users/ana@x"), ev(90_000, "ana@x", "binding.set", STATION)];
     expect(eventsFor(log, "ana@x").map((e) => e.action)).toEqual(["user.create", "binding.set"]);
   });
 });
@@ -129,7 +129,7 @@ describe("resource picker", () => {
 
   it("takes a pasted full name apart", () => {
     expect(pickResource(STATION)).toEqual({ type: "station", ids: { volcano: "volcano1", station: "ST01" } });
-    expect(pickResource("//events.kaldera.io/catalogues/main/events/e1")).toEqual({ type: "event", ids: { catalogue: "main", event: "e1" } });
+    expect(pickResource("//events.openkaldera.org/catalogues/main/events/e1")).toEqual({ type: "event", ids: { catalogue: "main", event: "e1" } });
     expect(pickResource("not a name")).toBeUndefined();
   });
 });
@@ -164,10 +164,10 @@ describe("bindings", () => {
   });
 
   it("read a preset's listed resources and reject names of another type", () => {
-    const preset = { bindings: [{ role: "viewer", resource: "", param: "stations", type: "station" }, { role: "app_user", resource: "//iam.kaldera.io/apps/help", param: "", type: "" }] };
-    expect(presetParams(preset, { stations: `${STATION}\n//registry.kaldera.io/sites/s1` })).toEqual({
-      resources: { stations: [STATION, "//registry.kaldera.io/sites/s1"] },
-      wrong: ["//registry.kaldera.io/sites/s1"],
+    const preset = { bindings: [{ role: "viewer", resource: "", param: "stations", type: "station" }, { role: "app_user", resource: "//iam.openkaldera.org/apps/help", param: "", type: "" }] };
+    expect(presetParams(preset, { stations: `${STATION}\n//registry.openkaldera.org/sites/s1` })).toEqual({
+      resources: { stations: [STATION, "//registry.openkaldera.org/sites/s1"] },
+      wrong: ["//registry.openkaldera.org/sites/s1"],
     });
     expect(presetParams(preset, {})).toEqual({ resources: { stations: [] }, wrong: [] });
   });

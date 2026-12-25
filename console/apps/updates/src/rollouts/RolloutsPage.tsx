@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { Pause, Play, Plus, Square } from "lucide-react";
-import { resourceName, usePermissions, usePlatformPermissions, isActiveRollout, useRollout, useRolloutAction, useRollouts, type Rollout } from "@kalderaio/sdk";
-import { Badge, Button, ConfirmDialog, Container, ErrorState, Flashbar, Loading, PageHeader, Verdict, type Tone } from "@kalderaio/ui";
+import { resourceName, usePermissions, usePlatformPermissions, isActiveRollout, useRollout, useRolloutAction, useRollouts, type Rollout } from "@openkaldera/sdk";
+import { Badge, Button, ConfirmDialog, Container, ErrorState, Flashbar, Loading, PageHeader, Verdict, type Tone } from "@openkaldera/ui";
 import { progressOf, rolloutKey, rolloutSubject, rolloutStatus, rolloutVerdict, verdictKey } from "../model";
 import { fmt, useUpdatesT } from "../text";
 import { RingBoard } from "./RingBoard";

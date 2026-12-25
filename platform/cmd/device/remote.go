@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 const maxRemoteAccess = 2 * time.Hour

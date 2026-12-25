@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { Container, IconButton, Select } from "@kalderaio/ui";
+import { Container, IconButton, Select } from "@openkaldera/ui";
 import { usePatchTask } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { StatusPill } from "../../shared/bits";

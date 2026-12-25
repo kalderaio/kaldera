@@ -4,8 +4,8 @@
  * median over the day; absolute mode by its level.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { formatNumber, useT } from "@kalderaio/app-sdk";
-import type { NoisePpsd } from "@kalderaio/sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
+import type { NoisePpsd } from "@openkaldera/sdk";
 import { noiseMessages } from "./messages";
 import { decadeTicks, diverging, logX, nearestIndex, periodRange, periodText, rgb, sequential, useWidth } from "./plot";
 

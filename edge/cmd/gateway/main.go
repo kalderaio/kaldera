@@ -24,8 +24,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/kalderaio/kaldera/edge/internal/gateway"
-	"github.com/kalderaio/kaldera/shared/devicetls"
+	"github.com/openkaldera/kaldera/edge/internal/gateway"
+	"github.com/openkaldera/kaldera/shared/devicetls"
 )
 
 func main() {

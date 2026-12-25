@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Lock } from "lucide-react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
-import { useChosenVolcano, VolcanoMissing } from "@kalderaio/registry";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { EmptyState, ErrorState, FigureButton, Loading, PageHeader } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { EmptyState, ErrorState, FigureButton, Loading, PageHeader } from "@openkaldera/ui";
 import { CALIBRATE, READ, SETTINGS_UPDATE, useVolcanoes, type Volcano } from "./api";
 import { useAT } from "./messages";
 

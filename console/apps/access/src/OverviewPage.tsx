@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { CalendarClock, KeyRound, Layers, ScrollText, SearchCheck, UserRound, Users, UsersRound } from "lucide-react";
-import { formatDateTime, formatNumber, useRich, useT } from "@kalderaio/app-sdk";
-import { useAudit, useIamGroups, useIamUsers, useMe, usePlatformPermissions, usePrincipalBindings, useServiceTokens, useSession } from "@kalderaio/sdk";
-import { ageSeconds, Badge, Button, Container, ErrorState, Loading, PageHeader, PipelineStrip, shortDuration, StatTile, StatusBadge } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useRich, useT } from "@openkaldera/app-sdk";
+import { useAudit, useIamGroups, useIamUsers, useMe, usePlatformPermissions, usePrincipalBindings, useServiceTokens, useSession } from "@openkaldera/sdk";
+import { ageSeconds, Badge, Button, Container, ErrorState, Loading, PageHeader, PipelineStrip, shortDuration, StatTile, StatusBadge } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { AppIconOf, useConsoleApps } from "./AppPicker";
 import { PrincipalBindings } from "./bindings";

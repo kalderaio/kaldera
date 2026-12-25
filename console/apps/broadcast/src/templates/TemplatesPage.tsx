@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { FileText, Plus } from "lucide-react";
-import { buttonClass, EmptyState, ErrorState, Loading, PageHeader, Select } from "@kalderaio/ui";
+import { buttonClass, EmptyState, ErrorState, Loading, PageHeader, Select } from "@openkaldera/ui";
 import { useTemplates } from "../api/hooks";
 import { CHANNEL_KINDS, PURPOSES, TEMPLATE_STATUSES, type Template, type TemplateStatus } from "../api/schemas";
 import { hasChannel } from "../model/template";

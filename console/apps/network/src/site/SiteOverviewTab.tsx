@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ArrowRight, Plus } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { Badge, Button, Container, EmptyState, Status, Table, Td, TextLink, Th } from "@kalderaio/ui";
-import { dependents, isRetired, lifecycleLabel, LinkDialog, LocationPanel, placePath, ROLE_LABEL, routeOf, siteLabel, type NetworkDocument, type Site } from "@kalderaio/registry";
+import { useT } from "@openkaldera/app-sdk";
+import { Badge, Button, Container, EmptyState, Status, Table, Td, TextLink, Th } from "@openkaldera/ui";
+import { dependents, isRetired, lifecycleLabel, LinkDialog, LocationPanel, placePath, ROLE_LABEL, routeOf, siteLabel, type NetworkDocument, type Site } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import type { LinkProbe } from "../linkProbes";
 import { probeDot, probeText } from "../probeText";

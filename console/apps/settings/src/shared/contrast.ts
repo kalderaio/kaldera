@@ -2,7 +2,7 @@
  * Whether a type colour carries a label: types render as coloured pills and boxes with white text (light theme)
  * or near-black text (the helicorder in the dark theme), so both are checked against WCAG AA for small bold text.
  */
-import { contrastRatio } from "@kalderaio/ui";
+import { contrastRatio } from "@openkaldera/ui";
 
 export const LABEL_DARK = "#0b0d11";
 export const LABEL_LIGHT = "#ffffff";

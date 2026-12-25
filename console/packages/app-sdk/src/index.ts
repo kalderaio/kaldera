@@ -1,4 +1,4 @@
-// @kalderaio/app-sdk: the contract between the console shell and its apps.
+// @openkaldera/app-sdk: the contract between the console shell and its apps.
 //   defineApp()       declares a first-party app (compiled into the shell)
 //   useShell() etc.   what the shell provides at runtime: project, region, user, navigation, notifications
 //   appManifestSchema the manifest of a third-party app installed at runtime
@@ -21,7 +21,7 @@ export {
   LOCALES,
   type Locale,
   type Messages,
-} from "@kalderaio/i18n";
+} from "@openkaldera/i18n";
 export * from "./context";
 export * from "./assistant";
 export * from "./manifest";

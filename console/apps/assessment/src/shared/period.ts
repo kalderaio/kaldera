@@ -2,7 +2,7 @@
  * Periods in the volcano's zone: a daily report covers one local day, a weekly seven, a special up
  * to 31. Dates are calendar dates (YYYY-MM-DD) in the zone; instants come from the service.
  */
-import { localParts, zoneOffsetMs } from "@kalderaio/wavecharts";
+import { localParts, zoneOffsetMs } from "@openkaldera/wavecharts";
 
 const DAY = 86_400_000;
 export const SPECIAL_MAX_DAYS = 31;

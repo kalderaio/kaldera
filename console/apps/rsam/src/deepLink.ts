@@ -1,4 +1,4 @@
-import { parseSid } from "@kalderaio/sdk";
+import { parseSid } from "@openkaldera/sdk";
 import type { StationStreams } from "./spectral";
 
 /** The station a link names: ?station=, else the station of ?sid= (an FDSN source id). null when neither is known. */

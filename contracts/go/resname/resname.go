@@ -1,4 +1,4 @@
-// Package resname builds and parses resources' full names, //<service>.kaldera.io/<collection>/<id>…, and maps
+// Package resname builds and parses resources' full names, //<service>.openkaldera.org/<collection>/<id>…, and maps
 // them to their objects in the authorization model. The types are generated from contracts/resources.yaml.
 package resname
 
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const Domain = "kaldera.io"
+const Domain = "openkaldera.org"
 
 type Type struct {
 	Name    string

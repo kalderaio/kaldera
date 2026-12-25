@@ -1,4 +1,4 @@
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { networkMessages } from "../messages";
 
 const DOT = { ok: "bg-ok", stopped: "bg-bad", unknown: "bg-fg-muted", unprobed: "border border-fg-subtle", none: "" } as const;

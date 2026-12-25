@@ -1,4 +1,4 @@
-import { formatNumber } from "@kalderaio/app-sdk";
+import { formatNumber } from "@openkaldera/app-sdk";
 import type { Detector, Reason } from "../api/schemas";
 import type { LT } from "./frame";
 

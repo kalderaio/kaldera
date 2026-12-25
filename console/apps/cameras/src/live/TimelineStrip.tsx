@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMediaHistogram, useMediaNear, type MediaStream } from "@kalderaio/sdk";
-import { Button, IconButton, inputClass } from "@kalderaio/ui";
+import { useMediaHistogram, useMediaNear, type MediaStream } from "@openkaldera/sdk";
+import { Button, IconButton, inputClass } from "@openkaldera/ui";
 import { KIND_ICON } from "./CameraList";
 import { cameraName, dayWindow, isStill, localDay } from "../model";
 import { MediaImage } from "../shared/MediaImage";

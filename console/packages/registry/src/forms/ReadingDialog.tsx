@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { useT } from "@kalderaio/i18n";
+import { useT } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
-import { Field, inputClass } from "@kalderaio/ui";
+import { Field, inputClass } from "@openkaldera/ui";
 import type { NetworkDocument } from "../schema";
 import { createManual, useRegistryWrite } from "../api";
 import { FormDialog } from "./FormDialog";

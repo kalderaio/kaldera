@@ -18,7 +18,7 @@ func TestScheduleIsAtARegistryPlace(t *testing.T) {
 		t.Fatalf("%v", s)
 	}
 	p := fx.schedule(map[string]any{"site_id": "site-post", "title": "Lens cleaning", "every": 2, "unit": "week", "asset_id": "ast-cam"})
-	if p["station"] != "" || p["name"] != "//planner.kaldera.io/maintenance/"+p["id"].(string) {
+	if p["station"] != "" || p["name"] != "//planner.openkaldera.org/maintenance/"+p["id"].(string) {
 		t.Errorf("%v", p)
 	}
 	st := fx.schedule(map[string]any{"site_id": "site-st02", "title": "Site clearing", "every": 3, "last_done": fx.day(-10)})

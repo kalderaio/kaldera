@@ -5,8 +5,8 @@
 import { useId, useRef, useState, type RefObject } from "react";
 import clsx from "clsx";
 import { Link2, Link2Off, PanelRightClose } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { IconButton } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { IconButton } from "@openkaldera/ui";
 import { useAlerts } from "../../api";
 import { SEVERITY_STYLE, severityOf } from "../../alerts/format";
 import { pickerMessages } from "../../messages";

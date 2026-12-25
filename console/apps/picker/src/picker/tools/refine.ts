@@ -2,7 +2,7 @@
  * Pick refinement by cross-correlation against reference events: each reference with a pick of the same phase on
  * the same stream gives a shift; a pick's proposal is their CC-weighted median, with the mean CC.
  */
-import { weightedMedian, type PhasePick } from "@kalderaio/wavecharts";
+import { weightedMedian, type PhasePick } from "@openkaldera/wavecharts";
 import type { CatalogEvent, Volcano } from "../../api";
 
 export type RefineSettings = { filter: string; preMs: number; postMs: number; maxLagMs: number; minCc: number };

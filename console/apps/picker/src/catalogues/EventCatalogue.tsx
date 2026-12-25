@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { GitBranch, Send } from "lucide-react";
-import { useNotify, useT } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, Field, Textarea } from "@kalderaio/ui";
+import { useNotify, useT } from "@openkaldera/app-sdk";
+import { Button, ConfirmDialog, Field, Textarea } from "@openkaldera/ui";
 import { MAIN, useProposeEvent, type Catalogue, type CatalogueRights } from "../api/catalogues";
 import type { CatalogEvent } from "../api";
 import { pickerMessages } from "../messages";

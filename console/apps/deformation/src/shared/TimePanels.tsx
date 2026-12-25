@@ -4,8 +4,8 @@
  * keyboard moves a cursor epoch by epoch (arrow keys), zooms around it (+ and −) and the values are read out.
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { formatDateTime, formatNumber, useT } from "@kalderaio/app-sdk";
-import { Button, Table, Td, Th } from "@kalderaio/ui";
+import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { Button, Table, Td, Th } from "@openkaldera/ui";
 import { extent, timeTicks, valueTicks } from "../model/ticks";
 import { thin } from "./downsample";
 import { deformationMessages } from "../messages";

@@ -3,7 +3,7 @@
  * location, else from the particle motion of its first P arrival (the workbench's polarisation).
  */
 import { useEffect, useMemo, useState } from "react";
-import { dataKey, type PhasePick, type SeismoTrack, type TraceRange, type WaveClient } from "@kalderaio/wavecharts";
+import { dataKey, type PhasePick, type SeismoTrack, type TraceRange, type WaveClient } from "@openkaldera/wavecharts";
 import type { CatalogEvent, StationPosition, Volcano } from "../api";
 import { geometry, positionOf, sourceOf } from "./tools/geometry";
 import { horizontalPairs, rotateTracks } from "./tools/rotation";

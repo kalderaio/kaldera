@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Link } from "react-router";
-import { useT } from "@kalderaio/app-sdk";
+import { useT } from "@openkaldera/app-sdk";
 import { useAlerts } from "../api";
 import { pickerMessages } from "../messages";
 import { SEVERITY_STYLE, formatMeasure, severityOf } from "./format";

@@ -5,7 +5,7 @@
 import { createElement, Fragment, useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { networkDocSchema, type NetworkDocument } from "./schema";
 
 export const VOLCANO_PARAM = "volcano";

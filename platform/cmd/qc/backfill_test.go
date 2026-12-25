@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kalderaio/kaldera/platform/internal/inventory"
-	"github.com/kalderaio/kaldera/platform/internal/ppsd"
-	"github.com/kalderaio/kaldera/platform/internal/qc"
-	"github.com/kalderaio/kaldera/shared/mseed3"
+	"github.com/openkaldera/kaldera/platform/internal/inventory"
+	"github.com/openkaldera/kaldera/platform/internal/ppsd"
+	"github.com/openkaldera/kaldera/platform/internal/qc"
+	"github.com/openkaldera/kaldera/shared/mseed3"
 )
 
 func (s *psdSink) Starts(_ context.Context, sid string, from, to time.Time) ([]time.Time, error) {

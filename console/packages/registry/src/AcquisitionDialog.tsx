@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { format, useT } from "@kalderaio/i18n";
-import { Checkbox, Field, inputClass, Select } from "@kalderaio/ui";
+import { format, useT } from "@openkaldera/i18n";
+import { Checkbox, Field, inputClass, Select } from "@openkaldera/ui";
 import { acquisitionPatch, acquisitionProblems, edgeComputers, isLegacyMethod, isPlatformMethod, methodLabel, outputLabel, protocolLabel, acquisitionStateLabel, osLabel, suggestedLinks } from "./acquisition";
 import { createAcquisition, updateAcquisition, useRegistryWrite, type AcquisitionInput } from "./api";
 import { FormDialog } from "./forms";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, setToken } from "@kalderaio/sdk";
+import { ApiError, setToken } from "@openkaldera/sdk";
 import { QueryClient } from "@tanstack/react-query";
 import { keys } from "./api";
 import { apply, ask, forget, type LiveTurn } from "./live";

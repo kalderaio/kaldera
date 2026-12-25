@@ -1,4 +1,4 @@
-import { LOG_LEVELS, type LogLevel, type LogLine, type LogVolume } from "@kalderaio/sdk";
+import { LOG_LEVELS, type LogLevel, type LogLine, type LogVolume } from "@openkaldera/sdk";
 import { MAX_RANGE_MS, normaliseLevels, resolveRange, timeMs, type Range, type View } from "./model";
 
 export const lineId = (l: Pick<LogLine, "time" | "service" | "station">) => `${l.time}|${l.service}|${l.station ?? ""}`;

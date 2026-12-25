@@ -1,4 +1,4 @@
-import { isRetired, type NetworkDocument } from "@kalderaio/registry";
+import { isRetired, type NetworkDocument } from "@openkaldera/registry";
 
 /**
  * Stations in the registry, for "register a station": those without a valid device token first, then those that

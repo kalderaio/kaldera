@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
-import { formatDateTime, useNotify } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, ErrorState, Field, Input, Loading, Select, Table, Tabs, Td, Textarea, Th, Toggle } from "@kalderaio/ui";
+import { formatDateTime, useNotify } from "@openkaldera/app-sdk";
+import { Button, ConfirmDialog, ErrorState, Field, Input, Loading, Select, Table, Tabs, Td, Textarea, Th, Toggle } from "@openkaldera/ui";
 import { useDeleteFumarole, useDeleteInstrument, useFumaroles, useInstruments, useSaveFumarole, useSaveInstrument, useSaveThresholds, useThresholds, type ThresholdsInput } from "../api/client";
 import { INSTRUMENT_KINDS, type Fumarole, type Instrument, type Thresholds } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";

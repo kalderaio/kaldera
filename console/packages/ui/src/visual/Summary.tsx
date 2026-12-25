@@ -1,4 +1,4 @@
-import { format, formatDateTime, formatNumber } from "@kalderaio/i18n";
+import { format, formatDateTime, formatNumber } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 
 export type SummaryTone = "ok" | "info" | "warn" | "bad" | "muted";

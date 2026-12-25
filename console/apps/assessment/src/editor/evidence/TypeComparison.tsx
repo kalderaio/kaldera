@@ -1,5 +1,5 @@
 /** Each type's count now beside the previous period's, as paired bars with the change, largest first. */
-import { formatNumber, useT } from "@kalderaio/app-sdk";
+import { formatNumber, useT } from "@openkaldera/app-sdk";
 import type { Snapshot } from "../../api/schemas";
 import { assessmentMessages } from "../../messages";
 import { Trend } from "./EvidenceTiles";

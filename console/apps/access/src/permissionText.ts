@@ -1,4 +1,4 @@
-import { defineMessages, format, useLocale } from "@kalderaio/app-sdk";
+import { defineMessages, format, useLocale } from "@openkaldera/app-sdk";
 
 // A permission's plain-language description, from its verb and resource: <service>.<resource>.<verb>.
 export const permissionMessages = defineMessages("app.access.permissions", {

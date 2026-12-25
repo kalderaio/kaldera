@@ -60,7 +60,7 @@ info:
 
     Activity. Every change to a task, plan, schedule or page is in the activity feed, newest first.
 
-    Every resource carries its full name, such as //planner.kaldera.io/tasks/t-1. Routes marked x-permission need
+    Every resource carries its full name, such as //planner.openkaldera.org/tasks/t-1. Routes marked x-permission need
     that permission on the platform; planner.me.manage needs only a valid sign-in and acts on the caller's own views
     (and reads the views others share) and notifications. The actor of every change (created_by, comments, activity,
     reviews, visits, pages) is the caller, read from the token.
@@ -90,7 +90,7 @@ components:
       properties: { error: { type: string } }
     ResourceName:
       type: string
-      description: A resource's full name, //planner.kaldera.io/<collection>/<id>.
+      description: A resource's full name, //planner.openkaldera.org/<collection>/<id>.
     Day: { type: string, format: date, description: "A calendar day, YYYY-MM-DD." }
     TaskStatus: { type: string, enum: [todo, in_progress, blocked, done] }
     TaskKind: { type: string, enum: [task, field_survey, maintenance, inspection, installation, repair, data_processing, admin] }

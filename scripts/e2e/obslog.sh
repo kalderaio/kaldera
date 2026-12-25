@@ -86,7 +86,7 @@ if [[ -z $POST ]]; then
 else
   call "$ADMIN" PUT "/posts/$POST" '{"active":true}'; expect 200 "reactivate the test post"
 fi
-[[ $(json 'd["name"]') == "//obslog.kaldera.io/posts/$POST" ]] || fail "post resource name"
+[[ $(json 'd["name"]') == "//obslog.openkaldera.org/posts/$POST" ]] || fail "post resource name"
 call "$ADMIN" POST /posts "{\"volcano\":\"$VOLCANO\",\"display_name\":\"Bad\",\"view_azimuth_deg\":400}"; expect 422 "bad azimuth"
 pass "a reviewer adds an observation post named as a platform resource; a bad view azimuth is refused (422)"
 

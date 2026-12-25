@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import { AlertTriangle, Info, Mail, MessageCircle, MessageSquareText, Send, Siren, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Status } from "@kalderaio/ui";
+import { Status } from "@openkaldera/ui";
 import type { BroadcastStatus, ChannelKind, GroupColour, Priority, RecipientStatus, Stats } from "../api/schemas";
 import { useBT } from "../text";
 

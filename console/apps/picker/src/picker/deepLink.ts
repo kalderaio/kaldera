@@ -2,7 +2,7 @@
  * The picker's deep link: ?event=<id>, or a window ?start=&end= (RFC 3339) with ?channels=<sid,…> and ?spec=1, and
  * ?type=<code> from the assistant's "Use in picker", which only preselects the type in the form; the analyst saves.
  */
-import type { PickWindow } from "@kalderaio/wavecharts";
+import type { PickWindow } from "@openkaldera/wavecharts";
 import type { EventType } from "../api";
 
 export const MAX_LINK_WINDOW_MS = 6 * 3600_000;

@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@kalderaio/sdk";
+import { apiFetch } from "@openkaldera/sdk";
 import { PLANNER_API, TWIN_API } from "./paths";
 import {
   changesResponseSchema, forecastsResponseSchema, graphSchema, impactSchema, predictionSchema, predictionsResponseSchema, scenarioSchema, scenariosResponseSchema, snapshotSchema, summarySchema, timelineSchema,

@@ -5,8 +5,8 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
 import { Activity, ArrowUpRight, Gauge, Mountain, Pause, Play, Radio, ShieldAlert, Sigma, Waves } from "lucide-react";
-import { formatDateTime, formatNumber } from "@kalderaio/app-sdk";
-import { Button, Card, CardHeader, EmptyState, ErrorState, IconButton, Loading, Select, StatTile } from "@kalderaio/ui";
+import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { Button, Card, CardHeader, EmptyState, ErrorState, IconButton, Loading, Select, StatTile } from "@openkaldera/ui";
 import { useScene, useVolcanoes, useVolcanoState, type Scene, type VolcanoState } from "./api";
 import { FusedLanes } from "./FusedLanes";
 import { sciText } from "./geometry";

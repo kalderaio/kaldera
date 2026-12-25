@@ -117,7 +117,7 @@ export interface Conversation {
   /** Null when retention keeps it forever. */
   expires_at?: string | null;
   id: string;
-  /** //assistant.kaldera.io/conversations/<id> */
+  /** //assistant.openkaldera.org/conversations/<id> */
   name?: string;
   title: string;
   updated_at: string;

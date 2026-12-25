@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ShellContext, type ShellContextValue } from "@kalderaio/app-sdk";
-import { setLocale } from "@kalderaio/i18n";
-import { setToken } from "@kalderaio/sdk";
+import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
+import { setLocale } from "@openkaldera/i18n";
+import { setToken } from "@openkaldera/sdk";
 import { channelProblems, routeMatches, routingProblems, type RoutingDoc } from "../api/routing";
 import { RoutingPage } from "./RoutingPage";
 

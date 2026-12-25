@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, ShieldOff, Trash2 } from "lucide-react";
-import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Checkbox, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, Field, IconButton, Input, Loading, PageHeader, Select, Textarea, Toggle } from "@kalderaio/ui";
+import { useNotify } from "@openkaldera/app-sdk";
+import { Button, Checkbox, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, Field, IconButton, Input, Loading, PageHeader, Select, Textarea, Toggle } from "@openkaldera/ui";
 import { useAddSuppression, useRemoveSuppression, useSaveSettings, useSettings, useSuppressions } from "../api/hooks";
 import { CHANNEL_KINDS, PRIORITIES, SUPPRESSION_REASONS, TIMEZONES, type ChannelKind, type Settings, type Suppression } from "../api/schemas";
 import { displayAddress, validAddress } from "../model/address";

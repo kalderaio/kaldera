@@ -1,7 +1,7 @@
 /** The moment tensor service: inversions of an event's preferred origin and their waveform fits. */
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch, getToken, ApiError } from "@kalderaio/sdk";
+import { apiFetch, getToken, ApiError } from "@openkaldera/sdk";
 import { momentTensorSchema } from "./schemas";
 
 export const MT_BASE = "/api/momenttensor/v1";

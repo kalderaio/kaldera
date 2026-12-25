@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { formatDateTime } from "@kalderaio/app-sdk";
-import { usePlatformPermissions } from "@kalderaio/sdk";
-import { Badge, Card, CardHeader, EmptyState, ErrorState, Loading, Table, Td, Th } from "@kalderaio/ui";
+import { formatDateTime } from "@openkaldera/app-sdk";
+import { usePlatformPermissions } from "@openkaldera/sdk";
+import { Badge, Card, CardHeader, EmptyState, ErrorState, Loading, Table, Td, Th } from "@openkaldera/ui";
 import { useForecasts, usePlannerSchedules, usePlannerTasks, usePredictions } from "../api/client";
 import type { Prediction } from "../api/schemas";
 import { PredictionCard } from "../forecasts/PredictionCard";

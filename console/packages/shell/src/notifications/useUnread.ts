@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useMe } from "@kalderaio/sdk";
+import { useMe } from "@openkaldera/sdk";
 import { markBellRead } from "../inbox/api";
 import { badge, dismiss, isUnread, loadRead, markAllRead, markRead, READ_CHANGED, readKey, saveRead, visible, type ReadState } from "./readState";
 import type { FeedItem } from "./types";

@@ -12,7 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/kalderaio/kaldera/shared/release"
+	"github.com/openkaldera/kaldera/shared/release"
 )
 
 func storeContract(t *testing.T, s Store) {

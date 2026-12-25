@@ -1,8 +1,8 @@
 /** When the magnitudes rest on an origin that is no longer preferred: said plainly, with a way to measure again. */
 import { Link } from "react-router";
 import { AlertTriangle } from "lucide-react";
-import { useT } from "@kalderaio/app-sdk";
-import { linkButtonClass } from "@kalderaio/ui";
+import { useT } from "@openkaldera/app-sdk";
+import { linkButtonClass } from "@openkaldera/ui";
 import type { CatalogEvent } from "../api";
 import { pickerMessages } from "../messages";
 import { magnitudeBasis, originHistory, originNames, preferredOriginId } from "./eventModel";

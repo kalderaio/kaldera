@@ -12,7 +12,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/kalderaio/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/contracts/go/wire"
 )
 
 // Redacted is the placement kind returned in place of a location the caller may not read.
