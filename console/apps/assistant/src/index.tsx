@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Bot } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { defineApp } from "@kalderaio/app-sdk";
 import { registerAppToken } from "@kalderaio/sdk";
 import { assistantMessages } from "./messages";
@@ -36,7 +36,7 @@ export const app = defineApp({
     "registry.network.readPreciseLocation",
     "aviation.notices.create", "broadcast.messages.create", "events.assessments.write", "obslog.reports.write",
   ],
-  icon: Bot,
+  icon: Sparkles,
   keywords: ["assistant", "ai", "ask", "chat", "question", "summary", "asisten", "tanya", "ringkasan"],
   density: "compact",
   routes: [

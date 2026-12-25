@@ -30,7 +30,7 @@ export const app = defineApp({
     "iam.serviceTokens.list", "iam.serviceTokens.revoke", "iam.users.create", "iam.users.list", "iam.users.mfaReset", "iam.users.update",
   ],
   icon: KeyRound,
-  keywords: ["users", "roles", "bindings", "share", "who has access", "check", "permissions", "presets", "tokens", "iam", "audit", "peran", "izin", "bagikan", "akses", "pengguna", "ssh", "remote", "jarak jauh", "groups", "grup", "apps", "aplikasi", "expiry", "kedaluwarsa", "intern", "magang"],
+  keywords: ["iam", "users", "roles", "bindings", "share", "who has access", "check", "permissions", "presets", "tokens", "audit", "peran", "izin", "bagikan", "akses", "pengguna", "ssh", "remote", "jarak jauh", "groups", "grup", "apps", "aplikasi", "expiry", "kedaluwarsa", "intern", "magang"],
   help: {
     topics: [
       { title: "helpGroupsTitle", body: "helpGroupsBody" },

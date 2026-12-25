@@ -1,0 +1,16 @@
+# Python packages for CI: the tools `make python-check` runs, pinned so a new release cannot fail an unrelated
+# change, and the services' libraries within the ranges their images install. PyTorch and SeisBench are left out:
+# the mlpicker tests run without them.
+mypy==2.5.0
+pytest==9.2.0
+ruff==0.17.8
+types-PyYAML
+pyyaml>=6
+obspy==1.5.*
+numpy<3
+scipy>=1.11,<2
+scikit-learn>=1.4,<2
+joblib>=1.3
+psycopg[binary]>=3.2,<4
+pillow>=10,<13
+hatanaka>=2.8,<3

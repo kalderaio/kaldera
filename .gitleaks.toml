@@ -1,0 +1,15 @@
+# Secret scan rules (gitleaks): its defaults, less three known false positives, each allowed by its exact value.
+# Do not add `paths`: gitleaks then skips the whole file, and a real secret in it would be missed.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exact values that look like secrets and are not"
+regexes = [
+  # A measure's name, in console/apps/gas/src/test/recorded.json
+  '''^volcano1\.so2_flux$''',
+  # The name of the development signing key's file, in docs/getting-started/running.md
+  '''^iam-signing-ed25519\.key$''',
+  # Sample input of the log redaction test, edge/internal/logship/logship_test.go
+  '''^abc/def\+==$''',
+]

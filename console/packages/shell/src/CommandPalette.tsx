@@ -6,8 +6,9 @@ import { useT } from "@kalderaio/i18n";
 import { STATUS_LABEL, useStationStatus } from "@kalderaio/sdk";
 import { shellMessages } from "./messages";
 import type { AppRegistry } from "./registry";
+import { appFields, rank, type SearchField } from "./search";
 
-type Item = { id: string; label: string; hint: string; to: string };
+type Item = { id: string; label: string; hint: string; to: string; fields: SearchField[] };
 
 /** ⌘K search across every app, every app's pages and every station. */
 export function CommandPalette({ open, onClose, registry }: { open: boolean; onClose: () => void; registry: AppRegistry }) {
@@ -22,20 +23,34 @@ export function CommandPalette({ open, onClose, registry }: { open: boolean; onC
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
     for (const a of registry.apps) {
-      out.push({ id: `app:${a.summary.id}`, label: a.summary.name, hint: categoryLabel(a.summary.category), to: a.summary.basePath });
+      out.push({ id: `app:${a.summary.id}`, label: a.summary.name, hint: categoryLabel(a.summary.category), to: a.summary.basePath, fields: appFields(a.summary) });
       if (a.kind === "builtin") {
         for (const n of a.def.navigation ?? []) {
           if ((n.type === undefined || n.type === "link") && "path" in n && n.path !== "") {
-            out.push({ id: `page:${a.summary.id}:${n.path}`, label: `${a.summary.name}: ${appText(a.def, n.text)}`, hint: t("page"), to: `${a.summary.basePath}/${n.path}` });
+            const page = appText(a.def, n.text);
+            out.push({
+              id: `page:${a.summary.id}:${n.path}`,
+              label: `${a.summary.name}: ${page}`,
+              hint: t("page"),
+              to: `${a.summary.basePath}/${n.path}`,
+              // The page's own name counts most, so "users" finds the Users page before apps that mention users.
+              fields: [{ text: page, weight: 0.95, loose: true }, { text: a.summary.name, weight: 0.6, loose: true }, { text: a.summary.id, weight: 0.4 }, { text: t("page"), weight: 0.1 }],
+            });
           }
         }
       }
     }
     for (const s of stations.data?.stations ?? []) {
-      out.push({ id: `station:${s.station_id}`, label: s.station_id, hint: t("stationHint", { status: STATUS_LABEL[s.status]() }), to: `/stations/${encodeURIComponent(s.station_id)}` });
+      const hint = t("stationHint", { status: STATUS_LABEL[s.status]() });
+      out.push({
+        id: `station:${s.station_id}`,
+        label: s.station_id,
+        hint,
+        to: `/stations/${encodeURIComponent(s.station_id)}`,
+        fields: [{ text: s.station_id, weight: 1 }, { text: hint, weight: 0.3 }],
+      });
     }
-    const q = query.trim().toLowerCase();
-    return q === "" ? out : out.filter((i) => i.label.toLowerCase().includes(q) || i.hint.toLowerCase().includes(q));
+    return query.trim() === "" ? out : rank(out, query, (i) => i.fields);
   }, [query, stations.data, registry, t]);
 
   useEffect(() => {

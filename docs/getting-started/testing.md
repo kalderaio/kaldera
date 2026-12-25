@@ -11,6 +11,10 @@ make python-check  # Python services and SDK
 cd console && npx tsc -b && npx vitest run   # the console
 ```
 
+On GitHub, `.github/workflows/ci.yml` runs these for every pull request and every push to `main`, with a secret scan
+(`.gitleaks.toml` lists its known false positives); require its `CI ok` job in the branch protection rules.
+The database integration tests and the end-to-end tests below run only by hand; run them before a release.
+
 End-to-end tests, each on a fresh stack:
 
 ```sh

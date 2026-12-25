@@ -1,0 +1,72 @@
+# Builds every platform image when a release tag (vX.Y.Z) is pushed, to show that the release builds. Nothing is
+# published: images are pushed and signed from the build host with `make release`, where the signing key is kept
+# (docs/operations/releases.md).
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  image-list:
+    name: List the images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      groups: ${{ steps.list.outputs.groups }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "pyyaml>=6"
+      - id: list
+        name: Group images that share a Dockerfile, at most eight to a machine
+        run: |
+          python3 deploy/releases/release.py images >"$RUNNER_TEMP/images"
+          python3 - "$RUNNER_TEMP/images" >>"$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          by_file = {}
+          for line in open(sys.argv[1]):
+              name, dockerfile = line.split()[:2]
+              by_file.setdefault(dockerfile, []).append(name)
+          groups = [names[i:i + 8] for names in by_file.values() for i in range(0, len(names), 8)]
+          print("groups=" + json.dumps([{"name": g[0] + (f" and {len(g) - 1} more" if len(g) > 1 else ""), "images": ",".join(g)} for g in groups]))
+          PY
+
+  images:
+    name: Images (${{ matrix.group.name }})
+    needs: image-list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        group: ${{ fromJSON(needs.image-list.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: "**/go.sum"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - run: python -m pip install "pyyaml>=6"
+      - run: make images VERSION="${TAG#v}" REGISTRY=localhost/kaldera ONLY="$IMAGES"
+        env:
+          TAG: ${{ github.ref_name }}
+          IMAGES: ${{ matrix.group.images }}

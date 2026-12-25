@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
-import { Bot, CircleHelp, LayoutGrid, Search } from "lucide-react";
+import { CircleHelp, LayoutGrid, Search, Sparkles } from "lucide-react";
 import { Link } from "react-router";
 import type { Project } from "@kalderaio/app-sdk";
 import { useT } from "@kalderaio/i18n";
@@ -105,7 +105,7 @@ export function TopBar({
             title={`${t("assistant")} (⌘I)`}
             className={clsx(chromeIcon, assistant.open && "bg-chrome-hover text-chrome-fg")}
           >
-            <Bot aria-hidden className="size-4" />
+            <Sparkles aria-hidden className="size-4" />
           </button>
         )}
         <NotificationCenter appMessages={appMessages} chromeIconClass={chromeIcon} />

@@ -99,6 +99,9 @@ Commit the new manifest in `deploy/releases`.
 Before tagging, run the same checks as development: `make check`, `make python-check`, and the console's typecheck and
 tests.
 
+Pushing the tag to GitHub starts `.github/workflows/release.yml`, which builds every image and publishes nothing. It
+shows that the release builds on a clean machine; `make release` on the build host is what pushes and signs.
+
 ## Patch releases
 
 A patch release, `vX.Y.Z+1`, fixes a bug or a security problem in a release that sites run: a fault operators would

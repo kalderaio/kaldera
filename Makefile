@@ -14,7 +14,12 @@ test:
 fmt:
 	@gofmt -l -w $(GO_MODULES)
 
-check: build vet test
+check: build vet test deploy-check
+	@if command -v cargo > /dev/null; then $(MAKE) --no-print-directory edge-rust-check; else echo "cargo not found: Rust SDK not checked"; fi
+	@echo "check ok"
+
+.PHONY: deploy-check
+deploy-check:
 	kubectl kustomize deploy/k8s/overlays/office > /dev/null
 	kubectl kustomize deploy/strimzi/overlays/office > /dev/null
 	@for d in deploy/data deploy/rook-ceph deploy/secrets deploy/gitops/apps deploy/cluster/argocd deploy/remote-access/headscale deploy/k8s/overlays/national deploy/strimzi/overlays/national \
@@ -23,8 +28,7 @@ check: build vet test
 	deploy/mirror/bundle_test.sh > /dev/null
 	deploy/mirror/check_refs.sh
 	python3 deploy/releases/release_test.py
-	@if command -v cargo > /dev/null; then $(MAKE) --no-print-directory edge-rust-check; else echo "cargo not found: Rust SDK not checked"; fi
-	@echo "check ok"
+	python3 deploy/releases/release.py check
 
 edge-rust-check:
 	cd edge/sdk/rust && cargo fmt --check && cargo clippy --offline --all-targets -- -D warnings && cargo test --offline --quiet

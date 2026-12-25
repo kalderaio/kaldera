@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { ArrowUp, Bot, Eye, PowerOff, Square, X } from "lucide-react";
+import { ArrowUp, Eye, PowerOff, Sparkles, Square, X } from "lucide-react";
 import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { takeAssistantSnapshot, useAssistantSnapshotOffered, useT, type AssistantPageContext, type AssistantPanelProps } from "@kalderaio/app-sdk";
@@ -225,7 +225,7 @@ export function Chat({
   if (status.isError) {
     const e = status.error;
     const kind = e instanceof ApiError ? problemKind(e) : null;
-    if (kind === "forbidden") return <EmptyState headingLevel={compact ? 3 : 2} icon={Bot} title={t("noAccess")} description={t("noAccessHint")} />;
+    if (kind === "forbidden") return <EmptyState headingLevel={compact ? 3 : 2} icon={Sparkles} title={t("noAccess")} description={t("noAccessHint")} />;
     if (kind === "off") return <Off compact={compact} />;
     if (kind === "iam") return <ErrorState error={new Error(t("problemIam"))} onRetry={() => status.refetch()} />;
     return <ErrorState error={e} onRetry={() => status.refetch()} />;
