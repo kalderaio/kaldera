@@ -31,6 +31,7 @@ BASES = {
     "http://data.test": "platform.yaml",
     "http://registry.test": "registry.yaml",
     "http://health.test": "health.yaml",
+    "http://alarms.test": "alarms.yaml",
 }
 T0 = datetime(2026, 11, 29, 10, tzinfo=timezone.utc)
 T1 = datetime(2026, 11, 29, 11, tzinfo=timezone.utc)
@@ -85,6 +86,7 @@ CASES: dict[str, Callable[[Client], Any]] = {
     "segment_usage": lambda c: c.segment_usage("FDSN:XX_ST01_CM_Y_I_V", T0, T1, bucket_s=86400),
     "segment_completeness": lambda c: c.segment_completeness("FDSN:XX_ST01_CM_Y_I_V", T0, T1),
     "network": lambda c: c.network(),
+    "signal": lambda c: c.signal({"key": "swarm:volcano1", "state": "raise", "severity": "high", "title": "Swarm"}),
     "report_heartbeat": lambda c: c.report_heartbeat("rsam-0", T0, {"release": "1.4.0", "commit": "", "inputs": ""}),
 }
 
@@ -111,6 +113,8 @@ def answer(path: str) -> bytes:
         return b'{"events": [], "next": ""}'
     if path.startswith("/v1/events"):
         return b'{"id": "e1", "version": 2, "time": "2026-11-29T10:00:00Z", "picks": []}'
+    if path == "/v1/signals":
+        return b'{"alarm": null}'
     if path == "/v1/streams:append":
         return b'{"accepted": 2, "rejected": 0}'
     if path.startswith("/v1/") and not path.endswith("/content") and not path.endswith("/export"):
@@ -142,6 +146,7 @@ def client() -> Client:
         data_url="http://data.test",
         registry_url="http://registry.test",
         health_url="http://health.test",
+        alarms_url="http://alarms.test",
         token="tok",
         producer="rsam",
     )
