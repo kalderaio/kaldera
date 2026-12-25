@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import { Bell, BellRing } from "lucide-react";
+import { Link } from "react-router";
 import { format, useT } from "@kalderaio/i18n";
+import { inboxMessages } from "../inbox/messages";
 import { desktopState, toggleDesktop, useDesktopAnnouncements, type DesktopState } from "./browserNotify";
 import { DesktopToggle } from "./DesktopToggle";
 import { notificationMessages } from "./messages";
@@ -18,6 +20,7 @@ import { useUnread } from "./useUnread";
  */
 export function NotificationCenter({ appMessages, chromeIconClass }: { appMessages: AppMessage[]; chromeIconClass: string }) {
   const t = useT(notificationMessages);
+  const ti = useT(inboxMessages);
   const { feed, failed, loaded } = useFeed(appMessages);
   const unread = useUnread(feed);
   const [desktop, setDesktop] = useState<DesktopState>(desktopState);
@@ -110,13 +113,20 @@ export function NotificationCenter({ appMessages, chromeIconClass }: { appMessag
                 unread={unread.isUnread(x)}
                 now={now}
                 onOpen={() => {
-                  unread.markRead(x.id);
+                  unread.markRead(x);
                   if (x.href) close(false);
                 }}
-                onDismiss={() => unread.dismiss(x.id)}
+                onDismiss={() => unread.dismiss(x)}
               />
             ))}
           </ul>
+          <Link
+            to="/inbox"
+            onClick={() => close(false)}
+            className="border-t border-line px-3 py-2 text-center text-sm font-semibold text-link hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            {ti("openInbox")}
+          </Link>
           <DesktopToggle state={desktop} onToggle={() => void toggleDesktop(desktop).then(setDesktop)} />
         </div>
       )}

@@ -45,6 +45,9 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
   picture, theme, sign out). The bar shows the person's picture only; their email address appears inside the
   account menu, not on screen all the time. The project selector is hidden (`showProjects`) until projects scope
   what services return.
+- **Inbox** (`/inbox`, `packages/shell/src/inbox`): the notifications of the last 90 days, kept by the alarms service,
+  with search, filters and read state per person. The bell links to it. Everything an app sends with `notify` is kept
+  there. See [alarms.md](../platform/alarms.md#the-inbox).
 - **Services menu:** every app grouped by the layer it looks after (field infrastructure, connectivity,
   acquisition, streams, data services, applications, platform), with search, favourites and recently visited. The
   layers are those of [fault-isolation.md](../architecture/fault-isolation.md).

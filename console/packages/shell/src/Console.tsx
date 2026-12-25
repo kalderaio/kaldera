@@ -21,6 +21,7 @@ import { ExternalApp } from "./ExternalApp";
 import { Frame } from "./frame/Frame";
 import type { ConsoleSupport } from "./help";
 import { Home } from "./Home";
+import { Inbox } from "./inbox/Inbox";
 import { shellMessages } from "./messages";
 import { AppRegistry, type RegisteredApp } from "./registry";
 import { installChunkReload } from "./chunkReload";
@@ -134,6 +135,7 @@ export function ConsoleApp({ config }: { config: ConsoleConfig }) {
           }
         >
           <Route index element={<Home registry={registry} />} />
+          <Route path="/inbox" element={<Inbox registry={registry} />} />
           {registry.apps.flatMap((a) =>
             a.kind === "builtin" ? (a.def.redirects ?? []).map((r) => <Route key={`redirect:${r.from}`} path={r.from} element={<Navigate to={r.to} replace />} />) : [],
           )}

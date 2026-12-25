@@ -54,6 +54,23 @@ usually at once. Each level is paged when its wait has passed since the alarm wa
 acknowledged. Pages go through Broadcast's `POST /v1/pages`: a short message on the team's channels, sent at once to
 the contacts whose email matches, with no approval and no quiet hours. The page says where to acknowledge.
 
+## The inbox
+
+Each person has an inbox in the console at `/inbox`, opened from the bell or the search. It lists, newest first:
+- every alarm of the last 90 days, open or ended, if the person may read alarms (`alarms.alarms.read`). Alarms are
+  recorded whether or not anyone is signed in, so what happened overnight is there in the morning;
+- the last 500 messages the console's apps showed that person, such as "Settings saved", also for 90 days.
+
+Alarms are read from the alarm list, not copied, so an item shows how its condition ended. App messages are in
+`alarms_inbox_messages`, and what each person has read is in `alarms_inbox_state`. An inbox is only ever its owner's:
+the API takes the person from the token. Until someone first marks an item, items older than a day count as read.
+
+The bell shows what needs attention now, from the owning services, and keeps its read state in the browser. Reading
+or dismissing an item there marks it read in the inbox too, and marking it in the inbox updates the bell in the same
+browser. "Mark all read" in the bell covers only what the bell shows. Station states (offline, backlog) appear in the
+bell only; the inbox has them when health raises an alarm for them. If this service is down, the bell still works, and
+app messages shown meanwhile are not kept.
+
 ## Analytics
 
 Alarms per hour against the commonly used benchmark of six an hour, hours with more than ten (floods), alarms

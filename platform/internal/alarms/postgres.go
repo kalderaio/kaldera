@@ -131,7 +131,9 @@ func (t *pgTx) get(k kind, id string, out any) bool {
 	return true
 }
 
-func (t *pgTx) list(k kind, where map[string]string, out any) {
+func (t *pgTx) list(k kind, where map[string]string, out any) { t.page(k, where, "", 0, out) }
+
+func (t *pgTx) page(k kind, where map[string]string, before string, n int, out any) {
 	var conds []string
 	var args []any
 	for _, c := range k.cols {
@@ -139,6 +141,10 @@ func (t *pgTx) list(k kind, where map[string]string, out any) {
 			args = append(args, v)
 			conds = append(conds, fmt.Sprintf("%s = $%d", c, len(args)))
 		}
+	}
+	if before != "" {
+		args = append(args, before)
+		conds = append(conds, fmt.Sprintf("%s < $%d", k.order, len(args)))
 	}
 	sql := "SELECT doc FROM " + k.table
 	if len(conds) > 0 {
@@ -148,6 +154,10 @@ func (t *pgTx) list(k kind, where map[string]string, out any) {
 		sql += " ORDER BY " + k.order + " DESC"
 	} else {
 		sql += " ORDER BY id"
+	}
+	if n > 0 {
+		args = append(args, n)
+		sql += fmt.Sprintf(" LIMIT $%d", len(args))
 	}
 	rows, err := t.tx.Query(t.ctx, sql, args...)
 	if err != nil {

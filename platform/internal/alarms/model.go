@@ -24,7 +24,12 @@ var (
 	kHandovers = kind{table: "alarms_handovers", cols: []string{"team_id"}, index: func(v any) map[string]string {
 		return map[string]string{"team_id": v.(*Handover).TeamID}
 	}}
-	kState = kind{table: "alarms_state", index: noIndex}
+	kState    = kind{table: "alarms_state", index: noIndex}
+	kMessages = kind{table: "alarms_inbox_messages", cols: []string{"owner", "sort_at"}, order: "sort_at", index: func(v any) map[string]string {
+		m := v.(*Message)
+		return map[string]string{"owner": m.Owner, "sort_at": stamp(m.At) + " " + m.ID}
+	}}
+	kInbox = kind{table: "alarms_inbox_state", index: noIndex}
 )
 
 // Priorities, highest first, after ISA-18.2: each asks for a faster response than the next.

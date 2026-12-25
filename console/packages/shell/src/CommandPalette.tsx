@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { appText, categoryLabel } from "@kalderaio/app-sdk";
 import { useT } from "@kalderaio/i18n";
 import { STATUS_LABEL, useStationStatus } from "@kalderaio/sdk";
+import { inboxMessages } from "./inbox/messages";
 import { shellMessages } from "./messages";
 import type { AppRegistry } from "./registry";
 import { appFields, rank, type SearchField } from "./search";
@@ -13,6 +14,7 @@ type Item = { id: string; label: string; hint: string; to: string; fields: Searc
 /** ⌘K search across every app, every app's pages and every station. */
 export function CommandPalette({ open, onClose, registry }: { open: boolean; onClose: () => void; registry: AppRegistry }) {
   const t = useT(shellMessages);
+  const ti = useT(inboxMessages);
   const navigate = useNavigate();
   const stations = useStationStatus();
   const opener = useRef<Element | null>(null);
@@ -40,6 +42,13 @@ export function CommandPalette({ open, onClose, registry }: { open: boolean; onC
         }
       }
     }
+    out.push({
+      id: "shell:inbox",
+      label: ti("inbox"),
+      hint: t("page"),
+      to: "/inbox",
+      fields: [{ text: ti("inbox"), weight: 1, loose: true }, { text: "inbox notifications notifikasi history riwayat", weight: 0.5, loose: true }],
+    });
     for (const s of stations.data?.stations ?? []) {
       const hint = t("stationHint", { status: STATUS_LABEL[s.status]() });
       out.push({
@@ -51,7 +60,7 @@ export function CommandPalette({ open, onClose, registry }: { open: boolean; onC
       });
     }
     return query.trim() === "" ? out : rank(out, query, (i) => i.fields);
-  }, [query, stations.data, registry, t]);
+  }, [query, stations.data, registry, t, ti]);
 
   useEffect(() => {
     if (open) {

@@ -19,7 +19,7 @@ export function toSideNav(def: AppDefinition, basePath: string, items: AppNavIte
  */
 export function breadcrumbsFor(pathname: string, app: RegisteredApp | undefined, detailTitle?: string): BreadcrumbItem[] {
   const home = { text: format(shellMessages, "consoleHome"), href: "/" };
-  if (!app) return [home];
+  if (!app) return pathname !== "/" && detailTitle ? [home, { text: detailTitle, href: pathname }] : [home];
   const base = app.summary.basePath;
   const crumbs: BreadcrumbItem[] = [home, { text: app.summary.name, href: base }];
   const rest = pathname.slice(base.length).replace(/^\/+|\/+$/g, "");

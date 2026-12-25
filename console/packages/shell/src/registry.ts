@@ -8,7 +8,7 @@ export type RegisteredApp =
   | { kind: "external"; summary: AppSummary; manifest: AppManifest };
 
 /** Paths the shell keeps for itself. No app may use them. */
-const RESERVED = new Set(["", "sign-in", "ext", "home", "api", "assets-static", "dev-apps"]);
+const RESERVED = new Set(["", "sign-in", "ext", "home", "api", "assets-static", "dev-apps", "inbox"]);
 const SEGMENT = /^[a-z][a-z0-9-]{1,39}$/;
 
 export class RegistryError extends Error {

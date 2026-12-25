@@ -21,6 +21,7 @@ import { CommandPalette } from "../CommandPalette";
 import { HelpDrawer, isTyping, type ConsoleSupport } from "../help";
 import { resolveAppHelp } from "../help/resolveHelp";
 import { shellMessages } from "../messages";
+import { keepMessage, messageId } from "../inbox/api";
 import type { AppMessage } from "../notifications";
 import { useFavorites, useRecents, useStoredChoice } from "../preferences";
 import type { AppRegistry } from "../registry";
@@ -92,8 +93,7 @@ export function Frame({
     }
   });
   const [flashes, setFlashes] = useState<FlashItem[]>([]);
-  const nextFlash = useRef(0);
-  // Every message apps send stays in the notification centre for the session (flashes disappear).
+  // Every message apps send stays in the notification centre for the session, and in the person's inbox.
   const [appMessages, setAppMessages] = useState<AppMessage[]>([]);
   const [helpOpen, setHelpOpen] = useState(false);
   const helpButton = useRef<HTMLButtonElement>(null);
@@ -132,13 +132,16 @@ export function Frame({
   // Each page move announces itself through the document title, and focus lands on the main content.
   useEffect(() => {
     const site = platform.shortName || "kaldera";
-    document.title = current ? `${current.summary.name} · ${site}` : `${format(shellMessages, "consoleHome")} · ${site}`;
-  }, [current, platform.shortName]);
+    document.title = current ? `${current.summary.name} · ${site}` : `${pageTitle ?? format(shellMessages, "consoleHome")} · ${site}`;
+  }, [current, pageTitle, platform.shortName]);
 
   const dismiss = useCallback((id: string) => setFlashes((f) => f.filter((x) => x.id !== id)), []);
+  const where = useRef({ app: "", path: "" });
+  where.current = { app: current?.summary.id ?? "", path: location.pathname };
   const notify = useCallback(
     (n: Notification) => {
-      const id = `f${++nextFlash.current}`;
+      const id = messageId();
+      keepMessage(id, n, where.current.app, where.current.path);
       setFlashes((f) => [...f.slice(-4), { id, type: n.type, header: n.header, content: n.content }]);
       setAppMessages((m) => [...m.slice(-49), { id, type: n.type, header: n.header, content: n.content, at: Date.now() }]);
       if (n.type === "success" || n.type === "info") setTimeout(() => dismiss(id), 8_000);

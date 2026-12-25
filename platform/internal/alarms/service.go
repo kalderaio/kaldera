@@ -373,5 +373,6 @@ func (s *Service) Routes(mux *http.ServeMux) []Route {
 	s.ruleRoutes(mux)
 	s.reportRoutes(mux)
 	s.criteriaRoutes(mux)
+	s.inboxRoutes(mux)
 	return s.routes
 }

@@ -14,6 +14,7 @@ const (
 	pRotaRead   = "alarms.rota.read"
 	pRotaUpdate = "alarms.rota.update"
 	pSettings   = "alarms.settings.update"
+	pInbox      = "alarms.inbox.manage"
 )
 
 func allRules(t tx) []Rule {

@@ -45,6 +45,9 @@
     "type": "platform",
     "relation": "contributor"
   },
+  "alarms.inbox.manage": {
+    "authenticated": true
+  },
   "alarms.rota.read": {
     "type": "platform",
     "relation": "viewer"

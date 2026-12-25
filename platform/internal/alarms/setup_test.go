@@ -140,7 +140,7 @@ func testStore(t *testing.T) Store {
 		t.Fatal(err)
 	}
 	defer pool.Close()
-	for _, k := range []kind{kAlarms, kTeams, kRules, kOverrides, kHandovers, kState} {
+	for _, k := range []kind{kAlarms, kTeams, kRules, kOverrides, kHandovers, kState, kMessages, kInbox} {
 		_, _ = pool.Exec(ctx, "DELETE FROM "+k.table)
 	}
 	pg, err := OpenPG(ctx, u, "auto")

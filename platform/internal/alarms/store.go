@@ -27,6 +27,8 @@ func stamp(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.0000
 type tx interface {
 	get(k kind, id string, out any) bool
 	list(k kind, where map[string]string, out any)
+	// page is list for an ordered kind, newest first: at most n rows whose order column is below before ("" for all).
+	page(k kind, where map[string]string, before string, n int, out any)
 	put(k kind, id string, v any)
 	del(k kind, ids ...string)
 }
@@ -117,10 +119,12 @@ func (t *memTx) get(k kind, id string, out any) bool {
 	return true
 }
 
-func (t *memTx) list(k kind, where map[string]string, out any) {
+func (t *memTx) list(k kind, where map[string]string, out any) { t.page(k, where, "", 0, out) }
+
+func (t *memTx) page(k kind, where map[string]string, before string, n int, out any) {
 	var docs []memDoc
 	for _, d := range t.m.data[k.table] {
-		ok := true
+		ok := before == "" || d.index[k.order] < before
 		for c, v := range where {
 			if d.index[c] != v {
 				ok = false
@@ -136,6 +140,9 @@ func (t *memTx) list(k kind, where map[string]string, out any) {
 		}
 		return string(docs[i].doc) < string(docs[j].doc)
 	})
+	if n > 0 && len(docs) > n {
+		docs = docs[:n]
+	}
 	raw := make([]json.RawMessage, len(docs))
 	for i, d := range docs {
 		raw[i] = d.doc

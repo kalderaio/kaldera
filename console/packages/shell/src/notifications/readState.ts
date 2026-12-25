@@ -34,6 +34,15 @@ export function saveRead(subject: string, s: ReadState, storage: Pick<Storage, "
   }
 }
 
+/** Fired on window when read state changes outside the bell. */
+export const READ_CHANGED = "kal:notifications-read";
+
+/** Changes a person's stored read state from elsewhere in the console (the inbox); the bell picks it up. */
+export function changeStoredRead(subject: string, f: (s: ReadState) => ReadState): void {
+  saveRead(subject, f(loadRead(subject)));
+  window.dispatchEvent(new Event(READ_CHANGED));
+}
+
 export const isUnread = (s: ReadState, x: FeedItem): boolean => !s.read.includes(x.id) && !(Number.isFinite(x.at) && x.at <= s.seenAt);
 
 export function visible(feed: FeedItem[], s: ReadState): FeedItem[] {
@@ -46,6 +55,11 @@ export function markAllRead(feed: FeedItem[], now: number): ReadState["seenAt"] 
 
 export function markRead(s: ReadState, id: string): ReadState {
   return s.read.includes(id) ? s : { ...s, read: [...s.read, id] };
+}
+
+/** Undoes markRead. An item older than the last "Mark all read" stays read in the bell. */
+export function markUnread(s: ReadState, id: string): ReadState {
+  return s.read.includes(id) ? { ...s, read: s.read.filter((x) => x !== id) } : s;
 }
 
 export function dismiss(s: ReadState, id: string): ReadState {

@@ -20,6 +20,7 @@ export const PERMISSION_INFO: Readonly<Record<string, PermissionInfo>> = {
   "alarms.alarms.raise": { type: "platform", relation: "contributor", delegable: true },
   "alarms.alarms.read": { type: "platform", relation: "viewer", delegable: true },
   "alarms.alarms.respond": { type: "platform", relation: "contributor", delegable: true },
+  "alarms.inbox.manage": { authenticated: true, delegable: true },
   "alarms.rota.read": { type: "platform", relation: "viewer", delegable: true },
   "alarms.rota.update": { type: "platform", relation: "contributor", delegable: true },
   "alarms.settings.update": { type: "platform", relation: "reviewer", delegable: true },

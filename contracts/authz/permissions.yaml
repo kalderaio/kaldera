@@ -267,6 +267,7 @@ permissions:
   alarms.alarms.respond: { type: platform, relation: contributor, routes: ["POST /v1/alarms/{id}/acknowledge", "POST /v1/alarms/{id}/shelve", "POST /v1/alarms/{id}/unshelve", "POST /v1/alarms/{id}/resolve", "POST /v1/alarms/{id}/notes"] }
   alarms.alarms.raise: { type: platform, relation: contributor, routes: ["POST /v1/alarms"] }
   alarms.signals.write: { type: platform, relation: writer, delegable: false, routes: ["POST /v1/signals"] }
+  alarms.inbox.manage: { authenticated: true, routes: ["GET /v1/inbox", "POST /v1/inbox/read", "POST /v1/inbox/messages"] }
   alarms.rota.read: { type: platform, relation: viewer, routes: ["GET /v1/teams", "GET /v1/teams/{id}", "GET /v1/rota", "GET /v1/overrides", "GET /v1/handovers", "GET /v1/rules"] }
   alarms.rota.update: { type: platform, relation: contributor, routes: ["POST /v1/overrides", "DELETE /v1/overrides/{id}", "POST /v1/swaps", "PUT /v1/handovers/{team}/{shift}"] }
   alarms.settings.update: { type: platform, relation: reviewer, routes: ["POST /v1/teams", "PUT /v1/teams/{id}", "DELETE /v1/teams/{id}", "POST /v1/rules", "PUT /v1/rules/{id}", "DELETE /v1/rules/{id}", "POST /v1/criteria/import", "PUT /v1/criteria/{scope}", "POST /v1/criteria/{scope}/rollback"] }

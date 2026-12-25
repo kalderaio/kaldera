@@ -60,6 +60,11 @@ info:
     back-test (POST /v1/criteria-backtest) replays a rule, saved or draft, over up to 366 days and reports where it
     would have fired.
 
+    Inbox. Each person has an inbox: the alarms of the last 90 days, open and closed, when they may read alarms
+    (alarms.alarms.read), and the last 500 messages the console's apps showed them. It is the person's own: any
+    signed-in person reads and marks theirs, and only theirs. What is read is kept per person: everything up to a time,
+    and single items marked read or unread. Until a person first marks something, items older than a day count as read.
+
     Errors are JSON: {"error": "..."}.
 servers:
   - url: https://platform.kaldera.internal
@@ -360,6 +365,22 @@ components:
         detail: { type: string, maxLength: 2000 }
         source_ref: { type: string, maxLength: 300 }
         subject: { $ref: "#/components/schemas/Subject" }
+    InboxItem:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [alarm, message] }
+        keys: { type: array, items: { type: string }, description: "The item's names in the console's bell, such as alert:<id> or incident:<key>." }
+        source: { type: string, description: "The alarm's source, or the app that sent the message." }
+        severity: { type: string, description: "An alarm's priority (critical, high, medium, low) or a message's type (error, warning, info, success)." }
+        title: { type: string }
+        detail: { type: string }
+        state: { type: string, description: "The alarm's state now; empty for a message." }
+        at: { type: string, format: date-time }
+        closed_at: { type: [string, "null"], format: date-time }
+        for_me: { type: boolean, description: "Assigned to the caller, paged to them, or a message to them." }
+        href: { type: string, description: "The console page it is about; may be empty." }
+        read: { type: boolean }
 paths:
   /v1/alarms:
     get:
@@ -947,3 +968,71 @@ paths:
                         error: { type: string }
                   summary: { type: object, properties: { episodes: { type: integer }, hours_firing: { type: number }, first_fired_at: { type: [string, "null"], format: date-time }, last_fired_at: { type: [string, "null"], format: date-time } } }
         "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/inbox:
+    get:
+      operationId: listInbox
+      x-permission: alarms.inbox.manage
+      summary: The caller's inbox, newest first
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [alarm, message] } }
+        - { name: source, in: query, schema: { type: string }, description: "An alarm source, or an app's id." }
+        - { name: unread, in: query, schema: { type: boolean }, description: Only unread items. }
+        - { name: mine, in: query, schema: { type: boolean }, description: Only items for the caller in particular. }
+        - { name: q, in: query, schema: { type: string, maxLength: 200 }, description: Text in the title or the detail. }
+        - { name: before, in: query, schema: { type: string }, description: The next of the previous page. }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        "200":
+          description: A page. A filtered page may hold fewer items than the limit and still have a next.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/InboxItem" } }
+                  next: { type: string, description: "Where the next page starts; empty at the end." }
+                  unread: { type: integer, maximum: 100, description: "All unread items, whatever the filter; 100 means 100 or more." }
+                  keep_days: { type: integer, description: How long items stay in the inbox. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/inbox/read:
+    post:
+      operationId: markInbox
+      x-permission: alarms.inbox.manage
+      summary: Mark items read or unread, or everything read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids: { type: array, maxItems: 500, items: { type: string }, description: "Item ids or keys. Those not in the caller's inbox are skipped." }
+                read: { type: boolean, default: true }
+                all: { type: boolean, description: "Everything up to before; ids are not needed." }
+                before: { type: string, format: date-time, description: "With all; default now." }
+      responses:
+        "200": { description: Marked., content: { application/json: { schema: { type: object, properties: { unread: { type: integer } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/inbox/messages:
+    post:
+      operationId: addInboxMessage
+      x-permission: alarms.inbox.manage
+      summary: Keep a message the console showed the caller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, type, title]
+              properties:
+                id: { type: string, pattern: "^m-[a-z0-9-]{8,64}$", description: "Chosen by the caller, so a repeated request keeps one message." }
+                type: { type: string, enum: [info, success, warning, error] }
+                title: { type: string, maxLength: 300 }
+                detail: { type: string, maxLength: 2000 }
+                app: { type: string, maxLength: 63, description: "The app's id." }
+                href: { type: string, maxLength: 500, description: A console path. }
+      responses:
+        "201": { description: Kept., content: { application/json: { schema: { $ref: "#/components/schemas/InboxItem" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
