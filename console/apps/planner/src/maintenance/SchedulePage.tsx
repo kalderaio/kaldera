@@ -112,7 +112,7 @@ function Detail({ schedule: s }: { schedule: Schedule }) {
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="text-sm font-medium text-fg">{fmt.dayYear(l.day)}</span>
                       <span className={clsx("text-xs font-medium", l.on_time ? "text-ok" : "text-warn")}>{l.on_time ? t("visitOnTime") : t("visitLate", { due: l.due ? fmt.day(l.due) : "—" })}</span>
-                      <span className="text-xs text-fg-muted">{people.nameOf(l.by)}</span>
+                      <span className="inline-flex text-xs text-fg-muted"><PersonLabel email={l.by} /></span>
                       {l.task_id && <TaskLink id={l.task_id} className="text-xs text-link hover:underline">{t("viaTask")}</TaskLink>}
                       <RegistryStatus status={l.registry_status} />
                     </div>

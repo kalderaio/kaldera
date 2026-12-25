@@ -13,7 +13,7 @@ import { STATE_RANK } from "../model/maintenance";
 import { awaitingReview, planCompletion, planHealth } from "../model/plans";
 import { isOverdue } from "../model/tasks";
 import { loadLevel, loadRatio, type WeekLoad } from "../model/workload";
-import { Meter, STATUS_FILL } from "../shared/bits";
+import { Avatar, Meter, STATUS_FILL } from "../shared/bits";
 import { placeKey, useInfrastructure } from "../shared/infrastructure";
 import { useTaskActions } from "../shared/taskActions";
 import { dueText, fmt, usePT } from "../shared/text";
@@ -44,7 +44,7 @@ export function Waiting({ plans }: { plans: Plan[] }) {
         {unread.slice(0, 3).map((n) => (
           <li key={n.id}>
             <NoteLink note={n} className="flex items-center gap-2 px-4 py-2 text-fg hover:bg-surface-2/60">
-              <Bell aria-hidden className="size-4 shrink-0 text-accent" />
+              {n.by ? <Avatar email={n.by} size="xs" decorative /> : <Bell aria-hidden className="mx-1 size-4 shrink-0 text-accent" />}
               <span className="min-w-0">{noteText(t, n, people.nameOf)}</span>
             </NoteLink>
           </li>

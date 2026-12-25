@@ -38,7 +38,7 @@ export function usePeople() {
     const list = q.data ?? [];
     const byEmail = new Map<string, Person>(list.map((p) => [p.email, p]));
     const nameOf = (email: string) => byEmail.get(email)?.display_name || handleOf(email);
-    return { query: q, list, byEmail, nameOf };
+    return { query: q, list, emails: list.map((p) => p.email), byEmail, nameOf };
   }, [q]);
 }
 

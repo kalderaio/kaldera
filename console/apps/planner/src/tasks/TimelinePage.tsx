@@ -45,7 +45,7 @@ export function taskRows(tasks: Task[], todayDay: string, t: PT, base: string, n
     return {
       id: x.id,
       label: x.title,
-      sublabel: x.assignees.map(nameOf).join(", ") || t("unassigned"),
+      people: x.assignees,
       from: span.from,
       to: span.to,
       tone: taskTone(x, todayDay),
@@ -55,7 +55,7 @@ export function taskRows(tasks: Task[], todayDay: string, t: PT, base: string, n
       taskId: x.id,
       deps: x.depends_on,
       critical: critical.has(x.id),
-      status: t(`status_${x.status}`),
+      status: `${t(`status_${x.status}`)}, ${x.assignees.map(nameOf).join(", ") || t("unassigned")}`,
     };
   });
   return { rows, range: timelineRange(rows, todayDay) };

@@ -8,6 +8,7 @@ import { Markdown } from "@openkaldera/shell";
 import { Button, ConfirmDialog, EmptyState, ErrorState, Flashbar, FormField, Input, Loading, Tabs, Textarea } from "@openkaldera/ui";
 import { useCreateDoc, useDeleteDoc, useDoc, useDocs, usePatchDoc } from "../api/client";
 import type { Plan, PlanDoc } from "../api/schemas";
+import { Avatar } from "../shared/bits";
 import { fmt, usePT } from "../shared/text";
 import { usePeople, usePermissionsFor } from "../shared/usePlanner";
 
@@ -157,7 +158,6 @@ function Page({ plan, id, canWrite, onDeleted }: { plan: Plan; id: string; canWr
 
 function Revisions({ doc, plan, canWrite }: { doc: PlanDoc; plan: Plan; canWrite: boolean }) {
   const t = usePT();
-  const people = usePeople();
   const notify = useNotify();
   const patch = usePatchDoc();
   const [shown, setShown] = useState(doc.revisions[0]?.version ?? 0);
@@ -171,10 +171,13 @@ function Revisions({ doc, plan, canWrite }: { doc: PlanDoc; plan: Plan; canWrite
               type="button"
               aria-pressed={x.version === shown}
               onClick={() => setShown(x.version)}
-              className={clsx("w-full rounded-lg px-2.5 py-1.5 text-start text-sm", x.version === shown ? "bg-surface-2 font-medium text-fg" : "text-fg-muted hover:bg-surface-2")}
+              className={clsx("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-sm", x.version === shown ? "bg-surface-2 font-medium text-fg" : "text-fg-muted hover:bg-surface-2")}
             >
-              {t("docVersion", { version: x.version })}
-              <span className="block text-xs font-normal text-fg-subtle">{people.nameOf(x.by)} · {fmt.dateTime(x.at)}</span>
+              <Avatar email={x.by} size="xs" />
+              <span>
+                {t("docVersion", { version: x.version })}
+                <span className="block text-xs font-normal text-fg-subtle">{fmt.dateTime(x.at)}</span>
+              </span>
             </button>
           </li>
         ))}

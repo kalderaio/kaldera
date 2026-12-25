@@ -15,12 +15,14 @@ import (
 //	PUT    /v1/me/avatar              a signed-in person sets their own (JPEG or PNG body)
 //	DELETE /v1/me/avatar              and removes it
 //	GET    /v1/users/{email}/avatar   people (user tokens) see each other's; never service tokens or partners
+//	GET    /v1/avatars?email=…        which of these people have a picture, and its version
 //	DELETE /v1/users/{email}/avatar   admin: remove someone's (an admin cannot set one for someone else)
 func (s *Service) avatarRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /v1/me/avatar", s.person(s.putMyAvatar))
 	mux.HandleFunc("DELETE /v1/me/avatar", s.person(s.deleteMyAvatar))
 	mux.HandleFunc("PUT /v1/me/favorites", s.person(s.putMyFavorites))
 	mux.HandleFunc("GET /v1/users/{email}/avatar", s.person(s.getAvatar))
+	mux.HandleFunc("GET /v1/avatars", s.person(s.getAvatarVersions))
 	mux.HandleFunc("DELETE /v1/users/{email}/avatar", s.can("iam.users.update", s.adminDeleteAvatar))
 }
 
@@ -84,6 +86,20 @@ func (s *Service) getAvatar(w http.ResponseWriter, r *http.Request, _ signedtoke
 	}
 	w.Header().Set("Content-Type", "image/jpeg")
 	w.Write(img)
+}
+
+func (s *Service) getAvatarVersions(w http.ResponseWriter, r *http.Request, _ signedtoken.Claims) {
+	emails := r.URL.Query()["email"]
+	if len(emails) == 0 || len(emails) > MaxAvatarVersions {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("give 1 to %d email parameters", MaxAvatarVersions))
+		return
+	}
+	versions, err := s.AvatarVersions(r.Context(), emails)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "could not read the pictures")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"versions": versions})
 }
 
 func (s *Service) adminDeleteAvatar(w http.ResponseWriter, r *http.Request, actor string) {

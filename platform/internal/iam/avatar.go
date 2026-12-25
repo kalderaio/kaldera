@@ -19,7 +19,9 @@ import (
 const (
 	AvatarSize     = 256
 	AvatarMaxBytes = 5 << 20
-	avatarMaxSide  = 8000 // refuse huge images before decoding them
+	// MaxAvatarVersions is how many people one request may ask about.
+	MaxAvatarVersions = 100
+	avatarMaxSide     = 8000 // refuse huge images before decoding them
 )
 
 var (
@@ -128,4 +130,28 @@ func (s *Service) Avatar(ctx context.Context, email string) ([]byte, time.Time, 
 		return nil, time.Time{}, ErrNoAvatar
 	}
 	return img, at, err
+}
+
+// AvatarVersions returns, for those of these people who have a picture, when it last changed in Unix milliseconds.
+func (s *Service) AvatarVersions(ctx context.Context, emails []string) (map[string]int64, error) {
+	lower := make([]string, len(emails))
+	for i, e := range emails {
+		lower[i] = lowerEmail(e)
+	}
+	rows, err := s.db.Query(ctx, `SELECT u.email, (extract(epoch FROM a.updated_at) * 1000)::bigint
+		FROM user_avatars a JOIN users u ON u.id = a.user_id WHERE u.email = ANY($1)`, lower)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int64{}
+	for rows.Next() {
+		var email string
+		var version int64
+		if err := rows.Scan(&email, &version); err != nil {
+			return nil, err
+		}
+		out[email] = version
+	}
+	return out, rows.Err()
 }

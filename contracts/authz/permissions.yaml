@@ -26,7 +26,7 @@ permissions:
   iam.apps.manage: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/apps", "PUT /v1/apps/{id}", "POST /v1/apps/{id}/disable", "POST /v1/apps/{id}/enable", "DELETE /v1/apps/{id}"] }
   iam.profile.update: { authenticated: true, delegable: false, routes: ["PATCH /v1/me", "PUT /v1/me/avatar", "DELETE /v1/me/avatar", "PUT /v1/me/favorites"] }
   iam.permissions.read: { authenticated: true, routes: ["GET /v1/me/permissions"] }
-  iam.avatars.get: { authenticated: true, routes: ["GET /v1/users/{email}/avatar"] }
+  iam.avatars.get: { authenticated: true, routes: ["GET /v1/users/{email}/avatar", "GET /v1/avatars"] }
   iam.mfa.manage: { authenticated: true, delegable: false, routes: ["GET /v1/me/mfa", "POST /v1/me/mfa/passkeys/options", "POST /v1/me/mfa/passkeys", "DELETE /v1/me/mfa/passkeys/{id}", "POST /v1/me/mfa/totp/options", "POST /v1/me/mfa/totp", "DELETE /v1/me/mfa/totp", "POST /v1/me/mfa/recovery-codes"] }
   iam.users.mfaReset: { type: platform, relation: owner, delegable: false, routes: ["DELETE /v1/users/{email}/mfa"] }
   iam.tokens.delegate: { type: app, relation: delegator, delegable: false, routes: ["POST /v1/tokens:delegate"] }

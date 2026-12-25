@@ -8,7 +8,7 @@ import type { Task } from "../api/schemas";
 import { addDays } from "../model/dates";
 import { TASK_STATUSES, type TaskStatus } from "../model/domain";
 import { checklistProgress, GROUP_ORDER, groupTasks, isOverdue, openBlockers, type GroupBy } from "../model/tasks";
-import { AvatarStack, KIND_ICON, PriorityMark, STATUS_ICON, STATUS_TEXT } from "../shared/bits";
+import { Avatar, AvatarStack, KIND_ICON, PriorityMark, STATUS_ICON, STATUS_TEXT } from "../shared/bits";
 import { TaskLink, useTaskActions, useTaskOrder } from "../shared/taskActions";
 import { dueText, fmt, usePT } from "../shared/text";
 import { useParam } from "../shared/useParam";
@@ -29,7 +29,7 @@ export function BoardPage() {
   const [value, setLane] = useParam("lane");
   const lane = LANES.find((l) => l === value) ?? "none";
   return (
-    <TaskViews view="board" extra={() => <Select width="auto" className="max-w-44" aria-label={t("swimlanes")} value={lane} onChange={(e) => setLane(e.target.value === "none" ? "" : e.target.value)} options={LANES.map((l) => ({ value: l, label: t(`lane_${l}`) }))} />}>
+    <TaskViews view="board" extra={() => <Select width="auto" className="max-w-52" aria-label={t("swimlanes")} value={lane} onChange={(e) => setLane(e.target.value === "none" ? "" : e.target.value)} options={LANES.map((l) => ({ value: l, label: t(`lane_${l}`) }))} />}>
       {(v) => <Board {...v} lane={lane} />}
     </TaskViews>
   );
@@ -51,7 +51,8 @@ function Board({ tasks, byId, todayDay, planTitle, lane }: TaskViewState & { lan
         const name = groupLabel(t, lane, g.key, { planTitle, nameOf: people.nameOf, station: stations.label });
         return (
           <section key={g.key} aria-label={name}>
-            <h2 className="sticky start-0 top-0 z-[2] border-b border-line bg-surface-2 px-4 py-1.5 text-xs font-semibold text-fg">
+            <h2 className="sticky start-0 top-0 z-[2] flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-1.5 text-xs font-semibold text-fg">
+              {lane === "assignee" && g.key && <Avatar email={g.key} size="xs" decorative />}
               {name} <span className="font-normal tabular-nums text-fg-muted">{g.tasks.length}</span>
             </h2>
             <Columns tasks={g.tasks} byId={byId} todayDay={todayDay} />

@@ -6,6 +6,7 @@ import { useBulkTasks, type BulkPatch } from "../api/client";
 import type { Task } from "../api/schemas";
 import { PRIORITIES, TASK_STATUSES } from "../model/domain";
 import { activeFilters, GROUP_ORDER, groupTasks, type GroupBy } from "../model/tasks";
+import { Avatar } from "../shared/bits";
 import { useTaskOrder } from "../shared/taskActions";
 import { usePT, type PT } from "../shared/text";
 import { usePeople, usePermissionsFor, useStations } from "../shared/usePlanner";
@@ -88,6 +89,7 @@ function TaskList({ tasks, byId, filter, planTitle, todayDay, setFilter }: TaskV
                 <h2 className="sticky top-0 z-[2] border-b border-line bg-surface-2">
                   <button type="button" aria-expanded={g.open} onClick={() => setFolds((f) => ({ ...f, [g.id]: !g.open }))} className="flex h-8 w-full items-center gap-2 px-3 text-start text-xs font-semibold text-fg focus-visible:-outline-offset-2 lg:px-4">
                     <Fold aria-hidden className="ms-1 size-4 text-fg-muted" />
+                    {filter.group === "assignee" && g.key && <Avatar email={g.key} size="xs" decorative />}
                     {name}
                     <span className="font-normal tabular-nums text-fg-muted">{g.tasks.length}</span>
                   </button>

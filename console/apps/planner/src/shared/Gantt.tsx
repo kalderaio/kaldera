@@ -2,6 +2,7 @@ import { clsx } from "clsx";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, type LinkProps } from "react-router";
 import { addDays, daysBetween, parseDay, type Day } from "../model/dates";
+import { AvatarStack } from "./bits";
 import { TaskLink } from "./taskActions";
 import { fmt, usePT } from "./text";
 
@@ -10,6 +11,7 @@ export type GanttRow = {
   id: string;
   label: string;
   sublabel?: string;
+  people?: string[];
   from: Day;
   to: Day;
   tone: GanttTone;
@@ -87,9 +89,12 @@ export function Gantt({ rows, range, todayDay, label, zoom, fill }: { rows: Gant
       <ul ref={names} className="sticky start-0 z-[5] h-fit w-36 shrink-0 border-e border-line bg-surface sm:w-64" aria-hidden>
         <li className="sticky top-0 z-[1] border-b border-line bg-surface" style={{ height: HEAD }} />
         {rows.map((r) => (
-          <li key={r.id} title={r.label} className="flex flex-col justify-center border-b border-line/60 px-3 leading-4 [&>span]:leading-4" style={{ height: ROW }}>
-            <span className={clsx("truncate text-sm", r.critical ? "font-semibold text-fg" : "text-fg")}>{r.label}</span>
-            {r.sublabel && <span className="truncate text-xs text-fg-muted">{r.sublabel}</span>}
+          <li key={r.id} title={r.label} className="flex items-center gap-2 border-b border-line/60 px-3" style={{ height: ROW }}>
+            <span className="flex min-w-0 flex-1 flex-col [&>span]:leading-4">
+              <span className={clsx("text-sm text-fg", r.sublabel ? "truncate" : "line-clamp-2", r.critical && "font-semibold")}>{r.label}</span>
+              {r.sublabel && <span className="truncate text-xs text-fg-muted">{r.sublabel}</span>}
+            </span>
+            {!!r.people?.length && <span className="hidden shrink-0 sm:block"><AvatarStack emails={r.people} size="xs" max={2} /></span>}
           </li>
         ))}
       </ul>

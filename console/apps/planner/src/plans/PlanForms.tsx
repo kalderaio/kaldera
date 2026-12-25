@@ -8,6 +8,7 @@ import type { Plan, TeamMember } from "../api/schemas";
 import { addDays, daysBetween } from "../model/dates";
 import { PLAN_KINDS, TEAM_ROLES, type PlanKind } from "../model/domain";
 import { ChipSelect } from "../shared/ChipSelect";
+import { PersonLabel } from "../shared/bits";
 import { usePT } from "../shared/text";
 import { useMe, usePeople, useStations, useToday } from "../shared/usePlanner";
 
@@ -188,7 +189,7 @@ export function EditPlanDialog({ plan, onClose }: { plan: Plan; onClose: () => v
           <legend className="mb-1 text-sm font-semibold text-fg">{t("team")}</legend>
           {team.map((m, i) => (
             <div key={m.email} className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate text-sm text-fg">{people.nameOf(m.email)}</span>
+              <span className="flex min-w-0 flex-1 text-sm text-fg"><PersonLabel email={m.email} /></span>
               <Select width="auto" aria-label={t("roleOf", { name: people.nameOf(m.email) })} value={m.role} onChange={(e) => setTeam(team.map((x, j) => (j === i ? { ...x, role: e.target.value as TeamMember["role"] } : x)))} options={TEAM_ROLES.map((r) => ({ value: r, label: t(`role_${r}`) }))} />
               <IconButton variant="ghost" size="sm" icon={X} label={t("removeItem", { item: people.nameOf(m.email) })} onClick={() => setTeam(team.filter((_, j) => j !== i))} />
             </div>

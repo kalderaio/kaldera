@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AtSign, Clock } from "lucide-react";
+import { AtSign } from "lucide-react";
 import { Button, Container, ErrorState, FormField, Input, Select, Tabs, Textarea } from "@openkaldera/ui";
 import { useComment, useLogTime } from "../../api/client";
 import type { Activity, Task } from "../../api/schemas";
@@ -161,7 +161,6 @@ function ActivityLog({ task }: { task: Task }) {
 
 function TimeLog({ task, canEdit }: { task: Task; canEdit: boolean }) {
   const t = usePT();
-  const people = usePeople();
   const todayDay = useToday();
   const logTime = useLogTime();
   const [hours, setHours] = useState("");
@@ -176,11 +175,10 @@ function TimeLog({ task, canEdit }: { task: Task; canEdit: boolean }) {
         <ul className="divide-y divide-line">
           {[...task.time_entries].reverse().map((e) => (
             <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2 text-sm">
-              <Clock aria-hidden className="size-4 text-fg-subtle" />
+              <Avatar email={e.by} size="xs" />
               <span className="w-14 font-medium tabular-nums text-fg">{t("hoursShort", { hours: fmt.hours(e.hours) })}</span>
-              <span className="text-fg">{people.nameOf(e.by)}</span>
               <span className="text-fg-muted">{fmt.day(e.day)}</span>
-              {e.note && <span className="min-w-0 basis-full truncate ps-7 text-fg-muted sm:basis-auto sm:ps-0">{e.note}</span>}
+              {e.note && <span className="min-w-0 basis-full truncate ps-9 text-fg-muted sm:basis-auto sm:ps-0">{e.note}</span>}
             </li>
           ))}
         </ul>

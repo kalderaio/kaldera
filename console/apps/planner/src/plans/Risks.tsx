@@ -6,6 +6,7 @@ import { usePatchPlan } from "../api/client";
 import type { Plan, Risk } from "../api/schemas";
 import { RISK_STATUSES } from "../model/domain";
 import { riskLevel, riskScore } from "../model/plans";
+import { Avatar } from "../shared/bits";
 import { usePT } from "../shared/text";
 import { usePeople } from "../shared/usePlanner";
 
@@ -15,7 +16,6 @@ const CELL: Record<ReturnType<typeof riskLevel>, string> = { low: "bg-ok-soft", 
 /** The risk register: a likelihood × impact matrix over the open risks, then each risk with its mitigation and owner. */
 export function Risks({ plan, canEdit }: { plan: Plan; canEdit: boolean }) {
   const t = usePT();
-  const people = usePeople();
   const patch = usePatchPlan();
   const [editing, setEditing] = useState<Risk | "new" | null>(null);
   const [removing, setRemoving] = useState<Risk | null>(null);
@@ -81,9 +81,10 @@ export function Risks({ plan, canEdit }: { plan: Plan; canEdit: boolean }) {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-fg">{r.title}</p>
-                    <p className="text-xs text-fg-muted">{t("riskLI", { l: r.likelihood, i: r.impact })} · {t(`riskStatus_${r.status}`)}{r.owner ? ` · ${people.nameOf(r.owner)}` : ""}</p>
+                    <p className="text-xs text-fg-muted">{t("riskLI", { l: r.likelihood, i: r.impact })} · {t(`riskStatus_${r.status}`)}</p>
                     {r.mitigation && <p className="mt-1 text-sm text-fg-muted">{r.mitigation}</p>}
                   </div>
+                  {r.owner && <Avatar email={r.owner} />}
                   {canEdit && (
                     <span className="flex shrink-0 items-start gap-1">
                       <IconButton variant="ghost" size="sm" icon={Pencil} label={t("editRisk", { title: r.title })} onClick={() => setEditing(r)} />

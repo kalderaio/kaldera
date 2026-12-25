@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"strings"
 	"testing"
 )
 
@@ -95,6 +96,19 @@ func TestAvatarsAreForPeopleOnly(t *testing.T) {
 	}
 	if code, _ := e.do("GET", "/v1/users/admin@x.test/avatar", svc, nil); code != 403 {
 		t.Errorf("a service token saw a staff photo: %d", code)
+	}
+	const ask = "/v1/avatars?email=Admin@x.test&email=nobody@x.test"
+	if code, got := e.do("GET", ask, e.viewr, nil); code != 200 || len(got["versions"].(map[string]any)) != 1 || got["versions"].(map[string]any)["admin@x.test"] == nil {
+		t.Errorf("versions: %d %v", code, got)
+	}
+	if code, _ := e.do("GET", ask, svc, nil); code != 403 {
+		t.Errorf("a service token read who has a picture: %d", code)
+	}
+	if code, _ := e.do("GET", "/v1/avatars", e.viewr, nil); code != 400 {
+		t.Errorf("no email given: %d", code)
+	}
+	if code, _ := e.do("GET", "/v1/avatars?"+strings.Repeat("email=a@x.test&", MaxAvatarVersions+1), e.viewr, nil); code != 400 {
+		t.Errorf("too many emails: %d", code)
 	}
 	if code, _ := e.do("DELETE", "/v1/users/admin@x.test/avatar", e.viewr, nil); code != 403 {
 		t.Errorf("a non-admin removed someone's picture: %d", code)

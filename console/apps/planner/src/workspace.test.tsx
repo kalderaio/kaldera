@@ -199,3 +199,27 @@ it("keeps old links to the roadmap working", () => {
   expect(app.redirects).toContainEqual({ from: "/planner/roadmap", to: "/planner/plans/roadmap" });
   expect(app.routes.map((r) => r.path)).toContain("plans/roadmap");
 });
+
+describe("profile pictures", () => {
+  it("show for the people who have one, and initials for the others", async () => {
+    const base = globalThis.fetch;
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
+      const u = new URL(input, "http://x");
+      if (u.pathname === "/api/iam/v1/avatars") {
+        asked.push(...u.searchParams.getAll("email"));
+        return json({ versions: { [ME]: 7 } });
+      }
+      if (u.pathname.endsWith("/avatar")) return new Response("jpeg", { headers: { "Content-Type": "image/jpeg" } });
+      return base(input, init);
+    }));
+    URL.createObjectURL = vi.fn(() => "blob:picture");
+    mount("/planner/tasks", <ListPage />);
+    await waitFor(() => expect(document.querySelector('img[src="blob:picture"]')).not.toBeNull());
+    const mine = document.querySelector('img[src="blob:picture"]')!.parentElement!;
+    expect(mine.title).toBe("Demo Admin");
+    expect(mine.textContent).toBe("Demo Admin");
+    expect(screen.getAllByTitle("Bima Santoso")[0]!.querySelector("img")).toBeNull();
+    expect(new Set(asked).size).toBe(asked.length);
+  });
+});

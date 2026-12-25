@@ -894,6 +894,35 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/StepUpRequired" }
         "404": { $ref: "#/components/responses/NotFound" }
+  /v1/avatars:
+    get:
+      operationId: listAvatarVersions
+      x-permission: iam.avatars.get
+      summary: Which of these people have a profile picture
+      description: |
+        For pages that show several people: ask once, then fetch only the pictures that exist. People only; service
+        tokens and partners are refused. An address without an account or a picture is left out, without telling which.
+      parameters:
+        - name: email
+          in: query
+          required: true
+          description: Repeated, once for each person.
+          schema: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: email } }
+          style: form
+          explode: true
+      responses:
+        "200":
+          description: The version of each picture, by email address. It changes when the picture does.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [versions]
+                properties:
+                  versions: { type: object, additionalProperties: { type: integer, format: int64 } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /v1/users/{email}/avatar:
     parameters:
       - $ref: "#/components/parameters/Email"

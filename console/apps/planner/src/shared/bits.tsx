@@ -3,7 +3,7 @@ import {
   ArrowDown, ArrowUp, ChevronsUp, ClipboardCheck, Circle, CircleCheck, CircleDot, CircleSlash, Compass, Database, FileText, Hammer, HardHat, ListTodo, Minus, Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { initialsOf } from "@openkaldera/sdk";
+import { initialsOf, useAvatarUrl, useAvatarVersions } from "@openkaldera/sdk";
 import type { Tone } from "@openkaldera/ui";
 import type { Priority, TaskKind, TaskStatus } from "../model/domain";
 import { usePT } from "./text";
@@ -59,8 +59,10 @@ export function KindTag({ kind }: { kind: TaskKind }) {
 const AVATAR_TONES = ["bg-accent-soft text-accent", "bg-teal-soft text-teal", "bg-info-soft text-info", "bg-warn-soft text-warn", "bg-ok-soft text-ok"];
 const toneOf = (s: string) => AVATAR_TONES[[...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % AVATAR_TONES.length]!;
 
-export function Avatar({ email, size = "sm" }: { email: string; size?: "xs" | "sm" | "md" }) {
-  const { nameOf } = usePeople();
+/** A picture, or initials without one, that names the person on hover and to screen readers; `decorative` where the name is written beside them. */
+export function Avatar({ email, size = "sm", decorative }: { email: string; size?: "xs" | "sm" | "md"; decorative?: boolean }) {
+  const { emails, nameOf } = usePeople();
+  const picture = useAvatarUrl(email, useAvatarVersions(emails).get(email.toLowerCase()));
   const name = nameOf(email);
   return (
     <span
@@ -71,8 +73,8 @@ export function Avatar({ email, size = "sm" }: { email: string; size?: "xs" | "s
         toneOf(email),
       )}
     >
-      <span aria-hidden>{initialsOf(name.includes(" ") ? name.replace(/\s+/g, ".") : email)}</span>
-      <span className="sr-only">{name}</span>
+      {picture ? <img src={picture} alt="" className="size-full rounded-full object-cover" /> : <span aria-hidden>{initialsOf(name.includes(" ") ? name.replace(/\s+/g, ".") : email)}</span>}
+      {!decorative && <span className="sr-only">{name}</span>}
     </span>
   );
 }
@@ -81,7 +83,7 @@ export function AvatarStack({ emails, max = 3, size = "sm" }: { emails: string[]
   const t = usePT();
   if (emails.length === 0) return <span className="text-xs text-fg-subtle">{t("unassigned")}</span>;
   return (
-    <span className="inline-flex items-center -space-x-0.5">
+    <span className="flex w-fit items-center -space-x-0.5">
       {emails.slice(0, max).map((e) => (
         <Avatar key={e} email={e} size={size} />
       ))}
@@ -94,7 +96,7 @@ export function PersonLabel({ email }: { email: string }) {
   const { nameOf } = usePeople();
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <Avatar email={email} size="xs" />
+      <Avatar email={email} size="xs" decorative />
       <span className="truncate">{nameOf(email)}</span>
     </span>
   );

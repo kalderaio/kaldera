@@ -2,7 +2,7 @@
  * The signed-in person's profile: display name and picture, and an Avatar for anyone in the console.
  * Pictures are served to signed-in people only, so they are fetched with the session's token and shown from memory.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { UserRound } from "lucide-react";
 import { z } from "zod";
 import { apiFetch, ApiError, getToken } from "./api";
@@ -26,6 +26,27 @@ export function useAvatarUrl(email: string | undefined, version: number | null |
   return q.data ?? null;
 }
 
+/** IAM answers for this many people at a time. */
+const VERSIONS_PER_REQUEST = 100;
+const versionsSchema = z.object({ versions: z.record(z.string(), z.number()) });
+type Versions = ReadonlyMap<string, number>;
+const joinVersions = (results: { data?: z.infer<typeof versionsSchema> }[]): Versions => new Map(results.flatMap((r) => Object.entries(r.data?.versions ?? {})));
+
+/** The picture version of each of these people who has one, for useAvatarUrl; empty while loading or when IAM does not answer. */
+export function useAvatarVersions(emails: string[]): Versions {
+  const people = [...new Set(emails.map((e) => e.toLowerCase()))].filter((e) => e.includes("@")).sort();
+  const batches = Array.from({ length: Math.ceil(people.length / VERSIONS_PER_REQUEST) }, (_, i) => people.slice(i * VERSIONS_PER_REQUEST, (i + 1) * VERSIONS_PER_REQUEST));
+  return useQueries({
+    queries: batches.map((batch) => ({
+      queryKey: ["iam", "avatars", batch],
+      staleTime: 5 * 60_000,
+      retry: false,
+      queryFn: () => apiFetch(`${IAM}/v1/avatars?${new URLSearchParams(batch.map((e) => ["email", e]))}`, versionsSchema),
+    })),
+    combine: joinVersions,
+  });
+}
+
 /** A person as a round picture, or their initials when they have none. Decorative: say who it is next to it. */
 export function Avatar({ email, version, size = 28, className = "" }: { email?: string; version?: number | null; size?: number; className?: string }) {
   const url = useAvatarUrl(email, version);
@@ -45,6 +66,7 @@ function useProfileWrite<T>(fn: (input: T) => Promise<unknown>) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["iam", "me"] });
       qc.invalidateQueries({ queryKey: ["iam", "users"] });
+      qc.invalidateQueries({ queryKey: ["iam", "avatars"] });
     },
   });
 }
