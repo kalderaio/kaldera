@@ -44,7 +44,7 @@ export const GANTT_ZOOMS = ["day", "week", "month"] as const;
 export type GanttZoom = (typeof GANTT_ZOOMS)[number];
 const DAY_WIDTH: Record<GanttZoom, number> = { day: 28, week: 14, month: 5 };
 
-/** Days added at an end when the view comes near it, about a screenful, and the most each end grows to. */
+/** Days added at an end when the view comes near it, about a screenful, and where that stops. */
 const MORE_DAYS: Record<GanttZoom, number> = { day: 35, week: 70, month: 190 };
 const MOST_DAYS = 760;
 const NEAR_EDGE = 240;
@@ -52,19 +52,20 @@ const NEAR_EDGE = 240;
 /**
  * Bars on a day axis with dependency arrows, the critical path, baselines and a line for today. The bars are links
  * named with their dates; the drawing around them is decoration. The dates and the names stay in view while it
- * scrolls. With `zoom` the days go on past the rows as it scrolls, and the date row can be dragged. Without it the
- * whole range fits the width where it can. The height is its parent's with `fill`, else
+ * scrolls. The days go on past the rows as it scrolls, and the date row can be dragged. Without `zoom` it opens with
+ * the whole range fitted to the width where it can. The height is its parent's with `fill`, else
  * up to most of the window.
  */
 export function Gantt({ rows, range: span, todayDay, label, zoom, fill }: { rows: GanttRow[]; range: { from: Day; to: Day }; todayDay: Day; label: string; zoom?: GanttZoom; fill?: boolean }) {
   const t = usePT();
   const [more, setMore] = useState({ before: 0, after: 0 });
-  const range = zoom ? { from: addDays(span.from, -more.before), to: addDays(span.to, more.after) } : span;
+  const range = { from: addDays(span.from, -more.before), to: addDays(span.to, more.after) };
   const days = daysBetween(range.from, range.to) + 1;
   const scroller = useRef<HTMLElement>(null);
   const names = useRef<HTMLDivElement>(null);
-  const drawn = useRef<{ from: Day; dayW: number } | null>(null);
-  const opened = useRef(false);
+  const drawn = useRef<{ from: Day; dayW: number; view: number } | null>(null);
+  const opened = useRef("");
+  const awaited = useRef(false);
   // The browser cuts scrollLeft short when the drawing narrows, before the effect below can read it.
   const left = useRef(0);
   const drag = useRef<{ x: number; left: number } | null>(null);
@@ -79,7 +80,8 @@ export function Gantt({ rows, range: span, todayDay, label, zoom, fill }: { rows
     ro.observe(el);
     return () => ro.disconnect();
   }, [zoom]);
-  const dayW = zoom ? DAY_WIDTH[zoom] : room > 0 ? Math.min(40, Math.max(5, room / days)) : 14;
+  const dayW = zoom ? DAY_WIDTH[zoom] : room > 0 ? Math.min(40, Math.max(5, room / (daysBetween(span.from, span.to) + 1))) : 14;
+  const chunk = zoom ? MORE_DAYS[zoom] : Math.max(30, Math.ceil(room / dayW));
   const width = days * dayW;
   const x = (d: Day) => daysBetween(range.from, d) * dayW;
   const index = new Map(rows.map((r, i) => [r.id, i]));
@@ -95,37 +97,50 @@ export function Gantt({ rows, range: span, todayDay, label, zoom, fill }: { rows
   const height = HEAD + rows.length * ROW;
   const todayX = todayDay >= range.from && todayDay <= range.to ? x(todayDay) + dayW / 2 : null;
   const view = () => (scroller.current?.clientWidth ?? 0) - (names.current?.offsetWidth ?? 0);
-  // A little of the past stays in view.
   const place = (px: number) => {
     if (!scroller.current) return;
     scroller.current.scrollLeft = px;
     left.current = scroller.current.scrollLeft;
   };
+  const spanX = x(span.from);
+  const spanW = (daysBetween(span.from, span.to) + 1) * dayW;
+  // A little of the past stays in view.
   const toToday = () => {
-    if (todayX !== null) place(Math.max(0, todayX - view() / 3));
+    if (todayX !== null) return place(todayX - view() / 3);
+    awaited.current = true;
+    setMore({ before: Math.max(more.before, daysBetween(todayDay, span.from) + chunk), after: Math.max(more.after, daysBetween(span.to, todayDay) + chunk) });
+  };
+  const open = () => {
+    if (!zoom && spanW <= view() + 1) place(spanX);
+    else if (todayX !== null) toToday();
+    else place(todayDay < span.from ? spanX : spanX + spanW - view());
   };
   const grow = () => {
     const el = scroller.current;
-    if (!el || !zoom || el.clientWidth === 0) return false;
+    if (!el || el.clientWidth === 0) return false;
     const before = el.scrollLeft < NEAR_EDGE && more.before < MOST_DAYS;
     const after = el.scrollWidth - el.clientWidth - el.scrollLeft < NEAR_EDGE && more.after < MOST_DAYS;
-    if (before || after) setMore({ before: more.before + (before ? MORE_DAYS[zoom] : 0), after: more.after + (after ? MORE_DAYS[zoom] : 0) });
+    if (before || after) setMore({ before: more.before + (before ? chunk : 0), after: more.after + (after ? chunk : 0) });
     return before || after;
   };
-  // Opens on today. Afterwards the days in view stay put when days are added at the start or the zoom changes.
+  // Opens on the whole period or on today. Afterwards the days in view stay put when days are added or the scale changes.
+  const opening = zoom ? "zoom" : `${span.from} ${span.to}`;
   useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
+    if (!zoom && room === 0) return;
     const was = drawn.current;
-    drawn.current = { from: range.from, dayW };
-    if (!was || !zoom || !opened.current) toToday();
-    else if (was.from !== range.from || was.dayW !== dayW) {
-      const half = view() / 2;
-      place(((left.current + half) / was.dayW + daysBetween(range.from, was.from)) * dayW - half);
+    const now = { from: range.from, dayW, view: view() };
+    drawn.current = now;
+    if (awaited.current && todayX !== null) {
+      awaited.current = false;
+      toToday();
+    } else if (!was || opened.current !== opening) open();
+    else if (was.from !== now.from || was.dayW !== dayW || (!zoom && was.view !== now.view)) {
+      const middle = left.current + (zoom ? now.view : was.view) / 2;
+      place((middle / was.dayW + daysBetween(now.from, was.from)) * dayW - now.view / 2);
     }
-    if (!grow()) opened.current = true;
-  }, [range.from, range.to, dayW, zoom]);
-  const panning = zoom && {
+    if (!grow()) opened.current = opening;
+  }, [range.from, range.to, dayW, zoom, room, opening]);
+  const panning = {
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
       if (e.pointerType !== "mouse" || e.button !== 0 || !scroller.current) return;
       e.preventDefault();
@@ -148,7 +163,7 @@ export function Gantt({ rows, range: span, todayDay, label, zoom, fill }: { rows
     }} aria-label={label} className={clsx("relative m-0 flex min-w-0 overflow-auto [scrollbar-width:thin] [scroll-padding:2.5rem_1rem_1rem_9.5rem] sm:[scroll-padding-inline-start:16.5rem]", fill ? "max-lg:max-h-[75dvh] lg:min-h-0 lg:flex-1" : "max-h-[70dvh]")}>
       <div ref={names} className="sticky start-0 z-[5] h-fit w-36 shrink-0 border-e border-line bg-surface sm:w-64">
         <div className="sticky top-0 z-[1] flex items-center justify-end border-b border-line bg-surface px-2" style={{ height: HEAD }}>
-          {zoom && <Button size="sm" variant="ghost" onClick={toToday}>{t("todayShort")}</Button>}
+          <Button size="sm" variant="ghost" onClick={toToday}>{t("todayShort")}</Button>
         </div>
         <ul aria-hidden>
         {rows.map((r) => (
@@ -164,7 +179,7 @@ export function Gantt({ rows, range: span, todayDay, label, zoom, fill }: { rows
       </div>
       <div className="shrink-0">
         <div className="relative" style={{ width, height }}>
-          <div aria-hidden {...panning} className={clsx("sticky top-0 z-[4] border-b border-line bg-surface", zoom && "cursor-grab select-none active:cursor-grabbing")} style={{ height: HEAD }}>
+          <div aria-hidden {...panning} className="sticky top-0 z-[4] cursor-grab select-none border-b border-line bg-surface active:cursor-grabbing" style={{ height: HEAD }}>
             {ticks.map((d) => (
               <span key={d} className="absolute top-0 h-full border-s border-line/70" style={{ left: x(d) }}>
                 {dayW >= 14 && <span className="absolute bottom-1 start-1 text-xs tabular-nums text-fg-subtle">{Number(d.slice(8))}</span>}
