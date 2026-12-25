@@ -1,11 +1,11 @@
 import type { Task } from "../api/schemas";
-import { addDays, monthStart, addMonths, weekStart, type Day } from "./dates";
+import { addDays, daysBetween, monthStart, addMonths, weekStart, type Day } from "./dates";
 import { PRIORITIES, TASK_KINDS, TASK_STATUSES, type Priority, type TaskKind, type TaskStatus } from "./domain";
 
 export const DUE_WINDOWS = ["overdue", "today", "week", "next7", "month", "none"] as const;
 export type DueWindow = (typeof DUE_WINDOWS)[number];
 
-export const GROUPS = ["none", "status", "assignee", "kind", "priority", "plan", "station", "due"] as const;
+export const GROUPS = ["due", "none", "status", "assignee", "kind", "priority", "plan", "station"] as const;
 export type GroupBy = (typeof GROUPS)[number];
 
 export const SORTS = ["due", "priority", "updated", "title"] as const;
@@ -25,13 +25,16 @@ export type TaskFilter = {
   sort: SortBy;
 };
 
-export const EMPTY_FILTER: TaskFilter = { q: "", status: [], kind: [], priority: [], assignee: [], station: [], plan: "", due: "", group: "none", sort: "due" };
+export const EMPTY_FILTER: TaskFilter = { q: "", status: [], kind: [], priority: [], assignee: [], station: [], plan: "", due: "", group: "due", sort: "due" };
+
+/** The parameters a filter owns; a page keeps its others (the open task, the calendar's month) when the filter changes. */
+const FILTER_PARAMS = ["q", "status", "kind", "priority", "assignee", "station", "plan", "due", "group", "sort"];
 
 const pick = <T extends string>(vals: string[], allowed: readonly T[]) => vals.filter((v): v is T => (allowed as readonly string[]).includes(v));
 
 export function parseFilter(p: URLSearchParams): TaskFilter {
   const due = p.get("due") ?? "";
-  const group = p.get("group") ?? "none";
+  const group = p.get("group") ?? "due";
   const sort = p.get("sort") ?? "due";
   return {
     q: p.get("q") ?? "",
@@ -42,7 +45,7 @@ export function parseFilter(p: URLSearchParams): TaskFilter {
     station: p.getAll("station").filter(Boolean),
     plan: p.get("plan") ?? "",
     due: (DUE_WINDOWS as readonly string[]).includes(due) ? (due as DueWindow) : "",
-    group: (GROUPS as readonly string[]).includes(group) ? (group as GroupBy) : "none",
+    group: (GROUPS as readonly string[]).includes(group) ? (group as GroupBy) : "due",
     sort: (SORTS as readonly string[]).includes(sort) ? (sort as SortBy) : "due",
   };
 }
@@ -54,8 +57,14 @@ export function filterToParams(f: TaskFilter): URLSearchParams {
   for (const k of ["status", "kind", "priority", "assignee", "station"] as const) for (const v of f[k]) p.append(k, v);
   if (f.plan) p.set("plan", f.plan);
   if (f.due) p.set("due", f.due);
-  if (f.group !== "none") p.set("group", f.group);
+  if (f.group !== "due") p.set("group", f.group);
   if (f.sort !== "due") p.set("sort", f.sort);
+  return p;
+}
+
+export function withFilter(current: URLSearchParams, f: TaskFilter): URLSearchParams {
+  const p = filterToParams(f);
+  for (const [k, v] of current) if (!FILTER_PARAMS.includes(k)) p.append(k, v);
   return p;
 }
 
@@ -100,6 +109,11 @@ export function matchesFilter(t: Task, f: TaskFilter, me: string, todayDay: Day,
     if (!f.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
   }
   return true;
+}
+
+/** The dates of a task moved to another due day: its start moves with it, so it takes as long as before. */
+export function moveDue(t: Pick<Task, "start" | "due">, to: Day): { due: Day; start?: Day } {
+  return t.start && t.due ? { due: to, start: addDays(t.start, daysBetween(t.due, to)) } : { due: to };
 }
 
 export const PRIORITY_RANK: Record<Priority, number> = { urgent: 0, high: 1, normal: 2, low: 3 };

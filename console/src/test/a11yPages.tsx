@@ -1128,7 +1128,7 @@ const PAGES = [
   "/planner/reports",
   "/planner/inbox",
   "/planner/activity",
-  "/planner/roadmap",
+  "/planner/plans/roadmap",
   "/planner/templates",
   // end planner
   // deformation

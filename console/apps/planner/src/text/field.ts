@@ -1,7 +1,6 @@
 /** Navigation, the command palette, plan pages, activity, roadmap, templates and the registry's places and equipment. */
 export const fieldMessages = {
   en: {
-    navWork: "Work",
     navList: "List",
     navBoard: "Board",
     navCalendar: "Calendar",
@@ -16,7 +15,6 @@ export const fieldMessages = {
 
     shortcutPalette: "Open the command palette",
     paletteOpen: "Commands",
-    paletteOpenHint: "Go to a page, task or plan, or start something (.)",
     paletteTitle: "Planner commands",
     palettePlaceholder: "Go to a task, plan, schedule or page…",
     paletteResults: "{count, plural, =0 {No results} one {# result} other {# results}}",
@@ -34,7 +32,6 @@ export const fieldMessages = {
     infra_site: "Place",
     infra_asset: "Asset",
     infra_instrument: "Instrument",
-    fieldInfrastructure: "Stations and equipment",
     fieldPlaces: "Places",
     addPlace: "Add a place",
     fieldEquipmentRefs: "Equipment",
@@ -199,7 +196,6 @@ export const fieldMessages = {
     note_doc_mention: "{who} mentioned you on the page {title}",
   },
   id: {
-    navWork: "Pekerjaan",
     navList: "Daftar",
     navBoard: "Papan",
     navCalendar: "Kalender",
@@ -214,7 +210,6 @@ export const fieldMessages = {
 
     shortcutPalette: "Buka palet perintah",
     paletteOpen: "Perintah",
-    paletteOpenHint: "Buka halaman, tugas, atau rencana, atau mulai sesuatu (.)",
     paletteTitle: "Perintah perencana",
     palettePlaceholder: "Cari tugas, rencana, jadwal, atau halaman…",
     paletteResults: "{count, plural, =0 {Tidak ada hasil} other {# hasil}}",
@@ -232,7 +227,6 @@ export const fieldMessages = {
     infra_site: "Tempat",
     infra_asset: "Aset",
     infra_instrument: "Instrumen",
-    fieldInfrastructure: "Stasiun dan peralatan",
     fieldPlaces: "Tempat",
     addPlace: "Tambah tempat",
     fieldEquipmentRefs: "Peralatan",

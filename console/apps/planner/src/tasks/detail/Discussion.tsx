@@ -28,7 +28,7 @@ export function Discussion({ task, canEdit }: { task: Task; canEdit: boolean }) 
           ]}
         />
       </div>
-      <div role="tabpanel" id="task-discussion" aria-labelledby={`task-discussion-tab-${tab}`} className="p-5">
+      <div role="tabpanel" id="task-discussion" aria-labelledby={`task-discussion-tab-${tab}`} className="p-[var(--d-pad)]">
         {tab === "comments" && <Comments task={task} canEdit={canEdit} />}
         {tab === "activity" && <ActivityLog task={task} />}
         {tab === "time" && <TimeLog task={task} canEdit={canEdit} />}
@@ -189,7 +189,7 @@ function TimeLog({ task, canEdit }: { task: Task; canEdit: boolean }) {
       )}
       {canEdit && (
         <form
-          className="grid gap-2 border-t border-line pt-4 sm:grid-cols-[6rem_10rem_minmax(0,1fr)_auto] sm:items-end"
+          className="grid gap-2 border-t border-line pt-4 grid-cols-[5rem_minmax(8rem,10rem)] items-end"
           onSubmit={(e) => {
             e.preventDefault();
             if (!valid) return;
@@ -208,7 +208,7 @@ function TimeLog({ task, canEdit }: { task: Task; canEdit: boolean }) {
           <Button type="submit" loading={logTime.isPending} disabled={!valid}>
             {t("logTime")}
           </Button>
-          {logTime.isError && <div className="sm:col-span-4"><ErrorState error={logTime.error} /></div>}
+          {logTime.isError && <div className="col-span-2"><ErrorState error={logTime.error} /></div>}
         </form>
       )}
     </div>

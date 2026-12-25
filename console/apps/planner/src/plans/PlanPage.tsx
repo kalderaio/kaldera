@@ -3,12 +3,13 @@ import { useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { Check, Pencil, Trash2 } from "lucide-react";
 import { useAppNavigate, useNotify } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Loading, StatTile, Tabs } from "@kalderaio/ui";
+import { Button, ConfirmDialog, EmptyState, ErrorState, Loading, Tabs } from "@kalderaio/ui";
 import { useDeletePlan, usePlan } from "../api/client";
 import type { Plan } from "../api/schemas";
 import { PLAN_FLOW, isPlanEditable, type PlanAction } from "../model/domain";
 import { PLAN_STATUS_STEPS, planCompletion, planHealth, riskScore, slipDays } from "../model/plans";
 import { PlannerPage } from "../shared/Frame";
+import { StatStrip } from "../shared/StatStrip";
 import { fmt, usePT } from "../shared/text";
 import { useMe, usePeople, usePermissionsFor, useToday } from "../shared/usePlanner";
 import { PlanActionDialog } from "./PlanActionDialog";
@@ -20,7 +21,6 @@ import { History } from "./History";
 import { Overview } from "./Overview";
 import { PlanTasks } from "./PlanTasks";
 import { Risks } from "./Risks";
-import { PlanStatusBadge } from "./status";
 
 const TABS = ["overview", "tasks", "docs", "risks", "equipment", "activity", "history"] as const;
 type Tab = (typeof TABS)[number];
@@ -29,10 +29,10 @@ export function PlanPage() {
   const t = usePT();
   const { id = "" } = useParams();
   const q = usePlan(id);
-  if (q.isPending) return <PlannerPage title={t("planTitle")}><Loading /></PlannerPage>;
+  if (q.isPending) return <PlannerPage title={t("planTitle")} back={{ path: "plans", label: t("plansTitle") }}><Loading /></PlannerPage>;
   if (q.isError)
     return (
-      <PlannerPage title={t("planTitle")}>
+      <PlannerPage title={t("planTitle")} back={{ path: "plans", label: t("plansTitle") }}>
         {(q.error as { status?: number }).status === 404 ? <EmptyState headingLevel={2} title={t("planGoneTitle")} description={t("planGoneBody")} /> : <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       </PlannerPage>
     );
@@ -69,12 +69,13 @@ function PlanDetail({ plan }: { plan: Plan }) {
   return (
     <PlannerPage
       title={plan.title}
-     
+      back={{ path: "plans", label: t("plansTitle") }}
       actions={
         <>
           {actions.map((a) => (
             <Button
               key={a}
+              size="sm"
               variant={a === "cancel" || a === "reject" ? "danger" : primary.includes(a) ? "primary" : "secondary"}
               onClick={() => setAction(a)}
               disabled={a === "approve" && submitter === me}
@@ -84,13 +85,13 @@ function PlanDetail({ plan }: { plan: Plan }) {
             </Button>
           ))}
           {canUpdate && (
-            <Button onClick={() => setEditing(true)}>
+            <Button size="sm" onClick={() => setEditing(true)}>
               <Pencil aria-hidden className="size-4" />
               {t("edit")}
             </Button>
           )}
           {perms.can("planner.plans.update") && (plan.status === "draft" || plan.status === "cancelled") && (
-            <Button variant="danger" onClick={() => setDeleting(true)}>
+            <Button size="sm" variant="danger" onClick={() => setDeleting(true)}>
               <Trash2 aria-hidden className="size-4" />
               {t("delete")}
             </Button>
@@ -98,25 +99,27 @@ function PlanDetail({ plan }: { plan: Plan }) {
         </>
       }
     >
-      <div className="mb-5 flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <PlanStatusBadge status={plan.status} />
-          <span className="text-sm text-fg-muted">{t(`planKind_${plan.kind}`)}</span>
-          <span className="text-sm text-fg-muted">{t("dateRange", { from: fmt.dayYear(plan.start), to: fmt.dayYear(plan.end) })}</span>
-          {plan.approved_by && plan.approved_at && <span className="text-sm text-fg-muted">{t("approvedBy", { who: people.nameOf(plan.approved_by), when: fmt.dayYear(plan.approved_at) })}</span>}
-        </div>
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-muted">
         <Stepper plan={plan} />
+        <span>{t(`planKind_${plan.kind}`)}</span>
+        <span>{t("dateRange", { from: fmt.dayYear(plan.start), to: fmt.dayYear(plan.end) })}</span>
+        {plan.approved_by && plan.approved_at && <span>{t("approvedBy", { who: people.nameOf(plan.approved_by), when: fmt.dayYear(plan.approved_at) })}</span>}
       </div>
-      <ul aria-label={t("planKpis")} className="mb-5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <li><StatTile label={t("kpiProgress")} value={fmt.pct(planCompletion(plan))} hint={t("tasksDoneShort", { done: plan.progress.done, total: plan.progress.tasks })} tone={h === "late" ? "bad" : h === "at_risk" ? "warn" : "neutral"} /></li>
-        <li><StatTile label={t("kpiHealth")} value={h === "none" ? "—" : t(`health_${h}`)} tone={h === "late" ? "bad" : h === "at_risk" ? "warn" : h === "on_track" ? "ok" : "neutral"} /></li>
-        <li><StatTile label={t("kpiOverdue")} value={fmt.num(plan.progress.overdue)} tone={plan.progress.overdue ? "bad" : "neutral"} /></li>
-        <li><StatTile label={t("kpiEffort")} value={t("hoursShort", { hours: fmt.hours(plan.progress.logged_hours) })} hint={t("ofEstimate", { hours: fmt.hours(plan.progress.estimate_hours) })} /></li>
-        <li><StatTile label={t("kpiSlip")} value={!plan.baseline_end ? "—" : slip < 0 ? t("slipEarlyValue", { days: -slip }) : t("slipValue", { days: slip })} hint={plan.baseline_end ? t("baselineEnd", { date: fmt.day(plan.baseline_end) }) : t("noBaseline")} tone={slip > 0 ? "warn" : "neutral"} /></li>
-        <li><StatTile label={t("kpiRisks")} value={fmt.num(openRisks.length)} hint={high ? t("highRisks", { count: high }) : undefined} tone={high ? "bad" : "neutral"} /></li>
-      </ul>
-      <Tabs label={t("planSections")} panelId="plan-panel" value={tab} onChange={(x) => setParams({ tab: x }, { replace: true })} tabs={TABS.map((x) => ({ id: x, label: t(`planTab_${x}`) }))} />
-      <div role="tabpanel" id="plan-panel" aria-labelledby={`plan-panel-tab-${tab}`} className="pt-5">
+      <div className="mb-3">
+        <StatStrip
+          label={t("planKpis")}
+          stats={[
+            { label: t("kpiProgress"), value: fmt.pct(planCompletion(plan)), hint: t("tasksDoneShort", { done: plan.progress.done, total: plan.progress.tasks }), tone: h === "late" ? "bad" : h === "at_risk" ? "warn" : "neutral" },
+            { label: t("kpiHealth"), value: h === "none" ? "—" : t(`health_${h}`), tone: h === "late" ? "bad" : h === "at_risk" ? "warn" : h === "on_track" ? "ok" : "neutral" },
+            { label: t("kpiOverdue"), value: fmt.num(plan.progress.overdue), tone: plan.progress.overdue ? "bad" : "neutral" },
+            { label: t("kpiEffort"), value: t("hoursShort", { hours: fmt.hours(plan.progress.logged_hours) }), hint: t("ofEstimate", { hours: fmt.hours(plan.progress.estimate_hours) }) },
+            { label: t("kpiSlip"), value: !plan.baseline_end ? "—" : slip < 0 ? t("slipEarlyValue", { days: -slip }) : t("slipValue", { days: slip }), hint: plan.baseline_end ? t("baselineEnd", { date: fmt.day(plan.baseline_end) }) : t("noBaseline"), tone: slip > 0 ? "warn" : "neutral" },
+            { label: t("kpiRisks"), value: fmt.num(openRisks.length), hint: high ? t("highRisks", { count: high }) : undefined, tone: high ? "bad" : "neutral" },
+          ]}
+        />
+      </div>
+      <Tabs label={t("planSections")} panelId="plan-panel" value={tab} onChange={(x) => setParams((p) => { const next = new URLSearchParams(p); next.set("tab", x); return next; }, { replace: true })} tabs={TABS.map((x) => ({ id: x, label: t(`planTab_${x}`) }))} />
+      <div role="tabpanel" id="plan-panel" aria-labelledby={`plan-panel-tab-${tab}`} className="pt-3">
         {tab === "overview" && <Overview plan={plan} />}
         {tab === "tasks" && <PlanTasks plan={plan} />}
         {tab === "docs" && <Docs plan={plan} />}
@@ -161,7 +164,7 @@ function Stepper({ plan }: { plan: Plan }) {
         const current = i === at && !cancelled && s !== "done";
         return (
           <li key={s} aria-current={current ? "step" : undefined} className="flex items-center">
-            {i > 0 && <span aria-hidden className={clsx("mx-1.5 h-px w-6 sm:w-10", i <= at ? "bg-accent" : "bg-line")} />}
+            {i > 0 && <span aria-hidden className={clsx("mx-1 h-px w-4", i <= at ? "bg-accent" : "bg-line")} />}
             <span className={clsx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium", done ? "bg-ok-soft text-ok" : current ? "bg-accent text-accent-fg" : "bg-surface-2 text-fg-muted")}>
               {done && <Check aria-hidden className="size-3.5" />}
               {t(`planStatus_${s}`)}

@@ -7,7 +7,7 @@ export const PALETTE_PAGES = [
   { text: "navCalendar", path: "tasks/calendar" },
   { text: "navTimeline", path: "tasks/timeline" },
   { text: "navPlans", path: "plans" },
-  { text: "navRoadmap", path: "roadmap" },
+  { text: "navRoadmap", path: "plans/roadmap" },
   { text: "navMaintenance", path: "maintenance" },
   { text: "navTeam", path: "team" },
   { text: "navReports", path: "reports" },

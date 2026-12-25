@@ -3,13 +3,16 @@ import { CalendarDays, Flag, MapPin, Tag, User } from "lucide-react";
 import { useNotify } from "@kalderaio/app-sdk";
 import { Button, Dialog, ErrorState, FormField, Input } from "@kalderaio/ui";
 import { useCreateTask } from "../api/client";
+import type { TaskStatus } from "../model/domain";
 import { parseQuickAdd } from "../model/quickAdd";
 import { dueText, usePT } from "../shared/text";
 import { useMe, usePeople, useStations, useToday } from "../shared/usePlanner";
 import { TaskFormDialog } from "./TaskForm";
 
+export type QuickAddDefaults = { due?: string; plan_id?: string; status?: TaskStatus };
+
 /** One line to a task: dates, @people, !priority and #kind are read from the text as it is typed. */
-export function QuickAddDialog({ onClose, defaults }: { onClose: () => void; defaults?: { due?: string; plan_id?: string; status?: "todo" | "in_progress" | "blocked" | "done" } }) {
+export function QuickAddDialog({ onClose, defaults }: { onClose: () => void; defaults?: QuickAddDefaults }) {
   const t = usePT();
   const me = useMe();
   const todayDay = useToday();
@@ -40,7 +43,7 @@ export function QuickAddDialog({ onClose, defaults }: { onClose: () => void; def
     return (
       <TaskFormDialog
         onClose={onClose}
-        initial={{ title: parsed.title, due, assignees: parsed.assignees, priority: parsed.priority ?? "normal", kind: parsed.kind ?? "task", stations: parsed.stations, plan_id: defaults?.plan_id ?? "" }}
+        initial={{ title: parsed.title, due, assignees: parsed.assignees, priority: parsed.priority ?? "normal", kind: parsed.kind ?? "task", stations: parsed.stations, plan_id: defaults?.plan_id ?? "", status: defaults?.status ?? "todo" }}
       />
     );
 

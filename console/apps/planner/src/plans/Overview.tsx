@@ -10,8 +10,8 @@ export function Overview({ plan }: { plan: Plan }) {
   const people = usePeople();
   const stations = useStations();
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <div className="flex min-w-0 flex-col gap-5">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col gap-3">
         <Container title={t("objectives")}>
           {plan.objectives ? <p className="whitespace-pre-wrap text-sm text-fg">{plan.objectives}</p> : <p className="text-sm text-fg-subtle">{t("noObjectives")}</p>}
         </Container>
@@ -19,12 +19,12 @@ export function Overview({ plan }: { plan: Plan }) {
           {plan.logistics ? <p className="whitespace-pre-wrap text-sm text-fg">{plan.logistics}</p> : <p className="text-sm text-fg-subtle">{t("noLogistics")}</p>}
         </Container>
       </div>
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-3">
         <Container title={t("team")} description={t("teamCount", { count: plan.team.length })} flush>
           <ul className="divide-y divide-line">
             {plan.team.map((m) => (
-              <li key={m.email} className="flex items-center gap-3 px-5 py-2.5">
-                <Avatar email={m.email} size="md" />
+              <li key={m.email} className="flex items-center gap-3 px-4 py-1.5">
+                <Avatar email={m.email} size="sm" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-fg">{people.nameOf(m.email)}</span>
                   <span className="text-xs text-fg-muted">{people.byEmail.get(m.email)?.team}</span>

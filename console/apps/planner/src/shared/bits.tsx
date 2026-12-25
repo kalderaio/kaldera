@@ -81,7 +81,7 @@ export function AvatarStack({ emails, max = 3, size = "sm" }: { emails: string[]
   const t = usePT();
   if (emails.length === 0) return <span className="text-xs text-fg-subtle">{t("unassigned")}</span>;
   return (
-    <span className="inline-flex items-center -space-x-1.5">
+    <span className="inline-flex items-center -space-x-0.5">
       {emails.slice(0, max).map((e) => (
         <Avatar key={e} email={e} size={size} />
       ))}

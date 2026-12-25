@@ -1,13 +1,15 @@
 import { useMemo } from "react";
 import { GanttChart } from "lucide-react";
 import { useCurrentApp } from "@kalderaio/app-sdk";
-import { EmptyState } from "@kalderaio/ui";
+import { EmptyState, SegmentedControl } from "@kalderaio/ui";
 import type { Task } from "../api/schemas";
 import { addDays } from "../model/dates";
 import { criticalPath, taskSpan, timelineRange } from "../model/plans";
 import { isOverdue } from "../model/tasks";
-import { Gantt, GanttLegend, type GanttRow, type GanttTone } from "../shared/Gantt";
+import { Gantt, GANTT_ZOOMS, GanttLegend, type GanttRow, type GanttTone, type GanttZoom } from "../shared/Gantt";
+import { useTaskOrder } from "../shared/taskActions";
 import { usePT, type PT } from "../shared/text";
+import { useParam } from "../shared/useParam";
 import { usePeople } from "../shared/usePlanner";
 import { TaskViews } from "./TaskViews";
 import type { TaskViewState } from "./useTaskView";
@@ -17,7 +19,14 @@ const MAX_ROWS = 80;
 const DONE_DAYS = 14;
 
 export function TimelinePage() {
-  return <TaskViews view="timeline" grouping={false}>{(v) => <Timeline {...v} />}</TaskViews>;
+  const t = usePT();
+  const [zoom, setZoom] = useParam("zoom");
+  const value = GANTT_ZOOMS.find((z) => z === zoom);
+  return (
+    <TaskViews view="timeline" extra={() => <SegmentedControl label={t("timelineZoom")} value={value ?? "day"} onChange={(z) => setZoom(z === "day" ? "" : z)} options={GANTT_ZOOMS.map((z) => ({ value: z, label: t(`zoom_${z}`) }))} />}>
+      {(v) => <Timeline {...v} zoom={value ?? "day"} />}
+    </TaskViews>
+  );
 }
 
 export function taskTone(task: Task, todayDay: string): GanttTone {
@@ -43,6 +52,7 @@ export function taskRows(tasks: Task[], todayDay: string, t: PT, base: string, n
       progress: x.status === "done" ? 1 : cl,
       milestone: x.milestone,
       href: `${base}/tasks/${encodeURIComponent(x.id)}`,
+      taskId: x.id,
       deps: x.depends_on,
       critical: critical.has(x.id),
       status: t(`status_${x.status}`),
@@ -62,7 +72,7 @@ export const TASK_LEGEND = (t: PT) => [
   { tone: "today" as const, text: t("todayShort") },
 ];
 
-function Timeline({ tasks, todayDay, filter }: TaskViewState) {
+function Timeline({ tasks, todayDay, filter, zoom }: TaskViewState & { zoom: GanttZoom }) {
   const t = usePT();
   const people = usePeople();
   const base = useCurrentApp()?.basePath ?? "/planner";
@@ -70,14 +80,15 @@ function Timeline({ tasks, todayDay, filter }: TaskViewState) {
   const cutoff = addDays(todayDay, -DONE_DAYS);
   const shown = useMemo(() => tasks.filter((x) => showOldDone || x.status !== "done" || (x.completed_at ?? "") >= cutoff), [tasks, showOldDone, cutoff]);
   const { rows, range } = useMemo(() => taskRows(shown.slice(0, MAX_ROWS * 2), todayDay, t, base, people.nameOf), [shown, todayDay, t, base, people.nameOf]);
+  useTaskOrder(rows.slice(0, MAX_ROWS).map((r) => r.id));
   if (rows.length === 0) return <EmptyState headingLevel={2} icon={GanttChart} title={t("timelineEmptyTitle")} description={t("timelineEmptyBody")} />;
   return (
-    <div className="flex flex-col gap-3 p-3 sm:p-4">
-      <GanttLegend items={TASK_LEGEND(t)} />
-      <div className="overflow-hidden rounded-lg border border-line">
-        <Gantt rows={rows.slice(0, MAX_ROWS)} range={range} todayDay={todayDay} label={t("timelineLabel", { count: Math.min(rows.length, MAX_ROWS) })} />
+    <div className="flex min-w-0 flex-col lg:min-h-0 lg:flex-1">
+      <Gantt fill zoom={zoom} rows={rows.slice(0, MAX_ROWS)} range={range} todayDay={todayDay} label={t("timelineLabel", { count: Math.min(rows.length, MAX_ROWS) })} />
+      <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-1 border-t border-line px-3 py-1.5 lg:px-4">
+        <GanttLegend items={TASK_LEGEND(t)} />
+        {rows.length > MAX_ROWS && <p className="text-xs text-fg-muted">{t("timelineTruncated", { shown: MAX_ROWS, total: rows.length })}</p>}
       </div>
-      {rows.length > MAX_ROWS && <p className="text-xs text-fg-muted">{t("timelineTruncated", { shown: MAX_ROWS, total: rows.length })}</p>}
     </div>
   );
 }

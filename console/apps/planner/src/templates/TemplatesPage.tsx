@@ -22,13 +22,13 @@ export function TemplatesPage() {
       title={t("templatesTitle")}
       description={t("templatesDescription")}
       actions={
-        <Button variant="primary" onClick={() => setCreating(true)} disabled={!perms.can("planner.tasks.create")} disabledReason={perms.reason("planner.tasks.create")}>
+        <Button size="sm" variant="primary" onClick={() => setCreating(true)} disabled={!perms.can("planner.tasks.create")} disabledReason={perms.reason("planner.tasks.create")}>
           <Plus aria-hidden className="size-4" />
           {t("newTaskTemplate")}
         </Button>
       }
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3">
         <TaskTemplates />
         <PlanTemplates />
       </div>

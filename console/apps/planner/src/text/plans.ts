@@ -8,8 +8,6 @@ export const plansMessages = {
     noPlansBody: "Start one from a template, such as a GNSS campaign or a quarterly station service.",
     planPipeline: "Plans by status",
     awaitingReview: "{count, plural, one {# plan waits for your review:} other {# plans wait for your review:}}",
-    portfolioTitle: "Timeline",
-    portfolioDescription: "Every plan on one axis; the thin line under a bar is the approved baseline.",
     plansList: "Plans",
     noPlansInStatus: "No plans here",
     noPlansInStatusBody: "Choose another status above.",
@@ -193,6 +191,7 @@ export const plansMessages = {
     reviewLine: "{who} {action}",
     noHistoryTitle: "No history yet",
     noHistoryBody: "Submitting, approving and every later step are recorded here.",
+    planViews: "Plan views",
   },
   id: {
     plansTitle: "Rencana survei",
@@ -202,8 +201,6 @@ export const plansMessages = {
     noPlansBody: "Mulai dari templat, seperti kampanye GNSS atau servis stasiun triwulanan.",
     planPipeline: "Rencana menurut status",
     awaitingReview: "{count, plural, other {# rencana menunggu tinjauan Anda:}}",
-    portfolioTitle: "Lini waktu",
-    portfolioDescription: "Semua rencana dalam satu sumbu; garis tipis di bawah batang adalah rencana dasar yang disetujui.",
     plansList: "Rencana",
     noPlansInStatus: "Tidak ada rencana di sini",
     noPlansInStatusBody: "Pilih status lain di atas.",
@@ -387,5 +384,6 @@ export const plansMessages = {
     reviewLine: "{who} {action}",
     noHistoryTitle: "Belum ada riwayat",
     noHistoryBody: "Pengajuan, persetujuan, dan setiap langkah berikutnya dicatat di sini.",
+    planViews: "Tampilan rencana",
   },
 };

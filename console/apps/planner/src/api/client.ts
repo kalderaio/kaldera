@@ -32,7 +32,16 @@ export const plannerKeys = {
 };
 
 export const useTasks = () => useQuery({ queryKey: plannerKeys.tasks, queryFn: () => apiFetch(`${PLANNER_API}/tasks`, tasksResponse).then((r) => r.tasks) });
-export const useTask = (id: string) => useQuery({ queryKey: plannerKeys.task(id), queryFn: () => apiFetch(`${PLANNER_API}/tasks/${enc(id)}`, taskSchema), enabled: !!id });
+/** One task, shown at once from the list when that is loaded, then as the service has it now. */
+export function useTask(id: string) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: plannerKeys.task(id),
+    queryFn: () => apiFetch(`${PLANNER_API}/tasks/${enc(id)}`, taskSchema),
+    enabled: !!id,
+    placeholderData: () => qc.getQueryData<Task[]>(plannerKeys.tasks)?.find((t) => t.id === id),
+  });
+}
 export const usePlans = () => useQuery({ queryKey: plannerKeys.plans, queryFn: () => apiFetch(`${PLANNER_API}/plans`, plansResponse).then((r) => r.plans) });
 export const usePlan = (id: string) => useQuery({ queryKey: plannerKeys.plan(id), queryFn: () => apiFetch(`${PLANNER_API}/plans/${enc(id)}`, planSchema), enabled: !!id });
 export const useTemplates = () => useQuery({ queryKey: plannerKeys.templates, queryFn: () => apiFetch(`${PLANNER_API}/templates`, templatesResponse).then((r) => r.templates), staleTime: Infinity });
@@ -60,12 +69,16 @@ export function usePatchTask() {
     mutationFn: ({ id, patch }: { id: string; patch: TaskInput }) => apiFetch(`${PLANNER_API}/tasks/${enc(id)}`, taskSchema, send("PATCH", patch)),
     onMutate: async ({ id, patch }) => {
       await qc.cancelQueries({ queryKey: plannerKeys.tasks, exact: true });
+      await qc.cancelQueries({ queryKey: plannerKeys.task(id), exact: true });
       const before = qc.getQueryData<Task[]>(plannerKeys.tasks);
+      const one = qc.getQueryData<Task>(plannerKeys.task(id));
       if (before) qc.setQueryData<Task[]>(plannerKeys.tasks, before.map((t) => (t.id === id ? ({ ...t, ...patch } as Task) : t)));
-      return { before };
+      if (one) qc.setQueryData<Task>(plannerKeys.task(id), { ...one, ...patch } as Task);
+      return { before, one };
     },
-    onError: (_e, _v, ctx) => {
+    onError: (_e, { id }, ctx) => {
       if (ctx?.before) qc.setQueryData(plannerKeys.tasks, ctx.before);
+      if (ctx?.one) qc.setQueryData(plannerKeys.task(id), ctx.one);
     },
     onSettled: () => qc.invalidateQueries({ queryKey: plannerKeys.all }),
   });

@@ -1,15 +1,17 @@
 import { clsx } from "clsx";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { BookCheck, Check, CheckCircle2, Clock, Pencil, Trash2, X } from "lucide-react";
-import { useAppNavigate, useCurrentApp, useNotify } from "@kalderaio/app-sdk";
-import { Button, ConfirmDialog, Container, EmptyState, ErrorState, Loading, StatTile } from "@kalderaio/ui";
+import { useAppNavigate, useNotify } from "@kalderaio/app-sdk";
+import { Button, ConfirmDialog, Container, EmptyState, ErrorState, IconButton, Loading } from "@kalderaio/ui";
 import { useDeleteSchedule, useSchedule } from "../api/client";
 import type { Schedule } from "../api/schemas";
 import { complianceByMonth, complianceRate } from "../model/maintenance";
 import { PersonLabel } from "../shared/bits";
 import { PlannerPage } from "../shared/Frame";
 import { InfraLinks, placeKey, useInfrastructure } from "../shared/infrastructure";
+import { StatStrip } from "../shared/StatStrip";
+import { TaskLink } from "../shared/taskActions";
 import { dueText, fmt, usePT } from "../shared/text";
 import { usePeople, usePermissionsFor, useToday } from "../shared/usePlanner";
 import { MarkDoneDialog, ScheduleDialog } from "./MaintenanceDialogs";
@@ -20,10 +22,10 @@ export function SchedulePage() {
   const t = usePT();
   const { id = "" } = useParams();
   const q = useSchedule(id);
-  if (q.isPending) return <PlannerPage title={t("scheduleTitle")}><Loading /></PlannerPage>;
+  if (q.isPending) return <PlannerPage title={t("scheduleTitle")} back={{ path: "maintenance", label: t("maintenanceTitle") }}><Loading /></PlannerPage>;
   if (q.isError)
     return (
-      <PlannerPage title={t("scheduleTitle")}>
+      <PlannerPage title={t("scheduleTitle")} back={{ path: "maintenance", label: t("maintenanceTitle") }}>
         {(q.error as { status?: number }).status === 404 ? <EmptyState headingLevel={2} title={t("scheduleGoneTitle")} description={t("scheduleGoneBody")} /> : <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       </PlannerPage>
     );
@@ -40,7 +42,6 @@ function Detail({ schedule: s }: { schedule: Schedule }) {
   const notify = useNotify();
   const navigate = useAppNavigate();
   const del = useDeleteSchedule();
-  const base = useCurrentApp()?.basePath ?? "/planner";
   const [marking, setMarking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -49,14 +50,13 @@ function Detail({ schedule: s }: { schedule: Schedule }) {
   return (
     <PlannerPage
       title={t("scheduleHeading", { title: s.title, station: place.short })}
-      description={s.asset_id ? `${place.label} · ${infra.asset(s.asset_id).label}` : place.label}
-     
+      back={{ path: "maintenance", label: t("maintenanceTitle") }}
       actions={
         <>
           {perms.can("planner.maintenance.record") && (
             <>
               <TaskButton schedule={s} />
-              <Button variant="primary" onClick={() => setMarking(true)}>
+              <Button size="sm" variant="primary" onClick={() => setMarking(true)}>
                 <CheckCircle2 aria-hidden className="size-4" />
                 {t("markDone")}
               </Button>
@@ -64,27 +64,29 @@ function Detail({ schedule: s }: { schedule: Schedule }) {
           )}
           {perms.can("planner.maintenance.update") && (
             <>
-              <Button onClick={() => setEditing(true)}>
+              <Button size="sm" onClick={() => setEditing(true)}>
                 <Pencil aria-hidden className="size-4" />
                 {t("edit")}
               </Button>
-              <Button variant="danger" onClick={() => setDeleting(true)}>
-                <Trash2 aria-hidden className="size-4" />
-                {t("delete")}
-              </Button>
+              <IconButton variant="danger" icon={Trash2} label={t("delete")} onClick={() => setDeleting(true)} />
             </>
           )}
         </>
       }
     >
-      <ul aria-label={t("scheduleSummary")} className="mb-5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 md:grid-cols-4">
-        <li><StatTile label={t("state")} value={<MaintenanceStateBadge state={s.state} />} hint={t("everyN", { count: s.every, unit: t(`unit_${s.unit}`, { count: s.every }) })} /></li>
-        <li><StatTile label={t("nextDue")} value={s.next_due ? fmt.day(s.next_due) : "—"} hint={s.next_due ? dueText(t, s.next_due, todayDay) : t("neverDone")} tone={s.state === "overdue" ? "bad" : s.state === "due_soon" ? "warn" : "neutral"} /></li>
-        <li><StatTile label={t("lastDone")} value={s.last_done ? fmt.day(s.last_done) : "—"} hint={s.log[0] ? people.nameOf(s.log[0].by) : undefined} /></li>
-        <li><StatTile label={t("onTime")} value={rate === null ? "—" : fmt.pct(rate)} hint={t("visitsCount", { count: s.log.length })} tone={rate !== null && rate < 0.8 ? "warn" : "neutral"} /></li>
-      </ul>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-5">
+      <div className="mb-3">
+        <StatStrip
+          label={t("scheduleSummary")}
+          stats={[
+            { label: t("state"), value: <MaintenanceStateBadge state={s.state} />, hint: t("everyN", { count: s.every, unit: t(`unit_${s.unit}`, { count: s.every }) }) },
+            { label: t("nextDue"), value: s.next_due ? fmt.day(s.next_due) : "—", hint: s.next_due ? dueText(t, s.next_due, todayDay) : t("neverDone"), tone: s.state === "overdue" ? "bad" : s.state === "due_soon" ? "warn" : "neutral" },
+            { label: t("lastDone"), value: s.last_done ? fmt.day(s.last_done) : "—", hint: s.log[0] ? people.nameOf(s.log[0].by) : undefined },
+            { label: t("onTime"), value: rate === null ? "—" : fmt.pct(rate), hint: t("visitsCount", { count: s.log.length }), tone: rate !== null && rate < 0.8 ? "warn" : "neutral" },
+          ]}
+        />
+      </div>
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-3">
           <Container title={t("complianceTitle")} description={t("scheduleComplianceHint")}>
             <ol aria-label={t("complianceTitle")} className="grid grid-cols-12 gap-1">
               {months.map((m) => (
@@ -106,12 +108,12 @@ function Detail({ schedule: s }: { schedule: Schedule }) {
             ) : (
               <ol className="divide-y divide-line">
                 {s.log.map((l) => (
-                  <li key={l.id} className="px-5 py-3">
+                  <li key={l.id} className="px-4 py-2">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="text-sm font-medium text-fg">{fmt.dayYear(l.day)}</span>
                       <span className={clsx("text-xs font-medium", l.on_time ? "text-ok" : "text-warn")}>{l.on_time ? t("visitOnTime") : t("visitLate", { due: l.due ? fmt.day(l.due) : "—" })}</span>
                       <span className="text-xs text-fg-muted">{people.nameOf(l.by)}</span>
-                      {l.task_id && <Link to={`${base}/tasks/${encodeURIComponent(l.task_id)}`} className="text-xs text-link hover:underline">{t("viaTask")}</Link>}
+                      {l.task_id && <TaskLink id={l.task_id} className="text-xs text-link hover:underline">{t("viaTask")}</TaskLink>}
                       <RegistryStatus status={l.registry_status} />
                     </div>
                     {l.notes && <p className="mt-1 text-sm text-fg-muted">{l.notes}</p>}
@@ -131,7 +133,7 @@ function Detail({ schedule: s }: { schedule: Schedule }) {
             )}
           </Container>
         </div>
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-3">
           <Container title={t("checklistTemplate")}>
             {s.checklist.length ? (
               <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-fg">

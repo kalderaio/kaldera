@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { clsx } from "clsx";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { Bookmark, Search, SlidersHorizontal, Trash2, User, X } from "lucide-react";
+import { Bookmark, FilterX, Search, SlidersHorizontal, Trash2, User } from "lucide-react";
 import { useNotify } from "@kalderaio/app-sdk";
-import { Button, Checkbox, ConfirmDialog, Dialog, ErrorState, FormField, IconButton, Input, Select, inputClass } from "@kalderaio/ui";
+import { Button, Checkbox, ConfirmDialog, Dialog, ErrorState, FormField, IconButton, Input, MultiSelect, Select, inputClass } from "@kalderaio/ui";
 import { usePlans, useDeleteView, useSaveView, useViews } from "../api/client";
 import { PRIORITIES, TASK_KINDS, TASK_STATUSES } from "../model/domain";
 import { activeFilters, DUE_WINDOWS, filterToParams, GROUPS, parseFilter, SORTS, type TaskFilter } from "../model/tasks";
@@ -21,7 +22,7 @@ export const BUILTIN_VIEWS = [
 
 const canonical = (q: string) => filterToParams(parseFilter(new URLSearchParams(q))).toString();
 
-export function FilterBar({ filter, setFilter, count, grouping = true, path }: { filter: TaskFilter; setFilter: (f: Partial<TaskFilter>) => void; count: number; grouping?: boolean; path: string }) {
+export function FilterBar({ filter, setFilter, count, grouping = true, path, extra }: { filter: TaskFilter; setFilter: (f: Partial<TaskFilter>) => void; count: number; grouping?: boolean; path: string; extra?: ReactNode }) {
   const t = usePT();
   const people = usePeople();
   const stations = useStations();
@@ -33,7 +34,7 @@ export function FilterBar({ filter, setFilter, count, grouping = true, path }: {
   const navigate = useNavigate();
   const search = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
-  const [more, setMore] = useState(false);
+  const [more, setMore] = useState<boolean | null>(null);
   const [deleting, setDeleting] = useState<{ id: string; title: string } | null>(null);
   const del = useDeleteView();
   const current = canonical(filterToParams(filter).toString());
@@ -54,94 +55,82 @@ export function FilterBar({ filter, setFilter, count, grouping = true, path }: {
   const builtin = BUILTIN_VIEWS.find((v) => canonical(v.query) === current);
   const viewValue = saved ? `saved:${saved.id}` : builtin ? `builtin:${builtin.id}` : "";
   const toggleStatus = (s: TaskFilter["status"][number]) => setFilter({ status: filter.status.includes(s) ? filter.status.filter((x) => x !== s) : [...filter.status, s] });
-  const one = (v: string) => (v ? [v] : []);
+  const inPanel = filter.kind.length + filter.priority.length + filter.station.length + (mine ? 0 : filter.assignee.length) + Number(!!filter.plan) + Number(!!filter.due);
+  const open = more ?? inPanel > 0;
+  const toggle = "inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-sm";
 
   return (
-    <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 basis-56 md:max-w-sm">
-          <Search aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
-          <input ref={search} type="search" aria-label={t("searchTasks")} aria-keyshortcuts="/" value={filter.q} onChange={(e) => setFilter({ q: e.target.value })} placeholder={t("searchPlaceholder")} className={`${inputClass} ps-9`} />
+    <div className="flex shrink-0 flex-col gap-2 border-b border-line bg-surface px-3 py-2 lg:px-4">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <div className="relative w-full sm:w-52">
+          <Search aria-hidden className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
+          <input ref={search} type="search" aria-label={t("searchTasks")} title={t("searchPlaceholder")} aria-keyshortcuts="/" value={filter.q} onChange={(e) => setFilter({ q: e.target.value })} placeholder={t("searchTasks")} className={`${inputClass} ps-8`} />
         </div>
-        <button type="button" aria-pressed={mine} onClick={() => setFilter({ assignee: mine ? [] : ["me"] })} className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm ${mine ? "border-accent bg-accent-soft font-medium text-accent" : "border-line text-fg-muted hover:bg-surface-2"}`}>
-          <User aria-hidden className="size-3.5" />
+        <button type="button" aria-pressed={mine} onClick={() => setFilter({ assignee: mine ? [] : ["me"] })} className={`${toggle} ${mine ? "bg-accent-soft font-medium text-accent" : "text-fg-muted hover:bg-surface-2"}`}>
+          <User aria-hidden className="size-4" />
           {t("filterMine")}
         </button>
-        <div role="group" aria-label={t("filterStatus")} className="flex flex-wrap gap-1">
+        <div role="group" aria-label={t("filterStatus")} className="flex gap-0.5">
           {TASK_STATUSES.map((s) => {
             const Icon = STATUS_ICON[s];
             const on = filter.status.includes(s);
             return (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggleStatus(s)}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm ${on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:bg-surface-2"}`}
-              >
-                <Icon aria-hidden className={`size-3.5 ${STATUS_TEXT[s]}`} />
-                {t(`status_${s}`)}
+              <button key={s} type="button" aria-pressed={on} title={t(`status_${s}`)} onClick={() => toggleStatus(s)} className={`${toggle} ${on ? "bg-accent-soft font-medium text-fg" : "text-fg-muted hover:bg-surface-2"}`}>
+                <Icon aria-hidden className={`size-4 ${STATUS_TEXT[s]}`} />
+                <span className="max-2xl:sr-only">{t(`status_${s}`)}</span>
               </button>
             );
           })}
         </div>
-        <span aria-live="polite" className="ms-auto text-sm tabular-nums text-fg-muted">
-          {t("taskCount", { count })}
-        </span>
-      </div>
-      <Button size="sm" variant="ghost" className="self-start md:hidden" aria-expanded={more} aria-controls="planner-filters" onClick={() => setMore((m) => !m)}>
-        <SlidersHorizontal aria-hidden className="size-4" />
-        {t("moreFilters", { count: activeFilters(filter) })}
-      </Button>
-      <div id="planner-filters" className={`flex-wrap items-center gap-2 md:flex ${more ? "flex" : "hidden"}`}>
-        <Select width="auto" aria-label={t("filterKind")} value={filter.kind[0] ?? ""} onChange={(e) => setFilter({ kind: one(e.target.value) as TaskFilter["kind"] })} options={[{ value: "", label: t("anyKind") }, ...TASK_KINDS.map((k) => ({ value: k, label: t(`kind_${k}`) }))]} />
+        <Button size="sm" variant={open ? "secondary" : "ghost"} aria-expanded={open} aria-controls="planner-filters" onClick={() => setMore(!open)}>
+          <SlidersHorizontal aria-hidden className="size-4" />
+          {t("moreFilters", { count: inPanel })}
+        </Button>
         <Select
           width="auto"
-          aria-label={t("filterAssignee")}
-          value={mine ? "me" : (filter.assignee[0] ?? "")}
-          onChange={(e) => setFilter({ assignee: one(e.target.value) })}
-          options={[{ value: "", label: t("anyone") }, { value: "me", label: t("me") }, { value: "none", label: t("unassigned") }, ...people.list.map((p) => ({ value: p.email, label: p.display_name }))]}
+          className={clsx("max-w-44", !open && "max-sm:hidden")}
+          aria-label={t("savedViews")}
+          value={viewValue}
+          onChange={(e) => {
+            const [kind, id] = e.target.value.split(":");
+            const q = kind === "builtin" ? BUILTIN_VIEWS.find((v) => v.id === id)?.query : views.data?.find((v) => v.id === id)?.query;
+            if (q !== undefined) navigate({ pathname: path, search: q }, { replace: true });
+          }}
+          options={[
+            { value: "", label: t("viewsPick"), disabled: true },
+            ...BUILTIN_VIEWS.map((v) => ({ value: `builtin:${v.id}`, label: t(`view_${v.id}`) })),
+            ...mineViews.map((v) => ({ value: `saved:${v.id}`, label: v.shared ? t("viewSharedMark", { title: v.title }) : v.title })),
+            ...sharedViews.map((v) => ({ value: `saved:${v.id}`, label: t("viewSharedBy", { title: v.title, who: people.nameOf(v.owner) }) })),
+          ]}
         />
-        <Select width="auto" aria-label={t("filterStation")} value={filter.station[0] ?? ""} onChange={(e) => setFilter({ station: one(e.target.value) })} options={[{ value: "", label: t("anyStation") }, ...stations.codes.map((c) => ({ value: c, label: stations.label(c) }))]} />
-        <Select width="auto" aria-label={t("filterDue")} value={filter.due} onChange={(e) => setFilter({ due: e.target.value as TaskFilter["due"] })} options={[{ value: "", label: t("anyDue") }, ...DUE_WINDOWS.map((w) => ({ value: w, label: t(`due_${w}`) }))]} />
-        <Select width="auto" aria-label={t("filterPriority")} value={filter.priority[0] ?? ""} onChange={(e) => setFilter({ priority: one(e.target.value) as TaskFilter["priority"] })} options={[{ value: "", label: t("anyPriority") }, ...PRIORITIES.map((p) => ({ value: p, label: t(`priority_${p}`) }))]} />
-        <Select width="auto" aria-label={t("filterPlan")} value={filter.plan} onChange={(e) => setFilter({ plan: e.target.value })} options={[{ value: "", label: t("anyPlan") }, ...(plans.data ?? []).map((p) => ({ value: p.id, label: p.title }))]} />
-        {grouping && (
-          <>
-            <Select width="auto" aria-label={t("groupBy")} value={filter.group} onChange={(e) => setFilter({ group: e.target.value as TaskFilter["group"] })} options={GROUPS.map((g) => ({ value: g, label: t(`group_${g}`) }))} />
-            <Select width="auto" aria-label={t("sortBy")} value={filter.sort} onChange={(e) => setFilter({ sort: e.target.value as TaskFilter["sort"] })} options={SORTS.map((s) => ({ value: s, label: t(`sort_${s}`) }))} />
-          </>
+        {saved ? (
+          (!saved.owner || saved.owner === me) && <IconButton icon={Trash2} label={t("deleteView", { title: saved.title })} onClick={() => setDeleting(saved)} />
+        ) : (
+          activeFilters(filter) > 0 && !builtin && <IconButton icon={Bookmark} label={t("saveView")} onClick={() => setSaving(true)} />
         )}
         {activeFilters(filter) > 0 && (
-          <Button size="sm" variant="ghost" onClick={() => setFilter({ q: "", status: [], kind: [], priority: [], assignee: [], station: [], plan: "", due: "" })}>
-            <X aria-hidden className="size-4" />
-            {t("clearFilters")}
-          </Button>
+          <IconButton icon={FilterX} label={t("clearFilters")} onClick={() => setFilter({ q: "", status: [], kind: [], priority: [], assignee: [], station: [], plan: "", due: "" })} />
         )}
-        <div className="ms-auto flex items-center gap-1.5">
-          <Select
-            width="auto"
-            aria-label={t("savedViews")}
-            value={viewValue}
-            onChange={(e) => {
-              const [kind, id] = e.target.value.split(":");
-              const q = kind === "builtin" ? BUILTIN_VIEWS.find((v) => v.id === id)?.query : views.data?.find((v) => v.id === id)?.query;
-              if (q !== undefined) navigate({ pathname: path, search: q }, { replace: true });
-            }}
-            options={[
-              { value: "", label: t("viewsPick"), disabled: true },
-              ...BUILTIN_VIEWS.map((v) => ({ value: `builtin:${v.id}`, label: t(`view_${v.id}`) })),
-              ...mineViews.map((v) => ({ value: `saved:${v.id}`, label: v.shared ? t("viewSharedMark", { title: v.title }) : v.title })),
-              ...sharedViews.map((v) => ({ value: `saved:${v.id}`, label: t("viewSharedBy", { title: v.title, who: people.nameOf(v.owner) }) })),
-            ]}
-          />
-          {saved && saved.owner && saved.owner !== me ? null : saved ? (
-            <IconButton variant="ghost" icon={Trash2} label={t("deleteView", { title: saved.title })} onClick={() => setDeleting(saved)} />
-          ) : (
-            activeFilters(filter) > 0 &&
-            !builtin && <IconButton variant="ghost" icon={Bookmark} label={t("saveView")} onClick={() => setSaving(true)} />
+        <div className="ms-auto flex flex-wrap items-center gap-2">
+          {extra}
+          {grouping && (
+            <>
+              <Select width="auto" className={clsx("max-w-44", !open && "max-sm:hidden")} aria-label={t("groupBy")} value={filter.group} onChange={(e) => setFilter({ group: e.target.value as TaskFilter["group"] })} options={GROUPS.map((g) => ({ value: g, label: t(`group_${g}`) }))} />
+              <Select width="auto" className={clsx("max-w-44", !open && "max-sm:hidden")} aria-label={t("sortBy")} value={filter.sort} onChange={(e) => setFilter({ sort: e.target.value as TaskFilter["sort"] })} options={SORTS.map((s) => ({ value: s, label: t(`sort_${s}`) }))} />
+            </>
           )}
+          <span aria-live="polite" className="whitespace-nowrap text-sm tabular-nums text-fg-muted">
+            {t("taskCount", { count })}
+          </span>
         </div>
+      </div>
+      <div id="planner-filters" hidden={!open} className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6 [&[hidden]]:hidden">
+        <MultiSelect label={t("filterAssignee")} empty={t("anyone")} value={filter.assignee} onChange={(assignee) => setFilter({ assignee })} options={[{ value: "me", label: t("me") }, { value: "none", label: t("unassigned") }, ...people.list.map((p) => ({ value: p.email, label: p.display_name }))]} />
+        <MultiSelect label={t("filterStation")} empty={t("anyStation")} value={filter.station} onChange={(station) => setFilter({ station })} options={stations.codes.map((c) => ({ value: c, label: stations.label(c) }))} />
+        <MultiSelect label={t("filterKind")} empty={t("anyKind")} value={filter.kind} onChange={(v) => setFilter({ kind: v as TaskFilter["kind"] })} options={TASK_KINDS.map((k) => ({ value: k, label: t(`kind_${k}`) }))} />
+        <MultiSelect label={t("filterPriority")} empty={t("anyPriority")} value={filter.priority} onChange={(v) => setFilter({ priority: v as TaskFilter["priority"] })} options={PRIORITIES.map((p) => ({ value: p, label: t(`priority_${p}`) }))} />
+        <Select aria-label={t("filterDue")} value={filter.due} onChange={(e) => setFilter({ due: e.target.value as TaskFilter["due"] })} options={[{ value: "", label: t("anyDue") }, ...DUE_WINDOWS.map((w) => ({ value: w, label: t(`due_${w}`) }))]} />
+        <Select aria-label={t("filterPlan")} value={filter.plan} onChange={(e) => setFilter({ plan: e.target.value })} options={[{ value: "", label: t("anyPlan") }, ...(plans.data ?? []).map((p) => ({ value: p.id, label: p.title }))]} />
       </div>
       {saving && <SaveViewDialog query={current} onClose={() => setSaving(false)} />}
       <ConfirmDialog

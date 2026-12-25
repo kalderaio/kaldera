@@ -3,9 +3,9 @@ import type { Person, Task } from "../api/schemas";
 import { addDays, addMonths, daysBetween, monthGrid, weekStart, workingDays } from "./dates";
 import { complianceByMonth, maintenanceState, nextDue, worstState } from "./maintenance";
 import { mentionsIn, splitMentions } from "./mentions";
-import { criticalPath, planHealth, riskLevel } from "./plans";
+import { awaitingReview, criticalPath, planHealth, riskLevel } from "./plans";
 import { parseQuickAdd } from "./quickAdd";
-import { dueBucket, filterToParams, groupTasks, matchesFilter, parseFilter, EMPTY_FILTER } from "./tasks";
+import { dueBucket, filterToParams, groupTasks, matchesFilter, moveDue, parseFilter, withFilter, EMPTY_FILTER } from "./tasks";
 import { workload } from "./workload";
 import { weeklyTrend } from "./reports";
 
@@ -67,6 +67,15 @@ describe("task filters", () => {
     expect(p.toString()).toBe("status=todo&status=blocked&assignee=me&due=week&group=status");
     expect(parseFilter(p)).toEqual(f);
   });
+  it("changes the filters without dropping the page's other parameters", () => {
+    const next = withFilter(new URLSearchParams("status=done&cal=week&task=t1&group=kind"), { ...EMPTY_FILTER, status: ["todo"] });
+    expect(Object.fromEntries(next)).toEqual({ status: "todo", cal: "week", task: "t1" });
+  });
+  it("moves a task to another day and keeps its length", () => {
+    expect(moveDue(task({ start: "2026-12-01", due: "2026-12-04" }), "2026-12-02")).toEqual({ start: "2026-11-29", due: "2026-12-02" });
+    expect(moveDue(task({ due: "2026-12-04" }), "2026-12-09")).toEqual({ due: "2026-12-09" });
+    expect(moveDue(task({ start: "2026-12-01" }), "2026-12-09")).toEqual({ due: "2026-12-09" });
+  });
   it("matches me, unassigned, due windows and words", () => {
     const mine = task({ assignees: ["admin@kaldera.local"], due: "2026-11-29", title: "Replace battery" });
     const f = parseFilter(new URLSearchParams("assignee=me&due=overdue&q=battery"));
@@ -106,6 +115,11 @@ describe("plans", () => {
     const c = task({ id: "c", start: "2026-12-03", due: "2026-12-04", depends_on: ["a"] });
     const d = task({ id: "d", due: "2026-12-12", depends_on: ["b", "c"] });
     expect([...criticalPath([a, b, c, d])].sort()).toEqual(["a", "b", "d"]);
+  });
+  it("asks for a review only of plans someone else submitted last", () => {
+    const plan = (id: string, status: string, ...by: string[]) => ({ id, status, reviews: by.map((b) => ({ action: "submit", by: b })) });
+    const plans = [plan("theirs", "proposed", "b@x"), plan("mine", "proposed", "b@x", "me@x"), plan("resubmitted", "proposed", "me@x", "b@x"), plan("draft", "draft", "b@x")] as never;
+    expect(awaitingReview(plans, "me@x").map((p) => p.id)).toEqual(["theirs", "resubmitted"]);
   });
   it("judges schedule health and risk levels", () => {
     const base = { start: "2026-11-01", end: "2026-12-31", progress: { tasks: 10, done: 1, overdue: 0, estimate_hours: 0, logged_hours: 0 } };

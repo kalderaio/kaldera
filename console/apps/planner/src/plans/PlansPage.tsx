@@ -1,20 +1,21 @@
 import { clsx } from "clsx";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ChevronRight, Compass, Plus } from "lucide-react";
+import { Compass, Plus } from "lucide-react";
 import { useCurrentApp } from "@kalderaio/app-sdk";
-import { Button, Container, EmptyState, ErrorState, Flashbar, Loading } from "@kalderaio/ui";
+import { Button, EmptyState, ErrorState, Flashbar, Loading } from "@kalderaio/ui";
 import { usePlans } from "../api/client";
 import type { Plan } from "../api/schemas";
 import { PLAN_STATUSES, type PlanStatus } from "../model/domain";
-import { planCompletion, planHealth, riskScore, slipDays, timelineRange } from "../model/plans";
+import { awaitingReview, planCompletion, planHealth, riskScore, slipDays } from "../model/plans";
 import { AvatarStack, Meter } from "../shared/bits";
-import { Gantt, GanttLegend, type GanttRow } from "../shared/Gantt";
 import { PlannerPage } from "../shared/Frame";
+import { StatStrip } from "../shared/StatStrip";
 import { fmt, usePT } from "../shared/text";
 import { useMe, usePermissionsFor, useToday } from "../shared/usePlanner";
 import { NewPlanDialog } from "./PlanForms";
-import { PlanStatusBadge, PLAN_TONE } from "./status";
+import { PlanTabs } from "./PlanTabs";
+import { PlanStatusBadge } from "./status";
 
 export function PlansPage() {
   const t = usePT();
@@ -28,8 +29,9 @@ export function PlansPage() {
     <PlannerPage
       title={t("plansTitle")}
       description={t("plansDescription")}
+      toolbar={<PlanTabs />}
       actions={
-        <Button variant="primary" onClick={() => setCreating(true)} disabled={!perms.can("planner.plans.create")} disabledReason={perms.reason("planner.plans.create")}>
+        <Button size="sm" variant="primary" onClick={() => setCreating(true)} disabled={!perms.can("planner.plans.create")} disabledReason={perms.reason("planner.plans.create")}>
           <Plus aria-hidden className="size-4" />
           {t("newPlan")}
         </Button>
@@ -54,6 +56,9 @@ export function PlansPage() {
   );
 }
 
+/** What is happening first, what is over last. */
+const ORDER: PlanStatus[] = ["in_progress", "proposed", "approved", "draft", "done", "cancelled"];
+
 function Plans({ plans }: { plans: Plan[] }) {
   const t = usePT();
   const me = useMe();
@@ -61,50 +66,21 @@ function Plans({ plans }: { plans: Plan[] }) {
   const perms = usePermissionsFor();
   const base = useCurrentApp()?.basePath ?? "/planner";
   const [params, setParams] = useSearchParams();
-  const status = (PLAN_STATUSES as readonly string[]).includes(params.get("status") ?? "") ? (params.get("status") as PlanStatus) : null;
-  const counts = Object.fromEntries(PLAN_STATUSES.map((s) => [s, plans.filter((p) => p.status === s).length])) as Record<PlanStatus, number>;
-  const awaiting = plans.filter((p) => p.status === "proposed" && [...p.reviews].reverse().find((r) => r.action === "submit")?.by !== me);
-  const shown = status ? plans.filter((p) => p.status === status) : plans.filter((p) => p.status !== "cancelled");
-  const rows = useMemo(
-    () =>
-      [...shown].sort((a, b) => a.start.localeCompare(b.start)).map(
-        (p): GanttRow => ({
-          id: p.id,
-          label: p.title,
-          sublabel: t(`planKind_${p.kind}`),
-          from: p.start,
-          to: p.end,
-          tone: PLAN_TONE[p.status],
-          progress: planCompletion(p),
-          href: `${base}/plans/${encodeURIComponent(p.id)}`,
-          baseline: p.baseline_start && p.baseline_end ? { from: p.baseline_start, to: p.baseline_end } : null,
-          status: t(`planStatus_${p.status}`),
-        }),
-      ),
-    [shown, t, base],
-  );
-  const range = timelineRange([...rows, ...rows.flatMap((r) => (r.baseline ? [r.baseline] : []))], todayDay, 5);
+  const status = PLAN_STATUSES.find((s) => s === params.get("status")) ?? null;
+  const awaiting = awaitingReview(plans, me);
+  const shown = [...plans.filter((p) => (status ? p.status === status : p.status !== "cancelled"))].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.start.localeCompare(b.start));
 
   return (
-    <div className="flex flex-col gap-5">
-      <nav aria-label={t("planPipeline")}>
-        <ol className="flex flex-wrap items-stretch gap-1.5">
-          {PLAN_STATUSES.map((s, i) => (
-            <li key={s} className="flex items-center gap-1.5">
-              {i > 0 && i < 5 && <ChevronRight aria-hidden className="size-4 text-fg-subtle" />}
-              <button
-                type="button"
-                aria-pressed={status === s}
-                onClick={() => setParams(status === s ? {} : { status: s }, { replace: true })}
-                className={clsx("flex min-w-28 flex-col items-start rounded-xl border px-3.5 py-2.5 text-start shadow-card transition-colors", status === s ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent/60", s === "cancelled" && "sm:ms-4")}
-              >
-                <span className="type-eyebrow">{t(`planStatus_${s}`)}</span>
-                <span className="type-figure text-xl text-fg">{fmt.num(counts[s])}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
+    <div className="flex flex-col gap-3">
+      <StatStrip
+        label={t("planPipeline")}
+        stats={PLAN_STATUSES.map((s) => ({
+          label: t(`planStatus_${s}`),
+          value: fmt.num(plans.filter((p) => p.status === s).length),
+          on: status === s,
+          onToggle: () => setParams(status === s ? {} : { status: s }, { replace: true }),
+        }))}
+      />
       {perms.can("planner.plans.approve") && awaiting.length > 0 && (
         <Flashbar tone="warn" title={t("awaitingReview", { count: awaiting.length })}>
           {awaiting.map((p, i) => (
@@ -115,17 +91,7 @@ function Plans({ plans }: { plans: Plan[] }) {
           ))}
         </Flashbar>
       )}
-      {rows.length > 0 && (
-        <Container title={t("portfolioTitle")} description={t("portfolioDescription")} flush>
-          <div className="px-5 pt-3">
-            <GanttLegend items={[{ tone: "muted", text: t("planStatus_draft") }, { tone: "warn", text: t("planStatus_proposed") }, { tone: "info", text: t("planStatus_approved") }, { tone: "accent", text: t("planStatus_in_progress") }, { tone: "ok", text: t("planStatus_done") }, { tone: "baseline", text: t("baseline") }, { tone: "today", text: t("todayShort") }]} />
-          </div>
-          <div className="mt-3 border-t border-line">
-            <Gantt rows={rows} range={range} todayDay={todayDay} label={t("portfolioTitle")} />
-          </div>
-        </Container>
-      )}
-      <ul aria-label={t("plansList")} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul aria-label={t("plansList")} className="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-3">
         {shown.map((p) => (
           <PlanCard key={p.id} plan={p} todayDay={todayDay} />
         ))}
@@ -143,7 +109,7 @@ function PlanCard({ plan: p, todayDay }: { plan: Plan; todayDay: string }) {
   const high = p.risks.filter((r) => r.status === "open" && riskScore(r) >= 10).length;
   return (
     <li>
-      <Link data-compact to={`${base}/plans/${encodeURIComponent(p.id)}`} className="flex h-full flex-col gap-3 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-accent/60">
+      <Link data-compact to={`${base}/plans/${encodeURIComponent(p.id)}`} className="flex h-full flex-col gap-2 rounded-xl border border-line bg-surface p-4 shadow-card transition-colors hover:border-accent/60">
         <span className="flex items-start justify-between gap-2">
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-fg">{p.title}</span>

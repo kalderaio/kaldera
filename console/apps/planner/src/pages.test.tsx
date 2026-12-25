@@ -68,7 +68,7 @@ describe("planner pages", () => {
     stub(() => true);
     const { notify } = mount("/planner", [["/planner", <TodayPage />]]);
     await screen.findByRole("list", { name: "Work at a glance" });
-    fireEvent.click(await screen.findByRole("button", { name: "Quick add" }));
+    fireEvent.click(await screen.findByRole("button", { name: "New task" }));
     const dialog = await screen.findByRole("dialog", { name: "Quick add" });
     fireEvent.change(within(dialog).getByRole("textbox", { name: /^Task/ }), { target: { value: "Clean solar panel ST06 tomorrow @fajar !high" } });
     await within(dialog).findByText("Fajar Nugroho");

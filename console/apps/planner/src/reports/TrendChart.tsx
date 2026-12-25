@@ -1,13 +1,22 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import type { WeekTrend } from "../model/reports";
 import { fmt, usePT } from "../shared/text";
 
-const W = 960;
 const H = 240;
 const PAD = { l: 32, r: 12, t: 12, b: 26 };
 
 /** Created and completed per week as paired bars, with the open count as a line: is the backlog growing? */
 export function TrendChart({ weeks }: { weeks: WeekTrend[] }) {
   const t = usePT();
+  const box = useRef<HTMLElement>(null);
+  const [W, setW] = useState(720);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setW(Math.max(280, el.clientWidth)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const max = Math.max(1, ...weeks.flatMap((w) => [w.created, w.completed, w.open]));
   const iw = W - PAD.l - PAD.r;
   const ih = H - PAD.t - PAD.b;
@@ -20,12 +29,12 @@ export function TrendChart({ weeks }: { weeks: WeekTrend[] }) {
   const last = weeks[weeks.length - 1];
   const name = first && last ? t("trendSummary", { weeks: weeks.length, created: weeks.reduce((n, w) => n + w.created, 0), completed: weeks.reduce((n, w) => n + w.completed, 0), openFrom: first.open, openTo: last.open }) : "";
   return (
-    <figure className="m-0">
+    <figure ref={box} className="m-0 min-w-0">
       <svg role="img" aria-label={name} viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full">
         {ticks.map((v) => (
           <g key={v}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--c-line)" strokeDasharray={v ? "2 3" : undefined} />
-            <text x={PAD.l - 6} y={y(v) + 3} textAnchor="end" fontSize="10" fill="var(--c-fg-muted)">{v}</text>
+            <text x={PAD.l - 6} y={y(v) + 3} textAnchor="end" fontSize="12" fill="var(--c-fg-muted)">{v}</text>
           </g>
         ))}
         {weeks.map((w, i) => {
@@ -38,8 +47,8 @@ export function TrendChart({ weeks }: { weeks: WeekTrend[] }) {
               <rect x={cx + 1} y={y(w.completed)} width={bw} height={PAD.t + ih - y(w.completed)} rx={2} fill="var(--c-ok)">
                 <title>{t("trendCompleted", { count: w.completed })}</title>
               </rect>
-              {(i % 2 === 0 || weeks.length <= 8) && (
-                <text x={cx} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--c-fg-muted)">{fmt.day(w.week)}</text>
+              {i % Math.ceil(56 / step) === 0 && (
+                <text x={cx} y={H - 8} textAnchor="middle" fontSize="12" fill="var(--c-fg-muted)">{fmt.day(w.week)}</text>
               )}
             </g>
           );

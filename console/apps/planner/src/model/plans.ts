@@ -84,3 +84,6 @@ export const riskScore = (r: Pick<Risk, "likelihood" | "impact">) => r.likelihoo
 export const riskLevel = (score: number): "low" | "medium" | "high" | "critical" => (score >= 15 ? "critical" : score >= 10 ? "high" : score >= 5 ? "medium" : "low");
 
 export const PLAN_STATUS_STEPS: PlanStatus[] = ["draft", "proposed", "approved", "in_progress", "done"];
+
+/** Submitted plans someone else must decide on: one's own cannot be approved. */
+export const awaitingReview = (plans: Plan[], me: string) => plans.filter((p) => p.status === "proposed" && [...p.reviews].reverse().find((r) => r.action === "submit")?.by !== me);

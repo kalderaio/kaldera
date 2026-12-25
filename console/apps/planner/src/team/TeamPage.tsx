@@ -11,44 +11,46 @@ import { ABSENCE_KINDS, type AbsenceKind } from "../model/domain";
 import { absenceOn, loadLevel, loadRatio, workload, type WeekLoad } from "../model/workload";
 import { Avatar } from "../shared/bits";
 import { PlannerPage } from "../shared/Frame";
+import { useParam } from "../shared/useParam";
 import { fmt, usePT } from "../shared/text";
 import { usePeople, usePermissionsFor, useToday } from "../shared/usePlanner";
 
 const WEEKS = 6;
-const LEVEL_CELL = { free: "bg-surface-2 text-fg-subtle", ok: "bg-ok-soft text-ok", full: "bg-warn-soft text-warn", over: "bg-bad-soft text-bad" } as const;
+const LEVEL_CELL = { free: "bg-surface-2 text-fg-muted", ok: "bg-ok-soft text-ok", full: "bg-warn-soft text-warn", over: "bg-bad-soft text-bad" } as const;
 const ABSENCE_BAR: Record<AbsenceKind, string> = { leave: "bg-warn/60", field: "bg-accent/70", training: "bg-info/60", sick: "bg-bad/60" };
 
 export function TeamPage() {
   const t = usePT();
+  const [team, setTeam] = useParam("team");
   const people = usePeople();
   const tasks = useTasks();
   const perms = usePermissionsFor();
   const [adding, setAdding] = useState(false);
   const q = people.query;
+  const teams = [...new Set(people.list.map((p) => p.team).filter(Boolean))].sort();
   return (
     <PlannerPage
       title={t("teamTitle")}
       description={t("teamDescription")}
+      toolbar={teams.length > 1 && <Select width="auto" aria-label={t("filterTeam")} value={team} onChange={(e) => setTeam(e.target.value)} options={[{ value: "", label: t("allTeams") }, ...teams.map((x) => ({ value: x, label: x }))]} />}
       actions={
-        <Button variant="primary" onClick={() => setAdding(true)} disabled={!perms.can("planner.people.update")} disabledReason={perms.reason("planner.people.update")}>
+        <Button size="sm" variant="primary" onClick={() => setAdding(true)} disabled={!perms.can("planner.people.update")} disabledReason={perms.reason("planner.people.update")}>
           <CalendarOff aria-hidden className="size-4" />
           {t("addAbsence")}
         </Button>
       }
     >
-      {q.isPending || tasks.isPending ? <Loading /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : tasks.isError ? <ErrorState error={tasks.error} onRetry={() => tasks.refetch()} /> : people.list.length === 0 ? <EmptyState headingLevel={2} icon={Users} title={t("noPeopleTitle")} description={t("noPeopleBody")} /> : <Team people={people.list} />}
+      {q.isPending || tasks.isPending ? <Loading /> : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : tasks.isError ? <ErrorState error={tasks.error} onRetry={() => tasks.refetch()} /> : people.list.length === 0 ? <EmptyState headingLevel={2} icon={Users} title={t("noPeopleTitle")} description={t("noPeopleBody")} /> : <Team people={people.list} team={team} />}
       {adding && <AbsenceDialog onClose={() => setAdding(false)} />}
     </PlannerPage>
   );
 }
 
-function Team({ people }: { people: Person[] }) {
+function Team({ people, team }: { people: Person[]; team: string }) {
   const t = usePT();
   const todayDay = useToday();
   const tasks = useTasks();
   const base = useCurrentApp()?.basePath ?? "/planner";
-  const [team, setTeam] = useState("");
-  const teams = [...new Set(people.map((p) => p.team).filter(Boolean))].sort();
   const shown = people.filter((p) => (!team || p.team === team) && p.capacity_hours > 0);
   const loads = useMemo(() => workload(people, tasks.data ?? [], todayDay, WEEKS), [people, tasks.data, todayDay]);
   const thisWeek = shown.map((p) => loads.get(p.email)![0]!);
@@ -59,37 +61,34 @@ function Team({ people }: { people: Person[] }) {
   const totalCap = thisWeek.reduce((n, w) => n + w.capacity, 0);
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Select width="auto" aria-label={t("filterTeam")} value={team} onChange={(e) => setTeam(e.target.value)} options={[{ value: "", label: t("allTeams") }, ...teams.map((x) => ({ value: x, label: x }))]} />
-        <p className="text-sm text-fg-muted">{t("teamSummary", { hours: fmt.hours(totalHours), capacity: fmt.hours(totalCap), over, away })}</p>
-      </div>
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-fg-muted">{t("teamSummary", { hours: fmt.hours(totalHours), capacity: fmt.hours(totalCap), over, away })}</p>
       <Container title={t("workloadTitle")} description={t("workloadDescription")} flush>
         <div className="overflow-x-auto [scrollbar-width:thin]">
-          <table className="w-full min-w-[40rem] text-sm">
+          <table className="w-full min-w-[46rem] table-fixed text-sm">
             <caption className="sr-only">{t("workloadCaption", { weeks: WEEKS })}</caption>
             <thead>
               <tr className="border-b border-line text-xs text-fg-muted">
-                <th scope="col" className="px-5 py-2 text-start font-medium">{t("person")}</th>
+                <th scope="col" className="w-56 px-4 py-1.5 text-start font-medium">{t("person")}</th>
                 {weeks.map((w, i) => (
-                  <th key={w} scope="col" className="px-1 py-2 text-center font-medium">{i === 0 ? t("thisWeek") : t("weekOfShort", { date: fmt.day(w) })}</th>
+                  <th key={w} scope="col" className="px-0.5 py-1.5 text-center font-medium">{i === 0 ? t("thisWeek") : t("weekOfShort", { date: fmt.day(w) })}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {shown.map((p) => (
                 <tr key={p.email}>
-                  <th scope="row" className="px-5 py-2 text-start font-normal">
+                  <th scope="row" className="px-4 py-0.5 text-start font-normal">
                     <Link to={`${base}/tasks?assignee=${encodeURIComponent(p.email)}&status=todo&status=in_progress&status=blocked`} className="flex items-center gap-2 hover:underline">
-                      <Avatar email={p.email} />
-                      <span className="min-w-0">
+                      <Avatar email={p.email} size="xs" />
+                      <span className="min-w-0 leading-4">
                         <span className="block truncate text-fg">{p.display_name}</span>
                         <span className="block truncate text-xs text-fg-muted">{p.team}</span>
                       </span>
                     </Link>
                   </th>
                   {loads.get(p.email)!.map((w) => (
-                    <td key={w.week} className="px-1 py-1.5">
+                    <td key={w.week} className="px-0.5 py-0.5">
                       <LoadCell w={w} />
                     </td>
                   ))}
@@ -98,7 +97,7 @@ function Team({ people }: { people: Person[] }) {
             </tbody>
           </table>
         </div>
-        <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-5 py-2.5 text-xs text-fg-muted">
+        <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line px-4 py-1.5 text-xs text-fg-muted">
           {(["free", "ok", "full", "over"] as const).map((l) => (
             <li key={l} className="inline-flex items-center gap-1.5">
               <span className={clsx("size-2.5 rounded-sm", LEVEL_CELL[l].split(" ")[0])} />
@@ -117,9 +116,9 @@ function LoadCell({ w }: { w: WeekLoad }) {
   const level = loadLevel(w);
   const label = t("loadCell", { hours: fmt.hours(w.hours), capacity: fmt.hours(w.capacity), tasks: w.tasks, away: w.away });
   return (
-    <span title={label} className={clsx("flex h-11 flex-col items-center justify-center rounded-md text-xs", LEVEL_CELL[level])}>
-      <span className="font-semibold tabular-nums">{w.hours > 0 ? fmt.pct(Math.min(9.99, loadRatio(w))) : "—"}</span>
-      <span className="tabular-nums opacity-80">{t("hoursOf", { hours: fmt.hours(w.hours), capacity: fmt.hours(w.capacity) })}</span>
+    <span title={label} className={clsx("flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded px-1 text-xs tabular-nums", LEVEL_CELL[level])}>
+      <span aria-hidden className="font-semibold">{w.hours === 0 ? "—" : w.capacity > 0 ? fmt.pct(loadRatio(w)) : t("noCapacity")}</span>
+      <span aria-hidden>{t("hoursOf", { hours: fmt.hours(w.hours), capacity: fmt.hours(w.capacity) })}</span>
       <span className="sr-only">{label}</span>
     </span>
   );
@@ -140,15 +139,15 @@ function Availability({ people, todayDay }: { people: Person[]; todayDay: string
       {withAbsences.length === 0 ? (
         <EmptyState icon={CalendarOff} tone="ok" title={t("everyoneAvailable")} description={t("everyoneAvailableBody")} />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-1.5">
           {withAbsences.map((p) => (
             <li key={p.email} className="grid grid-cols-[9rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
               <span className="flex min-w-0 items-center gap-2 text-sm">
-                <Avatar email={p.email} />
+                <Avatar email={p.email} size="xs" />
                 <span className="truncate text-fg">{p.display_name}</span>
               </span>
-              <div className="relative h-8 rounded-md bg-surface-2">
-                <span aria-hidden className="absolute inset-y-0 w-px bg-bad" style={{ left: `${(daysBetween(from, todayDay) / total) * 100}%` }} />
+              <div className="relative h-7 rounded-md bg-surface-2">
+                <span aria-hidden className="absolute inset-y-0 w-0.5 bg-bad" style={{ left: `${(daysBetween(from, todayDay) / total) * 100}%` }} />
                 {p.absences
                   .filter((a) => a.to >= from && a.from <= to)
                   .map((a) => {
@@ -156,7 +155,7 @@ function Availability({ people, todayDay }: { people: Person[]; todayDay: string
                     const e = daysBetween(from, minDay(a.to, to)) + 1;
                     const text = t("absenceLabel", { kind: t(`absence_${a.kind}`), from: fmt.day(a.from), to: fmt.day(a.to), note: a.note });
                     return (
-                      <span key={a.id} className={clsx("absolute inset-y-1 flex items-center gap-1 overflow-hidden rounded px-1.5 text-xs font-medium text-fg", ABSENCE_BAR[a.kind])} style={{ left: `${(s / total) * 100}%`, width: `${((e - s) / total) * 100}%` }} title={text}>
+                      <span key={a.id} className={clsx("absolute inset-y-0.5 flex items-center gap-1 overflow-hidden rounded px-1.5 text-xs font-medium text-fg", ABSENCE_BAR[a.kind])} style={{ left: `${(s / total) * 100}%`, width: `${((e - s) / total) * 100}%` }} title={text}>
                         <span className="truncate">{t(`absence_${a.kind}`)}</span>
                         {perms.can("planner.people.update") && (
                           <IconButton variant="ghost" size="sm" icon={Trash2} label={t("removeAbsence", { text })} onClick={() => setRemoving({ person: p, absence: a })} className="ms-auto size-6 shrink-0" />

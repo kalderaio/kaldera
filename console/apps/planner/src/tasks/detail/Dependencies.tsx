@@ -1,16 +1,14 @@
-import { Link } from "react-router";
 import { X } from "lucide-react";
-import { useCurrentApp } from "@kalderaio/app-sdk";
 import { Container, IconButton, Select } from "@kalderaio/ui";
 import { usePatchTask } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { StatusPill } from "../../shared/bits";
+import { TaskLink } from "../../shared/taskActions";
 import { usePT } from "../../shared/text";
 
 /** What this task waits for, and what waits for it. */
 export function Dependencies({ task, all, canEdit }: { task: Task; all: Task[]; canEdit: boolean }) {
   const t = usePT();
-  const base = useCurrentApp()?.basePath ?? "/planner";
   const patch = usePatchTask();
   const byId = new Map(all.map((x) => [x.id, x]));
   const waitsFor = task.depends_on.map((d) => byId.get(d)).filter((x): x is Task => !!x);
@@ -23,15 +21,15 @@ export function Dependencies({ task, all, canEdit }: { task: Task; all: Task[]; 
   const row = (x: Task, remove?: () => void) => (
     <li key={x.id} className="flex items-center gap-3 py-1.5">
       <StatusPill status={x.status} compact />
-      <Link to={`${base}/tasks/${encodeURIComponent(x.id)}`} className="min-w-0 flex-1 truncate text-sm text-fg hover:underline">
+      <TaskLink id={x.id} className="min-w-0 flex-1 truncate text-sm text-fg hover:underline">
         {x.title}
-      </Link>
+      </TaskLink>
       {remove && <IconButton variant="ghost" size="sm" icon={X} label={t("removeDependency", { title: x.title })} onClick={remove} />}
     </li>
   );
   return (
     <Container title={t("dependencies")} description={t("dependenciesHint")}>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4">
         <div>
           <h3 className="type-eyebrow mb-1">{t("waitsFor")}</h3>
           {waitsFor.length ? <ul>{waitsFor.map((x) => row(x, canEdit ? () => patch.mutate({ id: task.id, patch: { depends_on: task.depends_on.filter((d) => d !== x.id) } }) : undefined))}</ul> : <p className="py-1.5 text-sm text-fg-subtle">{t("nothing")}</p>}

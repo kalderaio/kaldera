@@ -18,6 +18,36 @@ contract is `contracts/openapi/planner.yaml`.
 | Notification | Assignment, mention, comment and plan decision. |
 | Activity | Every change, newest first. |
 
+## Using the console
+
+**Today** lists your work once, by urgency: overdue, due today, in progress, blocked, and the next 7 days. Beside it are
+what others wait for from you, your week and its load, maintenance that is due, and the active plans.
+
+**Tasks** has four views of the same tasks: List, Board, Calendar and Timeline. They share one row of filters, and the
+filters stay when you change view. "Filters" opens the rest: people, station, kind, priority, due date and plan. A set
+of filters can be saved as a view.
+
+- **Open a task:** on a screen at least 1024 px wide, a task opens in a panel beside the page, so the list stays in
+  place. The address then names the task (`?task=`), so the link can be shared. "Open as a page" shows it alone. On a
+  smaller screen the task always opens as a page.
+- **Change its status:** click the status icon on its row, or drag its card on the board. Marking a task as blocked asks
+  for the reason.
+- **Move its due date:** drag it to another day in the calendar, or edit the date in the task. When a day holds more
+  than fits, "+N more" opens that week.
+
+| Key | What it does |
+|---|---|
+| `N` | Add a task |
+| `J`, `K` | Open the next or previous task beside the page |
+| `Esc` | Close the open task |
+| `/` | Search, in the task views |
+| `.` | Open the command palette |
+
+**Survey plans** shows the plans as cards, or all of them on one timeline under Roadmap.
+
+**Maintenance** lists the schedules with the most urgent first. The numbers at the top filter by state, and the tiles
+beside the list show each station's state and filter by station. "On-time record" shows how punctual past visits were.
+
 ## The registry link
 
 Tasks name stations (by code), places (site ids) and equipment (asset or instrument ids). A schedule is at one place

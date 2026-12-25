@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/planner.md version ffd4964de266 -->
+<!-- Translated from ../../duty/planner.md version 6b25c61862eb -->
 
 # Perencana
 
@@ -16,9 +16,41 @@ dan kontraknya `contracts/openapi/planner.yaml`.
 | Halaman | Halaman Markdown milik sebuah rencana, misalnya taklimat, catatan lapangan, atau laporan. Setiap penyimpanan mempertahankan versi sebelumnya, dan penyimpanan dari versi yang sudah usang ditolak. |
 | Jadwal | Pemeliharaan berkala di satu tempat dalam registri, dan secara opsional untuk satu aset atau instrumen di sana. |
 | Templat tugas | Jenis, prioritas, daftar periksa, perkiraan, dan pengulangan untuk memulai sebuah tugas. |
-| Tampilan | Filter tugas yang disimpan. Sebuah tampilan bersifat pribadi, atau dibagikan kepada semua orang. |
+| Tampilan | Saringan tugas yang disimpan. Sebuah tampilan bersifat pribadi, atau dibagikan kepada semua orang. |
 | Notifikasi | Penugasan, sebutan, komentar, dan keputusan rencana. |
 | Aktivitas | Setiap perubahan, dari yang terbaru. |
+
+## Memakai konsol
+
+**Hari ini** menampilkan setiap pekerjaan Anda satu kali, menurut urgensinya: terlambat, tenggat hari ini, dikerjakan,
+terhambat, dan 7 hari ke depan. Di sampingnya ada hal yang ditunggu orang lain dari Anda, minggu Anda beserta bebannya,
+pemeliharaan yang jatuh tempo, dan rencana yang aktif.
+
+**Tugas** memiliki empat tampilan untuk tugas yang sama: Daftar, Papan, Kalender, dan Lini masa. Keempatnya memakai satu
+baris saringan yang sama, dan saringan itu tetap berlaku saat Anda berganti tampilan. "Saringan" membuka sisanya: orang,
+stasiun, jenis, prioritas, tenggat, dan rencana. Sekumpulan saringan dapat disimpan sebagai tampilan.
+
+- **Membuka tugas:** pada layar selebar 1024 px atau lebih, tugas terbuka di panel samping halaman, sehingga daftarnya
+  tetap di tempat. Alamat halaman lalu menyebut tugas itu (`?task=`), sehingga tautannya dapat dibagikan. "Buka sebagai
+  halaman" menampilkan tugas itu sendiri. Pada layar yang lebih kecil, tugas selalu terbuka sebagai halaman.
+- **Mengubah statusnya:** klik ikon status di barisnya, atau seret kartunya di papan. Menandai tugas sebagai terhambat
+  akan meminta alasannya.
+- **Memindahkan tenggatnya:** seret tugas ke hari lain di kalender, atau ubah tanggalnya di dalam tugas. Jika isi suatu
+  hari tidak muat, "+N lagi" membuka minggu itu.
+
+| Tombol | Fungsinya |
+|---|---|
+| `N` | Menambah tugas |
+| `J`, `K` | Membuka tugas berikutnya atau sebelumnya di samping halaman |
+| `Esc` | Menutup tugas yang terbuka |
+| `/` | Mencari, di tampilan tugas |
+| `.` | Membuka palet perintah |
+
+**Rencana survei** menampilkan rencana sebagai kartu, atau semuanya dalam satu lini masa di Peta jalan.
+
+**Pemeliharaan** mendaftar jadwal dengan yang paling mendesak di urutan teratas. Angka di bagian atas menyaring menurut
+keadaan, sedangkan kotak di samping daftar menunjukkan keadaan setiap stasiun dan menyaring menurut stasiun. "Catatan
+ketepatan waktu" menunjukkan seberapa tepat waktu kunjungan yang lalu.
 
 ## Hubungan dengan registri
 

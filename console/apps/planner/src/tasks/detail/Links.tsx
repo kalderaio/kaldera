@@ -30,7 +30,7 @@ export function Links({ task, canEdit }: { task: Task; canEdit: boolean }) {
       )}
       {canEdit && (
         <form
-          className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto]"
+          className="flex flex-wrap gap-2 [&>input]:min-w-32 [&>input]:flex-1"
           onSubmit={(e) => {
             e.preventDefault();
             if (!valid) return;

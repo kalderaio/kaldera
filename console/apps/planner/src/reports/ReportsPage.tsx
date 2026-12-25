@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { BarChart3, Download } from "lucide-react";
-import { BarList, Button, Container, EmptyState, ErrorState, Loading, ProportionBar, StatTile } from "@kalderaio/ui";
+import { BarList, Button, Container, EmptyState, ErrorState, Loading } from "@kalderaio/ui";
 import { usePlans, useSchedules, useTasks } from "../api/client";
 import type { Task } from "../api/schemas";
 import { addDays, daysBetween } from "../model/dates";
@@ -9,6 +9,7 @@ import { complianceRate } from "../model/maintenance";
 import { hoursByWeek, onTimeRate, overdueByTeam, weeklyTrend } from "../model/reports";
 import { isOpen, isOverdue } from "../model/tasks";
 import { PlannerPage } from "../shared/Frame";
+import { StatStrip } from "../shared/StatStrip";
 import { fmt, usePT, type PT } from "../shared/text";
 import { usePeople, useToday } from "../shared/usePlanner";
 import { ComplianceHeat } from "../maintenance/ComplianceHeat";
@@ -27,7 +28,7 @@ export function ReportsPage() {
       description={t("reportsDescription")}
       actions={
         tasks.data && (
-          <Button onClick={() => downloadCsv(tasks.data, t, people.nameOf, todayDay)}>
+          <Button size="sm" onClick={() => downloadCsv(tasks.data, t, people.nameOf, todayDay)}>
             <Download aria-hidden className="size-4" />
             {t("exportCsv")}
           </Button>
@@ -56,33 +57,37 @@ function Reports({ tasks }: { tasks: Task[] }) {
   const mRate = complianceRate(mLogs);
   const byTeam = overdueByTeam(tasks, people.list, todayDay);
   const byKind = TASK_KINDS.map((k) => ({ key: k, label: t(`kind_${k}`), count: tasks.filter((x) => isOpen(x) && x.kind === k).length })).filter((x) => x.count > 0).sort((a, b) => b.count - a.count);
-  const planTones = { draft: "muted", proposed: "warn", approved: "info", in_progress: "info", done: "ok", cancelled: "muted" } as const;
 
   return (
-    <div className="flex flex-col gap-5">
-      <ul aria-label={t("reportKpis")} className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <li><StatTile label={t("kpiOpen")} value={fmt.num(open)} /></li>
-        <li><StatTile label={t("tileOverdue")} value={fmt.num(overdue)} tone={overdue ? "bad" : "neutral"} hint={open ? t("ofOpen", { pct: fmt.pct(overdue / open) }) : undefined} /></li>
-        <li><StatTile label={t("kpiDone30")} value={fmt.num(done30)} tone="ok" /></li>
-        <li><StatTile label={t("kpiOnTime")} value={ot.done ? fmt.pct(ot.onTime / ot.done) : "—"} hint={t("kpiOnTimeHint", { count: ot.done })} tone={ot.done && ot.onTime / ot.done < 0.8 ? "warn" : "neutral"} /></li>
-        <li><StatTile label={t("kpiCycle")} value={cycle === null ? "—" : t("daysValue", { count: cycle })} hint={t("kpiCycleHint")} /></li>
-        <li><StatTile label={t("complianceYear")} value={mRate === null ? "—" : fmt.pct(mRate)} hint={t("visitsYear", { count: mLogs.length })} tone={mRate !== null && mRate < 0.8 ? "warn" : "neutral"} /></li>
-      </ul>
-      <Container title={t("trendTitle")} description={t("trendDescription", { weeks: WEEKS })}>
-        <TrendChart weeks={trend} />
-      </Container>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Container title={t("overdueByTeam")} description={t("overdueByTeamHint")}>
-          {byTeam.length === 0 ? <EmptyState tone="ok" title={t("noOverdueTitle")} description={t("noOverdueBody")} /> : <BarList label={t("overdueByTeam")} items={byTeam.map((x) => ({ key: x.team || "-", label: x.team || t("unassigned"), count: x.count }))} />}
+    <div className="flex flex-col gap-3">
+      <StatStrip
+        label={t("reportKpis")}
+        stats={[
+          { label: t("kpiOpen"), value: fmt.num(open) },
+          { label: t("tileOverdue"), value: fmt.num(overdue), tone: overdue ? "bad" : "neutral", hint: open ? t("ofOpen", { pct: fmt.pct(overdue / open) }) : undefined },
+          { label: t("kpiDone30"), value: fmt.num(done30), tone: "ok" },
+          { label: t("kpiOnTime"), value: ot.done ? fmt.pct(ot.onTime / ot.done) : "—", hint: t("kpiOnTimeHint", { count: ot.done }), tone: ot.done && ot.onTime / ot.done < 0.8 ? "warn" : "neutral" },
+          { label: t("kpiCycle"), value: cycle === null ? "—" : t("daysValue", { count: cycle }), hint: t("kpiCycleHint") },
+          { label: t("complianceYear"), value: mRate === null ? "—" : fmt.pct(mRate), hint: t("visitsYear", { count: mLogs.length }), tone: mRate !== null && mRate < 0.8 ? "warn" : "neutral" },
+        ]}
+      />
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+        <Container title={t("trendTitle")} description={t("trendDescription", { weeks: WEEKS })}>
+          <TrendChart weeks={trend} />
         </Container>
         <Container title={t("openByKind")}>
           {byKind.length === 0 ? <EmptyState tone="ok" title={t("noOpenTitle")} description={t("noOpenBody")} /> : <BarList label={t("openByKind")} items={byKind} />}
+        </Container>
+      </div>
+      <div className="grid gap-3 lg:grid-cols-3">
+        <Container title={t("overdueByTeam")} description={t("overdueByTeamHint")}>
+          {byTeam.length === 0 ? <EmptyState tone="ok" title={t("noOverdueTitle")} description={t("noOverdueBody")} /> : <BarList label={t("overdueByTeam")} items={byTeam.map((x) => ({ key: x.team || "-", label: x.team || t("unassigned"), count: x.count }))} />}
         </Container>
         <Container title={t("effortTitle")} description={t("effortDescription", { total: fmt.hours(hours.reduce((n, w) => n + w.hours, 0)) })}>
           <WeekBars weeks={hours} />
         </Container>
         <Container title={t("plansByStatus")}>
-          <ProportionBar label={t("plansByStatus")} items={PLAN_STATUSES.map((s) => ({ key: s, label: t(`planStatus_${s}`), count: (plans.data ?? []).filter((p) => p.status === s).length, tone: planTones[s] }))} />
+          <BarList label={t("plansByStatus")} items={PLAN_STATUSES.map((s) => ({ key: s, label: t(`planStatus_${s}`), count: (plans.data ?? []).filter((p) => p.status === s).length })).filter((x) => x.count > 0)} />
         </Container>
       </div>
       <Container title={t("complianceTitle")} description={t("complianceDescription")}>
@@ -97,11 +102,11 @@ function WeekBars({ weeks }: { weeks: { week: string; hours: number }[] }) {
   const max = Math.max(1, ...weeks.map((w) => w.hours));
   return (
     <ol aria-label={t("effortTitle")} className="flex h-36 items-end gap-1.5">
-      {weeks.map((w) => (
-        <li key={w.week} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={t("effortWeek", { week: fmt.day(w.week), hours: fmt.hours(w.hours) })}>
+      {weeks.map((w, i) => (
+        <li key={w.week} className="flex h-full w-0 flex-1 flex-col items-center justify-end gap-1" title={t("effortWeek", { week: fmt.day(w.week), hours: fmt.hours(w.hours) })}>
           <span className="sr-only">{t("effortWeek", { week: fmt.day(w.week), hours: fmt.hours(w.hours) })}</span>
           <span aria-hidden className="w-full rounded-t-sm bg-accent/80" style={{ height: `${(w.hours / max) * 100}%`, minHeight: w.hours ? 2 : 0 }} />
-          <span aria-hidden className="text-xs text-fg-muted">{fmt.day(w.week)}</span>
+          <span aria-hidden className="whitespace-nowrap text-xs text-fg-muted">{i % 3 === 0 ? fmt.day(w.week) : "\u00a0"}</span>
         </li>
       ))}
     </ol>
