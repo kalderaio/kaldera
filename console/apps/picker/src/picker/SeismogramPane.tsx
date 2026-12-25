@@ -10,7 +10,7 @@ import type { SegmentedOption } from "@openkaldera/ui";
 import { SeismogramView, type Seismogram, type SeismoMode, type WaveClient } from "@openkaldera/wavecharts";
 import { pickerMessages } from "../messages";
 import type { PickerSettings } from "../shared/util";
-import { TOOL_SELECT } from "./toolbar";
+import { TOOL_SELECT, TOOLBAR } from "./toolbar";
 
 export function SeismogramPane(p: {
   client: WaveClient;
@@ -48,7 +48,7 @@ export function SeismogramPane(p: {
   ] satisfies SegmentedOption<SeismoMode>[];
   return (
     <section data-assistant-view aria-label={t("seismogram")} className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface max-lg:rounded-xl max-lg:border max-lg:border-line max-lg:shadow-card">
-      <div className="flex items-center gap-[var(--d-gap-s)] overflow-x-auto border-b border-line px-[var(--d-pad)] py-1">
+      <div className={TOOLBAR}>
         <SegmentedControl size="xs" iconOnly label={t("modePick")} value={p.mode} onChange={(m) => seis?.setMode(m)} options={modes} />
         <select aria-label={`${t("seismogram")} ${t("filter")}`} className={TOOL_SELECT} value={settings.seisFilter ?? ""} onChange={(e) => setSettings({ seisFilter: e.target.value || null })}>
           {p.filterOptions.map((f) => (
@@ -79,7 +79,7 @@ export function SeismogramPane(p: {
           <Checkbox size="xs" checked={p.rotation.on} disabled={p.rotation.pairs === 0} onChange={p.rotation.toggle}>{t("zrt")}</Checkbox>
         </span>
         {p.tools}
-        <span className="ms-auto flex shrink-0 items-center">
+        <span className="ms-auto flex flex-wrap items-center justify-end">
           <IconButton label={t("zoomIn")} shortcut="+" icon={ZoomIn} onClick={() => seis?.zoom(0.7)} />
           <IconButton label={t("zoomOut")} shortcut="−" icon={ZoomOut} onClick={() => seis?.zoom(1.4)} />
           <IconButton label={t("fit")} shortcut="F" icon={Maximize2} onClick={() => seis?.fit()} />
@@ -103,7 +103,7 @@ export function SeismogramPane(p: {
             client={p.client}
             timeZone={p.timeZone}
             label={t("seismogramLabel", { count: p.trackCount })}
-            className="min-h-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent max-lg:h-[70vh]"
+            className="min-h-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent max-lg:h-[70vh] max-lg:flex-none"
             onReady={p.onReady}
           />
           {!p.hasSelection && (

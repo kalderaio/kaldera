@@ -8,7 +8,7 @@ import { FigureButton, IconButton, Select, shortcutTip } from "@openkaldera/ui";
 import { HelicorderView, formatInstant, type Helicorder, type WaveClient } from "@openkaldera/wavecharts";
 import { pickerMessages } from "../messages";
 import type { PickerSettings } from "../shared/util";
-import { TOOL_SELECT } from "./toolbar";
+import { TOOL_SELECT, TOOLBAR } from "./toolbar";
 
 export function HelicorderPane({
   client,
@@ -45,7 +45,7 @@ export function HelicorderPane({
   const liveText = live.state === "live" ? t("live") : live.state === "error" ? t("liveError") : live.state === "connecting" ? t("liveConnecting") : t("liveReconnecting");
   return (
     <section aria-label={t("helicorder")} className="flex min-h-0 min-w-0 flex-col overflow-hidden border-line bg-surface max-lg:rounded-xl max-lg:border max-lg:shadow-card">
-      <div className="flex items-center gap-[var(--d-gap-s)] overflow-x-auto border-b border-line px-[var(--d-pad)] py-1">
+      <div className={TOOLBAR}>
         <Select aria-label={t("channel")} width="auto" className="w-44 shrink-0" value={channel.sid} onChange={(e) => setSettings({ heliSid: e.target.value })} options={channels.map((c) => ({ value: c.sid, label: shortLabel(c) }))} />
         <select aria-label={t("duration")} className={TOOL_SELECT} value={settings.durationH} onChange={(e) => setSettings({ durationH: Number(e.target.value) })}>
           {[3, 6, 12, 24].map((h) => (
@@ -62,11 +62,11 @@ export function HelicorderPane({
             <option key={f.value} value={f.value}>{f.label}</option>
           ))}
         </select>
-        <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 px-1 text-xs font-medium text-fg-muted" role="status" title={viewEnd !== null ? t("viewingUntil", { time: formatInstant(viewEnd, timeZone, false) }) : liveText}>
-          <span aria-hidden className={clsx("size-2 rounded-full", viewEnd !== null ? "bg-fg-subtle" : liveTone, viewEnd === null && live.state === "live" && "motion-safe:animate-pulse")} />
-          <span className="max-xl:sr-only">{viewEnd !== null ? t("viewingUntil", { time: formatInstant(viewEnd, timeZone, false).slice(5, 16) }) : liveText}</span>
-        </span>
-        <span className="flex shrink-0 items-center">
+        <span className="ms-auto flex shrink-0 items-center">
+          <span className="inline-flex items-center gap-1.5 px-1 text-xs font-medium text-fg-muted" role="status" title={viewEnd !== null ? t("viewingUntil", { time: formatInstant(viewEnd, timeZone, false) }) : liveText}>
+            <span aria-hidden className={clsx("size-2 rounded-full", viewEnd !== null ? "bg-fg-subtle" : liveTone, viewEnd === null && live.state === "live" && "motion-safe:animate-pulse")} />
+            <span className="max-xl:sr-only">{viewEnd !== null ? t("viewingUntil", { time: formatInstant(viewEnd, timeZone, false).slice(5, 16) }) : liveText}</span>
+          </span>
           <IconButton label={t("ampDown")} shortcut="↓" icon={Minus} onClick={() => heli?.scaleAmplitude(0.8)} />
           <IconButton label={t("ampUp")} shortcut="↑" icon={Plus} onClick={() => heli?.scaleAmplitude(1.25)} />
           <FigureButton always target={drum} title={drumLabel} />
@@ -77,7 +77,7 @@ export function HelicorderPane({
           client={client}
           timeZone={timeZone}
           label={drumLabel}
-          className="min-h-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent max-lg:h-[70vh]"
+          className="min-h-0 flex-1 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent max-lg:h-[70vh] max-lg:flex-none"
           onReady={onReady}
         />
         {/* Scrolling back in time, on the drum itself so a narrow toolbar never hides it. */}

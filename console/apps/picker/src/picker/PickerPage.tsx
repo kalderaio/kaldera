@@ -280,7 +280,7 @@ export function PickerPage() {
       )}
 
       {/* The charts take everything below: helicorder | splitter | seismogram, then the side panel and its rail. */}
-      <div ref={workRef} className="relative flex min-h-0 flex-1 flex-col gap-3 lg:flex-row lg:gap-0">
+      <div ref={workRef} className="relative flex min-h-0 flex-1 flex-col gap-3 max-lg:pe-14 lg:flex-row lg:gap-0">
         <div
           ref={splitRef}
           className="relative flex min-h-0 flex-1 flex-col gap-3 lg:grid lg:min-w-0 lg:gap-0"
