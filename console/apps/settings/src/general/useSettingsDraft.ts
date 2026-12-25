@@ -30,15 +30,17 @@ export function useSettingsDraft() {
   };
 
   const submit = async (version = base?.version ?? 1) => {
-    if (!draft) return;
+    if (!draft) return false;
     try {
       const v = await save.mutateAsync({ version, settings: draft });
       setBase(v);
       setDraft(v.settings);
       setConflict(null);
       setSavedAt(Date.now());
+      return true;
     } catch (e) {
       if (e instanceof SettingsConflict) setConflict(e.current);
+      return false;
     }
   };
 

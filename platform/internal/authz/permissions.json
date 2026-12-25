@@ -969,6 +969,14 @@
     "type": "platform",
     "relation": "precise_location_reader"
   },
+  "registry.networks.create": {
+    "type": "platform",
+    "relation": "operator"
+  },
+  "registry.networks.update": {
+    "type": "platform",
+    "relation": "operator"
+  },
   "registry.records.write": {
     "type": "*",
     "relation": "operator"
@@ -1006,6 +1014,10 @@
     "type": "station",
     "relation": "precise_location_reader"
   },
+  "registry.volcanoes.create": {
+    "type": "platform",
+    "relation": "operator"
+  },
   "registry.volcanoes.get": {
     "type": "volcano",
     "relation": "viewer"
@@ -1013,6 +1025,10 @@
   "registry.volcanoes.readPreciseLocation": {
     "type": "volcano",
     "relation": "precise_location_reader"
+  },
+  "registry.volcanoes.update": {
+    "type": "volcano",
+    "relation": "operator"
   },
   "seedlink.streams.read": {
     "type": "stream",

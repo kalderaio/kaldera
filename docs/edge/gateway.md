@@ -66,7 +66,8 @@ Everything else is stored in the registry. Each item reaches the gateway through
 - the link probes;
 - for a SeedLink source, its request.
 
-You edit them on the console's Gateways page (Mapping tab) or with
+The console's [First installation](../operations/deployment.md#first-installation) page adds the first gateway and
+writes its file. Afterwards you edit the mapping on the Gateways page (Mapping tab) or with
 `PUT /v1/gateways/{id}/sources/{source}`:
 
 ```json

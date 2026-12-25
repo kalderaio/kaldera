@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { Maximize2, Minus, Plus } from "lucide-react";
 import { format, formatNumber } from "@openkaldera/i18n";
@@ -116,6 +116,7 @@ export function GeoMap({
   underlay,
   extent,
   reach = 0,
+  onPick,
 }: {
   label: string;
   points: MapPoint[];
@@ -131,6 +132,8 @@ export function GeoMap({
   extent?: LonLat[];
   /** How far overlay marks reach from their point, in CSS pixels: the fitted view leaves that much room at its edges. */
   reach?: number;
+  /** Clicking the map gives the position under the pointer. Offer coordinate fields too: this has no keyboard equivalent. */
+  onPick?: (at: LonLat) => void;
 }) {
   const helpId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -320,13 +323,19 @@ export function GeoMap({
     drag.current = null;
     // A drag is not a click on the point it ended over.
     if (d.moved) {
-      const stop = (ev: MouseEvent) => {
+      const stop = (ev: globalThis.MouseEvent) => {
         ev.stopPropagation();
         ev.preventDefault();
       };
       window.addEventListener("click", stop, { capture: true, once: true });
       setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 0);
     }
+  };
+
+  const pick = (e: MouseEvent<SVGSVGElement>) => {
+    if (!onPick || !base) return;
+    const p = toViewBox(e.clientX, e.clientY);
+    onPick(base.proj.invert({ x: (p.x - W / 2 - zoom.tx) / zoom.k + W / 2, y: (p.y - H / 2 - zoom.ty) / zoom.k + H / 2 }));
   };
 
   const keyDown = (id: string) => (e: KeyboardEvent<SVGGElement>) => {
@@ -354,11 +363,12 @@ export function GeoMap({
         tabIndex={0}
         viewBox={`0 0 ${W} ${H}`}
         onKeyDown={onMapKey}
+        onClick={onPick ? pick : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (drag.current = null)}
-        className={clsx("block h-auto w-full select-none rounded-md bg-surface-2", zoom.k > 1 && "cursor-grab touch-none active:cursor-grabbing")}
+        className={clsx("block h-auto w-full select-none rounded-md bg-surface-2", onPick ? "cursor-crosshair" : zoom.k > 1 && "cursor-grab active:cursor-grabbing", zoom.k > 1 && "touch-none")}
       >
         {view && (
           <g aria-hidden>

@@ -1,4 +1,4 @@
-<!-- Translated from ../../operations/deployment.md version 375247019dfb -->
+<!-- Translated from ../../operations/deployment.md version bb826a378cf0 -->
 
 # Pemasangan
 
@@ -55,7 +55,7 @@ Ringkasnya:
    `kubectl apply -f deploy/gitops/apps/project.yaml -f deploy/gitops/root.yaml`.
 4. ArgoCD menerapkan sisanya dalam gelombang (di bawah). Di antara gelombang, inisialisasi dan unseal OpenBao, lalu
    isi path KV-nya: `deploy/secrets/external-secrets.yaml` mencantumkan setiap kunci.
-5. Ganti placeholder di `deploy/k8s/overlays/office/config/` (inventaris aliran, isi awal registri), rentang LAN di
+5. Ganti placeholder: rentang LAN di
    `lan-policies.yaml`, alamat gateway di `gateways.yaml`, host di `ingress.yaml`, serta alamat yang diberikan kantor
    untuk SeedLink dan relay video langsung.
 6. Impor sebuah rilis platform ke Harbor dan arahkan overlay ke rilis itu ([Rilis](releases.md)).
@@ -82,6 +82,32 @@ Hal-hal yang tidak dapat dilakukan sendiri oleh gelombang sinkronisasi. Centang 
   Identitas & akses, simpan di path OpenBao yang disebut dokumentasi layanan itu, dan berikan perannya di aplikasi yang sama. Misalnya,
   kembaran digital (`platform/twin-service-token`) memerlukan peran Pembaca dan Lokasi tepat pada platform serta
   Pembaca pada katalognya ([twin.md](../analysis/twin.md)).
+- [ ] **Gunung api pertama** (setelah konsol terbuka). Pemasangan baru tidak berisi gunung api, jaringan, atau stasiun.
+  Masuk sebagai pemilik platform dan ikuti [Pemasangan pertama](#pemasangan-pertama).
+
+### Pemasangan pertama
+
+Beranda konsol mengajak pemilik platform menyiapkan pemasangan yang belum memiliki gunung api. Halamannya tetap ada di
+Pengaturan platform, Pemasangan pertama. Lima langkahnya:
+
+1. **Observatorium**: nama, bahasa, dan zona waktunya.
+2. **Gunung api**: nama dan puncaknya, ditempatkan di peta atau diketik. Langkah ini menulis gunung api di registri
+   sekaligus pengaturannya di layanan events.
+3. **Stasiun**: kode, posisi, dan kanal. Langkah ini menulis jaringan dan stasiun ke registri, serta kanalnya ke
+   inventaris aliran beserta aliran yang ditulis RSAM. Jika Anda memiliki respons instrumen lengkap, impor berkas
+   StationXML atau SeisComP di halaman Inventaris aliran pada aplikasi Stasiun.
+4. **Asal data**: server SeedLink atau Scream!, dan [gateway](../edge/gateway.md) yang membacanya. Halaman ini memberi
+   berkas gateway dan membuat tokennya, lalu mengikuti sambungan dari server data sampai platform dan menyebutkan
+   bagian mana yang gagal serta apa yang perlu diperiksa.
+5. **Data di layar**: gelombangnya, lalu RSAM dan detektor gempa. Detektor membandingkan stasiun, jadi biarkan mati
+   sampai tiga stasiun mengirim data.
+
+Penyiapan itu sendiri tidak disimpan: sebuah langkah selesai bila yang dibuatnya sudah ada, sehingga boleh
+ditinggalkan, dilanjutkan di komputer lain, atau sebagian diisi lewat impor. Jika sebuah langkah gagal di tengah,
+perbaiki lalu simpan lagi.
+
+Di kluster kantor, gateway yang id-nya diawali `gw-` hanya dapat masuk dengan sertifikat perangkatnya
+(`AUTH_CERT_ONLY_DEVICES`), lewat listener sertifikat layanan; id lain memakai token.
 
 ### Gelombang sinkronisasi
 
@@ -158,13 +184,13 @@ percontohan).
 ## Data lokasi
 
 Berkas `config/` di overlay kantor menjadi ConfigMap, dengan hash isi pada namanya sehingga setiap perubahan
-memperbarui pod yang memakainya secara bertahap. Berkas ini adalah data lokasi, bukan kode: ganti placeholder-nya
-sebelum pemasangan pertama.
+memperbarui pod yang memakainya secara bertahap. Berkas ini adalah data lokasi, bukan kode. Pemasangan dapat
+dimulai dengan berkas ini apa adanya, kosong, lalu diisi di konsol.
 
 | Berkas | ConfigMap | Dipakai oleh | Cara membuatnya |
 |---|---|---|---|
 | `inventory.json` | `stream-inventory` | registri, hanya saat pertama kali dimulai | Isi awal inventaris aliran. Setelah itu salinan di registri yang menjadi acuan: impor inventaris SeisComP atau StationXML di halaman Inventaris stream pada aplikasi Stasiun (atau `inventory import -format seiscomp -in <file> -apply`), dan simpan snapshot dengan `inventory export`. Ingest, fdsnws, dataapi, QC, dan health mengikuti inventaris registri dalam 30 detik; ingest menolak unggahan bentuk gelombang selama inventaris itu kosong. |
-| `network.json` | `registry-seed` | registri, hanya saat pertama kali dimulai | Tempat-tempat milik observatorium (Site dengan peran, [platform-model.md](../architecture/platform-model.md)). Berkas di sini adalah salinan isi awal untuk pengembangan; gantilah. |
+| `network.json` | `registry-seed` | registri, hanya saat pertama kali dimulai | Tempat-tempat milik observatorium (Site dengan peran, [platform-model.md](../architecture/platform-model.md)). Berkas di sini hanya berisi satu organisasi dan satu unit: gunung api, jaringan, dan stasiun ditambahkan di konsol ([Pemasangan pertama](#pemasangan-pertama)). Ubahlah jika ingin memulai dari jaringan yang sudah disiapkan. |
 | `health.json` | `health-config` | health, hanya saat pertama kali dimulai | Isi awal aturan kesehatan (pemilik lapisan, batas data basi, batas lag Kafka, kesegaran produk turunan). Setelah itu aturan menjadi pengaturan di basis data health, yang diubah di konsol tanpa memulai ulang. |
 
 Stasiun telemetri tidak memiliki berkas. Ingest, dataapi, dan device membacanya dari registri
@@ -183,7 +209,7 @@ dan tautan yang diperiksanya dengan probe. Layanan perangkat menyajikannya kepad
 (`GET /v1/gateways/{id}/desired-state`) dan gateway menerapkan perubahan dalam 10 detik, tanpa memulai ulang; blok
 yang disimpannya dari aliran yang tadinya belum dipetakan dikirimkan saat itu. Pemetaan pertama berasal dari
 `screamcap map` (atau `inventory scream-map`), yang keluarannya menjadi isi `PUT /v1/gateways/{id}/sources/{source}`
-milik registri; gateway itu sendiri ditambahkan ke isi awal registri atau dengan `POST /v1/gateways`.
+milik registri; gateway itu sendiri ditambahkan di halaman Pemasangan pertama, di isi awal registri, atau dengan `POST /v1/gateways`.
 
 Koordinat stasiun merupakan data terklasifikasi (`restricted`). ConfigMap ini dapat dibaca siapa pun yang memiliki
 akses baca ke namespace tersebut; batasi akses itu hanya untuk operator platform.

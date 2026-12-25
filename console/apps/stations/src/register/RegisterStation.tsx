@@ -35,7 +35,7 @@ export function RegisterStation({ open, onClose }: { open: boolean; onClose: () 
       kind: "station",
       display_name: name.trim(),
       code: code.trim().toUpperCase(),
-      network_code: doc?.networks[0]?.code ?? "XX",
+      network_code: doc?.networks[0]?.code,
       roles: ["instrument-host"],
       owner_unit_id: doc?.units[0]?.id,
       monitors: doc?.volcanoes[0] ? [doc.volcanoes[0].id] : [],
@@ -55,6 +55,7 @@ export function RegisterStation({ open, onClose }: { open: boolean; onClose: () 
       if (mode === "existing") {
         if (!code) return setError(t("regPickStation"));
       } else {
+        if (!doc?.networks.length || !doc.volcanoes.length) return setError(t("regNeedsSetup"));
         if (!/^[A-Za-z0-9]{1,5}$/.test(code.trim())) return setError(t("regCodeRule"));
         if (existsInRegistry(code.trim().toUpperCase())) return setError(t("regCodeTaken", { code: code.trim().toUpperCase() }));
         if (!name.trim()) return setError(t("regNameNeeded"));

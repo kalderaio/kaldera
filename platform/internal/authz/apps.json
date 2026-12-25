@@ -571,6 +571,7 @@
       "kind": "console",
       "source": "console/apps/settings/src/index.tsx",
       "permissions": [
+        "device.status.read",
         "events.alertRouting.test",
         "events.eventTypes.list",
         "events.eventTypes.manage",
@@ -579,8 +580,22 @@
         "events.settings.read",
         "events.settings.update",
         "fdsnws.stations.read",
+        "fdsnws.streams.read",
+        "iam.bindings.set",
+        "iam.serviceTokens.create",
         "iam.settings.read",
-        "iam.settings.update"
+        "iam.settings.update",
+        "ingest.watermarks.read",
+        "registry.gateways.create",
+        "registry.gateways.update",
+        "registry.inventory.read",
+        "registry.inventory.update",
+        "registry.network.read",
+        "registry.network.readPreciseLocation",
+        "registry.networks.create",
+        "registry.networks.update",
+        "registry.sites.create",
+        "registry.volcanoes.create"
       ]
     },
     "similarity": {

@@ -605,6 +605,117 @@ paths:
               schema: { $ref: "#/components/schemas/NetworkDocument" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/volcanoes:
+    post:
+      operationId: createVolcano
+      x-permission: registry.volcanoes.create
+      summary: Add a volcano
+      description: Its settings (stations, detection, location) are a document of the events service under the same id.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [display_name, lon, lat]
+              properties:
+                id: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,62}$", description: "Permanent. Without it, made from the name." }
+                display_name: { type: string }
+                lon: { type: number, minimum: -180, maximum: 180 }
+                lat: { type: number, minimum: -90, maximum: 90 }
+                elevation_m: { type: number }
+                gvp_number: { type: string, pattern: "^([0-9]{6})?$" }
+                country: { type: string }
+                type: { type: string, description: Such as Stratovolcano }
+                classification: { $ref: "#/components/schemas/Classification" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Volcano" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/volcanoes/{id}:
+    patch:
+      operationId: updateVolcano
+      x-permission: registry.volcanoes.update
+      summary: Change a volcano's name, position or description
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name: { type: string }
+                lon: { type: number, minimum: -180, maximum: 180 }
+                lat: { type: number, minimum: -90, maximum: 90 }
+                elevation_m: { type: number }
+                gvp_number: { type: string, pattern: "^([0-9]{6})?$" }
+                country: { type: string }
+                type: { type: string, description: Such as Stratovolcano }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Volcano" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/networks:
+    post:
+      operationId: createNetwork
+      x-permission: registry.networks.create
+      summary: Add an FDSN network
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: "^[A-Za-z0-9]{1,2}$", description: "FDSN network code; XX is for tests" }
+                display_name: { type: string }
+                volcano_ids: { type: array, items: { type: string } }
+                classification: { $ref: "#/components/schemas/Classification" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Network" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/networks/{id}:
+    patch:
+      operationId: updateNetwork
+      x-permission: registry.networks.update
+      summary: Change a network's name or volcanoes
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name: { type: string }
+                volcano_ids: { type: array, items: { type: string } }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Network" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /v1/sites:
     post:
       operationId: createSite

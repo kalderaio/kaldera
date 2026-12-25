@@ -45,6 +45,10 @@ permissions:
   registry.acquisitions.get: { type: acquisition, relation: viewer, routes: ["GET /v1/network"] }
   registry.links.get: { type: link, relation: viewer, routes: ["GET /v1/network"] }
   registry.datasets.get: { type: dataset, relation: viewer, routes: ["GET /v1/network"] }
+  registry.volcanoes.create: { type: platform, relation: operator, routes: ["POST /v1/volcanoes"] }
+  registry.volcanoes.update: { type: volcano, relation: operator, routes: ["PATCH /v1/volcanoes/{id}"] }
+  registry.networks.create: { type: platform, relation: operator, routes: ["POST /v1/networks"] }
+  registry.networks.update: { type: platform, relation: operator, routes: ["PATCH /v1/networks/{id}"] }
   registry.sites.create: { type: "*", relation: operator, routes: ["POST /v1/sites", "PATCH /v1/sites/{id}"] }
   registry.sites.update: { type: site, relation: operator, routes: ["PATCH /v1/sites/{id}", "POST /v1/sites/{id}/retire", "POST /v1/sites/{id}/restore"] }
   registry.sites.delete: { type: site, relation: operator, delegable: false, routes: ["DELETE /v1/sites/{id}"] }

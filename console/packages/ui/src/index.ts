@@ -30,6 +30,7 @@ export { decimateMinMax, pointBudget, summarise, toAligned } from "./charts/time
 export { uiMessages } from "./messages";
 export { FloorPlan, type PlanAsset, type PlanRoom } from "./diagram/FloorPlan";
 export { GeoMap, type MapKind, type MapLink, type MapOverlay, type MapPoint, type MapStatus } from "./map/GeoMap";
+export { PointPicker } from "./map/PointPicker";
 export { fitProjection, metresPerPixel, type Box, type LonLat } from "./map/projection";
 export { placeLabels } from "./map/layout";
 export { contrastRatio, readTokens } from "./contrast";

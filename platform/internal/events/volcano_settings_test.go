@@ -9,16 +9,17 @@ import (
 )
 
 func TestSeedFilesValidate(t *testing.T) {
-	for _, path := range []string{"../../../deploy/local/config/events.json", "../../../deploy/k8s/base/events/events.json"} {
+	// A new installation starts without volcanoes: the console's setup adds the first.
+	for path, seeded := range map[string]bool{"../../../deploy/local/config/events.json": true, "../../../deploy/k8s/base/events/events.json": false} {
 		s, err := NewSettings(context.Background(), settingsdoc.New(&settingsdoc.File{}), settingsdoc.New(&settingsdoc.File{}))
 		if err != nil {
 			t.Fatal(err)
 		}
-		if ok, err := s.Seed(context.Background(), path); err != nil || !ok {
+		if ok, err := s.Seed(context.Background(), path); err != nil || ok != seeded {
 			t.Fatalf("%s: %v %v", path, ok, err)
 		}
-		if len(s.Config().Volcanoes) == 0 {
-			t.Fatalf("%s: no volcanoes", path)
+		if n := len(s.Config().Volcanoes); (n > 0) != seeded {
+			t.Fatalf("%s: %d volcanoes", path, n)
 		}
 	}
 }

@@ -54,6 +54,10 @@ func (a *API) Routes() []Route {
 	const read = "registry.network.read"
 	return append([]Route{
 		{Method: "GET", Path: "/v1/network", Permission: read, Handler: a.read(a.getNetwork)},
+		{Method: "POST", Path: "/v1/volcanoes", Permission: "registry.volcanoes.create", Handler: a.write(a.createVolcano)},
+		{Method: "PATCH", Path: "/v1/volcanoes/{id}", Permission: "registry.volcanoes.update", Handler: a.write(a.updateVolcano)},
+		{Method: "POST", Path: "/v1/networks", Permission: "registry.networks.create", Handler: a.write(a.createNetwork)},
+		{Method: "PATCH", Path: "/v1/networks/{id}", Permission: "registry.networks.update", Handler: a.write(a.updateNetwork)},
 		{Method: "POST", Path: "/v1/sites", Permission: "registry.sites.create", Handler: a.write(a.createSite)},
 		{Method: "PATCH", Path: "/v1/sites/{id}", Permission: "registry.sites.update", Handler: a.write(a.updateSite)},
 		{Method: "DELETE", Path: "/v1/sites/{id}", Permission: "registry.sites.delete", Handler: a.write(a.deleteSite)},

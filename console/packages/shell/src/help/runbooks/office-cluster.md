@@ -54,6 +54,8 @@ check that it worked before moving on.
    and are edited later on the Gateways page.
 3. Check: the console's Gateways page shows both gateways connected to Scream!, the coverage matrix full on both,
    and the health page healthy.
+4. Sign in as a platform owner and open Platform settings, First installation, for the observatory, the volcano and its
+   stations; the page also adds a gateway and maps its streams, instead of step 2's `PUT`. Check: all five steps done.
 
 ## Recovery notes
 

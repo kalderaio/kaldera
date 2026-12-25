@@ -189,6 +189,8 @@ export type GatewaySourceInput = {
 /** Sets one source of a gateway and its whole stream mapping; the gateway applies it without a restart. */
 export const putGatewaySource = (id: string, source: string, body: GatewaySourceInput) =>
   apiFetch(`${REG}/v1/gateways/${encodeURIComponent(id)}/sources/${encodeURIComponent(source)}`, z.unknown(), json("PUT", body));
+export const deleteGatewaySource = (id: string, source: string) =>
+  apiFetch(`${REG}/v1/gateways/${encodeURIComponent(id)}/sources/${encodeURIComponent(source)}`, z.unknown(), { method: "DELETE" });
 /** putGatewaySource as a mutation: the topology and the gateway reports are refreshed after it. */
 export function usePutGatewaySource() {
   const qc = useQueryClient();
@@ -208,3 +210,52 @@ export const updateAcquisition = (id: string, patch: Partial<AcquisitionInput> &
 /** Deletes a planned or legacy acquisition recorded by mistake (admin); any other is retired instead. */
 export const deleteAcquisition = (id: string, reason: string) =>
   apiFetch(`${REG}/v1/acquisitions/${encodeURIComponent(id)}`, z.unknown(), json("DELETE", { reason }));
+
+const REGISTRY_VIEWS = [["network"], ["changes"], ["registry"], ["fdsnws"], ["device", "gateways"]];
+/** Runs several registry writes as one action, then refreshes every view of the registry, also after a failure part-way. */
+export function useRegistrySteps<TInput, TOutput>(fn: (input: TInput) => Promise<TOutput>) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSettled: () => Promise.all(REGISTRY_VIEWS.map((queryKey) => qc.invalidateQueries({ queryKey }))) });
+}
+
+export type VolcanoInput = { id?: string; display_name: string; lon: number; lat: number; elevation_m: number; gvp_number?: string; country?: string; type?: string };
+export const createVolcano = (input: VolcanoInput) => apiFetch(`${REG}/v1/volcanoes`, z.object({ id: z.string() }), json("POST", input));
+export const updateVolcano = (id: string, patch: Partial<Omit<VolcanoInput, "id">>) => apiFetch(`${REG}/v1/volcanoes/${encodeURIComponent(id)}`, z.unknown(), json("PATCH", patch));
+
+export const createNetwork = (input: { code: string; display_name: string; volcano_ids: string[] }) => apiFetch(`${REG}/v1/networks`, z.unknown(), json("POST", input));
+export const updateNetwork = (id: string, patch: { display_name?: string; volcano_ids?: string[] }) => apiFetch(`${REG}/v1/networks/${encodeURIComponent(id)}`, z.unknown(), json("PATCH", patch));
+
+export const createGateway = (input: { id: string; display_name: string }) => apiFetch(`${REG}/v1/gateways`, z.unknown(), json("POST", { ...input, sources: [] }));
+
+export type InventoryStream = {
+  sid: string;
+  kind: "waveform" | "scalar";
+  location: string;
+  channel: string;
+  sample_rate: number;
+  azimuth_deg: number;
+  dip_deg: number;
+  depth_m: number;
+  gain?: number;
+  gain_frequency?: number;
+  gain_unit?: string;
+  sensor?: string;
+  start?: string;
+};
+export type InventoryStation = { code: string; name: string; latitude: number; longitude: number; elevation_m: number; start?: string; restricted: boolean; streams: InventoryStream[] };
+
+// Loose: what this page does not know about a network must survive the write.
+const rawInventory = z.object({
+  networks: z.array(z.object({ code: z.string(), stations: z.array(z.object({ code: z.string(), home_region: z.string().optional() }).loose()).nullish() }).loose()).nullish(),
+  versions: z.array(z.object({ code: z.string(), version: z.number() })).nullish(),
+});
+
+/** Adds a station to its network's stream inventory, making the network's document when there is none. */
+export async function addInventoryStation(network: string, station: InventoryStation, note: string): Promise<void> {
+  const inv = await apiFetch(`${REG}/v1/inventory`, rawInventory);
+  const net = inv.networks?.find((n) => n.code === network);
+  const own = (net?.stations ?? []).filter((s) => !s.home_region);
+  if (own.some((s) => s.code === station.code)) return;
+  const version = inv.versions?.find((v) => v.code === network)?.version ?? 0;
+  await apiFetch(`${REG}/v1/inventory/networks/${encodeURIComponent(network)}`, z.unknown(), json("PUT", { version, doc: { ...net, code: network, stations: [...own, station] }, note }));
+}

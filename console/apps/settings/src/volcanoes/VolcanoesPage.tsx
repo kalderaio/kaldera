@@ -5,10 +5,12 @@ import { useLocation } from "react-router";
 import clsx from "clsx";
 import { Braces, Plus } from "lucide-react";
 import { formatNumber, useNotify, useT } from "@openkaldera/app-sdk";
-import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
+import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, usePlatformSettings, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
 import { Button, Container, Dialog, EmptyState, ErrorState, Field, GeoMap, Input, Loading, MultiSelect, PageHeader, Select, Textarea, Toggle, type MapPoint } from "@openkaldera/ui";
-import { logBands, NEW_VOLCANO, SETTINGS_BASE, useFdsnStations, type Band, type Layer, type VolcanoDoc, type WoodAnderson } from "../api/volcanoSettings";
+import { logBands, SETTINGS_BASE, useFdsnStations, type Band, type Layer, type VolcanoDoc, type WoodAnderson } from "../api/volcanoSettings";
+import { useNetwork } from "@openkaldera/registry";
 import { settingsMessages } from "../messages";
+import { VolcanoForm } from "../setup/VolcanoStep";
 import { SearchVolume } from "./SearchVolume";
 import { AlertRulesCard, rulesInvalid } from "./AlertRulesCard";
 import { SimilarityCard, similarityInvalid } from "./SimilarityCard";
@@ -19,7 +21,6 @@ import { PicksCard, picksInvalid } from "./PicksCard";
 import { BandAxis, VelocityProfile } from "./visuals";
 
 const UPDATE = "events.settings.update";
-const ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 /** One channel code, or up to four in order of preference (HHZ,EHZ). */
 const CHANNELS_RE = /^[A-Z0-9]{3}(,[A-Z0-9]{3}){0,3}$/;
 const NEAR_KM = 60;
@@ -98,51 +99,41 @@ export function VolcanoesPage() {
   );
 }
 
+/** A new volcano, or one the registry has and these settings do not. */
 function AddVolcano({ existing, onClose, onAdded }: { existing: string[]; onClose: () => void; onAdded: (id: string) => void }) {
   const t = useT(settingsMessages);
   const notify = useNotify();
-  const save = useSaveSettingsDoc(SETTINGS_BASE);
+  const network = useNetwork();
+  const platform = usePlatformSettings();
+  const perms = usePlatformPermissions(["registry.volcanoes.create"]);
+  const known = (network.data?.volcanoes ?? []).filter((v) => !existing.includes(v.id));
   const [id, setId] = useState("");
-  const [name, setName] = useState("");
-  const [tz, setTz] = useState("UTC");
-  const bad = !ID_RE.test(id) ? t("volcanoIdInvalid") : existing.includes(id) ? t("volcanoIdTaken") : null;
-  const submit = () =>
-    save.mutate(
-      { scope: id, version: 0, doc: { ...NEW_VOLCANO, display_name: name || id, timezone: tz }, note: t("addVolcano") },
-      {
-        onSuccess: () => {
-          notify({ type: "success", header: t("volcanoSaved", { name: name || id, version: 1 }) });
-          onAdded(id);
-          onClose();
-        },
-        onError: (e) => notify({ type: "error", header: t("volcanoSaveFailed"), content: e.message }),
-      },
-    );
+  const volcano = known.find((v) => v.id === id) ?? null;
   return (
-    <Dialog
-      open
-      title={t("addVolcano")}
-      onClose={onClose}
-      footer={
-        <>
-          <Button onClick={onClose}>{t("cancel")}</Button>
-          <Button variant="primary" onClick={submit} disabled={!!bad} disabledReason={bad ?? undefined} loading={save.isPending}>
-            {t("addVolcano")}
-          </Button>
-        </>
-      }
-    >
-      <div className="grid gap-3">
-        <Field label={t("volcanoId")} hint={t("volcanoIdHint")} error={id && bad ? bad : null}>
-          <Input value={id} onChange={(e) => setId(e.target.value.trim())} invalid={!!id && !!bad} />
-        </Field>
-        <Field label={t("displayName")}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} />
-        </Field>
-        <Field label={t("timeZoneOf")} hint={t("volcanoTimeZoneHint")}>
-          <Input value={tz} onChange={(e) => setTz(e.target.value.trim())} />
-        </Field>
-      </div>
+    <Dialog open size="xl" title={t("addVolcano")} onClose={onClose}>
+      {network.isPending || platform.isPending || perms.pending ? (
+        <Loading label={t("loading")} />
+      ) : !perms.can("registry.volcanoes.create") ? (
+        <EmptyState title={t("setupNotAllowed")} description={perms.reason("registry.volcanoes.create") ?? ""} />
+      ) : (
+        <div className="flex flex-col gap-4">
+          {known.length > 0 && (
+            <Field label={t("setupVolcanoWhich")}>
+              <Select value={id} onChange={(e) => setId(e.target.value)} options={[{ value: "", label: t("setupVolcanoNew") }, ...known.map((v) => ({ value: v.id, label: v.display_name }))]} />
+            </Field>
+          )}
+          <VolcanoForm
+            key={id}
+            existing={{ volcano, entry: undefined, doc: undefined }}
+            zone={platform.data?.settings.defaults.time_zone}
+            onDone={(added) => {
+              notify({ type: "success", header: t("volcanoSaved", { name: volcano?.display_name ?? added, version: 1 }) });
+              onAdded(added);
+              onClose();
+            }}
+          />
+        </div>
+      )}
     </Dialog>
   );
 }

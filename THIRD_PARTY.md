@@ -28,6 +28,12 @@ under `/usr/share/licenses/<name>` or `/opt/<name>`.
 | JupyterHub | BSD-3-Clause | notebooks | |
 | hatanaka | MIT | deformation | |
 
+## Data included in the console
+
+| Data | Licence | Used by |
+|---|---|---|
+| Natural Earth 1:50m land, simplified (`console/packages/ui/src/map/land.ts`) | public domain | the map on the setup page |
+
 Go modules (`go.mod`, `go.work`), npm packages (`console/package-lock.json`) and Rust crates (`Cargo.lock`) carry
 their own licences. Generate the complete list for a release with a licence scanner over those lock files, for
 example `go-licenses report ./...` and `npx license-checker --production`.

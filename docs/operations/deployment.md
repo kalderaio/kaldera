@@ -51,7 +51,7 @@ the bare-metal profile; on OpenStack, steps 1 to 3 are replaced by [OpenStack](#
    `kubectl apply -f deploy/gitops/apps/project.yaml -f deploy/gitops/root.yaml`.
 4. ArgoCD applies the rest in waves (below). Between waves, initialise and unseal OpenBao and fill its KV paths:
    `deploy/secrets/external-secrets.yaml` lists every key.
-5. Replace the placeholders in `deploy/k8s/overlays/office/config/` (stream inventory, registry seed), the LAN range in `lan-policies.yaml`, the gateway addresses in `gateways.yaml`, the hosts in
+5. Replace the placeholders: the LAN range in `lan-policies.yaml`, the gateway addresses in `gateways.yaml`, the hosts in
    `ingress.yaml`, and the addresses the office gives to SeedLink and the live video relay.
 6. Import a platform release into Harbor and point the overlay at it ([Releases](releases.md)).
 7. Install the gateways on the two machines next to the Scream! servers: the binary in
@@ -76,6 +76,31 @@ Things the waves cannot do for themselves. Tick them off in this order:
   store it at the OpenBao path its service doc names, and grant its roles in the same app. For example, the twin
   (`platform/twin-service-token`) needs viewer and precise-location reader of the platform and viewer of its
   catalogue ([twin.md](../analysis/twin.md)).
+- [ ] **The first volcano** (once the console opens). A new installation holds no volcano, network or station. Sign in
+  as a platform owner and follow [First installation](#first-installation).
+
+### First installation
+
+The console's home page invites a platform owner to set up an installation that has no volcano. The page stays in
+Platform settings, First installation. Its five steps are:
+
+1. **Observatory**: its name, language and time zone.
+2. **Volcano**: its name and summit, placed on a map or typed. This writes both the registry's volcano and the events
+   service's settings for it.
+3. **Stations**: codes, position and channels. This writes the network and station to the registry, and the channels
+   to the stream inventory together with the stream RSAM writes. Import a StationXML or SeisComP file on the Stations
+   app's Stream inventory page instead when you have full instrument responses.
+4. **Where the data comes from**: the SeedLink or Scream! server, and the [gateway](../edge/gateway.md) that reads it.
+   The page gives the gateway's file and makes its token, then follows the connection from the data server to the
+   platform and says which hop fails and what to check.
+5. **Data on screen**: the waveform, then RSAM and the earthquake detector. The detector compares stations, so leave it
+   off until three stations send data.
+
+Nothing about the setup itself is stored: each step is done when what it makes exists, so it can be left, continued
+on another computer, or partly done by import. If a step fails half-way, correct it and save again.
+
+On the office cluster a gateway whose id starts with `gw-` signs in with its device certificate only
+(`AUTH_CERT_ONLY_DEVICES`), through the services' certificate listeners; any other id uses a token.
 
 ### Sync waves
 
@@ -148,12 +173,12 @@ against the installed CRDs, and size brokers and storage from the capacity plan 
 ## Site data
 
 The office overlay's `config/` files become ConfigMaps, with a content hash in their names so a change rolls the pods
-that use them. They are site data, not code: replace the placeholders before the first deployment.
+that use them. They are site data, not code. An installation can start with them as they are, empty, and be filled in the console.
 
 | File | ConfigMap | Used by | How to produce it |
 |---|---|---|---|
 | `inventory.json` | `stream-inventory` | registry, on its first start only | The stream inventory's seed. Afterwards the registry's copy is authoritative: import a SeisComP inventory or StationXML on the Stations app's Stream inventory page (or `inventory import -format seiscomp -in <file> -apply`), and keep a snapshot with `inventory export`. Ingest, fdsnws, dataapi, QC and health follow the registry's inventory within 30 s; ingest refuses waveform uploads while it is empty. |
-| `network.json` | `registry-seed` | registry, on its first start only | The observatory's places (Sites with roles, [platform-model.md](../architecture/platform-model.md)). The file here is a copy of the development seed; replace it. |
+| `network.json` | `registry-seed` | registry, on its first start only | The observatory's places (Sites with roles, [platform-model.md](../architecture/platform-model.md)). The file here holds only an organization and one unit: volcanoes, networks and stations are added in the console ([First installation](#first-installation)). Change it to start from a prepared network. |
 | `health.json` | `health-config` | health, on its first start only | The health rules' seed (layer owners, staleness, Kafka lag limits, derived-product freshness). Afterwards the rules are settings in health's database, changed in the console without a restart. |
 
 Telemetry stations have no file. Ingest, dataapi and device read them from the registry (`STATIONS_REGISTRY_URL`) every
@@ -170,7 +195,7 @@ source's stations, selectors and begin time, the canary stream and the links it
 probes. The device service serves it to the gateway as its desired state (`GET /v1/gateways/{id}/desired-state`) and
 the gateway applies a change within 10 s, without a restart; blocks it kept from streams that were unmapped are
 delivered then. The first mapping comes from `screamcap map` (or `inventory scream-map`), whose output is the body of
-the registry's `PUT /v1/gateways/{id}/sources/{source}`; the gateway itself is added to the registry seed or with
+the registry's `PUT /v1/gateways/{id}/sources/{source}`; the gateway itself is added on the First installation page, in the registry seed or with
 `POST /v1/gateways`.
 
 Station coordinates are classified (`restricted`). These ConfigMaps are readable by anyone with read access to the

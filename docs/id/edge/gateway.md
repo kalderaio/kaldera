@@ -1,4 +1,4 @@
-<!-- Translated from ../../edge/gateway.md version 4cbca414e608 -->
+<!-- Translated from ../../edge/gateway.md version d28ab2aeb5d6 -->
 
 # Gateway akuisisi
 
@@ -69,7 +69,8 @@ Selebihnya disimpan di registri. Setiap hal sampai ke gateway melalui keadaan ya
 - probe tautan;
 - untuk sumber SeedLink, permintaannya.
 
-Anda mengubahnya di halaman Gateway di konsol (tab Pemetaan) atau dengan `PUT /v1/gateways/{id}/sources/{source}`:
+Halaman [Pemasangan pertama](../operations/deployment.md#pemasangan-pertama) di konsol menambahkan gateway pertama dan
+menulis berkasnya. Setelah itu Anda mengubah pemetaannya di halaman Gateway (tab Pemetaan) atau dengan `PUT /v1/gateways/{id}/sources/{source}`:
 
 ```json
 {

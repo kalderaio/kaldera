@@ -994,6 +994,7 @@ const PAGES = [
   "/access/profile",
   // end mfa
   "/settings",
+  "/settings/setup",
   "/settings/general",
   "/settings/event-types",
   "/settings/volcanoes",

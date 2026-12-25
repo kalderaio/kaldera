@@ -7,7 +7,7 @@ import { settingsMessages } from "../../messages";
 import { SettingsSection } from "./SettingsSection";
 
 /** IANA zones the browser knows, with the current choice kept even if it does not. */
-function zones(current: string): string[] {
+export function zones(current: string): string[] {
   let all: string[] = [];
   try {
     all = Intl.supportedValuesOf("timeZone");
