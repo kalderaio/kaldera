@@ -107,6 +107,7 @@ export const en = {
   actions: "Actions",
   versionLine: "Version {version}, by {who}, {when}",
   newVolcanoLine: "New volcano: not saved yet",
+  tabProcessing: "Processing and alarm",
   arraysTitle: "Arrays",
   addArray: "Add array",
   removeArray: "Remove array",

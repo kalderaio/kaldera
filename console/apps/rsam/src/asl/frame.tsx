@@ -36,7 +36,7 @@ export function AslPage({ title, description, actions, children }: { title: stri
       description={t("offBody", { volcano: volcano.display_name })}
       headingLevel={2}
       action={
-        <Link to="/settings/volcanoes" className="text-link hover:underline">
+        <Link to="/settings/volcanoes?section=tremor" className="text-link hover:underline">
           {t("openSettings")}
         </Link>
       }

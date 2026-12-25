@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { formatDateTime } from "@openkaldera/app-sdk";
-import { Card, CardHeader, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, Input, Loading, SegmentedControl, Select } from "@openkaldera/ui";
+import { Card, CardHeader, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, Input, Loading, Pager, SegmentedControl, Select, usePaged } from "@openkaldera/ui";
 import { useChanges, useGraph, useSnapshot } from "../api/client";
 import { CHANGE_KINDS, CHANGE_SOURCES, type ChangeKind, type ChangeSource } from "../api/schemas";
 import { diffConditions } from "../model/asof";
@@ -44,6 +44,7 @@ export function ChangesPage() {
   const nameOf = (id: string) => nodeLabel(t, byId.get(id), id);
   const list = changes.data ?? [];
   const shown = list.filter((c) => (source === "all" || c.source === source) && (kind === "all" || c.kind === kind) && (!q || `${nameOf(c.node_id)} ${changeText(t, c, nameOf)} ${c.actor}`.toLowerCase().includes(q.toLowerCase())));
+  const paged = usePaged(shown, `${from} ${to} ${source} ${kind} ${q}`);
   const diff = a.data && b.data ? diffConditions(a.data.nodes, b.data.nodes).filter((d) => byId.has(d.id)) : [];
   const spanDays = Math.max(1, Math.ceil((Date.parse(to) - Date.parse(from)) / DAY));
 
@@ -117,7 +118,8 @@ export function ChangesPage() {
                 </>
               }
             />
-            {changes.isError ? <ErrorState error={changes.error} onRetry={() => changes.refetch()} /> : <ChangeList graph={graph.data} changes={shown.slice(0, 300)} loading={changes.isPending} />}
+            {changes.isError ? <ErrorState error={changes.error} onRetry={() => changes.refetch()} /> : <ChangeList graph={graph.data} changes={paged.rows} loading={changes.isPending} />}
+            {shown.length > 0 && <Pager {...paged.pager} noun={t("changesNoun")} />}
           </Card>
         </>
       )}

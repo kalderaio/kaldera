@@ -977,6 +977,8 @@ const PAGES = [
   "/assistant/c/cv-overnight",
   "/assistant/usage",
   "/assistant/settings",
+  "/assistant/settings?tab=data",
+  "/assistant/settings?tab=limits",
   "/services",
   "/services/versions",
   "/apps",
@@ -992,6 +994,8 @@ const PAGES = [
   "/access/apps",
   "/access/audit",
   "/access/remote",
+  "/access/remote?tab=grants",
+  "/access/remote?tab=who",
   "/access/groups",
   "/access/groups/g-interns",
   "/access/users/intern%40kaldera.local",
@@ -1003,12 +1007,26 @@ const PAGES = [
   "/settings/general",
   "/settings/event-types",
   "/settings/volcanoes",
+  "/settings/volcanoes?section=velocity",
+  "/settings/volcanoes?section=detection",
+  "/settings/volcanoes?section=picks",
+  "/settings/volcanoes?section=magnitude",
+  "/settings/volcanoes?section=repeating",
+  "/settings/volcanoes?section=moment",
+  "/settings/volcanoes?section=spectra",
+  "/settings/volcanoes?section=tremor",
+  "/settings/volcanoes?section=noise",
+  "/settings/volcanoes?section=alerts",
   "/settings/alert-routing",
+  "/settings/alert-routing?tab=channels",
+  "/settings/alert-routing?tab=messages",
   "/hello-world",
   "/hello-world/about",
   "/stream-health",
   "/stream-health/rules",
   "/stream-health/qc-tuning",
+  "/stream-health/qc-tuning?tab=soh",
+  "/stream-health/qc-tuning?tab=noise",
   "/stream-health?sid=FDSN:XX_ST01_00_H_H_Z",
   "/gateways",
   "/gateways/gw-dev-b",
@@ -1206,6 +1224,7 @@ const PAGES = [
   "/infrasound",
   "/infrasound?volcano=vol1&array=IS-A",
   "/infrasound/settings",
+  "/infrasound/settings?tab=processing",
   "/cameras/dome",
   `/cameras/dome?sid=${encodeURIComponent("FDSN:XX_ST01_CT_Y_I_T")}`,
   // end infrasound
@@ -1250,6 +1269,8 @@ const PAGES = [
   "/aviation/notices/vona-s16/print",
   "/aviation/observations",
   "/aviation/settings",
+  "/aviation/settings?tab=delivery",
+  "/aviation/settings?tab=recipients",
   // end aviation
   // eruption
   "/eruption",
@@ -1290,6 +1311,8 @@ const PAGES = [
   "/cameras/health",
   "/cameras/recordings",
   "/cameras/retention",
+  "/cameras/retention?tab=triggers",
+  "/cameras/retention?tab=actions",
   "/cameras/camera/FDSN%3AXX_ST01_CM_Y_I_V",
   // end cameras
   // developer
@@ -1450,12 +1473,19 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
     expect(r.violations).toEqual([]);
   }, 120_000);
 
-  it("/access/remote with a key error and the revoke confirmation open has no axe violations", async () => {
+  it("/access/remote with a key error has no axe violations", async () => {
     const r = await check("/access/remote", async () => {
       fireEvent.change(await screen.findByRole("textbox", { name: /^(Public key|Kunci publik)/ }), { target: { value: "ssh-rsa AAAAB3NzaC1yc2E me" } });
       fireEvent.click(screen.getByRole("button", { name: /^(Request certificate|Minta sertifikat)$/ }));
       await screen.findByText(/Ed25519 keys are accepted|kunci Ed25519 yang diterima/);
-      fireEvent.click(screen.getAllByRole("button", { name: /^(Revoke the grant for|Cabut akses untuk) admin@/ })[0]!);
+    });
+    expect(r.crashed).toBeNull();
+    expect(r.violations).toEqual([]);
+  }, 120_000);
+
+  it("/access/remote with the revoke confirmation open has no axe violations", async () => {
+    const r = await check("/access/remote?tab=grants", async () => {
+      fireEvent.click((await screen.findAllByRole("button", { name: /^(Revoke the grant for|Cabut akses untuk) admin@/ }))[0]!);
       await screen.findByRole("alertdialog");
     });
     expect(r.crashed).toBeNull();

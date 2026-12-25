@@ -4,6 +4,7 @@ export * from "./primitives";
 export * from "./layout";
 export * from "./workspace";
 export { AboutButton, type PageAbout } from "./about";
+export { SectionNav, type SectionItem, type SectionMark } from "./SectionNav";
 export { GuideButton, type Guide, type GuideTopic } from "./guide";
 export * from "./table";
 export { Pager, PAGE_SIZES, usePaged } from "./Pager";

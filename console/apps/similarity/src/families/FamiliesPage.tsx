@@ -20,7 +20,7 @@ export function FamiliesPage() {
   const body = (() => {
     if (sum.error || fams.error) return <ErrorState error={sum.error ?? fams.error} onRetry={() => { void sum.refetch(); void fams.refetch(); }} />;
     if (!sum.data || !fams.data || !volcano) return <Loading label={t("loading")} />;
-    if (!sum.data.enabled) return <EmptyState title={t("offTitle")} description={t("offBody", { volcano: volcano.display_name })} headingLevel={2} action={<Link to="/settings/volcanoes" className="text-link hover:underline">{t("openSettings")}</Link>} />;
+    if (!sum.data.enabled) return <EmptyState title={t("offTitle")} description={t("offBody", { volcano: volcano.display_name })} headingLevel={2} action={<Link to="/settings/volcanoes?section=repeating" className="text-link hover:underline">{t("openSettings")}</Link>} />;
     const f = fams.data;
     return (
       <div className="flex flex-col gap-[var(--d-gap)]">

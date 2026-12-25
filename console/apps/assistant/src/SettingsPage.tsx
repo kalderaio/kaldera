@@ -1,13 +1,17 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
 import { formatDateTime, useNotify, useT } from "@openkaldera/app-sdk";
 import { SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
-import { Badge, Checkbox, Container, ErrorState, Field, Input, Loading, PageHeader, Select, Toggle } from "@openkaldera/ui";
+import { Badge, Checkbox, Container, ErrorState, Field, Input, Loading, PageHeader, Select, tabId, Tabs, Toggle } from "@openkaldera/ui";
 import { SETTINGS_BASE, useStatus } from "./api";
 import type { Settings } from "./contract_gen";
 import { assistantMessages } from "./messages";
 
 const UPDATE = "assistant.settings.update";
 const SCOPE = "default";
+const TABS = ["model", "data", "limits"] as const;
+type Tab = (typeof TABS)[number];
+const TAB_LABEL = { model: "tabModel", data: "tabData", limits: "limitsTitle" } as const;
 type Key = keyof typeof assistantMessages.en;
 
 /** The leaves that differ between two documents, for the save bar. */
@@ -92,6 +96,9 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
   const saved = useMemo(() => structuredClone((entry.doc ?? {}) as Settings), [entry]);
   const [d, setD] = useState<Settings>(saved);
   const save = useSaveSettingsDoc(SETTINGS_BASE);
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = TABS.find((x) => x === params.get("tab")) ?? "model";
+  const setTab = (x: Tab) => setParams((p) => { p.set("tab", x); return p; }, { replace: true });
   const off = !can;
   const changes = countChanges(saved, d);
   const set = <S extends keyof Settings>(section: S, key: string, value: unknown) => setD((x) => setField(x, section, key, value));
@@ -132,6 +139,10 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
         )}
       </div>
 
+      <Tabs label={t("settingsTitle")} panelId="assistant-settings" value={tab} onChange={setTab} tabs={TABS.map((id) => ({ id, label: t(TAB_LABEL[id]) }))} />
+      <div role="tabpanel" id="assistant-settings" aria-labelledby={tabId("assistant-settings", tab)} className="flex flex-col gap-4">
+        {tab === "model" && (
+          <>
       {section(
         t("providerTitle"),
         t("providerHint"),
@@ -164,7 +175,6 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           <p className="text-xs text-fg-muted sm:col-span-2">{t("providerKey")}</p>
         </div>,
       )}
-
       {section(
         t("modelsTitle"),
         t("modelsHint"),
@@ -186,7 +196,6 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           ))}
         </div>,
       )}
-
       {section(
         t("pricesTitle"),
         t("pricesHint"),
@@ -225,7 +234,10 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           </div>
         ),
       )}
-
+          </>
+        )}
+        {tab === "data" && (
+          <>
       {section(
         t("egressTitle"),
         t("egressHint"),
@@ -242,17 +254,6 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           </Field>
         </div>,
       )}
-
-      {section(
-        t("limitsTitle"),
-        t("limitsHint"),
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {LIMITS.map((f) => (
-            <NumField key={f.key} label={tr(`limit_${f.key}`)} value={d.limits?.[f.key]} placeholder={f.def || t("noLimit")} step={f.step} min={0} disabled={off} onChange={(v) => set("limits", f.key, v)} />
-          ))}
-        </div>,
-      )}
-
       {section(
         t("retentionTitle"),
         t("retentionHint"),
@@ -261,7 +262,6 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           <NumField label={t("retentionUsage")} hint={t("zeroForever")} value={d.retention?.usage_days} placeholder="0" min={0} disabled={off} onChange={(v) => set("retention", "usage_days", v)} />
         </div>,
       )}
-
       {section(
         t("languagesTitle"),
         t("languagesHint"),
@@ -281,6 +281,22 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           })}
         </div>,
       )}
+          </>
+        )}
+        {tab === "limits" && (
+          <>
+      {section(
+        t("limitsTitle"),
+        t("limitsHint"),
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {LIMITS.map((f) => (
+            <NumField key={f.key} label={tr(`limit_${f.key}`)} value={d.limits?.[f.key]} placeholder={f.def || t("noLimit")} step={f.step} min={0} disabled={off} onChange={(v) => set("limits", f.key, v)} />
+          ))}
+        </div>,
+      )}
+          </>
+        )}
+      </div>
 
       <SettingsSaveBar changes={changes} saving={save.isPending} can={can} reason={reason} onSave={onSave} onReset={() => setD(saved)} />
     </div>

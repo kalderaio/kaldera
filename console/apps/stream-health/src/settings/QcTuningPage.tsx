@@ -1,7 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { clsx } from "clsx";
+import { useSearchParams } from "react-router";
 import { useNotify, useT } from "@openkaldera/app-sdk";
 import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useQc, useSaveSettingsDoc, useSettingsDocs, type QcReport, type SettingsEntry } from "@openkaldera/sdk";
-import { Container, ErrorState, Field, Input, Loading, PageHeader, Textarea } from "@openkaldera/ui";
+import { Container, ErrorState, Field, Input, Loading, PageHeader, tabId, Tabs, Textarea } from "@openkaldera/ui";
 import { streamHealthMessages } from "../messages";
 import { BandEditor, bandProblems, NoiseBackfill, type Band } from "./NoiseTuning";
 import { countChanges, parseDuration } from "./rules";
@@ -9,6 +11,11 @@ import { countChanges, parseDuration } from "./rules";
 const BASE = "/api/qc/v1/settings";
 const SCOPE = "default";
 const UPDATE = "qc.settings.update";
+const TABS = ["waveforms", "soh", "noise"] as const;
+type Tab = (typeof TABS)[number];
+const TAB_LABEL = { waveforms: "qcTabWaveforms", soh: "qcSohTitle", noise: "qcTabNoise" } as const;
+/** The tab that holds a field; the waiting times sit with the waveforms. */
+const tabOf = (field: string): Tab => (field.startsWith("noise.") ? "noise" : field === "soh.temperature" ? "soh" : "waveforms");
 
 type Gps = {
   locked_re?: string;
@@ -113,6 +120,9 @@ function TuningEditor({ entry, report, can, reason }: { entry: SettingsEntry | u
   const notify = useNotify();
   const saved = useMemo(() => (entry?.doc ?? {}) as Tuning, [entry]);
   const [d, setD] = useState<Tuning>(saved);
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = TABS.find((x) => x === params.get("tab")) ?? "waveforms";
+  const setTab = (x: Tab) => setParams((p) => { p.set("tab", x); return p; }, { replace: true });
   const save = useSaveSettingsDoc(BASE);
   const defaults = (report?.tuning ?? {}) as Tuning;
   const eff: Tuning = {
@@ -158,25 +168,26 @@ function TuningEditor({ entry, report, can, reason }: { entry: SettingsEntry | u
           </span>
         )}
       </p>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <div className="min-w-0">
-          <Waveform {...ed} />
-        </div>
-        <div className="min-w-0">
-          <StateOfHealth {...ed} />
-        </div>
-        <div className="min-w-0 xl:col-span-2">
-          <Timing {...ed} />
-        </div>
-        <div className="min-w-0 xl:col-span-2">
-          <NoisePsd {...ed} />
-        </div>
-        <div className="min-w-0 xl:col-span-2">
-          <NoiseBackfill />
-        </div>
-        <div className="min-w-0 xl:col-span-2">
-          <Patterns {...ed} />
-        </div>
+      <Tabs label={t("qcTitle")} panelId="qc-tuning" value={tab} onChange={setTab} tabs={TABS.map((id) => ({ id, label: t(TAB_LABEL[id]), mark: invalid.some((k) => tabOf(k) === id) ? t("qcTabFix") : undefined }))} />
+      <div role="tabpanel" id="qc-tuning" aria-labelledby={tabId("qc-tuning", tab)} className={clsx("mt-5 grid grid-cols-1 items-start gap-6", tab !== "noise" && "xl:grid-cols-2")}>
+        {tab === "waveforms" && (
+          <>
+            <Waveform {...ed} />
+            <Timing {...ed} />
+          </>
+        )}
+        {tab === "soh" && (
+          <>
+            <StateOfHealth {...ed} />
+            <Patterns {...ed} />
+          </>
+        )}
+        {tab === "noise" && (
+          <>
+            <NoisePsd {...ed} />
+            <NoiseBackfill />
+          </>
+        )}
       </div>
       <SettingsSaveBar
         changes={changes}
@@ -607,7 +618,8 @@ function Patterns({ d, eff, set, disabled, report }: Edit) {
   };
   return (
     <Container title={t("qcPatternsTitle")} description={t("qcPatternsHint")}>
-      <div className="grid gap-x-6 gap-y-3 xl:grid-cols-2">
+      <div className="@container">
+        <div className="grid gap-x-6 gap-y-3 @3xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-3">
           {pat("gps", "locked_re", t("qcGpsLocked"))}
           {pat("gps", "unlocked_re", t("qcGpsUnlocked"), t("qcGpsUnlockedHint"))}
@@ -637,6 +649,7 @@ function Patterns({ d, eff, set, disabled, report }: Edit) {
           <Field label={t("qcSample")} hint={t("qcSampleHint")}>
             <Textarea rows={2} className="font-mono text-xs" value={sample} spellCheck={false} onChange={(e) => setSample(e.target.value)} />
           </Field>
+        </div>
         </div>
       </div>
     </Container>

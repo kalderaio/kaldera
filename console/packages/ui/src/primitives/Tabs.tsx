@@ -8,7 +8,7 @@ export function tabId(panelId: string, tab: string): string {
 
 /**
  * Underline tabs (WAI-ARIA tabs pattern): one tab stop, arrows move and select, Home/End jump. Pass panelId to
- * link the tabs to the panel they control.
+ * link the tabs to the panel they control. A tab's mark is a short word for a problem inside it.
  */
 export function Tabs<T extends string>({
   label,
@@ -18,7 +18,7 @@ export function Tabs<T extends string>({
   panelId,
 }: {
   label: string;
-  tabs: { id: T; label: string }[];
+  tabs: { id: T; label: string; mark?: string }[];
   value: T;
   onChange: (id: T) => void;
   panelId?: string;
@@ -57,6 +57,7 @@ export function Tabs<T extends string>({
           )}
         >
           {t.label}
+          {t.mark && <>{" "}<span className="text-xs text-bad">{t.mark}</span></>}
         </button>
       ))}
     </div>

@@ -444,6 +444,7 @@ export const en = {
   changesKind: "Kind",
   allSources: "All sources",
   allKinds: "All kinds",
+  changesNoun: "changes",
   changesNone: "No changes",
   changesNoneHint: "Nothing changed in this window.",
   changeCondition: "{from} → {to}",

@@ -2,10 +2,11 @@
  * volcanoes, rules and severities reach them, drawn as a flow from rules through routes to channels. */
 import { useMemo, useState, type ReactNode } from "react";
 import clsx from "clsx";
+import { useSearchParams } from "react-router";
 import { KeyRound, Plus, Send, Trash2 } from "lucide-react";
 import { formatNumber, useNotify, useT } from "@openkaldera/app-sdk";
 import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
-import { Button, Container, EmptyState, ErrorState, Field, Input, Loading, PageHeader, Select, Toggle } from "@openkaldera/ui";
+import { Button, Container, EmptyState, ErrorState, Field, Input, Loading, PageHeader, Select, tabId, Tabs, Toggle } from "@openkaldera/ui";
 import {
   CHANNEL_KINDS, channelProblems, EMPTY_ROUTING, NAME_RE, ROUTING_BASE, ROUTING_SCOPE, routeMatches, routingProblems, SEVERITIES, TRANSITIONS,
   useTestChannel, type Channel, type ChannelKind, type Route, type RoutingDoc,
@@ -17,6 +18,8 @@ import { KIND_ICON, SEVERITY_DOT } from "./icons";
 const READ = "events.routing.read";
 const UPDATE = "events.routing.update";
 const TEST = "events.alertRouting.test";
+const TABS = ["routes", "channels", "messages"] as const;
+type Tab = (typeof TABS)[number];
 
 
 type RuleRef = { volcano: string; volcanoName: string; id: string; name: string; severity: string };
@@ -91,6 +94,18 @@ function RoutingEditor({ entry, can, reason, canTest }: { entry: SettingsEntry |
         onError: (e) => notify({ type: "error", header: t("routingSaveFailed"), content: e.message }),
       },
     );
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = TABS.find((x) => x === params.get("tab")) ?? (Object.keys(saved.channels ?? {}).length ? "routes" : "channels");
+  const setTab = (x: Tab) => setParams((p) => { p.set("tab", x); return p; }, { replace: true });
+  const inMessages = problems.includes("console_url");
+  const inChannels = routingProblems({ channels }).length > 0;
+  const inRoutes = routingProblems({ channels, routes }).length > routingProblems({ channels }).length;
+  const fix = (bad: boolean) => (bad ? t("markFix") : undefined);
+  const tabs = [
+    { id: "routes" as const, label: t("routingRoutes"), mark: fix(inRoutes) },
+    { id: "channels" as const, label: t("routingChannels"), mark: fix(inChannels) },
+    { id: "messages" as const, label: t("routingMessages"), mark: fix(inMessages) },
+  ];
   const addChannel = () => {
     let i = Object.keys(channels).length + 1;
     while (channels[`channel-${i}`]) i++;
@@ -121,30 +136,10 @@ function RoutingEditor({ entry, can, reason, canTest }: { entry: SettingsEntry |
           <span>{t("routingNew")}</span>
         )}
       </div>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <Container title={t("routingChannels")} description={t("routingChannelsBody")} actions={<Button size="sm" onClick={addChannel} disabled={!can} disabledReason={can ? undefined : reason}><Plus aria-hidden className="size-4" />{t("addChannel")}</Button>}>
-            {Object.keys(channels).length === 0 ? (
-              <p className="text-sm text-fg-muted">{t("noChannels")}</p>
-            ) : (
-              <ul className="grid gap-3">
-                {Object.entries(channels).map(([name, c]) => (
-                  <ChannelCard
-                    key={name}
-                    name={name}
-                    c={c}
-                    others={Object.keys(channels).filter((n) => n !== name)}
-                    usedBy={routes.filter((r) => r.channels.includes(name)).map((r) => r.name)}
-                    disabled={!can}
-                    testable={canTest && !!entry && countChanges((saved.channels ?? {})[name], c) === 0}
-                    onChange={(v) => setChannels((all) => ({ ...all, [name]: v }))}
-                    onRename={(to) => renameChannel(name, to)}
-                    onRemove={() => setChannels((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== name)))}
-                  />
-                ))}
-              </ul>
-            )}
-          </Container>
+      <Tabs label={t("routingTitle")} panelId="alert-routing" value={tab} onChange={setTab} tabs={tabs} />
+      <div role="tabpanel" id="alert-routing" aria-labelledby={tabId("alert-routing", tab)} className="mt-5">
+        {tab === "routes" && (
+          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
           <Container title={t("routingRoutes")} description={t("routingRoutesBody")} actions={<Button size="sm" onClick={addRoute} disabled={!can || Object.keys(channels).length === 0} disabledReason={!can ? reason : t("addChannelFirst")}><Plus aria-hidden className="size-4" />{t("addRoute")}</Button>}>
             {routes.length === 0 ? (
               <p className="text-sm text-fg-muted">{t("noRoutes")}</p>
@@ -165,11 +160,36 @@ function RoutingEditor({ entry, can, reason, canTest }: { entry: SettingsEntry |
               </ul>
             )}
           </Container>
-        </div>
-        <div className="flex min-w-0 flex-col gap-6 xl:sticky xl:top-4">
           <Container title={t("routingFlow")} description={t("routingFlowBody")}>
             <Flow rules={rules} routes={routes} channels={channels} />
           </Container>
+          </div>
+        )}
+        {tab === "channels" && (
+          <Container title={t("routingChannels")} description={t("routingChannelsBody")} actions={<Button size="sm" onClick={addChannel} disabled={!can} disabledReason={can ? undefined : reason}><Plus aria-hidden className="size-4" />{t("addChannel")}</Button>}>
+            {Object.keys(channels).length === 0 ? (
+              <p className="text-sm text-fg-muted">{t("noChannels")}</p>
+            ) : (
+              <ul className="grid items-start gap-3 xl:grid-cols-2">
+                {Object.entries(channels).map(([name, c]) => (
+                  <ChannelCard
+                    key={name}
+                    name={name}
+                    c={c}
+                    others={Object.keys(channels).filter((n) => n !== name)}
+                    usedBy={routes.filter((r) => r.channels.includes(name)).map((r) => r.name)}
+                    disabled={!can}
+                    testable={canTest && !!entry && countChanges((saved.channels ?? {})[name], c) === 0}
+                    onChange={(v) => setChannels((all) => ({ ...all, [name]: v }))}
+                    onRename={(to) => renameChannel(name, to)}
+                    onRemove={() => setChannels((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== name)))}
+                  />
+                ))}
+              </ul>
+            )}
+          </Container>
+        )}
+        {tab === "messages" && (
           <Container title={t("routingMessages")}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t("routingLanguage")}>
@@ -180,7 +200,7 @@ function RoutingEditor({ entry, can, reason, canTest }: { entry: SettingsEntry |
               </Field>
             </div>
           </Container>
-        </div>
+        )}
       </div>
       <SettingsSaveBar
         changes={countChanges(saved, d)}

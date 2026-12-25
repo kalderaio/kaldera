@@ -231,7 +231,7 @@ export function AslCard({ d, set, disabled }: Props) {
 
 export const aslSettingsMessages = defineMessages("app.settings.asl", {
   en: {
-    title: "Seismic sources",
+    title: "Tremor sources",
     description: "Amplitude source location: each window's station amplitudes fitted over a grid around the summit, and reduced displacement per station from the distance to that source.",
     enabled: "Source location (ASL)",
     drEnabled: "Reduced displacement",
@@ -269,7 +269,7 @@ export const aslSettingsMessages = defineMessages("app.settings.asl", {
     drRule: "The alarm stands while the network median of reduced displacement stays above the threshold over the minutes set.",
   },
   id: {
-    title: "Sumber seismik",
+    title: "Sumber tremor",
     description: "Lokasi sumber amplitudo: amplitudo stasiun setiap jendela dicocokkan pada grid di sekitar puncak, dan perpindahan tereduksi per stasiun dari jarak ke sumber itu.",
     enabled: "Lokasi sumber (ASL)",
     drEnabled: "Perpindahan tereduksi",

@@ -347,9 +347,12 @@ describe("assistant pages", () => {
 
   it("edits the settings document and saves on top of the version read", async () => {
     mount(<SettingsPage />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Data and privacy" }));
     const days = await screen.findByRole("spinbutton", { name: "Conversations (days)" });
     fireEvent.change(days, { target: { value: "730" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Page images" }), { target: { value: "on_request" } });
+    fireEvent.click(screen.getByRole("tab", { name: "Limits" }));
+    expect(screen.queryByRole("combobox", { name: "Page images" })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "Save" }));
     await waitFor(() => expect(calls.find((c) => c.method === "PUT")).toBeTruthy());
     const put = calls.find((c) => c.method === "PUT")!;

@@ -146,11 +146,13 @@ ASL and similarity have no documents of their own. They read their block of the 
 The console's Settings app (`console/apps/settings`) has five pages: Overview, General, Event types, Volcanoes and
 Alert routing. General edits the IAM platform settings.
 
-**Settings → Volcanoes** edits the events volcano documents. It shows the stations on a map, the velocity model as a
-depth profile and the spectral bands on a frequency axis, with cards for alert rules, noise, similarity and ASL. It
-saves through `/api/events/v1/settings` with the version it loaded and keeps fields it does not edit. Each volcano
-shows its version, author and time, a history with rollback, and an advanced JSON editor. Export and import of all
-volcanoes are at the top. Editing needs `events.settings.update`; without it the page is read-only.
+**Settings → Volcanoes** edits the events volcano documents, one topic at a time: a list beside the page groups them
+under the volcano, earthquakes, continuous signals and alerts. `?section=` in the address opens a topic, such as `noise`
+or `repeating`. It shows the stations on a map, the velocity model as a depth profile and the spectral bands on a
+frequency axis. One save covers the changes in every topic. It saves through `/api/events/v1/settings` with the version
+it loaded and keeps fields it does not edit. Each volcano shows its version, author and time, a history with rollback,
+and an advanced JSON editor. Export and import of all volcanoes are at the top. Editing needs `events.settings.update`;
+without it the page is read-only.
 
 Other apps edit their own service's documents with the same shared panels from `@openkaldera/sdk`: Stream health
 (QC tuning and health rules), Deformation and Infrasound.

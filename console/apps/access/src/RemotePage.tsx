@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { KeyRound, ShieldOff, Timer } from "lucide-react";
 import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
 import {
@@ -37,6 +37,8 @@ import {
   StatTile,
   StatusBadge,
   Table,
+  tabId,
+  Tabs,
   Td,
   Textarea,
   Th,
@@ -50,6 +52,9 @@ import { checkPublicKey, DURATIONS, grantLanes, grantMinutes, grantState, keyNam
 import type { T } from "./shared";
 
 const WEEK = 7 * 86_400_000;
+const TABS = ["request", "grants", "who"] as const;
+type Tab = (typeof TABS)[number];
+const TAB_LABEL = { request: "raRequestTitle", grants: "raGrantsTitle", who: "raTabWho" } as const;
 type KeyProblem = Exclude<KeyCheck, "ok">;
 
 export function RemoteAccessPage() {
@@ -67,22 +72,31 @@ function RemoteAccess() {
   const t = useT(accessMessages);
   const targets = useRemoteTargets();
   const perms = usePlatformPermissions(["access.grants.list"]);
+  const [params, setParams] = useSearchParams();
   if (targets.isPending || perms.pending) return <Loading label={t("raTitle")} />;
   if (targets.isError) return <ErrorState error={targets.error} onRetry={() => targets.refetch()} />;
+  const none = targets.data.targets.length === 0;
+  const tabs = TABS.filter((x) => (x === "grants" ? perms.can("access.grants.list") : x === "who" ? !none : true));
+  const tab: Tab = tabs.find((x) => x === params.get("tab")) ?? "request";
+  const setTab = (x: Tab) => setParams((p) => { p.set("tab", x); return p; }, { replace: true });
   return (
-    <div className="flex flex-col gap-6">
-      {perms.can("access.grants.list") && <GrantsOverview targets={targets.data} />}
-      {targets.data.targets.length === 0 ? (
+    <>
+      {tabs.length > 1 && <Tabs label={t("raTitle")} panelId="remote-access" value={tab} onChange={setTab} tabs={tabs.map((id) => ({ id, label: t(TAB_LABEL[id]) }))} />}
+      <div {...(tabs.length > 1 ? { role: "tabpanel", id: "remote-access", "aria-labelledby": tabId("remote-access", tab), className: "mt-5" } : {})}>
+      {tab === "grants" && <GrantsOverview targets={targets.data} />}
+      {tab === "who" && <TargetAccess targets={targets.data} />}
+      {/* Stays mounted: an issued certificate is shown only once. */}
+      <div hidden={tab !== "request"}>
+      {none ? (
         <Container title={t("raRequestTitle")}>
           <EmptyState headingLevel={3} title={t("raNoTargets")} description={t("raNoTargetsBody")} />
         </Container>
       ) : (
-        <>
-          <RequestAccess targets={targets.data} />
-          <TargetAccess targets={targets.data} />
-        </>
+        <RequestAccess targets={targets.data} />
       )}
-    </div>
+      </div>
+      </div>
+    </>
   );
 }
 
@@ -159,7 +173,7 @@ function ActiveGrants({ grants, now, labelOf, onRevoke }: { grants: RemoteGrant[
             const left = timeLeft(g, now);
             const total = shortDuration(grantMinutes(g) * 60);
             return (
-              <li key={g.id} className="flex flex-col gap-2 rounded-lg border border-line bg-surface-2/40 p-3">
+              <li key={g.id} className="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface-2/40 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium text-fg" title={g.subject}>

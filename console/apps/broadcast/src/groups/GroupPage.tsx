@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { clsx } from "clsx";
 import { Megaphone, Pencil, Search, Trash2, UserMinus, UserPlus, Users } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { formatNumber, useNotify } from "@openkaldera/app-sdk";
 import { Badge, Button, buttonClass, Checkbox, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, IconButton, inputClass, Loading, PageHeader } from "@openkaldera/ui";
 import { useBatchGroups, useContacts, useDeleteGroup, useGroups, useOrganisations } from "../api/hooks";
 import type { Contact, Group } from "../api/schemas";
@@ -87,7 +87,7 @@ export function GroupPage() {
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <GroupDot colour={g.colour} className="size-3.5" />
         <Badge tone={g.kind === "dynamic" ? "info" : "neutral"}>{t(g.kind === "dynamic" ? "kindSegment" : "kindList")}</Badge>
-        <span className="text-sm text-fg-muted">{t("membersWord", { count: members.length })}</span>
+        <span className="text-sm text-fg-muted">{formatNumber(members.length)} {t("membersWord", { count: members.length })}</span>
         {g.kind === "dynamic" && g.rules && <span className="text-sm text-fg">{ruleText(g.rules)}</span>}
       </div>
       <div className="flex flex-col gap-6">

@@ -103,7 +103,7 @@ export function BarList({ label, items, max: limit = 8 }: { label: string; items
 /**
  * Activity per day as columns. The image is named by a sentence, and the counts are also a table for screen readers.
  */
-export function DailyBars({ label, days, height = 72 }: { label: string; days: { day: string; start: number; count: number }[]; height?: number }) {
+export function DailyBars({ label, days, height = 120 }: { label: string; days: { day: string; start: number; count: number }[]; height?: number }) {
   const W = 560;
   const n = Math.max(1, days.length);
   const gap = 3;
@@ -119,7 +119,8 @@ export function DailyBars({ label, days, height = 72 }: { label: string; days: {
   const ticks = days.filter((_, i) => i === 0 || i === n - 1 || i === Math.floor((n - 1) / 2));
   return (
     <figure className="m-0">
-      <svg role="img" aria-label={name} viewBox={`0 0 ${W} ${height + 18}`} preserveAspectRatio="none" className="block h-auto w-full">
+      <p aria-hidden className="text-end text-xs text-fg-subtle tabular-nums">{formatNumber(max)}</p>
+      <svg role="img" aria-label={name} viewBox={`0 0 ${W} ${height + 1}`} preserveAspectRatio="none" className="block w-full" style={{ height: height + 1 }}>
         <line x1={0} x2={W} y1={height + 0.5} y2={height + 0.5} stroke="var(--c-line)" />
         {days.map((d, i) => {
           const h = d.count === 0 ? 0 : Math.max(2, (d.count / max) * (height - 4));
@@ -129,19 +130,10 @@ export function DailyBars({ label, days, height = 72 }: { label: string; days: {
             </rect>
           );
         })}
-        {ticks.map((d) => {
-          const i = days.indexOf(d);
-          const x = i * (bw + gap) + bw / 2;
-          return (
-            <text key={d.day} x={x} y={height + 14} textAnchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"} className="fill-fg-muted" style={{ fontSize: 12 }}>
-              {dayLabel(d.start)}
-            </text>
-          );
-        })}
-        <text x={W} y={10} textAnchor="end" className="fill-fg-subtle" style={{ fontSize: 12 }}>
-          {formatNumber(max)}
-        </text>
       </svg>
+      <div aria-hidden className={`mt-1 flex text-xs text-fg-muted ${ticks.length > 1 ? "justify-between" : "justify-center"}`}>
+        {ticks.map((d) => <span key={d.day}>{dayLabel(d.start)}</span>)}
+      </div>
       <table className="sr-only">
         <caption>{label}</caption>
         <tbody>

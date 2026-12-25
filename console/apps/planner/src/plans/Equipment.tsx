@@ -37,7 +37,7 @@ export function Equipment({ plan, canEdit }: { plan: Plan; canEdit: boolean }) {
       )}
       {canEdit && (
         <form
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap items-center gap-2"
           onSubmit={(ev) => {
             ev.preventDefault();
             const n = Number(qty);
@@ -47,8 +47,12 @@ export function Equipment({ plan, canEdit }: { plan: Plan; canEdit: boolean }) {
             setQty("1");
           }}
         >
-          <Input aria-label={t("equipmentItem")} placeholder={t("equipmentItem")} value={item} onChange={(e) => setItem(e.target.value)} maxLength={200} className="min-w-40 flex-1" />
-          <Input aria-label={t("equipmentQty")} type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} className="w-20" />
+          <div className="min-w-40 flex-1">
+            <Input aria-label={t("equipmentItem")} placeholder={t("equipmentItem")} value={item} onChange={(e) => setItem(e.target.value)} maxLength={200} />
+          </div>
+          <div className="w-20">
+            <Input aria-label={t("equipmentQty")} type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} />
+          </div>
           <Button type="submit" size="sm" disabled={!item.trim()}>
             <Plus aria-hidden className="size-4" />
             {t("add")}

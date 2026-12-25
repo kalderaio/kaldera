@@ -115,7 +115,8 @@ function ConditionRow({ n, c, inputs, pairs, onChange, onRemove, invalid }: {
         {t("conditionN", { n })}
         {source && source !== "ok" && <span className="font-normal text-warn">{t(`source_${source === "not_configured" ? "not_configured" : "unavailable"}`)}</span>}
       </legend>
-      <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]">
+      <div className="flex items-end gap-2">
+      <div className="grid min-w-0 flex-1 grid-cols-2 items-end gap-2 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]">
         <Field label={t("input")}>
           <Select
             value={c.input.kind}
@@ -172,11 +173,8 @@ function ConditionRow({ n, c, inputs, pairs, onChange, onRemove, invalid }: {
         <Field label={c.measure === "count" ? t("valueEvents") : c.measure === "ratio" ? t("valueRatio") : kind?.unit ? t("valueUnit", { unit: c.measure === "rate" ? `${kind.unit}/${t("dayUnit")}` : kind.unit }) : t("value")} error={invalid("value") ? t("problem_value") : undefined}>
           <Input type="number" step="any" value={Number.isFinite(c.value) ? c.value : ""} onChange={(e) => onChange({ ...c, value: numOr(e.target.value, Number.NaN) })} />
         </Field>
-        {onRemove && (
-          <div className="flex items-end justify-end pb-0.5">
-            <IconButton label={t("removeCondition", { n })} icon={Trash2} onClick={onRemove} />
-          </div>
-        )}
+      </div>
+      {onRemove && <IconButton label={t("removeCondition", { n })} icon={Trash2} onClick={onRemove} />}
       </div>
       {kind?.count && kind.bin_s > 0 && <p className="mt-1.5 text-xs text-fg-muted">{t("binHint", { bin: hoursText(t, kind.bin_s / 3600), unit: kind.unit })}</p>}
       {c.input.kind === "event_rate" && inputs.event_types.length > 0 && (

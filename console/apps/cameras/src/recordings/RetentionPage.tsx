@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Archive, Ban, Film, Image, Pencil, Plus, RotateCcw, Star, Trash2 } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
 import { useNetwork } from "@openkaldera/registry";
 import { useMediaStreams, usePlatformPermissions, type MediaStream } from "@openkaldera/sdk";
-import { Badge, Button, buttonClass, Checkbox, Container, ErrorState, Field, FieldError, IconButton, Input, Loading, MultiSelect, PageHeader, SegmentedControl, Select, Toggle } from "@openkaldera/ui";
+import { Badge, Button, buttonClass, Checkbox, Container, ErrorState, Field, FieldError, IconButton, Input, Loading, MultiSelect, PageHeader, SegmentedControl, Select, tabId, Tabs, Toggle } from "@openkaldera/ui";
 import { cameraName } from "../model";
 import { fmt } from "../text";
 import { DELETION_STATES, SEVERITIES, useBuffers, useCancelDeletion, useDeletions, useResetOverride, useRetention, useRules, useSaveOverride, useSaveRules, type ClassPolicy, type DeletionState, type Override, type RetentionDefaults, type Rule } from "./api";
@@ -12,10 +12,17 @@ import { useRecT } from "./messages";
 import { classOfKind, effective, newRule, overrideError, parseDays, ruleErrors, splitList, who, type StreamClass } from "./model";
 import { MANAGE } from "./RecordingsPage";
 
+const TABS = ["keep", "triggers", "actions"] as const;
+type Tab = (typeof TABS)[number];
+const TAB_LABEL = { keep: "retTabKeep", triggers: "rulesTitle", actions: "deletionsTitle" } as const;
+
 /** How long camera recordings are kept, what triggers a kept clip, and the deletions that follow. */
 export function RetentionPage() {
   const t = useRecT();
   const q = useRetention();
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = TABS.find((x) => x === params.get("tab")) ?? "keep";
+  const setTab = (x: Tab) => setParams((p) => { p.set("tab", x); return p; }, { replace: true });
   const streams = useMediaStreams();
   const perms = usePlatformPermissions([MANAGE]);
   const can = perms.can(MANAGE);
@@ -31,8 +38,9 @@ export function RetentionPage() {
           </Link>
         }
       />
-      <div className="flex flex-col gap-6">
-        {q.isPending ? (
+      <Tabs label={t("retTitle")} panelId="retention" value={tab} onChange={setTab} tabs={TABS.map((id) => ({ id, label: t(TAB_LABEL[id]) }))} />
+      <div role="tabpanel" id="retention" aria-labelledby={tabId("retention", tab)} className="mt-5 flex flex-col gap-6">
+        {tab !== "keep" ? null : q.isPending ? (
           <Loading />
         ) : q.isError ? (
           <ErrorState error={q.error} onRetry={() => q.refetch()} />
@@ -42,8 +50,11 @@ export function RetentionPage() {
             <Overrides defaults={q.data.defaults} overrides={q.data.overrides} streams={streams.data ?? []} can={can} />
           </>
         )}
-        <RulesEditor streams={streams.data ?? []} can={can} />
-        <Deletions streams={streams.data ?? []} can={can} />
+        {/* Stays mounted, so unsaved triggers survive a look at another tab. */}
+        <div hidden={tab !== "triggers"}>
+          <RulesEditor streams={streams.data ?? []} can={can} />
+        </div>
+        {tab === "actions" && <Deletions streams={streams.data ?? []} can={can} />}
       </div>
     </>
   );
@@ -357,7 +368,7 @@ function RuleCard({
   const secs = (v: string) => (v.trim() === "" ? NaN : Number(v));
   const title = t("ruleN", { n });
   return (
-    <fieldset disabled={!can} className={`rounded-lg border p-3 ${r.enabled ? "border-line" : "border-dashed border-line opacity-80"}`}>
+    <fieldset disabled={!can} className={`min-w-0 rounded-lg border p-3 ${r.enabled ? "border-line" : "border-dashed border-line opacity-80"}`}>
       <legend className="px-1 text-sm font-medium text-fg">{title}</legend>
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Toggle checked={r.enabled} onChange={(v) => set({ ...r, enabled: v })}>

@@ -41,7 +41,7 @@ export function DvvPage() {
           title={t("noiseOffTitle")}
           description={t("noiseOffBody", { volcano: volcano.display_name })}
           headingLevel={2}
-          action={<Link to="/settings/volcanoes" className={link}>{t("openVolcanoSettings")}</Link>}
+          action={<Link to="/settings/volcanoes?section=noise" className={link}>{t("openVolcanoSettings")}</Link>}
         />
       )}
     </FcWorkspace>
@@ -129,7 +129,7 @@ function Dvv({ volcano }: { volcano: Volcano }) {
             <p className="text-xs text-fg-muted">
               {t("noiseSummary", { channel: volcano.noise.channel, lo: num(volcano.noise.band_hz[0], 2), hi: num(volcano.noise.band_hz[1], 2), stack: volcano.noise.stack_days, ref: volcano.noise.reference_days || t("allDays") })}{" "}
               {volcano.last_pass ? t("lastPass", { days: volcano.last_pass.days, empty: volcano.last_pass.empty, s: num(volcano.last_pass.seconds, 1) }) : ""}{" "}
-              <Link to="/settings/volcanoes" className={link}>
+              <Link to="/settings/volcanoes?section=noise" className={link}>
                 {t("editNoise")}
               </Link>
             </p>

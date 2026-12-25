@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/settings.md version 803a01f166d3 -->
+<!-- Translated from ../../architecture/settings.md version dfb0d25283a6 -->
 
 # Pengaturan di basis data
 
@@ -151,12 +151,14 @@ ASL dan similarity tidak memiliki dokumen sendiri. Keduanya membaca bloknya di d
 Aplikasi Pengaturan di konsol (`console/apps/settings`) memiliki lima halaman: Ringkasan, Umum, Jenis peristiwa, Gunung
 api, dan Rute peringatan. Halaman Umum mengedit pengaturan platform di IAM.
 
-**Pengaturan → Gunung api** mengedit dokumen gunung api milik layanan peristiwa. Halaman ini menampilkan stasiun di peta,
-model kecepatan sebagai profil kedalaman, dan pita spektral pada sumbu frekuensi, dengan kartu untuk aturan peringatan,
-derau, similarity, dan ASL. Halaman ini menyimpan melalui `/api/events/v1/settings` dengan versi yang dimuatnya dan
-mempertahankan bidang yang tidak dieditnya. Setiap gunung api menampilkan versi, penulis, dan waktunya, riwayat yang dapat
-dikembalikan ke versi sebelumnya, serta editor JSON tingkat lanjut. Ekspor dan impor semua gunung api ada di bagian atas.
-Mengedit memerlukan `events.settings.update`; tanpa izin itu halaman hanya dapat dibaca.
+**Pengaturan → Gunung api** mengedit dokumen gunung api milik layanan peristiwa, satu topik setiap kali: daftar di sisi
+halaman mengelompokkan topik ke dalam gunung api, gempa, sinyal kontinu, dan peringatan. `?section=` pada alamat membuka
+satu topik, misalnya `noise` atau `repeating`. Halaman ini menampilkan stasiun di peta, model kecepatan sebagai profil
+kedalaman, dan pita spektral pada sumbu frekuensi. Satu kali simpan mencakup perubahan di semua topik. Halaman ini
+menyimpan melalui `/api/events/v1/settings` dengan versi yang dimuatnya dan mempertahankan bidang yang tidak dieditnya.
+Setiap gunung api menampilkan versi, penulis, dan waktunya, riwayat yang dapat dikembalikan ke versi sebelumnya, serta
+editor JSON tingkat lanjut. Ekspor dan impor semua gunung api ada di bagian atas. Mengedit memerlukan
+`events.settings.update`; tanpa izin itu halaman hanya dapat dibaca.
 
 Aplikasi lain mengedit dokumen layanannya sendiri dengan panel bersama yang sama dari `@openkaldera/sdk`: Kesehatan aliran
 (penyetelan QC dan aturan health), Deformasi, dan Infrasonik.

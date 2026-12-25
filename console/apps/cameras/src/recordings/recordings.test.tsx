@@ -148,8 +148,10 @@ describe("retention", () => {
     expect(within(thermal).getByText("set for this camera")).toBeTruthy();
     expect(within(thermal).getAllByText("30 days")).toHaveLength(2);
     expect(screen.queryByRole("button", { name: /^Change retention/ })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Clip triggers" }));
     expect(await screen.findByText(/^VT, MP, magnitude 2 or more at volcano1: 60 s before to 240 s after, from Crater video\.$/)).toBeTruthy();
     expect(screen.getByText("Only platform operators change these.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Retention actions" }));
     expect(await screen.findByRole("table", { name: "Retention actions" })).toBeTruthy();
   });
 
@@ -169,7 +171,10 @@ describe("retention", () => {
     await waitFor(() => expect(writes).toHaveLength(2));
     expect(writes[1]).toMatchObject({ method: "DELETE", path: "/api/live/v1/recordings/retention/FDSN%3AXX_ST01_CT_Y_I_T" });
 
+    fireEvent.click(screen.getByRole("tab", { name: "Clip triggers" }));
     fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Retention actions" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Clip triggers" }));
     fireEvent.click(screen.getByRole("button", { name: "Save rules" }));
     expect(await screen.findByText("Choose at least one camera.")).toBeTruthy();
     expect(screen.getByText("Choose a volcano.")).toBeTruthy();
@@ -184,6 +189,7 @@ describe("retention", () => {
     expect(saved).toHaveLength(3);
     expect(saved[2]).toMatchObject({ volcano: "volcano1", sids: [CLIP_SID], source: "seismic", pre_seconds: 60, post_seconds: 240 });
 
+    fireEvent.click(screen.getByRole("tab", { name: "Retention actions" }));
     const actions = await screen.findByRole("table", { name: "Retention actions" });
     fireEvent.click(within(actions).getAllByRole("button", { name: /^Cancel the action on/ })[0]!);
     await waitFor(() => expect(writes).toHaveLength(4));

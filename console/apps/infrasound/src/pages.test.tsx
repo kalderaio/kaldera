@@ -91,12 +91,14 @@ describe("settings", () => {
     const id = await screen.findByLabelText("Element 1: Station", undefined, { timeout: 8000 });
     expect((id as HTMLInputElement).value).toBe("XX.IS01");
     await waitFor(() => expect((id as HTMLInputElement).disabled).toBe(true));
+    fireEvent.click(screen.getByRole("tab", { name: "Processing and alarm" }));
     expect((screen.getByLabelText("Window (s)") as HTMLInputElement).disabled).toBe(true);
   });
 
   it("saves a reviewer's change with the version edited", async () => {
     const { writes } = stub(REVIEWER, (b) => json({ ...settingsEntry(Date.now()), version: b.version + 1, doc: b.doc }));
     const notify = mount(<SettingsPage />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Processing and alarm" }, { timeout: 8000 }));
     const w = (await screen.findByLabelText("Window (s)", undefined, { timeout: 8000 })) as HTMLInputElement;
     await waitFor(() => expect(w.disabled).toBe(false));
     fireEvent.change(w, { target: { value: "30" } });
@@ -114,6 +116,7 @@ describe("settings", () => {
   it("reports a conflict when someone saved first", async () => {
     stub(REVIEWER, () => json({ error: "version 3 is not current (4 is)" }, 409));
     const notify = mount(<SettingsPage />);
+    fireEvent.click(await screen.findByRole("tab", { name: "Processing and alarm" }, { timeout: 8000 }));
     const w = (await screen.findByLabelText("Window (s)", undefined, { timeout: 8000 })) as HTMLInputElement;
     await waitFor(() => expect(w.disabled).toBe(false));
     fireEvent.change(w, { target: { value: "30" } });

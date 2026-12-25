@@ -89,6 +89,7 @@ export const en = {
   windowError_future: "The end can be at most one hour from now.",
   clipRequested: "Clip of {camera} requested",
 
+  retTabKeep: "How long to keep",
   retTitle: "Recording retention",
   retDescription: "How long stills and clips are kept, which events keep a clip, and the deletions that follow.",
   defaultsTitle: "Site defaults",
@@ -306,6 +307,7 @@ const id: typeof en = {
   windowError_future: "Akhir paling lambat satu jam dari sekarang.",
   clipRequested: "Klip {camera} diminta",
 
+  retTabKeep: "Lama simpan",
   retTitle: "Retensi rekaman",
   retDescription: "Berapa lama foto dan klip disimpan, peristiwa mana yang menyimpan klip, dan penghapusan yang menyusul.",
   defaultsTitle: "Bawaan situs",

@@ -1,16 +1,19 @@
 import { useMemo, useState } from "react";
 import clsx from "clsx";
+import { useSearchParams } from "react-router";
 import { Plus, Trash2 } from "lucide-react";
 import { formatDateTime } from "@openkaldera/i18n";
 import { useNotify, useT } from "@openkaldera/app-sdk";
 import { SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
-import { Button, Container, Dialog, EmptyState, ErrorState, Field, Input, Loading, PageHeader } from "@openkaldera/ui";
+import { Button, Container, Dialog, EmptyState, ErrorState, Field, Input, Loading, PageHeader, tabId, Tabs } from "@openkaldera/ui";
 import { SETTINGS_BASE, useArrays } from "./api";
 import { ArrayGeometry } from "./ArrayGeometry";
 import { infrasoundMessages } from "./messages";
 import { bearingTo, countChanges, localXY, newArraysDoc, setIn, type ArrayDoc, type ArraysDoc, type ElementDoc } from "./model";
 
 const UPDATE = "infrasound.settings.update";
+const TABS = ["arrays", "processing"] as const;
+type Tab = (typeof TABS)[number];
 type Section = "processing" | "detection" | "alarm";
 
 /** Each volcano's arrays: the elements and their positions, how windows are made, how arrivals are told apart, and
@@ -148,6 +151,9 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
   const saved = useMemo(() => structuredClone(entry.doc) as ArraysDoc, [entry]);
   const [d, setD] = useState<ArraysDoc>(saved);
   const [sel, setSel] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = TABS.find((x) => x === params.get("tab")) ?? "arrays";
+  const setTab = (x: Tab) => setParams((p) => { p.set("tab", x); return p; }, { replace: true });
   const save = useSaveSettingsDoc(SETTINGS_BASE);
   const live = useArrays();
   const changes = entry.version === 0 ? Math.max(1, countChanges(saved, d)) : countChanges(saved, d);
@@ -203,8 +209,11 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
           <span>{t("newVolcanoLine")}</span>
         )}
       </div>
+      <Tabs label={t("settingsTitle")} panelId="infrasound-settings" value={tab} onChange={setTab} tabs={[{ id: "arrays", label: t("arraysTitle") }, { id: "processing", label: t("tabProcessing") }]} />
+      <div role="tabpanel" id="infrasound-settings" aria-labelledby={tabId("infrasound-settings", tab)} className="mt-5">
+      {tab === "arrays" && (
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
-        <div className="grid min-w-0 gap-4">
+        <div className="min-w-0">
           <Container
             title={t("arraysTitle")}
             actions={
@@ -315,15 +324,13 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
               </>
             )}
           </Container>
-          {(["processing", "detection", "alarm"] as const).map((sec) => (
-            <Container key={sec} title={t(`section_${sec}`)} description={t(`section_${sec}_hint`)}>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {FIELDS[sec].map((f) => (
-                  <NumField key={f.key} label={t(`f_${f.key}` as "f_window_s")} value={sectionValue(sec, f)} placeholder={String(f.def)} disabled={off} onChange={(v) => setSection(sec, f, v)} />
-                ))}
-              </div>
-            </Container>
-          ))}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <Container title={t("previewTitle")} description={t("previewHint", { placed: have.length, n: arr?.elements.length ?? 0 })} flush>
+            <div className="p-3">
+              <ArrayGeometry elements={have.map((p, i) => ({ sid: p.sid, x: xy[i]!.x, y: xy[i]!.y }))} vent={vent} label={t("geometryLabel", { array: arr?.name || arr?.id || "" })} maxHeight={360} />
+            </div>
+          </Container>
           <Container title={t("ventTitle")} description={t("ventHint")}>
             <div className="grid grid-cols-2 gap-3">
               {(["lon", "lat"] as const).map((k) => (
@@ -346,16 +353,28 @@ function Editor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; re
               ))}
             </div>
           </Container>
-          <SettingsSaveBar changes={changes} saving={save.isPending} can={can} reason={reason} onSave={onSave} onReset={() => setD(saved)} />
-        </div>
-        <div className="lg:sticky lg:top-4">
-          <Container title={t("previewTitle")} description={t("previewHint", { placed: have.length, n: arr?.elements.length ?? 0 })} flush>
-            <div className="p-3">
-              <ArrayGeometry elements={have.map((p, i) => ({ sid: p.sid, x: xy[i]!.x, y: xy[i]!.y }))} vent={vent} label={t("geometryLabel", { array: arr?.name || arr?.id || "" })} maxHeight={360} />
-            </div>
-          </Container>
         </div>
       </div>
+      )}
+      {tab === "processing" && (
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+          {([["processing", "alarm"], ["detection"]] as const).map((column) => (
+            <div key={column[0]} className="flex min-w-0 flex-col gap-4">
+              {column.map((sec) => (
+                <Container key={sec} title={t(`section_${sec}`)} description={t(`section_${sec}_hint`)}>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {FIELDS[sec].map((f) => (
+                      <NumField key={f.key} label={t(`f_${f.key}` as "f_window_s")} value={sectionValue(sec, f)} placeholder={String(f.def)} disabled={off} onChange={(v) => setSection(sec, f, v)} />
+                    ))}
+                  </div>
+                </Container>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+      </div>
+      <SettingsSaveBar changes={changes} saving={save.isPending} can={can} reason={reason} onSave={onSave} onReset={() => setD(saved)} />
     </>
   );
 }

@@ -444,6 +444,7 @@ export const id = {
   changesKind: "Jenis",
   allSources: "Semua sumber",
   allKinds: "Semua jenis",
+  changesNoun: "perubahan",
   changesNone: "Tidak ada perubahan",
   changesNoneHint: "Tidak ada yang berubah dalam rentang ini.",
   changeCondition: "{from} → {to}",

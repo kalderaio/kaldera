@@ -94,7 +94,7 @@ describe("forecast pages", () => {
     stub(VIEWER);
     mount(`/forecast?volcano=othervolcano`, <OverviewPage />);
     expect(await screen.findByText("Ambient-noise monitoring is off for this volcano.", undefined, T)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open Settings → Volcanoes" }).getAttribute("href")).toBe("/settings/volcanoes");
+    expect(screen.getByRole("link", { name: "Open Settings → Volcanoes" }).getAttribute("href")).toBe("/settings/volcanoes?section=noise");
     expect(await screen.findByText("No criteria yet")).toBeTruthy();
   });
 

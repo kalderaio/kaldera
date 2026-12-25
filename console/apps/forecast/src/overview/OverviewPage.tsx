@@ -123,7 +123,7 @@ function DvvNow({ volcano }: { volcano: Volcano }) {
       {!on ? (
         <p className="text-sm text-fg-muted">
           {t("noiseOff")}{" "}
-          <Link to="/settings/volcanoes" className={link}>
+          <Link to="/settings/volcanoes?section=noise" className={link}>
             {t("openVolcanoSettings")}
           </Link>
         </p>

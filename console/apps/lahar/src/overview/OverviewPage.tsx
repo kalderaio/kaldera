@@ -30,8 +30,8 @@ export function OverviewPage() {
         <ActiveAlerts d={d} now={now} />
         <Tiles d={d} />
         <RiverLines d={d} now={now} />
-        <section aria-label={t("mapSection")} className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div className="min-w-0 self-start rounded-xl border border-line bg-surface p-4 shadow-card xl:sticky xl:top-4">
+        <section aria-label={t("mapSection")} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 sm:max-xl:[&>*:last-child:nth-child(even)]:col-span-2">
+          <div className="min-w-0 rounded-xl border border-line bg-surface p-4 shadow-card sm:col-span-2 xl:row-span-2">
             <CatchmentMap
               now={now}
               selected={selected}
@@ -42,13 +42,11 @@ export function OverviewPage() {
               <MapLegend />
             </div>
           </div>
-          <div className="grid min-w-0 content-start gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 sm:max-xl:[&>*:last-child:nth-child(odd)]:col-span-2 2xl:[&>*:last-child:nth-child(odd)]:col-span-2">
             {[...d.rivers]
               .sort((a, b) => SEVERITY[d.overview.alarms.find((x) => x.river_id === b.id)?.state ?? "normal"] - SEVERITY[d.overview.alarms.find((x) => x.river_id === a.id)?.state ?? "normal"])
               .map((r) => (
                 <RiverCard key={r.id} d={d} river={r} selected={selected === r.id} onSelect={() => setSelected(selected === r.id ? null : r.id)} />
               ))}
-          </div>
         </section>
       </div>
     );

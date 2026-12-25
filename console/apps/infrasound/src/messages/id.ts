@@ -109,6 +109,7 @@ export const id: Record<keyof typeof en, string> = {
   actions: "Tindakan",
   versionLine: "Versi {version}, oleh {who}, {when}",
   newVolcanoLine: "Gunung baru: belum disimpan",
+  tabProcessing: "Pemrosesan dan alarm",
   arraysTitle: "Larik",
   addArray: "Tambah larik",
   removeArray: "Hapus larik",

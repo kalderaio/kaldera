@@ -1,7 +1,7 @@
 /** The volcano's ambient-noise (dv/v) section. */
 export const noiseMessages = {
   en: {
-    nzTitle: "Noise (dv/v)",
+    nzTitle: "Velocity changes (dv/v)",
     nzDescription: "Daily correlations of ambient noise between station pairs, or of one station with itself, and the seismic velocity change dv/v measured from them by the forecasting tools.",
     nzEnabled: "Ambient-noise monitoring",
     nzPairsCount: "{n, plural, =0 {no pairs} one {# pair} other {# pairs}}",
@@ -27,7 +27,7 @@ export const noiseMessages = {
     nzOpenDvv: "See dv/v",
   },
   id: {
-    nzTitle: "Derau (dv/v)",
+    nzTitle: "Perubahan kecepatan (dv/v)",
     nzDescription: "Korelasi harian derau ambien antarpasangan stasiun, atau satu stasiun dengan dirinya, dan perubahan kecepatan seismik dv/v yang diukur darinya oleh alat prakiraan.",
     nzEnabled: "Pemantauan derau ambien",
     nzPairsCount: "{n, plural, =0 {tanpa pasangan} other {# pasangan}}",

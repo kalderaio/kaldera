@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
 import { apiFetch } from "@openkaldera/sdk";
-import { Button, Checkbox, Container, ErrorState, Flashbar, FormField, IconButton, Input, Loading, PageHeader, Select, Textarea, Toggle } from "@openkaldera/ui";
+import { Button, Checkbox, Container, ErrorState, Flashbar, FormField, IconButton, Input, Loading, PageHeader, Select, tabId, Tabs, Textarea, Toggle } from "@openkaldera/ui";
 import { useSaveSettings, useSettings } from "../api/hooks";
 import { useBroadcastPolicy, useRegistryVolcanoes } from "../api/platform";
 import { BROADCAST_PRIORITIES, type Settings, type SettingsInput } from "../api/schemas";
@@ -14,6 +15,9 @@ import { CodeChip } from "../shared/codes";
 import { usePerms } from "../shared/perms";
 import { useAT } from "../text";
 import { RecipientsPanel } from "./RecipientsPanel";
+
+const TABS = ["notice", "delivery", "recipients"] as const;
+type Tab = (typeof TABS)[number];
 
 export function SettingsPage() {
   const t = useAT();
@@ -45,6 +49,9 @@ function SettingsForm({ initial }: { initial: Settings }) {
   void _b;
   const [s, setS] = useState<SettingsInput>(rest);
   const [dirty, setDirty] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = TABS.find((x) => x === params.get("tab")) ?? "notice";
+  const setTab = (x: Tab) => setParams((p) => { p.set("tab", x); return p; }, { replace: true });
   const set = (p: Partial<SettingsInput>) => (setDirty(true), setS((c) => ({ ...c, ...p })));
   const setReissue = (p: Partial<SettingsInput["reissue"]>) => set({ reissue: { ...s.reissue, ...p } });
   const setAftn = (p: Partial<SettingsInput["aftn"]>) => set({ aftn: { ...s.aftn, ...p } });
@@ -81,7 +88,20 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <Flashbar tone="info" title={t("settingsReadOnly")} />
         </div>
       )}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <Tabs
+        label={t("settingsTitle")}
+        panelId="aviation-settings"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: "notice", label: t("setTabNotice"), mark: svoErr || ctcErr ? t("setTabFix") : undefined },
+          { id: "delivery", label: t("setTabDelivery"), mark: aftnErr ? t("setTabFix") : undefined },
+          { id: "recipients", label: t("recipientsTitle") },
+        ]}
+      />
+      <div role="tabpanel" id="aviation-settings" aria-labelledby={tabId("aviation-settings", tab)}>
+      {tab === "notice" && (
+        <div className="mt-5 grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <Container title={t("setObservatory")} description={t("setObservatoryHint")}>
           <div className="grid grid-cols-1 gap-4">
             <FormField label={t("fSvo")} errorText={svoErr} stretch>
@@ -91,30 +111,36 @@ function SettingsForm({ initial }: { initial: Settings }) {
               <Textarea rows={2} value={s.contacts} onChange={(e) => set({ contacts: e.target.value.toUpperCase() })} disabled={!can} className="uppercase" />
             </FormField>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField label={t("fCloudUnit")} description={t("cloudUnitHint")} stretch>
+              <FormField label={t("setCloudUnit")} description={t("cloudUnitHint")} stretch>
                 <Select value={s.cloud_unit} onChange={(e) => set({ cloud_unit: e.target.value as Settings["cloud_unit"] })} disabled={!can} options={[{ value: "M", label: t("unitM") }, { value: "KM", label: t("unitKM") }, { value: "FT", label: t("unitFT") }]} />
               </FormField>
-              <FormField label={t("fElevUnit")} stretch>
+              <FormField label={t("setElevUnit")} stretch>
                 <Select value={s.elev_unit} onChange={(e) => set({ elev_unit: e.target.value as Settings["elev_unit"] })} disabled={!can} options={[{ value: "M", label: t("unitM") }, { value: "FT", label: t("unitFT") }]} />
               </FormField>
             </div>
           </div>
         </Container>
-
-        <Container title={t("setApproval")} description={t("setApprovalHint")}>
-          <Toggle checked={s.two_person_rule} onChange={(v) => set({ two_person_rule: v })} disabled={!can}>
-            {t("twoPersonRule")}
-          </Toggle>
-          <p className="mt-2 text-sm text-fg-muted">{s.two_person_rule ? t("twoPersonOnHint") : t("twoPersonOffHint")}</p>
-          {needsApproval && !s.two_person_rule && (
-            <div className="mt-3">
-              <Flashbar tone="warn" title={t("broadcastNeedsApproval", { priority: t(`prio_${s.broadcast_priority}`) })}>
-                {t("broadcastNeedsApprovalBody")}
-              </Flashbar>
-            </div>
+        <Container title={t("setNumbering")} description={t("setNumberingHint")}>
+          <p className="mb-3 rounded-md bg-surface-2 px-3 py-2 font-mono text-sm text-fg">{t("numberingExample", { year: new Date().getUTCFullYear() })}</p>
+          <h3 className="mb-2 text-sm font-semibold text-fg">{t("carryOver")}</h3>
+          <p className="mb-2 text-xs text-fg-muted">{t("carryOverHint")}</p>
+          <ul className="flex flex-col gap-2">
+            {s.numbering.carry_over.map((c, i) => (
+              <li key={i} className="grid grid-cols-[1fr_6rem_6rem_auto] items-end gap-2">
+                <Select aria-label={t("fVolcano")} value={c.volcano} disabled={!can} onChange={(e) => set({ numbering: { carry_over: s.numbering.carry_over.map((x, k) => (k === i ? { ...x, volcano: e.target.value } : x)) } })} options={(vols.data ?? []).map((v) => ({ value: v.id, label: v.display_name }))} />
+                <Input type="number" aria-label={t("carryYear")} value={c.year} disabled={!can} onChange={(e) => set({ numbering: { carry_over: s.numbering.carry_over.map((x, k) => (k === i ? { ...x, year: Number(e.target.value) } : x)) } })} />
+                <Input type="number" min={0} aria-label={t("carryLast")} value={c.last_number} disabled={!can} onChange={(e) => set({ numbering: { carry_over: s.numbering.carry_over.map((x, k) => (k === i ? { ...x, last_number: Math.max(0, Number(e.target.value)) } : x)) } })} />
+                <IconButton label={t("removeCarry")} icon={Trash2} disabled={!can} onClick={() => set({ numbering: { carry_over: s.numbering.carry_over.filter((_, k) => k !== i) } })} />
+              </li>
+            ))}
+          </ul>
+          {can && (
+            <Button size="sm" className="mt-2" onClick={() => set({ numbering: { carry_over: [...s.numbering.carry_over, { volcano: vols.data?.[0]?.id ?? "", year: new Date().getUTCFullYear(), last_number: 0 }] } })}>
+              <Plus aria-hidden className="size-4" />
+              {t("addCarry")}
+            </Button>
           )}
         </Container>
-
         <Container title={t("setReissue")} description={t("setReissueHint")}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <FormField label={t("everyYellow")} description={t("icaoMax", { value: ICAO_MINIMUM.yellow_days! })} stretch>
@@ -153,29 +179,36 @@ function SettingsForm({ initial }: { initial: Settings }) {
           </div>
           <p className="mt-3 text-xs text-fg-muted">{t("codeChangeAlways")}</p>
         </Container>
-
-        <Container title={t("setNumbering")} description={t("setNumberingHint")}>
-          <p className="mb-3 rounded-md bg-surface-2 px-3 py-2 font-mono text-sm text-fg">{t("numberingExample", { year: new Date().getUTCFullYear() })}</p>
-          <h3 className="mb-2 text-sm font-semibold text-fg">{t("carryOver")}</h3>
-          <p className="mb-2 text-xs text-fg-muted">{t("carryOverHint")}</p>
-          <ul className="flex flex-col gap-2">
-            {s.numbering.carry_over.map((c, i) => (
-              <li key={i} className="grid grid-cols-[1fr_6rem_6rem_auto] items-end gap-2">
-                <Select aria-label={t("fVolcano")} value={c.volcano} disabled={!can} onChange={(e) => set({ numbering: { carry_over: s.numbering.carry_over.map((x, k) => (k === i ? { ...x, volcano: e.target.value } : x)) } })} options={(vols.data ?? []).map((v) => ({ value: v.id, label: v.display_name }))} />
-                <Input type="number" aria-label={t("carryYear")} value={c.year} disabled={!can} onChange={(e) => set({ numbering: { carry_over: s.numbering.carry_over.map((x, k) => (k === i ? { ...x, year: Number(e.target.value) } : x)) } })} />
-                <Input type="number" min={0} aria-label={t("carryLast")} value={c.last_number} disabled={!can} onChange={(e) => set({ numbering: { carry_over: s.numbering.carry_over.map((x, k) => (k === i ? { ...x, last_number: Math.max(0, Number(e.target.value)) } : x)) } })} />
-                <IconButton label={t("removeCarry")} icon={Trash2} disabled={!can} onClick={() => set({ numbering: { carry_over: s.numbering.carry_over.filter((_, k) => k !== i) } })} />
-              </li>
-            ))}
-          </ul>
-          {can && (
-            <Button size="sm" className="mt-2" onClick={() => set({ numbering: { carry_over: [...s.numbering.carry_over, { volcano: vols.data?.[0]?.id ?? "", year: new Date().getUTCFullYear(), last_number: 0 }] } })}>
-              <Plus aria-hidden className="size-4" />
-              {t("addCarry")}
-            </Button>
+        <Container title={t("setEruptionTypes")} description={t("setEruptionTypesHint")}>
+          {types.isError ? (
+            <p className="text-sm text-fg-muted">{t("eventTypesUnavailable")}</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+              {(types.data?.types ?? []).map((ty) => (
+                <Checkbox key={ty.code} checked={s.eruption_types.includes(ty.code)} disabled={!can} onChange={(v) => set({ eruption_types: v ? [...s.eruption_types, ty.code] : s.eruption_types.filter((x) => x !== ty.code) })}>
+                  {ty.name_en} <span className="text-xs text-fg-muted">{ty.code}</span>
+                </Checkbox>
+              ))}
+            </div>
           )}
         </Container>
-
+        </div>
+      )}
+      {tab === "delivery" && (
+        <div className="mt-5 grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        <Container title={t("setApproval")} description={t("setApprovalHint")}>
+          <Toggle checked={s.two_person_rule} onChange={(v) => set({ two_person_rule: v })} disabled={!can}>
+            {t("twoPersonRule")}
+          </Toggle>
+          <p className="mt-2 text-sm text-fg-muted">{s.two_person_rule ? t("twoPersonOnHint") : t("twoPersonOffHint")}</p>
+          {needsApproval && !s.two_person_rule && (
+            <div className="mt-3">
+              <Flashbar tone="warn" title={t("broadcastNeedsApproval", { priority: t(`prio_${s.broadcast_priority}`) })}>
+                {t("broadcastNeedsApprovalBody")}
+              </Flashbar>
+            </div>
+          )}
+        </Container>
         <Container title={t("setDelivery")} description={t("setDeliveryHint")}>
           <div className="grid grid-cols-1 gap-4">
             <FormField label={t("broadcastPriority")} description={t(`prioHint_${s.broadcast_priority}`)} stretch>
@@ -199,23 +232,13 @@ function SettingsForm({ initial }: { initial: Settings }) {
             </div>
           </div>
         </Container>
-
-        <Container title={t("setEruptionTypes")} description={t("setEruptionTypesHint")}>
-          {types.isError ? (
-            <p className="text-sm text-fg-muted">{t("eventTypesUnavailable")}</p>
-          ) : (
-            <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-              {(types.data?.types ?? []).map((ty) => (
-                <Checkbox key={ty.code} checked={s.eruption_types.includes(ty.code)} disabled={!can} onChange={(v) => set({ eruption_types: v ? [...s.eruption_types, ty.code] : s.eruption_types.filter((x) => x !== ty.code) })}>
-                  {ty.name_en} <span className="text-xs text-fg-muted">{ty.code}</span>
-                </Checkbox>
-              ))}
-            </div>
-          )}
-        </Container>
-      </div>
-      <div className="mt-4">
-        <RecipientsPanel canEdit={can} />
+        </div>
+      )}
+      {tab === "recipients" && (
+        <div className="mt-5">
+          <RecipientsPanel canEdit={can} />
+        </div>
+      )}
       </div>
     </>
   );

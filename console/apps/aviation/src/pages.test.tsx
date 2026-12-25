@@ -122,6 +122,7 @@ describe("aviation pages", () => {
     expect(await screen.findByRole("group", { name: /observation/i }, { timeout: 8000 })).toBeTruthy();
     cleanup();
     mount("/aviation/settings", <SettingsPage />);
-    expect(await screen.findByText("Recipients", {}, { timeout: 8000 })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("tab", { name: "Recipients" }, { timeout: 8000 }));
+    expect(await screen.findByRole("heading", { name: /^Recipients/ })).toBeTruthy();
   });
 });

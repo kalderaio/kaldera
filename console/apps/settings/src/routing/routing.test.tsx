@@ -89,12 +89,15 @@ describe("routing page", () => {
     const flow = await screen.findByRole("figure", { name: "Who hears what" });
     await waitFor(() => expect(within(flow).getByText("VT swarm")).toBeTruthy());
     expect(within(flow).getAllByText("duty").length).toBe(2);
+    fireEvent.click(screen.getByRole("tab", { name: "Channels" }));
     expect((screen.getByDisplayValue("duty-bot-token") as HTMLInputElement).value).toBe("duty-bot-token");
 
     fireEvent.click(screen.getByRole("button", { name: "Add channel" }));
     fireEvent.change(screen.getAllByRole("combobox", { name: "Kind" })[1]!, { target: { value: "slack" } });
     const saveButton = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
     expect(saveButton.disabled || saveButton.getAttribute("aria-disabled") === "true").toBe(true);
+    fireEvent.click(screen.getByRole("tab", { name: "Routes" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Channels Fix" }));
     fireEvent.change(screen.getAllByLabelText("Secret holding the URL")[0]!, { target: { value: "ops-chat-url" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(puts).toHaveLength(1));

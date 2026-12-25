@@ -54,8 +54,8 @@ export function ReachStrip({ contacts }: { contacts: Contact[] }) {
     { key: "none", label: t("ex_no_address"), color: "var(--c-surface-2)" },
   ] as const;
   return (
-    <div className="flex flex-col gap-3">
-      <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="@container flex flex-col gap-3">
+      <ul className="grid gap-x-6 gap-y-3 @md:grid-cols-2 @3xl:grid-cols-4">
         {CHANNEL_KINDS.map((ch) => {
           const counts = { in: 0, out: 0, unknown: 0, none: 0 };
           for (const c of contacts) counts[reachOf(c, ch)] += 1;
