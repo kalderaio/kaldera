@@ -65,8 +65,12 @@ func (f *fit) band(t float64) float64 {
 	return 2 * f.sigma * math.Sqrt(1+1/float64(f.n)+(t-f.tMean)*(t-f.tMean)/f.sxx)
 }
 
-// crossing is when the trend reaches level moving in direction, after `after`; nil when moving away or flat. A
-// series already past the level crosses at `after`.
+// maxAhead: a crossing further ahead than ten years says nothing, the trend is flat. Far enough out it is not even a
+// time JSON can carry.
+const maxAhead = 3650 * dayMs
+
+// crossing is when the trend reaches level moving in direction, after `after`; nil when moving away or flat (see
+// maxAhead). A series already past the level crosses at `after`.
 func (f *fit) crossing(level float64, falling bool, after float64) *float64 {
 	now := f.at(after)
 	if (falling && now <= level) || (!falling && now >= level) {
@@ -76,6 +80,9 @@ func (f *fit) crossing(level float64, falling bool, after float64) *float64 {
 		return nil
 	}
 	t := (level - f.intercept) / f.slope
+	if t-after > maxAhead {
+		return nil
+	}
 	return &t
 }
 

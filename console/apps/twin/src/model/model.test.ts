@@ -145,6 +145,11 @@ describe("forecasts", () => {
     expect(crossing(f, 13, "rising", now)).toBeNull();
     expect(crossing(f, 12.3, "falling", now)).toBe(now);
   });
+  it("takes a nearly flat trend as never crossing, whatever date the arithmetic gives", () => {
+    const flat = fitLine(series.map((p, i) => ({ ...p, v: 12.6 - i * 1e-9 })))!;
+    expect(flat.slope).toBeLessThan(0);
+    expect(crossing(flat, 12, "falling", now)).toBeNull();
+  });
   it("projects with a band that widens and a confidence that falls with distance", () => {
     const noisy = series.map((p, i) => ({ ...p, v: p.v + (i % 2 ? 0.01 : -0.01) }));
     const r = forecastSeries(noisy, { warning: 12, fault: 11.5, direction: "falling", now, horizonDays: 30 })!;

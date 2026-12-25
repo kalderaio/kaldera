@@ -356,6 +356,25 @@ func sohSeries(now time.Time, days int, slope float64) []SOHReading {
 	return out
 }
 
+// A trend this flat would cross in the year 14000 or so, a time JSON cannot carry.
+func TestANearlyFlatTrendNeverCrosses(t *testing.T) {
+	now := float64(time.Date(2026, 12, 25, 5, 51, 0, 0, time.UTC).UnixMilli())
+	line := func(perDay float64) *fit {
+		var s []sample
+		for i := 0; i < 20; i++ {
+			at := now - float64(20-i)*dayMs
+			s = append(s, sample{at, 12.6 + perDay*(at-now)/dayMs})
+		}
+		return fitLine(s)
+	}
+	if at := line(-1e-7).crossing(12, true, now); at != nil {
+		t.Errorf("a flat trend crosses at %v", msTime(*at))
+	}
+	if at := line(-0.05).crossing(12, true, now); at == nil || math.Abs((*at-now)/dayMs-12) > 0.01 {
+		t.Errorf("a falling trend crosses at %v, want in 12 days", at)
+	}
+}
+
 func TestForecastsAndPredictions(t *testing.T) {
 	fx := newFixture(t)
 	fx.src.set(func(f *fakeSources) {

@@ -8,6 +8,8 @@ export type Sample = { t: number; v: number };
 export type Fit = { slope: number; intercept: number; r2: number; sigma: number; n: number; tMean: number; sxx: number };
 
 const DAY = 86_400_000;
+/** A crossing further ahead than this says nothing: the trend is flat. (Far enough out it is not even a valid date.) */
+const MAX_AHEAD = 3650 * DAY;
 
 export function fitLine(points: Sample[]): Fit | null {
   const n = points.length;
@@ -35,7 +37,8 @@ export const valueAt = (f: Fit, t: number) => f.intercept + f.slope * t;
 export const bandAt = (f: Fit, t: number) => 2 * f.sigma * Math.sqrt(1 + 1 / f.n + (t - f.tMean) ** 2 / f.sxx);
 
 /**
- * When the trend reaches level, moving in direction, after `after`; null when it is moving away or flat. A series
+ * When the trend reaches level, moving in direction, after `after`; null when it is moving away or flat, which a
+ * crossing more than ten years ahead counts as. A series
  * already past the level crosses at `after`.
  */
 export function crossing(f: Fit, level: number, direction: "falling" | "rising", after: number): number | null {
@@ -43,7 +46,8 @@ export function crossing(f: Fit, level: number, direction: "falling" | "rising",
   const past = direction === "falling" ? now <= level : now >= level;
   if (past) return after;
   if (direction === "falling" ? f.slope >= 0 : f.slope <= 0) return null;
-  return (level - f.intercept) / f.slope;
+  const at = (level - f.intercept) / f.slope;
+  return at - after > MAX_AHEAD ? null : at;
 }
 
 /** One value per day: the minimum or maximum of the samples in it. */

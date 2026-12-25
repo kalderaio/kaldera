@@ -107,7 +107,8 @@ func TestGatewayRecoversSkippedBlocks(t *testing.T) {
 	waitFor(t, func() bool {
 		ing.mu.Lock()
 		defer ing.mu.Unlock()
-		return len(ing.records[sid]) == blocks+1
+		// The canary starts once the desired state is applied, which may be after the blocks have gone out.
+		return len(ing.records[sid]) == blocks+1 && len(ing.records["FDSN:XX_GWT__L_Y_C"]) > 0
 	})
 	cancel()
 	if err := <-done; err != nil {

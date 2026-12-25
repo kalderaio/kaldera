@@ -26,24 +26,24 @@ func TestSeedMatchesDefaults(t *testing.T) {
 }
 
 func TestValidateSettings(t *testing.T) {
-	for doc, want := range map[string]string{
-		`{}`:                                                 "",
-		`{"grace":"5m","dead_factor":0.2}`:                   "",
-		`{"grace":"soon"}`:                                   "grace",
-		`{"dead_factor":1.5}`:                                "dead_factor",
-		`{"high_factor":0.5}`:                                "high_factor",
-		`{"incomplete_below":2}`:                             "incomplete_below",
-		`{"gps":{"locked_re":"("}}`:                          "gps.locked_re",
-		`{"soh":{"mass_re":"mass (\\d+)"}}`:                  "2 capture groups",
-		`{"soh":{"temp_low_c":-5}}`:                          "both",
-		`{"soh":{"battery_warn_v":11,"battery_fault_v":12}}`: "battery_fault_v",
-		`{"unknown":1}`:                                      "unknown",
-		`{"noise":{"dead_below_nlnm_pct":150}}`:              "dead_below_nlnm_pct",
-		`{"noise":{"bands":[{"name":"x","min_period_s":5,"max_period_s":1}]}}`: "noise.bands",
+	for _, c := range []struct{ doc, want string }{
+		{`{}`, ""},
+		{`{"grace":"5m","dead_factor":0.2}`, ""},
+		{`{"grace":"soon"}`, "grace"},
+		{`{"dead_factor":1.5}`, "dead_factor"},
+		{`{"high_factor":0.5}`, "high_factor"},
+		{`{"incomplete_below":2}`, "incomplete_below"},
+		{`{"gps":{"locked_re":"("}}`, "gps.locked_re"},
+		{`{"soh":{"mass_re":"mass (\\d+)"}}`, "2 capture groups"},
+		{`{"soh":{"temp_low_c":-5}}`, "both"},
+		{`{"soh":{"battery_warn_v":11,"battery_fault_v":12}}`, "battery_fault_v"},
+		{`{"unknown":1}`, "unknown"},
+		{`{"noise":{"dead_below_nlnm_pct":150}}`, "dead_below_nlnm_pct"},
+		{`{"noise":{"bands":[{"name":"x","min_period_s":5,"max_period_s":1}]}}`, "noise.bands"},
 	} {
-		_, err := ValidateSettings(DefaultScope, json.RawMessage(doc))
-		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
-			t.Errorf("%s: got %v, want %q", doc, err, want)
+		_, err := ValidateSettings(DefaultScope, json.RawMessage(c.doc))
+		if c.want == "" && err != nil || c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
+			t.Errorf("%s: got %v, want %q", c.doc, err, c.want)
 		}
 	}
 	if _, err := ValidateSettings("network:XX", json.RawMessage(`{}`)); err == nil {
