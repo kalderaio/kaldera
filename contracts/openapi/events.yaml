@@ -30,7 +30,8 @@ info:
 
     Events and assessments use optimistic concurrency: GET returns the version as a strong ETag (`"3"`), and
     PUT, DELETE and assessment transitions need it back in If-Match. A stale If-Match gets 412 with the
-    current record. Request bodies are JSON of at most 1 MiB and unknown fields are refused.
+    current record. Request bodies are JSON of at most 1 MiB and unknown fields are refused, except an event's
+    file, which is the file itself.
 
     External catalogues (kind external) hold events imported from another agency's catalogue as QuakeML 1.2, each
     with its source (agency and public id). They are never merged into another catalogue: an import is first a
@@ -1253,6 +1254,23 @@ components:
         based_on_version: { type: integer, description: The event version whose picks were located. }
         origin: { $ref: "#/components/schemas/Origin" }
         arrivals: { type: array, maxItems: 500, items: { $ref: "#/components/schemas/Arrival" } }
+    EventFile:
+      type: object
+      description: A photo or document people added to an event.
+      required: [id, kind, filename, content_type, size, sha256, camera, metadata_stripped, uploaded, uploader, removable]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [photo, document] }
+        filename: { type: string }
+        content_type: { type: string }
+        size: { type: integer }
+        sha256: { type: string }
+        captured_at: { type: string, format: date-time, description: "When a photo was taken: as given, or read from its metadata before that was removed." }
+        camera: { type: string, description: The stream ID of the camera a picture was saved from; empty for other files. }
+        metadata_stripped: { type: boolean }
+        uploaded: { type: string, format: date-time }
+        uploader: { type: string }
+        removable: { type: boolean, description: The caller may remove it. }
     Revision:
       type: object
       properties:
@@ -2595,6 +2613,109 @@ paths:
                 type: object
                 properties:
                   revisions: { type: array, items: { $ref: "#/components/schemas/Revision" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/events/{id}/files:
+    get:
+      operationId: listEventFiles
+      summary: The photos and documents added to an event, oldest first
+      x-permission: events.events.get
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The files, and whether the caller may add one.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [files, can_add]
+                properties:
+                  files: { type: array, items: { $ref: "#/components/schemas/EventFile" } }
+                  can_add: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: addEventFile
+      summary: Add a photo or document to an event
+      x-permission: events.events.update
+      description: |
+        The body is the file, at most 25 MB; an event holds at most 50. Its bytes are checked against the declared type,
+        and video is not accepted. Photos have their location and camera metadata removed before storage; the time they
+        were taken is kept, a camera clock without a time zone being read in the volcano's. A reviewed event takes files
+        too. A file the event already holds is returned with 200. Files are copied with the event when it is copied or
+        proposed. The event's version does not change.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: filename, in: query, required: true, schema: { type: string, maxLength: 200 } }
+        - { name: captured_at, in: query, schema: { type: string, format: date-time } }
+        - { name: camera, in: query, description: The stream ID of the camera a picture is saved from. It needs captured_at., schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          application/pdf: { schema: { type: string, format: binary } }
+          text/plain: { schema: { type: string, format: binary } }
+          text/csv: { schema: { type: string, format: binary } }
+      responses:
+        "200": { description: The event already holds this file., content: { application/json: { schema: { $ref: "#/components/schemas/EventFile" } } } }
+        "201": { description: The file as stored., content: { application/json: { schema: { $ref: "#/components/schemas/EventFile" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: The event holds as many files as it can., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "413": { description: The file is larger than 25 MB., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "415": { description: The type is not accepted or the content does not match it., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/events/{id}/files/{file}:
+    delete:
+      operationId: removeEventFile
+      summary: Remove a file from an event
+      x-permission: events.events.update
+      description: >-
+        Removing another person's file needs events.events.review. The file is deleted; who removed it and why stays in
+        the audit log.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: file, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        "204": { description: Removed. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/events/{id}/files/{file}/content:
+    get:
+      operationId: getEventFileContent
+      summary: Download a file
+      x-permission: events.events.get
+      description: Served as an attachment with nosniff.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - { name: file, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: The file.
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "503": { $ref: "#/components/responses/Unavailable" }
         "403": { $ref: "#/components/responses/Forbidden" }

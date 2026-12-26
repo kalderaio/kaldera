@@ -115,7 +115,8 @@ func (p PG) Clips(ctx context.Context, q ClipQuery) ([]Clip, error) {
 	}
 	rows, err := p.DB.Query(ctx, `SELECT `+clipCols+` FROM live_clips
 WHERE (cardinality($1::text[]) = 0 OR sid = ANY($1)) AND (cardinality($2::text[]) = 0 OR state = ANY($2))
-ORDER BY requested_at DESC, id DESC LIMIT $3`, nonNil(q.SIDs), nonNil(q.States), limit)
+AND ($4::timestamptz IS NULL OR to_at > $4) AND ($5::timestamptz IS NULL OR from_at < $5)
+ORDER BY requested_at DESC, id DESC LIMIT $3`, nonNil(q.SIDs), nonNil(q.States), limit, nullTime(q.From), nullTime(q.To))
 	if err != nil {
 		return nil, err
 	}
@@ -124,6 +125,13 @@ ORDER BY requested_at DESC, id DESC LIMIT $3`, nonNil(q.SIDs), nonNil(q.States),
 		out = []Clip{}
 	}
 	return out, err
+}
+
+func nullTime(t time.Time) *time.Time {
+	if t.IsZero() {
+		return nil
+	}
+	return &t
 }
 
 func nonNil(s []string) []string {

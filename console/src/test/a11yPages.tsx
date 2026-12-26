@@ -327,6 +327,14 @@ function eventsApi(path: string, url: string): Response | null {
     const suggested = i % 5 === 0 ? (type === "VTA" ? "VTB" : "VTA") : type;
     return { ...event(i), id: `10000000-0000-4000-8000-${String(i).padStart(12, "0")}`, type, evaluation_status: i % 4 ? "reviewed" : "final", classification: suggestion(suggested, 0.55 + (i % 5) / 10) };
   };
+  if (/^\/events\/[^/]+\/files$/.test(p)) {
+    const file = { captured_at: at(590), camera: "", metadata_stripped: true, uploaded: at(300), uploader: "ana", removable: true, sha256: "e".repeat(64) };
+    return json({ can_add: true, files: [
+      { ...file, id: "f-1", kind: "photo", filename: "rim-from-the-post.jpg", content_type: "image/jpeg", size: 2_400_000 },
+      { ...file, id: "f-2", kind: "photo", filename: "ST01-crater.jpg", content_type: "image/jpeg", size: 310_000, camera: "FDSN:XX_ST01_CM_Y_I_V" },
+      { ...file, id: "f-3", kind: "document", filename: "field-report.pdf", content_type: "application/pdf", size: 180_000, captured_at: null, metadata_stripped: false },
+    ] });
+  }
   if (p === "/event-types/usage") return json({ counts: { VTA: 12, VTB: 4 } });
   if (p === "/event-types/changes") return json({ changes: [{ seq: 1, at: at(3600), actor: "admin@kaldera.local", action: "update", code: "VTA", document: {} }] });
   if (p === "/catalogues") return json({ catalogues: new URLSearchParams(url.split("?")[1] ?? "").get("archived") === "true" ? CATALOGUES : CATALOGUES.filter((c) => !c.archived_at) });
@@ -1964,6 +1972,22 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
     expect(r.crashed).toBeNull();
     expect(r.violations).toEqual([]);
   }, 120_000);
+
+  it.each([0, 1])("/picker/events/<event %i>, with its waveform, cameras and files, has no axe violations", async (i) => {
+    // jsdom has no canvas; the seismogram needs one to draw on.
+    const context: unknown = new Proxy(() => {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === "width" ? 10 : context), set: () => true, apply: () => context });
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as never);
+    try {
+      const r = await check(`/picker/events/00000000-0000-4000-8000-00000000000${i}`, async () => {
+        await screen.findByRole("button", { name: /rim-from-the-post/ });
+        await screen.findAllByText(/ST01 · Crater camera, visible/);
+      });
+      expect(r.crashed).toBeNull();
+      expect(r.violations).toEqual([]);
+    } finally {
+      canvas.mockRestore();
+    }
+  });
 
   it("/picker/events with events selected and the copy dialog open has no axe violations", async () => {
     const r = await check("/picker/events", async () => {

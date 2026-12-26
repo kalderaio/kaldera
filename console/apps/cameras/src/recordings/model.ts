@@ -1,4 +1,7 @@
+import { isActive } from "@openkaldera/sdk";
 import { CLIP_REASONS, type BufferStation, type ClassPolicy, type Clip, type ClipReason, type ClipState, type Override, type RecordingIndex, type RetentionDefaults, type Rule } from "./api";
+
+export { CLIP_TONE, hasFiles, isActive } from "@openkaldera/sdk";
 
 export const MAX_CLIP_MS = 3_600_000;
 const DAY = 86_400_000;
@@ -67,29 +70,12 @@ export function dragWindow(startT: number, endT: number): { from: number; to: nu
   return { from: Math.max(endT, startT - MAX_CLIP_MS), to: startT };
 }
 
-export const ACTIVE: readonly ClipState[] = ["queued", "waiting", "uploading"];
-export const isActive = (s: ClipState) => ACTIVE.includes(s);
-export const hasFiles = (s: ClipState) => s === "done" || s === "partial";
-
 export type ClipGroup = "all" | "active" | "finished" | "problems";
 export function clipGroup(s: ClipState): Exclude<ClipGroup, "all"> {
   if (isActive(s)) return "active";
   if (s === "done" || s === "cancelled") return "finished";
   return "problems";
 }
-
-export type Tone = "ok" | "warn" | "bad" | "info" | "neutral";
-export const CLIP_TONE: Record<ClipState, Tone> = {
-  queued: "neutral",
-  waiting: "info",
-  uploading: "info",
-  done: "ok",
-  partial: "warn",
-  missing: "bad",
-  failed: "bad",
-  cancelled: "neutral",
-  expired: "bad",
-};
 
 export type StreamClass = "still" | "clip";
 export const classOfKind = (kind: string): StreamClass => (kind === "image" ? "still" : "clip");

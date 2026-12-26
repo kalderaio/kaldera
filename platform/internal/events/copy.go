@@ -38,8 +38,8 @@ type CopyFilter struct {
 	End      time.Time `json:"end"`
 }
 
-// copyEvent creates in catalogue a copy of src: its window, type, certainty, picks, magnitudes, focal mechanism
-// and preferred origin, with derived_from naming src. It returns the new id.
+// copyEvent creates in catalogue a copy of src: its window, type, certainty, picks, magnitudes, focal mechanism,
+// preferred origin and files, with derived_from naming src. It returns the new id.
 func (s *Store) copyEvent(ctx context.Context, tx pgx.Tx, src Event, catalogue, author, principal, mode, status, note string) (string, error) {
 	id := uuid.New().String()
 	from := DerivedFrom{Catalogue: src.Catalogue, Event: src.ID, Version: src.Version}
@@ -93,6 +93,9 @@ func (s *Store) copyEvent(ctx context.Context, tx pgx.Tx, src Event, catalogue, 
 		if err := choosePreferred(ctx, tx, id, "", "", false); err != nil {
 			return "", err
 		}
+	}
+	if err := copyFiles(ctx, tx, src.ID, id); err != nil {
+		return "", err
 	}
 	_, err = record(ctx, tx, id, author, "create")
 	return id, err

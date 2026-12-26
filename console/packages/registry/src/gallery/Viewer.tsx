@@ -2,27 +2,33 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, EyeOff, FileText, ShieldCheck, Trash2 } from "lucide-react";
 import { formatBytes, formatDateTime, useT } from "@openkaldera/i18n";
 import { Button, Dialog } from "@openkaldera/ui";
-import { removeAttachment } from "../api";
 import { DeleteDialog } from "../forms";
 import { registryMessages } from "../messages";
-import { extensionOf, mediaGroup, type Attachment } from "./media";
+import { extensionOf, mediaGroup, type GalleryItem } from "./media";
+import { attachmentSource, type GallerySource } from "./source";
 import { downloadAttachment, useBlobUrl } from "./useBlobUrl";
 
 const KIND_KEY = { photo: "galleryKindPhoto", video: "galleryKindVideo", document: "galleryKindDocument", survey: "galleryKindSurvey" } as const;
 
-/** One attachment at full size, with previous and next (also the arrow keys), download, and its record. */
+const REGISTRY = attachmentSource("", "");
+
+/** One file at full size, with previous and next (also the arrow keys), download, and its record. */
 export function Viewer({
   items,
   index,
   onIndex,
   onClose,
   canDelete,
+  source = REGISTRY,
+  deleteBody,
 }: {
-  items: Attachment[];
+  items: GalleryItem[];
   index: number;
   onIndex: (i: number) => void;
   onClose: () => void;
   canDelete: boolean;
+  source?: Pick<GallerySource, "fetchUrl" | "remove">;
+  deleteBody?: string;
 }) {
   const t = useT(registryMessages);
   const a = items[index];
@@ -45,7 +51,7 @@ export function Viewer({
   const save = async () => {
     setSaving(true);
     try {
-      await downloadAttachment(a.id, a.filename);
+      await downloadAttachment(a.id, a.filename, source.fetchUrl);
     } finally {
       setSaving(false);
     }
@@ -56,9 +62,9 @@ export function Viewer({
       <DeleteDialog
         open
         title={t("galleryDeleteTitle", { name: a.filename })}
-        body={t("galleryDeleteBody")}
+        body={deleteBody ?? t("galleryDeleteBody")}
         onClose={() => setDeleting(false)}
-        run={(reason) => removeAttachment(a.id, reason)}
+        run={(reason) => source.remove(a.id, reason)}
         // The list shrinks by one: stay at the same place (the next file), or close when it was the last.
         onDeleted={() => (items.length <= 1 ? onClose() : onIndex(Math.min(index, items.length - 2)))}
       />
@@ -82,7 +88,7 @@ export function Viewer({
             <ChevronRight aria-hidden className="size-4" />
           </Button>
           <span className="flex-1" />
-          {canDelete && (
+          {(a.removable ?? canDelete) && (
             <Button variant="danger" onClick={() => setDeleting(true)}>
               <Trash2 aria-hidden className="size-4" />
               {t("galleryDelete")}
@@ -98,10 +104,16 @@ export function Viewer({
       }
     >
       <div className="grid gap-5 lg:grid-cols-[1fr_15rem]">
-        <Stage key={a.id} a={a} />
+        <Stage key={a.id} a={a} fetchUrl={source.fetchUrl} />
         <dl className="grid grid-cols-[6.5rem_1fr] content-start gap-x-3 gap-y-2 text-sm">
           <dt className="text-fg-muted">{t("galleryKind")}</dt>
           <dd className="text-fg">{kindLabel}</dd>
+          {a.origin && (
+            <>
+              <dt className="text-fg-muted">{t("galleryOrigin")}</dt>
+              <dd className="text-fg [overflow-wrap:anywhere]">{a.origin}</dd>
+            </>
+          )}
           <dt className="text-fg-muted">{t("gallerySize")}</dt>
           <dd className="text-fg tabular-nums">{formatBytes(a.size)}</dd>
           {a.captured_at && (
@@ -127,11 +139,11 @@ export function Viewer({
 }
 
 /** The large view: the photo, the playable video, or a file card. */
-function Stage({ a }: { a: Attachment }) {
+function Stage({ a, fetchUrl }: { a: GalleryItem; fetchUrl: GallerySource["fetchUrl"] }) {
   const t = useT(registryMessages);
   const group = mediaGroup(a);
   const restricted = !a.sha256;
-  const { url, failed } = useBlobUrl(a.id, !restricted && group !== "file");
+  const { url, failed } = useBlobUrl(a.id, !restricted && group !== "file", fetchUrl);
   const box = "flex min-h-72 items-center justify-center overflow-hidden rounded-md bg-surface-2 text-fg-muted";
   if (restricted)
     return (

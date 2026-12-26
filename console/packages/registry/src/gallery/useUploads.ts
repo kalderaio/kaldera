@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { uploadAttachment } from "../api";
 import { checkUpload, type UploadKind } from "./media";
+import type { GallerySource, UploadJob } from "./source";
 
 export type Upload = {
   key: number;
@@ -9,18 +9,18 @@ export type Upload = {
   size: number;
   kind: UploadKind | null;
   state: "waiting" | "uploading" | "done" | "failed";
-  /** Why it failed: a local check ("type", "size:<MB>") or the registry's message. */
+  /** Why it failed: a local check ("type", "size:<MB>") or the service's message. */
   error?: string;
 };
 
 /**
  * A queue of uploads to one object. Files are checked locally first (type, size), then sent one at a time, so a
- * batch of large photos does not saturate a field link. The network document is refreshed after each upload.
+ * batch of large photos does not saturate a field link. The source's queries are refreshed after each upload.
  */
-export function useUploads(objectType: string, objectId: string) {
+export function useUploads(source: GallerySource) {
   const qc = useQueryClient();
   const [uploads, setUploads] = useState<Upload[]>([]);
-  const queue = useRef<{ key: number; file: File; contentType: string; kind: UploadKind }[]>([]);
+  const queue = useRef<(UploadJob & { key: number })[]>([]);
   const running = useRef(false);
   const seq = useRef(0);
 
@@ -33,25 +33,24 @@ export function useUploads(objectType: string, objectId: string) {
       for (let job = queue.current.shift(); job; job = queue.current.shift()) {
         patch(job.key, { state: "uploading" });
         try {
-          await uploadAttachment({ objectType, objectId, kind: job.kind, file: job.file, contentType: job.contentType });
+          await source.upload({ file: job.file, contentType: job.contentType, kind: job.kind });
           patch(job.key, { state: "done" });
-          await qc.invalidateQueries({ queryKey: ["network"] });
+          await Promise.all(source.refresh.map((queryKey) => qc.invalidateQueries({ queryKey })));
         } catch (e) {
           patch(job.key, { state: "failed", error: e instanceof Error ? e.message : String(e) });
         }
       }
-      await qc.invalidateQueries({ queryKey: ["changes"] });
     } finally {
       running.current = false;
     }
-  }, [objectType, objectId, qc]);
+  }, [source, qc]);
 
   const add = useCallback(
     (files: Iterable<File>) => {
       const added: Upload[] = [];
       for (const file of files) {
         const key = ++seq.current;
-        const c = checkUpload(file);
+        const c = checkUpload(file, source.limits);
         if (!c.ok) {
           added.push({ key, name: file.name, size: file.size, kind: null, state: "failed", error: c.reason === "type" ? "type" : `size:${c.limitMb}` });
           continue;
@@ -62,7 +61,7 @@ export function useUploads(objectType: string, objectId: string) {
       setUploads((us) => [...us, ...added]);
       void drain();
     },
-    [drain],
+    [drain, source.limits],
   );
 
   /** Clears finished and failed rows; waiting and uploading ones stay. */

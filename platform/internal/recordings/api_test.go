@@ -103,6 +103,12 @@ func TestAPI(t *testing.T) {
 	if code, out := call(t, srv, "PUT", "/v1/recordings/retention/"+camSID, "operator-00000000", `{"delete_after_days":60}`); code != 200 || out["delete_after_days"] != 60.0 {
 		t.Fatalf("%d %v", code, out)
 	}
+	if code, _ := call(t, srv, "GET", "/v1/recordings/clips?from=yesterday", "viewer-0000000000", ""); code != 400 {
+		t.Fatal("a bad time must be refused", code)
+	}
+	if code, out := call(t, srv, "GET", "/v1/recordings/clips?from=2100-01-01T00:00:00Z", "viewer-0000000000", ""); code != 200 || len(out["clips"].([]any)) != 0 {
+		t.Fatal(code, out)
+	}
 	code, out := call(t, srv, "GET", "/v1/recordings/retention", "viewer-0000000000", "")
 	if code != 200 || len(out["overrides"].([]any)) != 1 || out["defaults"].(map[string]any)["delete_delay_days"] != 7.0 {
 		t.Fatalf("%d %v", code, out)

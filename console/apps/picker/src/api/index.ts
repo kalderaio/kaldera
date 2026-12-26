@@ -16,3 +16,4 @@ export * from "./relocations";
 export * from "./picks";
 export * from "./preferred";
 export * from "./momenttensor";
+export * from "./files";

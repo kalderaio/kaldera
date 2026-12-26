@@ -70,7 +70,7 @@ export function Verdict({ status, children, detail, actions }: { status: Freshne
       )}
     >
       <Icon aria-hidden className={clsx("size-6 shrink-0", FRESHNESS_TEXT[status])} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 grow basis-48">
         <p className="text-base font-semibold text-fg">{children}</p>
         {detail && <p className="text-sm text-fg-muted">{detail}</p>}
       </div>

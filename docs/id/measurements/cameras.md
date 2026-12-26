@@ -1,4 +1,4 @@
-<!-- Translated from ../../measurements/cameras.md version 6580afb87f9d -->
+<!-- Translated from ../../measurements/cameras.md version 2593021eb130 -->
 
 # Kamera
 
@@ -163,6 +163,11 @@ tidak pernah; berkas yang terkait peristiwa tidak pernah dihapus).
 - **Rekaman:** penyangga setiap kamera sebagai pita sepanjang waktu (rentang yang tercakup dan celah), permintaan
   klipnya pada pita dan dalam tabel beserta kemajuannya. Analis dan operator meminta sebuah jendela dengan menyeret pada
   pita; operator menyimpan klip secara permanen.
+- **Halaman peristiwa** (Peristiwa seismik) menampilkan apa yang diambil kamera gunung api di sekitar peristiwa: dari
+  setiap kamera, gambar yang paling dekat dengan awalnya, dan gambar-gambar kamera itu dari sedikitnya lima menit
+  sebelum sampai lima menit sesudahnya. "Simpan ke peristiwa" menyalin gambar ke berkas peristiwa, yang tidak dijangkau
+  retensi. Klip dari waktu itu ditampilkan dengan tombol Pertahankan, dan stasiun yang penyangganya masih menyimpan
+  waktu peristiwa dapat dimintai videonya.
 - **Retensi:** nilai bawaan situs per kelas, pengaturan khusus per kamera, aturan pemicu klip, dan penghapusan, yang
   masih tertunda dapat dibatalkan.
 - **Langsung:** umpan yang dikelompokkan menurut tempat, masing-masing diputar hanya ketika seseorang menekan Tonton

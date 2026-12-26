@@ -168,6 +168,13 @@ The automatic applications work on `main`, and on any catalogue whose `settings.
   change is a revision (`GET /v1/events/{id}/revisions`). Changing an event's time or duration clears its
   measurements until they are made again. A rejected automatic event stays in the catalogue, so the detector's
   performance can be measured.
+- **Files:** photos (JPEG, PNG) and documents (PDF, text, CSV) people add to an event
+  (`POST /v1/events/{id}/files`, the file as the body), up to 25 MB each and 50 per event. Video is not accepted; the
+  cameras' clips are kept with their own switch. A photo loses its location and camera metadata, keeping its
+  orientation and the time it was taken (a camera clock without a time zone is read in the volcano's). Whoever may edit
+  an event may add to it, a reviewed one too, and remove their own files; a reviewer removes any, with a reason that
+  goes into the audit log. A copied or proposed event takes its files along. They are kept in the events database, so
+  its backup covers them, and count towards its size: 1,000 photos of 5 MB are 5 GB.
 - **Seismicity:** `GET /v1/seismicity` gives counts and energy per day or hour, binned in the volcano's time zone.
 - **Origins:** every one is kept, up to `location.max_automatic_origins` automatic ones per event (20 by default). The
   preferred one is the newest manual origin, else the first kind in the volcano's `location.preference` (manual,
@@ -236,7 +243,7 @@ The automatic applications work on `main`, and on any catalogue whose `settings.
 - **Exchange:** FDSN event service and QuakeML (see [standards-exchange.md](standards-exchange.md)).
 
 Postgres tables include `events`, `pick_records`, `event_picks`, `amplitudes`, `origins`, `origin_arrivals`,
-`moment_tensors`, `event_revisions`, `catalogues`, `relocation_runs`, `alerts`, `alert_transitions`, `alert_deliveries`, `assessments`,
+`moment_tensors`, `event_revisions`, `event_files`, `catalogues`, `relocation_runs`, `alerts`, `alert_transitions`, `alert_deliveries`, `assessments`,
 `activity_levels` and `events_volcano_settings`. Changes are pushed to every replica (LISTEN) and served as
 Server-Sent Events on `GET /v1/events/stream`, which the applications follow. With `KAFKA_BROKERS` set, the service
 publishes main's changes to `event.catalog.v1` (in order, from an outbox), alert transitions to `alert.activity.v1`

@@ -461,3 +461,29 @@ CREATE TABLE IF NOT EXISTS activity_levels (
     decided_by    TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS activity_levels_volcano_at ON activity_levels (volcano, at DESC, id DESC);
+
+-- Photos and documents people add to an event. Contents are kept once by hash, in the database so its backup covers
+-- them; EXTERNAL because the accepted formats are compressed already.
+CREATE TABLE IF NOT EXISTS event_file_contents (
+    sha256  TEXT PRIMARY KEY,
+    content BYTEA NOT NULL
+);
+ALTER TABLE event_file_contents ALTER COLUMN content SET STORAGE EXTERNAL;
+
+CREATE TABLE IF NOT EXISTS event_files (
+    id                 UUID PRIMARY KEY,
+    event_id           UUID NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+    kind               TEXT NOT NULL CHECK (kind IN ('photo', 'document')),
+    filename           TEXT NOT NULL,
+    content_type       TEXT NOT NULL,
+    size               BIGINT NOT NULL,
+    sha256             TEXT NOT NULL REFERENCES event_file_contents (sha256),
+    captured_at        TIMESTAMPTZ,
+    camera             TEXT NOT NULL DEFAULT '', -- the stream a camera picture was saved from
+    metadata_stripped  BOOLEAN NOT NULL DEFAULT false,
+    uploaded_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    uploader           TEXT NOT NULL,
+    uploader_principal TEXT NOT NULL,
+    UNIQUE (event_id, sha256)
+);
+CREATE INDEX IF NOT EXISTS event_files_sha256 ON event_files (sha256);

@@ -89,6 +89,14 @@ func storeContract(t *testing.T, s Store) {
 	if cs, _ := s.Clips(ctx, ClipQuery{States: []string{ClipQueued}}); len(cs) != 0 {
 		t.Fatalf("%+v", cs)
 	}
+	for _, q := range []struct {
+		from, to time.Duration
+		want     int
+	}{{-time.Minute, 0, 0}, {-time.Minute, time.Second, 1}, {59 * time.Second, time.Hour, 1}, {time.Minute, time.Hour, 0}} {
+		if cs, err := s.Clips(ctx, ClipQuery{From: now.Add(q.from), To: now.Add(q.to)}); err != nil || len(cs) != q.want {
+			t.Fatalf("%+v: %+v %v", q, cs, err)
+		}
+	}
 	if ws, _ := s.KeptWindows(ctx, camSID); len(ws) != 1 || !ws[0].From.Equal(now) {
 		t.Fatalf("%+v", ws)
 	}

@@ -120,9 +120,9 @@ permissions:
   events.catalogues.readMembers: { type: catalogue, relation: owner, routes: ["GET /v1/catalogues", "GET /v1/catalogues/{id}", "POST /v1/catalogues", "PUT /v1/catalogues/{id}", "POST /v1/catalogues/{id}/archive", "POST /v1/catalogues/{id}/restore", "PUT /v1/catalogues/{id}/members"] }
   events.catalogues.review: { type: catalogue, relation: reviewer, routes: ["POST /v1/events", "POST /v1/catalogues/{id}/import"] }
   events.events.create: { type: catalogue, relation: analyst, routes: ["POST /v1/events", "POST /v1/catalogues/{id}/copy", "POST /v1/picks"] }
-  events.events.get: { type: event, relation: viewer, routes: ["GET /v1/events/{id}", "GET /v1/events/{id}/revisions", "GET /v1/events/{id}/quakeml", "POST /v1/catalogues/{id}/copy"] }
-  events.events.update: { type: event, relation: editor, routes: ["PUT /v1/events/{id}", "DELETE /v1/events/{id}", "PUT /v1/events/{id}/magnitude", "PUT /v1/events/{id}/mechanism", "PUT /v1/events/{id}/origin", "POST /v1/events/{id}/locate"] }
-  events.events.review: { type: event, relation: reviewer, routes: ["PUT /v1/events/{id}", "DELETE /v1/events/{id}", "POST /v1/events/{id}/restore", "PUT /v1/events/{id}/magnitude", "PUT /v1/events/{id}/mechanism", "PUT /v1/events/{id}/preferred-origin", "PUT /v1/events/{id}/preferred-moment-tensor"] }
+  events.events.get: { type: event, relation: viewer, routes: ["GET /v1/events/{id}", "GET /v1/events/{id}/revisions", "GET /v1/events/{id}/quakeml", "GET /v1/events/{id}/files", "GET /v1/events/{id}/files/{file}/content", "POST /v1/catalogues/{id}/copy"] }
+  events.events.update: { type: event, relation: editor, routes: ["PUT /v1/events/{id}", "DELETE /v1/events/{id}", "PUT /v1/events/{id}/magnitude", "PUT /v1/events/{id}/mechanism", "PUT /v1/events/{id}/origin", "POST /v1/events/{id}/locate", "POST /v1/events/{id}/files", "DELETE /v1/events/{id}/files/{file}"] }
+  events.events.review: { type: event, relation: reviewer, routes: ["PUT /v1/events/{id}", "DELETE /v1/events/{id}", "POST /v1/events/{id}/restore", "PUT /v1/events/{id}/magnitude", "PUT /v1/events/{id}/mechanism", "PUT /v1/events/{id}/preferred-origin", "PUT /v1/events/{id}/preferred-moment-tensor", "POST /v1/events/{id}/files", "DELETE /v1/events/{id}/files/{file}"] }
   events.events.propose: { type: event, relation: reviewer, routes: ["POST /v1/events/{id}/propose"] }
   events.events.measure: { type: event, relation: measurer, routes: ["PUT /v1/events/{id}/measurements"] }
   events.events.locate: { type: event, relation: locator, routes: ["PUT /v1/events/{id}/origin"] }

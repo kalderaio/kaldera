@@ -13,6 +13,8 @@ import { applyChange, MAIN, MAIN_FALLBACK, useCatalogueRights, restoreEvent, typ
 import { StatusPill, TypePill } from "./pills";
 import { pickerMessages } from "../messages";
 import { Magnitudes } from "./Magnitudes";
+import { EventCameras } from "./EventCameras";
+import { EventFiles } from "./EventFiles";
 import { OriginCard } from "./OriginCard";
 import { OriginHistory } from "./OriginHistory";
 import { MagnitudeBasisNotice } from "./MagnitudeBasisNotice";
@@ -172,6 +174,9 @@ export function EventPage() {
           />
         )}
       </Card>
+
+      <EventCameras event={e} timeZone={tz} title={`${info.name} ${localTime(e.time, tz)}`} />
+      <EventFiles event={e} />
 
       <OriginCard origin={e.origin} timeZone={tz} labelOf={labelOf} />
       <OriginHistory event={e} timeZone={tz} canReview={perms.can("events.events.review")} reviewReason={perms.reason("events.events.review")} onChanged={(x) => applyChange(qc, "update", x)} />

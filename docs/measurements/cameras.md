@@ -145,6 +145,10 @@ and is deleted after `delete_after_days` (0 is never; event-linked files are nev
   Storage app shows camera files under "Station files".
 - **Recordings:** each camera's buffer as a band over time (covered spans and gaps), its clip requests on the band and
   in a table with their progress. Analysts and operators request a window by dragging on a band; operators keep clips.
+- **An event's page** (Seismic events) shows what the volcano's cameras took around the event: the picture nearest its
+  start from each camera, and each camera's pictures from at least five minutes before it to five minutes after.
+  "Save to event" copies a picture into the event's files, where retention does not reach it. The clips of that time are
+  listed with their Keep button, and a station whose buffer still holds the event can be asked for its video.
 - **Retention:** the site's defaults per class, per-camera overrides, the clip trigger rules, and the deletions,
   pending ones cancellable.
 - **Live:** feeds grouped by place, each playing only when someone presses Watch live, with its state and viewer

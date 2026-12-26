@@ -31,7 +31,7 @@ export const app = defineApp({
     "events.catalogues.readMembers", "events.catalogues.review", "events.catalogues.update", "events.eventTypes.list", "events.events.create",
     "events.events.get", "events.events.propose", "events.events.review", "events.events.update", "events.relocations.run",
     "fdsnws.stations.read", "fdsnws.stations.readPreciseLocation", "fdsnws.streams.read", "iam.groups.list",
-    "live.feeds.watch", "live.feeds.watchRestricted", "momenttensor.runs.create", "momenttensor.runs.read", "registry.network.read", "seedlink.streams.read", "similarity.families.read",
+    "live.feeds.watch", "live.feeds.watchRestricted", "live.recordings.manage", "live.recordings.read", "live.recordings.request", "momenttensor.runs.create", "momenttensor.runs.read", "registry.network.read", "seedlink.streams.read", "similarity.families.read",
     "twin.volcanoes.read",
   ],
   icon: AudioLines,
@@ -57,6 +57,7 @@ export const app = defineApp({
     topics: [
       { title: "helpScrollTitle", body: "helpScrollBody" },
       { title: "helpEventTitle", body: "helpEventBody" },
+      { title: "helpFilesTitle", body: "helpFilesBody", pages: ["events"] },
       { title: "helpZoneTitle", body: "helpZoneBody" },
       { title: "helpDockTitle", body: "helpDockBody" },
       { title: "helpSuggestionTitle", body: "helpSuggestionBody", pages: ["classifier"] },

@@ -102,7 +102,11 @@ export function recordingsApi(url: string, now = Date.now()): Response | null {
   if (!path.startsWith("/api/live/v1/recordings/")) return null;
   const rest = path.slice("/api/live/v1/recordings/".length);
   if (rest === "buffers") return json(buffers(now));
-  if (rest === "clips") return json(clips(now));
+  if (rest === "clips") {
+    const from = Date.parse(q.get("from") ?? "") || -Infinity;
+    const to = Date.parse(q.get("to") ?? "") || Infinity;
+    return json({ clips: clips(now).clips.filter((c) => Date.parse(c.to) > from && Date.parse(c.from) < to) });
+  }
   if (rest === "retention") return json(retention());
   if (rest === "rules") return json(rules());
   if (rest === "deletions") return json(deletions(now, q.get("state") ?? "pending"));

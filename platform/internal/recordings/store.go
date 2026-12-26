@@ -13,10 +13,16 @@ import (
 
 var ErrNotFound = errors.New("recordings: not found")
 
+// ClipQuery selects clips; From and To, when set, keep those whose window overlaps [From, To).
 type ClipQuery struct {
-	SIDs   []string
-	States []string
-	Limit  int
+	SIDs     []string
+	States   []string
+	From, To time.Time
+	Limit    int
+}
+
+func (q ClipQuery) overlaps(c Clip) bool {
+	return (q.From.IsZero() || c.To.After(q.From)) && (q.To.IsZero() || c.From.Before(q.To))
 }
 
 type Store interface {
@@ -138,7 +144,7 @@ func (m *Memory) Clips(_ context.Context, q ClipQuery) ([]Clip, error) {
 	defer m.mu.Unlock()
 	out := []Clip{}
 	for _, c := range m.clips {
-		if (len(q.SIDs) == 0 || slices.Contains(q.SIDs, c.SID)) && (len(q.States) == 0 || slices.Contains(q.States, c.State)) {
+		if (len(q.SIDs) == 0 || slices.Contains(q.SIDs, c.SID)) && (len(q.States) == 0 || slices.Contains(q.States, c.State)) && q.overlaps(c) {
 			out = append(out, c)
 		}
 	}

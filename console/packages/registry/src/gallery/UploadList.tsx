@@ -9,12 +9,12 @@ const TONE = { waiting: "text-fg-muted", uploading: "text-accent", done: "text-o
 const LABEL = { waiting: "uploadWaiting", uploading: "uploadUploading", done: "uploadDone", failed: "uploadFailed" } as const;
 
 /** The uploads of this visit: each file's state, and why a file was refused. */
-export function UploadList({ uploads, onClear }: { uploads: Upload[]; onClear: () => void }) {
+export function UploadList({ uploads, typeError, onClear }: { uploads: Upload[]; typeError: string; onClear: () => void }) {
   const t = useT(registryMessages);
   const finished = uploads.some((u) => u.state === "done" || u.state === "failed");
   const reason = (u: Upload) => {
     if (!u.error) return null;
-    if (u.error === "type") return t("uploadTypeError");
+    if (u.error === "type") return typeError;
     if (u.error.startsWith("size:")) return t("uploadSizeError", { limit: Number(u.error.slice(5)) });
     return u.error;
   };

@@ -357,6 +357,9 @@
   "events DELETE /v1/events/{}": {
     "action": "event.delete"
   },
+  "events DELETE /v1/events/{}/files/{}": {
+    "action": "event_file.remove"
+  },
   "events POST /v1/alert-routing/settings/import": {
     "action": "routing_settings.import"
   },
@@ -408,6 +411,9 @@
   "events POST /v1/events": {
     "action": "event.create",
     "skip": "people"
+  },
+  "events POST /v1/events/{}/files": {
+    "action": "event_file.add"
   },
   "events POST /v1/events/{}/moment-tensors": {
     "action": "event_moment_tensor.add",

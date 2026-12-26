@@ -560,6 +560,8 @@ paths:
       parameters:
         - { name: sid, in: query, schema: { type: array, items: { type: string } }, explode: true }
         - { name: state, in: query, description: Comma-separated states, schema: { type: string } }
+        - { name: from, in: query, description: Only clips whose window ends after this time, schema: { type: string, format: date-time } }
+        - { name: to, in: query, description: Only clips whose window starts before this time, schema: { type: string, format: date-time } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 2000, default: 200 } }
       responses:
         "200":
@@ -570,6 +572,7 @@ paths:
                 type: object
                 properties:
                   clips: { type: array, items: { $ref: "#/components/schemas/Clip" } }
+        "400": { description: from or to is not an RFC 3339 time. }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
     post:

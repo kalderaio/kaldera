@@ -197,7 +197,18 @@ func (a *API) listClips(w http.ResponseWriter, r *http.Request, _ caller) {
 	if s := q.Get("state"); s != "" {
 		states = strings.Split(s, ",")
 	}
-	cs, err := a.Store.Clips(r.Context(), ClipQuery{SIDs: q["sid"], States: states, Limit: limit})
+	cq := ClipQuery{SIDs: q["sid"], States: states, Limit: limit}
+	for name, at := range map[string]*time.Time{"from": &cq.From, "to": &cq.To} {
+		if v := q.Get(name); v != "" {
+			t, err := time.Parse(time.RFC3339, v)
+			if err != nil {
+				http.Error(w, name+" must be an RFC 3339 time", http.StatusBadRequest)
+				return
+			}
+			*at = t
+		}
+	}
+	cs, err := a.Store.Clips(r.Context(), cq)
 	if err != nil {
 		fail(w, err)
 		return

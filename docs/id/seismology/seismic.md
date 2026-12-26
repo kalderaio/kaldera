@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/seismic.md version 8323fd6190ee -->
+<!-- Translated from ../../seismology/seismic.md version 03db1f11df10 -->
 
 # Rantai seismik: penerimaan data, pemilihan fase, lokasi, magnitudo, klasifikasi
 
@@ -182,6 +182,14 @@ Aplikasi otomatis bekerja pada `main`, dan pada katalog mana pun yang `settings.
   (`POST /v1/events/{id}/restore` membatalkannya) dan setiap perubahan adalah sebuah revisi
   (`GET /v1/events/{id}/revisions`). Mengubah waktu atau durasi peristiwa mengosongkan hasil pengukurannya sampai diukur
   kembali. Peristiwa otomatis yang ditolak tetap ada di katalog, sehingga kinerja detektor dapat diukur.
+- **Berkas:** foto (JPEG, PNG) dan dokumen (PDF, teks, CSV) yang ditambahkan orang pada peristiwa
+  (`POST /v1/events/{id}/files`, dengan berkas sebagai isi permintaan), masing-masing hingga 25 MB dan 50 per
+  peristiwa. Video tidak diterima; klip kamera dipertahankan dengan tombolnya sendiri. Metadata lokasi dan kamera
+  dihapus dari foto, sedangkan orientasi dan waktu pengambilannya disimpan (jam kamera tanpa zona waktu dibaca dalam
+  zona gunung api). Siapa pun yang boleh menyunting peristiwa boleh menambahkan berkas, juga pada peristiwa yang sudah
+  ditinjau, dan menghapus berkasnya sendiri; peninjau dapat menghapus berkas mana pun, dengan alasan yang masuk ke log
+  audit. Peristiwa yang disalin atau diusulkan membawa serta berkasnya. Berkas disimpan di basis data peristiwa,
+  sehingga tercakup oleh cadangannya, dan menambah ukurannya: 1.000 foto berukuran 5 MB adalah 5 GB.
 - **Kegempaan:** `GET /v1/seismicity` memberikan jumlah dan energi per hari atau per jam, dikelompokkan menurut zona
   waktu gunung api.
 - **Origin:** semuanya disimpan, dengan paling banyak `location.max_automatic_origins` origin otomatis per peristiwa
@@ -260,7 +268,7 @@ Aplikasi otomatis bekerja pada `main`, dan pada katalog mana pun yang `settings.
 - **Pertukaran data:** layanan event FDSN dan QuakeML (lihat [standards-exchange.md](standards-exchange.md)).
 
 Tabel Postgres antara lain `events`, `pick_records`, `event_picks`, `amplitudes`, `origins`, `origin_arrivals`,
-`moment_tensors`, `event_revisions`, `catalogues`, `relocation_runs`, `alerts`, `alert_transitions`, `alert_deliveries`, `assessments`,
+`moment_tensors`, `event_revisions`, `event_files`, `catalogues`, `relocation_runs`, `alerts`, `alert_transitions`, `alert_deliveries`, `assessments`,
 `activity_levels`, dan `events_volcano_settings`. Perubahan disebarkan ke setiap replika (LISTEN) dan disajikan sebagai
 Server-Sent Events di `GET /v1/events/stream`, yang diikuti aplikasi-aplikasi. Jika `KAFKA_BROKERS` diisi, layanan ini
 menerbitkan perubahan pada main ke `event.catalog.v1` (berurutan, dari outbox), transisi peringatan ke

@@ -11,6 +11,7 @@ import (
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
+	"github.com/openkaldera/kaldera/platform/internal/uploads"
 )
 
 func anyToken(auth.Token) bool { return true }
@@ -94,6 +95,7 @@ func (a *API) Mount(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /v1/assessments/{id}", a.updateAssessment)
 	mux.HandleFunc("POST /v1/assessments/{id}/{action}", a.moveAssessment)
 	mux.HandleFunc("GET /v1/activity-levels", a.activityLevels)
+	a.mountFiles(mux)
 	a.mountEruptions(mux)
 	a.mountRelocations(mux)
 }
@@ -125,7 +127,11 @@ func fail(w http.ResponseWriter, err error) {
 		writeJSON(w, http.StatusPreconditionFailed, map[string]any{"error": err.Error(), "current": conflict.Current})
 	case errors.Is(err, ErrNotFound), errors.Is(err, ErrCatalogueNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
-	case errors.Is(err, ErrStale), errors.Is(err, ErrCatalogueExists), errors.Is(err, ErrPickInUse):
+	case errors.Is(err, errTooLarge):
+		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": err.Error()})
+	case errors.Is(err, uploads.ErrUnsupported):
+		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": err.Error()})
+	case errors.Is(err, ErrStale), errors.Is(err, errFilesFull), errors.Is(err, ErrCatalogueExists), errors.Is(err, ErrPickInUse):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
 	case errors.Is(err, ErrInvalid):
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})

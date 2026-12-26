@@ -20,6 +20,7 @@ export * from "./rates";
 export * from "./qc";
 export * from "./segments";
 export * from "./media";
+export * from "./recordings";
 export * from "./cameraLive";
 export * from "./liveHls";
 export * from "./fleet";
