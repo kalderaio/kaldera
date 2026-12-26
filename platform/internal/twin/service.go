@@ -119,29 +119,29 @@ func (s *Service) handle(mux *http.ServeMux, pattern, permission string, scoped 
 		t, ok := s.Auth.Authenticate(r)
 		if !ok {
 			w.Header().Set("WWW-Authenticate", `Bearer realm="kaldera"`)
-			api.WriteError(w, http.StatusUnauthorized, "unauthorized")
+			writeError(w, http.StatusUnauthorized, "unauthorized")
 			return
 		}
 		c := &call{s: s, w: w, r: r, token: t}
 		if scoped {
 			v, err := s.viewFor(r.Context(), t, permission)
 			if err != nil {
-				api.WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
+				writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
 				return
 			}
 			if v.empty() {
-				api.WriteError(w, http.StatusForbidden, "forbidden")
+				writeError(w, http.StatusForbidden, "forbidden")
 				return
 			}
 			c.view = v
 		} else {
 			ok, err := s.Authz.CheckToken(r.Context(), t, permission, platformName)
 			if errors.Is(err, authz.ErrUnavailable) {
-				api.WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
+				writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
 				return
 			}
 			if !ok || err != nil {
-				api.WriteError(w, http.StatusForbidden, "forbidden")
+				writeError(w, http.StatusForbidden, "forbidden")
 				return
 			}
 			c.view = view{all: true}
@@ -150,10 +150,10 @@ func (s *Service) handle(mux *http.ServeMux, pattern, permission string, scoped 
 		var ae *apiError
 		switch {
 		case errors.As(err, &ae):
-			api.WriteError(w, ae.code, ae.msg)
+			writeError(w, ae.code, ae.msg)
 		case err != nil:
 			slog.Error("twin: storage", "err", err, "method", r.Method, "path", r.URL.Path)
-			api.WriteError(w, http.StatusServiceUnavailable, "the twin's storage is unavailable")
+			writeError(w, http.StatusServiceUnavailable, "the twin's storage is unavailable")
 		default:
 			api.WriteJSON(w, status, body)
 		}
@@ -393,4 +393,8 @@ func (s *Service) getSummary(c *call) (int, any, error) {
 		}
 	}
 	return 200, Summary{At: snap.At, Stations: count("station"), Links: count("link"), Gateways: count("gateway"), ForecastIssues14d: in14, OpenPredictions: open}, nil
+}
+
+func writeError(w http.ResponseWriter, status int, msg string) {
+	api.WriteJSON(w, status, map[string]string{"error": msg})
 }

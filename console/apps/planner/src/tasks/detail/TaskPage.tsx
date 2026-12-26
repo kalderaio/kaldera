@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { BellOff, BellPlus, BookmarkPlus, Pencil, Trash2 } from "lucide-react";
 import { useAppNavigate, useNotify } from "@openkaldera/app-sdk";
-import { Button, ConfirmDialog, EmptyState, ErrorState, IconButton, Loading } from "@openkaldera/ui";
+import { Button, ConfirmDialog, EmptyState, ErrorState, errorSummary, IconButton, Loading } from "@openkaldera/ui";
 import { useCreateTaskTemplate, useDeleteTask, usePatchTask, useTask, useTasks } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { PlannerPage } from "../../shared/Frame";
@@ -63,7 +63,7 @@ function TaskDetail({ task }: { task: Task }) {
               onClick={() =>
                 saveTemplate.mutate(
                   { title: task.title, kind: task.kind, priority: task.priority, description: task.description, checklist: task.checklist.map((c) => c.text), estimate_hours: task.estimate_hours, recurrence: task.recurrence },
-                  { onSuccess: () => notify({ type: "success", header: t("templateSaved", { title: task.title }) }), onError: (e) => notify({ type: "error", header: t("templateNotSaved"), content: e.message }) },
+                  { onSuccess: () => notify({ type: "success", header: t("templateSaved", { title: task.title }) }), onError: (e) => notify({ type: "error", header: t("templateNotSaved"), content: errorSummary(e) }) },
                 )
               }
             />

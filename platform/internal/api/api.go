@@ -1,7 +1,7 @@
 // Package api is what every operation of a platform service does around its rules: authenticate the caller, check the
 // permission on the platform, read a bounded body, answer in JSON, and record the change for the audit trail.
 //
-// Rules refuse a request by panicking with an Error (Bad, NotFound, Conflict, ...). A panic leaves the store's
+// Rules refuse a request by panicking with an Error (Bad, NotFound, Refuse, ...). A panic leaves the store's
 // transaction, which rolls back, before Server.Handle answers it, so a refused request changes nothing. Any other panic
 // goes on to the server's own recovery.
 package api
@@ -16,10 +16,12 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
+	"github.com/openkaldera/kaldera/platform/internal/server"
 )
 
 // Platform is the resource name of the platform, which the services' permissions are checked on.
@@ -50,7 +52,7 @@ func (s Server) Handle(mux *http.ServeMux, pattern, permission string, fn func(*
 		t, ok := s.Auth.Authenticate(r)
 		if !ok {
 			w.Header().Set("WWW-Authenticate", `Bearer realm="kaldera"`)
-			WriteError(w, http.StatusUnauthorized, "unauthorized")
+			apierr.Write(w, apierr.Unauthenticated, "unauthorized")
 			return
 		}
 		if !s.allowed(w, r, t, permission) || (s.StepUp[pattern] && !auth.RequireRecentMFA(w, t)) {
@@ -78,14 +80,14 @@ func NewRoute(pattern, permission string) Route {
 func (s Server) allowed(w http.ResponseWriter, r *http.Request, t auth.Token, permission string) bool {
 	ok, err := s.Authz.CheckToken(r.Context(), t, permission, Platform)
 	if errors.Is(err, authz.ErrUnavailable) {
-		WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
+		apierr.Write(w, apierr.AuthorizationUnavailable, "authorization unavailable")
 		return false
 	}
 	if err != nil {
 		slog.Error(s.Name+": bad check", "permission", permission, "err", err)
 	}
 	if !ok || err != nil {
-		WriteError(w, http.StatusForbidden, "forbidden")
+		apierr.Write(w, apierr.PermissionDenied, "forbidden")
 		return false
 	}
 	return true
@@ -94,12 +96,12 @@ func (s Server) allowed(w http.ResponseWriter, r *http.Request, t auth.Token, pe
 func (s Server) serve(c *Call, fn func(*Call)) {
 	defer func() {
 		switch e := recover().(type) {
-		case nil, answered:
+		case nil:
 		case *Error:
-			WriteError(c.W, e.Status, e.Message)
+			apierr.WriteReply(c.W, e.Code, apierr.Reply{Error: e.Message, Field: e.Field, Details: e.Details})
 		case docstore.Error:
-			slog.Error(s.Name+": storage", "err", e.Err, "method", c.R.Method, "path", c.R.URL.Path)
-			WriteError(c.W, http.StatusServiceUnavailable, s.Title+"'s storage is unavailable")
+			slog.Error(s.Name+": storage", "err", e.Err, "request_id", server.RequestID(c.Ctx()), "method", c.R.Method, "path", c.R.URL.Path)
+			apierr.Write(c.W, apierr.StorageUnavailable, s.Title+"'s storage is unavailable")
 		default:
 			panic(e)
 		}
@@ -173,8 +175,4 @@ func WriteJSON(w http.ResponseWriter, status int, v any) {
 	if status != http.StatusNoContent && v != nil {
 		_ = json.NewEncoder(w).Encode(v)
 	}
-}
-
-func WriteError(w http.ResponseWriter, status int, msg string) {
-	WriteJSON(w, status, map[string]string{"error": msg})
 }

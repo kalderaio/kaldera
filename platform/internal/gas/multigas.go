@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -57,7 +58,7 @@ func (c *call) readingInput(o api.Object, origin string) ReadingInput {
 	x.R2CO2, x.R2H2S, x.R2H2O = o.Number("r2_co2", 0, 1, false), o.Number("r2_h2s", 0, 1, false), o.Number("r2_h2o", 0, 1, false)
 	for _, f := range o.IDs("flags", 10) {
 		if !slices.Contains(instrumentFlags, f) {
-			api.Bad("flags: unknown flag %s (one of %v)", f, instrumentFlags)
+			api.BadField("flags", "flags: unknown flag %s (one of %v)", f, instrumentFlags)
 		}
 		x.Flags = append(x.Flags, f)
 	}
@@ -78,19 +79,19 @@ func (s *Service) multigasRoutes(mux *http.ServeMux) {
 		b := c.Object(false)
 		arr, ok := b["readings"].([]any)
 		if !ok || len(arr) == 0 || len(arr) > 1000 {
-			api.Bad("readings must be a list of 1 to 1000 readings")
+			api.BadField("readings", "readings must be a list of 1 to 1000 readings")
 		}
 		out := []Reading{}
 		c.write(func(t tx) {
 			in := getInstrument(t, *b.Text("instrument_id", 63, true))
 			if in.Kind != "multigas" {
-				api.Bad("the instrument is not a MultiGAS station")
+				api.BadField("instrument_id", "the instrument is not a MultiGAS station")
 			}
 			if !in.Active {
-				api.Conflict("the instrument is not active")
+				api.Refuse(apierr.GasInstrumentInactive, "the instrument is not active")
 			}
-			for _, x := range arr {
-				out = append(out, putReading(t, buildReading(in, c.readingInput(api.AsObject(x, "a reading"), "instrument"))))
+			for i, x := range arr {
+				out = append(out, putReading(t, buildReading(in, c.readingInput(api.AsObject(x, fmt.Sprintf("readings[%d]", i)), "instrument"))))
 			}
 		})
 		c.Audit("multigas readings recorded", nameOf("gas_instrument", *b.Text("instrument_id", 63, true)), "n", len(out))

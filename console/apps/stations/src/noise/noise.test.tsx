@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ShellContext, type ShellContextValue } from "@openkaldera/app-sdk";
 import { setLocale } from "@openkaldera/i18n";
 import { setToken, type NoiseChannel } from "@openkaldera/sdk";
-import { localZone, noiseState, sortByDistance } from "./model";
+import { noiseState, sortByDistance } from "./model";
 import { todCells } from "./TimeOfDayChart";
 import { NoiseOverview } from "./NoiseOverview";
 import { StationNoise } from "./StationNoise";
@@ -75,14 +75,6 @@ describe("noise model", () => {
     expect(r.cells[0]![1]).toBeNull();
     expect(r.hi).toBe(3); // one outlying half hour does not set the scale; at least ±3 dB
     expect(todCells(rows, 0, "absolute").cells[2]![0]).toBe(-120);
-  });
-
-  it("reads the observatory's zone, or the browser's", () => {
-    const at = new Date("2026-12-06T09:00:00Z");
-    expect(localZone("Asia/Jakarta", at)).toEqual({ shift: 14, name: "Asia/Jakarta, UTC+7" });
-    expect(localZone("Asia/Jayapura", at).shift).toBe(18);
-    expect(localZone("", at).name.startsWith("UTC")).toBe(true);
-    expect(localZone("Nowhere/City", at).shift).toBe(Math.round(-at.getTimezoneOffset() / 30));
   });
 });
 

@@ -1,7 +1,7 @@
 import { formatDateTime, formatRelative } from "./format";
 
 /**
- * A moment in a table: the date and time in full (UTC, as everywhere in the console), with how long ago under it,
+ * A moment in a table: the date and time in full in the display zone, with how long ago under it,
  * so a row can be read exactly and at a glance.
  */
 export function When({ at, now }: { at: string; now?: number }) {

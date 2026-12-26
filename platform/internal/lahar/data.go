@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 const (
@@ -37,7 +38,7 @@ func (c *call) window(defHours, maxDays int) (time.Time, time.Time) {
 		api.Bad("from and to must be RFC 3339 times, from before to")
 	}
 	if to.Sub(from) > time.Duration(maxDays)*24*time.Hour {
-		api.Bad("the window may be at most %d days", maxDays)
+		api.BadField("to", "the window may be at most %d days", maxDays)
 	}
 	if to.After(c.Now) {
 		to = c.Now
@@ -86,7 +87,7 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 			step, _ = strconv.Atoi(v)
 		}
 		if step != 600 && step != 3600 {
-			api.Bad("step must be 600 or 3600")
+			api.BadField("step", "step must be 600 or 3600")
 		}
 		from, to = gridStart(from, rainStep), gridStart(to, rainStep)
 		var raw series
@@ -105,7 +106,7 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 			days = n
 		}
 		if days < 1 || days > 90 {
-			api.Bad("days must be a whole number from 1 to 90")
+			api.BadField("days", "days must be a whole number from 1 to 90")
 		}
 		end := gridStart(c.Now, rainStep)
 		start := end.Add(-time.Duration(days) * 24 * time.Hour).Truncate(24 * time.Hour)
@@ -126,7 +127,7 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/flow/series", pRead, func(c *call) {
 		id := c.Query("detector")
 		if id == "" {
-			api.Bad("detector is required")
+			api.Required("detector")
 		}
 		from, to := c.window(6, 7)
 		var step time.Duration
@@ -157,7 +158,7 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/flow-events", pRead, func(c *call) {
 		st := c.Query("status")
 		if st != "" && st != "pending" && st != "confirmed" && st != "rejected" {
-			api.Bad("status must be pending, confirmed or rejected")
+			api.BadField("status", "status must be pending, confirmed or rejected")
 		}
 		out := []FlowEvent{}
 		c.read(func(t tx) {
@@ -183,7 +184,7 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 			c.write(func(t tx) {
 				e := getFlowEvent(t, c.Path("id"))
 				if e.Status != "pending" {
-					api.Conflict("the detection was already %s", e.Status)
+					api.Refuse(apierr.LaharAlreadyReviewed, "the detection was already %s", e.Status)
 				}
 				e.Status = status
 				e.Review = &Review{By: c.Actor, At: c.Now, Note: note}
@@ -201,18 +202,18 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 		b := c.Object(false)
 		arr, ok := b["readings"].([]any)
 		if !ok || len(arr) == 0 || len(arr) > 10000 {
-			api.Bad("readings must be a list of 1 to 10000 readings")
+			api.BadField("readings", "readings must be a list of 1 to 10000 readings")
 		}
 		bySource := map[string][]reading{}
 		for i, x := range arr {
 			o := api.AsObject(x, "readings["+strconv.Itoa(i)+"]")
 			g, d := o.Text("gauge_id", 80, false), o.Text("detector_id", 80, false)
 			if (g == nil) == (d == nil) {
-				api.Bad("readings[%d]: give either gauge_id or detector_id", i)
+				api.BadField("readings", "readings[%d]: give either gauge_id or detector_id", i)
 			}
 			at := c.PastTime(o, "at", true)
 			if at.Before(c.Now.Add(-400 * 24 * time.Hour)) {
-				api.Bad("readings[%d]: at is more than 400 days ago", i)
+				api.BadField("readings", "readings[%d]: at is more than 400 days ago", i)
 			}
 			if g != nil {
 				bySource["gauge:"+*g] = append(bySource["gauge:"+*g], reading{*at, *o.Number("value", 0, 500, true)})
@@ -223,7 +224,7 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			for src, rs := range bySource {
 				if !sourceExists(t, src) {
-					api.Bad("unknown %s", src)
+					api.BadField("readings", "unknown %s", src)
 				}
 				t.addReadings(src, rs)
 			}

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useT } from "@openkaldera/i18n";
+import { useInputZone, useT } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
 import { Field, inputClass, Select } from "@openkaldera/ui";
 import type { NetworkDocument } from "../schema";
@@ -21,6 +21,7 @@ export function DatasetDialog({
   const [kind, setKind] = useState("edm");
   const [title, setTitle] = useState("");
   const [site, setSite] = useState(siteId ?? "");
+  const zone = useInputZone();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [level, setLevel] = useState("raw");
@@ -32,8 +33,8 @@ export function DatasetDialog({
       kind,
       title,
       site_id: site || undefined,
-      captured_from: new Date(from).toISOString(),
-      captured_to: new Date(to).toISOString(),
+      captured_from: zone.iso(from),
+      captured_to: zone.iso(to),
       processing_level: level,
       derived_from: derived,
       processor: processor || undefined,
@@ -43,7 +44,7 @@ export function DatasetDialog({
     e.preventDefault();
     setLocalError(null);
     if (!title.trim()) return setLocalError(t("giveTheDatasetA"));
-    if (!from || !to || new Date(to) <= new Date(from)) return setLocalError(t("theCaptureWindowMust"));
+    if (!(zone.read(to) > zone.read(from))) return setLocalError(t("theCaptureWindowMust"));
     if (level !== "raw" && derived.length === 0) return setLocalError(t("aProcessedOrDerived"));
     write.mutate(undefined, { onSuccess: onClose });
   };
@@ -87,8 +88,8 @@ export function DatasetDialog({
         <Field label={t("processor")} hint={t("softwareAndVersionFor")}>
           <input className={inputClass} value={processor} onChange={(e) => setProcessor(e.target.value)} />
         </Field>
-        <Field label={t("capturedFromUtc")}><input type="datetime-local" className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
-        <Field label={t("capturedToUtc")}><input type="datetime-local" className={inputClass} value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+        <Field label={zone.label(t("capturedFrom"))}><input type="datetime-local" className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+        <Field label={zone.label(t("capturedTo"))}><input type="datetime-local" className={inputClass} value={to} onChange={(e) => setTo(e.target.value)} /></Field>
       </div>
       {level !== "raw" && (
         <fieldset className="flex flex-col gap-2">

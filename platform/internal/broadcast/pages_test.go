@@ -28,9 +28,9 @@ func TestPagesGoAtOnceToNamedStaff(t *testing.T) {
 		"emails": []string{siti, "nobody@example.org"}, "ref": "//alarms.openkaldera.org/alarms/al-1"}
 
 	fx.refused(403, "forbidden", "POST", "/v1/pages", analystTok, page)
-	fx.refused(422, "emails must name 1 to 20 people", "POST", "/v1/pages", operatorTok, map[string]any{"title": "x", "text": "y"})
-	fx.refused(422, "channels must be one of", "POST", "/v1/pages", operatorTok, map[string]any{"title": "x", "text": "y", "emails": []string{siti}, "channels": []string{"whatsapp"}})
-	fx.refused(422, "no contact has any of these emails", "POST", "/v1/pages", operatorTok, map[string]any{"title": "x", "text": "y", "emails": []string{"nobody@example.org"}})
+	fx.refused(400, "emails must name 1 to 20 people", "POST", "/v1/pages", operatorTok, map[string]any{"title": "x", "text": "y"})
+	fx.refused(400, "channels must be one of", "POST", "/v1/pages", operatorTok, map[string]any{"title": "x", "text": "y", "emails": []string{siti}, "channels": []string{"whatsapp"}})
+	fx.refused(409, "no contact has any of these emails", "POST", "/v1/pages", operatorTok, map[string]any{"title": "x", "text": "y", "emails": []string{"nobody@example.org"}})
 
 	b := fx.must(201, "POST", "/v1/pages", operatorTok, page)
 	p := b["page"].(map[string]any)

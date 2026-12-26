@@ -5,10 +5,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { inputZone, useDisplayZone, useNotify } from "@openkaldera/app-sdk";
 import { AssistantDraftNotice, useAssistantDraft, type AssistantDraftState } from "@openkaldera/sdk";
 import { Alert, Button, Card, ConfirmDialog, ErrorState, FormField, IconButton, Input, Loading, PageHeader, Select, Textarea } from "@openkaldera/ui";
-import { useDeleteEntry, useEntry, usePosts, useSaveEntry } from "../api/hooks";
+import { useDeleteEntry, useEntry, usePosts, useSaveEntry, useVolcanoes } from "../api/hooks";
 import { ACTIVITY_KINDS, GLOWS, INTENSITIES, PLUME_COLOURS, SOUNDS, SUMMITS, VISIBILITIES, WEATHERS, type Activity, type Entry, type EntryInput } from "../api/schemas";
 import { CheckChips, RadioChips } from "../shared/Chips";
 import { DirectionPicker } from "../shared/DirectionPicker";
@@ -17,7 +17,6 @@ import { op } from "../shared/paths";
 import { fmt, useOT } from "../text";
 import { VolcanoView } from "../visual/VolcanoView";
 import { entryFromDraft } from "./assistantDraft";
-import { fromLocalInput, toLocalInput } from "./time";
 
 const blank = (post: string): EntryInput => ({
   post_id: post,
@@ -80,6 +79,8 @@ function EntryForm({ id, initial, assistant }: { id: string | null; initial: Ent
   const [confirmDelete, setConfirmDelete] = useState(false);
   const active = useMemo(() => (posts.data ?? []).filter((p) => p.active || p.id === v.post_id), [posts.data, v.post_id]);
   const post = active.find((p) => p.id === v.post_id) ?? null;
+  const volcanoes = useVolcanoes();
+  const zone = inputZone(useDisplayZone(volcanoes.data?.find((x) => x.id === post?.volcano)?.timezone));
   useEffect(() => {
     if (!v.post_id && active[0]) setV((x) => (x.post_id ? x : { ...x, post_id: active[0]!.id }));
   }, [active, v.post_id]);
@@ -129,8 +130,8 @@ function EntryForm({ id, initial, assistant }: { id: string | null; initial: Ent
               <FormField label={t("fPost")}>
                 <Select value={v.post_id} disabled={!!id} onChange={(e) => set({ post_id: e.target.value })} options={active.map((p) => ({ value: p.id, label: p.display_name }))} />
               </FormField>
-              <FormField label={t("fObservedAt")} description={t("fObservedAtHint")}>
-                <Input type="datetime-local" value={toLocalInput(v.observed_at)} onChange={(e) => e.target.value && set({ observed_at: fromLocalInput(e.target.value) })} />
+              <FormField label={zone.label(t("fObservedAt"))}>
+                <Input type="datetime-local" value={zone.show(v.observed_at)} onChange={(e) => zone.iso(e.target.value) && set({ observed_at: zone.iso(e.target.value) })} />
               </FormField>
             </div>
             <RadioChips legend={t("fWeather")} value={v.weather} onChange={(weather) => set({ weather })} options={WEATHERS.map((w) => ({ value: w, label: t(`weather_${w}`) }))} />

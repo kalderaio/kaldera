@@ -46,15 +46,15 @@ describe("tilt deep links", () => {
   it("opens on the linked tiltmeter and window, kept as the workspace's own days", async () => {
     mount("/deformation/tilt?station=ST03&start=2026-06-01T03:00:00Z&end=2026-06-30T12:00:00Z");
     expect(((await screen.findByLabelText("Tiltmeter", {}, { timeout: 5000 })) as HTMLSelectElement).value).toBe("ST03");
-    expect((screen.getByLabelText("From") as HTMLInputElement).value).toBe("2026-06-01");
-    expect((screen.getByLabelText("To") as HTMLInputElement).value).toBe("2026-06-30");
+    expect((screen.getByLabelText("From (UTC)") as HTMLInputElement).value).toBe("2026-06-01");
+    expect((screen.getByLabelText("To (UTC)") as HTMLInputElement).value).toBe("2026-06-30");
     await waitFor(() => expect(search).toBe("?station=ST03&from=2026-06-01&to=2026-06-30"));
   });
 
   it("falls back to the first tiltmeter and the default window", async () => {
     mount("/deformation/tilt?station=NOPE&start=2026-06-30T00:00:00Z&end=2026-06-01T00:00:00Z");
     expect(((await screen.findByLabelText("Tiltmeter", {}, { timeout: 5000 })) as HTMLSelectElement).value).toBe("ST01");
-    expect(screen.queryByLabelText("From")).toBeNull();
+    expect(screen.queryByLabelText("From (UTC)")).toBeNull();
     await waitFor(() => expect(search).toBe("?station=NOPE"));
   });
 });

@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { Pencil, Play, Star, Trash2 } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { displayZone, inputZone, useNotify, zoneLabel } from "@openkaldera/app-sdk";
 import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, MultiSelect, Select, Table, Td, Textarea, Th } from "@openkaldera/ui";
 import { useDeleteModel, useModels, usePatchModel, usePreferModel, useRunModel } from "../api/client";
 import { REFERENCE_GLOBAL, type ModelRun } from "../api/schemas";
@@ -87,7 +87,7 @@ export function SourcePage() {
               <Card>
                 <CardHeader
                   title={run.title}
-                  description={t("runBy", { who: run.created_by, date: dayTime(run.created_at) })}
+                  description={t("runBy", { who: run.created_by, date: dayTime(run.created_at), zone: zoneLabel(displayZone(), Date.parse(run.created_at)) })}
                   actions={run.preferred ? <Badge tone="ok"><Star aria-hidden className="size-3" />{t("preferred")}</Badge> : undefined}
                 />
                 <dl className="grid grid-cols-2 gap-x-[var(--d-gap)] gap-y-[var(--d-gap-s)] px-[min(1rem,var(--d-pad))] py-[min(0.75rem,var(--d-pad))] text-sm">
@@ -262,10 +262,10 @@ function RunDialog({ stations, references, defaults, onClose, onDone }: { statio
         <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
       </Field>
       <div className="grid gap-[var(--d-gap)] sm:grid-cols-3">
-        <Field label={t("rangeFrom")}>
+        <Field label={inputZone("UTC").label(t("rangeFrom"))}>
           <Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
         </Field>
-        <Field label={t("rangeTo")}>
+        <Field label={inputZone("UTC").label(t("rangeTo"))}>
           <Input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
         </Field>
         <Field label={t("reference")}>

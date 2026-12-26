@@ -117,20 +117,20 @@ func TestMFAFlows(t *testing.T) {
 
 	// Critical IAM changes need a recent second factor; a password-only token gets the step-up error, never 401.
 	bind := map[string]any{"bindings": []map[string]any{{"resource": platformName, "role": "analyst", "principal": "user:viewer@x.test"}}}
-	if code, got := e.do("PUT", "/v1/bindings", e.admin, bind); code != 403 || got["code"] != auth.StepUpCode {
+	if code, got := e.do("PUT", "/v1/bindings", e.admin, bind); code != 403 || got["code"] != "mfa_required" {
 		t.Fatalf("bindings without a second factor: %d %v", code, got)
 	}
 	if code, got := e.do("PUT", "/v1/bindings", adminMFA, bind); code != 200 && code != 204 {
 		t.Fatalf("bindings with one: %d %v", code, got)
 	}
 	members := []map[string]any{{"user": "viewer@x.test"}}
-	if code, got := e.do("POST", "/v1/groups", e.admin, map[string]any{"id": "duty", "display_name": "Duty", "members": members}); code != 403 || got["code"] != auth.StepUpCode {
+	if code, got := e.do("POST", "/v1/groups", e.admin, map[string]any{"id": "duty", "display_name": "Duty", "members": members}); code != 403 || got["code"] != "mfa_required" {
 		t.Fatalf("group created with members without a second factor: %d %v", code, got)
 	}
 	if code, got := e.do("POST", "/v1/groups", e.admin, map[string]any{"id": "duty", "display_name": "Duty"}); code != 201 {
 		t.Fatalf("empty group: %d %v", code, got)
 	}
-	if code, got := e.do("PUT", "/v1/groups/duty", e.admin, map[string]any{"display_name": "Duty", "members": members}); code != 403 || got["code"] != auth.StepUpCode {
+	if code, got := e.do("PUT", "/v1/groups/duty", e.admin, map[string]any{"display_name": "Duty", "members": members}); code != 403 || got["code"] != "mfa_required" {
 		t.Fatalf("members through the group update without a second factor: %d %v", code, got)
 	}
 	if code, got := e.do("PUT", "/v1/groups/duty", e.admin, map[string]any{"display_name": "Duty desk"}); code != 200 {
@@ -226,7 +226,7 @@ func TestMFAFlows(t *testing.T) {
 	}
 
 	// An administrator resets it, with a recent factor of their own; the viewer signs in with the password again.
-	if code, got := e.do("DELETE", "/v1/users/viewer@x.test/mfa", e.admin, nil); code != 403 || got["code"] != auth.StepUpCode {
+	if code, got := e.do("DELETE", "/v1/users/viewer@x.test/mfa", e.admin, nil); code != 403 || got["code"] != "mfa_required" {
 		t.Fatalf("reset without step-up: %d %v", code, got)
 	}
 	if code, _ := e.do("DELETE", "/v1/users/viewer@x.test/mfa", viewer, nil); code != 403 {

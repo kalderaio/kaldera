@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Table2, LineChart } from "lucide-react";
-import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { formatDateTime, formatNumber, useDisplayZone, zoneTicks } from "@openkaldera/app-sdk";
 import { Button } from "@openkaldera/ui";
 import type { Gap } from "../api/schemas";
 import { useLT } from "./frame";
@@ -37,7 +37,7 @@ export type Series = { id: string; label: string; values: (number | null)[]; col
 export type Threshold = { value: number; label: string; tone: "warn" | "bad" };
 export type Marker = { at: number; label: string };
 
-const fmtTime = (ms: number, long: boolean) => formatDateTime(ms, long ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const fmtTime = (ms: number, long: boolean, timeZone: string) => formatDateTime(ms, { ...(long ? { day: "numeric", month: "short" } : {}), hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone });
 
 /** The colour of each series, by name. */
 export function SeriesKey({ series }: { series: Pick<Series, "id" | "label" | "color">[] }) {
@@ -79,6 +79,7 @@ export function TimeChart({
   markers = [],
   height = 200,
   now,
+  timeZone,
   digits = 1,
   table: shownAsTable,
 }: {
@@ -92,11 +93,15 @@ export function TimeChart({
   markers?: Marker[];
   height?: number;
   now?: number;
+  /** For values that belong to days of one zone, such as daily totals in UTC. */
+  timeZone?: string;
   digits?: number;
   /** Set when a chart panel carries the title, the key and the table switch (see useTableToggle): the chart draws none. */
   table?: boolean;
 }) {
   const t = useLT();
+  const shown = useDisplayZone();
+  const zone = timeZone ?? shown;
   const [ref, w] = useWidth<HTMLDivElement>();
   const [cursor, setCursor] = useState<number | null>(null);
   const [ownTable, setTable] = useState(false);
@@ -120,10 +125,8 @@ export function TimeChart({
     const span = to - from;
     const stepH = [1, 2, 3, 6, 12, 24, 48, 168].find((h) => span / (h * 3_600_000) <= Math.max(2, Math.floor(iw / 90))) ?? 336;
     const s = stepH * 3_600_000;
-    const out: number[] = [];
-    for (let v = Math.ceil(from / s) * s; v <= to; v += s) out.push(v);
-    return out;
-  }, [from, to, iw]);
+    return zoneTicks(from, to, s, zone);
+  }, [from, to, iw, zone]);
   const fmt = (v: number | null) => (v === null ? t("noData") : `${formatNumber(v, { maximumFractionDigits: digits })} ${unit}`);
   const move = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -141,7 +144,7 @@ export function TimeChart({
     e.preventDefault();
   };
   const latest = [...(series[0]?.values ?? [])].reverse().find((v) => v !== null) ?? null;
-  const readout = cursor !== null ? `${fmtTime(from + cursor * stepMs, true)} · ${series.map((s) => `${series.length > 1 ? `${s.label} ` : ""}${fmt(s.values[cursor] ?? null)}`).join(" · ")}` : null;
+  const readout = cursor !== null ? `${fmtTime(from + cursor * stepMs, true, zone)} · ${series.map((s) => `${series.length > 1 ? `${s.label} ` : ""}${fmt(s.values[cursor] ?? null)}`).join(" · ")}` : null;
 
   return (
     <figure className="min-w-0">
@@ -153,7 +156,7 @@ export function TimeChart({
         </span>
       </figcaption>}
       <p id={descId} className="sr-only">
-        {t("chartSummary", { from: fmtTime(from, true), to: fmtTime(to, true), latest: latest === null ? t("noData") : fmt(latest) })}
+        {t("chartSummary", { from: fmtTime(from, true, zone), to: fmtTime(to, true, zone), latest: latest === null ? t("noData") : fmt(latest) })}
       </p>
       {table ? (
         <div style={{ maxHeight: Math.max(height, 160) }} className="overflow-auto rounded-md border border-line">
@@ -170,7 +173,7 @@ export function TimeChart({
             <tbody>
               {Array.from({ length: n }, (_, i) => n - 1 - i).map((i) => (
                 <tr key={i} className="border-t border-line">
-                  <td className="px-3 py-1 tabular-nums text-fg-muted">{fmtTime(from + i * stepMs, true)}</td>
+                  <td className="px-3 py-1 tabular-nums text-fg-muted">{fmtTime(from + i * stepMs, true, zone)}</td>
                   {series.map((s) => (
                     <td key={s.id} className="px-3 py-1 text-right tabular-nums">{fmt(s.values[i] ?? null)}</td>
                   ))}
@@ -206,7 +209,7 @@ export function TimeChart({
                 </g>
               ))}
               {timeTicks.map((v) => (
-                <text key={v} x={x(v)} y={height - 6} textAnchor="middle" fontSize={12} fill="var(--c-fg-muted)">{fmtTime(v, long)}</text>
+                <text key={v} x={x(v)} y={height - 6} textAnchor="middle" fontSize={12} fill="var(--c-fg-muted)">{fmtTime(v, long, zone)}</text>
               ))}
               {gaps.map((g) => {
                 const a = Math.max(from, Date.parse(g.from));

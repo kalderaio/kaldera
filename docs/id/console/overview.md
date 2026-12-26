@@ -1,4 +1,4 @@
-<!-- Translated from ../../console/overview.md version cc0a40fd9713 -->
+<!-- Translated from ../../console/overview.md version fcb7eb57f4d3 -->
 
 # Konsol
 
@@ -46,7 +46,7 @@ mengimpor aplikasi lain.
 ### Shell
 
 - **Bilah atas:** beranda konsol (logo dengan nama observatorium dari Pengaturan, atau "kaldera" jika belum diisi), menu
-  **Layanan**, pencarian (⌘K), gunung api, notifikasi, bantuan, dan menu akun (foto profil, tema, keluar). Bilah hanya
+  **Layanan**, pencarian (⌘K), gunung api, bantuan, notifikasi, dan menu akun (foto profil, preferensi, keluar). Bilah hanya
   menampilkan foto orang tersebut; alamat emailnya muncul di dalam menu akun, tidak terus-menerus di layar. Pemilih
   proyek disembunyikan (`showProjects`) sampai proyek membatasi apa yang dikembalikan layanan.
 - **Gunung api:** setiap halaman tentang satu gunung api menampilkan gunung api yang dipilih di sini, dengan tingkat
@@ -55,6 +55,13 @@ mengimpor aplikasi lain.
   biasa; halaman yang tidak tentang gunung api tertentu menampilkan "Semua gunung api". Di ponsel, pilihan ini tetap
   berada di bilah atas, di samping menu Lainnya yang memuat asisten dan bantuan; pada layar yang lebih sempit dari
   360 px, pilihan ini pindah ke menu tersebut. Lihat [build-an-app.md](build-an-app.md#halaman-tentang-satu-gunung-api).
+- **Zona waktu:** setiap orang memilih zona waktu yang dipakai konsol, dari ikon jam di samping gunung api atau dari
+  Preferensi di menu akun, bersama tema dan bahasa: waktu setempat gunung (bawaan), UTC, atau waktu komputernya. Peramban mengingat pilihan itu, dan halaman
+  serta grafik yang sedang terbuka langsung mengikutinya. Halaman yang tidak tentang gunung api memakai zona observatorium
+  dari Pengaturan. Kolom isian waktu menyebutkan zona yang dipakainya. Sebagian waktu tetap memakai zonanya sendiri apa
+  pun pilihannya: pemberitahuan penerbangan dan hari yang dihitung layanan dalam UTC tetap UTC; giliran jaga, laporan,
+  jumlah kegempaan, dan papan korelasi tetap memakai zona gunung api. Ekspor tidak dikonversi. Lihat
+  [build-an-app.md](build-an-app.md#waktu).
 - **Kotak masuk** (`/inbox`, `packages/shell/src/inbox`): notifikasi 90 hari terakhir, yang disimpan layanan alarms,
   dengan pencarian, filter, dan status baca per orang. Ikon lonceng menautkan ke sana. Semua yang dikirim aplikasi
   dengan `notify` disimpan di sana. Lihat [alarms.md](../duty/alarms.md#kotak-masuk).

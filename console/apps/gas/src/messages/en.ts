@@ -39,7 +39,6 @@ export const en = {
   status: "Status",
   time: "Time",
   day: "Day",
-  utc: "UTC",
   title: "Title",
   total: "Total",
   quality: "Quality",

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -34,12 +35,12 @@ func isPlanEditable(status string) bool { return status != "done" && status != "
 func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 	for k := range b {
 		if !slices.Contains(planFields, k) || (!isNew && k == "template_id") {
-			api.Bad("unknown field %s", k)
+			api.BadField(k, "unknown field %s", k)
 		}
 	}
 	if title, ok := text(b, "title", isNew, 200); ok {
 		if title == "" {
-			api.Bad("title is required")
+			api.Required("title")
 		}
 		p.Title = title
 	}
@@ -54,13 +55,13 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 	}
 	if v, ok := day(b, "start"); ok {
 		if v == nil {
-			api.Bad("start is required")
+			api.Required("start")
 		}
 		p.Start = *v
 	}
 	if v, ok := day(b, "end"); ok {
 		if v == nil {
-			api.Bad("end is required")
+			api.Required("end")
 		}
 		p.End = *v
 	}
@@ -68,10 +69,10 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 		api.Bad("start and end are required")
 	}
 	if p.Start > p.End {
-		api.Bad("end is before start")
+		api.BadField("end", "end is before start")
 	}
 	if daysBetween(p.Start, p.End) > 366 {
-		api.Bad("a plan spans at most a year")
+		api.BadField("end", "a plan spans at most a year")
 	}
 	if v, ok := stringList(b, "stations"); ok {
 		p.Stations = v
@@ -79,7 +80,7 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 	if v, ok := b["team"]; ok {
 		arr, isArr := v.([]any)
 		if !isArr {
-			api.Bad("team must be a list")
+			api.BadField("team", "team must be a list")
 		}
 		team := make([]TeamMember, len(arr))
 		emails := make([]string, len(arr))
@@ -88,14 +89,14 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 			email, _ := text(x, "email", true, 0)
 			role, okR := oneOf(x, "role", teamRoles)
 			if !okR {
-				api.Bad("team role is required")
+				api.Missing("team", "team role is required")
 			}
 			team[i] = TeamMember{Email: email, Role: role}
 			emails[i] = email
 		}
 		c.checkPeople(t, emails, "team")
 		if len(union(nil, emails)) != len(emails) {
-			api.Bad("a person is in the team twice")
+			api.BadField("team", "a person is in the team twice")
 		}
 		p.Team = team
 	}
@@ -121,11 +122,11 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 			title, _ := text(x, "title", true, 300)
 			l, okL := number(x, "likelihood", 1, 5)
 			if !okL {
-				api.Bad("likelihood is required")
+				api.Required("likelihood")
 			}
 			im, okI := number(x, "impact", 1, 5)
 			if !okI {
-				api.Bad("impact is required")
+				api.Required("impact")
 			}
 			mitigation, _ := text(x, "mitigation", false, 2000)
 			status, okS := oneOf(x, "status", riskStatuses)
@@ -261,7 +262,7 @@ func (s *Service) patchPlan(c *call) {
 	c.write(func(t tx) {
 		p = mustPlan(t, c.Path("id"))
 		if !isPlanEditable(p.Status) {
-			api.Conflict("a closed plan cannot be changed: reopen it first")
+			api.Refuse(apierr.PlannerPlanClosed, "a closed plan cannot be changed: reopen it first")
 		}
 		c.applyPlan(t, p, b, false)
 		p.UpdatedAt = c.Now
@@ -278,7 +279,7 @@ func (s *Service) deletePlan(c *call) {
 	c.write(func(t tx) {
 		p := mustPlan(t, id)
 		if p.Status != "draft" && p.Status != "cancelled" {
-			api.Conflict("only a draft or cancelled plan can be deleted")
+			api.Refuse(apierr.PlannerPlanWrongState, "only a draft or cancelled plan can be deleted")
 		}
 		t.Del(kPlans, p.ID)
 		var gone []string
@@ -322,25 +323,25 @@ func (s *Service) planAction(c *call, action string) {
 			case "cancel":
 				verb = "cancelled"
 			}
-			api.Conflict("a %s plan cannot be %s", strings.ReplaceAll(p.Status, "_", " "), verb)
+			api.Refuse(apierr.PlannerPlanWrongState, "a %s plan cannot be %s", strings.ReplaceAll(p.Status, "_", " "), verb)
 		}
 		comment, _ := text(b, "comment", false, 4000)
 		if (action == "reject" || action == "cancel") && comment == "" {
-			api.Bad("a reason is required")
+			api.Missing("reason", "a reason is required")
 		}
 		switch action {
 		case "submit":
 			if strings.TrimSpace(p.Objectives) == "" {
-				api.Conflict("add objectives before submitting")
+				api.Refuse(apierr.PlannerPlanIncomplete, "add objectives before submitting")
 			}
 			if !slices.ContainsFunc(p.Team, func(m TeamMember) bool { return m.Role == "lead" }) {
-				api.Conflict("name a lead before submitting")
+				api.Refuse(apierr.PlannerPlanIncomplete, "name a lead before submitting")
 			}
 		case "approve":
 			for i := len(p.Reviews) - 1; i >= 0; i-- {
 				if p.Reviews[i].Action == "submit" {
 					if p.Reviews[i].By == c.Actor {
-						api.Fail(http.StatusForbidden, "you submitted this plan: another reviewer must approve it")
+						api.Refuse(apierr.PlannerTwoPersonRule, "you submitted this plan: another reviewer must approve it")
 					}
 					break
 				}
@@ -355,7 +356,7 @@ func (s *Service) planAction(c *call, action string) {
 				}
 			}
 			if force, _ := b["force"].(bool); open > 0 && !force {
-				api.Conflict("%d task(s) are still open: finish them or complete the plan anyway", open)
+				api.Refuse(apierr.PlannerOpenTasks, "%d task(s) are still open: finish them or complete the plan anyway", open)
 			}
 		case "reopen":
 			p.ApprovedBy, p.ApprovedAt = "", nil

@@ -4,7 +4,7 @@
  */
 import clsx from "clsx";
 import { Check } from "lucide-react";
-import { useT } from "@openkaldera/app-sdk";
+import { useDisplayZone, useT } from "@openkaldera/app-sdk";
 import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
 import { usePermissions, usePlatformPermissions } from "@openkaldera/sdk";
 import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, Table, Td, Th } from "@openkaldera/ui";
@@ -27,7 +27,7 @@ export function AlertsPage() {
   const main = usePermissions(catalogueResource(MAIN), ["events.alerts.acknowledge"]);
   const platform = usePlatformPermissions(["events.alertRouting.test"]);
   useEventStream(volcano?.id ?? null);
-  const tz = volcano?.timezone ?? "UTC";
+  const tz = useDisplayZone(volcano?.timezone);
 
   if (volcanoes.isPending) return <Loading label={t("loading")} />;
   if (volcanoes.isError) return <ErrorState error={volcanoes.error} onRetry={() => volcanoes.refetch()} />;

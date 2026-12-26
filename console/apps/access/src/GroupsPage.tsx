@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { CalendarClock, Plus, Trash2, Users } from "lucide-react";
-import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { dayEnd, formatDateTime, formatNumber, inputZone, useDisplayZone, useT } from "@openkaldera/app-sdk";
 import {
   ApiError,
   Avatar,
@@ -41,7 +41,7 @@ import {
 import { WhoHasAccess } from "@openkaldera/registry";
 import { PrincipalBindings } from "./bindings";
 import { accessMessages } from "./messages";
-import { dateValue, endOfDay, expiringMembers, groupIdFrom } from "./model";
+import { dateValue, expiringMembers, groupIdFrom } from "./model";
 import { Requires, type T } from "./shared";
 
 export function GroupsPage() {
@@ -292,13 +292,14 @@ function Members({ group, canEdit, reason }: { group: Group; canEdit: boolean; r
   const setMembers = useSetGroupMembers(group.id);
   const [members, setList] = useState<GroupMember[]>(group.members);
   const [who, setWho] = useState("");
+  const zone = inputZone(useDisplayZone());
   const [until, setUntil] = useState("");
   const now = Date.now();
   const candidates = (users.data ?? []).filter((u) => !members.some((m) => m.user === u.email));
   const add = () => {
     const user = who.trim();
     if (!user || members.some((m) => m.user === user)) return;
-    setList([...members, { user, expires_at: endOfDay(until) }]);
+    setList([...members, { user, expires_at: dayEnd(until) }]);
     setWho("");
     setUntil("");
   };
@@ -316,7 +317,7 @@ function Members({ group, canEdit, reason }: { group: Group; canEdit: boolean; r
             <thead>
               <tr>
                 <Th>{t("colMember")}</Th>
-                <Th>{t("colEnds")}</Th>
+                <Th>{zone.label(t("colEnds"))}</Th>
                 <Th>
                   <span className="sr-only">{t("colActions")}</span>
                 </Th>
@@ -339,7 +340,7 @@ function Members({ group, canEdit, reason }: { group: Group; canEdit: boolean; r
                           aria-label={t("memberEndsLabel", { user: m.user })}
                           className="w-40"
                           value={dateValue(m.expires_at)}
-                          onChange={(ev) => setList(members.map((x) => (x.user === m.user ? { ...x, expires_at: endOfDay(ev.target.value) } : x)))}
+                          onChange={(ev) => setList(members.map((x) => (x.user === m.user ? { ...x, expires_at: dayEnd(ev.target.value) } : x)))}
                         />
                         <span className={`text-xs ${e.soon ? "font-medium text-warn" : "text-fg-muted"}`} title={m.expires_at ? formatDateTime(m.expires_at) : undefined}>
                           {e.text}
@@ -369,7 +370,7 @@ function Members({ group, canEdit, reason }: { group: Group; canEdit: boolean; r
               ))}
             </datalist>
           </div>
-          <Field label={t("memberEnds")}>
+          <Field label={zone.label(t("memberEnds"))}>
             <Input type="date" className="w-40" value={until} onChange={(e) => setUntil(e.target.value)} />
           </Field>
           <Button type="button" onClick={add} disabled={!who.trim()}>

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatNumber, useDisplayZone, useT } from "@openkaldera/app-sdk";
 import type { SeriesColumns } from "@openkaldera/sdk";
 import { compactNumber, fmtTime, PLOT_LEFT, PLOT_RIGHT, tickText, token, useThemeTick, useWidth } from "./chartKit";
 import { rsamMessages } from "./messages";
@@ -41,6 +41,7 @@ export function Spectrogram({
   const canvas = useRef<HTMLCanvasElement>(null);
   const [host, width] = useWidth<HTMLDivElement>();
   const theme = useThemeTick();
+  const zone = useDisplayZone();
   const [cursor, setCursor] = useState<{ col: number; band: number } | null>(null);
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
 
@@ -151,7 +152,7 @@ export function Spectrogram({
       ctx.stroke();
       ctx.fillText(tickText(tick, step, end - start), x, top + plotH + 7);
     }
-  }, [grid, limits, rows, bands, nb, width, plotW, plotH, cols, bandPx, start, end, theme]);
+  }, [grid, limits, rows, bands, nb, width, plotW, plotH, cols, bandPx, start, end, theme, zone]);
 
   const colTime = (c: number) => start + ((c + 0.5) / Math.max(1, cols)) * (end - start);
   const valueText = (v: number) => (Number.isFinite(v) ? t("amplitudeValue", { value: formatNumber(v, { maximumFractionDigits: 0 }) }) : t("noData"));
@@ -182,7 +183,7 @@ export function Spectrogram({
       strongLo: hzText(bands[best]!.lo),
       strongHi: hzText(bands[best]!.hi),
     });
-  }, [limits, grid, bands, nb, start, end, t]);
+  }, [limits, grid, bands, nb, start, end, t, zone]);
 
   const toCol = (clientX: number) => {
     const r = canvas.current?.getBoundingClientRect();

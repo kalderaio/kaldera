@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { apiFetch, errorText } from "./api";
+import { ApiError, apiFetch, errorText } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,5 +21,22 @@ describe("API errors and bodies", () => {
     await apiFetch("/x", z.unknown(), { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: new Blob(["x"]) });
     await apiFetch("/x", z.unknown(), { method: "POST", body: "{}" });
     expect(seen).toEqual(["image/jpeg", "application/json"]);
+  });
+});
+
+describe("a refused request", () => {
+  const refused = async (body: string, headers: Record<string, string> = {}) => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status: 400, headers })));
+    return apiFetch("/api/gas/v1/x", z.unknown()).then(() => null, (e: unknown) => (e instanceof ApiError ? e : null));
+  };
+
+  it("keeps the code, the field and the request's ID", async () => {
+    expect(await refused('{"error":"days must be from 1 to 30","code":"invalid_field","request_id":"9f2c","field":"days"}')).toMatchObject({
+      message: "days must be from 1 to 30", code: "invalid_field", field: "days", requestId: "9f2c",
+    });
+  });
+
+  it("takes the ID from the header when a service sends no body for it", async () => {
+    expect(await refused("bad", { "X-Request-Id": "abcd" })).toMatchObject({ message: "bad", code: "", field: "", requestId: "abcd" });
   });
 });

@@ -17,6 +17,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/openkaldera/kaldera/platform/internal/apierr/apierrtest"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
@@ -142,6 +143,7 @@ func (fx *fixture) do(method, path, tok string, body any, out any) int {
 	}
 	defer res.Body.Close()
 	b, _ := io.ReadAll(res.Body)
+	apierrtest.Check(fx.t, res, b)
 	if out != nil && len(b) > 0 {
 		if err := json.Unmarshal(b, out); err != nil {
 			fx.t.Fatalf("%s %s: %d %s", method, path, res.StatusCode, b)

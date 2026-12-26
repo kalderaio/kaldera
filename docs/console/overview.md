@@ -41,14 +41,20 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
 
 ### The shell
 
-- **Top bar:** console home (the logo with the observatory's name from Settings, or "kaldera" when none is set), the **Services** menu, search (⌘K), the volcano, notifications, help and the account menu (profile
-  picture, theme, sign out). The bar shows the person's picture only; their email address appears inside the
+- **Top bar:** console home (the logo with the observatory's name from Settings, or "kaldera" when none is set), the **Services** menu, search (⌘K), the volcano, help, notifications and the account menu (profile
+  picture, preferences, sign out). The bar shows the person's picture only; their email address appears inside the
   account menu, not on screen all the time. The project selector is hidden (`showProjects`) until projects scope
   what services return.
 - **Volcano:** every page about one volcano shows the one chosen here, with its alert level in the list. The choice
   follows from app to app, is remembered, and is in the address (`?volcano=`), so a shared link opens the sender's
   volcano. With one volcano it is a plain name; pages about none in particular say "All volcanoes". On phones it stays
   in the bar beside the More menu, which holds the assistant and help; under 360 px wide it moves into that menu. See [build-an-app.md](build-an-app.md#pages-about-one-volcano).
+- **Time zone:** each person chooses the zone the console shows times in, from the clock beside the volcano or
+  under Preferences in the account menu, beside the theme and the language: the volcano's local time (the default), UTC, or their computer's time. The browser remembers it, and
+  open pages and charts follow at once. A page about no volcano uses the observatory's zone from Settings. Time fields
+  name the zone they are read in. Some times keep their own zone whatever is chosen: aviation notices and days that a
+  service counts in UTC stay in UTC; shifts, reports, seismicity counts and correlation boards stay in the volcano's.
+  Exports are not converted. See [build-an-app.md](build-an-app.md#times).
 - **Inbox** (`/inbox`, `packages/shell/src/inbox`): the notifications of the last 90 days, kept by the alarms service,
   with search, filters and read state per person. The bell links to it. Everything an app sends with `notify` is kept
   there. See [alarms.md](../duty/alarms.md#the-inbox).

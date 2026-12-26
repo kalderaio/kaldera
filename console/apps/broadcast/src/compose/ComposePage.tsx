@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { Save } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Button, EmptyState, ErrorState, Field, Input, Loading, PageHeader } from "@openkaldera/ui";
+import { Button, EmptyState, ErrorState, errorSummary, Field, Input, Loading, PageHeader } from "@openkaldera/ui";
 import { AssistantDraftNotice, useAssistantDraft, useDebounced, type AssistantDraftState } from "@openkaldera/sdk";
 import { useAudiencePreview, useBroadcast, useBroadcasts, useSaveBroadcast, useSettings, useTemplates } from "../api/hooks";
 import { PRIORITIES, type Broadcast, type BroadcastInput, type Priority } from "../api/schemas";
@@ -115,7 +115,7 @@ function Composer({ existing, tz, assistant }: { existing: Broadcast | undefined
       if (!id) navigate(`/broadcast/compose/${b.id}`, { replace: true });
       return b.id;
     } catch (e) {
-      notify({ type: "error", header: e instanceof Error ? e.message : String(e) });
+      notify({ type: "error", header: errorSummary(e) });
       return null;
     }
   };

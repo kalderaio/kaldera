@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { intlTag } from "@openkaldera/i18n";
+import { formatDateTime, intlTag, wallTime } from "@openkaldera/i18n";
 
 /** Plot insets shared by the spectrogram and the trends, so their time axes line up. */
 export const PLOT_LEFT = 64;
@@ -37,24 +37,15 @@ export function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
-/** UTC, like the platform's other charts. */
 export function fmtTime(sec: number, withDate = true): string {
-  return new Intl.DateTimeFormat(intlTag(), {
-    ...(withDate ? { year: "numeric", month: "short", day: "2-digit" } : {}),
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "UTC",
-  }).format(sec * 1000);
+  return formatDateTime(sec * 1000, { ...(withDate ? { year: "numeric", month: "short", day: "2-digit" } : {}), hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 }
 
 /** A tick label: the date at midnight steps, the time otherwise (with the date when the range spans days). */
 export function tickText(sec: number, step: number, span: number): string {
-  if (step >= 86400) return new Intl.DateTimeFormat(intlTag(), { month: "short", day: "2-digit", timeZone: "UTC" }).format(sec * 1000);
-  const time = new Intl.DateTimeFormat(intlTag(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(sec * 1000);
-  if (span <= 86400) return time;
-  const day = new Intl.DateTimeFormat(intlTag(), { month: "short", day: "2-digit", timeZone: "UTC" }).format(sec * 1000);
-  return sec % 86400 === 0 ? day : time;
+  const day = () => formatDateTime(sec * 1000, { month: "short", day: "2-digit" });
+  if (step >= 86400 || (span > 86400 && wallTime(sec * 1000).slice(11, 19) === "00:00:00")) return day();
+  return formatDateTime(sec * 1000, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 }
 
 export function compactNumber(v: number): string {

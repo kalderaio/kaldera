@@ -2025,7 +2025,7 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
     const r = await check("/picker/catalogues/interns-2026", async () => {
       fireEvent.click(await screen.findByRole("button", { name: /^(Add member|Tambah anggota)$/ }));
       expect(screen.getAllByRole("combobox", { name: /^(Role|Peran)$/ })).toHaveLength(4);
-      expect(screen.getAllByLabelText(/^(Until|Sampai)$/)).toHaveLength(4);
+      expect(screen.getAllByLabelText(/^(Until|Sampai) \(/)).toHaveLength(4);
       fireEvent.click(screen.getByRole("button", { name: /^(Copy from main|Salin dari main)/ }));
       await screen.findByRole("dialog");
     });

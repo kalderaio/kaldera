@@ -1,5 +1,5 @@
 /** The picker's dialogs: confirming a delete, and resolving a save conflict (shortcuts are in the help centre). */
-import { useT } from "@openkaldera/app-sdk";
+import { formatInZone, useT } from "@openkaldera/app-sdk";
 import { ConfirmDialog } from "@openkaldera/ui";
 import { pickerMessages } from "../messages";
 import type { Conflict } from "./useDraft";
@@ -45,7 +45,7 @@ export function PickerDialogs({
       >
         {conflict && (
           <p className="text-fg-muted">
-            {t("conflictBody", { author: conflict.current.author, version: conflict.current.version, time: new Date(conflict.current.updated_at).toLocaleTimeString() })}
+            {t("conflictBody", { author: conflict.current.author, version: conflict.current.version, time: formatInZone(conflict.current.updated_at, { timeStyle: "medium" }) })}
           </p>
         )}
       </ConfirmDialog>

@@ -1,3 +1,4 @@
+import { useDisplayZone } from "@openkaldera/app-sdk";
 /** One screen for an eruption: what is happening, what needs someone, the evidence, and what has been done. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -42,7 +43,8 @@ function Board({ id, name }: { id: string; name: string }) {
   const [params, setParams] = useSearchParams();
   const wall = params.get("wall") === "1";
   const net = useNetwork();
-  const tz = api.useZone(id);
+  const own = api.useZone(id);
+  const tz = useDisplayZone(own);
   const clock = useClock(tz, now);
   api.useLiveRecord(id);
 
@@ -152,7 +154,7 @@ function Board({ id, name }: { id: string; name: string }) {
   return (
     <div data-density="compact" className={`flex flex-col gap-3 ${wall ? "clear-both h-[calc(100dvh/1.2-2rem-28px)]" : "lg:h-[calc(100dvh-3rem)] lg:p-3"}`}>
       <Situation
-        name={name} volcano={id} tz={tz} now={now} record={record.data} recordState={P(record)} levels={levels.data} levelState={P(levels)}
+        name={name} volcano={id} tz={own} now={now} record={record.data} recordState={P(record)} levels={levels.data} levelState={P(levels)}
         aviation={colour} plume={plume.filter((p) => Date.parse(p.at) >= from).at(-1)} rights={rights} clock={clock} onDialog={setDialog} onWrite={write} onWall={wall ? undefined : showWall}
       />
       {proposals[0] && (

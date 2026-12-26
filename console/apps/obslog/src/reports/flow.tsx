@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { CheckCircle2, FilePenLine, RefreshCw, Send, Trash2, Undo2 } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, FormField, Textarea } from "@openkaldera/ui";
+import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, errorSummary, FormField, Textarea } from "@openkaldera/ui";
 import { useCorrectReport, useDeleteReport, useDeliveries, useReportStep, usePosts, type ReportStep } from "../api/hooks";
 import type { Report } from "../api/schemas";
 import { op } from "../shared/paths";
@@ -35,7 +35,7 @@ export function useReportFlow(r: Report, { dirty, saving, saveError, save, onDon
           if (done) notify({ type: "success", header: done });
         },
         onError: (e) => {
-          if (!ask) notify({ type: "error", header: t("actionFailed"), content: e.message });
+          if (!ask) notify({ type: "error", header: t("actionFailed"), content: errorSummary(e) });
         },
       },
     );

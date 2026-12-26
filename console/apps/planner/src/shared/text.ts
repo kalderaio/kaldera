@@ -1,18 +1,18 @@
-import { formatDateTime, formatNumber, formatRelative, useT } from "@openkaldera/app-sdk";
+import { formatDateTime, formatDay, formatNumber, formatRelative, useT } from "@openkaldera/app-sdk";
 import { plannerMessages } from "../messages";
-import { daysBetween, parseDay, type Day } from "../model/dates";
+import { daysBetween, type Day } from "../model/dates";
 
 export const usePT = () => useT(plannerMessages);
 export type PT = ReturnType<typeof usePT>;
 
 export const fmt = {
-  day: (d: Day) => formatDateTime(parseDay(d), { day: "numeric", month: "short" }),
-  dayYear: (d: Day) => formatDateTime(parseDay(d), { day: "numeric", month: "short", year: "numeric" }),
-  weekday: (d: Day) => formatDateTime(parseDay(d), { weekday: "short" }),
-  weekdayLong: (d: Day) => formatDateTime(parseDay(d), { weekday: "long", day: "numeric", month: "long" }),
-  month: (d: Day) => formatDateTime(parseDay(d), { month: "long", year: "numeric" }),
-  monthShort: (d: Day) => formatDateTime(parseDay(d), { month: "short" }),
-  monthYear: (d: Day) => formatDateTime(parseDay(d), { month: "short", year: "numeric" }),
+  day: (d: Day) => formatDay(d, { day: "numeric", month: "short" }),
+  dayYear: (d: Day) => formatDay(d, { day: "numeric", month: "short", year: "numeric" }),
+  weekday: (d: Day) => formatDay(d, { weekday: "short" }),
+  weekdayLong: (d: Day) => formatDay(d, { weekday: "long", day: "numeric", month: "long" }),
+  month: (d: Day) => formatDay(d, { month: "long", year: "numeric" }),
+  monthShort: (d: Day) => formatDay(d, { month: "short" }),
+  monthYear: (d: Day) => formatDay(d, { month: "short", year: "numeric" }),
   dateTime: (iso: string) => formatDateTime(iso, { dateStyle: "medium", timeStyle: "short" }),
   ago: (iso: string) => formatRelative(iso),
   hours: (h: number) => formatNumber(h, { maximumFractionDigits: 1 }),

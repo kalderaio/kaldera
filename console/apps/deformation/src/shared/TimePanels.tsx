@@ -4,7 +4,7 @@
  * keyboard moves a cursor epoch by epoch (arrow keys), zooms around it (+ and −) and the values are read out.
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatDateTime, formatNumber, useDisplayZone, useT } from "@openkaldera/app-sdk";
 import { Button, Table, Td, Th } from "@openkaldera/ui";
 import { extent, timeTicks, valueTicks } from "../model/ticks";
 import { thin } from "./downsample";
@@ -49,7 +49,7 @@ function useSize() {
 const wide = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(min-width: 1024px)").matches;
 
 const shortDay = (t: number) => formatDateTime(t, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const withTime = (t: number) => formatDateTime(t, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+const withTime = (t: number) => formatDateTime(t, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 
 export function TimePanels({
   title,
@@ -191,10 +191,11 @@ export function TimePanels({
     e.preventDefault();
   };
 
-  const ticks = useMemo(() => timeTicks(start, end, width < 560 ? 3 : 7), [start, end, width]);
+  const zone = useDisplayZone();
+  const ticks = useMemo(() => timeTicks(start, end, width < 560 ? 3 : 7, zone), [start, end, width, zone]);
   const tickLabel = (tm: number, i: number) =>
     fine
-      ? formatDateTime(tm, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
+      ? formatDateTime(tm, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
       : formatDateTime(tm, end - start <= 75 * DAY ? { day: "numeric", month: "short", timeZone: "UTC" } : i === 0 || new Date(tm).getUTCMonth() === 0 ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", timeZone: "UTC" });
 
   const series = panels.flatMap((p) => p.series);
@@ -252,7 +253,7 @@ export function TimePanels({
       </>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [panels, scales, marks, ticks, width, ph, start, end, showSigma, showOutliers, helpId],
+    [panels, scales, marks, ticks, width, ph, start, end, showSigma, showOutliers, helpId, zone],
   );
 
   return (

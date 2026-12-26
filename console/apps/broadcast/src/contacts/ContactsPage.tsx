@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { ChevronRight, Download, Plus, Search, Trash2, Upload, Users, X } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Button, buttonClass, ConfirmDialog, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
+import { Button, buttonClass, ConfirmDialog, EmptyState, ErrorState, errorSummary, inputClass, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
 import { useBatchDelete, useBatchGroups, useContacts, useDuplicates, useGroups, useOrganisations } from "../api/hooks";
 import { CHANNEL_KINDS, type ChannelKind, type Contact, type Group, type Organisation } from "../api/schemas";
 import { isMember, missingAddress, missingConsent } from "../model/audience";
@@ -267,7 +267,7 @@ function ContactList(props: {
   const applyGroup = (id: string, add: boolean) =>
     batch.mutate(
       { ids: selectedInList, add_groups: add ? [id] : [], remove_groups: add ? [] : [id] },
-      { onSuccess: (r) => notify({ type: "success", header: t(add ? "bulkAdded" : "bulkRemoved", { count: r.updated, group: groupById.get(id)?.display_name ?? id }) }), onError: (e) => notify({ type: "error", header: e.message }) },
+      { onSuccess: (r) => notify({ type: "success", header: t(add ? "bulkAdded" : "bulkRemoved", { count: r.updated, group: groupById.get(id)?.display_name ?? id }) }), onError: (e) => notify({ type: "error", header: errorSummary(e) }) },
     );
 
   return (

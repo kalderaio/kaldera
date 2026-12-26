@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { useCriteriaInputs, useCriteriaState, useDvv, useFits } from "../api/client";
 import type { StoredFit, Volcano } from "../api/schemas";
-import { DecisionNotice, FcPage, num, Panel, RULES_READ, short, useFcPermissions, useFT, useVolcano, when } from "../shared/frame";
+import { DecisionNotice, FcPage, num, Panel, RULES_READ, short, shortInZone, useFcPermissions, useFT, useVolcano, when } from "../shared/frame";
 import { RuleTile } from "../visual/RuleTile";
 import { DvvSpark } from "../visual/DvvSpark";
 import { WindowBar } from "../visual/WindowBar";
@@ -63,7 +63,7 @@ function RulesNow({ volcano }: { volcano: Volcano }) {
       title={t("rulesNowTitle")}
       actions={
         <span className="flex items-center gap-[var(--d-gap-s)] text-xs text-fg-muted">
-          {st.data && <span>{t("rulesNowSummary", { firing, n: rules.length, at: short(st.data.at) })}</span>}
+          {st.data && <span>{t("rulesNowSummary", { firing, n: rules.length, at: shortInZone(st.data.at) })}</span>}
           <Link to={`/forecast/rules?volcano=${volcano.id}`} className={link}>
             {t("editRules")}
           </Link>

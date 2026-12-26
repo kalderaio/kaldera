@@ -5,7 +5,7 @@ import { ApiError } from "@openkaldera/sdk";
 import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, Loading, Textarea } from "@openkaldera/ui";
 import { useCriteria, useCriteriaInputs, useCriteriaState, usePutCriteria } from "../api/client";
 import type { CriteriaEntry, CriteriaInputs, Criterion, Place } from "../api/schemas";
-import { FcPage, Panel, RULES_READ, RULES_WRITE, short, useFcPermissions, useFT, useRulesVolcano, type FT } from "../shared/frame";
+import { FcPage, type FT, Panel, RULES_READ, RULES_WRITE, shortInZone, useFcPermissions, useFT, useRulesVolcano } from "../shared/frame";
 import { cleanRule, newRule, ruleProblems, type Problem } from "../shared/rules";
 import { RuleTile } from "../visual/RuleTile";
 import { Backtest } from "./Backtest";
@@ -77,7 +77,7 @@ function Workbench({ volcano, entry, inputs, canWrite, reload }: { volcano: Plac
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
-        <span>{entry.version ? t("versionLine", { v: entry.version, who: entry.updated_by, when: short(entry.updated_at) }) : t("versionNone")}</span>
+        <span>{entry.version ? t("versionLine", { v: entry.version, who: entry.updated_by, when: shortInZone(entry.updated_at) }) : t("versionNone")}</span>
         {draft && <Badge tone="warn">{t("unsaved")}</Badge>}
         <span className="ms-auto flex flex-wrap gap-2">
           {draft && (

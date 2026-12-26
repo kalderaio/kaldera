@@ -1,3 +1,4 @@
+import { dayStart, wallInstant, wallTime } from "@openkaldera/app-sdk";
 import type { MediaStream } from "@openkaldera/sdk";
 import type { Freshness } from "@openkaldera/ui";
 
@@ -46,25 +47,20 @@ export function cameraName(s: Pick<MediaStream, "sensor" | "station" | "sid">): 
 
 export const isStill = (s: Pick<MediaStream, "kind">) => s.kind === "image";
 
-/** A local calendar day ("2026-11-29") as ISO instants. */
+const HOUR = 3600_000;
+
+/** A calendar day ("2026-11-29") of the display time zone as ISO instants. */
 export function dayWindow(day: string): { from: string; to: string } {
-  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
-  return { from: new Date(y, m - 1, d).toISOString(), to: new Date(y, m - 1, d + 1).toISOString() };
+  const start = wallInstant(day);
+  return { from: new Date(start).toISOString(), to: new Date(dayStart(start, 1)).toISOString() };
 }
 
-export function localDay(t: number | Date = Date.now()): string {
-  const d = new Date(t);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
+export const localDay = (t: number = Date.now()): string => wallTime(t).slice(0, 10);
 
-/** datetime-local values are local wall time to the minute. */
-export const fromLocalInput = (v: string): string => new Date(v).toISOString();
-export function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
+export const addDays = (day: string, n: number): string => new Date(Date.parse(`${day}T00:00:00Z`) + n * 24 * HOUR).toISOString().slice(0, 10);
+
+/** The whole UTC hour a day's hour bars start at: before midnight in a zone that is not whole hours from UTC. */
+export const firstHour = (day: string): number => Math.floor(wallInstant(day) / HOUR) * HOUR;
 
 export type Slot = { start: number; files: number; expected: number };
 

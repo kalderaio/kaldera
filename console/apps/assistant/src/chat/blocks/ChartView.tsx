@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatDateTime, formatNumber, useDisplayZone, useT } from "@openkaldera/app-sdk";
 import { intlTag } from "@openkaldera/i18n";
 import { BarList } from "@openkaldera/ui";
 import { COLORMAP } from "@openkaldera/wavecharts/spectrogram";
@@ -143,7 +143,7 @@ function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
 }
 
 const tickTime = (sec: number, span: number) =>
-  new Intl.DateTimeFormat(intlTag(), span > 2 * 86400 ? { month: "short", day: "2-digit", timeZone: "UTC" } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(sec * 1000);
+  formatDateTime(sec * 1000, span > 2 * 86400 ? { month: "short", day: "2-digit" } : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 const compact = (v: number) => {
   const tag = intlTag();
@@ -181,6 +181,7 @@ function Legend({ spec }: { spec: PlotSpec }) {
 function Plot({ block, rows, markers, label }: { block: ChartBlock; rows: Row[]; markers: Row[]; label: string }) {
   const theme = useThemeTick();
   const spec = useMemo(() => plotSpec(block, rows, markers), [block, rows, markers, theme]); // eslint-disable-line react-hooks/exhaustive-deps
+  const zone = useDisplayZone();
   const [host, width] = useWidth();
   const [readout, setReadout] = useState("");
   const height = 180;
@@ -262,7 +263,7 @@ function Plot({ block, rows, markers, label }: { block: ChartBlock; rows: Row[];
       .then(({ default: UPlot }) => {
         if (cancelled) return;
         try {
-          u = new UPlot(opts, [spec.x, ...spec.series.map((s) => s.values)] as uPlot.AlignedData, el);
+          u = new UPlot({ ...opts, tzDate: (ts) => UPlot.tzDate(new Date(ts * 1000), zone) }, [spec.x, ...spec.series.map((s) => s.values)] as uPlot.AlignedData, el);
         } catch {
           // No 2D canvas (a test DOM): the summary and the table still say it all.
           u = null;
@@ -273,7 +274,7 @@ function Plot({ block, rows, markers, label }: { block: ChartBlock; rows: Row[];
       cancelled = true;
       u?.destroy();
     };
-  }, [spec, width, host]);
+  }, [spec, width, host, zone]);
 
   return (
     <div className="flex flex-col gap-1">

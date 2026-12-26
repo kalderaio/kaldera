@@ -3,7 +3,7 @@ import { useMemo, useState, type DragEvent } from "react";
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight, Plus, Wrench } from "lucide-react";
 import { useCurrentApp, useNotify } from "@openkaldera/app-sdk";
-import { Button, Checkbox, FillHeight, IconButton, SegmentedControl } from "@openkaldera/ui";
+import { Button, Checkbox, errorSummary, FillHeight, IconButton, SegmentedControl } from "@openkaldera/ui";
 import { usePatchTask, usePlans, useSchedules } from "../api/client";
 import type { Plan, Schedule, Task } from "../api/schemas";
 import { addDays, addMonths, isDay, monthGrid, overlaps, weekDays, type Day } from "../model/dates";
@@ -66,7 +66,7 @@ function Calendar({ tasks, byId, todayDay }: TaskViewState) {
       { id, patch: moveDue(task, to) },
       {
         onSuccess: () => notify({ type: "success", header: t("rescheduled", { title: task.title, date: fmt.day(to) }) }),
-        onError: (e) => notify({ type: "error", header: t("moveFailed", { title: task.title }), content: e.message }),
+        onError: (e) => notify({ type: "error", header: t("moveFailed", { title: task.title }), content: errorSummary(e) }),
       },
     );
   };

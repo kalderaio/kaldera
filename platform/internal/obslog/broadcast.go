@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 // Broadcast is what publishing needs from the Broadcast service: one broadcast per signed report, to the groups the
@@ -39,6 +40,7 @@ type BroadcastRecipient struct {
 
 type BroadcastError struct {
 	Status int
+	Code   string
 	Msg    string
 }
 
@@ -89,12 +91,12 @@ func (b *HTTPBroadcast) do(ctx context.Context, token, method, path string, body
 	defer res.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(res.Body, 4<<20))
 	if res.StatusCode >= 300 {
-		var e struct{ Error string }
+		var e struct{ Error, Code string }
 		_ = json.Unmarshal(raw, &e)
 		if e.Error == "" {
 			e.Error = res.Status
 		}
-		return &BroadcastError{res.StatusCode, e.Error}
+		return &BroadcastError{res.StatusCode, e.Code, e.Error}
 	}
 	if out != nil {
 		return json.Unmarshal(raw, out)
@@ -113,7 +115,7 @@ func (b *HTTPBroadcast) Create(ctx context.Context, in map[string]any) (string, 
 func (b *HTTPBroadcast) Submit(ctx context.Context, id string) (bool, error) {
 	err := b.do(ctx, "", "POST", "/v1/broadcasts/"+esc(id)+"/submit", map[string]any{}, nil)
 	var be *BroadcastError
-	if errors.As(err, &be) && be.Status == http.StatusConflict {
+	if errors.As(err, &be) && be.Status == http.StatusConflict && be.Code != apierr.BroadcastNotReady.String() {
 		return false, nil
 	}
 	return err == nil, err
@@ -126,7 +128,7 @@ func (b *HTTPBroadcast) Approve(ctx context.Context, token, id string) error {
 func (b *HTTPBroadcast) Send(ctx context.Context, id string) error {
 	err := b.do(ctx, "", "POST", "/v1/broadcasts/"+esc(id)+"/send", map[string]any{}, nil)
 	var be *BroadcastError
-	if errors.As(err, &be) && be.Status == http.StatusConflict && strings.Contains(be.Msg, "approv") {
+	if errors.As(err, &be) && be.Code == apierr.BroadcastApprovalRequired.String() {
 		return ErrApprovalNeeded
 	}
 	return err
@@ -155,14 +157,14 @@ func (s *Service) publishReport(c *call) {
 	c.write(func(t tx) {
 		r = mustReport(t, c.Path("id"))
 		if r.Status != "signed" {
-			api.Conflict("only a signed report can be published")
+			api.Refuse(apierr.ObslogNotSigned, "only a signed report can be published")
 		}
 		if p, ok := getPublication(t, r.ID); ok {
-			api.Conflict("the report was published by %s: retry its delivery instead", p.PublishedBy)
+			api.Refuse(apierr.ObslogAlreadyPublished, "the report was published by %s: retry its delivery instead", p.PublishedBy)
 		}
 		set := getSettings(t)
 		if len(set.BroadcastGroups) == 0 {
-			api.Conflict("no Broadcast groups to publish to: choose them in the settings")
+			api.Refuse(apierr.ObslogNoBroadcastGroups, "no Broadcast groups to publish to: choose them in the settings")
 		}
 		groups, priority = set.BroadcastGroups, set.BroadcastPriority
 		p := &Publication{ReportID: r.ID, Status: "pending", Groups: groups, PublishedBy: c.Actor, PublishedAt: c.Now, UpdatedAt: c.Now, Events: []DeliveryEvent{}}
@@ -181,10 +183,10 @@ func (s *Service) retryPublication(c *call) {
 		r = mustReport(t, c.Path("id"))
 		p, ok := getPublication(t, r.ID)
 		if !ok {
-			api.Conflict("the report has not been published")
+			api.Refuse(apierr.ObslogNotPublished, "the report has not been published")
 		}
 		if !p.Retryable {
-			api.Conflict("the publication is %s: nothing to retry", p.Status)
+			api.Refuse(apierr.ObslogNothingToRetry, "the publication is %s: nothing to retry", p.Status)
 		}
 		priority = getSettings(t).BroadcastPriority
 	})

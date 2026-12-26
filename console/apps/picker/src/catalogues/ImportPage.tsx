@@ -1,7 +1,7 @@
 /** Importing QuakeML into an external catalogue: plan it against a local catalogue, look at the plan, then apply it. */
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
-import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatNumber, useDisplayZone, useT } from "@openkaldera/app-sdk";
 import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, Input, linkButtonClass, Loading, PageHeader, Select, type Tone } from "@openkaldera/ui";
 import { zoneLabel } from "@openkaldera/wavecharts";
 import {
@@ -80,7 +80,7 @@ function ImportForm({ c }: { c: Catalogue }) {
   const [fileError, setFileError] = useState<string | null>(null);
   const [volcanoId, setVolcanoId] = useState("");
   const volcano = covered.find((v) => v.id === volcanoId) ?? covered[0] ?? null;
-  const tz = volcano?.timezone ?? "UTC";
+  const tz = useDisplayZone(volcano?.timezone);
   const [from, setFrom] = useState(() => zonedDate(Date.now() - 30 * DAY, tz));
   const [to, setTo] = useState(() => zonedDate(Date.now(), tz));
   const [radius, setRadius] = useState("150");
@@ -185,10 +185,10 @@ function ImportForm({ c }: { c: Catalogue }) {
               <>
                 <p className="break-all text-xs text-fg-muted">{fdsnws}</p>
                 <div className="grid grid-cols-2 gap-2">
-                  <Field label={t("copyFrom")}>
+                  <Field label={`${t("copyFrom")} (${zoneLabel(tz)})`}>
                     <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
                   </Field>
-                  <Field label={t("copyTo")} error={rangeOk ? null : t("extRangeInvalid")}>
+                  <Field label={`${t("copyTo")} (${zoneLabel(tz)})`} error={rangeOk ? null : t("extRangeInvalid")}>
                     <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
                   </Field>
                   <Field label={t("extRadius")}>

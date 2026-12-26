@@ -44,7 +44,7 @@ import {
 export const BROADCAST_API = "/api/broadcast/v1";
 
 const bad = (msg: string): never => {
-  throw new MockError(422, msg);
+  throw new MockError(400, msg);
 };
 const conflict = (msg: string): never => {
   throw new MockError(409, msg);
@@ -403,7 +403,7 @@ function checksFor(db: Db, now: number, b: StoredBroadcast) {
 
 function requireSendable(db: Db, now: number, b: StoredBroadcast, skip: string[] = []) {
   const errors = blocking(checksFor(db, now, b)).filter((c) => !skip.includes(c.code));
-  if (errors.length) throw new MockError(422, `cannot send: ${errors.map((e) => e.code + (e.channel ? `(${e.channel}${e.language ? "/" + e.language : ""})` : e.values?.variable ? `(${e.values.variable})` : "")).join(", ")}`);
+  if (errors.length) throw new MockError(409, `cannot send: ${errors.map((e) => e.code + (e.channel ? `(${e.channel}${e.language ? "/" + e.language : ""})` : e.values?.variable ? `(${e.values.variable})` : "")).join(", ")}`);
 }
 
 function settingsInput(body: unknown): Settings {

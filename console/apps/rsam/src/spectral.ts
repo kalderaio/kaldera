@@ -1,4 +1,4 @@
-import { formatNumber } from "@openkaldera/app-sdk";
+import { formatNumber, zoneTicks } from "@openkaldera/app-sdk";
 import type { SeriesColumns, StreamInfo } from "@openkaldera/sdk";
 import type { rsamMessages } from "./messages";
 
@@ -321,9 +321,7 @@ export function timeTicks(start: number, end: number, target = 6): { step: numbe
   const steps = [60, 300, 600, 1800, 3600, 2 * 3600, 3 * 3600, 6 * 3600, 12 * 3600, 86400, 2 * 86400, 7 * 86400];
   const span = Math.max(1, end - start);
   const step = steps.find((s) => span / s <= target) ?? 14 * 86400;
-  const ticks: number[] = [];
-  for (let x = Math.ceil(start / step) * step; x <= end; x += step) ticks.push(x);
-  return { step, ticks };
+  return { step, ticks: zoneTicks(start * 1000, end * 1000, step * 1000).map((t) => t / 1000) };
 }
 
 /** Frequencies in Hz with two significant digits (0.25, 1.3, 25). */

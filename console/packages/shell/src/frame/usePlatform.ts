@@ -25,6 +25,8 @@ export function usePlatform(buildSupport?: ConsoleSupport) {
     name: s?.observatory.name || s?.observatory.short_name || "",
     theme: (theme === "light" || theme === "dark" || theme === "system" ? theme : "system") as Theme,
     support,
+    /** For pages that are not about one volcano; null until the settings are known, "" for the browser's. */
+    timeZone: s ? s.defaults.time_zone : null,
     notice: s?.notice.text ? { text: s.notice.text, tone: s.notice.tone === "warning" ? ("warning" as const) : ("info" as const) } : null,
   };
 }

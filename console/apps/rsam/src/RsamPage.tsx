@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { Activity, AudioWaveform, Download, RefreshCw } from "lucide-react";
-import { useAssistantContext, useT } from "@openkaldera/app-sdk";
+import { useAssistantContext, useDisplayZone, useInputZone, useT } from "@openkaldera/app-sdk";
 import { downloadExport, SeriesChart, useQcMinutes, useStreams, waveformExportUrl, type StreamInfo, type WaveformExportFormat } from "@openkaldera/sdk";
 import { Button, ChartStack, EmptyState, ErrorState, IconButton, Input, Loading, Select, Workspace, type StackedChart } from "@openkaldera/ui";
 import { BAND_POINTS, TREND_POINTS, useDerivedSeries } from "./data";
@@ -203,13 +203,10 @@ const chip = (on: boolean, small = false) =>
     on ? "border-accent bg-accent-soft text-fg" : "border-line text-fg-muted hover:bg-surface-2 hover:text-fg",
   );
 
-/** datetime-local values in UTC, like the chart axes. */
-const toInput = (sec: number) => new Date(sec * 1000).toISOString().slice(0, 16);
-const fromInput = (v: string) => Date.parse(v + ":00Z") / 1000;
-
 function RangePicker({ range, now, onChange }: { range: RangeSel; now: number; onChange: (r: RangeSel) => void }) {
   const t = useT(rsamMessages);
   const [custom, setCustom] = useState(range.kind === "custom");
+  const zone = useDisplayZone();
   const shown = custom || range.kind === "custom";
   return (
     <div className="flex flex-wrap items-center gap-[var(--d-gap-s)]">
@@ -237,17 +234,18 @@ function RangePicker({ range, now, onChange }: { range: RangeSel; now: number; o
           </button>
         </div>
       </div>
-      {shown && <CustomRange key={JSON.stringify(range)} range={range} now={now} onApply={onChange} />}
+      {shown && <CustomRange key={`${JSON.stringify(range)} ${zone}`} range={range} now={now} onApply={onChange} />}
     </div>
   );
 }
 
 function CustomRange({ range, now, onApply }: { range: RangeSel; now: number; onApply: (r: RangeSel) => void }) {
   const t = useT(rsamMessages);
+  const zone = useInputZone();
   const r = resolveRange(range, now);
-  const [v, setV] = useState({ start: toInput(r.start), end: toInput(r.end) });
-  const start = fromInput(v.start);
-  const end = fromInput(v.end);
+  const [v, setV] = useState({ start: zone.show(r.start * 1000), end: zone.show(r.end * 1000) });
+  const start = zone.read(v.start) / 1000;
+  const end = zone.read(v.end) / 1000;
   const problem = Number.isNaN(start) || Number.isNaN(end) ? "reversed" : rangeProblem(start, end);
   return (
     <form
@@ -257,10 +255,10 @@ function CustomRange({ range, now, onApply }: { range: RangeSel; now: number; on
         if (!problem) onApply({ kind: "custom", start, end });
       }}
     >
-      <Input type="datetime-local" aria-label={t("customStart")} title={t("customStart")} value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} className="w-auto" invalid={!!problem} />
+      <Input type="datetime-local" aria-label={t("customStart", { zone: zone.name })} title={t("customStart", { zone: zone.name })} value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} className="w-auto" invalid={!!problem} />
       <span aria-hidden>–</span>
-      <Input type="datetime-local" aria-label={t("customEnd")} title={t("customEnd")} value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} className="w-auto" invalid={!!problem} />
-      <span className="text-xs text-fg-muted">UTC</span>
+      <Input type="datetime-local" aria-label={t("customEnd", { zone: zone.name })} title={t("customEnd", { zone: zone.name })} value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} className="w-auto" invalid={!!problem} />
+      <span className="text-xs text-fg-muted">{zone.name}</span>
       <Button type="submit" size="sm" disabled={!!problem}>
         {t("applyRange")}
       </Button>

@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ChevronLeft, ChevronRight, MonitorPlay } from "lucide-react";
+import { useDisplayZone } from "@openkaldera/app-sdk";
 import { useMediaStreams, type MediaStream } from "@openkaldera/sdk";
 import { ageText, buttonClass, Container, EmptyState, ErrorState, IconButton, inputClass, Loading, PageHeader, StatTile, StatusBadge, useNow } from "@openkaldera/ui";
-import { ageOf, cameraName, cameraState, dayWindow, isStill, localDay } from "../model";
+import { addDays, ageOf, cameraName, cameraState, dayWindow, firstHour, isStill, localDay } from "../model";
 import { liveHref } from "../links";
 import { FrameGrid } from "../shared/FrameGrid";
 import { useAppPath } from "../shared/ViewSwitch";
@@ -26,6 +27,7 @@ function Camera({ s }: { s: MediaStream }) {
   const t = useCamerasT();
   const now = useNow(15_000);
   const [params, setParams] = useSearchParams();
+  const zone = useDisplayZone();
   const today = localDay(now);
   const day = params.get("day") ?? today;
   const hourParam = params.get("hour");
@@ -42,16 +44,13 @@ function Camera({ s }: { s: MediaStream }) {
     }
     setParams(p, { replace: true });
   };
-  const shift = (days: number) => {
-    const [y, m, d] = day.split("-").map(Number) as [number, number, number];
-    set({ day: localDay(new Date(y, m - 1, d + days)) });
-  };
+  const shift = (days: number) => set({ day: addDays(day, days) });
   const window = useMemo(() => {
     const w = dayWindow(day);
     if (hour === null) return w;
-    const from = Date.parse(w.from) + hour * 3600_000;
+    const from = firstHour(day) + hour * 3600_000;
     return { from: new Date(from).toISOString(), to: new Date(from + 3600_000).toISOString() };
-  }, [day, hour]);
+  }, [day, hour, zone]);
   const status = cameraState(s, now);
   const name = cameraName(s);
   const still = isStill(s);

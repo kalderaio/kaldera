@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
-import { formatDateTime, useNotify, useShell } from "@openkaldera/app-sdk";
-import { Button, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@openkaldera/ui";
+import { formatDateTime, useInputZone, useNotify, useShell } from "@openkaldera/app-sdk";
+import { Button, ErrorNote, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@openkaldera/ui";
 import { useCampaigns, useCreateTraverse, useImport, useInstruments } from "../api/client";
 import { SPEED_SOURCES, type ImportResult } from "../api/schemas";
 import { GasPage, useGasPermissions, useGT, useVolcano, type GT } from "../shared/frame";
@@ -82,7 +82,7 @@ export function ImportPage() {
               <Button variant="primary" onClick={commit} loading={run.isPending && !run.variables?.dry_run} disabled={!fresh || fresh.errors.length > 0 || fresh.valid === 0}>{t("commitImport")}</Button>
             </div>
           }>
-            {run.error ? <p role="alert" className="mb-3 rounded-md bg-bad-soft px-3 py-2 text-sm text-bad">{run.error.message}</p> : null}
+            <ErrorNote className="mb-3" error={run.error} />
             {fresh ? <Preview r={fresh} kind={kind} /> : <p className="text-sm text-fg-muted">{t("dryRunFirst")}</p>}
           </Panel>
         )}
@@ -184,11 +184,12 @@ function TraverseImport({ csv, volcano, instrument }: { csv: string; volcano: st
   const [speed, setSpeed] = useState("");
   const [dir, setDir] = useState("");
   const [source, setSource] = useState<string>("wind_model");
+  const zone = useInputZone();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [notes, setNotes] = useState("");
-  const start = from ? new Date(`${from}:00Z`).toISOString() : p.from;
-  const end = to ? new Date(`${to}:00Z`).toISOString() : p.to;
+  const start = zone.iso(from) || p.from;
+  const end = zone.iso(to) || p.to;
   const ready = p.points.length >= 5 && Number(speed) > 0 && dir !== "" && !!start && !!end;
   const submit = () =>
     m.mutate({ volcano_id: volcano, instrument_id: instrument || undefined, started_at: start, ended_at: end, plume_speed_ms: Number(speed), plume_direction_deg: Number(dir), speed_source: source, points: p.points, notes }, {
@@ -202,11 +203,11 @@ function TraverseImport({ csv, volcano, instrument }: { csv: string; volcano: st
           <Field label={t("plumeSpeedMs")}><Input type="number" inputMode="decimal" step="any" min={0.1} value={speed} onChange={(e) => setSpeed(e.target.value)} /></Field>
           <Field label={t("plumeDirection")} hint={t("plumeDirectionHint")}><Input type="number" min={0} max={360} value={dir} onChange={(e) => setDir(e.target.value)} /></Field>
           <Field label={t("speedSource")}><Select value={source} onChange={(e) => setSource(e.target.value)} options={SPEED_SOURCES.map((s) => ({ value: s, label: t(`ss_${s}`) }))} /></Field>
-          <Field label={t("startedAt")} hint={p.from ? t("fromFile") : t("utc")}><Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
-          <Field label={t("endedAt")} hint={p.to ? t("fromFile") : t("utc")}><Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+          <Field label={zone.label(t("startedAt"))} hint={p.from ? t("fromFile") : undefined}><Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+          <Field label={zone.label(t("endedAt"))} hint={p.to ? t("fromFile") : undefined}><Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
           <Field label={t("notes")}><Input value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
         </div>
-        {m.error ? <p role="alert" className="rounded-md bg-bad-soft px-3 py-2 text-sm text-bad">{m.error.message}</p> : null}
+        <ErrorNote error={m.error} />
       </div>
     </Panel>
   );

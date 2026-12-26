@@ -24,14 +24,14 @@ export function fitLanes(lanes: Lane[], height: number): Lane[] {
   return lanes.map((l) => (l.height <= TEXT_LANE ? l : { ...l, height: Math.max(TEXT_LANE, Math.floor(l.height * k)) }));
 }
 
-/** Lanes that share one UTC time axis, stacked, each with its label at the left. */
-export function TimeLanes({ t0, t1, lanes, marks = [], minWidth = 200 }: { t0: number; t1: number; lanes: Lane[]; marks?: { t: number; color: string }[]; minWidth?: number }) {
+/** Lanes that share one time axis (in `zone`, else the display zone), stacked, each with its label at the left. */
+export function TimeLanes({ t0, t1, lanes, marks = [], minWidth = 200, zone }: { zone?: string; t0: number; t1: number; lanes: Lane[]; marks?: { t: number; color: string }[]; minWidth?: number }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const narrow = width < 520;
   const left = narrow ? 0 : LEFT;
   const w = Math.max(minWidth, width - left);
   const x = (t: number) => ((t - t0) / Math.max(t1 - t0, 1)) * w;
-  const ticks = timeTicks(t0, t1, Math.max(2, Math.floor(w / 110)));
+  const ticks = timeTicks(t0, t1, Math.max(2, Math.floor(w / 110)), zone);
   return (
     <div ref={ref} className="flex min-w-0 flex-col">
       {lanes.map((l) => (
@@ -55,7 +55,7 @@ export function TimeLanes({ t0, t1, lanes, marks = [], minWidth = 200 }: { t0: n
         <svg width={w} height={AXIS} className="block overflow-visible">
           {ticks.map((v) => (
             <text key={v} x={x(v)} y={13} fontSize={12} textAnchor="middle" fill="var(--c-fg-muted)">
-              {tickLabel(v, t1 - t0)}
+              {tickLabel(v, t1 - t0, zone)}
             </text>
           ))}
         </svg>

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 const maxPictureBody = 3 << 20
@@ -32,7 +33,7 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 				have = old.Version
 			}
 			if tpl.Version != have {
-				api.Conflict("the template changed since you opened it (version %d)", have)
+				api.Refuse(apierr.EditConflict, "the template changed since you opened it (version %d)", have)
 			}
 			if tpl.Letterhead.Logo != "" {
 				mustPicture(t, tpl.Letterhead.Logo)
@@ -57,7 +58,7 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 			Data []byte `json:"data"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(c.W, c.R.Body, maxPictureBody)).Decode(&in); err != nil {
-			api.Bad("send a JPEG or PNG picture of at most 2 MB, base64 in data")
+			api.BadField("data", "send a JPEG or PNG picture of at most 2 MB, base64 in data")
 		}
 		p := &Picture{Data: in.Data, By: c.Actor, At: c.Now}
 		switch {
@@ -66,7 +67,7 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 		case bytes.HasPrefix(in.Data, []byte("\x89PNG\r\n\x1a\n")):
 			p.Type = "image/png"
 		default:
-			api.Invalid("the picture must be a JPEG or PNG")
+			api.BadField("data", "the picture must be a JPEG or PNG")
 		}
 		sum := sha256.Sum256(in.Data)
 		p.ID = hex.EncodeToString(sum[:])
@@ -99,18 +100,18 @@ func (c *call) templateBody() *Template {
 	b, _ := json.Marshal(c.Object(false))
 	var tpl Template
 	if err := json.Unmarshal(b, &tpl); err != nil {
-		api.Invalid("the template has a field of the wrong type")
+		api.Bad("the template has a field of the wrong type")
 	}
 	tpl.Volcano = c.Path("volcano")
 	if len(tpl.Volcano) > 100 {
-		api.Invalid("unknown volcano")
+		api.BadField("volcano", "unknown volcano")
 	}
 	if len(tpl.Kinds) == 0 {
-		api.Invalid("choose at least one kind of report")
+		api.Missing("kinds", "choose at least one kind of report")
 	}
 	for _, k := range tpl.Kinds {
 		if !slices.Contains(reportKinds, k) {
-			api.Invalid("kinds must be among %s", strings.Join(reportKinds, ", "))
+			api.BadField("kinds", "kinds must be among %s", strings.Join(reportKinds, ", "))
 		}
 	}
 	if tpl.Letterhead.Lines == nil {
@@ -130,7 +131,7 @@ func (s *Service) previewTemplate(c *call) {
 		"monthly": time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, loc).AddDate(0, -1, 0)}[kind]
 	p, err := reportPeriod(kind, start.Format("2006-01-02"), 0, loc)
 	if err != nil {
-		api.Invalid("%s", err.Error())
+		api.Bad("%s", err.Error())
 	}
 	r := &Report{Volcano: tpl.Volcano, VolcanoName: name, Kind: kind, PeriodStart: p.start.UTC(), PeriodEnd: p.end.UTC(), Timezone: loc.String(),
 		Version: 1, Status: "draft", CreatedBy: c.Actor, CreatedAt: c.Now, UpdatedAt: c.Now, Document: newDocument(tpl, nil)}

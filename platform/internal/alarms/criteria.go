@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
@@ -457,7 +458,7 @@ func finite(v float64) *float64 {
 func (s *Service) criteriaRoutes(mux *http.ServeMux) {
 	need := func(*call) *Criteria {
 		if s.Criteria == nil {
-			api.Fail(http.StatusServiceUnavailable, "criteria are not configured")
+			api.Refuse(apierr.AlarmsCriteriaNotConfigured, "criteria are not configured")
 		}
 		return s.Criteria
 	}
@@ -471,14 +472,14 @@ func (s *Service) criteriaRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/criteria-inputs", pRead, func(c *call) {
 		v := c.Query("volcano")
 		if !criteriaScopeRe.MatchString(v) {
-			api.Bad("volcano is required")
+			api.Missing("volcano", "volcano is required")
 		}
 		c.Reply(200, need(c).Inputs.Options(c.Ctx(), v))
 	})
 	s.handle(mux, "GET /v1/criteria-state", pRead, func(c *call) {
 		v := c.Query("volcano")
 		if v != "" && !criteriaScopeRe.MatchString(v) {
-			api.Bad("volcano is not a volcano id")
+			api.BadField("volcano", "volcano is not a volcano id")
 		}
 		rules := need(c).Evaluate(c.Ctx(), v, c.Now)
 		s.lastFired(c.Ctx(), rules)
@@ -489,15 +490,15 @@ func (s *Service) criteriaRoutes(mux *http.ServeMux) {
 		b := c.Object(false)
 		v := *b.Text("volcano", 63, true)
 		if !criteriaScopeRe.MatchString(v) {
-			api.Bad("volcano is not a volcano id")
+			api.BadField("volcano", "volcano is not a volcano id")
 		}
 		raw, err := json.Marshal(b["rule"])
 		if err != nil || b["rule"] == nil {
-			api.Bad("rule is required")
+			api.Required("rule")
 		}
 		var r Criterion
 		if err := settingsdoc.Decode(raw, &r); err != nil {
-			api.Bad("rule: %v", err)
+			api.BadField("rule", "rule: %v", err)
 		}
 		if r.ID == "" {
 			r.ID = "draft"
@@ -506,7 +507,7 @@ func (s *Service) criteriaRoutes(mux *http.ServeMux) {
 			r.DisplayName = "Draft"
 		}
 		if err := r.check(); err != nil {
-			api.Bad("%v", err)
+			api.BadField("rule", "%v", err)
 		}
 		end := c.Now
 		if t := c.PastTime(b, "end", false); t != nil {
@@ -517,14 +518,14 @@ func (s *Service) criteriaRoutes(mux *http.ServeMux) {
 			start = *t
 		}
 		if !start.Before(end) || end.Sub(start) > 366*24*time.Hour {
-			api.Bad("start must be before end, at most 366 days")
+			api.BadField("start", "start must be before end, at most 366 days")
 		}
 		step := time.Hour
 		if x := b.Number("step_s", 300, 86400, false); x != nil {
 			step = time.Duration(*x) * time.Second
 		}
 		if int(end.Sub(start)/step) > maxBacktestSteps {
-			api.Bad("at most %d steps; use a longer step or a shorter range", maxBacktestSteps)
+			api.BadField("step_s", "at most %d steps; use a longer step or a shorter range", maxBacktestSteps)
 		}
 		from := start.Add(-r.lookback() - time.Hour)
 		series := make([]Series, len(r.Conditions))

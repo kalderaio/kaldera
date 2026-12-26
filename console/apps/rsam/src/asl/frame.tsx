@@ -84,5 +84,5 @@ export function Panel({ id, title, actions, children, className }: { id: string;
 }
 
 export const num = (v: number | null | undefined, digits = 0) => (v === null || v === undefined || !Number.isFinite(v) ? "—" : formatNumber(Number(v.toFixed(digits)), { maximumFractionDigits: digits, minimumFractionDigits: digits }));
-export const when = (iso: string | null | undefined) => (iso ? formatDateTime(iso, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) : "—");
-export const clock = (sec: number) => formatDateTime(new Date(sec * 1000).toISOString(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+export const when = (iso: string | null | undefined) => (iso ? formatDateTime(iso, { dateStyle: "medium", timeStyle: "short" }) : "—");
+export const clock = (sec: number) => formatDateTime(new Date(sec * 1000).toISOString(), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

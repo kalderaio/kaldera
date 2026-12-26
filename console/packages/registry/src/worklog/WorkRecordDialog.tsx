@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Paperclip, X } from "lucide-react";
-import { format, formatBytes, formatDateTime, useT } from "@openkaldera/i18n";
+import { format, formatBytes, formatDateTime, useInputZone, useT } from "@openkaldera/i18n";
 import { Button, Field, inputClass, IconButton } from "@openkaldera/ui";
 import { addEvent, uploadAttachment, useRegistryWrite } from "../api";
 import { FormDialog } from "../forms";
@@ -9,13 +9,6 @@ import { registryMessages } from "../messages";
 import { WORK_TYPES, type NetworkDocument } from "../schema";
 import { siteLocation } from "../sites";
 import { concernOptions, WORK_KINDS, type Entry, type WorkKind } from "./model";
-
-/** "2026-11-28T14:05" in the browser's time zone, for a datetime-local input. */
-function localInput(iso?: string | null): string {
-  const d = iso ? new Date(iso) : new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 /**
  * Record work done at a place, or correct an earlier record. New files are uploaded to the place first,
@@ -42,7 +35,8 @@ export function WorkRecordDialog({
   const [summary, setSummary] = useState(correcting?.summary ?? "");
   const [detail, setDetail] = useState(correcting?.detail ?? "");
   const [concerns, setConcerns] = useState(correcting?.concerns ?? "");
-  const [when, setWhen] = useState(localInput(correcting?.performed_at ?? correcting?.at));
+  const zone = useInputZone();
+  const [when, setWhen] = useState(() => zone.show(correcting?.performed_at ?? correcting?.at ?? Date.now()));
   const [by, setBy] = useState(correcting?.performed_by ?? "");
   const [picked, setPicked] = useState<string[]>(correcting?.attachment_ids ?? []);
   const [files, setFiles] = useState<File[]>([]);
@@ -73,7 +67,7 @@ export function WorkRecordDialog({
       detail: detail.trim(),
       attachment_ids: ids,
       corrects: correcting?.id,
-      performed_at: new Date(when).toISOString(),
+      performed_at: zone.iso(when),
       concerns: concerns || undefined,
       work_type: kind === "maintenance" ? workType : undefined,
       performed_by: by.trim() || undefined,
@@ -96,8 +90,8 @@ export function WorkRecordDialog({
     e.preventDefault();
     setLocalError(null);
     if (!summary.trim()) return setLocalError(t("writeAShortSummary"));
-    if (!when || Number.isNaN(Date.parse(when))) return setLocalError(t("wlWhenRequired"));
-    if (new Date(when).getTime() > Date.now() + 5 * 60_000) return setLocalError(t("wlWhenFuture"));
+    if (!zone.iso(when)) return setLocalError(t("wlWhenRequired"));
+    if (zone.read(when) > Date.now() + 5 * 60_000) return setLocalError(t("wlWhenFuture"));
     write.mutate(undefined, { onSuccess: onClose, onError: () => setProgress(null) });
   };
 
@@ -164,8 +158,8 @@ export function WorkRecordDialog({
       </Field>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label={t("wlWhen")} hint={t("wlWhenHint")}>
-          <input type="datetime-local" className={inputClass} value={when} max={localInput()} onChange={(e) => setWhen(e.target.value)} />
+        <Field label={zone.label(t("wlWhen"))} hint={t("wlWhenHint")}>
+          <input type="datetime-local" className={inputClass} value={when} max={zone.show(Date.now())} onChange={(e) => setWhen(e.target.value)} />
         </Field>
         <Field label={t("wlBy")} hint={t("wlByHint")}>
           <input className={inputClass} value={by} onChange={(e) => setBy(e.target.value)} maxLength={120} />

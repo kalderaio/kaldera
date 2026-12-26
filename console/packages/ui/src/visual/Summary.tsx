@@ -1,4 +1,4 @@
-import { format, formatDateTime, formatNumber } from "@openkaldera/i18n";
+import { dayStart, format, formatDay, formatNumber, wallTime } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 
 export type SummaryTone = "ok" | "info" | "warn" | "bad" | "muted";
@@ -10,23 +10,16 @@ const FILL: Record<SummaryTone, string> = {
   muted: "var(--c-fg-subtle, var(--c-fg-muted))",
 };
 
-/** Local calendar day (YYYY-MM-DD) of a time. */
-function dayKey(ms: number): string {
-  const d = new Date(ms);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+const dayKey = (ms: number) => wallTime(ms).slice(0, 10);
 
 /**
- * Counts per local day over the last `days` days ending today, oldest first, with every day present (a quiet
+ * Counts per day (in the display time zone) over the last `days` days ending today, oldest first, with every day present (a quiet
  * day is a zero, not a missing bar). Times outside the window are ignored.
  */
 export function dailyCounts(times: (string | number)[], days: number, now: number): { day: string; start: number; count: number }[] {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
   const out = Array.from({ length: days }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(d.getDate() - (days - 1 - i));
-    return { day: dayKey(d.getTime()), start: d.getTime(), count: 0 };
+    const start = dayStart(now, i - (days - 1));
+    return { day: dayKey(start), start, count: 0 };
   });
   const index = new Map(out.map((b, i) => [b.day, i]));
   for (const t of times) {
@@ -111,11 +104,11 @@ export function DailyBars({ label, days, height = 120 }: { label: string; days: 
   const max = Math.max(1, ...days.map((d) => d.count));
   const total = days.reduce((s, d) => s + d.count, 0);
   const busiest = days.reduce((a, b) => (b.count > a.count ? b : a), days[0] ?? { day: "", start: 0, count: 0 });
-  const dayLabel = (ms: number) => formatDateTime(new Date(ms), { day: "numeric", month: "short" });
+  const dayLabel = (day: string) => formatDay(day, { day: "numeric", month: "short" });
   const name =
     total === 0
       ? format(uiMessages, "dailyNone", { label, days: n })
-      : format(uiMessages, "dailySummary", { label, total, days: n, busiest: dayLabel(busiest.start), most: busiest.count });
+      : format(uiMessages, "dailySummary", { label, total, days: n, busiest: dayLabel(busiest.day), most: busiest.count });
   const ticks = days.filter((_, i) => i === 0 || i === n - 1 || i === Math.floor((n - 1) / 2));
   return (
     <figure className="m-0">
@@ -126,20 +119,20 @@ export function DailyBars({ label, days, height = 120 }: { label: string; days: 
           const h = d.count === 0 ? 0 : Math.max(2, (d.count / max) * (height - 4));
           return (
             <rect key={d.day} x={i * (bw + gap)} y={height - h} width={bw} height={h} rx={1.5} fill="var(--c-accent)" opacity={i === n - 1 ? 1 : 0.75}>
-              <title>{`${dayLabel(d.start)}: ${d.count}`}</title>
+              <title>{`${dayLabel(d.day)}: ${d.count}`}</title>
             </rect>
           );
         })}
       </svg>
       <div aria-hidden className={`mt-1 flex text-xs text-fg-muted ${ticks.length > 1 ? "justify-between" : "justify-center"}`}>
-        {ticks.map((d) => <span key={d.day}>{dayLabel(d.start)}</span>)}
+        {ticks.map((d) => <span key={d.day}>{dayLabel(d.day)}</span>)}
       </div>
       <table className="sr-only">
         <caption>{label}</caption>
         <tbody>
           {days.map((d) => (
             <tr key={d.day}>
-              <th scope="row">{dayLabel(d.start)}</th>
+              <th scope="row">{dayLabel(d.day)}</th>
               <td>{d.count}</td>
             </tr>
           ))}

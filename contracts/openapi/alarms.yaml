@@ -71,7 +71,7 @@ info:
     signed-in person reads and marks theirs, and only theirs. What is read is kept per person: everything up to a time,
     and single items marked read or unread. Until a person first marks something, items older than a day count as read.
 
-    Errors are JSON: {"error": "..."}.
+    Errors are JSON: {"error", "code", "request_id"}, and field or details where they help (see Error).
 servers:
   - url: https://platform.kaldera.internal
 security:
@@ -83,15 +83,21 @@ components:
     Id: { name: id, in: path, required: true, schema: { type: string } }
     Team: { name: team, in: query, schema: { type: string } }
   responses:
-    BadRequest: { description: Invalid body, field or parameter., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    BadRequest: { description: "Invalid body, field or parameter.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NoContent: { description: Done. }
   schemas:
     Error:
       type: object
-      required: [error]
-      properties: { error: { type: string } }
+      description: Every refusal. docs/operations/errors.md lists the codes, why each happens and what to do.
+      required: [error, code, request_id]
+      properties:
+        error: { type: string, description: "What is wrong, for people." }
+        code: { type: string, description: "The kind of error, always with the same status.", example: invalid_field }
+        request_id: { type: string, description: "The request in the logs; also in X-Request-Id." }
+        field: { type: string, description: "The field or parameter at fault, when it is one." }
+        details: { type: object, additionalProperties: true, description: "Facts for a program, such as existing_id." }
     ResourceName: { type: string, description: "A resource's full name, //alarms.openkaldera.org/<collection>/<id>." }
     Severity: { type: string, enum: [critical, high, medium, low], description: "The priority, highest first." }
     Source: { type: string, enum: [events, health, lahar, aviation, twin, gas, similarity, thermal, infrasound, criteria, manual, signal, drill], description: "drill is a failed drill, which is a real alarm; a drill itself has the source it plays." }

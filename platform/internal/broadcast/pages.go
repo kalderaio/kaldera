@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 var pageChannels = []string{"email", "sms", "telegram"}
@@ -25,7 +26,7 @@ func (s *Service) pageRoutes(mux *http.ServeMux) {
 		}
 		emails = uniq(emails)
 		if len(emails) == 0 || len(emails) > 20 {
-			api.Invalid("emails must name 1 to 20 people")
+			api.BadField("emails", "emails must name 1 to 20 people")
 		}
 		channels := []string{"email", "sms"}
 		if body["channels"] != nil {
@@ -36,7 +37,7 @@ func (s *Service) pageRoutes(mux *http.ServeMux) {
 			channels = uniq(channels)
 		}
 		if len(channels) == 0 {
-			api.Invalid("channels must name at least one of %s", strings.Join(pageChannels, ", "))
+			api.BadField("channels", "channels must name at least one of %s", strings.Join(pageChannels, ", "))
 		}
 		var b *Broadcast
 		c.write(func(t tx) {
@@ -57,7 +58,7 @@ func (s *Service) pageRoutes(mux *http.ServeMux) {
 				}
 			}
 			if len(ids) == 0 {
-				api.Invalid("no contact has any of these emails")
+				api.Refuse(apierr.BroadcastNoMatchingContact, "no contact has any of these emails")
 			}
 			v := Variant{Language: "en", EmailSubject: title, EmailBody: msg, SMSBody: title + ": " + msg, TelegramBody: title + "\n" + msg}
 			b = &Broadcast{ID: api.NewID("pg"), Title: title, Priority: "routine", Channels: channels, LanguageMode: "en", Content: []Variant{v},

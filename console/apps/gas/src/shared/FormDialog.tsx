@@ -1,5 +1,5 @@
 import { useId, type FormEvent, type ReactNode } from "react";
-import { Button, Dialog } from "@openkaldera/ui";
+import { Button, Dialog, ErrorNote } from "@openkaldera/ui";
 import { useGT } from "./frame";
 
 /** A dialog holding one form: submit and cancel in the footer, the service's refusal above them. */
@@ -31,7 +31,7 @@ export function FormDialog({ open, title, description, submitLabel, pending, err
       }>
       <form id={id} onSubmit={submit} className="flex flex-col gap-4" noValidate>
         {children}
-        {error ? <p role="alert" className="rounded-md bg-bad-soft px-3 py-2 text-sm text-bad">{error instanceof Error ? error.message : String(error)}</p> : null}
+        <ErrorNote error={error} />
       </form>
     </Dialog>
   );

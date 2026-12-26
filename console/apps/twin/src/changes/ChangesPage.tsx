@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { ArrowRight } from "lucide-react";
-import { formatDateTime } from "@openkaldera/app-sdk";
+import { formatDateTime, inputZone, useDisplayZone } from "@openkaldera/app-sdk";
 import { Card, CardHeader, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, Input, Loading, Pager, SegmentedControl, Select, usePaged } from "@openkaldera/ui";
 import { useChanges, useGraph, useSnapshot } from "../api/client";
 import { CHANGE_KINDS, CHANGE_SOURCES, type ChangeKind, type ChangeSource } from "../api/schemas";
@@ -16,14 +16,10 @@ import { ChangeList, changeKindText, changeText, sourceText } from "./ChangeList
 
 const DAY = 86_400_000;
 const PRESETS = [1, 7, 30] as const;
-const local = (iso: string) => {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
 
 export function ChangesPage() {
   const t = useTT();
+  const zone = inputZone(useDisplayZone());
   const [params, setParams] = useSearchParams();
   const now = useMemo(() => Math.floor(Date.now() / 60_000) * 60_000, []);
   const toParam = params.get("to") ?? params.get("at");
@@ -55,13 +51,13 @@ export function ChangesPage() {
       toolbar={
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs font-medium text-fg">
-            {t("changesFrom")}
-            <Input type="datetime-local" value={local(from)} max={local(to)} onChange={(e) => e.target.value && set({ from: new Date(e.target.value).toISOString() })} />
+            {zone.label(t("changesFrom"))}
+            <Input type="datetime-local" value={zone.show(from)} max={zone.show(to)} onChange={(e) => zone.iso(e.target.value) && set({ from: zone.iso(e.target.value) })} />
           </label>
           <ArrowRight aria-hidden className="mb-2.5 size-4 text-fg-subtle" />
           <label className="flex flex-col gap-1 text-xs font-medium text-fg">
-            {t("changesTo")}
-            <Input type="datetime-local" value={local(to)} max={local(new Date(now).toISOString())} onChange={(e) => e.target.value && set({ to: new Date(e.target.value).toISOString(), at: null })} />
+            {zone.label(t("changesTo"))}
+            <Input type="datetime-local" value={zone.show(to)} max={zone.show(now)} onChange={(e) => zone.iso(e.target.value) && set({ to: zone.iso(e.target.value), at: null })} />
           </label>
           <SegmentedControl label={t("changesPreset")} value={String(PRESETS.find((d) => Math.abs(Date.parse(to) - Date.parse(from) - d * DAY) < 60_000 && Date.parse(to) >= now - 60_000) ?? "")} onChange={(v) => set({ from: new Date(now - Number(v) * DAY).toISOString(), to: null, at: null })} options={PRESETS.map((d) => ({ value: String(d), label: d === 1 ? t("preset24h") : t("rangeDays", { days: d }) }))} />
         </div>

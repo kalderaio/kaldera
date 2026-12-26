@@ -16,6 +16,8 @@ export function EventsSummary({ data, total, rangeText, types, tz }: { data: Sei
   const t = useT(pickerMessages);
   const locale = useLocale();
   const bin = data.bin === "hour" ? "hour" : "day";
+  // The service cuts the days and hours in the volcano's zone.
+  const cutIn = data.timezone || tz;
   const bins = useMemo(() => data.bins.map((b) => Date.parse(b)), [data]);
   const series: BinSeries[] = useMemo(
     () =>
@@ -46,9 +48,9 @@ export function EventsSummary({ data, total, rangeText, types, tz }: { data: Sei
 
       <div className="mb-4 grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card>
-          <CardHeader title={bin === "day" ? t("perDay") : t("countsTitle")} description={t("timeZoneNote", { zone: zoneLabel(tz) })} />
+          <CardHeader title={bin === "day" ? t("perDay") : t("countsTitle")} description={t("timeZoneNote", { zone: zoneLabel(cutIn) })} />
           <div className="p-4">
-            <StackedBars label={t("eventsCount", { count: counted })} bins={bins} series={series} bin={bin} tz={tz} />
+            <StackedBars label={t("eventsCount", { count: counted })} bins={bins} series={series} bin={bin} tz={cutIn} />
           </div>
         </Card>
         <Card>

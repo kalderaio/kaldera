@@ -1,18 +1,11 @@
 import { useState } from "react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { useInputZone, useNotify } from "@openkaldera/app-sdk";
 import { Checkbox, Field, Input, Select, Textarea } from "@openkaldera/ui";
 import { useSaveLahar, type LaharInput } from "../api/client";
 import { IMPACT_KINDS, IMPACT_SEVERITIES, type Lahar, type River } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";
 import { useLT } from "../shared/frame";
 
-/** A datetime-local value in the browser's zone, and back to RFC 3339. */
-export const toLocal = (iso: string | null) => {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-};
-export const fromLocal = (v: string) => (v ? new Date(v).toISOString() : null);
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
 
 export type LaharDraft = Partial<Lahar> & { river_id: string };
@@ -26,10 +19,11 @@ function Body({ onClose, rivers, initial }: { onClose: () => void; rivers: River
   const t = useLT();
   const notify = useNotify();
   const save = useSaveLahar();
+  const zone = useInputZone();
   const [f, setF] = useState({
     river_id: initial.river_id,
-    started_at: toLocal(initial.started_at ?? null),
-    ended_at: toLocal(initial.ended_at ?? null),
+    started_at: zone.show(initial.started_at),
+    ended_at: zone.show(initial.ended_at),
     event_mm: initial.rain?.event_mm?.toString() ?? "",
     peak_mm_h: initial.rain?.peak_mm_h?.toString() ?? "",
     antecedent_7d_mm: initial.rain?.antecedent_7d_mm?.toString() ?? "",
@@ -48,8 +42,8 @@ function Body({ onClose, rivers, initial }: { onClose: () => void; rivers: River
     if (!f.started_at) return;
     const body: LaharInput = {
       river_id: f.river_id,
-      started_at: fromLocal(f.started_at)!,
-      ended_at: fromLocal(f.ended_at),
+      started_at: zone.iso(f.started_at),
+      ended_at: zone.iso(f.ended_at) || null,
       rain: { event_mm: num(f.event_mm), peak_mm_h: num(f.peak_mm_h), antecedent_7d_mm: num(f.antecedent_7d_mm) },
       furthest_km: num(f.furthest_km),
       volume_m3: num(f.volume_m3),
@@ -72,10 +66,10 @@ function Body({ onClose, rivers, initial }: { onClose: () => void; rivers: River
         <Field label={t("severity")}>
           <Select value={f.severity} onChange={(e) => set("severity", e.target.value as typeof f.severity)} options={IMPACT_SEVERITIES.map((s) => ({ value: s, label: t(`severity_${s}`) }))} />
         </Field>
-        <Field label={t("startedAt")} error={startErr}>
+        <Field label={zone.label(t("startedAt"))} error={startErr}>
           <Input type="datetime-local" value={f.started_at} onChange={(e) => set("started_at", e.target.value)} />
         </Field>
-        <Field label={t("endedAt")}>
+        <Field label={zone.label(t("endedAt"))}>
           <Input type="datetime-local" value={f.ended_at} onChange={(e) => set("ended_at", e.target.value)} />
         </Field>
       </div>

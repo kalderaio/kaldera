@@ -49,3 +49,4 @@ export { BatteryGlyph, MassPositionBars, batteryLevel, conditionLabel } from "./
 export { BarList, DailyBars, ProportionBar, dailyCounts, tally, type SummaryTone } from "./visual/Summary";
 export { Timeline, type TimelineLane, type TimelineSegment } from "./visual/Timeline";
 export { Logo, LogoMono } from "./brand/Logo";
+export { errorHelp, errorSummary, type ErrorHelp } from "./errorHelp";

@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { useInputZone, useNotify } from "@openkaldera/app-sdk";
 import { hasGeo, useNetwork } from "@openkaldera/registry";
-import { Button, Checkbox, ConfirmDialog, Container, EmptyState, ErrorState, Field, IconButton, Input, ListFilter, Loading, Select, tabId, Tabs, Textarea, textMatches, Toggle, useNow } from "@openkaldera/ui";
+import { Button, Checkbox, ConfirmDialog, Container, EmptyState, ErrorNote, ErrorState, Field, IconButton, Input, ListFilter, Loading, Select, tabId, Tabs, Textarea, textMatches, Toggle, useNow } from "@openkaldera/ui";
 import {
   useDeleteDetector, useDeleteGauge, useDeletePoint, useDeleteRiver, useSaveDetector, useSaveGauge, useSavePoint, useSaveRiver, useSaveThresholds, useSaveWarningSetup,
   type DetectorInput, type GaugeInput, type PointInput, type RiverInput,
@@ -17,7 +17,6 @@ import { LaharPage, useLaharPermissions, useLT } from "../shared/frame";
 import { RiverSchematic } from "../shared/RiverSchematic";
 import { km, pointKindLabel, volume } from "../shared/ui";
 import { riverGauges, useLaharData, type LaharData } from "../shared/useLaharData";
-import { fromLocal, toLocal } from "../events/LaharDialog";
 
 const TABS = ["rivers", "points", "gauges", "detectors", "thresholds", "warnings"] as const;
 type Tab = (typeof TABS)[number];
@@ -175,6 +174,7 @@ function RiverDialog({ d, river, onClose }: { d: LaharData; river: River | null;
   const t = useLT();
   const notify = useNotify();
   const save = useSaveRiver();
+  const zone = useInputZone();
   const [f, setF] = useState({
     name: river?.display_name ?? "",
     sector: river?.sector ?? "",
@@ -182,7 +182,7 @@ function RiverDialog({ d, river, onClose }: { d: LaharData; river: River | null;
     catchment: river ? toGeoJSON(river.catchment, "Polygon") : "",
     volume: str(river?.deposit.volume_m3),
     source: river?.deposit.source ?? "estimate",
-    asOf: toLocal(river?.deposit.as_of ?? null),
+    asOf: zone.show(river?.deposit.as_of),
     note: river?.deposit.note ?? "",
   });
   const [tried, setTried] = useState(false);
@@ -197,7 +197,7 @@ function RiverDialog({ d, river, onClose }: { d: LaharData; river: River | null;
   const submit = () => {
     setTried(true);
     if (!f.name.trim() || !channel || !catchment) return;
-    const body: RiverInput = { display_name: f.name.trim(), channel, catchment, deposit: { volume_m3: num(f.volume), source: f.source, as_of: fromLocal(f.asOf), note: f.note } };
+    const body: RiverInput = { display_name: f.name.trim(), channel, catchment, deposit: { volume_m3: num(f.volume), source: f.source, as_of: zone.iso(f.asOf) || null, note: f.note } };
     if (f.sector.trim()) body.sector = f.sector.trim();
     if (!river) body.volcano_id = d.volcano.id;
     save.mutate({ id: river?.id, body }, { onSuccess: () => { notify({ type: "success", header: t("riverSaved") }); onClose(); } });
@@ -214,7 +214,7 @@ function RiverDialog({ d, river, onClose }: { d: LaharData; river: River | null;
         <legend className="mb-1.5 text-xs font-medium text-fg">{t("deposit")}</legend>
         <Field label={t("volumeM3")}><Input type="number" min={0} inputMode="numeric" value={f.volume} onChange={(e) => set("volume", e.target.value)} /></Field>
         <Field label={t("depositSource")}><Select value={f.source} onChange={(e) => set("source", e.target.value as typeof f.source)} options={DEPOSIT_SOURCES.map((s) => ({ value: s, label: t(`source_${s}`) }))} /></Field>
-        <Field label={t("asOf")}><Input type="datetime-local" value={f.asOf} onChange={(e) => set("asOf", e.target.value)} /></Field>
+        <Field label={zone.label(t("asOf"))}><Input type="datetime-local" value={f.asOf} onChange={(e) => set("asOf", e.target.value)} /></Field>
       </fieldset>
       <Field label={t("notes")}><Input value={f.note} maxLength={500} onChange={(e) => set("note", e.target.value)} /></Field>
     </FormDialog>
@@ -499,7 +499,7 @@ function ThresholdsTab({ river }: { river: River }) {
           {input("flow.detection", t("flowDetection"))}
           {input("flow.min", t("flowMinDuration"))}
         </fieldset>
-        {save.error ? <p role="alert" className="rounded-md bg-bad-soft px-3 py-2 text-sm text-bad">{(save.error as Error).message}</p> : null}
+        <ErrorNote error={save.error} />
         <div><Button type="submit" variant="primary" loading={save.isPending}>{t("saveThresholds")}</Button></div>
       </form>
     </Container>
@@ -544,7 +544,7 @@ function WarningsTab({ river }: { river: River }) {
           )}
         </fieldset>
         <Field label={t("warningArea")} hint={t("warningAreaHint")}><Textarea rows={2} maxLength={300} value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })} /></Field>
-        {save.error ? <p role="alert" className="rounded-md bg-bad-soft px-3 py-2 text-sm text-bad">{(save.error as Error).message}</p> : null}
+        <ErrorNote error={save.error} />
         <div><Button type="submit" variant="primary" loading={save.isPending}>{t("save")}</Button></div>
       </form>
     </Container>

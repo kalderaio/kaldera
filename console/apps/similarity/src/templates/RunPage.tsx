@@ -1,3 +1,4 @@
+import { displayZone, zoneName } from "@openkaldera/app-sdk";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -279,7 +280,7 @@ function DetectionTable({ dets, onFocus }: { dets: Detection[]; onFocus: (d: Det
         <caption className="sr-only">{t("detectionsTitle", { n: dets.length })}</caption>
         <thead className="sticky top-0 bg-surface text-xs text-fg-muted">
           <tr>
-            <th className="px-2 py-1 text-start font-normal">{t("colTime")}</th>
+            <th className="px-2 py-1 text-start font-normal">{t("colTime", { zone: zoneName(displayZone()) })}</th>
             <th className="px-2 py-1 text-end font-normal">{t("colCc")}</th>
             <th className="px-2 py-1 text-end font-normal">{t("colThreshold")}</th>
             <th className="px-2 py-1 text-end font-normal">{t("colStationsN")}</th>

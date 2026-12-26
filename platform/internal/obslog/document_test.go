@@ -53,7 +53,7 @@ func TestTemplateRules(t *testing.T) {
 	} {
 		m := weeklyTemplate()
 		change(m)
-		fx.refused(422, want, "PUT", path, reviewerTok, m)
+		fx.refused(400, want, "PUT", path, reviewerTok, m)
 	}
 	if v := fx.must(200, "PUT", path, reviewerTok, weeklyTemplate())["version"]; v != 1.0 {
 		t.Errorf("version %v", v)
@@ -99,19 +99,19 @@ func TestReportFromTemplate(t *testing.T) {
 		t.Errorf("starting texts: %v", b)
 	}
 
-	submit := func(msg string) { t.Helper(); fx.refused(422, msg, "POST", url+"/submit", analystTok, nil) }
+	submit := func(msg string) { t.Helper(); fx.refused(409, msg, "POST", url+"/submit", analystTok, nil) }
 	put := func(edits ...any) map[string]any {
 		return fx.must(200, "PUT", url, analystTok, map[string]any{"document": map[string]any{"blocks": edits}})
 	}
 	submit("block 4 must be confirmed")
 	put(map[string]any{"id": "danger", "text": "Stay 5 km away. Level {level}.", "confirmed": true}, map[string]any{"id": "dome", "confirmed": true})
 	submit("block 5 is still empty")
-	fx.refused(422, "not a paragraph to write", "PUT", url, analystTok, map[string]any{"texts": map[string]any{"danger": "Come closer."}})
+	fx.refused(400, "not a paragraph to write", "PUT", url, analystTok, map[string]any{"texts": map[string]any{"danger": "Come closer."}})
 	fx.must(200, "PUT", url, analystTok, map[string]any{"texts": map[string]any{"dome": "No change; plume {plume.max} m."}})
 	submit("no value for {plume.max}")
 	put(map[string]any{"id": "dome", "text": "No change."})
 	submit("block 6 has no picture")
-	fx.refused(422, "JPEG or PNG", "POST", "/v1/report-pictures", analystTok, map[string]any{"data": "aGVsbG8="})
+	fx.refused(400, "JPEG or PNG", "POST", "/v1/report-pictures", analystTok, map[string]any{"data": "aGVsbG8="})
 	fx.refused(404, "not found", "PUT", url, analystTok, map[string]any{"document": map[string]any{"blocks": []any{map[string]any{"id": "photo", "picture": strings.Repeat("0", 64)}}}})
 	pic := fx.must(201, "POST", "/v1/report-pictures", analystTok, map[string]any{"data": png})["id"].(string)
 	fx.must(201, "POST", "/v1/report-pictures", analystTok, map[string]any{"data": png})
@@ -195,10 +195,10 @@ func TestReportIsEditedLikeADocument(t *testing.T) {
 	}
 	rev := r["revision"].(float64)
 	fx.refused(409, "changed since", "PUT", url, analystTok, map[string]any{"revision": rev - 1, "narrative": "x"})
-	fx.refused(422, "comes from the template", "PUT", url, analystTok, edit(map[string]any{"removed": []any{"danger"}}))
-	fx.refused(422, "has no block", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "gone", "text": "x"}}}))
-	fx.refused(422, "cannot be added", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "l", "type": "letterhead"}}}))
-	fx.refused(422, "10 to 100", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "pic2", "width": 5}}}))
+	fx.refused(400, "comes from the template", "PUT", url, analystTok, edit(map[string]any{"removed": []any{"danger"}}))
+	fx.refused(400, "has no block", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "gone", "text": "x"}}}))
+	fx.refused(400, "cannot be added", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "l", "type": "letterhead"}}}))
+	fx.refused(400, "10 to 100", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "pic2", "width": 5}}}))
 	r = fx.must(200, "PUT", url, analystTok, map[string]any{"revision": rev, "document": map[string]any{"removed": []any{"note", "pic2"}}})
 	if got := order(r); got != "head danger dome photo chart quakes line" || r["revision"].(float64) != rev+1 {
 		t.Errorf("after removing: %s, revision %v", got, r["revision"])

@@ -41,6 +41,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/version"
 	"github.com/openkaldera/kaldera/shared/devicetls"
@@ -265,7 +266,7 @@ func middleware(service string, trail audittrail.Sink, next http.Handler) http.H
 				slog.Error("panic in handler", "service", service, "request_id", id, "method", r.Method, "path", r.URL.Path,
 					"panic", fmt.Sprint(p), "stack", string(debug.Stack()))
 				if !rec.wrote {
-					http.Error(rec, "internal error", http.StatusInternalServerError)
+					apierr.Write(rec, apierr.Internal, "internal error")
 				}
 				return
 			}
@@ -280,7 +281,13 @@ func middleware(service string, trail audittrail.Sink, next http.Handler) http.H
 			return
 		}
 		req, done := audittrail.Watch(service, trail, r.WithContext(context.WithValue(r.Context(), requestIDKey, id)))
-		next.ServeHTTP(rec, req)
+		var out http.ResponseWriter = rec
+		if mux, ok := next.(*http.ServeMux); ok {
+			if _, pattern := mux.Handler(req); pattern == "" {
+				out = &unrouted{ResponseWriter: rec}
+			}
+		}
+		next.ServeHTTP(out, req)
 		done(rec.status, req.Pattern)
 	})
 }
@@ -298,7 +305,7 @@ func decodeBody(w http.ResponseWriter, r *http.Request) bool {
 	case "gzip":
 		zr, err := gzip.NewReader(r.Body)
 		if err != nil {
-			http.Error(w, "the body is not valid gzip", http.StatusBadRequest)
+			apierr.Write(w, apierr.InvalidBody, "the body is not valid gzip")
 			return false
 		}
 		r.Body = gzipBody{Reader: http.MaxBytesReader(w, io.NopCloser(zr), MaxDecodedBytes), zr: zr, raw: r.Body}
@@ -307,7 +314,7 @@ func decodeBody(w http.ResponseWriter, r *http.Request) bool {
 		r.ContentLength = -1
 		return true
 	default:
-		http.Error(w, "unsupported Content-Encoding "+enc+": send gzip or none", http.StatusUnsupportedMediaType)
+		apierr.Write(w, apierr.UnsupportedEncoding, "unsupported Content-Encoding "+enc+": send gzip or none")
 		return false
 	}
 }
@@ -321,6 +328,33 @@ type gzipBody struct {
 func (b gzipBody) Close() error {
 	b.zr.Close()
 	return b.raw.Close()
+}
+
+// unrouted turns the mux's own plain-text 404 and 405 into the shape of every other error.
+type unrouted struct {
+	http.ResponseWriter
+	replaced bool
+}
+
+func (u *unrouted) WriteHeader(status int) {
+	u.Header().Del("X-Content-Type-Options")
+	switch status {
+	case http.StatusNotFound:
+		u.replaced = true
+		apierr.Write(u.ResponseWriter, apierr.RouteNotFound, "no such address")
+	case http.StatusMethodNotAllowed:
+		u.replaced = true
+		apierr.Write(u.ResponseWriter, apierr.MethodNotAllowed, "method not allowed: use "+u.Header().Get("Allow"))
+	default:
+		u.ResponseWriter.WriteHeader(status)
+	}
+}
+
+func (u *unrouted) Write(b []byte) (int, error) {
+	if u.replaced {
+		return len(b), nil
+	}
+	return u.ResponseWriter.Write(b)
 }
 
 type statusRecorder struct {

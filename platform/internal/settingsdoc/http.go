@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 )
@@ -48,19 +49,20 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// WriteError maps the package's errors to HTTP statuses.
+// WriteError maps the package's errors to the platform's codes.
 func WriteError(w http.ResponseWriter, err error) {
-	status := http.StatusInternalServerError
-	msg := "settings could not be read or saved"
+	code, msg := apierr.Internal, "settings could not be read or saved"
 	switch {
 	case errors.Is(err, ErrInvalid):
-		status, msg = http.StatusBadRequest, err.Error()
+		code, msg = apierr.InvalidRequest, err.Error()
 	case errors.Is(err, ErrConflict):
-		status, msg = http.StatusConflict, err.Error()
+		code, msg = apierr.EditConflict, err.Error()
 	case errors.Is(err, ErrNotFound):
-		status, msg = http.StatusNotFound, err.Error()
+		code, msg = apierr.NotFound, err.Error()
+	default:
+		slog.Error("settings: storage", "request_id", w.Header().Get("X-Request-Id"), "err", err)
 	}
-	writeJSON(w, status, map[string]string{"error": msg})
+	apierr.Write(w, code, msg)
 }
 
 func (h *Handlers) decode(w http.ResponseWriter, r *http.Request, v any) bool {

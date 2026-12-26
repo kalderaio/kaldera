@@ -34,7 +34,7 @@ a new contact, a duplicate (same phone or email) is skipped, updated or created 
 - **Two-person rule.** A template's last editor cannot approve it; a broadcast's submitter cannot approve it (403).
   Priorities in the policy's `approval_priorities` (by default advisories, warnings and emergencies) must be approved
   before sending.
-- **Send checks** (refused with 422 naming each): channels chosen and connected; a message in every language in use
+- **Send checks** (refused with 409 naming each): channels chosen and connected; a message in every language in use
   on every channel; WhatsApp only from the broadcast's template, approved by WhatsApp and unchanged; every variable
   filled; CAP event, area and a future expiry for warnings and emergencies; a schedule not in the past; at least one
   reachable recipient; when sent now, each channel's remaining daily quota covering its messages (SMS counts

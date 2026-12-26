@@ -1,7 +1,7 @@
 /** The event catalogue: summary charts, then the list in numbered pages (a day of unrest holds hundreds of events). */
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useLocale, useT } from "@openkaldera/app-sdk";
+import { useDisplayZone, useLocale, useT } from "@openkaldera/app-sdk";
 import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
 import { Button, Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { quakemlUrl, useAllEvents, useEvents, useEventStream, useEventTypes, useSeismicity, useVolcanoes } from "../api";
@@ -43,7 +43,7 @@ export function EventsPage() {
   const covered = volcanoesOf(volcanoes.data, current.catalogue);
   const { volcano, missing } = useChosenVolcano(covered);
   const [copyOpen, setCopyOpen] = useState(false);
-  const tz = volcano?.timezone ?? "UTC";
+  const tz = useDisplayZone(volcano?.timezone);
   const { range, setPreset, setCustom } = useDateRange({ presets: PRESETS, defaultId: "7d", maxDays: MAX_DAYS, tz });
   const typeFilter = (params.get("type") ?? "").split(",").filter(Boolean);
   const status = params.get("status") ?? "";

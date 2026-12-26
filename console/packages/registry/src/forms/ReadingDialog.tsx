@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useT } from "@openkaldera/i18n";
+import { useInputZone, useT } from "@openkaldera/i18n";
 import { registryMessages } from "../messages";
 import { Field, inputClass } from "@openkaldera/ui";
 import type { NetworkDocument } from "../schema";
@@ -15,17 +15,18 @@ export function ReadingDialog({ open, onClose, siteId, doc }: { open: boolean; o
   const [unit, setUnit] = useState("");
   const [method, setMethod] = useState("");
   const [observer, setObserver] = useState("");
+  const zone = useInputZone();
   const [when, setWhen] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   const write = useRegistryWrite(() =>
-    createManual({ site_id: siteId, ...(from ? { observed_from_site_id: from } : {}), parameter, value: Number(value), unit, method, observer, observed_at: new Date(when).toISOString() }),
+    createManual({ site_id: siteId, ...(from ? { observed_from_site_id: from } : {}), parameter, value: Number(value), unit, method, observer, observed_at: zone.iso(when) }),
   );
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setLocalError(null);
     if (!parameter.trim() || !unit.trim()) return setLocalError(t("enterTheParameterAnd"));
     if (!Number.isFinite(Number(value)) || value === "") return setLocalError(t("enterANumberFor"));
-    if (!when || new Date(when) > new Date(Date.now() + 5 * 60_000)) return setLocalError(t("theObservationTimeMust"));
+    if (!(zone.read(when) <= Date.now() + 5 * 60_000)) return setLocalError(t("theObservationTimeMust"));
     write.mutate(undefined, { onSuccess: () => { setValue(""); onClose(); } });
   };
   return (
@@ -47,7 +48,7 @@ export function ReadingDialog({ open, onClose, siteId, doc }: { open: boolean; o
         </div>
         <Field label={t("method")}><input className={inputClass} value={method} onChange={(e) => setMethod(e.target.value)} /></Field>
         <Field label={t("observer")}><input className={inputClass} value={observer} onChange={(e) => setObserver(e.target.value)} /></Field>
-        <Field label={t("observedAtLocal")}><input type="datetime-local" className={inputClass} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
+        <Field label={zone.label(t("observedAt"))}><input type="datetime-local" className={inputClass} value={when} onChange={(e) => setWhen(e.target.value)} /></Field>
         {vantage.length > 0 && (
           <Field label={t("observedFrom")} hint={t("thePostTheObserver")}>
             <select className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)}>

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -80,7 +81,7 @@ func (s *Service) observationRoutes(mux *http.ServeMux) {
 					continue
 				}
 				if n.Status != "draft" {
-					api.Conflict("notice %s cites this observation; it is kept with the notice", str(n.Number))
+					api.Refuse(apierr.AviationObservationInUse, "notice %s cites this observation; it is kept with the notice", str(n.Number))
 				}
 			}
 			for _, n := range allNotices(t, map[string]string{"status": "draft"}) {
@@ -111,7 +112,7 @@ func pick(b map[string]any, key string, values []string, dflt string) string {
 	}
 	s, isStr := v.(string)
 	if !isStr || !slices.Contains(values, s) {
-		api.Invalid("%s must be one of %s", key, strings.Join(values, ", "))
+		api.BadField(key, "%s must be one of %s", key, strings.Join(values, ", "))
 	}
 	return s
 }
@@ -120,21 +121,21 @@ func parseObservation(b map[string]any, now time.Time) *Observation {
 	o := &Observation{Frames: []Frame{}}
 	o.Volcano, _ = b["volcano"].(string)
 	if o.Volcano == "" {
-		api.Invalid("volcano is required")
+		api.Required("volcano")
 	}
 	at, _ := b["observed_at"].(string)
 	t, err := time.Parse(time.RFC3339, at)
 	if err != nil {
-		api.Invalid("observed_at must be a date-time")
+		api.BadField("observed_at", "observed_at must be a date-time")
 	}
 	if t.After(now.Add(5 * time.Minute)) {
-		api.Invalid("observed_at is in the future")
+		api.BadField("observed_at", "observed_at is in the future")
 	}
 	o.ObservedAt = t.UTC()
 	if h, ok := b["height_m"]; ok && h != nil {
 		f, isNum := h.(float64)
 		if !isNum || math.IsNaN(f) || f <= 0 || f > 40000 {
-			api.Invalid("height_m must be between 0 and 40000 m, or null")
+			api.BadField("height_m", "height_m must be between 0 and 40000 m, or null")
 		}
 		o.HeightM = &f
 	}
@@ -145,11 +146,11 @@ func parseObservation(b map[string]any, now time.Time) *Observation {
 	o.Colour = pick(b, "colour", obsColours, "unknown")
 	o.Notes, _ = b["notes"].(string)
 	if utf8Len(o.Notes) > 2000 {
-		api.Invalid("notes are limited to 2000 characters")
+		api.BadField("notes", "notes are limited to 2000 characters")
 	}
 	frames, _ := b["frames"].([]any)
 	if len(frames) > 6 {
-		api.Invalid("at most 6 camera frames")
+		api.BadField("frames", "at most 6 camera frames")
 	}
 	for _, x := range frames {
 		m, _ := x.(map[string]any)
@@ -157,7 +158,7 @@ func parseObservation(b map[string]any, now time.Time) *Observation {
 		sha, ok2 := m["sha256"].(string)
 		start, ok3 := m["start"].(string)
 		if !ok1 || !ok2 || !ok3 || sid == "" || sha == "" {
-			api.Invalid("each frame needs sid, sha256 and start")
+			api.BadField("frames", "each frame needs sid, sha256 and start")
 		}
 		station, _ := m["station"].(string)
 		o.Frames = append(o.Frames, Frame{SID: sid, SHA256: sha, Start: start, Station: station})
@@ -236,25 +237,25 @@ func parseRecipient(t tx, b map[string]any, id string) *Recipient {
 	name, _ := b["display_name"].(string)
 	r.DisplayName = strings.TrimSpace(name)
 	if r.DisplayName == "" {
-		api.Invalid("display_name is required")
+		api.Required("display_name")
 	}
 	if utf8Len(r.DisplayName) > 200 {
-		api.Invalid("display_name is limited to 200 characters")
+		api.BadField("display_name", "display_name is limited to 200 characters")
 	}
 	r.Kind, _ = b["kind"].(string)
 	if !slices.Contains(recipientKinds, r.Kind) {
-		api.Invalid("kind must be one of %s", strings.Join(recipientKinds, ", "))
+		api.BadField("kind", "kind must be one of %s", strings.Join(recipientKinds, ", "))
 	}
 	r.Channel, _ = b["channel"].(string)
 	if r.Channel != "email" && r.Channel != "aftn" {
-		api.Invalid("channel must be email or aftn")
+		api.BadField("channel", "channel must be email or aftn")
 	}
 	addr, _ := b["address"].(string)
 	addr = strings.TrimSpace(addr)
 	if r.Channel == "email" {
 		addr = strings.ToLower(addr)
 		if !emailRe.MatchString(addr) || len(addr) > 254 {
-			api.Invalid("address must be an email address")
+			api.BadField("address", "address must be an email address")
 		}
 		if cid, ok := b["broadcast_contact_id"].(string); ok && cid != "" {
 			r.BroadcastContactID = &cid
@@ -262,13 +263,13 @@ func parseRecipient(t tx, b map[string]any, id string) *Recipient {
 	} else {
 		addr = strings.ToUpper(addr)
 		if !aftnAddressRe.MatchString(addr) {
-			api.Invalid("an AFTN address is 8 letters (location, organisation, department)")
+			api.BadField("address", "an AFTN address is 8 letters (location, organisation, department)")
 		}
 	}
 	r.Address = addr
 	for _, x := range allRecipients(t) {
 		if x.ID != id && x.Channel == r.Channel && x.Address == addr {
-			api.Conflict("%s is already a recipient", addr)
+			api.Refuse(apierr.AlreadyExists, "%s is already a recipient", addr)
 		}
 	}
 	if a, ok := b["active"].(bool); ok {
@@ -284,22 +285,22 @@ func parseSettings(b map[string]any) *Settings {
 	svo, _ := b["svo"].(string)
 	s.SVO = strings.TrimSpace(svo)
 	if s.SVO == "" {
-		api.Invalid("svo is required")
+		api.Required("svo")
 	}
 	if utf8Len(s.SVO) > maxSVO {
-		api.Invalid("svo is limited to 256 characters")
+		api.BadField("svo", "svo is limited to 256 characters")
 	}
 	contacts, _ := b["contacts"].(string)
 	s.Contacts = strings.TrimSpace(contacts)
 	if s.Contacts == "" {
-		api.Invalid("contacts are required")
+		api.Missing("contacts", "contacts are required")
 	}
 	if utf8Len(s.Contacts) > maxContacts {
-		api.Invalid("contacts are limited to 128 characters")
+		api.BadField("contacts", "contacts are limited to 128 characters")
 	}
 	r, ok := b["reissue"].(map[string]any)
 	if !ok {
-		api.Invalid("reissue must be an object")
+		api.BadField("reissue", "reissue must be an object")
 	}
 	whole := func(key string, maxV int) *int {
 		v, ok := r[key]
@@ -308,7 +309,7 @@ func parseSettings(b map[string]any) *Settings {
 		}
 		f, isNum := v.(float64)
 		if !isNum || f != math.Trunc(f) || f < 1 || f > float64(maxV) {
-			api.Invalid("reissue.%s must be a whole number from 1 to %d, or null", key, maxV)
+			api.BadField("reissue."+key, "reissue.%s must be a whole number from 1 to %d, or null", key, maxV)
 		}
 		return intp(int(f))
 	}
@@ -320,13 +321,13 @@ func parseSettings(b map[string]any) *Settings {
 		EruptionHours: whole("eruption_hours", 168), HonourNextBy: honour}
 	a, ok := b["aftn"].(map[string]any)
 	if !ok {
-		api.Invalid("aftn must be an object")
+		api.BadField("aftn", "aftn must be an object")
 	}
 	s.AFTN.Enabled, _ = a["enabled"].(bool)
 	orig, _ := a["originator"].(string)
 	s.AFTN.Originator = strings.ToUpper(strings.TrimSpace(orig))
 	if s.AFTN.Enabled && !aftnAddressRe.MatchString(s.AFTN.Originator) {
-		api.Invalid("aftn.originator must be an 8-letter AFTN address")
+		api.BadField("aftn.originator", "aftn.originator must be an 8-letter AFTN address")
 	}
 	if p, _ := a["priority"].(string); p == "GG" {
 		s.AFTN.Priority = "GG"
@@ -339,24 +340,24 @@ func parseSettings(b map[string]any) *Settings {
 			y, ok1 := m["year"].(float64)
 			n, ok2 := m["last_number"].(float64)
 			if v == "" || !ok1 || !ok2 || y != math.Trunc(y) || n != math.Trunc(n) || n < 0 {
-				api.Invalid("each carry_over needs volcano, year and last_number")
+				api.BadField("carry_over", "each carry_over needs volcano, year and last_number")
 			}
 			s.Numbering.CarryOver = append(s.Numbering.CarryOver, CarryOver{Volcano: v, Year: int(y), LastNumber: int(n)})
 		}
 	}
 	p, _ := b["broadcast_priority"].(string)
 	if !slices.Contains(priorities, p) {
-		api.Invalid("broadcast_priority is not valid")
+		api.BadField("broadcast_priority", "broadcast_priority is not valid")
 	}
 	s.BroadcastPriority = p
 	cu, _ := b["cloud_unit"].(string)
 	if !slices.Contains(heightUnits, cu) {
-		api.Invalid("cloud_unit must be M, KM or FT")
+		api.BadField("cloud_unit", "cloud_unit must be M, KM or FT")
 	}
 	s.CloudUnit = cu
 	eu, _ := b["elev_unit"].(string)
 	if !slices.Contains(elevUnits, eu) {
-		api.Invalid("elev_unit must be M or FT")
+		api.BadField("elev_unit", "elev_unit must be M or FT")
 	}
 	s.ElevUnit = eu
 	s.TwoPersonRule, _ = b["two_person_rule"].(bool)

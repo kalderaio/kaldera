@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { displayZone, zoneName } from "@openkaldera/app-sdk";
 import { ErrorState, Loading, Select, Table, Td, Th, useNow } from "@openkaldera/ui";
 import { useHotspots, useImports, useVolcanoes, useVrp } from "../api/client";
 import type { Hotspot } from "../api/schemas";
@@ -50,7 +51,7 @@ export function HotspotsPage() {
                 <div className="max-h-80 overflow-auto [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
                   <Table label={t("hotspotsList", { n: list.length })}>
                     <thead>
-                      <tr><Th>{t("acquired")}</Th><Th>{t("satellite")}</Th><Th align="right">{t("frp")}</Th><Th align="right">{t("brightness")}</Th><Th align="right">{t("distance")}</Th><Th>{t("confidence")}</Th></tr>
+                      <tr><Th>{t("acquired", { zone: zoneName(displayZone()) })}</Th><Th>{t("satellite")}</Th><Th align="right">{t("frp")}</Th><Th align="right">{t("brightness")}</Th><Th align="right">{t("distance")}</Th><Th>{t("confidence")}</Th></tr>
                     </thead>
                     <tbody>
                       {list.slice(0, 300).map((h: Hotspot) => (

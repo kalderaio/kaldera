@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AudioWaveform, Pencil } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { displayZone, useNotify, zoneName } from "@openkaldera/app-sdk";
 import { useRecordVolcano } from "@openkaldera/registry";
 import { fetchSeries, toColumns, useStreams } from "@openkaldera/sdk";
 import { Button, Dialog, ErrorState, Field, Input, Loading, Select, Textarea } from "@openkaldera/ui";
@@ -82,7 +82,7 @@ function Facts({ f }: { f: Family }) {
   const t = useST();
   const items: [string, string][] = [
     [t("factSize"), String(f.size)],
-    [t("factSpan"), f.first && f.last ? `${short(f.first)} – ${short(f.last)}` : "—"],
+    [t("factSpan", { zone: zoneName(displayZone()) }), f.first && f.last ? `${short(f.first)} – ${short(f.last)}` : "—"],
     [t("factMeanCc"), num(f.mean_cc, 3)],
     [t("factMagnitude"), f.magnitude ? `${num(f.magnitude.min, 1)} – ${num(f.magnitude.max, 1)}` : "—"],
     [t("factRate"), f.rate ? t("factRateValue", { n: f.rate.recent, thr: num(f.rate.threshold, 0) }) : "—"],
@@ -266,7 +266,7 @@ function Members({ f, volcano }: { f: Family; volcano: string }) {
           <caption className="sr-only">{t("membersTitle", { n: f.members.length })}</caption>
           <thead className="sticky top-0 bg-surface text-xs text-fg-muted">
             <tr>
-              <th className="px-2 py-1 text-start font-normal">{t("colTime")}</th>
+              <th className="px-2 py-1 text-start font-normal">{t("colTime", { zone: zoneName(displayZone()) })}</th>
               <th className="px-2 py-1 text-start font-normal">{t("colType")}</th>
               <th className="px-2 py-1 text-end font-normal">{t("colMag")}</th>
               <th className="px-2 py-1 text-end font-normal">{t("colCcMaster")}</th>

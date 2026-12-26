@@ -1,5 +1,5 @@
 import { formatDateTime, formatNumber } from "@openkaldera/i18n";
-import { useT } from "@openkaldera/app-sdk";
+import { useT, zoneTicks } from "@openkaldera/app-sdk";
 import type { Detection } from "./api";
 import { infrasoundMessages } from "./messages";
 import { COMPASS, CORR_STOPS, corrColour, type WindowPoint } from "./model";
@@ -34,8 +34,7 @@ export function PmccPlot({
   const y = (baz: number) => M.t + (1 - baz / 360) * ph;
   const hours = (to - from) / 3600_000;
   const tickStep = hours <= 1 ? 10 * 60_000 : hours <= 6 ? 3600_000 : hours <= 24 ? 4 * 3600_000 : 24 * 3600_000;
-  const ticks: number[] = [];
-  for (let v = Math.ceil(from / tickStep) * tickStep; v <= to; v += tickStep) ticks.push(v);
+  const ticks = zoneTicks(from, to, tickStep);
   const every = Math.max(1, Math.ceil((ticks.length * 70) / pw));
   const fmt = (ms: number) => formatDateTime(ms, hours > 24 ? { day: "numeric", month: "short" } : { hour: "2-digit", minute: "2-digit" });
   const coherent = points.filter((p) => p.corr >= 0.6).length;

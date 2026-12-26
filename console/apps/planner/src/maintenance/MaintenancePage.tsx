@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { CalendarPlus, CheckCircle2, ClipboardList, Grid3x3, Plus, Wrench } from "lucide-react";
 import { useAppNavigate, useCurrentApp, useNotify } from "@openkaldera/app-sdk";
-import { Button, buttonClass, Container, EmptyState, ErrorState, ListFilter, Loading, Pager, SegmentedControl, textMatches, usePaged } from "@openkaldera/ui";
+import { Button, buttonClass, Container, EmptyState, ErrorState, errorSummary, ListFilter, Loading, Pager, SegmentedControl, textMatches, usePaged } from "@openkaldera/ui";
 import { useScheduleTask, useSchedules } from "../api/client";
 import type { Schedule } from "../api/schemas";
 import { MAINTENANCE_STATES, type MaintenanceState } from "../model/domain";
@@ -224,7 +224,7 @@ export function TaskButton({ schedule: s }: { schedule: Schedule }) {
             if (canPeek) open(task.id);
             else navigate(`tasks/${encodeURIComponent(task.id)}`);
           },
-          onError: (e) => notify({ type: "error", header: t("createTaskFailed"), content: e.message }),
+          onError: (e) => notify({ type: "error", header: t("createTaskFailed"), content: errorSummary(e) }),
         })
       }
     >

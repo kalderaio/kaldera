@@ -131,38 +131,38 @@ func fillText(text string, values map[string]string) (string, []string) {
 
 func checkLayout(l *Layout) {
 	if strings.TrimSpace(l.Title) == "" || utf8Len(l.Title) > 200 {
-		api.Invalid("give the template a title of at most 200 characters")
+		api.BadField("title", "give the template a title of at most 200 characters")
 	}
 	if !slices.Contains(languages, l.Language) {
-		api.Invalid("language must be one of %s", strings.Join(languages, ", "))
+		api.BadField("language", "language must be one of %s", strings.Join(languages, ", "))
 	}
 	if utf8Len(l.Footer) > 300 || len(l.Letterhead.Lines) > 8 {
-		api.Invalid("the footer is limited to 300 characters and the letterhead to 8 lines")
+		api.BadField("footer", "the footer is limited to 300 characters and the letterhead to 8 lines")
 	}
 	for _, s := range l.Letterhead.Lines {
 		if utf8Len(s) > 200 {
-			api.Invalid("a letterhead line is limited to 200 characters")
+			api.BadField("letterhead", "a letterhead line is limited to 200 characters")
 		}
 	}
 	if l.Letterhead.Logo != "" && !hashPattern.MatchString(l.Letterhead.Logo) {
-		api.Invalid("the logo must be an uploaded picture")
+		api.BadField("letterhead", "the logo must be an uploaded picture")
 	}
 	if len(l.Blocks) == 0 || len(l.Blocks) > maxBlocks {
-		api.Invalid("a template has 1 to %d blocks", maxBlocks)
+		api.BadField("blocks", "a template has 1 to %d blocks", maxBlocks)
 	}
 	seen := map[string]bool{}
 	for i := range l.Blocks {
 		b := &l.Blocks[i]
 		if !idPattern.MatchString(b.ID) || seen[b.ID] {
-			api.Invalid("block %d needs an id of its own", i+1)
+			api.BadField("blocks", "block %d needs an id of its own", i+1)
 		}
 		seen[b.ID] = true
 		if !slices.Contains(blockTypes, b.Type) {
-			api.Invalid("block %d: type must be one of %s", i+1, strings.Join(blockTypes, ", "))
+			api.BadField("blocks", "block %d: type must be one of %s", i+1, strings.Join(blockTypes, ", "))
 		}
 		b.Picture, b.Confirmed, b.Skipped, b.Added = "", false, false, false
 		if b.Type == "text" && b.Fill == "standard" && strings.TrimSpace(b.Text) == "" {
-			api.Invalid("block %d: standard text cannot be empty", i+1)
+			api.BadField("blocks", "block %d: standard text cannot be empty", i+1)
 		}
 		checkBlock(b, i+1)
 	}
@@ -171,22 +171,22 @@ func checkLayout(l *Layout) {
 // checkBlock refuses what no template or report may hold.
 func checkBlock(b *Block, n int) {
 	if utf8Len(b.Text) > maxBlockText || utf8Len(b.Hint) > 500 {
-		api.Invalid("block %d: the text is too long", n)
+		api.BadField("blocks", "block %d: the text is too long", n)
 	}
 	if b.Width != 0 && (b.Type != "picture" || b.Width < 10 || b.Width > 100) {
-		api.Invalid("block %d: a picture's width is 10 to 100 per cent", n)
+		api.BadField("blocks", "block %d: a picture's width is 10 to 100 per cent", n)
 	}
 	switch b.Type {
 	case "text":
 		if !slices.Contains(fills, b.Fill) {
-			api.Invalid("block %d: fill must be one of %s", n, strings.Join(fills, ", "))
+			api.BadField("blocks", "block %d: fill must be one of %s", n, strings.Join(fills, ", "))
 		}
 	case "heading", "signature":
 		if strings.TrimSpace(b.Text) == "" {
-			api.Invalid("block %d: the text cannot be empty", n)
+			api.BadField("blocks", "block %d: the text cannot be empty", n)
 		}
 		if b.Show != "" && (b.Type != "heading" || !slices.Contains(headingShows, b.Show)) {
-			api.Invalid("block %d: show must be one of %s", n, strings.Join(headingShows, ", "))
+			api.BadField("blocks", "block %d: show must be one of %s", n, strings.Join(headingShows, ", "))
 		}
 	case "table", "chart":
 		shows := tableShows
@@ -194,10 +194,10 @@ func checkBlock(b *Block, n int) {
 			shows = chartShows
 		}
 		if !slices.Contains(shows, b.Show) {
-			api.Invalid("block %d: show must be one of %s", n, strings.Join(shows, ", "))
+			api.BadField("blocks", "block %d: show must be one of %s", n, strings.Join(shows, ", "))
 		}
 		if b.Days < 0 || b.Days > maxTrendDays || len(b.Lines) > 12 {
-			api.Invalid("block %d: at most %d days and 12 lines", n, maxTrendDays)
+			api.BadField("blocks", "block %d: at most %d days and 12 lines", n, maxTrendDays)
 		}
 	}
 }
@@ -333,13 +333,13 @@ func editDocument(t tx, d *Document, raw any) {
 	var in documentEdit
 	b, _ := json.Marshal(raw)
 	if err := json.Unmarshal(b, &in); err != nil {
-		api.Invalid("document must hold blocks, their order and those removed")
+		api.BadField("document", "document must hold blocks, their order and those removed")
 	}
 	find := func(id string) int { return slices.IndexFunc(d.Blocks, func(b Block) bool { return b.ID == id }) }
 	for _, id := range in.Removed {
 		if i := find(id); i >= 0 {
 			if !d.Blocks[i].Added {
-				api.Invalid("block %q comes from the template: leave it out with skipped", id)
+				api.BadField("document", "block %q comes from the template: leave it out with skipped", id)
 			}
 			d.Blocks = slices.Delete(d.Blocks, i, i+1)
 		}
@@ -348,10 +348,10 @@ func editDocument(t tx, d *Document, raw any) {
 		i := find(e.ID)
 		if i < 0 {
 			if e.Type == "" {
-				api.Invalid("the report has no block %q", e.ID)
+				api.BadField("document", "the report has no block %q", e.ID)
 			}
 			if !idPattern.MatchString(e.ID) || !slices.Contains(blockTypes, e.Type) || e.Type == "letterhead" {
-				api.Invalid("block %q cannot be added", e.ID)
+				api.BadField("document", "block %q cannot be added", e.ID)
 			}
 			n := Block{ID: e.ID, Type: e.Type, Added: true}
 			if n.Type == "text" {
@@ -381,7 +381,7 @@ func editDocument(t tx, d *Document, raw any) {
 		}
 	}
 	if len(d.Blocks) > maxDocBlocks {
-		api.Invalid("a report has at most %d blocks", maxDocBlocks)
+		api.BadField("document", "a report has at most %d blocks", maxDocBlocks)
 	}
 	reorder(d, in.Order)
 }
@@ -466,13 +466,13 @@ func (s *Service) fillDocument(ctx context.Context, r *Report, p period, loc *ti
 func writeTexts(d *Document, raw any) {
 	in, ok := raw.(map[string]any)
 	if !ok || d == nil {
-		api.Invalid("texts holds the paragraphs of a report with a template, by block id")
+		api.BadField("texts", "texts holds the paragraphs of a report with a template, by block id")
 	}
 	for id, v := range in {
 		text, isStr := v.(string)
 		i := slices.IndexFunc(d.Blocks, func(b Block) bool { return b.ID == id && b.Fill == "write" })
 		if i < 0 || !isStr || utf8Len(text) > maxBlockText {
-			api.Invalid("%q is not a paragraph to write, or its text is too long", id)
+			api.BadField("texts", "%q is not a paragraph to write, or its text is too long", id)
 		}
 		d.Blocks[i].Text = text
 	}

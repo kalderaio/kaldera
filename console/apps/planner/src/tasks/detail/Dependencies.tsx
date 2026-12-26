@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { Container, IconButton, Select } from "@openkaldera/ui";
+import { Container, ErrorNote, IconButton, Select } from "@openkaldera/ui";
 import { usePatchTask } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { StatusPill } from "../../shared/bits";
@@ -43,7 +43,7 @@ export function Dependencies({ task, all, canEdit }: { task: Task; all: Task[]; 
               className="mt-2"
             />
           )}
-          {patch.isError && <p role="alert" className="mt-2 text-sm text-bad">{patch.error.message}</p>}
+          <ErrorNote className="mt-2" error={patch.error} />
         </div>
         <div>
           <h3 className="type-eyebrow mb-1">{t("blocks")}</h3>

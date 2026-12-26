@@ -70,12 +70,3 @@ export function saveLastWindow(w: PickWindow): void {
     /* storage unavailable */
   }
 }
-
-/** The browser's zone, until the volcano's is known. */
-export const browserZone = (() => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch {
-    return "UTC";
-  }
-})();

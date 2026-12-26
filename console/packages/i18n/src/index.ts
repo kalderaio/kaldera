@@ -12,6 +12,10 @@
 import { IntlMessageFormat } from "intl-messageformat";
 import { Fragment, createElement, useSyncExternalStore, type ReactNode } from "react";
 
+import { displayZone, useDisplayZone, zoneLabel } from "./zone";
+
+export * from "./zone";
+
 export type Locale = "en" | "id";
 export const LOCALES: { code: Locale; label: string }[] = [
   { code: "en", label: "English" },
@@ -126,9 +130,10 @@ export function format<K extends string>(m: Messages<K>, key: K, values?: Values
   return Array.isArray(out) ? out.join("") : String(out);
 }
 
-/** A translate function for a namespace; re-renders on locale change. */
+/** A translate function for a namespace; re-renders on a change of locale or of the display time zone. */
 export function useT<K extends string>(m: Messages<K>): (key: K, values?: Values) => string {
   const locale = useLocale();
+  useDisplayZone();
   return (key, values) => format(m, key, values, locale);
 }
 
@@ -153,6 +158,7 @@ export function formatRich<K extends string>(m: Messages<K>, key: K, values: Ric
 /** The rich-text counterpart of useT. */
 export function useRich<K extends string>(m: Messages<K>): (key: K, values: RichValues) => ReactNode {
   const locale = useLocale();
+  useDisplayZone();
   return (key, values) => formatRich(m, key, values, locale);
 }
 
@@ -167,10 +173,25 @@ export function formatNumber(n: number, opts?: Intl.NumberFormatOptions, l: Loca
   return new Intl.NumberFormat(intlTag(l), opts).format(n);
 }
 
+/** A moment in the display zone (or opts.timeZone). Without options it names the zone; other callers leave that to the page. */
 export function formatDateTime(iso: string | number | Date, opts?: Intl.DateTimeFormatOptions, l: Locale = current): string {
   const d = iso instanceof Date ? iso : new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat(intlTag(l), opts ?? { dateStyle: "medium", timeStyle: "long", timeZone: "UTC" }).format(d);
+  if (typeof iso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(iso)) return formatDay(iso, opts, l);
+  const timeZone = opts?.timeZone ?? displayZone();
+  if (!opts) return formatInZone(d, { dateStyle: "medium", timeStyle: "medium" }, l);
+  return new Intl.DateTimeFormat(intlTag(l), { ...opts, timeZone }).format(d);
+}
+
+/** The same with the zone named after it, for a time read apart from its page. */
+export function formatInZone(iso: string | number | Date, opts: Intl.DateTimeFormatOptions, l: Locale = current): string {
+  const d = iso instanceof Date ? iso : new Date(iso);
+  return Number.isNaN(d.getTime()) ? "—" : `${formatDateTime(d, opts, l)} ${zoneLabel(opts.timeZone ?? displayZone(), d.getTime())}`;
+}
+
+/** A calendar day ("2026-11-28"), the same in every zone. */
+export function formatDay(day: string, opts: Intl.DateTimeFormatOptions = { dateStyle: "medium" }, l: Locale = current): string {
+  return formatDateTime(`${day.slice(0, 10)}T00:00:00Z`, { ...opts, timeZone: "UTC" }, l);
 }
 
 /** "3 minutes ago", "5 menit yang lalu". */

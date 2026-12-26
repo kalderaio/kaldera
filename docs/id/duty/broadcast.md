@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/broadcast.md version a7c3318a66c4 -->
+<!-- Translated from ../../duty/broadcast.md version 2260409740f7 -->
 
 # Broadcast
 
@@ -37,7 +37,7 @@ dibuat lagi, dan baris yang salah dilaporkan.
 - **Aturan dua orang.** Penyunting terakhir sebuah templat tidak dapat menyetujuinya; pengaju sebuah siaran tidak
   dapat menyetujuinya (403). Prioritas dalam `approval_priorities` pada kebijakan (secara bawaan imbauan, peringatan,
   dan keadaan darurat) harus disetujui sebelum dikirim.
-- **Pemeriksaan pengiriman** (ditolak dengan 422 yang menyebutkan masing-masing): kanal dipilih dan terhubung; ada
+- **Pemeriksaan pengiriman** (ditolak dengan 409 yang menyebutkan masing-masing): kanal dipilih dan terhubung; ada
   pesan dalam setiap bahasa yang dipakai di setiap kanal; WhatsApp hanya dari templat siaran itu, yang disetujui
   WhatsApp dan tidak diubah; setiap variabel terisi; peristiwa CAP, wilayah, dan waktu kedaluwarsa di masa depan untuk
   peringatan dan keadaan darurat; jadwal tidak di masa lalu; sedikitnya satu penerima yang dapat dijangkau; jika

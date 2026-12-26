@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Badge } from "@openkaldera/ui";
 import type { ConditionState, Criterion, Severity } from "../api/schemas";
-import { hoursText, num, short, useFT } from "../shared/frame";
+import { hoursText, num, shortInZone, useFT } from "../shared/frame";
 import { gaugeFill, needed } from "../shared/rules";
 import { combinerText, inputText, measureText, opText } from "../shared/text";
 
@@ -72,7 +72,7 @@ export function RuleTile({ rule, states, firing, incomplete, lastFiredAt, unitOf
         {rule.conditions.length > 1 ? `${combinerText(t, rule)} · ` : ""}
         {states ? t("metOfNeeded", { met, need: needed(rule), n: rule.conditions.length }) : t("conditionsN", { n: rule.conditions.length })}
         {rule.hold_h > 0 ? ` · ${t("holdFor", { h: hoursText(t, rule.hold_h) })}` : ""}
-        {lastFiredAt !== undefined ? ` · ${lastFiredAt ? t("lastFired", { at: short(lastFiredAt) }) : t("neverFired")}` : ""}
+        {lastFiredAt !== undefined ? ` · ${lastFiredAt ? t("lastFired", { at: shortInZone(lastFiredAt) }) : t("neverFired")}` : ""}
       </p>
     </>
   );

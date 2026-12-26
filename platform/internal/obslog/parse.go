@@ -16,7 +16,7 @@ func queryTime(v, key string) *time.Time {
 	}
 	t, err := time.Parse(time.RFC3339, v)
 	if err != nil {
-		api.Invalid("%s must be a date-time", key)
+		api.BadField(key, "%s must be a date-time", key)
 	}
 	return &t
 }
@@ -34,7 +34,7 @@ func optNumber(b map[string]any, key string, dst **float64) {
 	}
 	f, isNum := v.(float64)
 	if !isNum || math.IsNaN(f) || math.IsInf(f, 0) {
-		api.Invalid("%s must be a number or null", key)
+		api.BadField(key, "%s must be a number or null", key)
 	}
 	*dst = &f
 }
@@ -51,7 +51,7 @@ func optTime(b map[string]any, key string, dst **time.Time) {
 	s, isStr := v.(string)
 	t, err := time.Parse(time.RFC3339, s)
 	if !isStr || err != nil {
-		api.Invalid("%s must be a date-time or null", key)
+		api.BadField(key, "%s must be a date-time or null", key)
 	}
 	t = t.UTC()
 	*dst = &t
@@ -64,17 +64,17 @@ func optString(b map[string]any, key string, dst *string, values []string) {
 	}
 	s, isStr := v.(string)
 	if !isStr {
-		api.Invalid("%s must be a string", key)
+		api.BadField(key, "%s must be a string", key)
 	}
 	if values != nil && !slices.Contains(values, s) {
 		shown := strings.Join(values, ", ")
 		if values[0] == "" {
 			shown = `"", ` + strings.Join(values[1:], ", ")
 		}
-		api.Invalid("%s must be one of %s", key, shown)
+		api.BadField(key, "%s must be one of %s", key, shown)
 	}
 	if utf8Len(s) > 2000 {
-		api.Invalid("%s is too long", key)
+		api.BadField(key, "%s is too long", key)
 	}
 	*dst = s
 }
@@ -88,7 +88,7 @@ func optBool(b map[string]any, key string, dst *bool) {
 	}
 	x, isBool := v.(bool)
 	if !isBool {
-		api.Invalid("%s must be a boolean", key)
+		api.BadField(key, "%s must be a boolean", key)
 	}
 	*dst = x
 }
@@ -100,7 +100,7 @@ func pick(b map[string]any, key string, values []string, dflt string) string {
 	}
 	s, isStr := v.(string)
 	if !isStr || !slices.Contains(values, s) {
-		api.Invalid("%s must be one of %s", key, strings.Join(values, ", "))
+		api.BadField(key, "%s must be one of %s", key, strings.Join(values, ", "))
 	}
 	return s
 }
@@ -111,7 +111,7 @@ func queryInt(v, key string, dflt, lo, hi int) int {
 	}
 	n, err := strconv.Atoi(v)
 	if err != nil || n < lo || n > hi {
-		api.Invalid("%s must be a whole number from %d to %d", key, lo, hi)
+		api.BadField(key, "%s must be a whole number from %d to %d", key, lo, hi)
 	}
 	return n
 }

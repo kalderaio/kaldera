@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { useInputZone, useNotify } from "@openkaldera/app-sdk";
 import { Checkbox, Field, Input, MultiSelect, Select, Textarea } from "@openkaldera/ui";
 import { useCreateEvent, usePatchEvent } from "../api/client";
 import { EVENT_KINDS, type DeformationEvent, type EventKind } from "../api/schemas";
@@ -10,11 +10,6 @@ import { KIND_KEY } from "./kinds";
 /** Kinds that usually move a monument or its antenna, so a fit should estimate an offset. */
 const STEP_BY_DEFAULT: EventKind[] = ["antenna_change", "earthquake"];
 
-const local = (t: number) => {
-  const d = new Date(t);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-};
-
 /** Creates an event, or edits one. Opened from the events page and from a chart (prefilled with the day and station). */
 export function EventDialog({ open, onClose, event, initial, stations }: { open: boolean; onClose: () => void; event?: DeformationEvent | null; initial?: { at?: number; stations?: string[] }; stations: string[] }) {
   const t = useDT();
@@ -22,7 +17,8 @@ export function EventDialog({ open, onClose, event, initial, stations }: { open:
   const create = useCreateEvent();
   const patch = usePatchEvent();
   const [kind, setKind] = useState<EventKind>(event?.kind ?? "antenna_change");
-  const [at, setAt] = useState(local(event ? Date.parse(event.at) : (initial?.at ?? Date.now())));
+  const zone = useInputZone();
+  const [at, setAt] = useState(() => zone.show(event?.at ?? initial?.at ?? Date.now()));
   const [title, setTitle] = useState(event?.title ?? "");
   const [notes, setNotes] = useState(event?.notes ?? "");
   const [chosen, setChosen] = useState<string[]>(event?.stations ?? initial?.stations ?? []);
@@ -30,7 +26,7 @@ export function EventDialog({ open, onClose, event, initial, stations }: { open:
   const [touched, setTouched] = useState(false);
   const mut = event ? patch : create;
   const titleError = touched && !title.trim() ? t("errTitle") : null;
-  const atMs = Date.parse(at);
+  const atMs = zone.read(at);
   const atError = touched && (!Number.isFinite(atMs) || atMs > Date.now() + 3_600_000) ? t("errFuture") : null;
 
   const submit = () => {
@@ -59,7 +55,7 @@ export function EventDialog({ open, onClose, event, initial, stations }: { open:
             }}
           />
         </Field>
-        <Field label={t("eventAt")} hint={t("eventAtHint")} error={atError}>
+        <Field label={zone.label(t("eventAt"))} error={atError}>
           <Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} invalid={!!atError} />
         </Field>
       </div>

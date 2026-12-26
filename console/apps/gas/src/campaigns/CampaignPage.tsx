@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { formatDateTime, useNotify, useShell } from "@openkaldera/app-sdk";
+import { formatDateTime, useInputZone, useNotify, useShell } from "@openkaldera/app-sdk";
 import { useRecordVolcano } from "@openkaldera/registry";
 import { Button, ConfirmDialog, EmptyState, ErrorState, Field, Input, Loading, Select, Table, Td, Textarea, Th } from "@openkaldera/ui";
 import { useCampaign, useCustody, useDeleteCampaign, useDeleteSample, useEnterResults, useFumaroles, useSaveSample } from "../api/client";
@@ -40,7 +40,7 @@ export function CampaignPage() {
       <div className="flex flex-col gap-[var(--d-gap-l)]">
         <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
           {campaign.origin === "sample" && <SampleBadge />}
-          <span>{t("campaignDates", { from: formatDateTime(campaign.started_on, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }), team: campaign.team.join(", ") || "—" })}</span>
+          <span>{t("campaignDates", { from: formatDateTime(campaign.started_on, { day: "numeric", month: "short", year: "numeric" }), team: campaign.team.join(", ") || "—" })}</span>
         </div>
         <div className="grid gap-[var(--d-gap-l)] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <Panel id="gs-plan" title={t("planTitle")}>
@@ -167,13 +167,14 @@ function SampleDialog({ campaign, fumaroles, current, onClose }: { campaign: str
   const m = useSaveSample();
   const [fumarole, setFumarole] = useState(current?.fumarole_id ?? fumaroles[0]?.id ?? "");
   const [code, setCode] = useState(current?.code ?? "");
-  const [at, setAt] = useState((current?.collected_at ?? new Date().toISOString()).slice(0, 16));
+  const zone = useInputZone();
+  const [at, setAt] = useState(() => zone.show(current?.collected_at ?? Date.now()));
   const [by, setBy] = useState(current?.collected_by ?? "");
   const [temp, setTemp] = useState(current?.temperature_c?.toString() ?? "");
   const [method, setMethod] = useState<string>(current?.method ?? "giggenbach");
   const [notes, setNotes] = useState(current?.notes ?? "");
   const submit = () =>
-    m.mutate({ id: current?.id, body: { ...(current ? {} : { campaign_id: campaign }), fumarole_id: fumarole, code, collected_at: new Date(`${at}:00Z`).toISOString(), collected_by: by, temperature_c: temp === "" ? null : Number(temp), method, notes } }, {
+    m.mutate({ id: current?.id, body: { ...(current ? {} : { campaign_id: campaign }), fumarole_id: fumarole, code, collected_at: zone.iso(at), collected_by: by, temperature_c: temp === "" ? null : Number(temp), method, notes } }, {
       onSuccess: () => { notify({ type: "success", header: t("saved") }); onClose(); },
     });
   return (
@@ -181,7 +182,7 @@ function SampleDialog({ campaign, fumaroles, current, onClose }: { campaign: str
       <div className="grid gap-[var(--d-gap)] sm:grid-cols-2">
         <Field label={t("code")}><Input value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} /></Field>
         <Field label={t("fumarole")}><Select value={fumarole} onChange={(e) => setFumarole(e.target.value)} options={fumaroles.map((f) => ({ value: f.id, label: `${f.display_name} · ${f.field}` }))} /></Field>
-        <Field label={t("collectedAt")} hint={t("utc")}><Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} /></Field>
+        <Field label={zone.label(t("collectedAt"))}><Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} /></Field>
         <Field label={t("collectedBy")}><Input value={by} onChange={(e) => setBy(e.target.value)} /></Field>
         <Field label={t("temperatureC")}><Input type="number" inputMode="decimal" value={temp} onChange={(e) => setTemp(e.target.value)} /></Field>
         <Field label={t("method")}><Select value={method} onChange={(e) => setMethod(e.target.value)} options={SAMPLE_METHODS.map((x) => ({ value: x, label: t(`m_${x}`) }))} /></Field>

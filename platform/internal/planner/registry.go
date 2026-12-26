@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 // Registry is what the planner needs from the registry: which stations, places, assets and instruments exist, and
@@ -185,7 +186,7 @@ func (c *call) index() *RegistryIndex {
 	}
 	idx, err := c.s.Registry.Index(c.Ctx())
 	if err != nil {
-		api.Fail(http.StatusServiceUnavailable, "the registry cannot be reached to check stations, places and equipment")
+		api.Refuse(apierr.PlannerRegistryUnavailable, "the registry cannot be reached to check stations, places and equipment")
 	}
 	return idx
 }
@@ -211,15 +212,15 @@ func (c *call) checkRefs(b map[string]any) {
 			switch key {
 			case "stations":
 				if _, ok := idx.Stations[id]; !ok {
-					api.Bad("stations: %s is not a station in the registry", id)
+					api.BadField("stations", "stations: %s is not a station in the registry", id)
 				}
 			case "sites":
 				if _, ok := idx.Sites[id]; !ok {
-					api.Bad("sites: %s is not a place in the registry", id)
+					api.BadField("sites", "sites: %s is not a place in the registry", id)
 				}
 			case "assets":
 				if _, ok := idx.Assets[id]; !ok {
-					api.Bad("assets: %s is not an asset or instrument in the registry", id)
+					api.BadField("assets", "assets: %s is not an asset or instrument in the registry", id)
 				}
 			}
 		}

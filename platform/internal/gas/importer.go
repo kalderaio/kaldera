@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 )
 
@@ -124,10 +125,10 @@ func (s *Service) importRoutes(mux *http.ServeMux) {
 		}
 		head, rows, nums, err := readCSV(text)
 		if err != nil {
-			api.Bad("%s", err.Error())
+			api.BadField("csv", "%s", err.Error())
 		}
 		if len(rows) > 20000 {
-			api.Bad("an import may have at most 20000 rows")
+			api.BadField("csv", "an import may have at most 20000 rows")
 		}
 		res := ImportResult{Kind: kind, DryRun: dry, Rows: len(rows), Columns: head, Errors: []RowError{}, Preview: []any{}, Unknown: []string{}}
 		c.write(func(t tx) {
@@ -137,7 +138,7 @@ func (s *Service) importRoutes(mux *http.ServeMux) {
 			case "flux":
 				in := getInstrument(t, *b.Text("instrument_id", 63, true))
 				if in.Kind != "scanning_doas" {
-					api.Bad("flux is imported for a scanning DOAS")
+					api.BadField("kind", "flux is imported for a scanning DOAS")
 				}
 				for _, h := range head {
 					if _, ok := fluxColumns[h]; !ok {
@@ -149,7 +150,7 @@ func (s *Service) importRoutes(mux *http.ServeMux) {
 			case "multigas":
 				in := getInstrument(t, *b.Text("instrument_id", 63, true))
 				if in.Kind != "multigas" {
-					api.Bad("readings are imported for a MultiGAS station")
+					api.BadField("kind", "readings are imported for a MultiGAS station")
 				}
 				for _, h := range head {
 					if !slices.Contains(readingColumns, h) {
@@ -196,7 +197,7 @@ func (s *Service) importRoutes(mux *http.ServeMux) {
 				return
 			}
 			if len(res.Errors) > 0 {
-				api.Conflict("%d row(s) have errors; fix them and import again (the first: line %d, %s)", res.Rows-res.Valid, res.Errors[0].Line, res.Errors[0].Message)
+				api.Refuse(apierr.GasImportHasErrors, "%d row(s) have errors; fix them and import again (the first: line %d, %s)", res.Rows-res.Valid, res.Errors[0].Line, res.Errors[0].Message)
 			}
 			for _, v := range ok {
 				write(v)

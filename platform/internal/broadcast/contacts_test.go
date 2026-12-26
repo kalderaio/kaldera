@@ -25,13 +25,13 @@ func TestContactsAreForOperatorsOnly(t *testing.T) {
 
 func TestContactLifecycle(t *testing.T) {
 	fx := newFixture(t)
-	fx.refused(422, "display_name is required", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": " "})
-	fx.refused(422, "phones[0].number is not a phone number", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "phones": []any{map[string]any{"number": "12"}}})
-	fx.refused(422, "emails[0].address is not an email address", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "emails": []any{map[string]any{"address": "nope"}}})
-	fx.refused(422, "telegram must be an @username or a numeric chat id", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "telegram": "@x"})
-	fx.refused(422, "organisation org-none does not exist", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "organisation_id": "org-none"})
-	fx.refused(422, "is a segment", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "groups": []string{"g-krb3"}})
-	fx.refused(422, "language must be one of id, en", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "language": "fr"})
+	fx.refused(400, "display_name is required", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": " "})
+	fx.refused(400, "phones[0].number is not a phone number", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "phones": []any{map[string]any{"number": "12"}}})
+	fx.refused(400, "emails[0].address is not an email address", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "emails": []any{map[string]any{"address": "nope"}}})
+	fx.refused(400, "telegram must be an @username or a numeric chat id", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "telegram": "@x"})
+	fx.refused(400, "organisation org-none does not exist", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "organisation_id": "org-none"})
+	fx.refused(400, "is a segment", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "groups": []string{"g-krb3"}})
+	fx.refused(400, "language must be one of id, en", "POST", "/v1/contacts", operatorTok, map[string]any{"display_name": "A", "language": "fr"})
 
 	c := fx.must(201, "POST", "/v1/contacts", operatorTok, map[string]any{
 		"display_name": "Ayu Lestari", "organisation_id": "org-village1", "region": "Village 1", "language": "en",
@@ -61,8 +61,8 @@ func TestContactLifecycle(t *testing.T) {
 	}
 	fx.advance(time.Second)
 	fx.must(200, "PUT", "/v1/contacts/"+id+"/consent/email", operatorTok, map[string]any{"status": "opted_out", "note": "asked by phone"})
-	fx.refused(422, "status must be one of", "PUT", "/v1/contacts/"+id+"/consent/sms", operatorTok, map[string]any{"status": "maybe"})
-	fx.refused(422, "channel must be one of", "PUT", "/v1/contacts/"+id+"/consent/fax", operatorTok, map[string]any{"status": "opted_in"})
+	fx.refused(400, "status must be one of", "PUT", "/v1/contacts/"+id+"/consent/sms", operatorTok, map[string]any{"status": "maybe"})
+	fx.refused(400, "channel must be one of", "PUT", "/v1/contacts/"+id+"/consent/fax", operatorTok, map[string]any{"status": "opted_in"})
 
 	act := objs(fx.must(200, "GET", "/v1/contacts/"+id+"/activity", operatorTok, nil)["activity"])
 	kinds := []string{}
@@ -85,7 +85,7 @@ func TestContactLifecycle(t *testing.T) {
 func TestOrganisationsAndGroups(t *testing.T) {
 	fx := newFixture(t)
 	fx.refused(409, "already exists", "POST", "/v1/organisations", operatorTok, map[string]any{"display_name": "village 1 office"})
-	fx.refused(422, "type must be one of", "POST", "/v1/organisations", operatorTok, map[string]any{"display_name": "X", "type": "bank"})
+	fx.refused(400, "type must be one of", "POST", "/v1/organisations", operatorTok, map[string]any{"display_name": "X", "type": "bank"})
 	o := fx.must(201, "POST", "/v1/organisations", operatorTok, map[string]any{"display_name": "Pos Pantau", "type": "observatory", "phone": "0812 0000 0001"})
 	if o["phone"] != "+6281200000001" || num(o["contact_count"]) != 0 {
 		t.Fatalf("organisation: %v", o)
@@ -99,15 +99,15 @@ func TestOrganisationsAndGroups(t *testing.T) {
 		t.Fatal("the organisation's contacts keep living without it")
 	}
 
-	fx.refused(422, "a segment needs at least one rule", "POST", "/v1/groups", operatorTok, map[string]any{"display_name": "Empty", "kind": "dynamic", "rules": map[string]any{}})
-	fx.refused(422, "rules.groups: g-krb3 is not a group", "POST", "/v1/groups", operatorTok, map[string]any{"display_name": "S", "kind": "dynamic", "rules": map[string]any{"groups": []string{"g-krb3"}}})
+	fx.refused(400, "a segment needs at least one rule", "POST", "/v1/groups", operatorTok, map[string]any{"display_name": "Empty", "kind": "dynamic", "rules": map[string]any{}})
+	fx.refused(400, "rules.groups: g-krb3 is not a group", "POST", "/v1/groups", operatorTok, map[string]any{"display_name": "S", "kind": "dynamic", "rules": map[string]any{"groups": []string{"g-krb3"}}})
 	fx.refused(409, "already exists", "POST", "/v1/groups", operatorTok, map[string]any{"display_name": "SCHOOLS"})
 	seg := fx.must(201, "POST", "/v1/groups", operatorTok, map[string]any{"display_name": "Staff on Telegram", "kind": "dynamic", "colour": "teal",
 		"rules": map[string]any{"groups": []string{"g-staff"}, "has_channel": []string{"telegram"}}})
 	if num(seg["member_count"]) != 3 {
 		t.Fatalf("staff with telegram: %v", seg["member_count"])
 	}
-	fx.refused(422, "cannot change between a list and a segment", "PUT", "/v1/groups/"+seg["id"].(string), operatorTok, map[string]any{"display_name": "x", "kind": "static"})
+	fx.refused(400, "cannot change between a list and a segment", "PUT", "/v1/groups/"+seg["id"].(string), operatorTok, map[string]any{"display_name": "x", "kind": "static"})
 	fx.refused(409, "a segment's rules use this group", "DELETE", "/v1/groups/g-staff", operatorTok, nil)
 	fx.must(204, "DELETE", "/v1/groups/"+seg["id"].(string), operatorTok, nil)
 	fx.must(204, "DELETE", "/v1/groups/g-staff", operatorTok, nil)
@@ -122,7 +122,7 @@ func TestOrganisationsAndGroups(t *testing.T) {
 
 func TestBatchUpdateAndDelete(t *testing.T) {
 	fx := newFixture(t)
-	fx.refused(422, "not a group contacts can be added to", "POST", "/v1/contacts/batch-update", operatorTok, map[string]any{"ids": []string{"c-1001"}, "add_groups": []string{"g-krb3"}})
+	fx.refused(400, "not a group contacts can be added to", "POST", "/v1/contacts/batch-update", operatorTok, map[string]any{"ids": []string{"c-1001"}, "add_groups": []string{"g-krb3"}})
 	fx.refused(404, "contact c-9 not found", "POST", "/v1/contacts/batch-update", operatorTok, map[string]any{"ids": []string{"c-9"}, "add_groups": []string{"g-media"}})
 	out := fx.must(200, "POST", "/v1/contacts/batch-update", operatorTok, map[string]any{"ids": []string{"c-1001", "c-1002", "c-1011"}, "add_groups": []string{"g-media"}, "remove_groups": []string{"g-responders"}})
 	if num(out["updated"]) != 2 { // Nur Aini was already in media and not a responder
@@ -140,7 +140,7 @@ func TestBatchUpdateAndDelete(t *testing.T) {
 
 func TestSuppressions(t *testing.T) {
 	fx := newFixture(t)
-	fx.refused(422, "address is not a valid sms address", "POST", "/v1/suppressions", operatorTok, map[string]any{"channel": "sms", "address": "abc"})
+	fx.refused(400, "address is not a valid sms address", "POST", "/v1/suppressions", operatorTok, map[string]any{"channel": "sms", "address": "abc"})
 	s := fx.must(201, "POST", "/v1/suppressions", operatorTok, map[string]any{"channel": "sms", "address": "0812-0000-1001", "reason": "complaint"})
 	if s["address"] != "+6281200001001" || s["created_by"] != operator || !strings.HasPrefix(s["name"].(string), "//broadcast.openkaldera.org/suppressions/") {
 		t.Fatalf("suppression: %v", s)
@@ -168,7 +168,7 @@ func TestDuplicatesDismissAndMerge(t *testing.T) {
 	if found["c-1014,c-1015"] != "same_phone,similar_name" || !strings.Contains(found["c-1019,c-1020"], "same_email") {
 		t.Fatalf("duplicates: %v", found)
 	}
-	fx.refused(422, "at least two contacts", "POST", "/v1/contacts/duplicates/dismiss", operatorTok, map[string]any{"contacts": []string{"c-1019"}})
+	fx.refused(400, "at least two contacts", "POST", "/v1/contacts/duplicates/dismiss", operatorTok, map[string]any{"contacts": []string{"c-1019"}})
 	fx.must(204, "POST", "/v1/contacts/duplicates/dismiss", operatorTok, map[string]any{"contacts": []string{"c-1019", "c-1020"}})
 	for _, d := range objs(fx.must(200, "GET", "/v1/contacts/duplicates", operatorTok, nil)["duplicates"]) {
 		if strings.Contains(fmt.Sprint(d["contacts"]), "c-1019") {
@@ -178,7 +178,7 @@ func TestDuplicatesDismissAndMerge(t *testing.T) {
 
 	// The other record opted out of SMS more recently: on the merged contact that decision wins.
 	fx.must(200, "PUT", "/v1/contacts/c-1015/consent/sms", operatorTok, map[string]any{"status": "opted_out", "source": "verbal"})
-	fx.refused(422, "others must name at least one other contact", "POST", "/v1/contacts/merge", operatorTok, map[string]any{"primary": "c-1014", "others": []string{"c-1014"}})
+	fx.refused(400, "others must name at least one other contact", "POST", "/v1/contacts/merge", operatorTok, map[string]any{"primary": "c-1014", "others": []string{"c-1014"}})
 	fx.refused(404, "contact c-0 not found", "POST", "/v1/contacts/merge", operatorTok, map[string]any{"primary": "c-1014", "others": []string{"c-0"}})
 	fx.advance(time.Second)
 	m := fx.must(200, "POST", "/v1/contacts/merge", operatorTok, map[string]any{"primary": "c-1014", "others": []string{"c-1015"}})
@@ -237,10 +237,10 @@ func TestImport(t *testing.T) {
 	if num(res["created"]) != 1 {
 		t.Fatalf("create: %v", res)
 	}
-	fx.refused(422, "contacts must be a list", "POST", "/v1/contacts/import", operatorTok, map[string]any{"contacts": "x"})
+	fx.refused(400, "contacts must be a list", "POST", "/v1/contacts/import", operatorTok, map[string]any{"contacts": "x"})
 	big := make([]any, 5001)
 	for i := range big {
 		big[i] = map[string]any{"display_name": "x"}
 	}
-	fx.refused(422, "at most 5000", "POST", "/v1/contacts/import", operatorTok, map[string]any{"contacts": big})
+	fx.refused(400, "at most 5000", "POST", "/v1/contacts/import", operatorTok, map[string]any{"contacts": big})
 }

@@ -52,8 +52,8 @@ Inside pages:
   code or links use `useRich` with tags (`"Copy <code>x</code>"`). Numbers, dates, bytes and durations use
   `formatNumber`, `formatDateTime`, `formatBytes`, `formatSeconds`, which follow the user's language. Use logical
   CSS (`ps-4`, `text-end`), not left and right. The languages are English (the default) and Indonesian; the user
-  picks one in the account menu and it is kept per browser (`localStorage` `kal.locale`, mirrored to `<html lang>`).
-  Times are shown in UTC. Third-party apps get `locale` in the bridge context.
+  picks one under Preferences in the account menu and it is kept per browser (`localStorage` `kal.locale`, mirrored to `<html lang>`).
+  Times follow the zone the person chose ([Times](#times)). Third-party apps get `locale` in the bridge context.
 - Exports run on the server (`downloadExport` with `waveformExportUrl` or `observationsExportUrl`); never build a
   CSV in the browser.
 - Time series use `TimeSeriesChart`, which fetches one point per pixel and draws min/max envelopes, so a burst is
@@ -87,6 +87,17 @@ Helpers in `@openkaldera/registry`:
 - `PerVolcano` restarts a page that keeps state (a draft, a selection) when the volcano changes.
 
 Pages that compare volcanoes, and forms where the volcano is a field of the record, keep their own control.
+
+### Times
+
+People choose the zone they read times in, so an app never picks one itself. The helpers are in `@openkaldera/app-sdk`:
+
+- `formatDateTime`, and `When` from `@openkaldera/ui`, use the chosen zone. A component that formats without `useT` calls `useDisplayZone()`, so
+  that it redraws when the choice changes. Give it a volcano's zone when a row is about another volcano.
+- `useInputZone()` serves the time fields of a form: `show` fills the field, `read` turns what was typed into an instant,
+  and `label` adds the zone to the field's name. It keeps the zone the form opened with.
+- Pass `timeZone` only for a time that must not follow the choice, such as an aviation notice or a day the service cuts
+  in UTC, and say the zone beside it. A date without a time (`2026-12-01`) is never shifted.
 
 ### Permissions an app declares
 

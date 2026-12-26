@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { formatDateTime, useNotify } from "@openkaldera/app-sdk";
-import { Button, ConfirmDialog, ErrorState, Field, Input, Loading, Select, Table, Tabs, Td, Textarea, Th, Toggle } from "@openkaldera/ui";
+import { Button, ConfirmDialog, ErrorNote, ErrorState, Field, Input, Loading, Select, Table, Tabs, Td, Textarea, Th, Toggle } from "@openkaldera/ui";
 import { useDeleteFumarole, useDeleteInstrument, useFumaroles, useInstruments, useSaveFumarole, useSaveInstrument, useSaveThresholds, useThresholds, type ThresholdsInput } from "../api/client";
 import { INSTRUMENT_KINDS, type Fumarole, type Instrument, type Thresholds } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";
@@ -243,7 +243,7 @@ function ThresholdsEditor({ th, volcano, can }: { th: Thresholds; volcano: Volca
             </Field>
           ))}
         </div>
-        {m.error ? <p role="alert" className="rounded-md bg-bad-soft px-3 py-2 text-sm text-bad">{m.error.message}</p> : null}
+        <ErrorNote error={m.error} />
         {can && <div><Button type="submit" variant="primary" loading={m.isPending}>{t("saveThresholds")}</Button></div>}
         <p className="text-xs text-fg-muted">{t("thresholdsAlarms")}</p>
       </form>

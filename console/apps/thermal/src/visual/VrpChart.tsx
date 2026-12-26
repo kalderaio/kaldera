@@ -1,6 +1,6 @@
 import type { Vrp } from "../api/schemas";
 import { useTT } from "../shared/frame";
-import { dayText, mw, niceTicks, useWidth } from "../shared/ui";
+import { mw, niceTicks, useWidth, utcDay } from "../shared/ui";
 
 /** Volcanic radiative power: the day's strongest overpass as a bar, every overpass as a dot, and the warning level. */
 export function VrpChart({ vrp, warning, height = 180 }: { vrp: Vrp; warning?: number | null; height?: number }) {
@@ -22,7 +22,7 @@ export function VrpChart({ vrp, warning, height = 180 }: { vrp: Vrp; warning?: n
   const strongest = withHeat.reduce<(typeof days)[number] | null>((a, b) => (!a || (b.vrp_max_mw ?? 0) > (a.vrp_max_mw ?? 0) ? b : a), null);
   const energy = days.reduce((s, d) => s + d.energy_j, 0);
   const label = strongest
-    ? t("vrpLabel", { days: days.length, n: withHeat.length, peak: mw(strongest.vrp_max_mw), day: dayText(`${strongest.day}T00:00:00Z`), gj: Math.round(energy / 1e9) })
+    ? t("vrpLabel", { days: days.length, n: withHeat.length, peak: mw(strongest.vrp_max_mw), day: utcDay(strongest.day), gj: Math.round(energy / 1e9) })
     : t("vrpEmpty", { days: days.length });
   const step = Math.max(1, Math.ceil(days.length / (W < 420 ? 4 : 8)));
   return (
@@ -40,7 +40,7 @@ export function VrpChart({ vrp, warning, height = 180 }: { vrp: Vrp; warning?: n
           return (
             <g key={d.day}>
               {d.vrp_max_mw !== null && <rect x={x(at) + 0.5} y={y(d.vrp_max_mw)} width={bw} height={Math.max(1, H - B - y(d.vrp_max_mw))} fill="var(--th-ramp-4)" fillOpacity={0.75} rx={1} />}
-              {i % step === 0 && <text x={x(at) + bw / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="var(--c-fg-muted)">{dayText(`${d.day}T00:00:00Z`)}</text>}
+              {i % step === 0 && <text x={x(at) + bw / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="var(--c-fg-muted)">{utcDay(d.day)}</text>}
             </g>
           );
         })}

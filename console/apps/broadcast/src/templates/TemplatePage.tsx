@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { CheckCircle2, Copy, History, Megaphone, Plus, Send, Trash2, XCircle } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Button, buttonClass, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, Field, Flashbar, Input, Loading, PageHeader, Select, Tabs, tabId, Textarea } from "@openkaldera/ui";
+import { Button, buttonClass, ConfirmDialog, Container, Dialog, EmptyState, ErrorState, errorSummary, Field, Flashbar, Input, Loading, PageHeader, Select, tabId, Tabs, Textarea } from "@openkaldera/ui";
 import { useDeleteTemplate, useSaveTemplate, useTemplateAction, useTemplates } from "../api/hooks";
 import { CHANNEL_KINDS, LANGUAGES, PRIORITIES, PURPOSES, type Language, type Purpose, type Priority, type Template, type VariantInput } from "../api/schemas";
 import { broadcastVariables, emptyVariant, SAMPLE_VALUES } from "../model/template";
@@ -98,7 +98,7 @@ function Editor({ tpl }: { tpl: Template | undefined }) {
           if (done) notify({ type: "success", header: done });
           setDeciding(null);
         },
-        onError: (e) => notify({ type: "error", header: e.message }),
+        onError: (e) => notify({ type: "error", header: errorSummary(e) }),
       },
     );
   const addLanguage = (l: Language) => {

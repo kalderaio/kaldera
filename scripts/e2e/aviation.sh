@@ -96,8 +96,8 @@ CONTACTS+=("$(json 'd["id"]')")
 call "$ADMIN" POST /recipients "{\"display_name\":\"VONA e2e $RUN\",\"kind\":\"vaac\",\"channel\":\"email\",\"address\":\"$EMAIL\"}"; expect 201 "email recipient"
 RECIPIENTS+=("$(json 'd["id"]')")
 call "$ADMIN" POST /recipients "{\"display_name\":\"Dup\",\"kind\":\"vaac\",\"channel\":\"email\",\"address\":\"$EMAIL\"}"; expect 409 "duplicate recipient"
-call "$ADMIN" POST /recipients '{"display_name":"Bad","kind":"acc","channel":"aftn","address":"ZZZ"}'; expect 422 "bad AFTN address"
-pass "an owner sets the two-person rule and adds a recipient linked to a Broadcast contact; duplicates (409) and bad AFTN addresses (422) are refused"
+call "$ADMIN" POST /recipients '{"display_name":"Bad","kind":"acc","channel":"aftn","address":"ZZZ"}'; expect 400 "bad AFTN address"
+pass "an owner sets the two-person rule and adds a recipient linked to a Broadcast contact; duplicates (409) and bad AFTN addresses (400) are refused"
 
 ERUPTION="\"volcano\":\"$VOLCANO\",\"status_indicator\":\"TEST\",\"volcano_name\":\"E2E TEST\",\"volcano_number\":\"\",\"lat\":-7.5,\"lon\":100.4,\"area\":\"TESTLAND\",\"source_elev_m\":2900,\"current_code\":\"red\",\"activity\":\"eruption_ongoing\",\"onset_kind\":\"unknown\",\"duration_kind\":\"ongoing_cons\",\"cloud_kind\":\"height\",\"cloud_height_m\":7600,\"cloud_unit\":\"FT\",\"height_source\":\"GND OBSERVER\",\"movement\":\"SW\",\"remarks\":\"E2E TEST $RUN\""
 
@@ -105,10 +105,10 @@ ERUPTION="\"volcano\":\"$VOLCANO\",\"status_indicator\":\"TEST\",\"volcano_name\
 call "$ANALYST" POST /notices "{\"volcano\":\"$VOLCANO\",\"status_indicator\":\"TEST\",\"volcano_name\":\"E2E TEST\",\"area\":\"TESTLAND\",\"current_code\":\"orange\",\"activity\":\"heightened_unrest\",\"cloud_kind\":\"height\",\"cloud_height_m\":5000,\"height_source\":\"GND\",\"movement\":\"W\"}"
 expect 201 "draft with a cloud and no eruption"
 BAD=$(json 'd["id"]'); DRAFTS+=("$BAD")
-call "$ANALYST" POST "/notices/$BAD/submit"; expect 422 "cloud without eruption"
+call "$ANALYST" POST "/notices/$BAD/submit"; expect 409 "cloud without eruption"
 [[ $(json 'd["error"]') == *"cloud_kind (cloudNeedsEruption)"* ]] || fail "rule message"
-call "$ANALYST" POST /notices '{"volcano":"x","current_code":"purple"}'; expect 422 "bad colour code"
-pass "an ash-cloud height without an eruption cannot be submitted, and a bad element is refused (422)"
+call "$ANALYST" POST /notices '{"volcano":"x","current_code":"purple"}'; expect 400 "bad colour code"
+pass "an ash-cloud height without an eruption cannot be submitted (409), and a bad element is refused (400)"
 
 # --- Two-person flow
 call "$ANALYST" POST /notices "{$ERUPTION}"; expect 201 "analyst drafts"
@@ -123,8 +123,8 @@ call "$ANALYST" POST /notices "{$ERUPTION}"; expect 201 "second draft"
 N2=$(json 'd["id"]'); DRAFTS+=("$N2")
 call "$ANALYST" POST "/notices/$N2/submit"; expect 409 "second pending"
 call "$ANALYST" POST "/notices/$N1/approve"; expect 403 "analyst approves"
-call "$ADMIN" POST "/notices/$N1/return"; expect 422 "return without a comment"
-pass "an analyst submits; number, time of origin and text are fixed; one pending notice per volcano (409); an analyst cannot approve (403); returning needs a comment (422)"
+call "$ADMIN" POST "/notices/$N1/return"; expect 400 "return without a comment"
+pass "an analyst submits; number, time of origin and text are fixed; one pending notice per volcano (409); an analyst cannot approve (403); returning needs a comment (400)"
 
 call "$ADMIN" POST "/notices/$N1/approve"; expect 200 "admin approves"
 [[ $(json 'd["status"]') == sent && $(json 'd["text"]') == "$TEXT" && $(json 'd["approved_by"]') == admin@kaldera.local && $(json 'd["submitted_by"]') == analyst@kaldera.local ]] || fail "sent notice"
@@ -182,7 +182,7 @@ call "$ADMIN" POST "/notices/$N3/return" '{"comment":"Check the height source."}
 pass "a returned notice is a draft again, without number or text, with the comment"
 
 # --- Observations
-call "$ANALYST" POST /observations "{\"volcano\":\"$VOLCANO\",\"observed_at\":\"2099-01-01T00:00:00Z\"}"; expect 422 "future observation"
+call "$ANALYST" POST /observations "{\"volcano\":\"$VOLCANO\",\"observed_at\":\"2099-01-01T00:00:00Z\"}"; expect 400 "future observation"
 NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 call "$ANALYST" POST /observations "{\"volcano\":\"$VOLCANO\",\"observed_at\":\"$NOW\",\"height_m\":6000,\"direction\":\"SW\",\"source\":\"visual\",\"colour\":\"grey\",\"notes\":\"e2e $RUN\"}"
 expect 201 "analyst records an observation"
@@ -190,7 +190,7 @@ O1=$(json 'd["id"]'); OBSERVATIONS+=("$O1")
 call "$VIEWER" GET "/observations?volcano=$VOLCANO"; expect 200 "viewer reads observations"
 [[ $(json "any(o['id']=='$O1' for o in d['observations'])") == True ]] || fail "observation listed"
 call "$VIEWER" POST /observations "{\"volcano\":\"$VOLCANO\",\"observed_at\":\"$NOW\"}"; expect 403 "viewer records"
-pass "an analyst records a plume observation (a future one is refused, 422); a viewer reads but cannot record (403)"
+pass "an analyst records a plume observation (a future one is refused, 400); a viewer reads but cannot record (403)"
 
 call "$VIEWER" GET /volcanoes
 [[ $(json "[v['colour_code'] for v in d['volcanoes'] if v['volcano']=='$VOLCANO'][0]") == unassigned ]] || fail "TEST notices must not set a colour code"

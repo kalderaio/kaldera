@@ -74,14 +74,14 @@ func TestBoardsArePrivateUntilShared(t *testing.T) {
 	got["shared"] = false
 	fx.refused(403, "private", "PUT", path, reviewerTok, got)
 	got["shared"], got["volcano"] = true, "othervolcano"
-	fx.refused(422, "save a copy", "PUT", path, observerTok, got)
+	fx.refused(400, "save a copy", "PUT", path, observerTok, got)
 	fx.must(204, "DELETE", path, reviewerTok, nil)
 	fx.refused(404, "not found", "GET", path, observerTok, nil)
 }
 
 func TestTemplatesServeEveryVolcano(t *testing.T) {
 	fx := newFixture(t)
-	fx.refused(422, "no notes", "POST", "/v1/boards", observerTok, boardBody(func(b, _ map[string]any) { b["kind"], b["volcano"] = "template", "" }))
+	fx.refused(400, "no notes", "POST", "/v1/boards", observerTok, boardBody(func(b, _ map[string]any) { b["kind"], b["volcano"] = "template", "" }))
 	tpl := fx.must(201, "POST", "/v1/boards", observerTok, boardBody(func(b, spec map[string]any) {
 		asTemplate(b, spec)
 		b["title"], b["shared"] = "House template", true
@@ -95,7 +95,7 @@ func TestTemplatesServeEveryVolcano(t *testing.T) {
 		t.Fatalf("others see the shared template only: %v", got)
 	}
 	tpl["kind"], tpl["volcano"] = "board", "testvolcano"
-	fx.refused(422, "keeps its kind", "PUT", "/v1/boards/"+tpl["id"].(string), observerTok, tpl)
+	fx.refused(400, "keeps its kind", "PUT", "/v1/boards/"+tpl["id"].(string), observerTok, tpl)
 }
 
 func TestBoardRules(t *testing.T) {
@@ -122,6 +122,6 @@ func TestBoardRules(t *testing.T) {
 		"a note needs":          func(_, s map[string]any) { s["notes"].([]any)[0].(map[string]any)["text"] = "" },
 		"wrong type":            func(_, s map[string]any) { s["lanes"] = "none" },
 	} {
-		fx.refused(422, msg, "POST", "/v1/boards", observerTok, boardBody(change))
+		fx.refused(400, msg, "POST", "/v1/boards", observerTok, boardBody(change))
 	}
 }

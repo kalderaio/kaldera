@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 var scheduleFields = []string{"station", "site_id", "asset_id", "title", "description", "every", "unit", "checklist", "default_assignee",
@@ -61,7 +62,7 @@ func (c *call) resolvePlace(b map[string]any, cur place, isNew bool) place {
 	}
 	if p.station == "" && p.siteID == "" {
 		if isNew || hasStation || hasSite {
-			api.Bad("station is required")
+			api.Required("station")
 		}
 	}
 	idx := c.index()
@@ -71,28 +72,28 @@ func (c *call) resolvePlace(b map[string]any, cur place, isNew bool) place {
 	if p.siteID != "" {
 		s, ok := idx.Sites[p.siteID]
 		if !ok {
-			api.Bad("site_id: %s is not a place in the registry", p.siteID)
+			api.BadField("site_id", "site_id: %s is not a place in the registry", p.siteID)
 		}
 		if s.Kind == "station" && s.Code != "" {
 			if p.station != "" && p.station != s.Code {
-				api.Bad("station %s is not the station at %s", p.station, p.siteID)
+				api.BadField("station", "station %s is not the station at %s", p.station, p.siteID)
 			}
 			p.station = s.Code
 		}
 	} else if p.station != "" {
 		id, ok := idx.Stations[p.station]
 		if !ok {
-			api.Bad("station: %s is not a station in the registry", p.station)
+			api.BadField("station", "station: %s is not a station in the registry", p.station)
 		}
 		p.siteID = id
 	}
 	if p.assetID != "" {
 		a, ok := idx.Assets[p.assetID]
 		if !ok {
-			api.Bad("asset_id: %s is not an asset or instrument in the registry", p.assetID)
+			api.BadField("asset_id", "asset_id: %s is not an asset or instrument in the registry", p.assetID)
 		}
 		if a.SiteID != p.siteID {
-			api.Bad("asset_id: %s is not at this place", p.assetID)
+			api.BadField("asset_id", "asset_id: %s is not at this place", p.assetID)
 		}
 	}
 	return p
@@ -102,7 +103,7 @@ func (c *call) applySchedule(t tx, x *Schedule, b map[string]any, isNew bool) {
 	onlyFields(b, scheduleFields...)
 	if title, ok := text(b, "title", isNew, 200); ok {
 		if title == "" {
-			api.Bad("title is required")
+			api.Required("title")
 		}
 		x.Title = title
 	}
@@ -112,7 +113,7 @@ func (c *call) applySchedule(t tx, x *Schedule, b map[string]any, isNew bool) {
 	if every, ok := number(b, "every", 1, 365); ok {
 		x.Every = int(math.Round(every))
 	} else if isNew {
-		api.Bad("every is required")
+		api.Required("every")
 	}
 	if v, ok := oneOf(b, "unit", intervalUnits); ok {
 		x.Unit = v
@@ -141,13 +142,13 @@ func (c *call) applySchedule(t tx, x *Schedule, b map[string]any, isNew bool) {
 	}
 	if last, ok := day(b, "last_done"); ok {
 		if last != nil && *last > c.today {
-			api.Bad("last_done cannot be in the future")
+			api.BadField("last_done", "last_done cannot be in the future")
 		}
 		x.LastDone = last
 	}
 	for _, o := range allSchedules(t) {
 		if o.ID != x.ID && samePlace(o, x) && strings.EqualFold(o.Title, x.Title) {
-			api.Conflict("this station already has a schedule with that title")
+			api.Refuse(apierr.AlreadyExists, "this station already has a schedule with that title")
 		}
 	}
 }
@@ -205,7 +206,7 @@ func (s *Service) patchSchedule(c *call) {
 	c.write(func(t tx) {
 		x = mustSchedule(t, c.Path("id"))
 		if x.SiteID != cur.SiteID || x.Station != cur.Station || x.AssetID != cur.AssetID {
-			api.Conflict("the schedule changed while it was being saved: try again")
+			api.Refuse(apierr.EditConflict, "the schedule changed while it was being saved: try again")
 		}
 		x.Station, x.SiteID, x.AssetID = p.station, p.siteID, p.assetID
 		c.applySchedule(t, x, b, false)
@@ -428,7 +429,7 @@ func (s *Service) scheduleTask(c *call) {
 		x := mustSchedule(t, c.Path("id"))
 		if x.OpenTaskID != "" {
 			if open, ok := getTask(t, x.OpenTaskID); ok && open.Status != "done" {
-				api.Conflict("this schedule already has an open task")
+				api.Refuse(apierr.PlannerOpenTaskExists, "this schedule already has an open task")
 			}
 		}
 		task = c.openScheduleTask(t, x)

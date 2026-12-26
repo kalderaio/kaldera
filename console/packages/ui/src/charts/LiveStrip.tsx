@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { format, intlTag } from "@openkaldera/i18n";
+import { format, intlTag, useDisplayZone } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import { useThemeTick } from "../theme";
 
@@ -28,7 +28,7 @@ export function LiveStrip({
   height = 96,
   showTimeAxis = false,
   compact = false,
-  timeZone = "UTC",
+  timeZone: own,
   onHandle,
 }: {
   label: string;
@@ -38,10 +38,12 @@ export function LiveStrip({
   showTimeAxis?: boolean;
   /** No amplitude axis labels (the page shows the peak as text); for many channels at a small height. */
   compact?: boolean;
+  /** The zone of the volcano the channel is on, for the times when the page is not about it. */
   timeZone?: string;
   /** Receives the drawing handle when ready, and null on unmount. */
   onHandle: (h: LiveStripHandle | null) => void;
 }) {
+  const timeZone = useDisplayZone(own);
   const host = useRef<HTMLDivElement>(null);
   const plot = useRef<uPlot | null>(null);
   const [width, setWidth] = useState(0);
@@ -126,7 +128,7 @@ export function LiveStrip({
       .then(({ default: UPlot }) => {
         if (cancelled) return;
         try {
-          u = new UPlot(opts, [[], [], []], el);
+          u = new UPlot({ ...opts, tzDate: (ts) => UPlot.tzDate(new Date(ts * 1000), timeZone) }, [[], [], []], el);
         } catch {
           u = null; // no 2D canvas (a test DOM): the text alternative still works
         }

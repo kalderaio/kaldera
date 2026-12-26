@@ -9,12 +9,12 @@ info:
 
     Notices. A notice holds the template's elements (NoticeFields). It moves draft → pending_approval (submit) →
     sent (approve), or draft → sent (send) when the two-person rule is off. With the rule on, send is refused (409);
-    with it off, submit is refused (409). Submitting or sending checks the elements (422 naming each broken rule as
+    with it off, submit is refused (409). Submitting or sending checks the elements (409 naming each broken rule as
     field (code), for example cloud_kind (cloudNeedsEruption): an ash-cloud height needs an eruption reported) and
-    needs at least one active recipient (422). It then fixes the time of origin (DTG), the number and the previous
+    needs at least one active recipient (409). It then fixes the time of origin (DTG), the number and the previous
     colour code, and renders the text and the subject line, so the approver approves exactly what is sent. One notice
     per volcano can await approval (409). The person who submitted a notice can neither approve nor return it (403);
-    returning needs a comment (422) and clears the number, time of origin and text. Only a draft can be changed or
+    returning needs a comment (400) and clears the number, time of origin and text. Only a draft can be changed or
     deleted (409).
 
     Immutability. A sent notice is never written again, by any client: the database refuses every UPDATE and DELETE of
@@ -57,7 +57,7 @@ info:
     Every resource carries its full name, such as //aviation.openkaldera.org/notices/vona-1. Routes marked x-permission
     need that permission on the platform. The actor of every change is the caller, read from the token.
 
-    Errors are JSON: {"error": "..."}. 400 is a body that is not a JSON object; 422 a field or rule.
+    Errors are JSON: {"error", "code", "request_id"}, and field or details where they help (see Error).
 servers:
   - url: https://platform.kaldera.internal
 security:
@@ -68,8 +68,7 @@ components:
   parameters:
     Id: { name: id, in: path, required: true, schema: { type: string } }
   responses:
-    BadRequest: { description: The body is not a JSON object., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
-    Invalid: { description: A field or rule is broken., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    BadRequest: { description: "Invalid body, field or parameter.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Forbidden: { description: Not allowed., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -77,8 +76,14 @@ components:
   schemas:
     Error:
       type: object
-      required: [error]
-      properties: { error: { type: string } }
+      description: Every refusal. docs/operations/errors.md lists the codes, why each happens and what to do.
+      required: [error, code, request_id]
+      properties:
+        error: { type: string, description: "What is wrong, for people." }
+        code: { type: string, description: "The kind of error, always with the same status.", example: invalid_field }
+        request_id: { type: string, description: "The request in the logs; also in X-Request-Id." }
+        field: { type: string, description: "The field or parameter at fault, when it is one." }
+        details: { type: object, additionalProperties: true, description: "Facts for a program, such as existing_id." }
     ResourceName:
       type: string
       description: A resource's full name, //aviation.openkaldera.org/<collection>/<id>.
@@ -129,7 +134,7 @@ components:
         - { $ref: "#/components/schemas/NoticeFields" }
         - type: object
           properties:
-            observation_ids: { type: array, items: { type: string }, description: Observations the notice cites; each must exist (422). }
+            observation_ids: { type: array, items: { type: string }, description: Observations the notice cites; each must exist (400). }
     HistoryEntry:
       type: object
       required: [at, by, action, comment]
@@ -347,7 +352,7 @@ paths:
         - { name: q, in: query, schema: { type: string }, description: Words in the number, volcano name, remarks, text or subject. }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { notices: { type: array, items: { $ref: "#/components/schemas/Notice" } } } } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     post:
       operationId: createNotice
       x-permission: aviation.notices.create
@@ -357,7 +362,6 @@ paths:
       responses:
         "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/notices/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -374,9 +378,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/NoticeInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteNotice
       x-permission: aviation.notices.create
@@ -393,9 +397,9 @@ paths:
       summary: Submit a draft for approval (two-person rule on); fixes the time of origin, number and text
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/notices/{id}/return:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -405,10 +409,10 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [comment], properties: { comment: { type: string, minLength: 1, maxLength: 1000 } } } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/notices/{id}/approve:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -429,9 +433,9 @@ paths:
       summary: Send a draft directly (two-person rule off)
       responses:
         "200": { description: The sent notice., content: { application/json: { schema: { $ref: "#/components/schemas/Notice" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/notices/{id}/correct:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -481,7 +485,7 @@ paths:
         - { name: to, in: query, schema: { type: string, format: date-time } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { observations: { type: array, items: { $ref: "#/components/schemas/Observation" } } } } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     post:
       operationId: createObservation
       x-permission: aviation.observations.update
@@ -490,7 +494,6 @@ paths:
       responses:
         "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Observation" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/observations/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -507,8 +510,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ObservationInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Observation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteObservation
       x-permission: aviation.observations.update
@@ -531,8 +534,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RecipientInput" } } } }
       responses:
         "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Recipient" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/recipients/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     put:
@@ -542,9 +545,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RecipientInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Recipient" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteRecipient
       x-permission: aviation.settings.update
@@ -567,4 +570,3 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "422": { $ref: "#/components/responses/Invalid" }

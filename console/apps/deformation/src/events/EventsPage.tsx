@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { displayZone, useNotify, zoneName } from "@openkaldera/app-sdk";
 import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Loading, Select, Table, Td, Th } from "@openkaldera/ui";
 import { useDeleteEvent, useEvents } from "../api/client";
 import { EVENT_KINDS, type DeformationEvent, type EventKind } from "../api/schemas";
@@ -92,7 +92,7 @@ export function EventsPage() {
                 <Table label={t("eventsTitle")}>
                   <thead>
                     <tr>
-                      <Th>{t("colWhen")}</Th>
+                      <Th>{t("colWhen", { zone: zoneName(displayZone()) })}</Th>
                       <Th>{t("eventKind")}</Th>
                       <Th>{t("eventTitle")}</Th>
                       <Th>{t("eventStations")}</Th>
@@ -173,7 +173,7 @@ function Strip({ events, start, end }: { events: DeformationEvent[]; start: numb
           <g key={e.id}>
             <line x1={at} x2={at} y1={e.step ? 6 : 18} y2={36} stroke={color} strokeWidth={2} />
             <circle cx={at} cy={e.step ? 6 : 18} r={5} fill={color} stroke="var(--c-surface)" strokeWidth={1.5}>
-              <title>{`${day(e.at)} · ${t(KIND_KEY[e.kind])} · ${e.title}`}</title>
+              <title>{`${dayTime(e.at)} · ${t(KIND_KEY[e.kind])} · ${e.title}`}</title>
             </circle>
           </g>
         );

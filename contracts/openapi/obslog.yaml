@@ -15,11 +15,11 @@ info:
     settings.shift_start_hour, in the volcano's time zone as the events service names it (UTC when unknown). An entry
     goes into the shift that holds its observed_at; the shift is opened by its first entry (id sh-<post>-<YYYYMMDD-HHMM>
     of its local start) and removed again if its last open entry is deleted. GET /v1/posts gives each post's current
-    shift. Signing a shift (any contributor on it) needs at least one entry (422) and a started shift (409) and freezes
+    shift. Signing a shift (any contributor on it) needs at least one entry (409) and a started shift (409) and freezes
     the shift and every entry in it: the database refuses every UPDATE and DELETE of them, and new entries for its
     hours are refused (409).
 
-    Entries. An entry has observed_at (not more than 5 minutes ahead, 422), weather, visibility (and visibility_km),
+    Entries. An entry has observed_at (not more than 5 minutes ahead, 400), weather, visibility (and visibility_km),
     summit visibility, the plume (observed; colour required when observed; intensity; height in metres above the
     summit, at most 20 000; drift), activity (at most 30 runs of avalanches, rockfalls or pyroclastic flows, each with
     a direction on the 8-point compass, run-out in metres, count 1–500 and an optional place), incandescence, sounds,
@@ -28,8 +28,8 @@ info:
 
     Reports. POST /v1/reports drafts a report for a volcano, kind and period: six_hourly starts at slot × 6 hours on
     the date (slots 0–3: 00, 06, 12, 18 local), daily is the local date, weekly the seven days from the date, monthly
-    the calendar month holding the date. A period that has not started is refused (422); a period that already has a
-    first version gets 409 with existing_id. The draft's data is read at once from the services that own it, as the
+    the calendar month holding the date. A period that has not started is refused (400); a period that already has a
+    first version gets 409 with details.existing_id. The draft's data is read at once from the services that own it, as the
     service's own principal, and is never copied elsewhere: event counts per type and the seismicity summary (events),
     RSAM per station (the waveform archive's RS streams of the stations that monitor the volcano), deformation
     (line-length changes and radial tilt over the period, or the 30 days before its end when the period is shorter
@@ -39,14 +39,14 @@ info:
     unavailable (its service failed), forbidden (the service principal may not read it) or not_configured.
 
     Workflow and the two-person rule. A report moves draft → submitted (submit: the narrative is required, and a
-    correction's note, 422) → signed (sign), or back to draft (return, with a comment, 422). refresh re-reads the data
+    correction's note, 409) → signed (sign), or back to draft (return, with a comment, 400). refresh re-reads the data
     of a draft. Only a draft can be edited or deleted (409). Signing needs the period to have ended (409) and is
     refused to the report's author and to whoever submitted it (403): a second person signs. A signed report is
     immutable: the database refuses every UPDATE and DELETE of it.
 
     Corrections. correct (on a signed report, 409 otherwise) creates a new draft version (version + 1) that names
     the report it corrects (corrects), copies its text, re-reads the data and records the note saying what changes.
-    A report has at most one correction (409 with existing_id); correct the newest version. The corrected report shows
+    A report has at most one correction (409 with details.existing_id); correct the newest version. The corrected report shows
     it in corrected_by. Each report's history (created, refreshed, submitted, returned, signed, published,
     correction_started, deleted) is append-only and outlives a deleted draft.
 
@@ -56,7 +56,7 @@ info:
     words, which someone must confirm) or write (empty). A new report of that kind gets its own copy, document, and later
     changes of the template do not reach it. {codes} in a text stand for document.values, written in the template's
     language, such as {period}, {level}, {quakes.total}, {quakes.list}, {plume.max}, {avalanche.count}, {rain.max} or
-    {line.<id>.min}; what was not measured has no value. submit is refused (422) while a block that is not left out
+    {line.<id>.min}; what was not measured has no value. submit is refused (409) while a block that is not left out
     (skipped) has a code without a value, an empty text, a confirm text not confirmed, or no picture. refresh asks again
     for confirmed texts that now read differently. A change of a template must name the version it was made from (409).
 
@@ -80,7 +80,7 @@ info:
     Every resource carries its full name, such as //obslog.openkaldera.org/reports/rpt-1. Routes marked x-permission
     need that permission on the platform. The actor of every change is the caller, read from the token.
 
-    Errors are JSON: {"error": "..."}. 400 is a body that is not a JSON object; 422 a field or rule.
+    Errors are JSON: {"error", "code", "request_id"}, and field or details where they help (see Error).
 servers:
   - url: https://platform.kaldera.internal/api/obslog
 security:
@@ -94,21 +94,26 @@ components:
     From: { name: from, in: query, schema: { type: string, format: date-time } }
     To: { name: to, in: query, schema: { type: string, format: date-time } }
   responses:
-    BadRequest: { description: The body is not a JSON object., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
-    Invalid: { description: A field or rule is broken., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    BadRequest: { description: "Invalid body, field or parameter.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Forbidden: { description: Not allowed., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Conflict: { description: Refused by a rule (see the description)., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Duplicate:
-      description: The resource exists already.
-      content: { application/json: { schema: { type: object, required: [error, existing_id], properties: { error: { type: string }, existing_id: { type: string } } } } }
+      description: The resource exists already; details.existing_id names it.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
     NoContent: { description: Done. }
     Report: { description: The report with its data and history., content: { application/json: { schema: { $ref: "#/components/schemas/Report" } } } }
   schemas:
     Error:
       type: object
-      required: [error]
-      properties: { error: { type: string } }
+      description: Every refusal. docs/operations/errors.md lists the codes, why each happens and what to do.
+      required: [error, code, request_id]
+      properties:
+        error: { type: string, description: "What is wrong, for people." }
+        code: { type: string, description: "The kind of error, always with the same status.", example: invalid_field }
+        request_id: { type: string, description: "The request in the logs; also in X-Request-Id." }
+        field: { type: string, description: "The field or parameter at fault, when it is one." }
+        details: { type: object, additionalProperties: true, description: "Facts for a program, such as existing_id." }
     ResourceName: { type: string, description: "A resource's full name, //obslog.openkaldera.org/<collection>/<id>." }
     NullableTime: { oneOf: [{ type: string, format: date-time }, { type: "null" }] }
     NullableNumber: { oneOf: [{ type: number }, { type: "null" }] }
@@ -566,7 +571,6 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/posts:
     get:
       operationId: listPosts
@@ -582,7 +586,6 @@ paths:
       responses:
         "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/posts/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -598,9 +601,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PostInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Post" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deletePost
       x-permission: obslog.posts.update
@@ -622,7 +625,7 @@ paths:
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { shifts: { type: array, items: { $ref: "#/components/schemas/Shift" } } } } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/shifts/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -641,9 +644,9 @@ paths:
       requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
       responses:
         "200": { description: The signed shift with its entries., content: { application/json: { schema: { $ref: "#/components/schemas/Shift" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/entries:
     get:
       operationId: listEntries
@@ -658,7 +661,7 @@ paths:
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { entries: { type: array, items: { $ref: "#/components/schemas/Entry" } } } } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     post:
       operationId: createEntry
       x-permission: obslog.log.write
@@ -669,7 +672,6 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/entries/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -685,9 +687,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EntryInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteEntry
       x-permission: obslog.log.write
@@ -711,8 +713,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReportTemplate" } } } }
       responses:
         "200": { description: The template., content: { application/json: { schema: { $ref: "#/components/schemas/ReportTemplate" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteReportTemplate
       x-permission: obslog.posts.update
@@ -730,7 +732,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReportTemplate" } } } }
       responses:
         "200": { $ref: "#/components/responses/Report" }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/report-pictures:
     post:
       operationId: addReportPicture
@@ -743,7 +745,7 @@ paths:
             schema: { type: object, required: [data], properties: { data: { type: string, contentEncoding: base64, description: "A JPEG or PNG, at most 2 MB." } } }
       responses:
         "201": { description: The picture's id., content: { application/json: { schema: { type: object, properties: { id: { type: string } } } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/report-pictures/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -769,7 +771,7 @@ paths:
         - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { reports: { type: array, items: { $ref: "#/components/schemas/Report" } }, total: { type: integer } } } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     post:
       operationId: createReport
       x-permission: obslog.reports.write
@@ -790,7 +792,6 @@ paths:
         "201": { $ref: "#/components/responses/Report" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "409": { $ref: "#/components/responses/Duplicate" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/reports/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -818,9 +819,9 @@ paths:
                 document: { $ref: "#/components/schemas/DocumentEdit" }
       responses:
         "200": { $ref: "#/components/responses/Report" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteReport
       x-permission: obslog.reports.write
@@ -845,9 +846,9 @@ paths:
       x-permission: obslog.reports.write
       responses:
         "200": { $ref: "#/components/responses/Report" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/reports/{id}/return:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -856,9 +857,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
       responses:
         "200": { $ref: "#/components/responses/Report" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/reports/{id}/sign:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -882,9 +883,9 @@ paths:
         content: { application/json: { schema: { type: object, required: [note], properties: { note: { type: string, maxLength: 2000 } } } } }
       responses:
         "201": { $ref: "#/components/responses/Report" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Duplicate" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/reports/{id}/publish:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -940,7 +941,6 @@ paths:
       responses:
         "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Board" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/boards/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -959,7 +959,6 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteBoard
       x-permission: obslog.boards.write

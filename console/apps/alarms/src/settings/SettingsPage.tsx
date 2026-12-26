@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { clsx } from "clsx";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
-import { formatRelative } from "@openkaldera/app-sdk";
+import { dayStart, formatRelative, useInputZone } from "@openkaldera/app-sdk";
 import { Button, Checkbox, ConfirmDialog, ErrorState, Field, IconButton, Input, Loading, Select, Textarea, Toggle, useNow } from "@openkaldera/ui";
 import { useDeleteRule, useDeleteTeam, useRules, useSaveRule, useSaveTeam, useSummary, useTeams, type RuleInput, type TeamInput } from "../api/client";
 import { PAGE_CHANNELS, SEVERITIES, SHIFT_HOURS, SOURCES, SUBJECT_KINDS, TARGETS, type Level, type Rule, type Severity, type Team } from "../api/schemas";
@@ -100,11 +100,6 @@ function MiniLadder({ t, levels }: { t: AT; levels: Level[] }) {
   );
 }
 
-const localInput = (iso: string) => {
-  const ms = Date.parse(iso);
-  return new Date(ms - new Date(ms).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-};
-
 function TeamDialog({ team, onClose }: { team: Team | null; onClose: () => void }) {
   const t = useAT();
   const save = useSaveTeam();
@@ -113,7 +108,8 @@ function TeamDialog({ team, onClose }: { team: Team | null; onClose: () => void 
   const [members, setMembers] = useState((team?.rotation.order ?? []).map((e) => `${e}, ${team?.members.find((m) => m.email === e)?.display_name ?? ""}`).concat((team?.members ?? []).filter((m) => !team?.rotation.order.includes(m.email)).map((m) => `${m.email}, ${m.display_name}`)).join("\n"));
   const [head, setHead] = useState(team?.head ?? "");
   const [shift, setShift] = useState(String(team?.rotation.shift_hours ?? 12));
-  const [anchor, setAnchor] = useState(localInput(team?.rotation.anchor ?? new Date(new Date().setHours(0, 0, 0, 0)).toISOString()));
+  const zone = useInputZone();
+  const [anchor, setAnchor] = useState(() => zone.show(team?.rotation.anchor ?? dayStart(Date.now(), 0, zone.zone)));
   const [levels, setLevels] = useState<Level[]>(team?.escalation ?? [{ after_minutes: 0, target: "primary" }, { after_minutes: 10, target: "secondary" }, { after_minutes: 20, target: "head" }]);
   const [channels, setChannels] = useState<string[]>(team?.channels ?? ["email", "sms"]);
   const parsed = members.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -123,7 +119,7 @@ function TeamDialog({ team, onClose }: { team: Team | null; onClose: () => void 
   const headOpts = [{ value: "", label: t("chooseHead") }, ...parsed.map((m) => ({ value: m.email, label: m.display_name }))];
   const body: TeamInput = {
     display_name: name.trim(), description: description.trim(), members: parsed, head,
-    rotation: { anchor: new Date(anchor).toISOString(), shift_hours: Number(shift), order: parsed.map((m) => m.email) },
+    rotation: { anchor: zone.iso(anchor), shift_hours: Number(shift), order: parsed.map((m) => m.email) },
     escalation: levels, channels,
   };
   return (
@@ -133,7 +129,7 @@ function TeamDialog({ team, onClose }: { team: Team | null; onClose: () => void 
       submitLabel={t("save")}
       pending={save.isPending}
       error={save.error}
-      disabled={!name.trim() || parsed.length === 0 || !head}
+      disabled={!name.trim() || parsed.length === 0 || !head || !zone.iso(anchor)}
       onClose={onClose}
       onSubmit={() => save.mutate({ id: team?.id, body }, { onSuccess: onClose })}
     >
@@ -143,7 +139,7 @@ function TeamDialog({ team, onClose }: { team: Team | null; onClose: () => void 
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label={t("targetHead")}><Select value={head} onChange={(e) => setHead(e.target.value)} options={headOpts} /></Field>
         <Field label={t("fieldShiftHours")}><Select value={shift} onChange={(e) => setShift(e.target.value)} options={SHIFT_HOURS.map((h) => ({ value: String(h), label: t("hoursShort", { n: h }) }))} /></Field>
-        <Field label={t("fieldAnchor")}><Input type="datetime-local" value={anchor} onChange={(e) => setAnchor(e.target.value)} /></Field>
+        <Field label={zone.label(t("fieldAnchor"))}><Input type="datetime-local" value={anchor} onChange={(e) => setAnchor(e.target.value)} /></Field>
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-xs font-medium text-fg">{t("escalationLabel")}</legend>

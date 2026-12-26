@@ -1,7 +1,7 @@
 /** A catalogue against main for one period: how many events agree, their types, and how close the picks are. */
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { formatNumber, useDisplayZone, useLocale, useT } from "@openkaldera/app-sdk";
 import { Card, CardHeader, EmptyState, ErrorState, Field, linkButtonClass, Loading, PageHeader, ProportionBar, Select, StatTile, Table, Td, Th } from "@openkaldera/ui";
 import { zoneLabel } from "@openkaldera/wavecharts";
 import { MAIN, typeInfo, useAllEvents, useCatalogueDoc, useCompare, useEventTypes, useVolcanoes } from "../api";
@@ -38,7 +38,7 @@ export function ComparePage() {
   const types = useEventTypes();
   const covered = volcanoesOf(volcanoes.data, doc.data ?? null);
   const volcano = covered.find((v) => v.id === params.get("volcano")) ?? covered[0] ?? null;
-  const tz = volcano?.timezone ?? "UTC";
+  const tz = useDisplayZone(volcano?.timezone);
   const { range, setPreset, setCustom } = useDateRange({ presets: PRESETS, defaultId: "30d", maxDays: MAX_DAYS, tz });
   const tolerance = TOLERANCES.includes(Number(params.get("tolerance"))) ? Number(params.get("tolerance")) : 2;
   const ready = !!doc.data && !!volcano && id !== MAIN;

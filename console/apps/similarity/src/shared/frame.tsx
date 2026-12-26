@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lock } from "lucide-react";
-import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatDateTime, formatNumber, useT, zoneTicks } from "@openkaldera/app-sdk";
 import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
 import { usePlatformPermissions } from "@openkaldera/sdk";
 import { EmptyState, ErrorState, FigureButton, Loading, PageHeader } from "@openkaldera/ui";
@@ -87,8 +87,8 @@ export function useWidth<T extends HTMLElement>(fallback = 720) {
 }
 
 export const num = (v: number | null | undefined, digits = 0) => (v === null || v === undefined || !Number.isFinite(v) ? "—" : formatNumber(Number(v.toFixed(digits)), { maximumFractionDigits: digits }));
-export const when = (iso: string | null | undefined) => (iso ? formatDateTime(iso, { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" }) : "—");
-export const short = (iso: string) => formatDateTime(iso, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+export const when = (iso: string | null | undefined) => (iso ? formatDateTime(iso, { dateStyle: "medium", timeStyle: "medium" }) : "—");
+export const short = (iso: string) => formatDateTime(iso, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** A family's display name: its label, else its id. */
 export const familyName = (f: { label: string; id: string }) => f.label || f.id;
@@ -98,18 +98,16 @@ export function timeTicks(t0: number, t1: number, n = 6): number[] {
   const span = t1 - t0;
   const steps = [60, 300, 600, 1800, 3600, 3 * 3600, 6 * 3600, 12 * 3600, 86400, 2 * 86400, 7 * 86400, 14 * 86400, 30 * 86400];
   const step = steps.find((s) => span / s <= n) ?? steps.at(-1)!;
-  const out: number[] = [];
-  for (let v = Math.ceil(t0 / step) * step; v <= t1; v += step) out.push(v);
-  return out;
+  return zoneTicks(t0 * 1000, t1 * 1000, step * 1000).map((t) => t / 1000);
 }
 
 export function tickLabel(t: number, span: number): string {
   const d = new Date(t * 1000);
   return span > 3 * 86400
-    ? formatDateTime(d, { month: "short", day: "numeric", timeZone: "UTC" })
+    ? formatDateTime(d, { month: "short", day: "numeric" })
     : span > 86400
-      ? formatDateTime(d, { day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
-      : formatDateTime(d, { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+      ? formatDateTime(d, { day: "numeric", hour: "2-digit", minute: "2-digit" })
+      : formatDateTime(d, { hour: "2-digit", minute: "2-digit" });
 }
 
 /** Detections that are neither a member nor another detection of the same event (within 2 s), as the service

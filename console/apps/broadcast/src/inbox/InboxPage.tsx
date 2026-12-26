@@ -2,7 +2,7 @@ import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { Ban, CheckCheck, HelpCircle, Inbox, MessageSquare, type LucideIcon } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Button, EmptyState, ErrorState, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
+import { Button, EmptyState, ErrorState, errorSummary, Loading, PageHeader, Pager, Select, usePaged } from "@openkaldera/ui";
 import { useHandleReply, useReplies } from "../api/hooks";
 import { REPLY_KINDS, type Reply, type ReplyKind } from "../api/schemas";
 import { usePerms } from "../shared/perms";
@@ -138,7 +138,7 @@ function ReplyRow({ r }: { r: Reply }) {
         </p>
       </div>
       {perms.can("broadcast.messages.create") && (
-        <Button size="sm" variant={r.handled ? "ghost" : "secondary"} loading={handle.isPending} onClick={() => handle.mutate({ id: r.id, handled: !r.handled }, { onError: (e) => notify({ type: "error", header: e.message }) })}>
+        <Button size="sm" variant={r.handled ? "ghost" : "secondary"} loading={handle.isPending} onClick={() => handle.mutate({ id: r.id, handled: !r.handled }, { onError: (e) => notify({ type: "error", header: errorSummary(e) }) })}>
           {r.handled ? t("reopen") : t("markHandled")}
         </Button>
       )}

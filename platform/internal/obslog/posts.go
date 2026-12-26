@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 func (s *Service) postRoutes(mux *http.ServeMux) {
@@ -78,7 +79,7 @@ func (s *Service) postRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			old := mustPost(t, c.Path("id"))
 			if v, ok := b["volcano"].(string); ok && v != old.Volcano && len(entriesWhere(t, map[string]string{"post_id": old.ID}, "", 1)) > 0 {
-				api.Conflict("the post has entries: its volcano cannot change")
+				api.Refuse(apierr.ObslogPostHasEntries, "the post has entries: its volcano cannot change")
 			}
 			p = parsePost(b, old)
 			p.UpdatedAt, p.UpdatedBy = c.Now, c.Actor
@@ -92,7 +93,7 @@ func (s *Service) postRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			mustPost(t, id)
 			if len(entriesWhere(t, map[string]string{"post_id": id}, "", 1)) > 0 {
-				api.Conflict("the post has entries and is kept: set it inactive instead")
+				api.Refuse(apierr.ObslogPostHasEntries, "the post has entries and is kept: set it inactive instead")
 			}
 			t.Del(kPosts, id)
 		})
@@ -139,25 +140,25 @@ func parsePost(b map[string]any, base *Post) *Post {
 	optString(b, "display_name", &p.DisplayName, nil)
 	p.DisplayName = strings.TrimSpace(p.DisplayName)
 	if p.Volcano == "" {
-		api.Invalid("volcano is required")
+		api.Required("volcano")
 	}
 	if p.DisplayName == "" || utf8Len(p.DisplayName) > 80 {
-		api.Invalid("display_name is required, at most 80 characters")
+		api.BadField("display_name", "display_name is required, at most 80 characters")
 	}
 	optNumber(b, "lat", &p.Lat)
 	optNumber(b, "lon", &p.Lon)
 	optNumber(b, "elevation_m", &p.ElevationM)
 	optNumber(b, "distance_km", &p.DistanceKm)
 	if (p.Lat == nil) != (p.Lon == nil) || (p.Lat != nil && (math.Abs(*p.Lat) > 90 || math.Abs(*p.Lon) > 180)) {
-		api.Invalid("lat and lon go together, within ±90 and ±180")
+		api.Bad("lat and lon go together, within ±90 and ±180")
 	}
 	if p.DistanceKm != nil && (*p.DistanceKm <= 0 || *p.DistanceKm > 200) {
-		api.Invalid("distance_km must be between 0 and 200")
+		api.BadField("distance_km", "distance_km must be between 0 and 200")
 	}
 	if v, ok := b["view_azimuth_deg"]; ok {
 		f, isNum := v.(float64)
 		if !isNum || f < 0 || f >= 360 {
-			api.Invalid("view_azimuth_deg must be at least 0 and below 360")
+			api.BadField("view_azimuth_deg", "view_azimuth_deg must be at least 0 and below 360")
 		}
 		p.ViewAzimuthDeg = f
 	}
@@ -172,14 +173,14 @@ func parseSettings(b map[string]any, base *Settings) *Settings {
 	if v, ok := b["shift_hours"]; ok {
 		f, isNum := v.(float64)
 		if !isNum || !slices.Contains([]float64{4, 6, 8, 12, 24}, f) {
-			api.Invalid("shift_hours must be 4, 6, 8, 12 or 24")
+			api.BadField("shift_hours", "shift_hours must be 4, 6, 8, 12 or 24")
 		}
 		s.ShiftHours = int(f)
 	}
 	if v, ok := b["shift_start_hour"]; ok {
 		f, isNum := v.(float64)
 		if !isNum || f < 0 || f > 23 || f != math.Trunc(f) {
-			api.Invalid("shift_start_hour must be a whole hour from 0 to 23")
+			api.BadField("shift_start_hour", "shift_start_hour must be a whole hour from 0 to 23")
 		}
 		s.ShiftStartHour = int(f)
 	}
@@ -187,13 +188,13 @@ func parseSettings(b map[string]any, base *Settings) *Settings {
 	if v, ok := b["broadcast_groups"]; ok {
 		list, isList := v.([]any)
 		if !isList || len(list) > 50 {
-			api.Invalid("broadcast_groups must be a list of at most 50 group ids")
+			api.BadField("broadcast_groups", "broadcast_groups must be a list of at most 50 group ids")
 		}
 		s.BroadcastGroups = []string{}
 		for _, x := range list {
 			id, isStr := x.(string)
 			if !isStr || id == "" {
-				api.Invalid("broadcast_groups must hold group ids")
+				api.BadField("broadcast_groups", "broadcast_groups must hold group ids")
 			}
 			if !slices.Contains(s.BroadcastGroups, id) {
 				s.BroadcastGroups = append(s.BroadcastGroups, id)

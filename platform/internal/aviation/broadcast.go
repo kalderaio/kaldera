@@ -12,6 +12,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 // Broadcast is what the service needs from the Broadcast service to send a notice's email: one broadcast per
@@ -58,6 +60,7 @@ type BroadcastExclusion struct {
 // BroadcastError is a refusal from Broadcast, with its status and message.
 type BroadcastError struct {
 	Status int
+	Code   string
 	Msg    string
 }
 
@@ -116,12 +119,12 @@ func (b *HTTPBroadcast) do(ctx context.Context, token, method, path string, body
 	defer res.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(res.Body, 4<<20))
 	if res.StatusCode >= 300 {
-		var e struct{ Error string }
+		var e struct{ Error, Code string }
 		_ = json.Unmarshal(raw, &e)
 		if e.Error == "" {
 			e.Error = res.Status
 		}
-		return &BroadcastError{res.StatusCode, e.Error}
+		return &BroadcastError{res.StatusCode, e.Code, e.Error}
 	}
 	if out != nil {
 		return json.Unmarshal(raw, out)
@@ -146,7 +149,7 @@ func (b *HTTPBroadcast) Create(ctx context.Context, in map[string]any) (string, 
 func (b *HTTPBroadcast) Submit(ctx context.Context, id string) (bool, error) {
 	err := b.do(ctx, "", "POST", "/v1/broadcasts/"+esc(id)+"/submit", map[string]any{}, nil)
 	var be *BroadcastError
-	if errors.As(err, &be) && be.Status == http.StatusConflict {
+	if errors.As(err, &be) && be.Status == http.StatusConflict && be.Code != apierr.BroadcastNotReady.String() {
 		return false, nil
 	}
 	return err == nil, err
@@ -159,7 +162,7 @@ func (b *HTTPBroadcast) Approve(ctx context.Context, token, id string) error {
 func (b *HTTPBroadcast) Send(ctx context.Context, id string) error {
 	err := b.do(ctx, "", "POST", "/v1/broadcasts/"+esc(id)+"/send", map[string]any{}, nil)
 	var be *BroadcastError
-	if errors.As(err, &be) && be.Status == http.StatusConflict && strings.Contains(be.Msg, "approv") {
+	if errors.As(err, &be) && be.Code == apierr.BroadcastApprovalRequired.String() {
 		return ErrApprovalNeeded
 	}
 	return err

@@ -180,7 +180,6 @@ export const en = {
   entryLocked: "The shift is signed: this observation can no longer change.",
   fPost: "Post",
   fObservedAt: "Observed at",
-  fObservedAtHint: "Your device's time zone",
   fWeather: "Weather",
   fVisibility: "Visibility",
   fSummit: "Summit",

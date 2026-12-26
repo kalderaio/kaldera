@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -33,7 +34,7 @@ func (c *call) window(defHours, maxDays int) (time.Time, time.Time) {
 		api.Bad("from and to must be RFC 3339 times, from before to")
 	}
 	if to.Sub(from) > time.Duration(maxDays)*24*time.Hour {
-		api.Bad("the window may be at most %d days", maxDays)
+		api.BadField("to", "the window may be at most %d days", maxDays)
 	}
 	if to.After(c.Now) {
 		to = c.Now.Add(time.Second)
@@ -48,7 +49,7 @@ func (c *call) intQuery(name string, def, lo, hi int) int {
 	}
 	n, err := strconv.Atoi(v)
 	if err != nil || n < lo || n > hi {
-		api.Bad("%s must be a whole number from %d to %d", name, lo, hi)
+		api.BadField(name, "%s must be a whole number from %d to %d", name, lo, hi)
 	}
 	return n
 }
@@ -161,7 +162,7 @@ func (c *call) scanInput(b api.Object, in Instrument) ScanInput {
 			api.Bad("angles, columns and column_err must have the same length")
 		}
 		if len(x.Columns) < 5 {
-			api.Bad("a profile needs at least 5 angles")
+			api.BadField("angles", "a profile needs at least 5 angles")
 		}
 		if in.Scan == nil {
 			api.Bad("the instrument has no scan geometry")
@@ -187,13 +188,13 @@ func floatsField(b api.Object, key string, lo, hi float64) []float64 {
 	}
 	arr, ok := v.([]any)
 	if !ok || len(arr) > 2000 {
-		api.Bad("%s must be a list of at most 2000 numbers", key)
+		api.BadField(key, "%s must be a list of at most 2000 numbers", key)
 	}
 	out := make([]float64, len(arr))
 	for i, x := range arr {
 		f, ok := x.(float64)
 		if !ok || f < lo || f > hi {
-			api.Bad("%s must be numbers between %s and %s", key, fnum(lo), fnum(hi))
+			api.BadField(key, "%s must be numbers between %s and %s", key, fnum(lo), fnum(hi))
 		}
 		out[i] = f
 	}
@@ -283,7 +284,7 @@ func (s *Service) doasRoutes(mux *http.ServeMux) {
 		limit := c.intQuery("limit", 2000, 1, 5000)
 		q := c.Query("quality")
 		if q != "" && !slices.Contains(qualities, q) {
-			api.Bad("quality must be one of good, fair, poor")
+			api.BadField("quality", "quality must be one of good, fair, poor")
 		}
 		out := []Scan{}
 		c.read(func(t tx) {
@@ -314,10 +315,10 @@ func (s *Service) doasRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			in := getInstrument(t, *b.Text("instrument_id", 63, true))
 			if in.Kind != "scanning_doas" {
-				api.Bad("the instrument is not a scanning DOAS")
+				api.BadField("instrument_id", "the instrument is not a scanning DOAS")
 			}
 			if !in.Active {
-				api.Conflict("the instrument is not active")
+				api.Refuse(apierr.GasInstrumentInactive, "the instrument is not active")
 			}
 			x, prof := buildScan(in, c.scanInput(b, in), c.Now)
 			sc = putScan(t, x, prof)
@@ -340,7 +341,7 @@ func (s *Service) doasRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/flux/daily", pRead, func(c *call) {
 		v := c.Query("volcano")
 		if v == "" {
-			api.Bad("volcano is required")
+			api.Required("volcano")
 		}
 		days := c.intQuery("days", 30, 1, 366)
 		_, to := c.window(24, 366)
@@ -400,24 +401,24 @@ func (c *call) traverseInput(t tx, b api.Object) Traverse {
 	if id := b.Text("instrument_id", 63, false); id != nil && *id != "" {
 		in := getInstrument(t, *id)
 		if in.Kind != "mobile_doas" {
-			api.Bad("the instrument is not a mobile DOAS")
+			api.BadField("instrument_id", "the instrument is not a mobile DOAS")
 		}
 		x.InstrumentID = id
 	}
 	x.StartedAt = *c.PastTime(b, "started_at", true)
 	x.EndedAt = *c.PastTime(b, "ended_at", true)
 	if !x.EndedAt.After(x.StartedAt) {
-		api.Bad("ended_at must be after started_at")
+		api.BadField("ended_at", "ended_at must be after started_at")
 	}
 	x.PlumeSpeedMS = *b.Number("plume_speed_ms", 0.1, 60, true)
 	x.PlumeDirectionDeg = *b.Number("plume_direction_deg", 0, 360, true)
 	x.SpeedSource = *b.OneOf("speed_source", speedSourceNames(), true)
 	arr, ok := b["points"].([]any)
 	if !ok || len(arr) < 5 || len(arr) > 5000 {
-		api.Bad("points must be a list of 5 to 5000 positions with their columns")
+		api.BadField("points", "points must be a list of 5 to 5000 positions with their columns")
 	}
-	for _, p := range arr {
-		o := api.AsObject(p, "a point")
+	for i, p := range arr {
+		o := api.AsObject(p, fmt.Sprintf("points[%d]", i))
 		x.Points = append(x.Points, TraversePoint{Lon: *o.Number("lon", -180, 180, true), Lat: *o.Number("lat", -90, 90, true), Column: *o.Number("column_ppmm", -1e4, 1e5, true)})
 	}
 	x.FluxTD, x.FluxErrTD, x.LengthKm = traverseFlux(x.Points, x.PlumeSpeedMS, x.PlumeDirectionDeg, x.SpeedSource)

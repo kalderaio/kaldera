@@ -2,6 +2,7 @@
  * The volcano map: the source track coloured by time and sized by amplitude, each window's uncertainty ellipse, the
  * search grid, the ASL stations, the lahar rivers' channels and the observation posts.
  */
+import { displayZone, zoneName } from "@openkaldera/app-sdk";
 import { GeoMap, type MapPoint } from "@openkaldera/ui";
 import type { Grid, Location, Post, River } from "./api";
 import { lineSwatch, Legend, rampSwatch } from "./charts";
@@ -107,7 +108,7 @@ export function SourceMap({
       <div className="mt-2">
         <Legend
           items={[
-            { label: t("legendTime"), swatch: rampSwatch(fmtTime(start), fmtTime(end)) },
+            { label: t("legendTime", { zone: zoneName(displayZone()) }), swatch: rampSwatch(fmtTime(start), fmtTime(end)) },
             {
               label: t("legendSize", { lo: a0 ? a0.lo.toFixed(1) : "—", hi: a0 ? a0.hi.toFixed(1) : "—" }),
               swatch: (

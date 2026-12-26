@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { clsx } from "clsx";
 import { AlertTriangle, CalendarClock, Check, Circle, Minus, Play, Square, X, type LucideIcon } from "lucide-react";
 import { formatDateTime, formatRelative } from "@openkaldera/app-sdk";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Field, Flashbar, Input, Loading, Select, Toggle, useNow } from "@openkaldera/ui";
+import { Button, ConfirmDialog, EmptyState, ErrorState, errorSummary, Field, Flashbar, Input, Loading, Select, Toggle, useNow } from "@openkaldera/ui";
 import { useDrills, useSaveDrillSchedule, useStartDrill, useStopDrill, type DrillInput, type DrillScheduleInput } from "../api/client";
 import { SEVERITIES, SOURCES, type Drill, type DrillSchedule, type DrillStep, type Severity } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";
@@ -102,7 +102,7 @@ function DrillDetail({ drill: d, latest, can }: { drill: Drill; latest: boolean;
         confirmLabel={t("drillStop")}
         tone="primary"
         busy={stop.isPending}
-        error={stop.error instanceof Error ? stop.error.message : undefined}
+        error={stop.error ? errorSummary(stop.error) : undefined}
         onCancel={() => setStopping(false)}
         onConfirm={() => stop.mutate(d.id, { onSuccess: () => setStopping(false) })}
       >

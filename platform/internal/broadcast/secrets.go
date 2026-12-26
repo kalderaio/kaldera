@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 // A channel secret (an access token, an SMTP password, an API key, a bot token) is never stored in the clear,
@@ -100,15 +101,15 @@ func checkRef(ref string) {
 	switch {
 	case strings.HasPrefix(ref, "ref:env:"):
 		if !envRefRe.MatchString(strings.TrimPrefix(ref, "ref:env:")) {
-			api.Invalid("a secret reference ref:env:NAME must name a variable starting BROADCAST_")
+			api.BadField("secrets", "a secret reference ref:env:NAME must name a variable starting BROADCAST_")
 		}
 	case strings.HasPrefix(ref, "ref:file:"):
 		n := strings.TrimPrefix(ref, "ref:file:")
 		if !fileRefRe.MatchString(n) || n == "." || n == ".." {
-			api.Invalid("a secret reference ref:file:NAME must name a file in the secrets directory")
+			api.BadField("secrets", "a secret reference ref:file:NAME must name a file in the secrets directory")
 		}
 	default:
-		api.Invalid("a secret reference is ref:env:NAME or ref:file:NAME")
+		api.BadField("secrets", "a secret reference is ref:env:NAME or ref:file:NAME")
 	}
 }
 
@@ -140,7 +141,7 @@ func (s *Service) storeSecret(channel, name, value string) storedSecret {
 		return storedSecret{Ref: value}
 	}
 	if s.Sealer == nil {
-		api.Invalid("secrets cannot be stored here (no encryption key is configured): give a reference, ref:env:BROADCAST_NAME or ref:file:NAME")
+		api.Refuse(apierr.BroadcastSecretsNotConfigured, "secrets cannot be stored here (no encryption key is configured): give a reference, ref:env:BROADCAST_NAME or ref:file:NAME")
 	}
 	return storedSecret{Sealed: s.Sealer.seal(value, channel, name)}
 }

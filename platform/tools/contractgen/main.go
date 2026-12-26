@@ -9,6 +9,8 @@
 //	                                     console/apps/assistant/src/contract_gen.ts (see tools.go)
 //	contracts/openapi/*.yaml          -> platform/internal/audittrail/actions_gen.json and
 //	                                     platform/sdk/python/kaldera/service/actions_gen.py (see audit.go)
+//	contracts/errors.yaml             -> platform/internal/apierr/codes_gen.go, console/packages/ui/src/errors_gen.ts
+//	                                     and docs/operations/errors.md with its translation (see errors.go)
 //
 // Both are checked against the authorization model (platform/internal/authz/model.json, produced from model.fga
 // by scripts/tools/authz-model.sh). With -check it writes nothing and fails when a generated file is out of date.
@@ -182,7 +184,11 @@ func Generate(root string) (map[string][]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	for _, files := range []map[string][]byte{assistant, audit} {
+	refusals, err := errorFiles(root)
+	if err != nil {
+		return nil, err
+	}
+	for _, files := range []map[string][]byte{assistant, audit, refusals} {
 		for p, b := range files {
 			out[p] = b
 		}
@@ -432,7 +438,7 @@ export function authzObject(name: string): string | undefined {
 export const PLATFORM_NAME = buildName("platform");
 `
 
-func sortedKeys(m map[string][]byte) []string {
+func sortedKeys[V any](m map[string]V) []string {
 	out := make([]string, 0, len(m))
 	for k := range m {
 		out = append(out, k)

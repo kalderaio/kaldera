@@ -182,7 +182,6 @@ export const id: Record<keyof typeof en, string> = {
   entryLocked: "Regu jaga sudah ditandatangani: pengamatan ini tidak dapat diubah lagi.",
   fPost: "Pos",
   fObservedAt: "Waktu pengamatan",
-  fObservedAtHint: "Zona waktu perangkat Anda",
   fWeather: "Cuaca",
   fVisibility: "Jarak pandang",
   fSummit: "Puncak",

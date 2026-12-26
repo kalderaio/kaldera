@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
@@ -70,11 +71,13 @@ func TestHandleAnswersPanics(t *testing.T) {
 		code int
 		body string
 	}{
-		"bad":       {func(*Call) { Bad("%s is required", "name") }, 400, `{"error":"name is required"}`},
-		"not found": {func(*Call) { NotFound("alarm", "100%d") }, 404, `{"error":"alarm 100%d not found"}`},
+		"field":     {func(*Call) { Object{}.Text("name", 5, true) }, 400, `{"error":"name is required","code":"field_required","request_id":"","field":"name"}`},
+		"bad":       {func(*Call) { Bad("%d is too many", 9) }, 400, `{"error":"9 is too many","code":"invalid_request","request_id":""}`},
+		"not found": {func(*Call) { NotFound("alarm", "100%d") }, 404, `{"error":"alarm 100%d not found","code":"not_found","request_id":""}`},
 		"storage": {func(*Call) { docstore.Fail(errors.New("password=secret")) }, 503,
-			`{"error":"the test service's storage is unavailable"}`},
-		"answered": {func(c *Call) { c.Reply(409, map[string]int{"n": 1}); Answered() }, 409, `{"n":1}`},
+			`{"error":"the test service's storage is unavailable","code":"storage_unavailable","request_id":""}`},
+		"details": {func(*Call) { RefuseWith(apierr.AlreadyExists, map[string]any{"existing_id": "a"}, "taken") }, 409,
+			`{"error":"taken","code":"already_exists","request_id":"","details":{"existing_id":"a"}}`},
 	} {
 		after := false
 		w := do(s, "tok-ana-000000000000001", "", func(x *Call) { x.After(func() { after = true }); c.fn(x) })

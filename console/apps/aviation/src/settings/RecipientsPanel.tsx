@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2, UserPlus } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Badge, Button, ConfirmDialog, DataTable, Dialog, FormField, IconButton, Input, Select, Textarea, Toggle, type Column } from "@openkaldera/ui";
+import { Badge, Button, ConfirmDialog, DataTable, Dialog, errorSummary, FormField, IconButton, Input, Select, Textarea, Toggle, type Column } from "@openkaldera/ui";
 import { useDeleteRecipient, useRecipients, useSaveRecipient } from "../api/hooks";
 import { createBroadcastContact, useBroadcastContacts, type BroadcastContact } from "../api/platform";
 import { RECIPIENT_KINDS, type Recipient, type RecipientInput } from "../api/schemas";
@@ -43,7 +43,7 @@ export function RecipientsPanel({ canEdit }: { canEdit: boolean }) {
       void qc.invalidateQueries({ queryKey: ["broadcast", "contacts"] });
       notify({ type: "success", header: t("contactCreated", { name: r.display_name }) });
     } catch (e) {
-      notify({ type: "error", header: t("contactCreateFailed"), content: e instanceof Error ? e.message : undefined });
+      notify({ type: "error", header: t("contactCreateFailed"), content: errorSummary(e) });
     } finally {
       setCreating(null);
     }
@@ -125,7 +125,7 @@ export function RecipientsPanel({ canEdit }: { canEdit: boolean }) {
         confirmLabel={t("delete")}
         busy={del.isPending}
         onCancel={() => setDeleting(null)}
-        onConfirm={() => deleting && del.mutate(deleting.id, { onSuccess: () => (setDeleting(null), notify({ type: "success", header: t("recipientDeleted") })), onError: (e) => notify({ type: "error", header: t("actionFailed"), content: e.message }) })}
+        onConfirm={() => deleting && del.mutate(deleting.id, { onSuccess: () => (setDeleting(null), notify({ type: "success", header: t("recipientDeleted") })), onError: (e) => notify({ type: "error", header: t("actionFailed"), content: errorSummary(e) }) })}
       />
     </>
   );
@@ -155,7 +155,7 @@ function RecipientDialog({ editing, contacts, onClose }: { editing: Recipient | 
             onClick={() =>
               save.mutate(
                 { id: editing?.id ?? null, body: v },
-                { onSuccess: () => (notify({ type: "success", header: t("recipientSaved") }), onClose()), onError: (e) => notify({ type: "error", header: t("saveFailed"), content: e.message }) },
+                { onSuccess: () => (notify({ type: "success", header: t("recipientSaved") }), onClose()), onError: (e) => notify({ type: "error", header: t("saveFailed"), content: errorSummary(e) }) },
               )
             }
           >

@@ -34,26 +34,3 @@ export function sortByDistance(channels: NoiseChannel[], order: SortOrder): { ra
     });
   return { ranked, noResponse };
 }
-
-/** A zone's offset from UTC now, in minutes: an IANA zone (the observatory's), or the browser's when empty or unknown. */
-export function zoneOffset(tz: string, now = new Date()): number {
-  if (tz) {
-    try {
-      const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(now);
-      const v = (k: string) => Number(parts.find((p) => p.type === k)?.value ?? 0);
-      return Math.round((Date.UTC(v("year"), v("month") - 1, v("day"), v("hour"), v("minute")) - Math.floor(now.getTime() / 60_000) * 60_000) / 60_000);
-    } catch {
-      // An unknown zone name: the browser's.
-    }
-  }
-  return -now.getTimezoneOffset();
-}
-
-/** The local day's shift in half hours from UTC and its name ("Asia/Jakarta, UTC+7"). */
-export function localZone(tz: string, now = new Date()): { shift: number; name: string } {
-  const minutes = zoneOffset(tz, now);
-  const h = Math.trunc(minutes / 60);
-  const m = Math.abs(minutes % 60);
-  const utc = `UTC${minutes >= 0 ? "+" : "−"}${Math.abs(h)}${m ? `:${String(m).padStart(2, "0")}` : ""}`;
-  return { shift: Math.round(minutes / 30), name: tz ? `${tz}, ${utc}` : utc };
-}

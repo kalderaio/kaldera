@@ -6,7 +6,7 @@ import { useNotify } from "@openkaldera/app-sdk";
 import { Badge, Button, Checkbox, ConfirmDialog, Dialog, ErrorState, Field, FigureButton, FillHeight, IconButton, Input, Loading, Select, Textarea } from "@openkaldera/ui";
 import { useCriteriaInputs, useDeleteFit, useFfmInputs, useFit, useFits, usePreview, useSaveFit, useTiltStations, type FitBody } from "../api/client";
 import type { Fit, Result, Skill, StoredFit, Volcano } from "../api/schemas";
-import { DecisionNotice, FcWorkspace, FITS, fromLocalInput, hoursText, num, RULES_READ, short, toLocalInput, useFcPermissions, useFT, useVolcano, when } from "../shared/frame";
+import { DecisionNotice, FcWorkspace, FITS, fromLocalInput, hoursText, num, RULES_READ, short, shortInZone, toLocalInput, useFcPermissions, useFT, useVolcano, when } from "../shared/frame";
 import { kindText } from "../shared/text";
 import { InversePlot, METHOD_COLOR, MIN_INVERSE, plotHeight } from "./InversePlot";
 
@@ -87,7 +87,7 @@ function Ffm({ volcano }: { volcano: Volcano }) {
           <h2 className="type-heading text-fg">{shown?.title ?? t("ffmPlotTitle")}</h2>
           {shown?.stored && (
             <span className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-              <span>{t("storedBy", { who: shown.stored.created_by, when: when(shown.stored.created_at) })}</span>
+              <span>{t("storedBy", { who: shown.stored.created_by, when: shortInZone(shown.stored.created_at) })}</span>
               <Button size="sm" variant="ghost" onClick={closeFit}>
                 <X aria-hidden className="size-4" />
                 {t("closeFit")}

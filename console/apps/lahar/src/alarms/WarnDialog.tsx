@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
-import { useNotify, useShell } from "@openkaldera/app-sdk";
+import { useNotify, useShell, zoneOf } from "@openkaldera/app-sdk";
 import { Checkbox, EmptyState, Input, Loading, Select, Textarea, Field } from "@openkaldera/ui";
 import { createDraft, useBroadcastGroups, useBroadcastTemplates, type BroadcastGroup, type BroadcastTemplate } from "../api/broadcast";
 import { lk, useRecordWarning } from "../api/client";
@@ -66,12 +66,14 @@ function FormDialogBody({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
   const tpl = approved.find((x) => x.id === tplId) ?? null;
+  // The people warned read the volcano's clock, whatever zone this screen shows.
+  const zone = zoneOf("volcano");
   const draft = useMemo(
     () =>
       tpl
-        ? buildDraft(tpl, { river: river.display_name, volcano, state: alarm.state, area, points, event, groups: chosen, now: new Date(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, title, instruction })
+        ? buildDraft(tpl, { river: river.display_name, volcano, state: alarm.state, area, points, event, groups: chosen, now: new Date(), timeZone: zone, title, instruction })
         : null,
-    [tpl, river, volcano, alarm.state, area, points, event, chosen, title, instruction],
+    [tpl, river, volcano, alarm.state, area, points, event, chosen, title, instruction, zone],
   );
   const preview = draft && tpl ? (tpl.variants[0]?.whatsapp_body || tpl.variants[0]?.sms_body || tpl.variants[0]?.email_body || "").replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k: string) => draft.variables[k] ?? m) : "";
   const recipients = groups.filter((g) => chosen.includes(g.id)).reduce((s, g) => s + g.member_count, 0);

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 var noticeStatuses = []string{"draft", "pending_approval", "sent"}
@@ -36,7 +37,7 @@ func (s *Service) noticeRoutes(mux *http.ServeMux) {
 		id := c.Path("id")
 		c.write(func(t tx) {
 			if mustNotice(t, id).Status != "draft" {
-				api.Conflict("only a draft can be deleted: submitted and sent notices are kept")
+				api.Refuse(apierr.AviationNotDraft, "only a draft can be deleted: submitted and sent notices are kept")
 			}
 			t.Del(kNotices, id)
 			c.history(t, id, "deleted", "")
@@ -177,7 +178,7 @@ func listNotices(c *call) {
 	volcano, status, code := q.Get("volcano"), q.Get("status"), q.Get("code")
 	text := strings.ToLower(strings.TrimSpace(q.Get("q")))
 	if status != "" && !slices.Contains(noticeStatuses, status) {
-		api.Invalid("status is not valid")
+		api.BadField("status", "status is not valid")
 	}
 	from, to := queryTime(q.Get("from"), "from"), queryTime(q.Get("to"), "to")
 	c.read(func(t tx) {
@@ -213,7 +214,7 @@ func queryTime(v, key string) *time.Time {
 	}
 	t, err := time.Parse(time.RFC3339, v)
 	if err != nil {
-		api.Invalid("%s must be a date-time", key)
+		api.BadField(key, "%s must be a date-time", key)
 	}
 	return &t
 }
@@ -231,7 +232,7 @@ func optNumber(b map[string]any, key string, dst **float64) {
 	}
 	f, isNum := v.(float64)
 	if !isNum || math.IsNaN(f) || math.IsInf(f, 0) {
-		api.Invalid("%s must be a number or null", key)
+		api.BadField(key, "%s must be a number or null", key)
 	}
 	*dst = &f
 }
@@ -248,7 +249,7 @@ func optTime(b map[string]any, key string, dst **time.Time) {
 	s, isStr := v.(string)
 	t, err := time.Parse(time.RFC3339, s)
 	if !isStr || err != nil {
-		api.Invalid("%s must be a date-time or null", key)
+		api.BadField(key, "%s must be a date-time or null", key)
 	}
 	t = t.UTC()
 	*dst = &t
@@ -261,17 +262,17 @@ func optString(b map[string]any, key string, dst *string, values []string) {
 	}
 	s, isStr := v.(string)
 	if !isStr {
-		api.Invalid("%s must be a string", key)
+		api.BadField(key, "%s must be a string", key)
 	}
 	if values != nil && !slices.Contains(values, s) {
 		shown := strings.Join(values, ", ")
 		if values[0] == "" {
 			shown = `"", ` + strings.Join(values[1:], ", ")
 		}
-		api.Invalid("%s must be one of %s", key, shown)
+		api.BadField(key, "%s must be one of %s", key, shown)
 	}
 	if utf8Len(s) > 2000 {
-		api.Invalid("%s is too long", key)
+		api.BadField(key, "%s is too long", key)
 	}
 	*dst = s
 }
@@ -285,7 +286,7 @@ func optBool(b map[string]any, key string, dst *bool) {
 	}
 	x, isBool := v.(bool)
 	if !isBool {
-		api.Invalid("%s must be a boolean", key)
+		api.BadField(key, "%s must be a boolean", key)
 	}
 	*dst = x
 }
@@ -322,7 +323,7 @@ func parseFields(b map[string]any, base Fields) Fields {
 	optString(b, "next_kind", &f.NextKind, nextKinds)
 	optTime(b, "next_at", &f.NextAt)
 	if f.Volcano == "" {
-		api.Invalid("volcano is required")
+		api.Required("volcano")
 	}
 	return f
 }
@@ -334,16 +335,16 @@ func observationIDs(t tx, b map[string]any, fallback []string) []string {
 	}
 	arr, isArr := v.([]any)
 	if !isArr {
-		api.Invalid("observation_ids must be a list of ids")
+		api.BadField("observation_ids", "observation_ids must be a list of ids")
 	}
 	out := []string{}
 	for _, x := range arr {
 		id, isStr := x.(string)
 		if !isStr {
-			api.Invalid("observation_ids must be a list of ids")
+			api.BadField("observation_ids", "observation_ids must be a list of ids")
 		}
 		if _, ok := getObservation(t, id); !ok {
-			api.Invalid("observation %s does not exist", id)
+			api.BadField("observation_ids", "observation %s does not exist", id)
 		}
 		if !slices.Contains(out, id) {
 			out = append(out, id)
@@ -374,7 +375,7 @@ func updateNotice(c *call) {
 	c.write(func(t tx) {
 		n = mustNotice(t, c.Path("id"))
 		if n.Status != "draft" {
-			api.Conflict("only a draft can be changed: a notice is fixed once submitted or sent")
+			api.Refuse(apierr.AviationNotDraft, "only a draft can be changed: a notice is fixed once submitted or sent")
 		}
 		volcano := n.Volcano
 		n.Fields = parseFields(b, n.Fields)
@@ -396,10 +397,10 @@ func checkIssuable(t tx, n *Notice, now time.Time) {
 		for i, p := range errs {
 			parts[i] = fmt.Sprintf("%s (%s)", p.Field, p.Code)
 		}
-		api.Invalid("the notice breaks a rule: %s", strings.Join(parts, ", "))
+		api.Refuse(apierr.AviationIncomplete, "the notice breaks a rule: %s", strings.Join(parts, ", "))
 	}
 	if !slices.ContainsFunc(allRecipients(t), func(r *Recipient) bool { return r.Active }) {
-		api.Invalid("no active recipients: add one in the settings")
+		api.Refuse(apierr.AviationNoRecipients, "no active recipients: add one in the settings")
 	}
 }
 
@@ -432,14 +433,14 @@ func submitNotice(c *call) {
 	var n *Notice
 	c.write(func(t tx) {
 		if !getSettings(t).TwoPersonRule {
-			api.Conflict("the two-person rule is off: send the notice directly")
+			api.Refuse(apierr.AviationApprovalOff, "the two-person rule is off: send the notice directly")
 		}
 		n = mustNotice(t, c.Path("id"))
 		if n.Status != "draft" {
-			api.Conflict("only a draft can be submitted")
+			api.Refuse(apierr.AviationNotDraft, "only a draft can be submitted")
 		}
 		if len(allNotices(t, map[string]string{"volcano": n.Volcano, "status": "pending_approval"})) > 0 {
-			api.Conflict("another notice for this volcano is awaiting approval")
+			api.Refuse(apierr.AviationAnotherAwaitingApproval, "another notice for this volcano is awaiting approval")
 		}
 		checkIssuable(t, n, c.Now)
 		assignIssue(t, n, c.Now)
@@ -459,16 +460,16 @@ func returnNotice(c *call) {
 	c.write(func(t tx) {
 		n = mustNotice(t, c.Path("id"))
 		if n.Status != "pending_approval" {
-			api.Conflict("only a notice awaiting approval can be returned")
+			api.Refuse(apierr.AviationNotAwaitingApproval, "only a notice awaiting approval can be returned")
 		}
 		if n.SubmittedBy == c.Actor {
-			api.Forbidden("the person who submitted a notice cannot review it")
+			api.Refuse(apierr.AviationTwoPersonRule, "the person who submitted a notice cannot review it")
 		}
 		if comment == "" {
-			api.Invalid("say what to change")
+			api.Missing("comment", "say what to change")
 		}
 		if utf8Len(comment) > 1000 {
-			api.Invalid("the comment is limited to 1000 characters")
+			api.BadField("comment", "the comment is limited to 1000 characters")
 		}
 		clearIssue(n)
 		n.Status, n.ReturnComment, n.UpdatedAt = "draft", comment, c.Now
@@ -551,10 +552,10 @@ func approveNotice(c *call) {
 	c.write(func(t tx) {
 		n = mustNotice(t, c.Path("id"))
 		if n.Status != "pending_approval" {
-			api.Conflict("only a notice awaiting approval can be approved")
+			api.Refuse(apierr.AviationNotAwaitingApproval, "only a notice awaiting approval can be approved")
 		}
 		if n.SubmittedBy == c.Actor {
-			api.Forbidden("the person who submitted a notice cannot approve it")
+			api.Refuse(apierr.AviationTwoPersonRule, "the person who submitted a notice cannot approve it")
 		}
 		n.ApprovedBy = c.Actor
 		c.history(t, n.ID, "approved", "")
@@ -569,11 +570,11 @@ func sendNotice(c *call) {
 	var n *Notice
 	c.write(func(t tx) {
 		if getSettings(t).TwoPersonRule {
-			api.Conflict("the two-person rule is on: submit the notice for approval")
+			api.Refuse(apierr.AviationApprovalRequired, "the two-person rule is on: submit the notice for approval")
 		}
 		n = mustNotice(t, c.Path("id"))
 		if n.Status != "draft" {
-			api.Conflict("only a draft can be sent")
+			api.Refuse(apierr.AviationNotDraft, "only a draft can be sent")
 		}
 		checkIssuable(t, n, c.Now)
 		assignIssue(t, n, c.Now)
@@ -591,11 +592,11 @@ func correctNotice(c *call) {
 	c.write(func(t tx) {
 		old := mustNotice(t, c.Path("id"))
 		if old.Status != "sent" {
-			api.Conflict("only a sent notice can be corrected")
+			api.Refuse(apierr.AviationNotSent, "only a sent notice can be corrected")
 		}
 		for _, x := range allNotices(t, map[string]string{"corrects": old.ID}) {
 			if x.Status == "sent" {
-				api.Conflict("already corrected by %s", str(x.Number))
+				api.Refuse(apierr.AviationAlreadyCorrected, "already corrected by %s", str(x.Number))
 			}
 			n = x
 		}
@@ -659,7 +660,7 @@ func retryDeliveries(c *call) {
 	c.write(func(t tx) {
 		n := mustNotice(t, id)
 		if n.Status != "sent" {
-			api.Conflict("only a sent notice has deliveries to retry")
+			api.Refuse(apierr.AviationNotSent, "only a sent notice has deliveries to retry")
 		}
 		s := getSettings(t)
 		for _, d := range deliveriesOf(t, id) {
@@ -673,7 +674,7 @@ func retryDeliveries(c *call) {
 			}
 		}
 		if failed == 0 {
-			api.Conflict("nothing to retry")
+			api.Refuse(apierr.AviationNothingToRetry, "nothing to retry")
 		}
 		c.history(t, id, "retried", "")
 	})

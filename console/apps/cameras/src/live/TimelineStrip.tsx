@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMediaHistogram, useMediaNear, type MediaStream } from "@openkaldera/sdk";
 import { Button, IconButton, inputClass } from "@openkaldera/ui";
 import { KIND_ICON } from "./CameraList";
-import { cameraName, dayWindow, isStill, localDay } from "../model";
+import { addDays, cameraName, dayWindow, isStill, localDay } from "../model";
 import { MediaImage } from "../shared/MediaImage";
 import { fmt, useCamerasT } from "../text";
 import { cells, fractionOf, snap, timeAt } from "../timeline";
@@ -54,10 +54,7 @@ export function TimelineStrip({
   const shownStill = still ? near.data?.get(still.sid) : null;
   const cursor = at ?? (day === today ? now : f);
 
-  const shift = (days: number) => {
-    const [y, m, d] = day.split("-").map(Number) as [number, number, number];
-    onDay(localDay(new Date(y, m - 1, d + days)));
-  };
+  const shift = (days: number) => onDay(addDays(day, days));
   const timeOf = (clientX: number) => {
     const r = track.current?.getBoundingClientRect();
     if (!r || r.width === 0) return null;

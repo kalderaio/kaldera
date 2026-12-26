@@ -1,3 +1,4 @@
+import { wallTime } from "@openkaldera/i18n";
 /**
  * The work log of a place: records of work done there (maintenance, visits, notes), told apart from
  * the system's change history. Entries are never edited; a mistake is corrected by a newer record or withdrawn,
@@ -125,7 +126,9 @@ export function assetMilestones(doc: NetworkDocument, assetId: string): Mileston
     .reverse();
 }
 
-/** Records and milestones on one timeline, grouped by UTC day, newest first. */
+const dayOf = (iso: string) => wallTime(Date.parse(iso)).slice(0, 10);
+
+/** Records and milestones on one timeline, grouped by day (in the display time zone), newest first. */
 export type TimelineItem = { type: "record"; r: WorkRecord } | { type: "milestone"; m: Milestone };
 export function timeline(records: WorkRecord[], milestones: Milestone[]): { day: string; items: TimelineItem[] }[] {
   const items: TimelineItem[] = [
@@ -136,7 +139,7 @@ export function timeline(records: WorkRecord[], milestones: Milestone[]): { day:
   items.sort((a, b) => when(b).localeCompare(when(a)));
   const out: { day: string; items: TimelineItem[] }[] = [];
   for (const i of items) {
-    const day = when(i).slice(0, 10);
+    const day = dayOf(when(i));
     const last = out[out.length - 1];
     if (last && last.day === day) last.items.push(i);
     else out.push({ day, items: [i] });
@@ -158,11 +161,11 @@ export function filterRecords(records: WorkRecord[], f: WorkFilter): WorkRecord[
   );
 }
 
-/** Records grouped by the UTC day the work was done, in order. */
+/** Records grouped by the day the work was done, in the display time zone, in order. */
 export function byDay(records: WorkRecord[]): { day: string; records: WorkRecord[] }[] {
   const out: { day: string; records: WorkRecord[] }[] = [];
   for (const r of records) {
-    const day = r.when.slice(0, 10);
+    const day = dayOf(r.when);
     const last = out[out.length - 1];
     if (last && last.day === day) last.records.push(r);
     else out.push({ day, records: [r] });

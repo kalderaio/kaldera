@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -64,17 +65,17 @@ func (c *call) docFields(b map[string]any, d *Doc, isNew bool) {
 	onlyFields(b, "title", "body", "pinned", "version")
 	if v, ok := text(b, "title", isNew, 200); ok {
 		if v == "" {
-			api.Bad("title is required")
+			api.Required("title")
 		}
 		d.Title = v
 	}
 	if v, ok := b["body"]; ok {
 		s, isStr := v.(string)
 		if !isStr {
-			api.Bad("body must be a string")
+			api.BadField("body", "body must be a string")
 		}
 		if len(s) > 200_000 {
-			api.Bad("body is longer than 200000 characters")
+			api.BadField("body", "body is longer than 200000 characters")
 		}
 		d.Body = s
 	}
@@ -111,7 +112,7 @@ func (s *Service) patchDoc(c *call) {
 	c.write(func(t tx) {
 		d = c.mustDoc(t)
 		if v, ok := number(b, "version", 1, 1e9); ok && int(v) != d.Version {
-			api.Conflict("someone saved this page since you opened it: reload it to see their changes")
+			api.Refuse(apierr.EditConflict, "someone saved this page since you opened it: reload it to see their changes")
 		}
 		before := *d
 		c.docFields(b, d, false)

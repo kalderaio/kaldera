@@ -1,3 +1,4 @@
+import { ErrorNote } from "@openkaldera/ui";
 import { Link } from "react-router";
 import { Camera, ExternalLink } from "lucide-react";
 import { useObservations } from "@openkaldera/sdk";
@@ -38,7 +39,7 @@ export function DetectorPanel({ d, status, river, events, from, to }: { d: Detec
         {status && <DetectorBadge state={status.state} />}
       </header>
       {s.error ? (
-        <p role="alert" className="text-sm text-bad">{s.error.message}</p>
+        <ErrorNote error={s.error} />
       ) : !s.data ? (
         <div className="h-40 animate-pulse rounded bg-surface-2" />
       ) : (

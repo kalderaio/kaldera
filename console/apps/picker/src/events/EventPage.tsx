@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { History } from "lucide-react";
-import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { formatNumber, useDisplayZone, useLocale, useT } from "@openkaldera/app-sdk";
 import { resourceName, shortLabel, toChannel, usePermissions, useStreams } from "@openkaldera/sdk";
 import { WhoHasAccess } from "@openkaldera/registry";
 import { Button, Card, CardHeader, EmptyState, ErrorState, linkButtonClass, Loading, PageHeader, StatTile, Table, Td, Th } from "@openkaldera/ui";
@@ -48,7 +48,7 @@ export function EventPage() {
   useRecordVolcano(e?.volcano);
   const [copyOpen, setCopyOpen] = useState(false);
   const volcano = volcanoes.data?.find((v) => v.id === e?.volcano);
-  const tz = volcano?.timezone ?? "UTC";
+  const tz = useDisplayZone(volcano?.timezone);
   const [seis, setSeis] = useState<Seismogram | null>(null);
   const [restoring, setRestoring] = useState(false);
 

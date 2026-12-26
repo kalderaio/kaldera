@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Plus, Save, Trash2 } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
 import { apiFetch } from "@openkaldera/sdk";
-import { Button, Checkbox, Container, ErrorState, Flashbar, FormField, IconButton, Input, Loading, PageHeader, Select, tabId, Tabs, Textarea, Toggle } from "@openkaldera/ui";
+import { Button, Checkbox, Container, ErrorState, errorSummary, Flashbar, FormField, IconButton, Input, Loading, PageHeader, Select, tabId, Tabs, Textarea, Toggle } from "@openkaldera/ui";
 import { useSaveSettings, useSettings } from "../api/hooks";
 import { useBroadcastPolicy, useRegistryVolcanoes } from "../api/platform";
 import { BROADCAST_PRIORITIES, type Settings, type SettingsInput } from "../api/schemas";
@@ -66,7 +66,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const onSave = () =>
     save.mutate(s, {
       onSuccess: () => (setDirty(false), notify({ type: "success", header: t("settingsSaved") })),
-      onError: (e) => notify({ type: "error", header: t("saveFailed"), content: e.message }),
+      onError: (e) => notify({ type: "error", header: t("saveFailed"), content: errorSummary(e) }),
     });
 
   return (

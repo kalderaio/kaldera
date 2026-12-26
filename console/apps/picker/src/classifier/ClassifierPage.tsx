@@ -1,7 +1,7 @@
 /** How the classifier's suggestions compare with analysts' final types: the confusion matrix first, then the details. */
 import { useMemo } from "react";
 import { Link } from "react-router";
-import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { formatNumber, useDisplayZone, useLocale, useT } from "@openkaldera/app-sdk";
 import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
 import { Card, CardHeader, EmptyState, ErrorState, Loading, PageHeader, StatTile, Table, Td, Th } from "@openkaldera/ui";
 import { zoneLabel } from "@openkaldera/wavecharts";
@@ -36,7 +36,7 @@ export function ClassifierPage() {
   const catalogue = current.id;
   const covered = volcanoesOf(volcanoes.data, current.catalogue);
   const { volcano, missing } = useChosenVolcano(covered);
-  const tz = volcano?.timezone ?? "UTC";
+  const tz = useDisplayZone(volcano?.timezone);
   const { range, setPreset, setCustom } = useDateRange({ presets: PRESETS, defaultId: "90d", maxDays: MAX_DAYS, tz });
   const q = useAllEvents(volcano ? { volcano: volcano.id, catalogue, start: range.start, end: range.end, statuses: [...REVIEWED] } : null);
   const order = useMemo(() => (types.data ?? []).map((x) => x.code), [types.data]);

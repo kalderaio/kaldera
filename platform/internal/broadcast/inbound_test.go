@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/apierr/apierrtest"
 )
 
 func (fx *fixture) post(path string, body []byte, contentType string, headers map[string]string) (int, string) {
@@ -27,6 +29,7 @@ func (fx *fixture) post(path string, body []byte, contentType string, headers ma
 	}
 	defer res.Body.Close()
 	b, _ := io.ReadAll(res.Body)
+	apierrtest.Check(fx.t, res, b)
 	return res.StatusCode, string(b)
 }
 
@@ -53,7 +56,7 @@ func TestSimulatedCallbacks(t *testing.T) {
 	if code, out := fx.signed(map[string]any{"type": "reply", "channel": "sms", "from": "+6299999999999", "text": "halo"}); code != 200 || out["matched"] != false {
 		t.Fatalf("unknown sender: %d %v", code, out)
 	}
-	if code, _ := fx.signed(map[string]any{"type": "nonsense"}); code != 422 {
+	if code, _ := fx.signed(map[string]any{"type": "nonsense"}); code != 400 {
 		t.Fatalf("bad type: %d", code)
 	}
 	id, p := sentOn(t, fx, "email", emailDraft(nil))
@@ -82,6 +85,7 @@ func TestWhatsAppCallbacks(t *testing.T) {
 	fx.svc.Webhooks.WhatsAppAppSecret, fx.svc.Webhooks.WhatsAppVerifyToken = "app-secret", "verify-me"
 	res, _ := http.Get(fx.srv.URL + "/v1/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=12345")
 	b, _ := io.ReadAll(res.Body)
+	apierrtest.Check(fx.t, res, b)
 	if res.StatusCode != 200 || string(b) != "12345" {
 		t.Fatalf("handshake: %d %s", res.StatusCode, b)
 	}

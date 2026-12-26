@@ -1,4 +1,4 @@
-import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { formatInZone, formatNumber } from "@openkaldera/app-sdk";
 import type { ChartBlock, Column } from "../../contract_gen";
 
 export type Row = Record<string, unknown>;
@@ -16,11 +16,11 @@ export const seconds = (v: unknown): number | null => {
   return Number.isNaN(ms) ? null : ms / 1000;
 };
 
-/** A time as the console shows it: UTC, to the second. */
+/** A time as the console shows it: to the second, naming the zone. */
 export const timeText = (v: unknown): string => {
   const s = seconds(v);
   if (s === null) return typeof v === "string" ? v : "";
-  return formatDateTime(s * 1000, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC", timeZoneName: "short" });
+  return formatInZone(s * 1000, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 };
 
 export const numberText = (v: number, unit?: string) => formatNumber(v, { maximumFractionDigits: Math.abs(v) >= 100 ? 1 : 3 }) + (unit ? ` ${unit}` : "");

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Camera, ImageOff, X } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
 import { mediaUrl, useMediaNear, useMediaObjectUrl } from "@openkaldera/sdk";
-import { Button, Checkbox, Dialog, FormField, Input, Select, Textarea } from "@openkaldera/ui";
+import { Button, Checkbox, Dialog, errorSummary, FormField, Input, Select, Textarea } from "@openkaldera/ui";
 import { useSaveObservation } from "../api/hooks";
 import { useCameras } from "../api/platform";
 import { OBS_COLOURS, OBS_DIRECTIONS, OBS_SOURCES, type Observation, type ObservationInput } from "../api/schemas";
@@ -31,7 +31,7 @@ export function ObservationDialog({ open, volcano, editing, onClose }: { open: b
           notify({ type: "success", header: editing ? t("obsUpdated") : t("obsRecorded") });
           onClose();
         },
-        onError: (e) => notify({ type: "error", header: t("saveFailed"), content: e.message }),
+        onError: (e) => notify({ type: "error", header: t("saveFailed"), content: errorSummary(e) }),
       },
     );
   return (

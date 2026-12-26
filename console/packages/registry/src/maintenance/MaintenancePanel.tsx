@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { z } from "zod";
 import { CalendarClock, Wrench } from "lucide-react";
-import { defineMessages, formatDateTime, useT } from "@openkaldera/i18n";
+import { defineMessages, formatDay, useT } from "@openkaldera/i18n";
 import { apiFetch, usePlatformPermissions } from "@openkaldera/sdk";
 import { Badge, Container, type Tone } from "@openkaldera/ui";
 
@@ -87,7 +87,7 @@ export function MaintenancePanel({ station, site, asset }: { station?: string; s
   const next = list.map((s) => s.next_due).filter((d): d is string => !!d).sort()[0];
   const last = list.map((s) => s.last_done).filter((d): d is string => !!d).sort().at(-1);
   const open = tasks.data ?? [];
-  const day = (d: string) => formatDateTime(new Date(`${d}T00:00:00`), { day: "numeric", month: "short", year: "numeric" });
+  const day = (d: string) => formatDay(d, { day: "numeric", month: "short", year: "numeric" });
   return (
     <Container
       title={t("title")}

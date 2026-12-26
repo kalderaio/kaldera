@@ -12,7 +12,7 @@ export type Lane = {
 
 const LEFT = 92;
 
-/** Lanes that share one UTC time axis, stacked, each with its label at the left. */
+/** Lanes that share one time axis, stacked, each with its label at the left. */
 export function TimePanels({ t0, t1, lanes, marks = [] }: { t0: number; t1: number; lanes: Lane[]; marks?: { t: number; color: string }[] }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const w = Math.max(160, width - LEFT);

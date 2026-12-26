@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Pencil } from "lucide-react";
-import { formatRelative } from "@openkaldera/app-sdk";
+import { displayZone, formatRelative, zoneLabel } from "@openkaldera/app-sdk";
 import { useRecordVolcano } from "@openkaldera/registry";
 import { Button, ErrorState, Loading, Select, useNow } from "@openkaldera/ui";
 import { useCamera, useFrames, useSeries, useVolcanoes } from "../api/client";
@@ -60,7 +60,7 @@ function CameraView({ cam }: { cam: Camera }) {
   return (
     <div className="grid items-start gap-[min(1.25rem,var(--d-gap-l))] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-[var(--d-gap)] xl:sticky xl:top-4">
-        <Panel id="th-frame" title={picked ? t("frameAt", { when: when(picked.at) }) : t("latestFrame")} actions={
+        <Panel id="th-frame" title={picked ? t("frameAt", { when: when(picked.at), zone: zoneLabel(displayZone(), Date.parse(picked.at)) }) : t("latestFrame")} actions={
           <div className="flex items-center gap-2">
             {picked && <Button size="sm" variant="ghost" onClick={() => setPicked(null)}>{t("showLatest")}</Button>}
             {shownFrame && <span className="text-xs text-fg-muted">{t(`src_${shownFrame.source === "radiometric" ? "radiometric" : "palette"}`)}</span>}

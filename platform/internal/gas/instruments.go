@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -27,7 +28,7 @@ func volcanoField(b api.Object, required bool, cur string) string {
 		return cur
 	}
 	if !idPattern.MatchString(*v) {
-		api.Bad("volcano_id must be a registry volcano id (lower-case letters, digits and dashes)")
+		api.BadField("volcano_id", "volcano_id must be a registry volcano id (lower-case letters, digits and dashes)")
 	}
 	return *v
 }
@@ -151,7 +152,7 @@ func (s *Service) instrumentRoutes(mux *http.ServeMux) {
 			var samples []Sample
 			t.List(kSamples, docstore.Match("fumarole_id", x.ID).Top(1), &samples)
 			if len(samples) > 0 {
-				api.Conflict("the fumarole has samples; delete or move them first")
+				api.Refuse(apierr.GasHasSamples, "the fumarole has samples; delete or move them first")
 			}
 			t.Del(kFumaroles, x.ID)
 		})
@@ -162,7 +163,7 @@ func (s *Service) instrumentRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/thresholds", pRead, func(c *call) {
 		v := c.Query("volcano")
 		if v == "" {
-			api.Bad("volcano is required")
+			api.Required("volcano")
 		}
 		var out Thresholds
 		c.read(func(t tx) { out = thresholdsOf(t, v) })
@@ -171,14 +172,14 @@ func (s *Service) instrumentRoutes(mux *http.ServeMux) {
 	s.handle(mux, "PUT /v1/thresholds/{volcano}", pSettings, func(c *call) {
 		v := c.Path("volcano")
 		if !idPattern.MatchString(v) {
-			api.Bad("the volcano id is not valid")
+			api.BadField("volcano", "the volcano id is not valid")
 		}
 		b := c.Object(false)
 		x := defaultThresholds(v)
 		x.FluxWatchTD = *b.Number("flux_watch_t_d", 1, 1e6, true)
 		x.FluxWarningTD = *b.Number("flux_warning_t_d", 1, 1e6, true)
 		if x.FluxWarningTD <= x.FluxWatchTD {
-			api.Bad("flux_warning_t_d must be above flux_watch_t_d")
+			api.BadField("flux_warning_t_d", "flux_warning_t_d must be above flux_watch_t_d")
 		}
 		x.FluxWindowH = int(*b.Number("flux_window_h", 1, 48, true))
 		x.RatioWindowH = int(*b.Number("ratio_window_h", 1, 48, true))
@@ -209,16 +210,16 @@ func (c *call) instrumentInput(t tx, b api.Object, cur *Instrument) Instrument {
 	if isNew {
 		id := *b.Text("id", 63, true)
 		if !idPattern.MatchString(id) {
-			api.Bad("id must be lower-case letters, digits and dashes")
+			api.BadField("id", "id must be lower-case letters, digits and dashes")
 		}
 		var other Instrument
 		if t.Get(kInstruments, id, &other) {
-			api.Conflict("an instrument with id %s exists", id)
+			api.Refuse(apierr.AlreadyExists, "an instrument with id %s exists", id)
 		}
 		x.ID, x.CreatedAt = id, c.Now
 		x.Kind = *b.OneOf("kind", instrumentKinds, true)
 	} else if b.Has("kind") && *b.OneOf("kind", instrumentKinds, true) != x.Kind {
-		api.Bad("the kind of an instrument cannot change")
+		api.BadField("kind", "the kind of an instrument cannot change")
 	}
 	x.VolcanoID = volcanoField(b, isNew, x.VolcanoID)
 	if v := b.Text("display_name", 120, isNew); v != nil {
@@ -238,7 +239,7 @@ func (c *call) instrumentInput(t tx, b api.Object, cur *Instrument) Instrument {
 	}
 	if b.Has("scan") && b["scan"] != nil {
 		if x.Kind != "scanning_doas" {
-			api.Bad("only a scanning DOAS has a scan geometry")
+			api.BadField("scan", "only a scanning DOAS has a scan geometry")
 		}
 		g := api.AsObject(b["scan"], "scan")
 		geo := ScanGeometry{
@@ -246,12 +247,12 @@ func (c *call) instrumentInput(t tx, b api.Object, cur *Instrument) Instrument {
 			MinAngleDeg: *g.Number("min_angle_deg", -90, 0, true), MaxAngleDeg: *g.Number("max_angle_deg", 0, 90, true), StepDeg: *g.Number("step_deg", 0.5, 20, true),
 		}
 		if geo.MaxAngleDeg-geo.MinAngleDeg < 20 {
-			api.Bad("the scan must span at least 20 degrees")
+			api.BadField("scan", "the scan must span at least 20 degrees")
 		}
 		x.Scan = &geo
 	}
 	if x.Kind == "scanning_doas" && x.Scan == nil {
-		api.Bad("a scanning DOAS needs its scan geometry")
+		api.BadField("scan", "a scanning DOAS needs its scan geometry")
 	}
 	if x.Kind != "scanning_doas" {
 		x.Scan = nil

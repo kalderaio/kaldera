@@ -137,7 +137,7 @@ function Rain({ d }: { d: LaharData }) {
   const lower: StackedChart[] = [
     {
       id: "antecedent",
-      title: `${t("antecedentTitle")} (mm)`,
+      title: `${t("antecedentTitle")} (mm, UTC)`,
       minHeight: 120,
       actions: <><SeriesKey series={wet} />{tableButton("antecedent", t("antecedentTitle"))}</>,
       footer: t("antecedentDescription"),
@@ -150,6 +150,7 @@ function Rain({ d }: { d: LaharData }) {
             unit="mm"
             from={Date.parse(`${hist.days[0]?.day ?? ""}T00:00:00Z`)}
             stepMs={86_400_000}
+            timeZone="UTC"
             series={[
               { ...wet[0]!, values: hist.days.map((x) => x.mm), kind: "bar" },
               { ...wet[1]!, values: hist.days.map((x) => x.effective_mm), kind: "line" },

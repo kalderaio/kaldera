@@ -65,11 +65,11 @@ func TestLogFlow(t *testing.T) {
 	at := fx.clock.Add(-30 * time.Minute)
 
 	fx.must(403, "POST", "/v1/entries", viewerTok, entryBody(post, at, nil))
-	fx.refused(422, "future", "POST", "/v1/entries", observerTok, entryBody(post, fx.clock.Add(time.Hour), nil))
-	fx.refused(422, "plume.colour", "POST", "/v1/entries", observerTok, entryBody(post, at, func(b map[string]any) {
+	fx.refused(400, "future", "POST", "/v1/entries", observerTok, entryBody(post, fx.clock.Add(time.Hour), nil))
+	fx.refused(400, "plume.colour", "POST", "/v1/entries", observerTok, entryBody(post, at, func(b map[string]any) {
 		b["plume"] = map[string]any{"observed": true}
 	}))
-	fx.refused(422, "direction", "POST", "/v1/entries", observerTok, entryBody(post, at, func(b map[string]any) {
+	fx.refused(400, "direction", "POST", "/v1/entries", observerTok, entryBody(post, at, func(b map[string]any) {
 		b["activity"] = []any{map[string]any{"kind": "avalanche", "direction": "up"}}
 	}))
 	e := fx.must(201, "POST", "/v1/entries", observerTok, entryBody(post, at, nil))
@@ -142,7 +142,7 @@ func TestReportFlow(t *testing.T) {
 
 	body := map[string]any{"volcano": "testvolcano", "kind": "daily", "period_start": "2026-12-04"}
 	fx.must(403, "POST", "/v1/reports", observerTok, body)
-	fx.refused(422, "not started", "POST", "/v1/reports", analystTok, map[string]any{"volcano": "testvolcano", "kind": "daily", "period_start": "2026-12-06"})
+	fx.refused(400, "not started", "POST", "/v1/reports", analystTok, map[string]any{"volcano": "testvolcano", "kind": "daily", "period_start": "2026-12-06"})
 	r := fx.must(201, "POST", "/v1/reports", analystTok, body)
 	id := r["id"].(string)
 	if r["period_start"] != "2026-12-03T17:00:00Z" || r["timezone"] != "Asia/Jakarta" || r["volcano_name"] != "Test Volcano" || r["version"].(float64) != 1 {
@@ -173,15 +173,15 @@ func TestReportFlow(t *testing.T) {
 	}
 
 	dup := fx.must(409, "POST", "/v1/reports", analystTok, body)
-	if dup["existing_id"] != id {
+	if dup["details"].(map[string]any)["existing_id"] != id {
 		t.Errorf("duplicate: %v", dup)
 	}
-	fx.refused(422, "narrative", "POST", "/v1/reports/"+id+"/submit", analystTok, nil)
+	fx.refused(409, "narrative", "POST", "/v1/reports/"+id+"/submit", analystTok, nil)
 	fx.must(200, "PUT", "/v1/reports/"+id, analystTok, map[string]any{"narrative": "Quiet day.", "recommendations": "Keep the level."})
 	fx.must(200, "POST", "/v1/reports/"+id+"/submit", analystTok, nil)
 	fx.refused(409, "draft", "PUT", "/v1/reports/"+id, analystTok, map[string]any{"narrative": "changed"})
 	fx.must(403, "POST", "/v1/reports/"+id+"/sign", analystTok, nil)
-	fx.refused(422, "why", "POST", "/v1/reports/"+id+"/return", reviewerTok, nil)
+	fx.refused(400, "why", "POST", "/v1/reports/"+id+"/return", reviewerTok, nil)
 	back := fx.must(200, "POST", "/v1/reports/"+id+"/return", reviewerTok, map[string]any{"comment": "Add the rain."})
 	if back["status"] != "draft" || back["return_comment"] != "Add the rain." {
 		t.Errorf("returned: %v", back)
@@ -213,13 +213,13 @@ func TestReportFlow(t *testing.T) {
 		t.Error("storage lets a signed report go")
 	}
 
-	fx.refused(422, "note", "POST", "/v1/reports/"+id+"/correct", analystTok, map[string]any{})
+	fx.refused(400, "note", "POST", "/v1/reports/"+id+"/correct", analystTok, map[string]any{})
 	c := fx.must(201, "POST", "/v1/reports/"+id+"/correct", analystTok, map[string]any{"note": "The rain total was missing."})
 	cid := c["id"].(string)
 	if c["version"].(float64) != 2 || c["corrects"] != id || c["narrative"] != "Quiet day." || c["status"] != "draft" {
 		t.Errorf("correction: %v", c)
 	}
-	if again := fx.must(409, "POST", "/v1/reports/"+id+"/correct", analystTok, map[string]any{"note": "again"}); again["existing_id"] != cid {
+	if again := fx.must(409, "POST", "/v1/reports/"+id+"/correct", analystTok, map[string]any{"note": "again"}); again["details"].(map[string]any)["existing_id"] != cid {
 		t.Errorf("second correction: %v", again)
 	}
 	if orig := fx.must(200, "GET", "/v1/reports/"+id, viewerTok, nil); orig["corrected_by"] != cid {
@@ -258,7 +258,7 @@ func TestPublish(t *testing.T) {
 	fx.must(200, "POST", "/v1/reports/"+id+"/sign", reviewerTok, nil)
 	fx.refused(409, "groups", "POST", "/v1/reports/"+id+"/publish", reviewerTok, nil)
 	fx.must(403, "PUT", "/v1/settings", analystTok, map[string]any{"broadcast_groups": []any{"g1"}})
-	fx.refused(422, "shift_hours", "PUT", "/v1/settings", adminTok, map[string]any{"shift_hours": 5})
+	fx.refused(400, "shift_hours", "PUT", "/v1/settings", adminTok, map[string]any{"shift_hours": 5})
 	fx.must(200, "PUT", "/v1/settings", adminTok, map[string]any{"broadcast_groups": []any{"g1", "g1", "g2"}, "broadcast_priority": "advisory"})
 	fx.must(403, "POST", "/v1/reports/"+id+"/publish", analystTok, nil)
 

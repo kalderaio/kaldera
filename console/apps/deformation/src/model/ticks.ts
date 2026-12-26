@@ -1,4 +1,5 @@
-/** Axis ticks for values and for calendar time (UTC). */
+/** Axis ticks for values and for time: hours in the display time zone, days and longer in UTC like the solutions. */
+import { zoneTicks } from "@openkaldera/app-sdk";
 
 export function niceStep(span: number, target = 4): number {
   if (!(span > 0)) return 1;
@@ -38,15 +39,15 @@ const DAY = 86_400_000;
 export type TimeTick = { t: number; major: boolean };
 
 /** Ticks at whole days, weeks, months or years, about `target` across the span. */
-export function timeTicks(start: number, end: number, target = 6): TimeTick[] {
+export function timeTicks(start: number, end: number, target = 6, zone?: string): TimeTick[] {
   const days = (end - start) / DAY;
   const out: TimeTick[] = [];
   if (days <= 2) {
     const hours = (end - start) / 3_600_000;
     const step = [0.25, 0.5, 1, 2, 3, 6, 12].find((h) => hours / h <= target) ?? 12;
     const ms = step * 3_600_000;
-    for (let t = Math.ceil(start / ms) * ms; t <= end; t += ms) out.push({ t, major: t % DAY === 0 });
-    return out;
+    const midnights = new Set(zoneTicks(start, end, DAY, zone));
+    return zoneTicks(start, end, ms, zone).map((t) => ({ t, major: midnights.has(t) }));
   }
   if (days <= 21) {
     const step = Math.max(1, Math.round(days / target));

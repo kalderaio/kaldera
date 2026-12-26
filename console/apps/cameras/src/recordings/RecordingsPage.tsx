@@ -2,13 +2,13 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Ban, Film, Pin, PinOff, Plus, Settings2 } from "lucide-react";
 import { formatRelative } from "@openkaldera/i18n";
-import { useNotify } from "@openkaldera/app-sdk";
+import { useInputZone, useNotify } from "@openkaldera/app-sdk";
 import { useMediaStreams, usePlatformPermissions, type MediaStream } from "@openkaldera/sdk";
 import { Badge, Button, buttonClass, Checkbox, Container, Dialog, EmptyState, ErrorState, Field, FieldError, IconButton, Input, ListFilter, Loading, Pager, SegmentedControl, Select, StatusGlyph, textMatches, useNow, usePaged } from "@openkaldera/ui";
 import { cameraAtHref } from "../links";
 import { useAppPath } from "../shared/ViewSwitch";
 import { fmt } from "../text";
-import { cameraName, fromLocalInput, toLocalInput } from "../model";
+import { cameraName } from "../model";
 import { useBuffers, useCancelClip, useClips, useKeepClip, useRequestClip, type Clip } from "./api";
 import { Axis, Band } from "./Band";
 import { useRecT } from "./messages";
@@ -17,7 +17,7 @@ import { CLIP_TONE, bandWindow, bufferRows, clipGroup, clipReason, clipWindowErr
 export const REQUEST = "live.recordings.request";
 export const MANAGE = "live.recordings.manage";
 
-type Draft = { sid: string; from: string; to: string; keep: boolean; note: string };
+type Draft = { sid: string; from: number; to: number; keep: boolean; note: string };
 
 /** What every station's rolling buffer holds, and the clips asked of it. */
 export function RecordingsPage() {
@@ -42,7 +42,7 @@ export function RecordingsPage() {
   const open = (sid: string, w?: { from: number; to: number }) => {
     const to = w?.to ?? now - 60_000;
     const from = w?.from ?? to - 10 * 60_000;
-    setDraft({ sid, from: toLocalInput(new Date(from).toISOString()), to: toLocalInput(new Date(to).toISOString()), keep: false, note: "" });
+    setDraft({ sid, from, to, keep: false, note: "" });
   };
   return (
     <div className="flex flex-col gap-[var(--d-gap-s)] p-[min(0.75rem,var(--d-pad))]">
@@ -350,10 +350,11 @@ function RequestDialog({ draft, rows, nameOf, canKeep, now, onClose }: { draft: 
   const t = useRecT();
   const notify = useNotify();
   const req = useRequestClip();
-  const [d, setD] = useState(draft);
+  const zone = useInputZone();
+  const [d, setD] = useState(() => ({ ...draft, from: zone.show(draft.from), to: zone.show(draft.to) }));
   const [tried, setTried] = useState(false);
-  const from = Date.parse(d.from ? fromLocalInput(d.from) : "");
-  const to = Date.parse(d.to ? fromLocalInput(d.to) : "");
+  const from = zone.read(d.from);
+  const to = zone.read(d.to);
   const err = clipWindowError(from, to, now);
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -391,10 +392,10 @@ function RequestDialog({ draft, rows, nameOf, canKeep, now, onClose }: { draft: 
           <Select options={rows.map((r) => ({ value: r.sid, label: `${nameOf(r.sid)} (${r.station_id})` }))} value={d.sid} onChange={(e) => setD({ ...d, sid: e.target.value })} />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={t("from")}>
+          <Field label={zone.label(t("from"))}>
             <Input type="datetime-local" value={d.from} onChange={(e) => setD({ ...d, from: e.target.value })} />
           </Field>
-          <Field label={t("to")} error={tried && err ? t(`windowError_${err}`) : null}>
+          <Field label={zone.label(t("to"))} error={tried && err ? t(`windowError_${err}`) : null}>
             <Input type="datetime-local" value={d.to} onChange={(e) => setD({ ...d, to: e.target.value })} />
           </Field>
         </div>

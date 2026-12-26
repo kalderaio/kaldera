@@ -129,7 +129,7 @@ export const useNotices = (v: string, from: string) => usePart(v, "notices", `${
 export const useObservations = (v: string, from: string) => usePart(v, "observations", `${AVIATION}/observations?${qs({ volcano: v, from })}`, z.object({ observations: list(observationSchema) }), 60, from);
 export const useBroadcasts = (v: string) => usePart(v, "broadcasts", "/api/broadcast/v1/broadcasts", z.object({ broadcasts: list(broadcastSchema) }), 60);
 export const useEntries = (v: string, from: string) => usePart(v, "entries", `/api/obslog/v1/entries?${qs({ volcano: v, from })}`, z.object({ entries: list(entrySchema) }), 60, from);
-/** The volcano's time zone, in which the page shows its times. */
+/** The volcano's time zone. */
 export const useZone = (v: string) => {
   const q = useQuery({ queryKey: [KEY, "zones"], queryFn: () => apiFetch(`${EVENTS}/volcanoes`, z.object({ volcanoes: list(z.object({ id: z.string(), timezone: str })) })), staleTime: 600_000, retry: 1 });
   return q.data?.volcanoes.find((x) => x.id === v)?.timezone || "UTC";

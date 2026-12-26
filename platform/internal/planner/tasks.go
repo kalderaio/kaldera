@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -95,7 +96,7 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 	onlyFields(b, taskFields...)
 	if title, ok := text(b, "title", isNew, 200); ok {
 		if title == "" {
-			api.Bad("title is required")
+			api.Required("title")
 		}
 		if !isNew && title != x.Title {
 			c.log(x, "title", x.Title, title)
@@ -143,7 +144,7 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		x.Due = v
 	}
 	if x.Start != nil && x.Due != nil && *x.Start > *x.Due {
-		api.Bad("start is after due")
+		api.BadField("start", "start is after due")
 	}
 	if v, ok := stringList(b, "stations"); ok {
 		x.Stations = v
@@ -159,7 +160,7 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		if pid != "" {
 			p := mustPlan(t, pid)
 			if p.Status == "done" || p.Status == "cancelled" {
-				api.Conflict("the plan is closed: reopen it to add tasks")
+				api.Refuse(apierr.PlannerPlanClosed, "the plan is closed: reopen it to add tasks")
 			}
 		}
 		x.PlanID = pid
@@ -175,14 +176,14 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		parent, _ := text(b, "parent_id", false, 0)
 		if parent != "" {
 			if parent == x.ID {
-				api.Bad("a task cannot be its own parent")
+				api.BadField("parent_id", "a task cannot be its own parent")
 			}
 			p := mustTask(t, parent)
 			if p.ParentID != "" {
-				api.Bad("subtasks cannot have subtasks")
+				api.BadField("parent_id", "subtasks cannot have subtasks")
 			}
 			if !isNew && len(allTasks(t, map[string]string{"parent_id": x.ID})) > 0 {
-				api.Bad("a task with subtasks cannot become a subtask")
+				api.BadField("parent_id", "a task with subtasks cannot become a subtask")
 			}
 		}
 		x.ParentID = parent
@@ -191,10 +192,10 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		for _, d := range deps {
 			mustTask(t, d)
 			if d == x.ID {
-				api.Bad("a task cannot depend on itself")
+				api.BadField("depends_on", "a task cannot depend on itself")
 			}
 			if reaches(t, d, x.ID, map[string]bool{}) {
-				api.Conflict("this dependency would make a cycle")
+				api.Refuse(apierr.PlannerDependencyCycle, "this dependency would make a cycle")
 			}
 		}
 		x.DependsOn = deps
@@ -218,7 +219,7 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		for i, it := range items {
 			u, _ := text(it, "url", true, 2000)
 			if !urlRe.MatchString(u) {
-				api.Bad("a link must be an http or https URL")
+				api.BadField("links", "a link must be an http or https URL")
 			}
 			title, _ := text(it, "title", false, 200)
 			if title == "" {
@@ -234,17 +235,17 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 			r := asBody(v)
 			every, okE := number(r, "every", 1, 365)
 			if !okE {
-				api.Bad("recurrence.every is required")
+				api.Required("recurrence.every")
 			}
 			unit, okU := oneOf(r, "unit", intervalUnits)
 			if !okU {
-				api.Bad("recurrence.unit is required")
+				api.Required("recurrence.unit")
 			}
 			x.Recurrence = &Recurrence{Every: int(every), Unit: unit}
 		}
 	}
 	if x.Recurrence != nil && x.Due == nil {
-		api.Bad("a recurring task needs a due date")
+		api.Missing("due", "a recurring task needs a due date")
 	}
 	if v, ok := text(b, "blocked_reason", false, 1000); ok {
 		x.BlockedReason = v
@@ -263,7 +264,7 @@ func (c *call) setStatus(t tx, x *Task, status string, isNew bool) {
 			}
 		}
 		if len(open) > 0 {
-			api.Conflict("blocked by unfinished tasks: %s", strings.Join(open, "; "))
+			api.Refuse(apierr.PlannerTaskBlocked, "blocked by unfinished tasks: %s", strings.Join(open, "; "))
 		}
 		subs := 0
 		for _, st := range allTasks(t, map[string]string{"parent_id": x.ID}) {
@@ -272,7 +273,7 @@ func (c *call) setStatus(t tx, x *Task, status string, isNew bool) {
 			}
 		}
 		if subs > 0 {
-			api.Conflict("%d subtask(s) are not done yet", subs)
+			api.Refuse(apierr.PlannerOpenTasks, "%d subtask(s) are not done yet", subs)
 		}
 	}
 	if !isNew {
@@ -484,15 +485,15 @@ func (s *Service) bulkTasks(c *call) {
 	b := c.Object(false)
 	ids, ok := stringList(b, "ids")
 	if !ok {
-		api.Bad("ids is required")
+		api.Required("ids")
 	}
 	if len(ids) == 0 || len(ids) > 200 {
-		api.Bad("ids must name 1 to 200 tasks")
+		api.BadField("ids", "ids must name 1 to 200 tasks")
 	}
 	patch := asBody(b["patch"])
 	for k := range patch {
 		if !slices.Contains(bulkFields, k) {
-			api.Bad("bulk edit cannot change %s", k)
+			api.BadField(k, "bulk edit cannot change %s", k)
 		}
 	}
 	// All or nothing: a refusal for one task rolls back the transaction, so none changes.
@@ -605,7 +606,7 @@ func (s *Service) logTime(c *call) {
 	b := c.Object(false)
 	hours, ok := number(b, "hours", 0.25, 24)
 	if !ok {
-		api.Bad("hours is required")
+		api.Required("hours")
 	}
 	d, _ := day(b, "day")
 	dayV := c.today
@@ -613,7 +614,7 @@ func (s *Service) logTime(c *call) {
 		dayV = *d
 	}
 	if dayV > c.today {
-		api.Bad("time cannot be logged for a future day")
+		api.BadField("day", "time cannot be logged for a future day")
 	}
 	note, _ := text(b, "note", false, 500)
 	var x *Task
@@ -656,7 +657,7 @@ func (s *Service) createTaskTemplate(c *call) {
 	x.Description, _ = text(b, "description", false, 10_000)
 	if v, ok := stringList(b, "checklist"); ok {
 		if len(v) > 100 {
-			api.Bad("checklist must be a list of at most 100 items")
+			api.BadField("checklist", "checklist must be a list of at most 100 items")
 		}
 		x.Checklist = v
 	}
@@ -666,7 +667,7 @@ func (s *Service) createTaskTemplate(c *call) {
 		every, okE := number(r, "every", 1, 365)
 		unit, okU := oneOf(r, "unit", intervalUnits)
 		if !okE || !okU {
-			api.Bad("recurrence needs every and unit")
+			api.BadField("recurrence", "recurrence needs every and unit")
 		}
 		x.Recurrence = &Recurrence{Every: int(every), Unit: unit}
 	}
@@ -675,7 +676,7 @@ func (s *Service) createTaskTemplate(c *call) {
 		t.List(kTaskTemplates, docstore.Query{}, &all)
 		for _, o := range all {
 			if strings.EqualFold(o.Title, x.Title) {
-				api.Conflict("a task template with that name already exists")
+				api.Refuse(apierr.AlreadyExists, "a task template with that name already exists")
 			}
 		}
 		if len(all) >= 200 {

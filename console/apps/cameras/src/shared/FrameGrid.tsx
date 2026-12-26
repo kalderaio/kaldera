@@ -4,7 +4,7 @@ import { Film } from "lucide-react";
 import { uniqueSegments, useMediaPages, type MediaStream, type Segment } from "@openkaldera/sdk";
 import { Button, EmptyState, ErrorState, Loading } from "@openkaldera/ui";
 import { momentHref } from "../links";
-import { cameraName } from "../model";
+import { cameraName, localDay } from "../model";
 import { fmt, useCamerasT } from "../text";
 import { MediaImage } from "./MediaImage";
 import { Viewer } from "./Viewer";
@@ -88,8 +88,7 @@ function Tile({ s, cam, many, onOpen }: { s: Segment; cam?: MediaStream; many: b
 function groupByDay(items: Segment[]): [string, { s: Segment; i: number }[]][] {
   const out = new Map<string, { s: Segment; i: number }[]>();
   items.forEach((s, i) => {
-    const d = new Date(s.start);
-    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const key = localDay(Date.parse(s.start));
     if (!out.has(key)) out.set(key, []);
     out.get(key)!.push({ s, i });
   });

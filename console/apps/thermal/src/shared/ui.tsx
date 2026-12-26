@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { formatDateTime, formatNumber } from "@openkaldera/app-sdk";
+import { formatDateTime, formatDay, formatNumber, zoneTicks } from "@openkaldera/app-sdk";
 import { Badge, FigureButton } from "@openkaldera/ui";
 import { FRAME_ROI, type Roi, type Sample } from "../api/schemas";
 import { useTT, type TT } from "./frame";
@@ -27,9 +27,11 @@ export const num = (v: number, digits = 0) => {
 };
 export const degC = (v: number | null | undefined, digits = 0) => (v === null || v === undefined ? "—" : `${num(v, digits)} °C`);
 export const mw = (v: number | null | undefined, digits = 1) => (v === null || v === undefined ? "—" : `${num(v, digits)} MW`);
-export const when = (iso: string) => formatDateTime(iso, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
-export const clock = (iso: string) => formatDateTime(iso, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
-export const dayText = (iso: string) => formatDateTime(iso, { day: "numeric", month: "short", timeZone: "UTC" });
+export const when = (iso: string) => formatDateTime(iso, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export const clock = (iso: string) => formatDateTime(iso, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export const dayText = (iso: string) => formatDateTime(iso, { day: "numeric", month: "short" });
+/** A day of the energy totals, which are kept per UTC day. */
+export const utcDay = (day: string) => formatDay(day, { day: "numeric", month: "short" });
 
 /** Round axis steps: 1, 2 or 5 × 10ⁿ, about n per axis. */
 export function niceTicks(lo: number, hi: number, n = 4): number[] {
@@ -47,9 +49,7 @@ export function timeTicks(t0: number, t1: number, n = 5): number[] {
   const H = 3_600_000;
   const steps = [H, 2 * H, 3 * H, 6 * H, 12 * H, 24 * H, 2 * 24 * H, 7 * 24 * H, 14 * 24 * H, 30 * 24 * H];
   const step = steps.find((s) => (t1 - t0) / s <= n) ?? steps[steps.length - 1]!;
-  const out: number[] = [];
-  for (let v = Math.ceil(t0 / step) * step; v <= t1; v += step) out.push(v);
-  return out;
+  return zoneTicks(t0, t1, step);
 }
 
 export type RoiState = "hot" | "anomalous" | "normal" | "none";

@@ -1,27 +1,28 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { UsersRound } from "lucide-react";
-import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { dayEnd, formatDateTime, useInputZone, useT } from "@openkaldera/app-sdk";
 import { useIamGroups, usePlatformPermissions, useUpdateIamUser, type IamUser } from "@openkaldera/sdk";
 import { Button, Container, Field, Input } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
-import { dateValue, endOfDay } from "./model";
+import { dateValue } from "./model";
 
 /** The day a person's account ends; after it they can no longer sign in. */
 export function AccountExpiry({ user }: { user: IamUser }) {
   const t = useT(accessMessages);
   const update = useUpdateIamUser(user.email);
   const perms = usePlatformPermissions(["iam.users.update"]);
-  const [ends, setEnds] = useState(dateValue(user.expires_at));
+  const zone = useInputZone();
+  const [ends, setEnds] = useState(dateValue(user.expires_at, zone.zone));
   const save = (e: FormEvent) => {
     e.preventDefault();
-    update.mutate({ expires_at: endOfDay(ends) });
+    update.mutate({ expires_at: dayEnd(ends, zone.zone) });
   };
   return (
     <Container title={t("accountTitle")} description={t("accountDescription")}>
       <form onSubmit={save} className="flex flex-col gap-5">
         <div className="max-w-xs">
-          <Field label={t("accountEnds")} hint={t("accountEndsHint")}>
+          <Field label={zone.label(t("accountEnds"))} hint={t("accountEndsHint")}>
             <Input type="date" value={ends} onChange={(e) => setEnds(e.target.value)} />
           </Field>
         </div>

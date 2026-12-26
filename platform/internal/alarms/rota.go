@@ -1,6 +1,7 @@
 package alarms
 
 import (
+	"fmt"
 	"math"
 	"net/http"
 	"slices"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -220,7 +222,7 @@ func (s *Service) rotaRoutes(mux *http.ServeMux) {
 			tm := teamInput(b, nil)
 			for _, x := range allTeams(t) {
 				if strings.EqualFold(x.DisplayName, tm.DisplayName) {
-					api.Conflict("a team named %s already exists", tm.DisplayName)
+					api.Refuse(apierr.AlreadyExists, "a team named %s already exists", tm.DisplayName)
 				}
 			}
 			tm.ID, tm.UpdatedAt, tm.UpdatedBy = api.NewID("tm"), c.Now, c.Actor
@@ -238,7 +240,7 @@ func (s *Service) rotaRoutes(mux *http.ServeMux) {
 			tm := teamInput(b, &cur)
 			for _, x := range allTeams(t) {
 				if x.ID != tm.ID && strings.EqualFold(x.DisplayName, tm.DisplayName) {
-					api.Conflict("a team named %s already exists", tm.DisplayName)
+					api.Refuse(apierr.AlreadyExists, "a team named %s already exists", tm.DisplayName)
 				}
 			}
 			tm.UpdatedAt, tm.UpdatedBy = c.Now, c.Actor
@@ -254,7 +256,7 @@ func (s *Service) rotaRoutes(mux *http.ServeMux) {
 			getTeam(t, id)
 			for _, r := range allRules(t) {
 				if r.TeamID == id {
-					api.Conflict("rule %s routes alarms to this team: change it first", r.DisplayName)
+					api.Refuse(apierr.AlarmsTeamInUse, "rule %s routes alarms to this team: change it first", r.DisplayName)
 				}
 			}
 			for _, o := range teamOverrides(t, id) {
@@ -274,7 +276,7 @@ func (s *Service) rotaRoutes(mux *http.ServeMux) {
 			to = parseQueryTime(v, "to")
 		}
 		if !to.After(from) || to.Sub(from) > 62*24*time.Hour {
-			api.Bad("to must be after from, and at most 62 days later")
+			api.BadField("to", "to must be after from, and at most 62 days later")
 		}
 		team := c.Query("team")
 		type teamRota struct {
@@ -337,18 +339,18 @@ func (s *Service) rotaRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			tm := getTeam(t, *b.Text("team_id", 80, true))
 			if !end.After(*start) || end.Sub(*start) > 31*24*time.Hour {
-				api.Bad("end must be after start, and at most 31 days later")
+				api.BadField("end", "end must be after start, and at most 31 days later")
 			}
 			if !end.After(c.Now) {
-				api.Bad("the override must end in the future")
+				api.BadField("end", "the override must end in the future")
 			}
 			if tm.member(email) == nil {
-				api.Bad("%s is not a member of %s", email, tm.DisplayName)
+				api.BadField("email", "%s is not a member of %s", email, tm.DisplayName)
 			}
 			o := Override{ID: api.NewID("ov"), TeamID: tm.ID, Start: *start, End: *end, Email: email, Kind: "override", Reason: reason,
 				Replaces: dutyAt(&tm, teamOverrides(t, tm.ID), *start).Primary, CreatedAt: c.Now, CreatedBy: c.Actor}
 			if o.Replaces == email {
-				api.Bad("%s is already on duty then", email)
+				api.BadField("email", "%s is already on duty then", email)
 			}
 			t.Put(kOverrides, o.ID, &o)
 			out = overrideView(o)
@@ -428,7 +430,7 @@ func (s *Service) rotaRoutes(mux *http.ServeMux) {
 	s.handle(mux, "PUT /v1/handovers/{team}/{shift}", pRotaUpdate, func(c *call) {
 		shift, err := strconv.Atoi(c.Path("shift"))
 		if err != nil {
-			api.Bad("shift must be a shift number")
+			api.BadField("shift", "shift must be a shift number")
 		}
 		note := *c.Object(false).Text("note", 4000, true)
 		var out Handover
@@ -451,7 +453,7 @@ func (s *Service) rotaRoutes(mux *http.ServeMux) {
 func parseQueryTime(v, key string) time.Time {
 	t, err := time.Parse(time.RFC3339Nano, v)
 	if err != nil {
-		api.Bad("%s must be an RFC 3339 time", key)
+		api.BadField(key, "%s must be an RFC 3339 time", key)
 	}
 	return t.UTC()
 }
@@ -460,7 +462,7 @@ func anyTime(b api.Object, key string, required bool) *time.Time {
 	v, ok := b[key]
 	if !ok || v == nil {
 		if required {
-			api.Bad("%s is required", key)
+			api.Required(key)
 		}
 		return nil
 	}
@@ -480,54 +482,54 @@ func teamInput(b api.Object, cur *Team) Team {
 	tm.Description = deref(b.Text("description", 1000, false))
 	arr, ok := b["members"].([]any)
 	if !ok || len(arr) == 0 || len(arr) > 50 {
-		api.Bad("members must be a list of 1 to 50 people")
+		api.BadField("members", "members must be a list of 1 to 50 people")
 	}
 	tm.Members = []Member{}
-	for _, x := range arr {
-		o := api.AsObject(x, "a member")
+	for i, x := range arr {
+		o := api.AsObject(x, fmt.Sprintf("members[%d]", i))
 		email := strings.ToLower(*o.Text("email", 320, true))
 		if !strings.Contains(email, "@") {
-			api.Bad("%s is not an email address", email)
+			api.BadField("members", "%s is not an email address", email)
 		}
 		if tm.member(email) != nil {
-			api.Bad("%s is listed twice", email)
+			api.BadField("members", "%s is listed twice", email)
 		}
 		tm.Members = append(tm.Members, Member{Email: email, DisplayName: *o.Text("display_name", 120, true)})
 	}
 	tm.Head = strings.ToLower(*b.Text("head", 320, true))
 	if tm.member(tm.Head) == nil {
-		api.Bad("the duty head must be a member")
+		api.BadField("head", "the duty head must be a member")
 	}
 	r := b.Sub("rotation")
 	anchor := anyTime(r, "anchor", true)
 	hours := int(*r.Number("shift_hours", 1, 168, true))
 	if !slices.Contains(shiftHours, hours) {
-		api.Bad("rotation.shift_hours must be one of 4, 6, 8, 12, 24, 48, 72 or 168")
+		api.BadField("rotation.shift_hours", "rotation.shift_hours must be one of 4, 6, 8, 12, 24, 48, 72 or 168")
 	}
 	order := r.IDs("order", 50)
 	if len(order) == 0 {
-		api.Bad("rotation.order must name at least one member")
+		api.BadField("rotation.order", "rotation.order must name at least one member")
 	}
 	for i, e := range order {
 		order[i] = strings.ToLower(e)
 		if tm.member(order[i]) == nil {
-			api.Bad("rotation.order: %s is not a member", e)
+			api.BadField("rotation.order", "rotation.order: %s is not a member", e)
 		}
 	}
 	tm.Rotation = Rotation{Anchor: *anchor, ShiftHours: hours, Order: order}
 	levels, ok := b["escalation"].([]any)
 	if !ok || len(levels) == 0 || len(levels) > 6 {
-		api.Bad("escalation must be a ladder of 1 to 6 levels")
+		api.BadField("escalation", "escalation must be a ladder of 1 to 6 levels")
 	}
 	tm.Escalation = []Level{}
 	for i, x := range levels {
-		o := api.AsObject(x, "a level")
+		o := api.AsObject(x, fmt.Sprintf("escalation[%d]", i))
 		lv := Level{AfterMinutes: *o.Number("after_minutes", 0, 24*60, true), Target: *o.OneOf("target", targets, true)}
 		if lv.AfterMinutes != 0 && lv.AfterMinutes < 0.25 {
-			api.Bad("escalation: after_minutes is 0 or at least 0.25")
+			api.BadField("escalation", "escalation: after_minutes is 0 or at least 0.25")
 		}
 		if i > 0 && lv.AfterMinutes <= tm.Escalation[i-1].AfterMinutes {
-			api.Bad("escalation: each level must come later than the one before")
+			api.BadField("escalation", "escalation: each level must come later than the one before")
 		}
 		tm.Escalation = append(tm.Escalation, lv)
 	}
@@ -535,11 +537,11 @@ func teamInput(b api.Object, cur *Team) Team {
 		tm.Channels = b.IDs("channels", 3)
 		for _, ch := range tm.Channels {
 			if !slices.Contains(pageChannels, ch) {
-				api.Bad("channels must be among email, sms and telegram")
+				api.BadField("channels", "channels must be among email, sms and telegram")
 			}
 		}
 		if len(tm.Channels) == 0 {
-			api.Bad("channels must name at least one channel")
+			api.BadField("channels", "channels must name at least one channel")
 		}
 	}
 	return tm

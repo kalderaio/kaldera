@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef } from "react";
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatNumber, useDisplayZone, useT } from "@openkaldera/app-sdk";
 import { compactNumber, fmtTime, PLOT_LEFT, PLOT_RIGHT, tickText, token, useThemeTick, useWidth } from "./chartKit";
 import { rsamMessages } from "./messages";
 import { timeTicks, type Trend } from "./spectral";
@@ -45,6 +45,7 @@ export function TrendChart({
   const height = Math.max(80, total - CAPTION_H);
   const [host, width] = useWidth<HTMLDivElement>();
   const theme = useThemeTick();
+  const zone = useDisplayZone();
   const plot = useRef<uPlot | null>(null);
   const rangeRef = useRef({ start, end });
   rangeRef.current = { start, end };
@@ -150,7 +151,7 @@ export function TrendChart({
       plot.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, height, withMedian, theme]);
+  }, [width, height, withMedian, theme, zone]);
 
   useEffect(() => {
     const u = plot.current;
@@ -167,7 +168,7 @@ export function TrendChart({
     while (last > 0 && trend.v[last] == null) last--;
     const text = t("trendSummary", { min: fmt(Math.min(...vals)), max: fmt(Math.max(...vals)), latest: fmt(trend.v[last]!), time: fmtTime(trend.t[last]!) });
     return clipped.length ? `${text} ${t("clippedMinutes", { n: clipped.length })}` : text;
-  }, [trend, digits, clipped, t]);
+  }, [trend, digits, clipped, t, zone]);
 
   return (
     <figure aria-labelledby={`${id}-label`} className="m-0">

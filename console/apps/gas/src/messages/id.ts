@@ -41,7 +41,6 @@ export const id: Record<keyof typeof en, string> = {
   status: "Status",
   time: "Waktu",
   day: "Hari",
-  utc: "UTC",
   title: "Judul",
   total: "Total",
   quality: "Kualitas",

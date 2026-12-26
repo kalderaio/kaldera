@@ -1,5 +1,5 @@
 import { formatDateTime, formatNumber } from "@openkaldera/i18n";
-import { useT } from "@openkaldera/app-sdk";
+import { useT, zoneTicks } from "@openkaldera/app-sdk";
 import type { Counts, Profile } from "./api";
 import { domeMessages } from "./messages";
 import { ticks } from "./model";
@@ -11,8 +11,7 @@ const compact = (v: number) => formatNumber(v, { notation: "compact", maximumFra
 function timeTicks(from: number, to: number, pw: number) {
   const hours = (to - from) / 3_600_000;
   const step = hours <= 24 ? 4 * 3_600_000 : hours <= 24 * 7 ? 24 * 3_600_000 : 5 * 24 * 3_600_000;
-  const out: number[] = [];
-  for (let v = Math.ceil(from / step) * step; v <= to; v += step) out.push(v);
+  const out = zoneTicks(from, to, step);
   const every = Math.max(1, Math.ceil((out.length * 72) / pw));
   const fmt = (ms: number) => formatDateTime(ms, hours > 24 ? { day: "numeric", month: "short" } : { hour: "2-digit", minute: "2-digit" });
   return out.filter((_, i) => i % every === 0).map((v) => ({ v, label: fmt(v) }));

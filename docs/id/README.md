@@ -1,4 +1,4 @@
-<!-- Translated from ../README.md version 7a955600a63d -->
+<!-- Translated from ../README.md version 19fa8b8eb90e -->
 
 # Dokumentasi pengembang Kaldera
 
@@ -103,6 +103,7 @@ Mulailah dari [Menjalankan platform secara lokal](getting-started/running.md), l
 | [releases.md](operations/releases.md) | Versi, isi sebuah rilis, penandatanganan, pemasangan tanpa internet, pemutakhiran, dan pengembalian. |
 | [secrets.md](operations/secrets.md) | OpenBao dan External Secrets, OpenFGA di kluster, kunci penandatangan token. |
 | [backups.md](operations/backups.md) | Apa yang dicadangkan, di mana, dan apa yang tidak. |
+| [errors.md](operations/errors.md) | Setiap kode galat: mengapa terjadi dan apa yang harus dilakukan. |
 | [monitoring.md](operations/monitoring.md) | Layanan kesehatan, probe, insiden, dan log. |
 | [watchdog.md](operations/watchdog.md) | Program kecil di mesin lain yang memberi tahu orang ketika Kaldera sendiri diam. |
 | [storage-and-scaling.md](operations/storage-and-scaling.md) | Apa yang terus bertambah dan cara menyediakan ruang; apa yang dapat diperbanyak dan apa yang dipilih satu. |

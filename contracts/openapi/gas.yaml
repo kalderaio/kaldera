@@ -52,7 +52,8 @@ info:
 
     Records carry origin: instrument, import, manual or sample (generated development data, never measurements).
     Times are RFC 3339; a time in a body may be at most five minutes ahead. Every resource carries its full name,
-    such as //gas.openkaldera.org/instruments/doas-west. Errors are JSON: {"error": "..."}.
+    such as //gas.openkaldera.org/instruments/doas-west.
+    Errors are JSON: {"error", "code", "request_id"}, and field or details where they help (see Error).
 servers:
   - url: https://platform.kaldera.internal
 security:
@@ -68,12 +69,21 @@ components:
     From: { name: from, in: query, schema: { type: string, format: date-time } }
     To: { name: to, in: query, schema: { type: string, format: date-time }, description: Default now. }
   responses:
-    BadRequest: { description: Invalid body, field or parameter., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    BadRequest: { description: "Invalid body, field or parameter.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Conflict: { description: Refused by a rule., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NoContent: { description: Done. }
   schemas:
-    Error: { type: object, required: [error], properties: { error: { type: string } } }
+    Error:
+      type: object
+      description: Every refusal. docs/operations/errors.md lists the codes, why each happens and what to do.
+      required: [error, code, request_id]
+      properties:
+        error: { type: string, description: "What is wrong, for people." }
+        code: { type: string, description: "The kind of error, always with the same status.", example: invalid_field }
+        request_id: { type: string, description: "The request in the logs; also in X-Request-Id." }
+        field: { type: string, description: "The field or parameter at fault, when it is one." }
+        details: { type: object, additionalProperties: true, description: "Facts for a program, such as existing_id." }
     ResourceName: { type: string }
     Origin: { type: string, enum: [instrument, import, manual, sample] }
     Quality: { type: string, enum: [good, fair, poor] }

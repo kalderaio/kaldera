@@ -13,11 +13,11 @@ func variant(lang, wa string) map[string]any {
 
 func TestTemplateVersionsAndTwoPersonReview(t *testing.T) {
 	fx := newFixture(t)
-	fx.refused(422, "variants must hold at least one language", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{}})
-	fx.refused(422, "each language may appear once", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{variant("id", ""), variant("id", "")}})
-	fx.refused(422, "an email needs both a subject and a body", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{map[string]any{"language": "id", "email_subject": "s", "sms_body": "x"}}})
-	fx.refused(422, "has no message for any channel", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{map[string]any{"language": "en"}}})
-	fx.refused(422, "whatsapp_body is longer than 1024", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{variant("en", strings.Repeat("a", 1025))}})
+	fx.refused(400, "variants must hold at least one language", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{}})
+	fx.refused(400, "each language may appear once", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{variant("id", ""), variant("id", "")}})
+	fx.refused(400, "an email needs both a subject and a body", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{map[string]any{"language": "id", "email_subject": "s", "sms_body": "x"}}})
+	fx.refused(400, "has no message for any channel", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{map[string]any{"language": "en"}}})
+	fx.refused(400, "whatsapp_body is longer than 1024", "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "x", "variants": []any{variant("en", strings.Repeat("a", 1025))}})
 	fx.refused(403, "forbidden", "POST", "/v1/templates", analystTok, map[string]any{"display_name": "x", "variants": []any{variant("id", "")}})
 
 	x := fx.must(201, "POST", "/v1/templates", reviewerTok, map[string]any{"display_name": "Ash", "purpose": "ashfall", "priority": "advisory",
@@ -32,7 +32,7 @@ func TestTemplateVersionsAndTwoPersonReview(t *testing.T) {
 	fx.refused(409, "the template is in review", "PUT", "/v1/templates/"+id, reviewerTok, map[string]any{"display_name": "Ash", "variants": []any{variant("id", "x")}})
 	fx.refused(403, "two-person rule", "POST", "/v1/templates/"+id+"/approve", reviewerTok, nil)
 	fx.refused(403, "forbidden", "POST", "/v1/templates/"+id+"/approve", operatorTok, nil)
-	fx.refused(422, "say why the template is rejected", "POST", "/v1/templates/"+id+"/reject", adminTok, map[string]any{"comment": " "})
+	fx.refused(400, "say why the template is rejected", "POST", "/v1/templates/"+id+"/reject", adminTok, map[string]any{"comment": " "})
 	r := fx.must(200, "POST", "/v1/templates/"+id+"/reject", adminTok, map[string]any{"comment": "Say which villages."})
 	if r["status"] != "rejected" || r["review"].(map[string]any)["by"] != admin {
 		t.Fatalf("rejected: %v", r)
@@ -69,8 +69,8 @@ func TestWhatsAppSubmission(t *testing.T) {
 	fx := newFixture(t)
 	x := fx.must(201, "POST", "/v1/templates", operatorTok, map[string]any{"display_name": "Promo", "variants": []any{variant("id", "Diskon besar di {{area}}"), map[string]any{"language": "en", "sms_body": "x"}}})
 	id := x["id"].(string)
-	fx.refused(422, "this language has no WhatsApp message", "POST", "/v1/templates/"+id+"/whatsapp-submit", operatorTok, map[string]any{"language": "en"})
-	fx.refused(422, "language must be one of", "POST", "/v1/templates/"+id+"/whatsapp-submit", operatorTok, map[string]any{"language": "fr"})
+	fx.refused(400, "this language has no WhatsApp message", "POST", "/v1/templates/"+id+"/whatsapp-submit", operatorTok, map[string]any{"language": "en"})
+	fx.refused(400, "language must be one of", "POST", "/v1/templates/"+id+"/whatsapp-submit", operatorTok, map[string]any{"language": "fr"})
 	fx.refused(404, "template tpl-x not found", "POST", "/v1/templates/tpl-x/whatsapp-submit", operatorTok, map[string]any{"language": "id"})
 	p := fx.must(200, "POST", "/v1/templates/"+id+"/whatsapp-submit", operatorTok, map[string]any{"language": "id"})
 	if objs(p["variants"])[0]["whatsapp_approval"] != "pending" {

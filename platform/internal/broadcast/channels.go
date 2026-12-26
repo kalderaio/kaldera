@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 func (s *Service) channelRoutes(mux *http.ServeMux) {
@@ -45,7 +46,7 @@ func (s *Service) channelRoutes(mux *http.ServeMux) {
 				}
 				v := text(cfgIn[f.key], "config."+f.key, 500)
 				if p := fieldProblem(f.kind, v); p != "" {
-					api.Invalid("config.%s is not a valid %s", f.key, p)
+					api.BadField("config."+f.key, "config.%s is not a valid %s", f.key, p)
 				}
 				if v != "" {
 					if f.kind == "phone" {
@@ -58,7 +59,7 @@ func (s *Service) channelRoutes(mux *http.ServeMux) {
 			rate := intIn(b["rate_per_minute"], "rate_per_minute", 1, 6000, "rate_per_minute must be from 1 to 6000")
 			optIn, _ := b["requires_opt_in"].(bool)
 			if ch.ID == "whatsapp" && b["requires_opt_in"] == false {
-				api.Invalid("WhatsApp always requires an opt-in")
+				api.BadField("requires_opt_in", "WhatsApp always requires an opt-in")
 			}
 			ch.Config, ch.X.Secrets, ch.DailyQuota, ch.RatePerMinute = config, secrets, quota, rate
 			ch.RequiresOptIn = ch.ID == "whatsapp" || optIn
@@ -80,10 +81,10 @@ func (s *Service) channelRoutes(mux *http.ServeMux) {
 		var ch *Channel
 		c.read(func(t tx) { ch = mustChannel(t, c.Path("id")) })
 		if !validAddress(ch.ID, to) {
-			api.Invalid("to is not a valid %s address", ch.ID)
+			api.BadField("to", "to is not a valid %s address", ch.ID)
 		}
 		if ch.Status != "connected" {
-			api.Conflict("the %s channel is not connected", ch.ID)
+			api.Refuse(apierr.BroadcastChannelNotConnected, "the %s channel is not connected", ch.ID)
 		}
 		res := s.testSend(c.Ctx(), ch, to, Message{Subject: "Test message", Body: "Test message from " + senderOf(ch.ID, ch.Config) + "."}, c.Now)
 		c.write(func(t tx) {
@@ -135,7 +136,7 @@ func settingsInput(b map[string]any) *Settings {
 	clock := func(v any, f string) string {
 		s, _ := v.(string)
 		if !hhmmRe.MatchString(s) {
-			api.Invalid("%s must be HH:MM", f)
+			api.BadField(f, "%s must be HH:MM", f)
 		}
 		return s
 	}
@@ -151,7 +152,7 @@ func settingsInput(b map[string]any) *Settings {
 	}
 	stop := words(b["stop_keywords"], "stop_keywords")
 	if len(stop) == 0 {
-		api.Invalid("stop_keywords needs at least one word: people must always be able to opt out")
+		api.BadField("stop_keywords", "stop_keywords needs at least one word: people must always be able to opt out")
 	}
 	enabled, _ := q["enabled"].(bool)
 	out := &Settings{

@@ -3,6 +3,7 @@
  * it; the console's top bar changes it, and adds it to the address when a page opens without one.
  */
 import { createElement, Fragment, useEffect, type ReactNode } from "react";
+import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { apiFetch } from "@openkaldera/sdk";
@@ -32,6 +33,23 @@ export function useVolcanoList(enabled = true): { volcanoes: VolcanoRef[] | unde
   });
   return { volcanoes: q.data, pending: q.isPending };
 }
+
+const zonesSchema = z.object({ volcanoes: z.array(z.object({ id: z.string(), timezone: z.string().nullish() })).nullish() });
+
+/** Each volcano's time zone, by its id. */
+export function useVolcanoZones(enabled = true): ReadonlyMap<string, string> | undefined {
+  const q = useQuery({
+    queryKey: ["volcano-zones"],
+    queryFn: () => apiFetch("/api/events/v1/volcanoes", zonesSchema),
+    staleTime: 600_000,
+    retry: false,
+    enabled,
+    select: zonesById,
+  });
+  return q.data;
+}
+
+const zonesById = (d: z.infer<typeof zonesSchema>) => new Map((d.volcanoes ?? []).flatMap((v) => (v.timezone ? [[v.id, v.timezone] as const] : [])));
 
 const volcanoRefs = (d: NetworkDocument): VolcanoRef[] =>
   d.volcanoes.map((v) => ({ id: v.id, name: v.display_name || v.id })).sort((a, b) => a.name.localeCompare(b.name));

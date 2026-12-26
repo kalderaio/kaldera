@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { formatDateTime, snapshotCanvases, useAssistantContext, useAssistantSnapshot, useLocale, useT } from "@openkaldera/app-sdk";
+import { formatDateTime, setZoneChoice, snapshotCanvases, useAssistantContext, useAssistantSnapshot, useDisplayZone, useLocale, useT, useZoneChoice } from "@openkaldera/app-sdk";
 import { useChosenVolcano, useRecordVolcano, VolcanoMissing } from "@openkaldera/registry";
 import { ApiError, useStreams } from "@openkaldera/sdk";
 import { EmptyState, ErrorState, Loading } from "@openkaldera/ui";
@@ -43,7 +43,7 @@ import { useSeismogram } from "./useSeismogram";
 import { useViewportFit } from "./useViewportFit";
 import { usePageKey } from "./usePageKey";
 import { useRotation } from "./useRotation";
-import { resolveZone, zoneOptions } from "./zone";
+import { zoneOptions } from "./zone";
 import { linkedTypeFor, parsePickerLink } from "./deepLink";
 
 export function PickerPage() {
@@ -62,9 +62,10 @@ export function PickerPage() {
   const client = waveClient();
 
   const { settings, setSettings, settingsRef } = usePickerSettings();
+  const zoneChoice = useZoneChoice();
   const zones = zoneOptions(volcano?.timezone ?? null);
-  const zone = resolveZone(settings.zone, volcano?.timezone ?? null);
-  const tz = zone.zone;
+  const zone = zones.find((z) => z.choice === zoneChoice)!;
+  const tz = useDisplayZone(volcano?.timezone);
   const { channels, heliChannel, seisSids, tracks } = useChannels(streams.data, settings, volcano, setSettings);
 
   const [heli, setHeli] = useState<Helicorder | null>(null);
@@ -382,7 +383,7 @@ export function PickerPage() {
       <StatusBar hint={sg.mode === "pick" ? t("pickHint") : selection ? t("panHint") : t("selectHint")} cursorRef={cursorRef}>
         <CatalogueSwitcher current={current} placement="above" />
         <AlertsIndicator volcano={volcano?.id ?? null} href="alerts" />
-        <ZoneSwitcher current={zone} options={zones} onChange={(c) => setSettings({ zone: c })} />
+        <ZoneSwitcher current={zone} options={zones} onChange={setZoneChoice} />
       </StatusBar>
 
       <ChannelDrawer open={channelsOpen} onClose={() => setChannelsOpen(false)} channels={channels} selected={seisSids} onChange={(sids) => setSettings({ seisSids: sids })} />

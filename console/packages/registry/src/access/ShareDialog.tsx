@@ -1,10 +1,10 @@
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { clsx } from "clsx";
-import { formatDateTime, useLocale } from "@openkaldera/i18n";
+import { dayEnd, formatDateTime, inputZone, useDisplayZone, useLocale } from "@openkaldera/i18n";
 import { useChangeBindings, useIamGroups, useIamUsers, usePlatformPermissions, type Grant } from "@openkaldera/sdk";
 import { Button, Dialog, Field, Input, Select } from "@openkaldera/ui";
 import { useAccessLabels } from "./labels";
-import { directBindings, draftPrincipal, shareableRoles, untilInstant, validateShare, type ShareDraft, type ShareErrors } from "./model";
+import { directBindings, draftPrincipal, shareableRoles, validateShare, type ShareDraft, type ShareErrors } from "./model";
 import { PrincipalMark } from "./PrincipalMark";
 
 const ERROR_KEYS = {
@@ -20,6 +20,7 @@ const ERROR_KEYS = {
 export function ShareDialog({ open, onClose, resource, label, grants }: { open: boolean; onClose: () => void; resource: string; label: string; grants: readonly Grant[] }) {
   const l = useAccessLabels();
   const locale = useLocale();
+  const zone = useDisplayZone();
   const roles = shareableRoles(resource);
   const platform = usePlatformPermissions(["iam.users.list", "iam.groups.list"]);
   const users = useIamUsers(open && platform.can("iam.users.list"));
@@ -43,7 +44,7 @@ export function ShareDialog({ open, onClose, resource, label, grants }: { open: 
     if (Object.keys(found).length > 0) return;
     const principal = draftPrincipal(draft);
     change.mutate(
-      { grant: [{ resource, role: draft.role, principal, valid_until: untilInstant(draft.until) }] },
+      { grant: [{ resource, role: draft.role, principal, valid_until: dayEnd(draft.until) }] },
       {
         onSuccess: () => {
           setStatus(l.t("shareGranted", { principal: l.principal(principal, groupNames), role: l.role(draft.role) }));
@@ -127,7 +128,7 @@ export function ShareDialog({ open, onClose, resource, label, grants }: { open: 
             <Field label={l.t("shareRole")} hint={l.roleHint(draft.role) || undefined} error={err("role")}>
               <Select value={draft.role} invalid={!!errors.role} onChange={(e) => setDraft((d) => ({ ...d, role: e.target.value }))} options={roles.map((r) => ({ value: r, label: l.role(r) }))} />
             </Field>
-            <Field label={l.t("shareUntil")} hint={l.t("shareUntilHint")} error={err("until")}>
+            <Field label={inputZone(zone).label(l.t("shareUntil"))} hint={l.t("shareUntilHint")} error={err("until")}>
               <Input type="date" value={draft.until} invalid={!!errors.until} onChange={(e) => setDraft((d) => ({ ...d, until: e.target.value }))} />
             </Field>
           </div>

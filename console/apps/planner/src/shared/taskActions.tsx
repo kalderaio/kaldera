@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate, useSearchParams, type LinkProps } from "react-router";
 import { useCurrentApp, useNotify } from "@openkaldera/app-sdk";
-import { useLargeScreen } from "@openkaldera/ui";
+import { errorSummary, useLargeScreen } from "@openkaldera/ui";
 import { usePatchTask } from "../api/client";
 import type { Task } from "../api/schemas";
 import type { TaskStatus } from "../model/domain";
@@ -59,7 +59,7 @@ export function TaskActionsProvider({ children }: { children: ReactNode }) {
         { id: task.id, patch: blocked_reason === undefined ? { status } : { status, blocked_reason } },
         {
           onSuccess: () => notify({ type: "success", header: t("movedTo", { title: task.title, status: t(`status_${status}`) }) }),
-          onError: (e) => notify({ type: "error", header: t("moveFailed", { title: task.title }), content: e.message }),
+          onError: (e) => notify({ type: "error", header: t("moveFailed", { title: task.title }), content: errorSummary(e) }),
         },
       ),
     [mutate, notify, t],

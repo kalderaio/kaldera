@@ -13,6 +13,7 @@ import (
 	_ "time/tzdata"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -476,7 +477,7 @@ func (s *Service) drillRoutes(mux *http.ServeMux) {
 		var out drillOut
 		c.write(func(t tx) {
 			if why := drillBlocked(t); why != "" {
-				api.Conflict("%s", why)
+				api.Refuse(apierr.AlarmsDrillBlocked, "%s", why)
 			}
 			out = drillView(newViews(t, c.Now), s.startDrill(t, source, severity, limit, c.Actor, c.Actor, c.Now))
 		})
@@ -491,7 +492,7 @@ func (s *Service) drillRoutes(mux *http.ServeMux) {
 				api.NotFound("drill", a.ID)
 			}
 			if a.Drill.Result != drillRunning {
-				api.Conflict("the drill has already ended")
+				api.Refuse(apierr.AlarmsDrillEnded, "the drill has already ended")
 			}
 			s.endDrill(t, &a, drillStopped, "", c.Now)
 			t.Put(kAlarms, a.ID, &a)
@@ -507,10 +508,10 @@ func (s *Service) drillRoutes(mux *http.ServeMux) {
 		d.EveryWeeks, d.Weekday = int(*b.Number("every_weeks", 1, 13, true)), int(*b.Number("weekday", 0, 6, true))
 		d.Time, d.Timezone = *b.Text("time", 5, true), *b.Text("timezone", 64, true)
 		if _, err := time.Parse("15:04", d.Time); err != nil || len(d.Time) != 5 {
-			api.Bad("time must be HH:MM")
+			api.BadField("time", "time must be HH:MM")
 		}
 		if _, err := time.LoadLocation(d.Timezone); err != nil || d.Timezone == "Local" {
-			api.Bad("timezone must be an IANA name, such as Asia/Jakarta")
+			api.BadField("timezone", "timezone must be an IANA name, such as Asia/Jakarta")
 		}
 		if d.Enabled {
 			d.NextAt = ptr(d.first(c.Now))

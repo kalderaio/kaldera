@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
 import { format } from "@openkaldera/i18n";
+import { errorHelp, errorMessage, errorReference } from "../errorHelp";
 import { uiMessages } from "../messages";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -46,8 +47,10 @@ export function EmptyState({
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const message = error instanceof Error ? error.message : format(uiMessages, "somethingWrong");
   const status = typeof error === "object" && error !== null && "status" in error ? (error as { status: number }).status : 0;
-  const hint =
-    status === 401 || status === 403
+  const help = errorHelp(error);
+  const hint = help
+    ? `${help.cause} ${help.fix}`
+    : status === 401 || status === 403
       ? format(uiMessages, "authHint")
       : status === 0
         ? format(uiMessages, "serviceHint")
@@ -58,12 +61,26 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       <div className="min-w-48 flex-1">
         <div className="break-words font-medium text-bad">{message}</div>
         {hint && <div className="mt-1 text-fg-muted">{hint}</div>}
+        {help && <div className="mt-1 break-all text-xs text-fg-muted">{errorReference(help)}</div>}
       </div>
       {onRetry && (
         <Button size="sm" onClick={onRetry}>
           {format(uiMessages, "retry")}
         </Button>
       )}
+    </div>
+  );
+}
+
+/** An error beside the form or button that caused it: what is wrong, what to do, and what to quote when asking for help. */
+export function ErrorNote({ error, className }: { error: unknown; className?: string }) {
+  if (!error) return null;
+  const help = errorHelp(error);
+  return (
+    <div role="alert" className={clsx("rounded-md bg-bad-soft px-3 py-2 text-sm", className)}>
+      <p className="break-words text-bad">{errorMessage(error)}</p>
+      {help && <p className="mt-1 text-fg">{help.fix}</p>}
+      {help && <p className="mt-1 break-all text-xs text-fg-muted">{errorReference(help)}</p>}
     </div>
   );
 }

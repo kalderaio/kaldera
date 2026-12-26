@@ -62,7 +62,7 @@ func TestSubmitReturnApprove(t *testing.T) {
 	fx.must(200, "POST", "/v1/notices/"+id+"/submit", reviewerTok, nil)
 	fx.refused(403, "cannot approve", "POST", "/v1/notices/"+id+"/approve", reviewerTok, nil)
 	fx.refused(403, "cannot review", "POST", "/v1/notices/"+id+"/return", reviewerTok, map[string]any{"comment": "x"})
-	fx.refused(422, "say what to change", "POST", "/v1/notices/"+id+"/return", otherTok, nil)
+	fx.refused(400, "say what to change", "POST", "/v1/notices/"+id+"/return", otherTok, nil)
 
 	n := fx.must(200, "POST", "/v1/notices/"+id+"/return", otherTok, map[string]any{"comment": "Add the plume height."})
 	if n["status"] != "draft" || n["number"] != nil || n["text"] != nil || n["return_comment"] != "Add the plume height." {
@@ -313,25 +313,25 @@ func TestNumberingAndState(t *testing.T) {
 	if len(list.Notices) != 1 || list.Notices[0]["status_indicator"] != "EXER" {
 		t.Fatalf("search: %d", len(list.Notices))
 	}
-	fx.refused(422, "status is not valid", "GET", "/v1/notices?status=bogus", viewerTok, nil)
+	fx.refused(400, "status is not valid", "GET", "/v1/notices?status=bogus", viewerTok, nil)
 }
 
 func TestValidation(t *testing.T) {
 	fx := newFixture(t)
 	fx.settings(func(s map[string]any) { s["two_person_rule"] = false })
-	fx.refused(422, "volcano is required", "POST", "/v1/notices", analystTok, map[string]any{})
-	fx.refused(422, "current_code must be one of", "POST", "/v1/notices", analystTok, noticeBody(func(b map[string]any) { b["current_code"] = "purple" }))
-	fx.refused(422, "lat must be a number or null", "POST", "/v1/notices", analystTok, noticeBody(func(b map[string]any) { b["lat"] = "south" }))
+	fx.refused(400, "volcano is required", "POST", "/v1/notices", analystTok, map[string]any{})
+	fx.refused(400, "current_code must be one of", "POST", "/v1/notices", analystTok, noticeBody(func(b map[string]any) { b["current_code"] = "purple" }))
+	fx.refused(400, "lat must be a number or null", "POST", "/v1/notices", analystTok, noticeBody(func(b map[string]any) { b["lat"] = "south" }))
 	fx.refused(400, "JSON object", "POST", "/v1/notices", analystTok, "[1]")
 	id := fx.draft(reviewerTok, func(b map[string]any) {
 		b["cloud_kind"], b["cloud_height_m"], b["height_source"], b["movement"] = "height", 5000.0, "GND", "W"
 	})
-	fx.refused(422, "cloud_kind (cloudNeedsEruption)", "POST", "/v1/notices/"+id+"/send", reviewerTok, nil)
+	fx.refused(409, "cloud_kind (cloudNeedsEruption)", "POST", "/v1/notices/"+id+"/send", reviewerTok, nil)
 	fx.must(200, "PUT", "/v1/notices/"+id, reviewerTok, map[string]any{"cloud_kind": "none", "movement": "no_cloud", "height_source": ""})
-	fx.refused(422, "no active recipients", "POST", "/v1/notices/"+id+"/send", reviewerTok, nil)
+	fx.refused(409, "no active recipients", "POST", "/v1/notices/"+id+"/send", reviewerTok, nil)
 	fx.must(204, "DELETE", "/v1/notices/"+id, reviewerTok, nil)
 	fx.must(404, "GET", "/v1/notices/"+id, viewerTok, nil)
-	fx.refused(422, "observation obs-nope does not exist", "POST", "/v1/notices", analystTok, noticeBody(func(b map[string]any) { b["observation_ids"] = []any{"obs-nope"} }))
+	fx.refused(400, "observation obs-nope does not exist", "POST", "/v1/notices", analystTok, noticeBody(func(b map[string]any) { b["observation_ids"] = []any{"obs-nope"} }))
 }
 
 func TestObservations(t *testing.T) {
@@ -344,9 +344,9 @@ func TestObservations(t *testing.T) {
 	if o["name"] != "//aviation.openkaldera.org/observations/"+oid || o["created_by"] != analyst {
 		t.Fatalf("observation: %v", o)
 	}
-	fx.refused(422, "observed_at is in the future", "POST", "/v1/observations", analystTok, map[string]any{"volcano": "testvolcano", "observed_at": "2026-12-06T08:00:00Z"})
-	fx.refused(422, "height_m must be between", "POST", "/v1/observations", analystTok, map[string]any{"volcano": "testvolcano", "observed_at": "2026-12-05T08:00:00Z", "height_m": 50000.0})
-	fx.refused(422, "direction must be one of", "POST", "/v1/observations", analystTok, map[string]any{"volcano": "testvolcano", "observed_at": "2026-12-05T08:00:00Z", "direction": "UP"})
+	fx.refused(400, "observed_at is in the future", "POST", "/v1/observations", analystTok, map[string]any{"volcano": "testvolcano", "observed_at": "2026-12-06T08:00:00Z"})
+	fx.refused(400, "height_m must be between", "POST", "/v1/observations", analystTok, map[string]any{"volcano": "testvolcano", "observed_at": "2026-12-05T08:00:00Z", "height_m": 50000.0})
+	fx.refused(400, "direction must be one of", "POST", "/v1/observations", analystTok, map[string]any{"volcano": "testvolcano", "observed_at": "2026-12-05T08:00:00Z", "direction": "UP"})
 	body["notes"] = "Updated"
 	if fx.must(200, "PUT", "/v1/observations/"+oid, analystTok, body)["notes"] != "Updated" {
 		t.Fatal("update")
@@ -376,8 +376,8 @@ func TestRecipientsAndSettings(t *testing.T) {
 	}
 	fx.ready(true)
 	fx.refused(409, "already a recipient", "POST", "/v1/recipients", adminTok, map[string]any{"display_name": "Dup", "kind": "vaac", "channel": "email", "address": "VAAC@vaac.example.org"})
-	fx.refused(422, "8 letters", "POST", "/v1/recipients", adminTok, map[string]any{"display_name": "Bad", "kind": "acc", "channel": "aftn", "address": "ZZZZ"})
-	fx.refused(422, "kind must be one of", "POST", "/v1/recipients", adminTok, map[string]any{"display_name": "Bad", "kind": "pilot", "channel": "email", "address": "a@b.example"})
+	fx.refused(400, "8 letters", "POST", "/v1/recipients", adminTok, map[string]any{"display_name": "Bad", "kind": "acc", "channel": "aftn", "address": "ZZZZ"})
+	fx.refused(400, "kind must be one of", "POST", "/v1/recipients", adminTok, map[string]any{"display_name": "Bad", "kind": "pilot", "channel": "email", "address": "a@b.example"})
 	var list struct{ Recipients []map[string]any }
 	fx.do("GET", "/v1/recipients", analystTok, nil, &list)
 	if len(list.Recipients) != 2 {
@@ -396,7 +396,7 @@ func TestRecipientsAndSettings(t *testing.T) {
 		s := map[string]any{"svo": "X", "contacts": "Y", "cloud_unit": "M", "elev_unit": "M", "broadcast_priority": "warning",
 			"reissue": map[string]any{"yellow_days": 14}, "aftn": map[string]any{"enabled": false}}
 		change(s)
-		fx.refused(422, msg, "PUT", "/v1/settings", adminTok, s)
+		fx.refused(400, msg, "PUT", "/v1/settings", adminTok, s)
 	}
 	bad(func(s map[string]any) { s["svo"] = "" }, "svo is required")
 	bad(func(s map[string]any) { s["reissue"] = map[string]any{"yellow_days": 0} }, "reissue.yellow_days must be a whole number")

@@ -1,3 +1,4 @@
+import { displayZone, zoneLabel } from "@openkaldera/app-sdk";
 /**
  * How has each station moved? North, east and up on one time axis for up to four stations, with the fitted
  * trajectory, outliers and every event; the velocity over the window beside it. All processing (reference frame,
@@ -173,7 +174,7 @@ function Quality({ sol }: { sol: Solutions }) {
       </dl>
       {rapid > 0 && <p className="mt-2 text-fg-muted">{t("rapidDays", { count: rapid })}</p>}
       {p.simulated && <p className="mt-2 font-medium text-warn">{t("simulatedNote")}</p>}
-      <p className="mt-2 text-fg-muted">{t("provenance", { engine: p.engine, version: p.engine_version, hours: p.session_hours, frame: p.reference_frame, orbits: p.products.orbits, at: dayTime(p.processed_at) })}</p>
+      <p className="mt-2 text-fg-muted">{t("provenance", { engine: p.engine, version: p.engine_version, hours: p.session_hours, frame: p.reference_frame, orbits: p.products.orbits, at: dayTime(p.processed_at), zone: zoneLabel(displayZone(), Date.parse(p.processed_at)) })}</p>
     </div>
   );
 }

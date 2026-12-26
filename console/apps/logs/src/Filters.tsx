@@ -1,11 +1,11 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type RefObject } from "react";
 import { clsx } from "clsx";
 import { CalendarRange, ChevronDown, Search, X } from "lucide-react";
-import { formatNumber } from "@openkaldera/app-sdk";
+import { formatNumber, inputZone, useDisplayZone } from "@openkaldera/app-sdk";
 import { LOG_LEVELS, useDebounced, type LogLevel } from "@openkaldera/sdk";
 import { Button, Checkbox, Input } from "@openkaldera/ui";
 import { SeriesGlyph } from "./glyphs";
-import { fromLocalInput, levelOn, PRESETS, rangeProblem, resolveRange, toggleLevel, toLocalInput, type LevelCounts, type Range } from "./model";
+import { levelOn, PRESETS, rangeProblem, resolveRange, toggleLevel, type LevelCounts, type Range } from "./model";
 import { levelLabel, rangePhrase, useLogsT } from "./text";
 
 const seg = (on: boolean) =>
@@ -85,15 +85,16 @@ export function RangePicker({ range, onChange }: { range: Range; onChange: (r: R
 
 function CustomRange({ range, onApply }: { range: Range; onApply: (r: Range) => void }) {
   const t = useLogsT();
+  const zone = inputZone(useDisplayZone());
   const initial = () => {
     const r = resolveRange(range, Date.now());
-    return { start: toLocalInput(r.start), end: range.kind === "custom" && range.end === null ? "" : toLocalInput(r.end) };
+    return { start: zone.show(r.start), end: range.kind === "custom" && range.end === null ? "" : zone.show(r.end) };
   };
   const [v, setV] = useState(initial);
   const key = JSON.stringify(range);
-  useEffect(() => setV(initial()), [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const start = fromLocalInput(v.start);
-  const end = v.end ? fromLocalInput(v.end) : Date.now();
+  useEffect(() => setV(initial()), [key, zone.zone]); // eslint-disable-line react-hooks/exhaustive-deps
+  const start = zone.read(v.start);
+  const end = v.end ? zone.read(v.end) : Date.now();
   const problem = Number.isNaN(start) ? "reversed" : rangeProblem(start, end);
   return (
     <form
@@ -105,12 +106,12 @@ function CustomRange({ range, onApply }: { range: Range; onApply: (r: Range) => 
       }}
     >
       <label className="flex flex-col gap-1 text-xs font-medium text-fg max-sm:w-full">
-        {t("customStart")}
+        {zone.label(t("customStart"))}
         <Input type="datetime-local" value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} className="w-auto max-sm:w-full" invalid={!!problem} />
       </label>
       <label className="flex flex-col gap-1 text-xs font-medium text-fg max-sm:w-full">
         <span>
-          {t("customEnd")} <span className="font-normal text-fg-muted">({t("customEndHint")})</span>
+          {zone.label(t("customEnd"))} <span className="font-normal text-fg-muted">({t("customEndHint")})</span>
         </span>
         <Input type="datetime-local" value={v.end} onChange={(e) => setV({ ...v, end: e.target.value })} className="w-auto max-sm:w-full" invalid={!!problem} />
       </label>

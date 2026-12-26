@@ -217,13 +217,3 @@ export function bucketRange(c: Pick<ChartData, "buckets">, from: number, to: num
   if (!a || !b) return null;
   return { kind: "custom", start: new Date(a.start).toISOString(), end: new Date(b.end).toISOString() };
 }
-
-export function toLocalInput(ms: number): string {
-  const d = new Date(ms);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-export function fromLocalInput(v: string): number {
-  return v ? new Date(v).getTime() : Number.NaN;
-}

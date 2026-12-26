@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
@@ -247,7 +248,7 @@ func unread(t tx, person string, st *InboxState, alarms bool, now time.Time) int
 // person is the caller's email. Only people have an inbox.
 func (c *call) person() string {
 	if !strings.HasPrefix(c.Token.Principal, "user:") {
-		api.Fail(http.StatusForbidden, "only a person has an inbox")
+		api.Refuse(apierr.AlarmsNotAPerson, "only a person has an inbox")
 	}
 	return c.Actor
 }
@@ -256,7 +257,7 @@ func (c *call) person() string {
 func (c *call) may(permission string) bool {
 	ok, err := c.s.Authz.CheckToken(c.Ctx(), c.Token, permission, api.Platform)
 	if errors.Is(err, authz.ErrUnavailable) {
-		api.Fail(http.StatusServiceUnavailable, "authorization unavailable")
+		api.Refuse(apierr.AuthorizationUnavailable, "authorization unavailable")
 	}
 	if err != nil {
 		slog.Error("alarms: bad check", "permission", permission, "err", err)
@@ -270,16 +271,16 @@ func (s *Service) inboxRoutes(mux *http.ServeMux) {
 		kind, source, q := c.Query("kind"), c.Query("source"), strings.ToLower(c.Query("q"))
 		onlyUnread, mine := c.Query("unread") == "true", c.Query("mine") == "true"
 		if kind != "" && kind != "alarm" && kind != "message" {
-			api.Bad("kind must be alarm or message")
+			api.BadField("kind", "kind must be alarm or message")
 		}
 		if len(q) > 200 {
-			api.Bad("q must be at most 200 characters")
+			api.BadField("q", "q must be at most 200 characters")
 		}
 		limit := 50
 		if v := c.Query("limit"); v != "" {
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1 || n > 100 {
-				api.Bad("limit must be between 1 and 100")
+				api.BadField("limit", "limit must be between 1 and 100")
 			}
 			limit = n
 		}
@@ -310,10 +311,10 @@ func (s *Service) inboxRoutes(mux *http.ServeMux) {
 		b := c.Object(false)
 		read, all, ids := b.Bool("read", true), b.Bool("all", false), b.IDs("ids", 500)
 		if all && !read {
-			api.Bad("all only marks as read")
+			api.BadField("all", "all only marks as read")
 		}
 		if !all && len(ids) == 0 {
-			api.Bad("ids or all is required")
+			api.Missing("ids", "ids or all is required")
 		}
 		upTo := c.Now
 		if v := c.PastTime(b, "before", false); v != nil && v.Before(upTo) {
@@ -341,17 +342,17 @@ func (s *Service) inboxRoutes(mux *http.ServeMux) {
 		m := Message{ID: *b.Text("id", 66, true), Owner: c.person(), Type: *b.OneOf("type", messageTypes, true), Title: *b.Text("title", 300, true),
 			Detail: deref(b.Text("detail", 2000, false)), App: deref(b.Text("app", 63, false)), Href: deref(b.Text("href", 500, false)), At: c.Now}
 		if !messageID.MatchString(m.ID) {
-			api.Bad("id must be m- and 8 to 64 lower-case letters, digits or dashes")
+			api.BadField("id", "id must be m- and 8 to 64 lower-case letters, digits or dashes")
 		}
 		// Only a console path: "//host" and "/\host" are addresses of other sites to a browser.
 		if m.Href != "" && (!strings.HasPrefix(m.Href, "/") || strings.HasPrefix(m.Href, "//") || strings.Contains(m.Href, `\`)) {
-			api.Bad("href must be a console path")
+			api.BadField("href", "href must be a console path")
 		}
 		c.write(func(t tx) {
 			var cur Message
 			if t.Get(kMessages, m.ID, &cur) {
 				if cur.Owner != m.Owner {
-					api.Conflict("the id is taken")
+					api.Refuse(apierr.AlreadyExists, "the id is taken")
 				}
 				m = cur // Sent twice: the first one stands.
 				return

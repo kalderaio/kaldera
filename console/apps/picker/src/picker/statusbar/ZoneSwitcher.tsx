@@ -2,10 +2,9 @@
 import { useRef, useState } from "react";
 import clsx from "clsx";
 import { Check, Clock } from "lucide-react";
-import { useT } from "@openkaldera/app-sdk";
+import { useT, type ZoneChoice } from "@openkaldera/app-sdk";
 import { pickerMessages } from "../../messages";
 import { Popover } from "../../shared/Popover";
-import type { ZoneChoice } from "../../shared/util";
 import type { ZoneOption } from "../zone";
 
 export function ZoneSwitcher({ current, options, onChange }: { current: ZoneOption; options: ZoneOption[]; onChange: (c: ZoneChoice) => void }) {

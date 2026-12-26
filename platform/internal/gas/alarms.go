@@ -286,7 +286,7 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/overview", pRead, func(c *call) {
 		v := c.Query("volcano")
 		if v == "" {
-			api.Bad("volcano is required")
+			api.Required("volcano")
 		}
 		var o Overview
 		c.read(func(t tx) { o = overview(t, v, c.Now) })

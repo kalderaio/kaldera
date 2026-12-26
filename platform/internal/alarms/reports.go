@@ -89,7 +89,7 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 		if v := c.Query("days"); v != "" {
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1 || n > 30 {
-				api.Bad("days must be from 1 to 30")
+				api.BadField("days", "days must be from 1 to 30")
 			}
 			days = n
 		}

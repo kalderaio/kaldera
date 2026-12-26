@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { zoneName } from "@openkaldera/app-sdk";
 import { ApiError, type ActivityAlert } from "@openkaldera/sdk";
 import { Button, Dialog, FormField, Input, Textarea } from "@openkaldera/ui";
 import { useChangeRecord, type Eruption, type RecordChange } from "./api";
@@ -12,8 +13,10 @@ const BODY = { declare: "declareBody", end: "endBody", correct: "correctBody", w
 const SUBMIT = { declare: "declare", end: "end", correct: "save", withdraw: "withdrawTitle" } as const;
 
 /** Declares, ends, corrects or takes back an eruption. Mount it anew for each opening, so it starts from the record as it is. */
-export function RecordDialog({ state, volcano, name, tz, onClose }: { state: DialogState; volcano: string; name: string; tz: string; onClose: () => void }) {
+export function RecordDialog({ state, volcano, name, tz: shown, onClose }: { state: DialogState; volcano: string; name: string; tz: string; onClose: () => void }) {
   const t = useET();
+  // As it was when the dialog opened: a later change would shift what was typed.
+  const [tz] = useState(shown);
   const change = useChangeRecord(volcano);
   const { mode } = state;
   const old = state.mode === "declare" ? null : state.eruption;
@@ -67,12 +70,12 @@ export function RecordDialog({ state, volcano, name, tz, onClose }: { state: Dia
         ) : (
           <>
             {mode !== "end" && (
-              <FormField label={t("beganAt")} constraintText={t("zoneHint", { zone: tz })} errorText={tried ? beganError : null}>
+              <FormField label={t("beganAt")} constraintText={t("zoneHint", { zone: zoneName(tz) })} errorText={tried ? beganError : null}>
                 <Input type="datetime-local" value={began} onChange={(e) => setBegan(e.target.value)} />
               </FormField>
             )}
             {mode !== "declare" && (
-              <FormField label={t("endedAt")} constraintText={mode === "correct" ? t("endedHint") : t("zoneHint", { zone: tz })} errorText={tried ? endedError : null}>
+              <FormField label={t("endedAt")} constraintText={mode === "correct" ? `${t("endedHint")} ${t("zoneHint", { zone: zoneName(tz) })}` : t("zoneHint", { zone: zoneName(tz) })} errorText={tried ? endedError : null}>
                 <Input type="datetime-local" value={ended} onChange={(e) => setEnded(e.target.value)} />
               </FormField>
             )}

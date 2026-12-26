@@ -3452,7 +3452,7 @@
             {
               "properties": {
                 "observation_ids": {
-                  "description": "Observations the notice cites; each must exist (422).",
+                  "description": "Observations the notice cites; each must exist (400).",
                   "items": {
                     "type": "string"
                   },
@@ -3712,7 +3712,7 @@
             {
               "properties": {
                 "observation_ids": {
-                  "description": "Observations the notice cites; each must exist (422).",
+                  "description": "Observations the notice cites; each must exist (400).",
                   "items": {
                     "type": "string"
                   },

@@ -4,9 +4,9 @@ import {
   format,
   formatBytes as i18nBytes,
   formatDateTime as i18nDateTime,
+  formatInZone,
   formatNumber as i18nNumber,
   formatRelative as i18nRelative,
-  intlTag,
 } from "@openkaldera/i18n";
 
 import { uiMessages as m } from "./messages";
@@ -35,14 +35,14 @@ export function formatNumber(n: number, opts?: Intl.NumberFormatOptions): string
   return i18nNumber(n, opts);
 }
 
-/** Clock time in UTC, for chart axes and live views. */
+/** Clock time in the display zone, for chart axes and live views. */
 export function formatTime(d: Date): string {
-  return new Intl.DateTimeFormat(intlTag(), { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC", hourCycle: "h23" }).format(d);
+  return i18nDateTime(d, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 }
 
-/** Date and time in UTC with the zone shown, so an operator never has to guess the zone of a timestamp. */
+/** Date and time in the display zone, naming it, so an operator never has to guess the zone of a timestamp. */
 export function formatDateTime(iso: string): string {
   const d = parseTime(iso);
   if (!d) return "—";
-  return i18nDateTime(d, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC", timeZoneName: "short", hourCycle: "h23" });
+  return formatInZone(d, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 }

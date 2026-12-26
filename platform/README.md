@@ -10,6 +10,7 @@ The Go services that run in the office Kubernetes cluster. Every service, its po
 | `internal/<service>/` | Each service's domain code and store, named like its command (`events`, `registry`, `fleet`, `gas`, ...). |
 | `internal/server/` | What every service shares: timeouts, `/healthz` and `/readyz`, panic recovery, request IDs, logging. |
 | `internal/api/` | What every operation does around its rules: the caller, the permission, a bounded body, JSON answers, refusals, audit lines. A new service's `service.go` starts from it; see `internal/obslog/service.go`. |
+| `internal/apierr/` | The one shape of a refused request, and its codes, generated from `contracts/errors.yaml`. |
 | `internal/docstore/` | Records kept as whole documents in serialised transactions, in PostgreSQL or in memory. A service declares its collections (`store.go`) and its migrations (`postgres.go`). |
 | `internal/auth/`, `internal/authz/`, `internal/signedtoken/`, `internal/dataaccess/` | Who the caller is (tokens, device certificates), what they may do (OpenFGA), and which streams they may read or write. |
 | `internal/archive/`, `internal/waveform/`, `internal/segments/`, `internal/objectstore/` | The miniSEED 3 archive, record validation and watermarks, segment files, the S3 client. |

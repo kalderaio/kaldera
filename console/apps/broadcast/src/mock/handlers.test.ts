@@ -40,7 +40,7 @@ beforeEach(() => {
 describe("contacts", () => {
   it("validates and normalises addresses", async () => {
     const bad = await call("POST", "/contacts", { display_name: "X", phones: [{ label: "mobile", number: "abc" }] });
-    expect(bad.status).toBe(422);
+    expect(bad.status).toBe(400);
     const ok = await call("POST", "/contacts", { display_name: "Tes", phones: [{ label: "mobile", number: "0812-0000-7777" }], whatsapp: "0812 0000 7777", consent: { whatsapp: { status: "opted_in", source: "verbal" } } });
     expect(ok.status).toBe(201);
     expect(ok.body.phones[0].number).toBe("+6281200007777");
@@ -78,7 +78,7 @@ describe("contacts", () => {
   it("bulk-labels and bulk-deletes", async () => {
     const r = await call("POST", "/contacts/batch-update", { ids: ["c-1001", "c-1002"], add_groups: ["g-media"], remove_groups: [] });
     expect(r.body.updated).toBe(2);
-    expect((await call("POST", "/contacts/batch-update", { ids: ["c-1001"], add_groups: ["g-krb3"], remove_groups: [] })).status).toBe(422);
+    expect((await call("POST", "/contacts/batch-update", { ids: ["c-1001"], add_groups: ["g-krb3"], remove_groups: [] })).status).toBe(400);
     const d = await call("POST", "/contacts/batch-delete", { ids: ["c-1001", "c-1002"] });
     expect(d.body.deleted).toBe(2);
   });
@@ -89,7 +89,7 @@ describe("segments", () => {
     const g = await call("GET", "/groups/g-english");
     expect(g.body.member_count).toBe(2);
     const empty = await call("POST", "/groups", { display_name: "Nothing", kind: "dynamic", rules: {} });
-    expect(empty.status).toBe(422);
+    expect(empty.status).toBe(400);
   });
 });
 
@@ -115,7 +115,7 @@ describe("broadcasts", () => {
   it("refuses to send with a missing variable or no content", async () => {
     const b = await call("POST", "/broadcasts", draft({ variables: {} }));
     const r = await call("POST", `/broadcasts/${b.body.id}/send`);
-    expect(r.status).toBe(422);
+    expect(r.status).toBe(409);
     expect(r.body.error).toMatch(/missing_variable/);
   });
 

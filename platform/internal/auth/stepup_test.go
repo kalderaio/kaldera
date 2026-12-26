@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 	"github.com/openkaldera/kaldera/platform/internal/signedtoken/signedtokentest"
 )
@@ -49,10 +50,12 @@ func TestRequireRecentMFA(t *testing.T) {
 		t.Errorf("WWW-Authenticate %q", h)
 	}
 	var body struct {
-		Code   string `json:"code"`
-		MaxAge int    `json:"max_age"`
+		Code    string `json:"code"`
+		Details struct {
+			MaxAge int `json:"max_age"`
+		}
 	}
-	if err := json.NewDecoder(w.Body).Decode(&body); err != nil || body.Code != StepUpCode || body.MaxAge != 600 {
+	if err := json.NewDecoder(w.Body).Decode(&body); err != nil || body.Code != apierr.MFARequired.String() || body.Details.MaxAge != 600 {
 		t.Fatalf("body %+v %v", body, err)
 	}
 	w = httptest.NewRecorder()

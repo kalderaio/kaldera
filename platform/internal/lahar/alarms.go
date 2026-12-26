@@ -1,11 +1,13 @@
 package lahar
 
 import (
+	"fmt"
 	"net/http"
 	"slices"
 	"sort"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 const (
@@ -39,10 +41,10 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 			r := getRiver(t, c.Path("river"))
 			a := newSnapshot(t, c.Now).alarm(r)
 			if a.State == "normal" {
-				api.Conflict("the river is normal; there is nothing to acknowledge")
+				api.Refuse(apierr.LaharNothingToAcknowledge, "the river is normal; there is nothing to acknowledge")
 			}
 			if a.Acknowledged != nil {
-				api.Conflict("already acknowledged by %s", a.Acknowledged.By)
+				api.Refuse(apierr.LaharNothingToAcknowledge, "already acknowledged by %s", a.Acknowledged.By)
 			}
 			var rec AlarmRecord
 			t.Get(kAlarms, r.ID, &rec)
@@ -185,19 +187,19 @@ func (c *call) laharInput(t tx, b api.Object, cur *Lahar) Lahar {
 		l.EndedAt = c.PastTime(b, "ended_at", false)
 	}
 	if l.EndedAt != nil && l.EndedAt.Before(l.StartedAt) {
-		api.Bad("ended_at must be after started_at")
+		api.BadField("ended_at", "ended_at must be after started_at")
 	}
 	l.FlowEventID = b.OptText("flow_event_id", 80, l.FlowEventID)
 	if l.FlowEventID != nil {
 		e := getFlowEvent(t, *l.FlowEventID)
 		if e.RiverID != l.RiverID {
-			api.Bad("the flow event is on another river")
+			api.BadField("flow_event_id", "the flow event is on another river")
 		}
 		if e.Status == "rejected" {
-			api.Bad("the flow event was rejected as not a lahar")
+			api.BadField("flow_event_id", "the flow event was rejected as not a lahar")
 		}
 		if e.LaharID != nil && (isNew || *e.LaharID != cur.ID) {
-			api.Conflict("the flow event is already recorded as a lahar")
+			api.Refuse(apierr.LaharAlreadyReviewed, "the flow event is already recorded as a lahar")
 		}
 	}
 	if b.Has("rain") {
@@ -209,7 +211,7 @@ func (c *call) laharInput(t tx, b api.Object, cur *Lahar) Lahar {
 		kinds := im.IDs("kinds", 10)
 		for _, k := range kinds {
 			if !slices.Contains(impactKinds, k) {
-				api.Bad("impact.kinds: unknown kind %s", k)
+				api.BadField("impact.kinds", "impact.kinds: unknown kind %s", k)
 			}
 		}
 		l.Impact = Impact{Severity: *im.OneOf("severity", impactSeverities, true), Kinds: nz(kinds), Summary: deref(im.Text("summary", 1000, false))}
@@ -217,11 +219,11 @@ func (c *call) laharInput(t tx, b api.Object, cur *Lahar) Lahar {
 	if b.Has("warnings") {
 		arr, ok := b["warnings"].([]any)
 		if !ok || len(arr) > 20 {
-			api.Bad("warnings must be a list of at most 20")
+			api.BadField("warnings", "warnings must be a list of at most 20")
 		}
 		l.Warnings = []LaharWarning{}
-		for _, x := range arr {
-			o := api.AsObject(x, "a warning")
+		for i, x := range arr {
+			o := api.AsObject(x, fmt.Sprintf("warnings[%d]", i))
 			l.Warnings = append(l.Warnings, LaharWarning{At: *c.PastTime(o, "at", true), Summary: *o.Text("summary", 300, true), BroadcastID: o.OptText("broadcast_id", 200, nil)})
 		}
 	}

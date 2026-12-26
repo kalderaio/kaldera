@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { AudioWaveform, Pause, Play, Plus } from "lucide-react";
-import { formatNumber, formatSeconds, useT } from "@openkaldera/app-sdk";
+import { formatNumber, formatSeconds, useDisplayZone, useT } from "@openkaldera/app-sdk";
 import {
   ChannelBuffer,
   StripDecimator,
@@ -86,6 +86,7 @@ function useSelection(channels: Channel[]) {
 }
 
 function LiveView({ channels }: { channels: Channel[] }) {
+  const zone = useDisplayZone();
   const t = useT(liveMessages);
   const { sids: selected, minutes, update } = useSelection(channels);
   const sites = useStationSites();
@@ -309,7 +310,7 @@ function LiveView({ channels }: { channels: Channel[] }) {
         </Card>
       )}
 
-      <AnalyseDrawer sid={analysing} channels={channels} minutes={minutes} timeZone={browserZone} onClose={() => setAnalysing(null)} />
+      <AnalyseDrawer sid={analysing} channels={channels} minutes={minutes} timeZone={zone} onClose={() => setAnalysing(null)} />
 
       <ChannelDrawer
         open={drawerOpen}
@@ -372,8 +373,6 @@ function StatusLine({ status, paused, now, onRetry }: { status: LiveStatus; paus
     </div>
   );
 }
-
-const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 const compactNumber = () => new Intl.NumberFormat(document.documentElement.lang === "id" ? "id-ID" : "en-US", { notation: "compact", maximumFractionDigits: 1 });
 

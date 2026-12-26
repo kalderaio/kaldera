@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lock, ShieldAlert } from "lucide-react";
-import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatDateTime, formatInZone, formatNumber, useT, zoneTicks } from "@openkaldera/app-sdk";
 import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
 import { usePlatformPermissions } from "@openkaldera/sdk";
 import { EmptyState, ErrorState, FigureButton, Loading, PageHeader, Workspace, type WorkspacePane } from "@openkaldera/ui";
@@ -132,8 +132,12 @@ export const num = (v: number | null | undefined, digits = 0) => {
   const r = Number(v.toFixed(digits));
   return formatNumber(r === 0 ? 0 : r, { maximumFractionDigits: digits });
 };
-export const when = (iso: string | null | undefined) => (iso ? formatDateTime(iso, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) : "—");
-export const short = (iso: string | null | undefined) => (iso ? formatDateTime(iso, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) : "—");
+export const when = (iso: string | null | undefined) => (iso ? formatDateTime(iso, { dateStyle: "medium", timeStyle: "short" }) : "—");
+const SHORT = { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" } as const;
+export const short = (iso: string | null | undefined) => (iso ? formatDateTime(iso, SHORT) : "—");
+/** The same, naming the zone. */
+export const shortInZone = (iso: string | null | undefined) => (iso ? formatInZone(iso, SHORT) : "—");
+/** A UTC day, which dv/v is computed for. */
 export const dayText = (iso: string | null | undefined) => (iso ? formatDateTime(iso.length === 10 ? `${iso}T00:00:00Z` : iso, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "—");
 export const sec = (iso: string) => Date.parse(iso) / 1000;
 
@@ -144,20 +148,18 @@ export function hoursText(t: FT, h: number | null | undefined): string {
 }
 
 /** Round axis steps of a time range in seconds since the epoch: about n per axis. */
-export function timeTicks(t0: number, t1: number, n = 6): number[] {
+export function timeTicks(t0: number, t1: number, n = 6, zone?: string): number[] {
   const span = t1 - t0;
   const steps = [3600, 3 * 3600, 6 * 3600, 12 * 3600, 86400, 2 * 86400, 7 * 86400, 14 * 86400, 30 * 86400, 91 * 86400];
   const step = steps.find((s) => span / s <= n) ?? steps.at(-1)!;
-  const out: number[] = [];
-  for (let v = Math.ceil(t0 / step) * step; v <= t1; v += step) out.push(v);
-  return out;
+  return zoneTicks(t0 * 1000, t1 * 1000, step * 1000, zone).map((t) => t / 1000);
 }
 
-export function tickLabel(t: number, span: number): string {
+export function tickLabel(t: number, span: number, timeZone?: string): string {
   const d = new Date(t * 1000);
   return span > 3 * 86400
-    ? formatDateTime(d, { month: "short", day: "numeric", timeZone: "UTC" })
-    : formatDateTime(d, { day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+    ? formatDateTime(d, { month: "short", day: "numeric", timeZone })
+    : formatDateTime(d, { day: "numeric", hour: "2-digit", minute: "2-digit", timeZone });
 }
 
 /** Round axis steps: 1, 2 or 5 × 10ⁿ, about n per axis. */

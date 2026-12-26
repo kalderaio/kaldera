@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
 import { ChevronLeft, ChevronRight, Maximize2, Table2, LineChart as ChartIcon, ZoomIn, ZoomOut } from "lucide-react";
-import { format, formatNumber, intlTag } from "@openkaldera/i18n";
+import { displayZone, format, formatDateTime, formatNumber, intlTag, useDisplayZone, zoneName } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
 import { FigureButton } from "../figure/FigureButton";
 import { Button } from "../primitives";
@@ -52,8 +52,8 @@ export function TimeSeriesChart({
   onRangeRef.current = onRangeChange;
 
   const fmtValue = formatValue ?? ((v: number) => formatNumber(v, { maximumFractionDigits: 3 }) + (unit ? ` ${unit}` : ""));
-  const fmtTime = (s: number) =>
-    new Intl.DateTimeFormat(intlTag(), { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(s * 1000);
+  const zone = useDisplayZone();
+  const fmtTime = (s: number) => formatDateTime(s * 1000, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: zone });
 
   // The data as drawn: reduced to the pixel budget if the caller sent more.
   const budget = pointBudget(width || 800);
@@ -102,7 +102,7 @@ export function TimeSeriesChart({
       cursor: { drag: { x: true, y: false, setScale: false }, points: { show: false } },
       select: { show: true, left: 0, top: 0, width: 0, height: 0 },
       scales: { x: { time: true, auto: false, range: () => [rangeRef.current.start, rangeRef.current.end] } },
-      axes: [{ ...axis, values: (_u, ticks) => ticks.map((t) => new Intl.DateTimeFormat(intlTag(), { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(t * 1000)) }, {
+      axes: [{ ...axis, values: (_u, ticks) => ticks.map((t) => formatDateTime(t * 1000, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: zone })) }, {
           ...axis,
           size: 64,
           // Counts reach millions: a compact form ("1M", "-500K") fits the axis ("1m" in en-GB reads as milli).
@@ -133,7 +133,7 @@ export function TimeSeriesChart({
       .then(({ default: UPlot }) => {
         if (cancelled) return;
         try {
-          u = new UPlot(opts, (alignedRef.current ?? [[]]) as uPlot.AlignedData, el);
+          u = new UPlot({ ...opts, tzDate: (ts) => UPlot.tzDate(new Date(ts * 1000), zone) }, (alignedRef.current ?? [[]]) as uPlot.AlignedData, el);
           u.setScale("x", { min: rangeRef.current.start, max: rangeRef.current.end });
         } catch {
           // No 2D canvas (for example in a test DOM). The summary and the table still work.
@@ -151,7 +151,7 @@ export function TimeSeriesChart({
     };
     // Recreate only when the shape or size changes; data and range are pushed below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, height, envelope, asTable, themeTick]);
+  }, [width, height, envelope, asTable, themeTick, zone]);
 
   useEffect(() => {
     const u = plot.current;
@@ -280,7 +280,7 @@ function ChartTable({ series, fmtTime, fmtValue }: { series: ChartSeries | null;
       <table className="w-full border-collapse text-sm">
         <thead className="sticky top-0 bg-surface">
           <tr>
-            <th scope="col" className="border-b border-line px-3 py-2 text-start text-xs font-semibold text-fg-muted">{format(uiMessages, "tableTime")}</th>
+            <th scope="col" className="border-b border-line px-3 py-2 text-start text-xs font-semibold text-fg-muted">{format(uiMessages, "tableTime", { zone: zoneName(displayZone()) })}</th>
             {series.decimated ? (
               <>
                 <th scope="col" className="border-b border-line px-3 py-2 text-end text-xs font-semibold text-fg-muted">{format(uiMessages, "tableMin")}</th>

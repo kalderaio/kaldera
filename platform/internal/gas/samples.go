@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -67,7 +68,7 @@ func dateField(b api.Object, key string, required bool) *string {
 		return nil
 	}
 	if _, err := time.Parse("2006-01-02", *v); err != nil {
-		api.Bad("%s must be a date (YYYY-MM-DD)", key)
+		api.BadField(key, "%s must be a date (YYYY-MM-DD)", key)
 	}
 	return v
 }
@@ -117,7 +118,7 @@ func (s *Service) sampleRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			x = getCampaign(t, c.Path("id"))
 			if len(samplesOf(t, x.ID, "")) > 0 {
-				api.Conflict("the campaign has samples; delete them first")
+				api.Refuse(apierr.GasHasSamples, "the campaign has samples; delete them first")
 			}
 			t.Del(kCampaigns, x.ID)
 		})
@@ -128,7 +129,7 @@ func (s *Service) sampleRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/samples", pRead, func(c *call) {
 		st := c.Query("status")
 		if st != "" && !slices.Contains(sampleStates, st) {
-			api.Bad("status must be one of %s", strings.Join(sampleStates, ", "))
+			api.BadField("status", "status must be one of %s", strings.Join(sampleStates, ", "))
 		}
 		var out []Sample
 		c.read(func(t tx) {
@@ -179,7 +180,7 @@ func (s *Service) sampleRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			x = getSample(t, c.Path("id"))
 			if x.Status == "analysed" {
-				api.Conflict("an analysed sample stays on record")
+				api.Refuse(apierr.GasSampleOnRecord, "an analysed sample stays on record")
 			}
 			t.Del(kSamples, x.ID)
 		})
@@ -199,25 +200,25 @@ func (s *Service) sampleRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			x = getSample(t, c.Path("id"))
 			if at.Before(x.CollectedAt) {
-				api.Bad("at must not be before the sample was collected")
+				api.BadField("at", "at must not be before the sample was collected")
 			}
 			if action != "note" {
 				next, ok := custodyNext[x.Status][action]
 				if !ok {
-					api.Conflict("a sample that is %s cannot be %s", strings.ReplaceAll(x.Status, "_", " "), action)
+					api.Refuse(apierr.GasSampleWrongState, "a sample that is %s cannot be %s", strings.ReplaceAll(x.Status, "_", " "), action)
 				}
 				if (action == "shipped" || action == "received") && holder == "" {
-					api.Bad("holder is required: who has the sample now")
+					api.Missing("holder", "holder is required: who has the sample now")
 				}
 				if action == "discarded" && note == "" {
-					api.Bad("note is required: why the sample was discarded")
+					api.Missing("note", "note is required: why the sample was discarded")
 				}
 				x.Status = next
 				if holder != "" {
 					x.Holder = holder
 				}
 			} else if note == "" {
-				api.Bad("note is required")
+				api.Required("note")
 			}
 			x.Custody = append(x.Custody, Custody{At: at, Action: action, Holder: holder, Note: note, By: c.Actor})
 			x.UpdatedAt = c.Now
@@ -247,10 +248,10 @@ func applyResults(x Sample, res Results, by string, now time.Time, correction st
 	case "at_lab":
 	case "analysed":
 		if correction == "" {
-			api.Conflict("the sample has results; give a correction to replace them")
+			api.Refuse(apierr.GasResultsExist, "the sample has results; give a correction to replace them")
 		}
 	default:
-		api.Conflict("results can be entered once the lab has received the sample (it is %s)", strings.ReplaceAll(x.Status, "_", " "))
+		api.Refuse(apierr.GasSampleWrongState, "results can be entered once the lab has received the sample (it is %s)", strings.ReplaceAll(x.Status, "_", " "))
 	}
 	res.EnteredBy, res.EnteredAt = by, now
 	action, note := "analysed", "results from "+res.Lab
@@ -271,7 +272,7 @@ func (c *call) resultsInput(b api.Object) Results {
 	r.MolPct = map[string]float64{}
 	for k := range m {
 		if !slices.Contains(species, k) {
-			api.Bad("mol_pct: unknown species %s (one of %s)", k, strings.Join(species, ", "))
+			api.BadField("mol_pct", "mol_pct: unknown species %s (one of %s)", k, strings.Join(species, ", "))
 		}
 		if v := m.Number(k, 0, 100, false); v != nil {
 			r.MolPct[k] = *v
@@ -279,11 +280,11 @@ func (c *call) resultsInput(b api.Object) Results {
 		}
 	}
 	if len(r.MolPct) < 2 {
-		api.Bad("mol_pct needs at least two species")
+		api.BadField("mol_pct", "mol_pct needs at least two species")
 	}
 	r.Total = round(r.Total, 3)
 	if r.Total < 90 || r.Total > 110 {
-		api.Bad("the species add up to %s mol%%; a full analysis is 90 to 110 mol%%", fnum(r.Total))
+		api.BadField("mol_pct", "the species add up to %s mol%%; a full analysis is 90 to 110 mol%%", fnum(r.Total))
 	}
 	return r
 }
@@ -307,13 +308,13 @@ func (c *call) campaignInput(b api.Object, cur *Campaign) Campaign {
 		x.EndedOn = dateField(b, "ended_on", false)
 	}
 	if x.EndedOn != nil && *x.EndedOn < x.StartedOn {
-		api.Bad("ended_on must not be before started_on")
+		api.BadField("ended_on", "ended_on must not be before started_on")
 	}
 	if b.Has("team") {
 		x.Team = b.IDs("team", 30)
 		for _, m := range x.Team {
 			if strings.TrimSpace(m) == "" || len(m) > 120 {
-				api.Bad("team must be names of at most 120 characters")
+				api.BadField("team", "team must be names of at most 120 characters")
 			}
 		}
 	}
@@ -338,7 +339,7 @@ func (c *call) sampleInput(t tx, b api.Object, cur *Sample) Sample {
 		f := getFumarole(t, *v)
 		camp := getCampaign(t, x.CampaignID)
 		if f.VolcanoID != camp.VolcanoID {
-			api.Bad("the fumarole is on another volcano than the campaign")
+			api.BadField("fumarole_id", "the fumarole is on another volcano than the campaign")
 		}
 		x.FumaroleID = f.ID
 	}
@@ -347,7 +348,7 @@ func (c *call) sampleInput(t tx, b api.Object, cur *Sample) Sample {
 		t.List(kSamples, docstore.Query{}, &all)
 		for _, o := range all {
 			if strings.EqualFold(o.Code, *v) && o.ID != x.ID {
-				api.Conflict("another sample has the code %s", *v)
+				api.Refuse(apierr.AlreadyExists, "another sample has the code %s", *v)
 			}
 		}
 		x.Code = *v

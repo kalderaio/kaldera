@@ -5,7 +5,7 @@ import { FilePlus2, FileText, History as HistoryIcon, Pencil, Pin, PinOff, Trash
 import { useNotify } from "@openkaldera/app-sdk";
 import { ApiError } from "@openkaldera/sdk";
 import { Markdown } from "@openkaldera/shell";
-import { Button, ConfirmDialog, EmptyState, ErrorState, Flashbar, FormField, Input, Loading, Tabs, Textarea } from "@openkaldera/ui";
+import { Button, ConfirmDialog, EmptyState, ErrorState, errorSummary, Flashbar, FormField, Input, Loading, Tabs, Textarea } from "@openkaldera/ui";
 import { useCreateDoc, useDeleteDoc, useDoc, useDocs, usePatchDoc } from "../api/client";
 import type { Plan, PlanDoc } from "../api/schemas";
 import { Avatar } from "../shared/bits";
@@ -193,7 +193,7 @@ function Revisions({ doc, plan, canWrite }: { doc: PlanDoc; plan: Plan; canWrite
                 onClick={() =>
                   patch.mutate(
                     { plan: plan.id, id: doc.id, title: r.title, body: r.body, version: doc.version },
-                    { onSuccess: () => notify({ type: "success", header: t("docRestored", { version: r.version }) }), onError: (e) => notify({ type: "error", header: t("docNotSaved"), content: e.message }) },
+                    { onSuccess: () => notify({ type: "success", header: t("docRestored", { version: r.version }) }), onError: (e) => notify({ type: "error", header: t("docNotSaved"), content: errorSummary(e) }) },
                   )
                 }
               >

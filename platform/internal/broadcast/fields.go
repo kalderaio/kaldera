@@ -19,10 +19,10 @@ func text(v any, field string, maxLen int) string {
 	}
 	s, ok := v.(string)
 	if !ok {
-		api.Invalid("%s must be text", field)
+		api.BadField(field, "%s must be text", field)
 	}
 	if maxLen > 0 && utf8.RuneCountInString(s) > maxLen {
-		api.Invalid("%s is longer than %d characters", field, maxLen)
+		api.BadField(field, "%s is longer than %d characters", field, maxLen)
 	}
 	return strings.TrimSpace(s)
 }
@@ -30,7 +30,7 @@ func text(v any, field string, maxLen int) string {
 func required(v any, field string, maxLen int) string {
 	s := text(v, field, maxLen)
 	if s == "" {
-		api.Invalid("%s is required", field)
+		api.Required(field)
 	}
 	return s
 }
@@ -41,7 +41,7 @@ func oneOf(v any, allowed []string, field string, def string) string {
 	}
 	s, ok := v.(string)
 	if !ok || !slices.Contains(allowed, s) {
-		api.Invalid("%s must be one of %s", field, strings.Join(allowed, ", "))
+		api.BadField(field, "%s must be one of %s", field, strings.Join(allowed, ", "))
 	}
 	return s
 }
@@ -52,13 +52,13 @@ func strList(v any, field string) []string {
 	}
 	arr, ok := v.([]any)
 	if !ok {
-		api.Invalid("%s must be a list of text", field)
+		api.BadField(field, "%s must be a list of text", field)
 	}
 	out := []string{}
 	for _, x := range arr {
 		s, ok := x.(string)
 		if !ok {
-			api.Invalid("%s must be a list of text", field)
+			api.BadField(field, "%s must be a list of text", field)
 		}
 		out = append(out, s)
 	}
@@ -81,13 +81,13 @@ func objList(v any, field string) []map[string]any {
 	}
 	arr, ok := v.([]any)
 	if !ok {
-		api.Invalid("%s must be a list", field)
+		api.BadField(field, "%s must be a list", field)
 	}
 	out := make([]map[string]any, len(arr))
 	for i, x := range arr {
 		m, ok := x.(map[string]any)
 		if !ok {
-			api.Invalid("%s[%d] must be an object", field, i)
+			api.BadField(field, "%s[%d] must be an object", field, i)
 		}
 		out[i] = m
 	}
@@ -97,7 +97,7 @@ func objList(v any, field string) []map[string]any {
 func intIn(v any, field string, lo, hi int, msg string) int {
 	f, ok := v.(float64)
 	if !ok || math.IsNaN(f) || f != math.Trunc(f) || f < float64(lo) || f > float64(hi) {
-		api.Invalid("%s", msg)
+		api.BadField(field, "%s", msg)
 	}
 	return int(f)
 }
@@ -108,11 +108,11 @@ func timeField(v any, field string) *time.Time {
 	}
 	s, ok := v.(string)
 	if !ok {
-		api.Invalid("%s is not a time", field)
+		api.BadField(field, "%s is not a time", field)
 	}
 	t, err := time.Parse(time.RFC3339Nano, s)
 	if err != nil {
-		api.Invalid("%s is not a time", field)
+		api.BadField(field, "%s is not a time", field)
 	}
 	t = t.UTC()
 	return &t

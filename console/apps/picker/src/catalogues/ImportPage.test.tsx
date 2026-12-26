@@ -149,8 +149,8 @@ describe("the import page", () => {
     setup();
     await ready();
     fireEvent.click(screen.getByRole("radio", { name: "Fetch from REGIONAL's FDSN service" }));
-    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-01" } });
-    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-30" } });
+    fireEvent.change(screen.getByLabelText("From (UTC)"), { target: { value: "2026-11-01" } });
+    fireEvent.change(screen.getByLabelText("To (UTC)"), { target: { value: "2026-11-30" } });
     fireEvent.change(screen.getByRole("spinbutton", { name: "Radius (km)" }), { target: { value: "80" } });
     fireEvent.change(screen.getByRole("spinbutton", { name: "Min. magnitude" }), { target: { value: "2.5" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Event type" }), { target: { value: "VTB" } });

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -61,7 +62,7 @@ func (s *Service) patchPerson(c *call) {
 		p = c.mustPerson(t, c.Path("email"))
 		if v, ok := text(b, "display_name", false, 120); ok {
 			if v == "" {
-				api.Bad("display_name is required")
+				api.Required("display_name")
 			}
 			p.DisplayName = v
 		}
@@ -84,18 +85,18 @@ func (s *Service) addAbsence(c *call) {
 	b := c.Object(false)
 	from, _ := day(b, "from")
 	if from == nil {
-		api.Bad("from is required")
+		api.Required("from")
 	}
 	to, _ := day(b, "to")
 	if to == nil {
-		api.Bad("to is required")
+		api.Required("to")
 	}
 	if *from > *to {
-		api.Bad("to is before from")
+		api.BadField("to", "to is before from")
 	}
 	kind, ok := oneOf(b, "kind", absenceKinds)
 	if !ok {
-		api.Bad("kind is required")
+		api.Required("kind")
 	}
 	note, _ := text(b, "note", false, 300)
 	var p *Person
@@ -152,7 +153,7 @@ func (s *Service) saveView(c *call) {
 		t.List(kViews, docstore.Query{Where: map[string]string{"owner": c.Actor}}, &mine)
 		for _, m := range mine {
 			if strings.EqualFold(m.Title, title) {
-				api.Bad("you already have a view with that name")
+				api.Refuse(apierr.AlreadyExists, "you already have a view with that name")
 			}
 		}
 		if len(mine) >= 30 {

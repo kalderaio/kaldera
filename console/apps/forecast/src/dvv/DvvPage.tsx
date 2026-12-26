@@ -219,7 +219,7 @@ function Stack({ height, s, on, allPairs, t0, t1, quakes, quakesError, tilt, til
     tiltLane(t, tilt, tiltError, tiltStation, missing, errText),
   ];
   return (
-    <TimeLanes t0={t0} t1={t1} lanes={fitLanes(lanes, height)} />
+    <TimeLanes zone="UTC" t0={t0} t1={t1} lanes={fitLanes(lanes, height)} />
   );
 }
 

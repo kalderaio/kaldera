@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Play, Trash2 } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { useInputZone, useNotify } from "@openkaldera/app-sdk";
 import { Badge, Button, Checkbox, ConfirmDialog, Dialog, ErrorState, Field, Input, Loading, Toggle } from "@openkaldera/ui";
 import { useCancelRun, useCreateRun, useDeleteTemplate, usePatchTemplate, useRuns, useTemplates } from "../api/client";
 import type { Run, Template } from "../api/schemas";
@@ -134,17 +134,16 @@ function RunList({ runs, templates, can, volcano }: { runs: Run[]; templates: Te
   );
 }
 
-const iso = (local: string) => (local ? new Date(`${local}:00Z`).toISOString() : "");
-const local = (d: Date) => d.toISOString().slice(0, 16);
-
 function NewRun({ templates, onClose }: { templates: Template[]; onClose: () => void }) {
   const t = useST();
   const notify = useNotify();
   const create = useCreateRun();
-  const now = new Date();
+  const zone = useInputZone();
+  const iso = zone.iso;
+  const [now] = useState(() => Date.now());
   const [picked, setPicked] = useState<string[]>(templates.filter((x) => x.active).map((x) => x.id).slice(0, 20));
-  const [start, setStart] = useState(local(new Date(now.getTime() - 7 * 86_400_000)));
-  const [end, setEnd] = useState(local(new Date(now.getTime() - 60_000)));
+  const [start, setStart] = useState(zone.show(now - 7 * 86_400_000));
+  const [end, setEnd] = useState(zone.show(now - 60_000));
   const [post, setPost] = useState(true);
   const days = (Date.parse(iso(end)) - Date.parse(iso(start))) / 86_400_000;
   const bad = picked.length === 0 ? t("pickTemplate") : !(days > 0) ? t("endAfterStart") : days > 31 ? t("tooLong") : null;
@@ -186,10 +185,10 @@ function NewRun({ templates, onClose }: { templates: Template[]; onClose: () => 
           </div>
         </fieldset>
         <div className="grid grid-cols-2 gap-[var(--d-gap-s)]">
-          <Field label={t("runStart")}>
+          <Field label={t("runStart", { zone: zone.name })}>
             <Input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
           </Field>
-          <Field label={t("runEnd")}>
+          <Field label={t("runEnd", { zone: zone.name })}>
             <Input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} />
           </Field>
         </div>

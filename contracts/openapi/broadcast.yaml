@@ -28,7 +28,7 @@ info:
     in use for every channel; WhatsApp only from the broadcast's template, approved by WhatsApp and unchanged; every
     broadcast variable filled; CAP details for warnings and emergencies; a schedule not in the past; at least one
     reachable recipient; and, when sent now, each channel's remaining daily quota covering its messages (SMS counts
-    segments). Failing checks are refused with 422 naming each failed check.
+    segments). Failing checks are refused with 409 naming each failed check.
 
     Sending takes a snapshot of the recipients: one recipient per contact and channel, the exclusions with their
     reason, and, with fallback_sms, an SMS to each contact whose WhatsApp or Telegram message fails. Messages leave at
@@ -48,7 +48,8 @@ info:
     to /v1/webhooks/{provider}, each verified by the provider's signature or shared secret.
 
     Every resource carries its full name (name), such as //broadcast.openkaldera.org/contacts/c-1001. Routes marked
-    x-permission need that permission on the platform. Errors are JSON objects {"error": "..."}.
+    x-permission need that permission on the platform.
+    Errors are JSON: {"error", "code", "request_id"}, and field or details where they help (see Error).
 servers:
   - url: https://platform.kaldera.internal
 security:
@@ -60,7 +61,7 @@ components:
     Id: { name: id, in: path, required: true, schema: { type: string } }
     Channel: { name: channel, in: path, required: true, schema: { $ref: "#/components/schemas/ChannelKind" } }
   responses:
-    Invalid: { description: The request breaks a rule; error says which., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    BadRequest: { description: "Invalid body, field or parameter.", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NotFound: { description: No such resource., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Conflict: { description: Not allowed in the resource's current state., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Forbidden: { description: Missing permission, or the two-person rule forbids it., content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -68,8 +69,14 @@ components:
   schemas:
     Error:
       type: object
-      required: [error]
-      properties: { error: { type: string } }
+      description: Every refusal. docs/operations/errors.md lists the codes, why each happens and what to do.
+      required: [error, code, request_id]
+      properties:
+        error: { type: string, description: "What is wrong, for people." }
+        code: { type: string, description: "The kind of error, always with the same status.", example: invalid_field }
+        request_id: { type: string, description: "The request in the logs; also in X-Request-Id." }
+        field: { type: string, description: "The field or parameter at fault, when it is one." }
+        details: { type: object, additionalProperties: true, description: "Facts for a program, such as existing_id." }
     ResourceName: { type: string, description: "A resource's full name, //broadcast.openkaldera.org/<collection>/<id>." }
     ChannelKind: { type: string, enum: [whatsapp, email, sms, telegram] }
     Language: { type: string, enum: [id, en] }
@@ -528,7 +535,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ContactInput" } } } }
       responses:
         "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/contacts/duplicates:
     get:
       operationId: listDuplicates
@@ -546,7 +553,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [contacts], properties: { contacts: { type: array, minItems: 2, items: { type: string } } } } } } }
       responses:
         "204": { $ref: "#/components/responses/NoContent" }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/contacts/import:
     post:
       operationId: importContacts
@@ -566,7 +573,7 @@ paths:
                 consent: { type: object, properties: { channels: { type: array, items: { $ref: "#/components/schemas/ChannelKind" } }, source: { $ref: "#/components/schemas/ConsentSource" } }, description: Opt-ins recorded for every imported contact; an existing contact's own decisions win. }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ImportResult" } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/contacts/batch-update:
     post:
       operationId: batchUpdateContacts
@@ -576,8 +583,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string } }, add_groups: { type: array, items: { type: string } }, remove_groups: { type: array, items: { type: string } } } } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { updated: { type: integer } } } } } }
+        "400": { description: A group is unknown or a segment. }
         "404": { $ref: "#/components/responses/NotFound" }
-        "422": { description: A group is unknown or a segment. }
   /v1/contacts/batch-delete:
     post:
       operationId: batchDeleteContacts
@@ -596,8 +603,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [primary, others], properties: { primary: { type: string }, others: { type: array, minItems: 1, items: { type: string } } } } } } }
       responses:
         "200": { description: The merged contact., content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/contacts/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -613,8 +620,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ContactInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteContact
       x-permission: broadcast.contacts.delete
@@ -640,8 +647,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [status], properties: { status: { type: string, enum: [opted_in, opted_out] }, source: { $ref: "#/components/schemas/ConsentSource" }, note: { type: string, maxLength: 500 } } } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Contact" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/organisations:
     get:
       operationId: listOrganisations
@@ -654,8 +661,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/OrganisationInput" } } } }
       responses:
         "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Organisation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "409": { description: The name is taken. }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/organisations/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -670,9 +677,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/OrganisationInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Organisation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: The name is taken. }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteOrganisation
       x-permission: broadcast.contacts.delete
@@ -693,8 +700,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GroupInput" } } } }
       responses:
         "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Group" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "409": { description: The name is taken. }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/groups/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -710,9 +717,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GroupInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Group" } } } }
+        "400": { description: Invalid, or the kind changed. }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: The name is taken. }
-        "422": { description: Invalid, or the kind changed. }
     delete:
       operationId: deleteGroup
       x-audit-action: contact_group.delete
@@ -735,8 +742,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [channel, address], properties: { channel: { $ref: "#/components/schemas/ChannelKind" }, address: { type: string }, reason: { type: string, enum: [hard_bounce, complaint, invalid_number, manual], default: manual }, note: { type: string, maxLength: 500 } } } } } }
       responses:
         "201": { description: Added., content: { application/json: { schema: { $ref: "#/components/schemas/Suppression" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "409": { description: Already suppressed. }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/suppressions/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     delete:
@@ -760,8 +767,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ChannelUpdate" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Channel" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/channels/{id}/test:
     parameters: [{ name: id, in: path, required: true, schema: { $ref: "#/components/schemas/ChannelKind" } }]
     post:
@@ -771,9 +778,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to], properties: { to: { type: string } } } } } }
       responses:
         "200": { description: Sent; recorded as the channel's last test., content: { application/json: { schema: { $ref: "#/components/schemas/TestResult" } } } }
+        "400": { description: Not an address of this channel. }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: The channel is not connected. }
-        "422": { description: Not an address of this channel. }
   /v1/settings:
     get:
       operationId: getSettings
@@ -787,7 +794,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Settings" } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/templates:
     get:
       operationId: listTemplates
@@ -800,7 +807,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TemplateInput" } } } }
       responses:
         "201": { description: Created as a draft, version 1., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/templates/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -816,9 +823,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TemplateInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: The template is in review. }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteTemplate
       x-permission: broadcast.templates.update
@@ -855,10 +862,10 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
       responses:
         "200": { description: Returned (status rejected)., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "400": { description: No comment. }
         "403": { description: The caller is the template's last editor. }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: Not in review. }
-        "422": { description: No comment. }
   /v1/templates/{id}/whatsapp-submit:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -870,10 +877,10 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [language], properties: { language: { $ref: "#/components/schemas/Language" } } } } } }
       responses:
         "200": { description: Pending., content: { application/json: { schema: { $ref: "#/components/schemas/Template" } } } }
+        "400": { description: The language has no WhatsApp text. }
         "404": { description: No such template or language. }
         "502": { description: WhatsApp refused the submission (with a live WhatsApp provider). }
         "409": { description: Already pending or approved. }
-        "422": { description: The language has no WhatsApp text. }
   /v1/pages:
     post:
       operationId: sendPage
@@ -901,7 +908,8 @@ paths:
                 ref: { type: string, maxLength: 300 }
       responses:
         "201": { description: Sending., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
-        "422": { description: No email matches a contact, a field is not valid, or a send check fails. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: No email matches a contact, or a send check fails. }
   /v1/audience/preview:
     post:
       operationId: previewAudience
@@ -912,7 +920,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { audience: { $ref: "#/components/schemas/Audience" }, channels: { type: array, items: { $ref: "#/components/schemas/ChannelKind" } }, content: { type: array, items: { $ref: "#/components/schemas/VariantInput" } }, language_mode: { type: string, enum: [auto, id, en] } } } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AudiencePreview" } } } }
-        "422": { $ref: "#/components/responses/Invalid" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /v1/broadcasts:
     get:
       operationId: listBroadcasts
@@ -926,8 +934,8 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BroadcastInput" } } } }
       responses:
         "201": { description: Draft created., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { description: The template does not exist. }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/broadcasts/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -943,9 +951,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BroadcastInput" } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: Already sent or scheduled. }
-        "422": { $ref: "#/components/responses/Invalid" }
     delete:
       operationId: deleteBroadcast
       x-permission: broadcast.messages.create
@@ -972,8 +980,7 @@ paths:
       responses:
         "200": { description: Awaiting approval., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { description: Not a draft, or its priority needs no approval. }
-        "422": { description: A send check fails. }
+        "409": { description: "Not a draft, its priority needs no approval, or a send check fails." }
   /v1/broadcasts/{id}/approve:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -993,10 +1000,10 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Comment" } } } }
       responses:
         "200": { description: Back to draft with the review., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
+        "400": { description: No comment. }
         "403": { description: The caller submitted it. }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: Not awaiting approval. }
-        "422": { description: No comment. }
   /v1/broadcasts/{id}/send:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -1008,8 +1015,7 @@ paths:
       responses:
         "200": { description: Sending or scheduled., content: { application/json: { schema: { $ref: "#/components/schemas/Broadcast" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
-        "409": { description: Already sent, awaiting approval, or its priority needs approval it does not have. }
-        "422": { description: A send check fails. }
+        "409": { description: "Already sent, awaiting approval, its priority needs approval it does not have, or a send check fails." }
   /v1/broadcasts/{id}/test:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -1019,9 +1025,9 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [channel, to], properties: { channel: { $ref: "#/components/schemas/ChannelKind" }, to: { type: string } } } } } }
       responses:
         "200": { description: Sent., content: { application/json: { schema: { $ref: "#/components/schemas/TestResult" } } } }
+        "400": { description: The broadcast does not use the channel, or the address is not valid. }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: The channel is not connected. }
-        "422": { description: The broadcast does not use the channel, or the address is not valid. }
   /v1/broadcasts/{id}/cancel:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
@@ -1086,9 +1092,9 @@ paths:
                 reason: { type: string }
       responses:
         "200": { description: Taken; matched tells whether a contact or message was found., content: { application/json: { schema: { type: object, properties: { matched: { type: boolean } } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { description: Bad signature. }
         "404": { description: Simulated callbacks are not enabled. }
-        "422": { $ref: "#/components/responses/Invalid" }
   /v1/webhooks/whatsapp:
     get:
       operationId: whatsappVerify

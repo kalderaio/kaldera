@@ -1,3 +1,4 @@
+import { displayZone, wallTime } from "@openkaldera/app-sdk";
 import { buildName, parseName, PLATFORM_NAME, RESOURCE_TYPES, type Binding, type Preset } from "@openkaldera/sdk";
 import type { Freshness } from "@openkaldera/ui";
 import { SHAREABLE_ROLES } from "@openkaldera/registry";
@@ -62,21 +63,8 @@ export function expiringMembers(g: GroupLike, now = Date.now(), days = 7): numbe
   return expiringSoon([], [g], now, days).length;
 }
 
-/** A date input's value (local day) to the end of that day as an instant, or null when empty. */
-export function endOfDay(date: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return new Date(y, m - 1, d, 23, 59, 59).toISOString();
-}
-
-/** An instant as a date input's value, in local time; "" for none. */
-export function dateValue(iso: string | null): string {
-  if (!iso) return "";
-  const t = new Date(iso);
-  if (Number.isNaN(t.getTime())) return "";
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
-}
+/** An instant as a date input's value, in the zone; "" for none. */
+export const dateValue = (iso: string | null, zone: string = displayZone()): string => (iso ? wallTime(Date.parse(iso), zone).slice(0, 10) : "");
 
 /** A group id from its name: lower-case letters, digits and dashes, as IAM requires. */
 export function groupIdFrom(name: string): string {

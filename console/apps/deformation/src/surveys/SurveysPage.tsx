@@ -4,7 +4,7 @@
  */
 import { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { displayZone, useInputZone, useNotify, zoneLabel, zoneName } from "@openkaldera/app-sdk";
 import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState, Field, GeoMap, Input, ListFilter, Loading, Table, Td, textMatches, Th, type MapLink, type MapPoint } from "@openkaldera/ui";
 import { useAddMeasurement, useDeleteMeasurement, useEdmLines, useEdmMeasurements } from "../api/client";
 import type { EdmLine, EdmMeasurement } from "../api/schemas";
@@ -107,7 +107,7 @@ export function SurveysPage() {
             </div>
             {line && (
               <Card>
-                <CardHeader title={t("lineChartTitle", { line: line.title })} description={line.last_measured_at ? t("lineLast", { date: dayTime(line.last_measured_at) }) : undefined} />
+                <CardHeader title={t("lineChartTitle", { line: line.title })} description={line.last_measured_at ? t("lineLast", { date: dayTime(line.last_measured_at), zone: zoneLabel(displayZone(), Date.parse(line.last_measured_at)) }) : undefined} />
                 <div className="p-[min(1rem,var(--d-pad))]">
                   {meas.isError ? <ErrorState error={meas.error} onRetry={() => meas.refetch()} /> : !meas.data ? <Loading label={t("loading")} /> : meas.data.length === 0 ? <EmptyState title={t("noMeasurements")} description={t("noMeasurementsHint")} /> : (
                     <TimePanels title={t("lineChartTitle", { line: line.title })} figureId="edm" panels={panels} start={start} end={end} onZoom={ws.setSpan} panelHeight={240} />
@@ -118,7 +118,7 @@ export function SurveysPage() {
                     <Table label={t("lineChartTitle", { line: line.title })}>
                       <thead>
                         <tr>
-                          <Th>{t("colMeasured")}</Th>
+                          <Th>{t("colMeasured", { zone: zoneName(displayZone()) })}</Th>
                           <Th>{t("colDistance")}</Th>
                           <Th>{t("colSigma")}</Th>
                           <Th>{t("colConditions")}</Th>
@@ -208,8 +208,8 @@ function RecordDialog({ line, onClose }: { line: EdmLine; onClose: () => void })
   const t = useDT();
   const notify = useNotify();
   const add = useAddMeasurement();
-  const now = new Date();
-  const [at, setAt] = useState(new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16));
+  const zone = useInputZone();
+  const [at, setAt] = useState(() => zone.show(Date.now()));
   const [distance, setDistance] = useState("");
   const [sigma, setSigma] = useState("3");
   const [temp, setTemp] = useState("");
@@ -222,16 +222,16 @@ function RecordDialog({ line, onClose }: { line: EdmLine; onClose: () => void })
   const num = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
   const submit = () => {
     setTouched(true);
-    if (!(d > 0)) return;
+    if (!(d > 0) || !zone.iso(at)) return;
     add.mutate(
-      { line: line.id, body: { measured_at: new Date(at).toISOString(), distance_m: d, sigma_mm: Number(sigma.replace(",", ".")) || 3, temperature_c: num(temp), pressure_hpa: num(pressure), campaign: campaign || undefined, notes } },
+      { line: line.id, body: { measured_at: zone.iso(at), distance_m: d, sigma_mm: Number(sigma.replace(",", ".")) || 3, temperature_c: num(temp), pressure_hpa: num(pressure), campaign: campaign || undefined, notes } },
       { onSuccess: () => { notify({ type: "success", header: t("measurementAdded", { line: line.title }) }); onClose(); } },
     );
   };
   return (
     <FormDialog open title={t("recordMeasurement")} description={t("recordHelp", { line: line.title, length: plain(line.length_m, 3) })} submitLabel={t("record")} pending={add.isPending} error={add.error} onClose={onClose} onSubmit={submit}>
       <div className="grid gap-[var(--d-gap)] sm:grid-cols-2">
-        <Field label={t("colMeasured")}>
+        <Field label={t("colMeasured", { zone: zone.name })}>
           <Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
         </Field>
         <Field label={t("distanceM")} error={distErr} hint={t("distanceHint")}>

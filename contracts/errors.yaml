@@ -1,0 +1,382 @@
+# The error codes of the platform's APIs. platform/tools/contractgen generates from it the codes the services refuse
+# with (platform/internal/apierr/codes_gen.go), the console's explanations (console/packages/sdk/src/errors_gen.ts) and
+# the guide (docs/operations/errors.md and its translation).
+#
+# A code without a service (invalid_field) is shared; the others are <service>.<reason>. Add one when a person or a
+# program can do something specific about the refusal; a mistake in the input is invalid_field with the field's name.
+#   status  the HTTP status, always the same for a code
+#   retry   true when the same request can succeed later with nothing changed
+#   en, id  why it happens and what to do about it
+# A code is never renamed or given another meaning once released: programs depend on it.
+errors:
+  unauthenticated:
+    status: 401
+    en: { cause: "The request has no token, or its token has expired or was revoked.", fix: "Sign in again. A program needs a new token from IAM." }
+    id: { cause: "Permintaan tidak membawa token, atau tokennya kedaluwarsa atau dicabut.", fix: "Masuk kembali. Program memerlukan token baru dari IAM." }
+  permission_denied:
+    status: 403
+    en: { cause: "The account does not hold the permission this action needs.", fix: "Ask an administrator for a role that includes it." }
+    id: { cause: "Akun ini tidak memiliki izin yang diperlukan.", fix: "Minta peran yang mencakup izin itu kepada administrator." }
+  mfa_required:
+    status: 403
+    en: { cause: "A critical action needs a second factor confirmed in the last ten minutes.", fix: "Confirm with your passkey or authenticator app, then repeat the action. details.max_age gives the limit in seconds." }
+    id: { cause: "Tindakan penting memerlukan faktor kedua yang dikonfirmasi dalam sepuluh menit terakhir.", fix: "Konfirmasi dengan passkey atau aplikasi autentikator, lalu ulangi tindakannya. details.max_age memuat batasnya dalam detik." }
+  invalid_request:
+    status: 400
+    en: { cause: "The values do not fit together, or something in the request is not allowed.", fix: "Correct what the message says and send it again." }
+    id: { cause: "Nilai-nilainya tidak saling cocok, atau ada isi permintaan yang tidak diperbolehkan.", fix: "Perbaiki yang disebut dalam pesan, lalu kirim lagi." }
+  invalid_field:
+    status: 400
+    en: { cause: "One field or parameter has the wrong type, or a value outside what is allowed. field names it.", fix: "Correct that field and send it again." }
+    id: { cause: "Satu isian atau parameter salah jenisnya, atau nilainya di luar yang diperbolehkan. field menyebut namanya.", fix: "Perbaiki isian itu, lalu kirim lagi." }
+  field_required:
+    status: 400
+    en: { cause: "A required field or parameter is missing or empty. field names it.", fix: "Fill in that field and send it again." }
+    id: { cause: "Isian atau parameter wajib tidak ada atau kosong. field menyebut namanya.", fix: "Lengkapi isian itu, lalu kirim lagi." }
+  invalid_body:
+    status: 400
+    en: { cause: "The body is not a JSON object, or it broke off on the way.", fix: "Send one JSON object. If a program sent it, check its Content-Type and Content-Encoding." }
+    id: { cause: "Isi permintaan bukan objek JSON, atau terputus di jalan.", fix: "Kirim satu objek JSON. Jika program yang mengirimnya, periksa Content-Type dan Content-Encoding-nya." }
+  body_too_large:
+    status: 413
+    en: { cause: "The body is larger than this operation accepts.", fix: "Send less at a time, such as fewer rows or a smaller picture." }
+    id: { cause: "Isi permintaan lebih besar daripada yang diterima operasi ini.", fix: "Kirim lebih sedikit sekaligus, misalnya lebih sedikit baris atau gambar yang lebih kecil." }
+  unsupported_encoding:
+    status: 415
+    en: { cause: "The body is compressed in a way the platform does not read.", fix: "Send it with Content-Encoding gzip, or uncompressed." }
+    id: { cause: "Isi permintaan dimampatkan dengan cara yang tidak dibaca platform.", fix: "Kirim dengan Content-Encoding gzip, atau tanpa pemampatan." }
+  not_found:
+    status: 404
+    en: { cause: "What the request names does not exist. It may have been deleted, or its id is wrong.", fix: "Reload the list and open it from there." }
+    id: { cause: "Yang disebut permintaan ini tidak ada. Mungkin sudah dihapus, atau id-nya salah.", fix: "Muat ulang daftarnya dan buka dari sana." }
+  route_not_found:
+    status: 404
+    en: { cause: "The service has no such address. The caller and the service may be of different releases.", fix: "Check the address against the API reference, and that both run the same release." }
+    id: { cause: "Layanan tidak memiliki alamat itu. Pemanggil dan layanan mungkin berbeda rilis.", fix: "Cocokkan alamatnya dengan referensi API, dan pastikan keduanya menjalankan rilis yang sama." }
+  method_not_allowed:
+    status: 405
+    en: { cause: "The address exists but not for this HTTP method. The Allow header lists those it takes.", fix: "Use one of the methods in Allow." }
+    id: { cause: "Alamatnya ada, tetapi tidak untuk metode HTTP ini. Header Allow memuat metode yang diterima.", fix: "Gunakan salah satu metode dalam Allow." }
+  already_exists:
+    status: 409
+    en: { cause: "Another one has the same name, code, address or id.", fix: "Use the one that exists, or choose another name." }
+    id: { cause: "Sudah ada yang memakai nama, kode, alamat, atau id yang sama.", fix: "Gunakan yang sudah ada, atau pilih nama lain." }
+  edit_conflict:
+    status: 409
+    en: { cause: "Someone else saved a change after you opened it.", fix: "Reload to see their change, then make yours again." }
+    id: { cause: "Orang lain menyimpan perubahan setelah Anda membukanya.", fix: "Muat ulang untuk melihat perubahan itu, lalu ulangi perubahan Anda." }
+  internal:
+    status: 500
+    retry: true
+    en: { cause: "The service failed in a way it did not expect. The details are in its log, never in the reply.", fix: "Try again. If it repeats, give an administrator the request ID to look up in the logs." }
+    id: { cause: "Layanan gagal dengan cara yang tidak diduga. Rinciannya ada di log, tidak pernah dalam balasan.", fix: "Coba lagi. Jika berulang, berikan ID permintaan kepada administrator untuk dicari di log." }
+  storage_unavailable:
+    status: 503
+    retry: true
+    en: { cause: "The service cannot reach its database. Nothing was changed.", fix: "Try again in a minute. If it repeats, an administrator should check PostgreSQL and the service's log." }
+    id: { cause: "Layanan tidak dapat menjangkau basis datanya. Tidak ada yang berubah.", fix: "Coba lagi sebentar lagi. Jika berulang, administrator perlu memeriksa PostgreSQL dan log layanan." }
+  authorization_unavailable:
+    status: 503
+    retry: true
+    en: { cause: "The service that answers who may do what cannot be reached, so the request was refused to be safe.", fix: "Try again in a minute. If it repeats, an administrator should check OpenFGA." }
+    id: { cause: "Layanan yang menentukan siapa boleh melakukan apa tidak dapat dijangkau, sehingga permintaan ditolak demi keamanan.", fix: "Coba lagi sebentar lagi. Jika berulang, administrator perlu memeriksa OpenFGA." }
+
+  alarms.not_a_person:
+    status: 403
+    en: { cause: "The inbox belongs to a person, and this token belongs to a service or a device.", fix: "Call it with a person's token." }
+    id: { cause: "Kotak masuk milik seseorang, sedangkan token ini milik layanan atau perangkat.", fix: "Panggil dengan token seseorang." }
+  alarms.wrong_state:
+    status: 409
+    en: { cause: "The alarm is no longer in a state that allows this, often because someone else handled it first.", fix: "Reload the alarm to see who did what, and act on its present state." }
+    id: { cause: "Keadaan alarm tidak lagi mengizinkan tindakan ini, sering kali karena orang lain sudah menanganinya.", fix: "Muat ulang alarm untuk melihat siapa melakukan apa, lalu bertindak sesuai keadaannya sekarang." }
+  alarms.drill_not_shelvable:
+    status: 409
+    en: { cause: "A drill measures how fast someone answers, so it cannot be shelved.", fix: "Acknowledge the drill as you would a real alarm." }
+    id: { cause: "Latihan mengukur seberapa cepat seseorang menjawab, sehingga tidak dapat ditunda.", fix: "Akui latihan itu seperti alarm sungguhan." }
+  alarms.drill_blocked:
+    status: 409
+    retry: true
+    en: { cause: "Another drill is running, or a critical alarm is open. A drill never competes with a real alarm.", fix: "Start the drill once that alarm or drill has ended." }
+    id: { cause: "Latihan lain sedang berjalan, atau ada alarm kritis yang terbuka. Latihan tidak pernah bersaing dengan alarm sungguhan.", fix: "Mulai latihan setelah alarm atau latihan itu selesai." }
+  alarms.drill_ended:
+    status: 409
+    en: { cause: "The drill was acknowledged, stopped or failed already.", fix: "Read its result in the list of drills, or start a new one." }
+    id: { cause: "Latihan sudah diakui, dihentikan, atau gagal.", fix: "Baca hasilnya di daftar latihan, atau mulai yang baru." }
+  alarms.team_in_use:
+    status: 409
+    en: { cause: "An alarm rule sends its alarms to this team, and would lose them.", fix: "Point the rule named in the message at another team, then delete this one." }
+    id: { cause: "Sebuah aturan alarm mengirim alarmnya ke tim ini dan akan kehilangan tujuannya.", fix: "Arahkan aturan yang disebut dalam pesan ke tim lain, lalu hapus tim ini." }
+  alarms.criteria_not_configured:
+    status: 503
+    en: { cause: "The alarms service runs without the settings that criteria need.", fix: "An administrator should check the service's configuration and its log at start." }
+    id: { cause: "Layanan alarm berjalan tanpa pengaturan yang diperlukan kriteria.", fix: "Administrator perlu memeriksa konfigurasi layanan dan log saat dimulai." }
+
+  aviation.not_draft:
+    status: 409
+    en: { cause: "A notice is fixed once it is submitted or sent, so that what was approved is what aviation receives.", fix: "Return a submitted notice to its author to change it. Correct a sent one with a new notice." }
+    id: { cause: "Pemberitahuan tidak berubah lagi setelah diajukan atau dikirim, agar yang disetujui sama dengan yang diterima pihak penerbangan.", fix: "Kembalikan pemberitahuan yang diajukan kepada penulisnya untuk diubah. Koreksi yang sudah terkirim dengan pemberitahuan baru." }
+  aviation.not_awaiting_approval:
+    status: 409
+    en: { cause: "The notice is not waiting for a decision. Someone may have decided already, or its author has not submitted it.", fix: "Reload the notice and read its history." }
+    id: { cause: "Pemberitahuan ini tidak sedang menunggu keputusan. Mungkin sudah diputuskan orang lain, atau penulisnya belum mengajukannya.", fix: "Muat ulang pemberitahuan dan baca riwayatnya." }
+  aviation.not_sent:
+    status: 409
+    en: { cause: "Only a sent notice can be corrected or delivered again.", fix: "Edit the draft instead, or send it first." }
+    id: { cause: "Hanya pemberitahuan terkirim yang dapat dikoreksi atau dikirim ulang.", fix: "Sunting drafnya, atau kirim dahulu." }
+  aviation.approval_required:
+    status: 409
+    en: { cause: "The two-person rule is on, so a notice cannot go out on one person's word.", fix: "Submit the notice; someone else approves it, and approval sends it." }
+    id: { cause: "Aturan dua orang aktif, sehingga pemberitahuan tidak dapat dikirim oleh satu orang saja.", fix: "Ajukan pemberitahuan; orang lain menyetujuinya, dan persetujuan itu mengirimkannya." }
+  aviation.approval_off:
+    status: 409
+    en: { cause: "The two-person rule is off, so there is no approval to submit to.", fix: "Send the notice directly, or turn the rule on in the settings." }
+    id: { cause: "Aturan dua orang tidak aktif, sehingga tidak ada persetujuan yang dituju.", fix: "Kirim pemberitahuan langsung, atau aktifkan aturannya di pengaturan." }
+  aviation.two_person_rule:
+    status: 403
+    en: { cause: "The person who submitted a notice cannot also review it.", fix: "Ask another person with the right to approve notices." }
+    id: { cause: "Orang yang mengajukan pemberitahuan tidak boleh sekaligus meninjaunya.", fix: "Minta orang lain yang berhak menyetujui pemberitahuan." }
+  aviation.another_awaiting_approval:
+    status: 409
+    retry: true
+    en: { cause: "A volcano has one notice waiting for approval at a time, so that numbers stay in order.", fix: "Have the waiting notice approved or returned, then submit this one." }
+    id: { cause: "Setiap gunung hanya memiliki satu pemberitahuan yang menunggu persetujuan, agar nomornya berurutan.", fix: "Mintakan persetujuan atau pengembalian untuk pemberitahuan yang menunggu, lalu ajukan yang ini." }
+  aviation.incomplete:
+    status: 409
+    en: { cause: "The notice breaks one or more rules of the format. The message names each.", fix: "Correct the marked fields and submit or send it again." }
+    id: { cause: "Pemberitahuan melanggar satu atau beberapa aturan format. Pesan menyebut masing-masing.", fix: "Perbaiki isian yang ditandai, lalu ajukan atau kirim lagi." }
+  aviation.no_recipients:
+    status: 409
+    en: { cause: "Nobody would receive the notice: there is no active recipient.", fix: "Add or activate a recipient in the settings, then send it." }
+    id: { cause: "Tidak ada yang akan menerima pemberitahuan: tidak ada penerima aktif.", fix: "Tambahkan atau aktifkan penerima di pengaturan, lalu kirim." }
+  aviation.already_corrected:
+    status: 409
+    en: { cause: "Another notice already corrects this one.", fix: "Correct the latest notice, which the message names." }
+    id: { cause: "Pemberitahuan lain sudah mengoreksi yang ini.", fix: "Koreksi pemberitahuan terbaru yang disebut dalam pesan." }
+  aviation.nothing_to_retry:
+    status: 409
+    en: { cause: "Every delivery has succeeded or is still under way.", fix: "Nothing is needed. Reload the notice to see each delivery." }
+    id: { cause: "Setiap pengiriman sudah berhasil atau masih berjalan.", fix: "Tidak perlu tindakan. Muat ulang pemberitahuan untuk melihat tiap pengiriman." }
+  aviation.observation_in_use:
+    status: 409
+    en: { cause: "A notice cites this observation as its evidence.", fix: "Keep it. If it is wrong, record a new observation and correct the notice." }
+    id: { cause: "Sebuah pemberitahuan mengutip pengamatan ini sebagai buktinya.", fix: "Biarkan tersimpan. Jika keliru, catat pengamatan baru dan koreksi pemberitahuannya." }
+
+  broadcast.two_person_rule:
+    status: 403
+    en: { cause: "The person who wrote or submitted this cannot also approve it.", fix: "Ask another person with the right to approve." }
+    id: { cause: "Orang yang menulis atau mengajukan ini tidak boleh sekaligus menyetujuinya.", fix: "Minta orang lain yang berhak menyetujui." }
+  broadcast.wrong_state:
+    status: 409
+    en: { cause: "The broadcast is not in a state that allows this, often because someone else acted first.", fix: "Reload the broadcast and act on its present state." }
+    id: { cause: "Keadaan siaran tidak mengizinkan tindakan ini, sering kali karena orang lain sudah bertindak.", fix: "Muat ulang siaran dan bertindak sesuai keadaannya sekarang." }
+  broadcast.already_sent:
+    status: 409
+    en: { cause: "The broadcast has been sent or scheduled, and is kept as a record of what people were told.", fix: "Cancel it if it is still scheduled, or write a new broadcast." }
+    id: { cause: "Siaran sudah dikirim atau dijadwalkan, dan disimpan sebagai catatan apa yang disampaikan kepada orang.", fix: "Batalkan jika masih terjadwal, atau tulis siaran baru." }
+  broadcast.approval_required:
+    status: 409
+    en: { cause: "Broadcasts of this priority need another person's approval before they go out.", fix: "Submit the broadcast, and have someone else approve it." }
+    id: { cause: "Siaran dengan prioritas ini memerlukan persetujuan orang lain sebelum dikirim.", fix: "Ajukan siaran, lalu minta orang lain menyetujuinya." }
+  broadcast.approval_not_needed:
+    status: 409
+    en: { cause: "Broadcasts of this priority go out without approval.", fix: "Send it directly." }
+    id: { cause: "Siaran dengan prioritas ini dikirim tanpa persetujuan.", fix: "Kirim langsung." }
+  broadcast.not_ready:
+    status: 409
+    en: { cause: "One or more send checks fail, such as a missing translation or an audience of nobody. The message names each.", fix: "Open the review step, correct what it marks and send again." }
+    id: { cause: "Satu atau beberapa pemeriksaan pengiriman gagal, misalnya terjemahan belum ada atau penerima kosong. Pesan menyebut masing-masing.", fix: "Buka langkah tinjauan, perbaiki yang ditandai, lalu kirim lagi." }
+  broadcast.nothing_to_retry:
+    status: 409
+    en: { cause: "No failed message can be sent again: none failed, or the failures are permanent, such as a wrong number.", fix: "Open the recipients to see each failure, and correct the contacts concerned." }
+    id: { cause: "Tidak ada pesan gagal yang dapat dikirim ulang: tidak ada yang gagal, atau kegagalannya permanen, misalnya nomor yang salah.", fix: "Buka daftar penerima untuk melihat tiap kegagalan, lalu perbaiki kontaknya." }
+  broadcast.channel_not_connected:
+    status: 409
+    en: { cause: "The channel has no working connection to its provider.", fix: "Connect the channel in the Broadcast settings and send yourself a test message." }
+    id: { cause: "Kanal ini tidak memiliki sambungan yang berfungsi ke penyedianya.", fix: "Sambungkan kanal di pengaturan Broadcast, lalu kirim pesan uji kepada diri sendiri." }
+  broadcast.group_in_use:
+    status: 409
+    en: { cause: "A segment's rules use this group.", fix: "Change that segment's rules first, then delete the group." }
+    id: { cause: "Aturan sebuah segmen memakai grup ini.", fix: "Ubah aturan segmen itu dahulu, lalu hapus grupnya." }
+  broadcast.no_matching_contact:
+    status: 409
+    en: { cause: "None of the people named has a contact in Broadcast, so nobody was told.", fix: "Add the people on duty as contacts, with the same email address as their accounts." }
+    id: { cause: "Tidak seorang pun yang disebut memiliki kontak di Broadcast, sehingga tidak ada yang diberi tahu.", fix: "Tambahkan petugas jaga sebagai kontak, dengan alamat email yang sama dengan akunnya." }
+  broadcast.template_wrong_state:
+    status: 409
+    en: { cause: "The template is not at the step of its review that allows this.", fix: "Reload the template. One in review waits for its decision before anyone changes it." }
+    id: { cause: "Templat tidak berada pada tahap tinjauan yang mengizinkan tindakan ini.", fix: "Muat ulang templat. Templat yang sedang ditinjau menunggu keputusan sebelum dapat diubah." }
+  broadcast.template_in_use:
+    status: 409
+    en: { cause: "A broadcast that has not been sent uses this template.", fix: "Send or delete that broadcast, or choose another template for it, then delete this one." }
+    id: { cause: "Siaran yang belum dikirim memakai templat ini.", fix: "Kirim atau hapus siaran itu, atau pilihkan templat lain, lalu hapus templat ini." }
+  broadcast.whatsapp_refused:
+    status: 502
+    en: { cause: "WhatsApp did not accept the template. The message gives its reason when it gave one.", fix: "Correct the text to follow WhatsApp's template rules, or try again if it could not be reached." }
+    id: { cause: "WhatsApp tidak menerima templat ini. Pesan memuat alasannya jika diberikan.", fix: "Sesuaikan teks dengan aturan templat WhatsApp, atau coba lagi jika WhatsApp tidak dapat dijangkau." }
+  broadcast.secrets_not_configured:
+    status: 409
+    en: { cause: "The service has no encryption key, so it refuses to store a password or token.", fix: "Give a reference to the secret (ref:env:BROADCAST_NAME or ref:file:NAME), or have an administrator set the key." }
+    id: { cause: "Layanan tidak memiliki kunci enkripsi, sehingga menolak menyimpan kata sandi atau token.", fix: "Berikan rujukan ke rahasia itu (ref:env:BROADCAST_NAMA atau ref:file:NAMA), atau minta administrator memasang kuncinya." }
+  broadcast.callbacks_disabled:
+    status: 404
+    en: { cause: "A provider called back, but callbacks for that channel are not set up.", fix: "Connect the channel and set its callback secret, or remove the address at the provider." }
+    id: { cause: "Penyedia memanggil balik, tetapi panggilan balik untuk kanal itu belum disiapkan.", fix: "Sambungkan kanal dan pasang rahasia panggilan baliknya, atau hapus alamatnya di penyedia." }
+  broadcast.bad_signature:
+    status: 401
+    en: { cause: "A callback's signature does not match the channel's secret. It may not come from the provider.", fix: "Check that the secret here equals the one at the provider. If it does, treat the call as hostile." }
+    id: { cause: "Tanda tangan panggilan balik tidak cocok dengan rahasia kanal. Mungkin bukan dari penyedia.", fix: "Pastikan rahasia di sini sama dengan yang ada di penyedia. Jika sama, anggap panggilan itu berbahaya." }
+  broadcast.verification_failed:
+    status: 403
+    en: { cause: "WhatsApp's check of the callback address gave another verify token than the one set here.", fix: "Copy the verify token from the channel's settings to the provider and verify again." }
+    id: { cause: "Pemeriksaan alamat panggilan balik oleh WhatsApp memakai token verifikasi yang berbeda dari yang dipasang di sini.", fix: "Salin token verifikasi dari pengaturan kanal ke penyedia, lalu verifikasi lagi." }
+
+  gas.import_has_errors:
+    status: 409
+    en: { cause: "Some rows of the file cannot be read, and an import saves all of them or none.", fix: "Correct the rows the preview lists, then import the file again." }
+    id: { cause: "Beberapa baris berkas tidak dapat dibaca, dan impor menyimpan semuanya atau tidak sama sekali.", fix: "Perbaiki baris yang tercantum di pratinjau, lalu impor lagi." }
+  gas.instrument_inactive:
+    status: 409
+    en: { cause: "The instrument is set inactive, so it takes no measurements.", fix: "Set it active in the settings if it is measuring again." }
+    id: { cause: "Instrumen ini dinonaktifkan, sehingga tidak menerima pengukuran.", fix: "Aktifkan di pengaturan jika sudah mengukur kembali." }
+  gas.has_samples:
+    status: 409
+    en: { cause: "Samples belong to it and would lose their place.", fix: "Move or delete its samples first." }
+    id: { cause: "Ada sampel yang terkait dan akan kehilangan tempatnya.", fix: "Pindahkan atau hapus sampelnya dahulu." }
+  gas.sample_on_record:
+    status: 409
+    en: { cause: "An analysed sample stays on record, as its results are used in the trends.", fix: "Keep it. Correct its results if they are wrong." }
+    id: { cause: "Sampel yang sudah dianalisis tetap tercatat karena hasilnya dipakai dalam tren.", fix: "Biarkan tersimpan. Koreksi hasilnya jika keliru." }
+  gas.sample_wrong_state:
+    status: 409
+    en: { cause: "The sample is at another step on its way from the field to the laboratory.", fix: "Reload the sample and record the step that comes next." }
+    id: { cause: "Sampel berada pada tahap lain dalam perjalanannya dari lapangan ke laboratorium.", fix: "Muat ulang sampel dan catat tahap berikutnya." }
+  gas.results_exist:
+    status: 409
+    en: { cause: "The sample already has results, and they are not replaced silently.", fix: "Send the new results as a correction, with its reason." }
+    id: { cause: "Sampel sudah memiliki hasil, dan hasil itu tidak diganti diam-diam.", fix: "Kirim hasil baru sebagai koreksi beserta alasannya." }
+
+  lahar.has_history:
+    status: 409
+    en: { cause: "Recorded lahars or flow detections belong to it, and it keeps their history.", fix: "Set it inactive instead of deleting it." }
+    id: { cause: "Ada catatan lahar atau deteksi aliran yang terkait, dan riwayatnya harus tetap tersimpan.", fix: "Nonaktifkan, jangan dihapus." }
+  lahar.nothing_to_acknowledge:
+    status: 409
+    en: { cause: "The river is normal, or someone acknowledged its alarm first.", fix: "Reload the river to see its state and who acknowledged it." }
+    id: { cause: "Sungai dalam keadaan normal, atau alarmnya sudah diakui orang lain.", fix: "Muat ulang sungai untuk melihat keadaannya dan siapa yang mengakuinya." }
+  lahar.already_reviewed:
+    status: 409
+    en: { cause: "Someone confirmed, rejected or recorded this flow detection already.", fix: "Reload the detections and open the lahar it became, if any." }
+    id: { cause: "Deteksi aliran ini sudah dikonfirmasi, ditolak, atau dicatat orang lain.", fix: "Muat ulang daftar deteksi dan buka catatan laharnya, jika ada." }
+
+  obslog.report_exists:
+    status: 409
+    en: { cause: "The volcano already has a report of this kind for this period. details.existing_id names it.", fix: "Open that report. If it is signed and wrong, correct it." }
+    id: { cause: "Gunung ini sudah memiliki laporan sejenis untuk periode ini. details.existing_id menyebut id-nya.", fix: "Buka laporan itu. Jika sudah ditandatangani dan keliru, buat koreksinya." }
+  obslog.not_draft:
+    status: 409
+    en: { cause: "A report is fixed once it is submitted or signed.", fix: "Return a submitted report to its author to change it. Correct a signed one." }
+    id: { cause: "Laporan tidak berubah lagi setelah diajukan atau ditandatangani.", fix: "Kembalikan laporan yang diajukan kepada penulisnya untuk diubah. Koreksi yang sudah ditandatangani." }
+  obslog.not_submitted:
+    status: 409
+    en: { cause: "Only a submitted report can be signed or returned. Someone may have done so already.", fix: "Reload the report and read its history." }
+    id: { cause: "Hanya laporan yang diajukan yang dapat ditandatangani atau dikembalikan. Mungkin sudah dilakukan orang lain.", fix: "Muat ulang laporan dan baca riwayatnya." }
+  obslog.not_signed:
+    status: 409
+    en: { cause: "Only a signed report can be corrected or published.", fix: "Edit the draft, or have the report signed first." }
+    id: { cause: "Hanya laporan yang sudah ditandatangani yang dapat dikoreksi atau diterbitkan.", fix: "Sunting drafnya, atau mintakan tanda tangan dahulu." }
+  obslog.report_incomplete:
+    status: 409
+    en: { cause: "A part of the report that must be written or confirmed is still open. The message names it.", fix: "Complete that part, or leave it out if the template allows, and submit again." }
+    id: { cause: "Ada bagian laporan yang wajib ditulis atau dikonfirmasi tetapi belum selesai. Pesan menyebut bagiannya.", fix: "Lengkapi bagian itu, atau lewati jika templat mengizinkan, lalu ajukan lagi." }
+  obslog.two_person_rule:
+    status: 403
+    en: { cause: "The person who wrote a report cannot also sign it.", fix: "Ask another reviewer to sign it." }
+    id: { cause: "Orang yang menulis laporan tidak boleh sekaligus menandatanganinya.", fix: "Minta peninjau lain untuk menandatanganinya." }
+  obslog.period_not_ended:
+    status: 409
+    retry: true
+    en: { cause: "The report covers a period that is still running, so its data can still change.", fix: "Sign it once the period has ended." }
+    id: { cause: "Laporan mencakup periode yang masih berjalan, sehingga datanya masih dapat berubah.", fix: "Tanda tangani setelah periodenya berakhir." }
+  obslog.already_corrected:
+    status: 409
+    en: { cause: "The report has a correction already. details.existing_id names it when the request asked for a new one.", fix: "Open that correction and work on it." }
+    id: { cause: "Laporan ini sudah memiliki koreksi. details.existing_id menyebut id-nya jika permintaan meminta koreksi baru.", fix: "Buka koreksi itu dan kerjakan di sana." }
+  obslog.already_published:
+    status: 409
+    en: { cause: "The report was sent to its readers already.", fix: "Retry its delivery if some did not get it. To send other content, correct the report." }
+    id: { cause: "Laporan sudah dikirim kepada pembacanya.", fix: "Ulangi pengirimannya jika ada yang belum menerima. Untuk isi yang lain, koreksi laporannya." }
+  obslog.not_published:
+    status: 409
+    en: { cause: "There is no delivery to retry: the report has not been published.", fix: "Publish the report first." }
+    id: { cause: "Tidak ada pengiriman yang dapat diulang: laporan belum diterbitkan.", fix: "Terbitkan laporan dahulu." }
+  obslog.nothing_to_retry:
+    status: 409
+    en: { cause: "The delivery has succeeded or is still under way.", fix: "Nothing is needed. Reload the report to see its delivery." }
+    id: { cause: "Pengiriman sudah berhasil atau masih berjalan.", fix: "Tidak perlu tindakan. Muat ulang laporan untuk melihat pengirimannya." }
+  obslog.no_broadcast_groups:
+    status: 409
+    en: { cause: "No Broadcast group is chosen to receive this volcano's reports.", fix: "Choose the groups in the logbook's settings, then publish again." }
+    id: { cause: "Belum ada grup Broadcast yang dipilih untuk menerima laporan gunung ini.", fix: "Pilih grupnya di pengaturan buku catatan, lalu terbitkan lagi." }
+  obslog.shift_signed:
+    status: 409
+    en: { cause: "A signed shift is closed: its entries are a record and no longer change.", fix: "Write a new entry in the present shift that says what was wrong." }
+    id: { cause: "Giliran jaga yang sudah ditandatangani tertutup: catatannya menjadi arsip dan tidak berubah lagi.", fix: "Tulis catatan baru pada giliran sekarang yang menjelaskan kekeliruannya." }
+  obslog.shift_not_started:
+    status: 409
+    retry: true
+    en: { cause: "The shift lies in the future.", fix: "Sign it once it has started and holds an entry." }
+    id: { cause: "Giliran jaga ini belum dimulai.", fix: "Tanda tangani setelah dimulai dan memiliki catatan." }
+  obslog.shift_empty:
+    status: 409
+    en: { cause: "Nobody wrote an entry in this shift, so there is nothing to sign.", fix: "Write at least one entry, even if only that nothing was seen." }
+    id: { cause: "Tidak ada catatan pada giliran ini, sehingga tidak ada yang ditandatangani.", fix: "Tulis setidaknya satu catatan, walaupun hanya bahwa tidak ada yang teramati." }
+  obslog.post_has_entries:
+    status: 409
+    en: { cause: "Entries were written from this observation post and refer to it.", fix: "Set the post inactive, and add a new one if it moved." }
+    id: { cause: "Ada catatan yang ditulis dari pos pengamatan ini dan merujuk kepadanya.", fix: "Nonaktifkan pos ini, dan tambahkan pos baru jika lokasinya berpindah." }
+  obslog.post_inactive:
+    status: 409
+    en: { cause: "The observation post is set inactive.", fix: "Choose another post, or set this one active in the settings." }
+    id: { cause: "Pos pengamatan ini dinonaktifkan.", fix: "Pilih pos lain, atau aktifkan pos ini di pengaturan." }
+  obslog.board_not_yours:
+    status: 403
+    en: { cause: "Only a board's owner or a reviewer changes it.", fix: "Save a copy, which is yours to change." }
+    id: { cause: "Hanya pemilik papan atau peninjau yang boleh mengubahnya.", fix: "Simpan salinannya, yang bebas Anda ubah." }
+
+  planner.registry_unavailable:
+    status: 503
+    retry: true
+    en: { cause: "The registry cannot be reached, so the stations, places and equipment named cannot be checked.", fix: "Try again in a minute. If it repeats, an administrator should check the registry service." }
+    id: { cause: "Registri tidak dapat dijangkau, sehingga stasiun, tempat, dan peralatan yang disebut tidak dapat diperiksa.", fix: "Coba lagi sebentar lagi. Jika berulang, administrator perlu memeriksa layanan registri." }
+  planner.open_task_exists:
+    status: 409
+    en: { cause: "The schedule has an unfinished task, and has one at a time.", fix: "Finish or cancel that task first." }
+    id: { cause: "Jadwal ini memiliki tugas yang belum selesai, dan hanya boleh satu pada satu waktu.", fix: "Selesaikan atau batalkan tugas itu dahulu." }
+  planner.plan_closed:
+    status: 409
+    en: { cause: "The plan is completed or cancelled.", fix: "Reopen the plan, then make the change." }
+    id: { cause: "Rencana ini sudah selesai atau dibatalkan.", fix: "Buka kembali rencananya, lalu lakukan perubahan." }
+  planner.plan_wrong_state:
+    status: 409
+    en: { cause: "The plan is at a step that does not allow this, often because someone else moved it on.", fix: "Reload the plan and act on its present step." }
+    id: { cause: "Tahap rencana ini tidak mengizinkan tindakan tersebut, sering kali karena orang lain sudah melanjutkannya.", fix: "Muat ulang rencana dan bertindak sesuai tahapnya sekarang." }
+  planner.plan_incomplete:
+    status: 409
+    en: { cause: "A plan needs objectives and a lead before anyone can review it.", fix: "Fill in what the message names, then submit it." }
+    id: { cause: "Rencana memerlukan tujuan dan ketua sebelum dapat ditinjau.", fix: "Lengkapi yang disebut dalam pesan, lalu ajukan." }
+  planner.two_person_rule:
+    status: 403
+    en: { cause: "The person who submitted a plan cannot also approve it.", fix: "Ask another reviewer to approve it." }
+    id: { cause: "Orang yang mengajukan rencana tidak boleh sekaligus menyetujuinya.", fix: "Minta peninjau lain untuk menyetujuinya." }
+  planner.open_tasks:
+    status: 409
+    en: { cause: "Tasks of the plan, or subtasks of the task, are not done yet.", fix: "Finish or cancel them. A plan can also be completed anyway." }
+    id: { cause: "Masih ada tugas dalam rencana, atau subtugas dari tugas ini, yang belum selesai.", fix: "Selesaikan atau batalkan. Rencana juga dapat tetap diselesaikan." }
+  planner.task_blocked:
+    status: 409
+    en: { cause: "The task waits for others that are not finished. The message names them.", fix: "Finish those first, or remove the dependency." }
+    id: { cause: "Tugas ini menunggu tugas lain yang belum selesai. Pesan menyebut tugasnya.", fix: "Selesaikan tugas itu dahulu, atau hapus ketergantungannya." }
+  planner.dependency_cycle:
+    status: 409
+    en: { cause: "The tasks would wait for each other, so none could start.", fix: "Remove one of the dependencies in the circle." }
+    id: { cause: "Tugas-tugas itu akan saling menunggu sehingga tidak satu pun dapat dimulai.", fix: "Hapus salah satu ketergantungan dalam lingkaran itu." }

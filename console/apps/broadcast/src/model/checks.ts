@@ -30,7 +30,7 @@ export const needsCap = (p: BroadcastInput["priority"]) => p === "warning" || p 
 export const needsApproval = (p: BroadcastInput["priority"], s: Pick<Settings, "approval_priorities">) => s.approval_priorities.includes(p);
 
 /**
- * What stands between a broadcast and sending, worst first. Errors block sending (the service refuses with 422);
+ * What stands between a broadcast and sending, worst first. Errors block sending (the service refuses with 409);
  * warnings and notes are shown on review. The same rules run in the browser and in the service.
  */
 export function sendChecks(b: BroadcastInput, ctx: { preview: AudiencePreview | null; channels: Channel[]; template: Template | null; settings: Settings; now: number }): Check[] {

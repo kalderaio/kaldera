@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Check, Minus, Plus, Trash2 } from "lucide-react";
-import { useNotify, useT } from "@openkaldera/app-sdk";
+import { dayEnd, type InputZone, useDisplayZone, useInputZone, useNotify, useT, zoneLabel } from "@openkaldera/app-sdk";
 import { useIamGroups, usePlatformPermissions } from "@openkaldera/sdk";
 import { WhoHasAccess } from "@openkaldera/registry";
 import { Alert, Button, Card, CardHeader, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorState, Field, IconButton, Input, KeyValuePairs, linkButtonClass, Loading, PageHeader, Select, Textarea, Toggle } from "@openkaldera/ui";
@@ -328,26 +328,20 @@ function SourceSettings({ c, canEdit }: { c: Catalogue; canEdit: boolean }) {
 
 type Row = CatalogueMember & { key: number; until: string };
 
-const rowOf = (m: CatalogueMember, key: number): Row => ({ ...m, key, until: m.expires_at ? zonedDate(Date.parse(m.expires_at), Intl.DateTimeFormat().resolvedOptions().timeZone) : "" });
-
-/** The end of a local day as an instant, or null for none. */
-function endOfDay(date: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return new Date(y, m - 1, d, 23, 59, 59).toISOString();
-}
+const rowOf = (m: CatalogueMember, key: number, zone: InputZone): Row => ({ ...m, key, until: zone.show(m.expires_at).slice(0, 10) });
 
 function Members({ c, canEdit }: { c: Catalogue; canEdit: boolean }) {
   const t = useT(pickerMessages);
+  const zone = useInputZone();
   const save = useSetCatalogueMembers(c.id);
   const platform = usePlatformPermissions(["iam.groups.list"]);
   const groups = useIamGroups(canEdit && platform.can("iam.groups.list"));
-  const [rows, setRows] = useState<Row[]>(() => c.members.map(rowOf));
+  const [rows, setRows] = useState<Row[]>(() => c.members.map((m, i) => rowOf(m, i, zone)));
   const [next, setNext] = useState(c.members.length);
-  useEffect(() => setRows(c.members.map(rowOf)), [c.members]);
+  useEffect(() => setRows(c.members.map((m, i) => rowOf(m, i, zone))), [c.members, zone]);
   const groupOptions = groups.isSuccess ? groups.data.map((g) => ({ value: g.id, label: g.display_name || g.id })) : null;
   const patch = (key: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...p } : r)));
-  const owned = keepsOwner(c.id, rows.map((r) => ({ role: r.role, expires_at: endOfDay(r.until) })));
+  const owned = keepsOwner(c.id, rows.map((r) => ({ role: r.role, expires_at: dayEnd(r.until, zone.zone) })));
   const valid = rows.every((r) => r.id.trim()) && owned;
   return (
     <Card>
@@ -370,7 +364,7 @@ function Members({ c, canEdit }: { c: Catalogue; canEdit: boolean }) {
               <Field label={t("memberRole")}>
                 <Select disabled={!canEdit} value={r.role} onChange={(e) => patch(r.key, { role: e.target.value as CatalogueMember["role"] })} options={MEMBER_ROLES.map((x) => ({ value: x, label: t(`role_${x}`) }))} />
               </Field>
-              <Field label={t("memberUntil")}>
+              <Field label={zone.label(t("memberUntil"))}>
                 <Input disabled={!canEdit} type="date" value={r.until} onChange={(e) => patch(r.key, { until: e.target.value })} />
               </Field>
               {canEdit && <IconButton variant="ghost" icon={Trash2} label={t("removeMember", { id: r.id || t(`memberKind_${r.kind}`) })} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} />}
@@ -394,7 +388,7 @@ function Members({ c, canEdit }: { c: Catalogue; canEdit: boolean }) {
               {!owned && <span role="alert" className="text-sm text-bad">{t("needOwner")}</span>}
               {save.isError && <ErrorState error={save.error} />}
               {save.isSuccess && <span role="status" className="text-sm text-ok">{t("saved")}</span>}
-              <Button loading={save.isPending} disabled={!valid} onClick={() => save.mutate(rows.map(({ kind, id, role, until }) => ({ kind, id, role, expires_at: endOfDay(until) })))}>
+              <Button loading={save.isPending} disabled={!valid} onClick={() => save.mutate(rows.map(({ kind, id, role, until }) => ({ kind, id, role, expires_at: dayEnd(until, zone.zone) })))}>
                 {t("saveMembers")}
               </Button>
             </div>
@@ -414,9 +408,9 @@ function CopyFromMainDialog({ open, onClose, c }: { open: boolean; onClose: () =
   const copy = useCopyToCatalogue();
   const [volcano, setVolcano] = useState("");
   const v = covered.find((x) => x.id === volcano) ?? covered[0];
-  const tz = v?.timezone ?? "UTC";
+  const tz = useDisplayZone(v?.timezone);
   const today = zonedDate(Date.now(), tz);
-  const [from, setFrom] = useState(() => zonedDate(Date.now() - 7 * 86_400_000, "UTC"));
+  const [from, setFrom] = useState(() => zonedDate(Date.now() - 7 * 86_400_000, tz));
   const [to, setTo] = useState(today);
   const [picked, setPicked] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<string[]>(["confirmed", "reviewed", "final"]);
@@ -470,10 +464,10 @@ function CopyFromMainDialog({ open, onClose, c }: { open: boolean; onClose: () =
             </Field>
           </div>
         )}
-        <Field label={t("copyFrom")}>
+        <Field label={`${t("copyFrom")} (${zoneLabel(tz)})`}>
           <Input type="date" value={from} max={today} onChange={(e) => setFrom(e.target.value)} />
         </Field>
-        <Field label={t("copyTo")}>
+        <Field label={`${t("copyTo")} (${zoneLabel(tz)})`}>
           <Input type="date" value={to} max={today} onChange={(e) => setTo(e.target.value)} />
         </Field>
         <fieldset className="sm:col-span-2">

@@ -105,13 +105,13 @@ func ruleInput(t tx, b api.Object, cur *Rule) Rule {
 	r.Sources = b.IDs("sources", len(sourceKinds))
 	for _, x := range r.Sources {
 		if !slices.Contains(sourceKinds, x) {
-			api.Bad("sources: unknown source %s", x)
+			api.BadField("sources", "sources: unknown source %s", x)
 		}
 	}
 	r.SubjectKinds = b.IDs("subject_kinds", len(subjectKinds))
 	for _, x := range r.SubjectKinds {
 		if !slices.Contains(subjectKinds, x) {
-			api.Bad("subject_kinds: unknown kind %s", x)
+			api.BadField("subject_kinds", "subject_kinds: unknown kind %s", x)
 		}
 	}
 	r.SubjectIDs = b.IDs("subject_ids", 100)
@@ -119,7 +119,7 @@ func ruleInput(t tx, b api.Object, cur *Rule) Rule {
 	r.TeamID = *b.Text("team_id", 80, true)
 	var tm Team
 	if !t.Get(kTeams, r.TeamID, &tm) {
-		api.Bad("team %s does not exist", r.TeamID)
+		api.BadField("team_id", "team %s does not exist", r.TeamID)
 	}
 	r.Notify = b.Bool("notify", r.Notify)
 	r.Enabled = b.Bool("enabled", r.Enabled)

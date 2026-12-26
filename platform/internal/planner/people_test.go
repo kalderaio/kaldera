@@ -73,7 +73,7 @@ func TestViews(t *testing.T) {
 	fx.clock = fx.clock.Add(time.Second)
 	fx.must(201, "POST", "/v1/views", operatorTok, map[string]any{"title": "Field week", "query": "kind=field_survey", "shared": true})
 	fx.must(201, "POST", "/v1/views", operatorTok, map[string]any{"title": "Private"})
-	fx.refused(400, "you already have a view with that name", "POST", "/v1/views", analystTok, map[string]any{"title": "MINE"})
+	fx.refused(409, "you already have a view with that name", "POST", "/v1/views", analystTok, map[string]any{"title": "MINE"})
 	fx.refused(400, "title is required", "POST", "/v1/views", analystTok, map[string]any{"title": ""})
 	views := fx.must(200, "GET", "/v1/views", analystTok, nil)["views"].([]any)
 	if len(views) != 2 || views[1].(map[string]any)["owner"] != operator || views[1].(map[string]any)["shared"] != true {

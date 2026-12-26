@@ -1,3 +1,4 @@
+import { zoneLabel } from "@openkaldera/app-sdk";
 import { useId, useState } from "react";
 import { Button, Checkbox, Dialog, ErrorState, FormField, Input, SegmentedControl, Textarea } from "@openkaldera/ui";
 import { dayStart, offsetAt } from "../model/grid";
@@ -26,8 +27,8 @@ export function DatesDialog({ from, to, zone, now, onApply, onClose }: { from: n
       footer={<><Button variant="ghost" onClick={onClose}>{t("cancel")}</Button><Button variant="primary" disabled={!!error} disabledReason={error ?? undefined} onClick={() => onApply(start, end)}>{t("apply")}</Button></>}
     >
       <div className="flex flex-col gap-3">
-        <FormField label={t("from")}><Input type="date" max={today} value={a} onChange={(e) => setA(e.target.value)} /></FormField>
-        <FormField label={t("to")} errorText={error}><Input type="date" max={today} value={b} onChange={(e) => setB(e.target.value)} /></FormField>
+        <FormField label={`${t("from")} (${zoneLabel(zone)})`}><Input type="date" max={today} value={a} onChange={(e) => setA(e.target.value)} /></FormField>
+        <FormField label={`${t("to")} (${zoneLabel(zone)})`} errorText={error}><Input type="date" max={today} value={b} onChange={(e) => setB(e.target.value)} /></FormField>
       </div>
     </Dialog>
   );
@@ -43,7 +44,7 @@ export function CompareDialog({ from, zone, onApply, onClose }: { from: number; 
       open size="sm" title={t("compareTitle")} description={t("compareBody")} onClose={onClose}
       footer={<><Button variant="ghost" onClick={onClose}>{t("cancel")}</Button><Button variant="primary" disabled={!ok} onClick={() => onApply(time)}>{t("apply")}</Button></>}
     >
-      <FormField label={t("compareFrom")}><Input type="date" max={dayInput(from - DAY, zone)} value={day} onChange={(e) => setDay(e.target.value)} /></FormField>
+      <FormField label={`${t("compareFrom")} (${zoneLabel(zone)})`}><Input type="date" max={dayInput(from - DAY, zone)} value={day} onChange={(e) => setDay(e.target.value)} /></FormField>
     </Dialog>
   );
 }

@@ -1,3 +1,4 @@
+import { dayEnd } from "@openkaldera/i18n";
 import { authzObject, parseName, PLATFORM_NAME, type Grant } from "@openkaldera/sdk";
 
 /**
@@ -210,13 +211,6 @@ export function draftPrincipal(d: Pick<ShareDraft, "kind" | "principal">): strin
   return `${d.kind}:${d.kind === "user" ? v.toLowerCase() : v}`;
 }
 
-/** The end of the chosen local day as an instant, or null for none. */
-export function untilInstant(date: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return new Date(y, m - 1, d, 23, 59, 59).toISOString();
-}
-
 export function validateShare(d: ShareDraft, resource: string, now = Date.now()): ShareErrors {
   const errors: ShareErrors = {};
   const id = d.principal.trim().replace(/^(user|group):/, "");
@@ -227,7 +221,7 @@ export function validateShare(d: ShareDraft, resource: string, now = Date.now())
   if (!d.role) errors.role = "required";
   else if (!shareableRoles(resource).includes(d.role)) errors.role = "role";
   if (d.until) {
-    const at = untilInstant(d.until);
+    const at = dayEnd(d.until);
     if (!at || Date.parse(at) <= now) errors.until = "past";
   }
   return errors;

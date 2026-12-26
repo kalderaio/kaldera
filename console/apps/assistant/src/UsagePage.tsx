@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Lock } from "lucide-react";
-import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatNumber, inputZone, useT } from "@openkaldera/app-sdk";
 import { ApiError } from "@openkaldera/sdk";
 import { Container, DailyBars, EmptyState, ErrorState, Field, Input, Loading, PageHeader, SegmentedControl, StatTile, Table, Td, Th } from "@openkaldera/ui";
 import { useUsage } from "./api";
@@ -44,10 +44,10 @@ export function UsagePage() {
     <>
       {header}
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <Field label={t("from")}>
+        <Field label={inputZone("UTC").label(t("from"))}>
           <Input type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} />
         </Field>
-        <Field label={t("to")}>
+        <Field label={inputZone("UTC").label(t("to"))}>
           <Input type="date" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} />
         </Field>
         <SegmentedControl<By>

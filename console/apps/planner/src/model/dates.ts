@@ -1,4 +1,6 @@
-/** Calendar days as YYYY-MM-DD in local time: due dates are days, not instants. */
+/** Calendar days as YYYY-MM-DD: due dates are days, not instants. */
+import { wallTime } from "@openkaldera/app-sdk";
+
 export type Day = string;
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -8,7 +10,8 @@ export function dayOf(d: Date | number): Day {
   return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
 }
 
-export const today = (now: number = Date.now()): Day => dayOf(now);
+/** The day it is in the display time zone. */
+export const today = (now: number = Date.now()): Day => wallTime(now).slice(0, 10);
 
 /** Local midnight of a day. */
 export function parseDay(day: Day): Date {

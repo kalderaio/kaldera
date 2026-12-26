@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -239,7 +240,7 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 			case "closed", "all":
 				list = allAlarms(t)
 			default:
-				api.Bad("state must be active, shelved, closed or all")
+				api.BadField("state", "state must be active, shelved, closed or all")
 			}
 			// Drills are listed for those who ask, and for the person one is waiting for.
 			if c.Query("drills") == "true" || mine {
@@ -312,10 +313,10 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 			src = *v
 		}
 		if src == "drill" {
-			api.Bad("source drill is for failed drills: POST /v1/drills")
+			api.BadField("source", "source drill is for failed drills: POST /v1/drills")
 		}
 		if src == "manual" {
-			api.Bad("source manual is for alarms people raise: POST /v1/alarms")
+			api.BadField("source", "source manual is for alarms people raise: POST /v1/alarms")
 		}
 		key := src + ":" + *b.Text("key", 200, true)
 		var out *alarmOut
@@ -345,7 +346,7 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 		note := deref(c.Object(true).Text("note", 1000, false))
 		s.change(c, "acknowledged", func(a *Alarm) {
 			if a.State != "raised" {
-				api.Conflict("only a raised alarm can be acknowledged; this one is %s", a.State)
+				api.Refuse(apierr.AlarmsWrongState, "only a raised alarm can be acknowledged; this one is %s", a.State)
 			}
 			a.State, a.AckedAt, a.AckedBy = "acknowledged", &c.Now, c.Actor
 			a.log(Entry{At: c.Now, Kind: "acknowledged", By: c.Actor, Note: note})
@@ -357,10 +358,10 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 		reason := *b.Text("reason", 500, true)
 		s.change(c, "shelved", func(a *Alarm) {
 			if !a.Open() {
-				api.Conflict("a %s alarm cannot be shelved", a.State)
+				api.Refuse(apierr.AlarmsWrongState, "a %s alarm cannot be shelved", a.State)
 			}
 			if a.Drill != nil {
-				api.Conflict("a drill cannot be shelved; acknowledge it")
+				api.Refuse(apierr.AlarmsDrillNotShelvable, "a drill cannot be shelved; acknowledge it")
 			}
 			until := c.Now.Add(time.Duration(minutes * float64(time.Minute)))
 			a.Shelf = &Shelf{Until: until, Reason: reason, By: c.Actor, At: c.Now}
@@ -371,7 +372,7 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 		note := deref(c.Object(true).Text("note", 1000, false))
 		s.change(c, "unshelved", func(a *Alarm) {
 			if !a.shelved(c.Now) {
-				api.Conflict("the alarm is not shelved")
+				api.Refuse(apierr.AlarmsWrongState, "the alarm is not shelved")
 			}
 			a.Shelf, a.EscalateFrom = nil, c.Now
 			a.log(Entry{At: c.Now, Kind: "unshelved", By: c.Actor, Note: note})
@@ -381,7 +382,7 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 		note := *c.Object(false).Text("note", 2000, true)
 		s.change(c, "resolved", func(a *Alarm) {
 			if !a.Open() {
-				api.Conflict("the alarm is already %s", a.State)
+				api.Refuse(apierr.AlarmsWrongState, "the alarm is already %s", a.State)
 			}
 			if a.Drill != nil && a.AckedAt == nil {
 				a.AckedAt, a.AckedBy = &c.Now, c.Actor
@@ -425,7 +426,7 @@ func subjectInput(b api.Object) Subject {
 	o := api.AsObject(b["subject"], "subject")
 	sub := Subject{Kind: *o.OneOf("kind", subjectKinds, true), ID: deref(o.Text("id", 200, false)), Label: deref(o.Text("label", 200, false))}
 	if strings.TrimSpace(sub.ID) == "" && sub.Kind != "other" {
-		api.Bad("subject.id is required")
+		api.Required("subject.id")
 	}
 	return sub
 }

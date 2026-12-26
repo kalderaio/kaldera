@@ -14,7 +14,7 @@ import {
 } from "@openkaldera/app-sdk";
 import { useMe, usePlatformPermissions, useSession } from "@openkaldera/sdk";
 import { Alert, AppLayout, BreadcrumbGroup, FlashbarStack, LogoMono, SideNavigation, Spinner, usePageTitleFor, useSmallScreen, useTheme, type FlashItem } from "@openkaldera/ui";
-import { format, useT } from "@openkaldera/i18n";
+import { format, useDisplayZone, useT, zoneName } from "@openkaldera/i18n";
 import { AppBoundary } from "../AppBoundary";
 import { AssistantHost, isAssistantKey } from "../assistant/AssistantHost";
 import { CommandPalette } from "../CommandPalette";
@@ -28,10 +28,12 @@ import type { AppRegistry } from "../registry";
 import { GrantedRegistry, NoAccess } from "../NoAccess";
 import { ServicesMenu } from "../ServicesMenu";
 import { TopBar } from "../topbar";
+import { ZoneMenu } from "../topbar/ZoneMenu";
 import { useNewRelease } from "../consoleVersion";
 import { UpdateBanner } from "../UpdateBanner";
 import { breadcrumbsFor, routeFor, toSideNav } from "./navigation";
 import { usePlatform } from "./usePlatform";
+import { usePageZone } from "./usePageZone";
 import { useVolcanoContext } from "./useVolcanoContext";
 
 /**
@@ -77,6 +79,8 @@ export function Frame({
   const [favorites, toggleFavorite] = useFavorites();
   const current = registry.findByPath(location.pathname);
   const volcano = useVolcanoContext(current, !me.isPending);
+  usePageZone(volcano.volcano?.id ?? null, platform.timeZone, !me.isPending);
+  const zone = zoneName(useDisplayZone());
   const smallScreen = useSmallScreen();
   const recents = useRecents(current?.summary.id ?? null);
   const t = useT(shellMessages);
@@ -234,6 +238,7 @@ export function Frame({
             <a href={`${location.pathname}${exit.size ? `?${exit}` : ""}`} onClick={(e) => { e.preventDefault(); navigate(`${location.pathname}${exit.size ? `?${exit}` : ""}`); }} className="float-end text-sm text-link hover:underline">
               {t("exitWall")}
             </a>
+            <span className="float-end me-3 text-sm text-fg-muted">{t("zoneButton", { zone })}</span>
             <AppBoundary key={current?.summary.id ?? "home"} appName={current?.summary.name ?? t("consoleHome")}>
               {page}
             </AppBoundary>
@@ -287,6 +292,7 @@ export function Frame({
             />
           }
           navigation={navigation}
+          status={<ZoneMenu inPage />}
           contentWidth={current?.kind === "builtin" ? (route?.contentWidth ?? current.def.contentWidth) : undefined}
           density={current?.kind === "builtin" ? (route?.density ?? current.def.density) : undefined}
           navigationOpen={navOpen}

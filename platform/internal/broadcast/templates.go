@@ -1,6 +1,7 @@
 package broadcast
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -8,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 )
 
 const whatsappLimit = 1024
@@ -41,7 +43,7 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 			x = mustTemplate(t, c.Path("id"))
 			in := templateInput(b)
 			if x.Status == "in_review" {
-				api.Conflict("the template is in review: wait for the decision before changing it")
+				api.Refuse(apierr.BroadcastTemplateWrongState, "the template is in review: wait for the decision before changing it")
 			}
 			before := map[string]Variant{}
 			for _, v := range x.Variants {
@@ -69,7 +71,7 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 			mustTemplate(t, id)
 			for _, b := range allBroadcasts(t) {
 				if b.TemplateID != nil && *b.TemplateID == id && b.Phase != "launched" {
-					api.Conflict("an unsent broadcast uses this template")
+					api.Refuse(apierr.BroadcastTemplateInUse, "an unsent broadcast uses this template")
 				}
 			}
 			t.Del(kTemplates, id)
@@ -82,7 +84,7 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			x = mustTemplate(t, c.Path("id"))
 			if x.Status != "draft" && x.Status != "rejected" {
-				api.Conflict("a %s template cannot be sent for review", x.Status)
+				api.Refuse(apierr.BroadcastTemplateWrongState, "a %s template cannot be sent for review", x.Status)
 			}
 			x.Status, x.UpdatedAt = "in_review", c.Now
 			t.Put(kTemplates, x.ID, x)
@@ -97,14 +99,14 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 			c.write(func(t tx) {
 				x = mustTemplate(t, c.Path("id"))
 				if x.Status != "in_review" {
-					api.Conflict("only a template in review can be decided")
+					api.Refuse(apierr.BroadcastTemplateWrongState, "only a template in review can be decided")
 				}
 				if x.UpdatedBy == c.Actor {
-					api.Forbidden("two-person rule: someone other than the last editor must review the template")
+					api.Refuse(apierr.BroadcastTwoPersonRule, "two-person rule: someone other than the last editor must review the template")
 				}
 				comment := text(b["comment"], "comment", 1000)
 				if decision == "rejected" && comment == "" {
-					api.Invalid("say why the template is rejected")
+					api.Missing("comment", "say why the template is rejected")
 				}
 				x.Status = decision
 				x.Review = &Review{By: c.Actor, At: c.Now, Comment: comment, Decision: decision}
@@ -132,10 +134,10 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 				api.NotFound(lang + " variant")
 			}
 			if v.WhatsAppBody == "" {
-				api.Invalid("this language has no WhatsApp message")
+				api.BadField("language", "this language has no WhatsApp message")
 			}
 			if v.WhatsAppStatus == "pending" || v.WhatsAppStatus == "approved" {
-				api.Conflict("the WhatsApp template is already %s", v.WhatsAppStatus)
+				api.Refuse(apierr.BroadcastTemplateWrongState, "the WhatsApp template is already %s", v.WhatsAppStatus)
 			}
 			return v
 		}
@@ -148,13 +150,18 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 		if r, ok := s.provider("whatsapp").(TemplateReviewer); ok {
 			if _, sim := s.provider("whatsapp").(Simulated); !sim {
 				if ch.Status != "connected" {
-					api.Conflict("the whatsapp channel is not connected")
+					api.Refuse(apierr.BroadcastChannelNotConnected, "the whatsapp channel is not connected")
 				}
 				var err error
 				ref, err = r.SubmitTemplate(c.Ctx(), s.creds(ch), waTemplateName(x.ID, lang), lang, body, variablesIn(body))
 				if err != nil {
 					slog.Warn("broadcast: WhatsApp template submission failed", "template", x.ID, "err", err)
-					api.Fail(http.StatusBadGateway, "WhatsApp did not accept the template: "+err.Error())
+					why := "it could not be reached"
+					var se *SendError
+					if errors.As(err, &se) {
+						why = se.Error()
+					}
+					api.Refuse(apierr.BroadcastWhatsappRefused, "WhatsApp did not accept the template: %s", why)
 				}
 			}
 		}
@@ -189,7 +196,7 @@ func templateInput(b map[string]any) templateIn {
 func variantsInput(v any, requireOne bool) []Variant {
 	items := objList(v, "variants")
 	if requireOne && len(items) == 0 {
-		api.Invalid("variants must hold at least one language")
+		api.BadField("variants", "variants must hold at least one language")
 	}
 	out := make([]Variant, 0, len(items))
 	seen := map[string]bool{}
@@ -200,14 +207,14 @@ func variantsInput(v any, requireOne bool) []Variant {
 			SMSBody: text(x["sms_body"], f("sms_body"), 918), TelegramBody: text(x["telegram_body"], f("telegram_body"), 4096),
 			WhatsAppStatus: "not_submitted"}
 		if seen[v.Language] {
-			api.Invalid("each language may appear once")
+			api.BadField("variants", "each language may appear once")
 		}
 		seen[v.Language] = true
 		if v.EmailBody == "" && v.WhatsAppBody == "" && v.SMSBody == "" && v.TelegramBody == "" {
-			api.Invalid("variants[%d] has no message for any channel", i)
+			api.BadField("variants", "variants[%d] has no message for any channel", i)
 		}
 		if (v.EmailSubject == "") != (v.EmailBody == "") {
-			api.Invalid("variants[%d]: an email needs both a subject and a body", i)
+			api.BadField("variants", "variants[%d]: an email needs both a subject and a body", i)
 		}
 		out = append(out, v)
 	}

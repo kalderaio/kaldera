@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -163,16 +164,16 @@ func (s *Service) boardRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			old := c.mustBoard(t)
 			if !c.editsBoard(old, manages) {
-				api.Forbidden("only its owner or a reviewer changes this board: save a copy instead")
+				api.Refuse(apierr.ObslogBoardNotYours, "only its owner or a reviewer changes this board: save a copy instead")
 			}
 			if b.Version != old.Version {
-				api.Conflict("the board changed since you opened it (version %d)", old.Version)
+				api.Refuse(apierr.EditConflict, "the board changed since you opened it (version %d)", old.Version)
 			}
 			if b.Kind != old.Kind || b.Volcano != old.Volcano {
-				api.Invalid("a board keeps its kind and volcano: save a copy instead")
+				api.BadField("kind", "a board keeps its kind and volcano: save a copy instead")
 			}
 			if !b.Shared && old.CreatedBy != c.Actor {
-				api.Forbidden("only its owner makes a board private")
+				api.Refuse(apierr.ObslogBoardNotYours, "only its owner makes a board private")
 			}
 			b.ID, b.Version = old.ID, old.Version+1
 			b.CreatedAt, b.CreatedBy = old.CreatedAt, old.CreatedBy
@@ -188,7 +189,7 @@ func (s *Service) boardRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			b := c.mustBoard(t)
 			if !c.editsBoard(b, manages) {
-				api.Forbidden("only its owner or a reviewer deletes this board")
+				api.Refuse(apierr.ObslogBoardNotYours, "only its owner or a reviewer deletes this board")
 			}
 			t.Del(kBoards, b.ID)
 		})
@@ -239,26 +240,26 @@ func (c *call) boardBody() *Board {
 	raw, _ := json.Marshal(c.Object(false))
 	var b Board
 	if err := json.NewDecoder(bytes.NewReader(raw)).Decode(&b); err != nil {
-		api.Invalid("the board has a field of the wrong type")
+		api.Bad("the board has a field of the wrong type")
 	}
 	b.Title, b.Description = strings.TrimSpace(b.Title), strings.TrimSpace(b.Description)
 	if b.Title == "" || utf8Len(b.Title) > 120 {
-		api.Invalid("title is required, at most 120 characters")
+		api.BadField("title", "title is required, at most 120 characters")
 	}
 	if utf8Len(b.Description) > 1000 {
-		api.Invalid("description is at most 1000 characters")
+		api.BadField("description", "description is at most 1000 characters")
 	}
 	switch b.Kind {
 	case "board":
 		if b.Volcano == "" || len(b.Volcano) > 100 {
-			api.Invalid("volcano is required")
+			api.Required("volcano")
 		}
 	case "template":
 		if b.Volcano != "" || len(b.Spec.Notes) > 0 || b.Spec.Compare != nil || b.Spec.Range.Kind != "last" {
-			api.Invalid("a template belongs to no volcano: it has no notes, compared period or fixed dates")
+			api.Bad("a template belongs to no volcano: it has no notes, compared period or fixed dates")
 		}
 	default:
-		api.Invalid("kind must be board or template")
+		api.BadField("kind", "kind must be board or template")
 	}
 	checkBoard(&b.Spec)
 	return &b
@@ -266,7 +267,7 @@ func (c *call) boardBody() *Board {
 
 func oneOf(what, v string, values []string) {
 	if !slices.Contains(values, v) {
-		api.Invalid("%s must be one of %s", what, strings.Join(values, ", "))
+		api.BadField(what, "%s must be one of %s", what, strings.Join(values, ", "))
 	}
 }
 
@@ -274,16 +275,16 @@ func checkBoard(s *BoardSpec) {
 	switch r := &s.Range; r.Kind {
 	case "last":
 		if r.Days < 1 || r.Days > maxBoardDays {
-			api.Invalid("range.days must be from 1 to %d", maxBoardDays)
+			api.BadField("range.days", "range.days must be from 1 to %d", maxBoardDays)
 		}
 		r.From, r.To = nil, nil
 	case "fixed":
 		if r.From == nil || r.To == nil || !r.From.Before(*r.To) || r.To.Sub(*r.From) > (maxBoardDays+1)*24*time.Hour {
-			api.Invalid("range.from must be before range.to, at most %d days apart", maxBoardDays)
+			api.BadField("range.from", "range.from must be before range.to, at most %d days apart", maxBoardDays)
 		}
 		r.Days = 0
 	default:
-		api.Invalid("range.kind must be last or fixed")
+		api.BadField("range.kind", "range.kind must be last or fixed")
 	}
 	oneOf("step", s.Step, boardSteps)
 	if s.Marks == nil {
@@ -293,7 +294,7 @@ func checkBoard(s *BoardSpec) {
 		oneOf("marks", m, boardMarks)
 	}
 	if len(s.Lanes) > maxBoardLanes {
-		api.Invalid("a board has at most %d lanes", maxBoardLanes)
+		api.BadField("lanes", "a board has at most %d lanes", maxBoardLanes)
 	}
 	if s.Lanes == nil {
 		s.Lanes = []BoardLane{}
@@ -301,7 +302,7 @@ func checkBoard(s *BoardSpec) {
 	ids := map[string]bool{}
 	id := func(what, v string) {
 		if !boardID.MatchString(v) || ids[what+v] {
-			api.Invalid("every %s needs an id of its own", what)
+			api.Bad("every %s needs an id of its own", what)
 		}
 		ids[what+v] = true
 	}
@@ -311,30 +312,30 @@ func checkBoard(s *BoardSpec) {
 		oneOf("height", l.Height, boardHeights)
 		oneOf("scale", l.Scale, boardScales)
 		if len(l.Series) == 0 || len(l.Series) > maxBoardSeries {
-			api.Invalid("a lane has from 1 to %d series", maxBoardSeries)
+			api.BadField("lanes", "a lane has from 1 to %d series", maxBoardSeries)
 		}
 		for _, x := range l.Series {
 			id("series", x.ID)
 			oneOf("style", x.Style, boardStyles)
 			oneOf("transform", x.Transform, boardTransforms)
 			if !boardSource.MatchString(x.Source) || len(x.Target) > 200 {
-				api.Invalid("series %s has no valid source", x.ID)
+				api.BadField("lanes", "series %s has no valid source", x.ID)
 			}
 			if x.Color < 1 || x.Color > 8 || x.Slot < 0 || x.Slot > 1000 || x.Shift < -maxBoardDays || x.Shift > maxBoardDays {
-				api.Invalid("series %s has a color, slot or shift out of range", x.ID)
+				api.BadField("lanes", "series %s has a color, slot or shift out of range", x.ID)
 			}
 		}
 	}
 	if p := s.Pair; p != nil {
 		if p.A == p.B || !ids["series"+p.A] || !ids["series"+p.B] || p.Lag < -maxBoardDays || p.Lag > maxBoardDays {
-			api.Invalid("pair must name two series of the board")
+			api.BadField("pair", "pair must name two series of the board")
 		}
 	}
 	if c := s.Compare; c != nil && (c.From.IsZero() || utf8Len(c.Label) > 120) {
-		api.Invalid("compare needs a start, and a label of at most 120 characters")
+		api.BadField("compare", "compare needs a start, and a label of at most 120 characters")
 	}
 	if len(s.Notes) > maxBoardNotes {
-		api.Invalid("a board has at most %d notes", maxBoardNotes)
+		api.BadField("notes", "a board has at most %d notes", maxBoardNotes)
 	}
 	if s.Notes == nil {
 		s.Notes = []BoardNote{}
@@ -344,7 +345,7 @@ func checkBoard(s *BoardSpec) {
 		id("note", n.ID)
 		n.Text = strings.TrimSpace(n.Text)
 		if n.Text == "" || utf8Len(n.Text) > 1000 || n.From.IsZero() || n.To.Before(n.From) {
-			api.Invalid("a note needs a time span and from 1 to 1000 characters of text")
+			api.BadField("notes", "a note needs a time span and from 1 to 1000 characters of text")
 		}
 	}
 }

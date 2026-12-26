@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, CalendarRange, ChevronDown, Flag, GitCompareArrows, History, LineChart, MoreHorizontal, Pencil, Redo2, Trash2, Undo2 } from "lucide-react";
-import { useNotify } from "@openkaldera/app-sdk";
+import { useNotify, zoneLabel } from "@openkaldera/app-sdk";
 import { ApiError } from "@openkaldera/sdk";
 import { Alert, Badge, Button, buttonClass, EmptyState, IconButton, Menu, useNow, Workspace, type MenuItem } from "@openkaldera/ui";
 import { useNetwork, VOLCANO_PARAM } from "@openkaldera/registry";
@@ -190,7 +190,7 @@ export function BoardEditor({ volcano, zone, start, title: firstTitle, board, on
                   <span className="max-2xl:sr-only">{t("unsaved")}</span>
                 </span>
               )}
-              <Menu label={t("range")} items={ranges} className={TRIGGER}><CalendarRange aria-hidden className="size-4" />{rangeText}<Down /></Menu>
+              <Menu label={t("range")} items={ranges} className={TRIGGER}><CalendarRange aria-hidden className="size-4" />{`${rangeText} (${zoneLabel(zone)})`}<Down /></Menu>
               <Menu label={t("step")} items={steps} className={TRIGGER}>{t(`step_${grid.step}`)}<Down /></Menu>
               <Menu label={t("show")} items={marks} className={TRIGGER}><Flag aria-hidden className="size-4" /><span className="hidden 2xl:inline">{t("show")}</span><Down /></Menu>
               <Menu label={spec.compare ? t("compareTo", { label: spec.compare.label }) : t("compare")} items={compares} className={buttonClass("secondary", "sm") + (spec.compare ? " bg-accent-soft" : "")}><History aria-hidden className="size-4" /><span className="hidden max-w-32 truncate sm:inline 2xl:max-w-64">{spec.compare ? spec.compare.label : t("compare")}</span><Down /></Menu>

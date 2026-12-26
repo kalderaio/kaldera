@@ -1,12 +1,12 @@
 package auth
 
 import (
-	"encoding/json"
 	"net/http"
 	"slices"
 	"strconv"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 )
 
@@ -15,9 +15,6 @@ const StepUpMaxAge = 10 * time.Minute
 
 // AMRMFA is the amr value IAM adds after a second factor.
 const AMRMFA = "mfa"
-
-// StepUpCode is the error code of a refusal for want of a recent second factor.
-const StepUpCode = "mfa_required"
 
 // RecentMFA reports whether t may take a critical action at now: a person's token needs a second factor within
 // maxAge. Service, device and static tokens are not people signing in and pass. A delegated token never does:
@@ -50,11 +47,8 @@ func RequireRecentMFA(w http.ResponseWriter, t Token) bool {
 func WriteStepUp(w http.ResponseWriter) {
 	age := strconv.Itoa(int(StepUpMaxAge.Seconds()))
 	w.Header().Set("WWW-Authenticate", `Bearer error="insufficient_user_authentication", max_age=`+age)
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusForbidden)
-	_ = json.NewEncoder(w).Encode(map[string]any{
-		"error":   "confirm it is you with your passkey or authenticator app",
-		"code":    StepUpCode,
-		"max_age": int(StepUpMaxAge.Seconds()),
+	apierr.WriteReply(w, apierr.MFARequired, apierr.Reply{
+		Error:   "confirm it is you with your passkey or authenticator app",
+		Details: map[string]any{"max_age": int(StepUpMaxAge.Seconds())},
 	})
 }

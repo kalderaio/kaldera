@@ -5,7 +5,7 @@
 import clsx from "clsx";
 import { lazy, Suspense, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { formatNumber, useLocale, useT } from "@openkaldera/app-sdk";
+import { formatNumber, useDisplayZone, useLocale, useT } from "@openkaldera/app-sdk";
 import { useChosenVolcano, VolcanoMissing } from "@openkaldera/registry";
 import { ChartPanel, ChartStack, EmptyState, ErrorState, FillHeight, Loading, SegmentedControl, Table, Td, Th, useLargeScreen, Workspace, type StackedChart } from "@openkaldera/ui";
 import { zoneLabel } from "@openkaldera/wavecharts";
@@ -89,8 +89,8 @@ export function HypocentresPage() {
   const covered = volcanoesOf(volcanoes.data, current.catalogue);
   const { volcano, missing } = useChosenVolcano(covered);
   const typeFilter = (params.get("type") ?? "").split(",").filter(Boolean);
-  const zone = volcano?.timezone ?? "UTC";
-  const { range, setPreset, setCustom } = useDateRange({ presets: RANGES, defaultId: "30d", maxDays: MAX_DAYS, tz: zone });
+  const tz = useDisplayZone(volcano?.timezone);
+  const { range, setPreset, setCustom } = useDateRange({ presets: RANGES, defaultId: "30d", maxDays: MAX_DAYS, tz });
   const { start, end } = range;
   const view = originView(params.get("origin"));
   const q = useHypocenters(volcano ? { volcano: volcano.id, catalogue, start, end, types: typeFilter, all: view !== "preferred" } : null);
@@ -117,7 +117,6 @@ export function HypocentresPage() {
 
   // Kept while the data are the same, so pointing at an event does not place them all again.
   const summit = useMemo(() => summitOf(volcano, stationsQ.data ?? []), [volcano, stationsQ.data]);
-  const tz = volcano?.timezone ?? "UTC";
   const preference = preferenceOf(volcano);
   const { placed, links, pairs } = useMemo(() => {
     const rows = q.data ?? [];
@@ -309,7 +308,7 @@ export function HypocentresPage() {
       controls={
         <>
           <CatalogueSwitcher current={current} />
-          <DateRangePicker bare range={range} presets={RANGES} maxDays={MAX_DAYS} tz={zone} onPreset={setPreset} onCustom={setCustom} />
+          <DateRangePicker bare range={range} presets={RANGES} maxDays={MAX_DAYS} tz={tz} onPreset={setPreset} onCustom={setCustom} />
           <SegmentedControl<OriginView>
             label={t("originViewLabel")}
             value={view}

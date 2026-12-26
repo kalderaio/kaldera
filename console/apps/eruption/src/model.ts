@@ -1,5 +1,5 @@
 /** The page's rules, free of React: which stations count, what needs someone, and what happened. */
-import { formatNumber } from "@openkaldera/app-sdk";
+import { formatNumber, inputZone, wallTime } from "@openkaldera/app-sdk";
 import type { NetworkDocument, Site } from "@openkaldera/registry";
 import { hasGeo } from "@openkaldera/registry";
 import { ALERT_LEVELS } from "@openkaldera/registry/volcanoes";
@@ -18,26 +18,9 @@ export function clock(iso: string | number, tz: string, now: number, format: (d:
   return day(iso) === day(now) ? time : `${format(iso, { day: "numeric", month: "short", timeZone: tz })} ${time}`;
 }
 
-const parts = new Map<string, Intl.DateTimeFormat>();
-function wall(ms: number, tz: string): number {
-  let f = parts.get(tz);
-  if (!f) {
-    f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    parts.set(tz, f);
-  }
-  const p = Object.fromEntries(f.formatToParts(ms).map((x) => [x.type, Number(x.value)]));
-  return Date.UTC(p.year!, p.month! - 1, p.day, p.hour, p.minute, p.second);
-}
-
-/** A moment as a datetime-local value in the volcano's zone, and back. */
-export const toInput = (iso: string, tz: string): string => new Date(wall(Date.parse(iso), tz)).toISOString().slice(0, 16);
-export function fromInput(v: string, tz: string): string | null {
-  const want = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v) ? Date.parse(`${v}:00Z`) : NaN;
-  if (Number.isNaN(want)) return null;
-  let t = want;
-  for (let i = 0; i < 2; i++) t += want - wall(t, tz);
-  return new Date(t).toISOString();
-}
+/** A moment as a datetime-local value in a zone, and back. */
+export const toInput = (iso: string, tz: string): string => wallTime(Date.parse(iso), tz).slice(0, 16);
+export const fromInput = (v: string, tz: string): string | null => inputZone(tz).iso(v) || null;
 
 // Stations
 

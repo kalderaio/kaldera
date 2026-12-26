@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PackageCheck, Plus, X } from "lucide-react";
-import { Button, Container, EmptyState, IconButton, Input } from "@openkaldera/ui";
+import { Button, Container, EmptyState, ErrorNote, IconButton, Input } from "@openkaldera/ui";
 import { usePatchPlan } from "../api/client";
 import type { Equipment as Item, Plan } from "../api/schemas";
 import { Meter } from "../shared/bits";
@@ -59,7 +59,7 @@ export function Equipment({ plan, canEdit }: { plan: Plan; canEdit: boolean }) {
           </Button>
         </form>
       )}
-      {patch.isError && <p role="alert" className="mt-2 text-sm text-bad">{patch.error.message}</p>}
+      <ErrorNote className="mt-2" error={patch.error} />
     </Container>
   );
 }

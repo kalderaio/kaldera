@@ -87,19 +87,19 @@ else
   call "$ADMIN" PUT "/posts/$POST" '{"active":true}'; expect 200 "reactivate the test post"
 fi
 [[ $(json 'd["name"]') == "//obslog.openkaldera.org/posts/$POST" ]] || fail "post resource name"
-call "$ADMIN" POST /posts "{\"volcano\":\"$VOLCANO\",\"display_name\":\"Bad\",\"view_azimuth_deg\":400}"; expect 422 "bad azimuth"
-pass "a reviewer adds an observation post named as a platform resource; a bad view azimuth is refused (422)"
+call "$ADMIN" POST /posts "{\"volcano\":\"$VOLCANO\",\"display_name\":\"Bad\",\"view_azimuth_deg\":400}"; expect 400 "bad azimuth"
+pass "a reviewer adds an observation post named as a platform resource; a bad view azimuth is refused (400)"
 
 # --- The log
 # A past hour of its own, so each run's shift is new: a signed shift takes no more observations.
 NOW=$(python3 -c "import datetime; print((datetime.datetime.now(datetime.UTC)-datetime.timedelta(hours=24+($RUN*7)%40000)).strftime('%Y-%m-%dT%H:%M:%SZ'))")
 call "$ANALYST" POST /entries "{\"post_id\":\"$POST\",\"observed_at\":\"$NOW\",\"weather\":\"clear\",\"visibility\":\"good\",\"summit\":\"clear\",\"plume\":{\"observed\":true}}"
-expect 422 "plume without colour"
+expect 400 "plume without colour"
 call "$ANALYST" POST /entries "{\"post_id\":\"$POST\",\"observed_at\":\"$NOW\",\"weather\":\"clear\",\"visibility\":\"good\",\"summit\":\"clear\",\"activity\":[{\"kind\":\"avalanche\",\"direction\":\"up\",\"count\":1}]}"
-expect 422 "direction not a compass point"
+expect 400 "direction not a compass point"
 FUTURE=$(python3 -c 'import datetime; print((datetime.datetime.now(datetime.UTC)+datetime.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"))')
 call "$ANALYST" POST /entries "{\"post_id\":\"$POST\",\"observed_at\":\"$FUTURE\",\"weather\":\"clear\",\"visibility\":\"good\",\"summit\":\"clear\"}"
-expect 422 "observation in the future"
+expect 400 "observation in the future"
 ENTRY_BODY="\"weather\":\"partly_cloudy\",\"visibility\":\"good\",\"summit\":\"clear\",\"plume\":{\"observed\":true,\"colour\":\"white\",\"intensity\":\"thin\",\"height_m\":300,\"drift\":\"W\"},\"activity\":[{\"kind\":\"avalanche\",\"direction\":\"SW\",\"runout_m\":1500,\"count\":2}],\"incandescence\":\"none\",\"sounds\":[\"rumble\"],\"notes\":\"E2E $RUN\""
 call "$ANALYST" POST /entries "{\"post_id\":\"$POST\",\"observed_at\":\"$NOW\",$ENTRY_BODY}"; expect 201 "observation"
 E1=$(json 'd["id"]'); SHIFT=$(json 'd["shift_id"]')
@@ -107,7 +107,7 @@ E1=$(json 'd["id"]'); SHIFT=$(json 'd["shift_id"]')
 call "$ANALYST" PUT "/entries/$E1" '{"notes":"E2E edited"}'; expect 200 "edit before signing"
 call "$VIEWER" GET "/shifts/$SHIFT"; expect 200 "shift"
 [[ $(json 'd["status"]') == open && $(json 'd["entry_count"]') == 1 && $(json 'd["entries"][0]["notes"]') == "E2E edited" ]] || fail "open shift"
-pass "an observation is checked (422 for a plume without colour, a bad direction, a future time), lands in its post's shift, and changes while the shift is open"
+pass "an observation is checked (400 for a plume without colour, a bad direction, a future time), lands in its post's shift, and changes while the shift is open"
 
 call "$VIEWER" POST "/shifts/$SHIFT/sign" '{}'; expect 403 "viewer signs"
 call "$ANALYST" POST "/shifts/$SHIFT/sign" '{"comment":"E2E handover"}'; expect 200 "sign shift"
@@ -123,15 +123,15 @@ pass "signing a shift freezes its observations: the API refuses changes (409) an
 
 # --- Reports and the two-person rule
 DAY=$(python3 -c "import datetime,random; print((datetime.date.today()-datetime.timedelta(days=30+$RUN%3000)).isoformat())")
-call "$ANALYST" POST /reports "{\"volcano\":\"$VOLCANO\",\"kind\":\"daily\",\"period_start\":\"2999-01-01\"}"; expect 422 "future period"
-call "$ANALYST" POST /reports "{\"volcano\":\"$VOLCANO\",\"kind\":\"fortnightly\",\"period_start\":\"$DAY\"}"; expect 422 "bad kind"
+call "$ANALYST" POST /reports "{\"volcano\":\"$VOLCANO\",\"kind\":\"daily\",\"period_start\":\"2999-01-01\"}"; expect 400 "future period"
+call "$ANALYST" POST /reports "{\"volcano\":\"$VOLCANO\",\"kind\":\"fortnightly\",\"period_start\":\"$DAY\"}"; expect 400 "bad kind"
 call "$ANALYST" POST /reports "{\"volcano\":\"$VOLCANO\",\"kind\":\"daily\",\"period_start\":\"$DAY\"}"; expect 201 "draft"
 R1=$(json 'd["id"]'); DRAFTS+=("$R1")
 [[ $(json 'd["status"]') == draft && $(json 'd["version"]') == 1 && $(json 'd["data"]["observations"]["status"]') == ok ]] || fail "draft report"
 SECTIONS=$(json '",".join(k+"="+d["data"][k]["status"] for k in ("seismicity","rsam","deformation","lahar","aviation","observations","level"))')
 call "$ANALYST" POST /reports "{\"volcano\":\"$VOLCANO\",\"kind\":\"daily\",\"period_start\":\"$DAY\"}"; expect 409 "second report for the period"
-[[ $(json 'd["existing_id"]') == "$R1" ]] || fail "the duplicate does not name the existing report"
-call "$ANALYST" POST "/reports/$R1/submit"; expect 422 "submit without narrative"
+[[ $(json 'd["details"]["existing_id"]') == "$R1" ]] || fail "the duplicate does not name the existing report"
+call "$ANALYST" POST "/reports/$R1/submit"; expect 409 "submit without narrative"
 call "$ANALYST" PUT "/reports/$R1" "{\"narrative\":\"E2E TEST $RUN narrative.\",\"recommendations\":\"E2E TEST.\"}"; expect 200 "narrative"
 call "$ANALYST" POST "/reports/$R1/submit"; expect 200 "submit"
 call "$ANALYST" PUT "/reports/$R1" '{"narrative":"late"}'; expect 409 "edit after submitting"
@@ -139,7 +139,7 @@ pass "a report is drafted with the services' data read as obslog ($SECTIONS), on
 
 call "$ANALYST" POST "/reports/$R1/sign" '{}'
 [[ $CODE == 403 ]] || fail "the author signed their own report: $CODE"
-call "$ADMIN" POST "/reports/$R1/return" '{}'; expect 422 "return without comment"
+call "$ADMIN" POST "/reports/$R1/return" '{}'; expect 400 "return without comment"
 call "$ADMIN" POST "/reports/$R1/return" '{"comment":"E2E: add the sound."}'; expect 200 "return"
 [[ $(json 'd["status"]') == draft && $(json 'd["return_comment"]') == "E2E: add the sound." ]] || fail "returned"
 call "$ANALYST" POST "/reports/$R1/submit"; expect 200 "resubmit"
@@ -158,12 +158,12 @@ REFUSAL=$(psql_obslog "DELETE FROM obslog_report_history WHERE report_id = '$R1'
 [[ $REFUSAL == *"append-only"* ]] || fail "the database deleted a report's history: $REFUSAL"
 pass "a signed report cannot be changed, refreshed or deleted through the API (409) nor in the database, and its history is append-only"
 
-call "$ANALYST" POST "/reports/$R1/correct" '{}'; expect 422 "correction without note"
+call "$ANALYST" POST "/reports/$R1/correct" '{}'; expect 400 "correction without note"
 call "$ANALYST" POST "/reports/$R1/correct" '{"note":"E2E: plume height was 400 m."}'; expect 201 "correction"
 R2=$(json 'd["id"]'); DRAFTS+=("$R2")
 [[ $(json 'd["corrects"]') == "$R1" && $(json 'd["version"]') == 2 && $(json 'd["status"]') == draft ]] || fail "correction"
 call "$ANALYST" POST "/reports/$R1/correct" '{"note":"again"}'; expect 409 "second correction"
-[[ $(json 'd["existing_id"]') == "$R2" ]] || fail "the second correction does not name the first"
+[[ $(json 'd["details"]["existing_id"]') == "$R2" ]] || fail "the second correction does not name the first"
 call "$VIEWER" GET "/reports/$R1"; expect 200 "corrected report"
 [[ $(json 'd["corrected_by"]') == "$R2" && $(json 'd["narrative"]') == "E2E TEST $RUN narrative." ]] || fail "the corrected report"
 pass "a correction is a new version naming the signed report, which stays unchanged and points to it; only one correction per report (409)"

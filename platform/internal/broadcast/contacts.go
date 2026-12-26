@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -39,7 +40,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 	s.handle(mux, "POST /v1/contacts/duplicates/dismiss", update, func(c *call) {
 		ids := uniq(strList(c.decode(false)["contacts"], "contacts"))
 		if len(ids) < 2 {
-			api.Invalid("contacts must name at least two contacts")
+			api.BadField("contacts", "contacts must name at least two contacts")
 		}
 		c.write(func(t tx) {
 			for i := range ids {
@@ -67,7 +68,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			for _, g := range append(slices.Clone(add), remove...) {
 				if x, ok := get[Group](t, kGroups, g); !ok || x.Kind != "static" {
-					api.Invalid("group %s is not a group contacts can be added to", g)
+					api.Bad("group %s is not a group contacts can be added to", g)
 				}
 			}
 			for _, id := range ids {
@@ -285,7 +286,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 			}
 			g := groupInput(t, b, old.ID)
 			if g.Kind != old.Kind {
-				api.Invalid("a group cannot change between a list and a segment")
+				api.BadField("kind", "a group cannot change between a list and a segment")
 			}
 			g.ID, g.CreatedAt, g.UpdatedAt = old.ID, old.CreatedAt, c.Now
 			t.Put(kGroups, g.ID, g)
@@ -302,7 +303,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 			}
 			for _, g := range allGroups(t) {
 				if g.Rules != nil && slices.Contains(g.Rules.Groups, id) {
-					api.Conflict("a segment's rules use this group: change the segment first")
+					api.Refuse(apierr.BroadcastGroupInUse, "a segment's rules use this group: change the segment first")
 				}
 			}
 			t.Del(kGroups, id)
@@ -331,7 +332,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 		channel := oneOf(b["channel"], channelKinds, "channel", "")
 		address := text(b["address"], "address", 320)
 		if !validAddress(channel, address) {
-			api.Invalid("address is not a valid %s address", channel)
+			api.BadField("address", "address is not a valid %s address", channel)
 		}
 		x := &Suppression{ID: api.NewID("sup"), Channel: channel, Address: normaliseAddress(channel, address), Reason: oneOf(b["reason"], suppressionWhy, "reason", "manual"),
 			Note: text(b["note"], "note", 500), CreatedAt: c.Now, CreatedBy: c.Actor}
@@ -357,7 +358,7 @@ func (c *call) suppress(t tx, x *Suppression, strict bool) bool {
 	for _, s := range allSuppressions(t) {
 		if s.Channel == x.Channel && s.Address == x.Address {
 			if strict {
-				api.Conflict("this address is already suppressed")
+				api.Refuse(apierr.AlreadyExists, "this address is already suppressed")
 			}
 			return false
 		}
@@ -399,7 +400,7 @@ func contactFields(t tx, b map[string]any) *Contact {
 	x := &Contact{DisplayName: required(b["display_name"], "display_name", 200)}
 	if v := text(b["organisation_id"], "organisation_id", 200); v != "" {
 		if _, ok := get[Organisation](t, kOrgs, v); !ok {
-			api.Invalid("organisation %s does not exist", v)
+			api.BadField("organisation_id", "organisation %s does not exist", v)
 		}
 		x.OrganisationID = v
 	}
@@ -407,7 +408,7 @@ func contactFields(t tx, b map[string]any) *Contact {
 	for i, p := range objList(b["phones"], "phones") {
 		n := NormalisePhone(text(p["number"], fmt.Sprintf("phones[%d].number", i), 40))
 		if n == "" {
-			api.Invalid("phones[%d].number is not a phone number", i)
+			api.BadField(fmt.Sprintf("phones[%d].number", i), "phones[%d].number is not a phone number", i)
 		}
 		x.Phones = append(x.Phones, Phone{Label: oneOf(p["label"], phoneLabels, fmt.Sprintf("phones[%d].label", i), "mobile"), Number: n})
 	}
@@ -415,27 +416,27 @@ func contactFields(t tx, b map[string]any) *Contact {
 	for i, e := range objList(b["emails"], "emails") {
 		a := strings.ToLower(text(e["address"], fmt.Sprintf("emails[%d].address", i), 320))
 		if !isEmail(a) {
-			api.Invalid("emails[%d].address is not an email address", i)
+			api.BadField(fmt.Sprintf("emails[%d].address", i), "emails[%d].address is not an email address", i)
 		}
 		x.Emails = append(x.Emails, Email{Label: oneOf(e["label"], emailLabels, fmt.Sprintf("emails[%d].label", i), "work"), Address: a})
 	}
 	if wa := text(b["whatsapp"], "whatsapp", 40); wa != "" {
 		if x.WhatsApp = NormalisePhone(wa); x.WhatsApp == "" {
-			api.Invalid("whatsapp is not a phone number")
+			api.BadField("whatsapp", "whatsapp is not a phone number")
 		}
 	}
 	x.Telegram = text(b["telegram"], "telegram", 40)
 	if x.Telegram != "" && !isTelegram(x.Telegram) {
-		api.Invalid("telegram must be an @username or a numeric chat id")
+		api.BadField("telegram", "telegram must be an @username or a numeric chat id")
 	}
 	groups := uniq(strList(b["groups"], "groups"))
 	for _, g := range groups {
 		grp, ok := get[Group](t, kGroups, g)
 		if !ok {
-			api.Invalid("group %s does not exist", g)
+			api.BadField("groups", "group %s does not exist", g)
 		}
 		if grp.Kind != "static" {
-			api.Invalid("group %s is a segment: its members follow its rules", g)
+			api.BadField("groups", "group %s is a segment: its members follow its rules", g)
 		}
 	}
 	x.Groups = groups
@@ -494,10 +495,10 @@ type importError struct {
 func (c *call) importContacts(t tx, b map[string]any) *importResult {
 	raw, ok := b["contacts"].([]any)
 	if !ok {
-		api.Invalid("contacts must be a list")
+		api.BadField("contacts", "contacts must be a list")
 	}
 	if len(raw) > 5000 {
-		api.Invalid("import at most 5000 contacts at a time")
+		api.BadField("contacts", "import at most 5000 contacts at a time")
 	}
 	mode := oneOf(b["on_duplicate"], []string{"skip", "update", "create"}, "on_duplicate", "skip")
 	consent, _ := b["consent"].(map[string]any)
@@ -526,7 +527,7 @@ func (c *call) importContacts(t tx, b map[string]any) *importResult {
 				}
 			}()
 			if !isObj {
-				api.Invalid("the row must be an object")
+				api.Bad("the row must be an object")
 			}
 			orgID := ""
 			if name := text(r["organisation_name"], "organisation_name", 200); name != "" {
@@ -555,7 +556,7 @@ func (c *call) importContacts(t tx, b map[string]any) *importResult {
 					}
 				}
 				if found != nil && found.Kind != "static" {
-					api.Invalid("group %s is a segment", name)
+					api.Bad("group %s is a segment", name)
 				}
 				if found == nil {
 					found = &Group{ID: api.NewID("g"), DisplayName: name, Colour: groupColours[len(groups)%len(groupColours)], Kind: "static", CreatedAt: c.Now, UpdatedAt: c.Now}
@@ -665,7 +666,7 @@ func (c *call) merge(t tx, b map[string]any) contactOut {
 		}
 	}
 	if len(others) == 0 {
-		api.Invalid("others must name at least one other contact")
+		api.BadField("others", "others must name at least one other contact")
 	}
 	var names []string
 	for _, o := range others {
@@ -768,11 +769,11 @@ func orgInput(b map[string]any) *Organisation {
 	o := &Organisation{DisplayName: required(b["display_name"], "display_name", 200)}
 	o.Email = text(b["email"], "email", 320)
 	if o.Email != "" && !isEmail(o.Email) {
-		api.Invalid("email is not an email address")
+		api.BadField("email", "email is not an email address")
 	}
 	if p := text(b["phone"], "phone", 40); p != "" {
 		if o.Phone = NormalisePhone(p); o.Phone == "" {
-			api.Invalid("phone is not a phone number")
+			api.BadField("phone", "phone is not a phone number")
 		}
 	}
 	o.Type = oneOf(b["type"], orgTypes, "type", "other")
@@ -785,7 +786,7 @@ func orgInput(b map[string]any) *Organisation {
 func uniqueOrg(t tx, name, self string) {
 	for _, o := range allOrgs(t) {
 		if o.ID != self && strings.EqualFold(o.DisplayName, name) {
-			api.Conflict("an organisation named %s already exists", name)
+			api.Refuse(apierr.AlreadyExists, "an organisation named %s already exists", name)
 		}
 	}
 }
@@ -795,7 +796,7 @@ func groupInput(t tx, b map[string]any, self string) *Group {
 	groups := allGroups(t)
 	for _, x := range groups {
 		if x.ID != self && strings.EqualFold(x.DisplayName, g.DisplayName) {
-			api.Conflict("a group named %s already exists", g.DisplayName)
+			api.Refuse(apierr.AlreadyExists, "a group named %s already exists", g.DisplayName)
 		}
 	}
 	g.Kind = oneOf(b["kind"], []string{"static", "dynamic"}, "kind", "static")
@@ -813,11 +814,11 @@ func groupInput(t tx, b map[string]any, self string) *Group {
 			rules.HasChannel = append(rules.HasChannel, oneOf(x, channelKinds, "rules.has_channel", ""))
 		}
 		if rules.empty() {
-			api.Invalid("a segment needs at least one rule")
+			api.BadField("rules", "a segment needs at least one rule")
 		}
 		for _, id := range rules.Groups {
 			if !slices.ContainsFunc(groups, func(x *Group) bool { return x.ID == id && x.Kind == "static" }) {
-				api.Invalid("rules.groups: %s is not a group", id)
+				api.BadField("rules.groups", "rules.groups: %s is not a group", id)
 			}
 		}
 		rules.Regions, rules.OrgTypes, rules.Organisations, rules.Languages, rules.Groups, rules.HasChannel =

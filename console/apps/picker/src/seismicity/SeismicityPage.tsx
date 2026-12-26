@@ -55,6 +55,7 @@ export function SeismicityPage() {
   const bin = params.get("bin") === "hour" ? "hour" : "day";
   const view = params.get("view") === "size" ? "size" : "activity";
   const [enlarged, setEnlarged] = useState<string | null>(null);
+  // The service cuts the days and hours in the volcano's zone, so this page stays in it.
   const zone = volcano?.timezone ?? "UTC";
   const { range, setPreset, setCustom } = useDateRange({ presets: RANGES[bin], defaultId: DEFAULT[bin], maxDays: MAX_DAYS[bin], tz: zone });
   const { start, end } = range;

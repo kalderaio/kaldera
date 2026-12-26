@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Activity as ActivityIcon, CalendarCheck, FileText, SquareCheck, Wrench, type LucideIcon } from "lucide-react";
-import { useCurrentApp } from "@openkaldera/app-sdk";
+import { useCurrentApp, useDisplayZone, wallTime } from "@openkaldera/app-sdk";
 import { EmptyState, ErrorState, Loading, Select } from "@openkaldera/ui";
 import { useActivity } from "../api/client";
 import type { FeedEntry } from "../api/schemas";
-import { addDays, dayOf } from "../model/dates";
+import { addDays } from "../model/dates";
 import { Avatar } from "../shared/bits";
 import { PlannerPage } from "../shared/Frame";
 import { TaskLink } from "../shared/taskActions";
@@ -40,6 +40,7 @@ export function ActivityFeed({ plan }: { plan?: string }) {
   const q = useActivity(plan, 200);
   const people = usePeople();
   const todayDay = useToday();
+  const zone = useDisplayZone();
   const base = useCurrentApp()?.basePath ?? "/planner";
   const [type, setType] = useState("");
   const [who, setWho] = useState("");
@@ -47,11 +48,11 @@ export function ActivityFeed({ plan }: { plan?: string }) {
   const days = useMemo(() => {
     const m = new Map<string, FeedEntry[]>();
     for (const e of entries) {
-      const d = dayOf(new Date(e.at));
+      const d = wallTime(Date.parse(e.at), zone).slice(0, 10);
       m.set(d, [...(m.get(d) ?? []), e]);
     }
     return [...m];
-  }, [entries]);
+  }, [entries, zone]);
   if (q.isPending) return <Loading />;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   const actors = [...new Set((q.data?.activity ?? []).map((e) => e.by))].sort((a, b) => people.nameOf(a).localeCompare(people.nameOf(b)));

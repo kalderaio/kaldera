@@ -1,3 +1,4 @@
+import { dayEnd } from "@openkaldera/app-sdk";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -6,7 +7,6 @@ import {
   bindingsByResource,
   buildResource,
   dateValue,
-  endOfDay,
   eventsFor,
   expiringMembers,
   expiringSoon,
@@ -88,9 +88,9 @@ describe("groups", () => {
   });
 
   it("convert date inputs to the end of the local day and back", () => {
-    const at = endOfDay("2027-01-31")!;
+    const at = dayEnd("2027-01-31")!;
     expect(dateValue(at)).toBe("2027-01-31");
-    expect(endOfDay("")).toBeNull();
+    expect(dayEnd("")).toBeNull();
     expect(dateValue(null)).toBe("");
   });
 });

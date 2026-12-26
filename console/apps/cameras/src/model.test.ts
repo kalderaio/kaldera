@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MediaStream } from "@openkaldera/sdk";
-import { bytesPerDay, cameraName, cameraState, coverage, dayWindow, fromLocalInput, localDay, slots, sortCameras, toLocalInput, wallVerdict, storageSummary } from "./model";
+import { bytesPerDay, cameraName, cameraState, coverage, dayWindow, localDay, slots, sortCameras, wallVerdict, storageSummary } from "./model";
 
 const NOW = Date.parse("2026-11-29T10:00:00Z");
 const cam = (over: Partial<MediaStream> = {}): MediaStream => ({
@@ -57,9 +57,8 @@ describe("names and times", () => {
     expect(cameraName(cam())).toBe("Crater camera");
     expect(cameraName(cam({ sensor: "" }))).toBe("ST01 CMYIV");
   });
-  it("round-trips local inputs and covers a whole local day", () => {
+  it("covers a whole day of the display zone", () => {
     const iso = "2026-11-29T03:15:00.000Z";
-    expect(fromLocalInput(toLocalInput(iso))).toBe(iso);
     const w = dayWindow(localDay(Date.parse(iso)));
     expect(Date.parse(w.to) - Date.parse(w.from)).toBeGreaterThanOrEqual(23 * 3600_000);
     expect(Date.parse(w.from)).toBeLessThanOrEqual(Date.parse(iso));

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button, Container, Input } from "@openkaldera/ui";
+import { Button, Container, ErrorNote, Input } from "@openkaldera/ui";
 import { useCreateTask } from "../../api/client";
 import type { Task } from "../../api/schemas";
 import { Meter } from "../../shared/bits";
@@ -46,7 +46,7 @@ export function Subtasks({ task, subtasks, canEdit, todayDay }: { task: Task; su
           </Button>
         </form>
       )}
-      {create.isError && <p role="alert" className="px-4 pb-3 text-sm text-bad">{create.error.message}</p>}
+      <ErrorNote className="mx-4 mb-3" error={create.error} />
     </Container>
   );
 }

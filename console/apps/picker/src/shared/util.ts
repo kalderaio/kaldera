@@ -71,8 +71,6 @@ export type PickerSettings = {
   lastType: string | null;
   /** The helicorder's share of the chart area's width, in percent (the splitter between the two charts). */
   splitPct: number;
-  /** Which clock times are shown in: the volcano's zone, UTC, or the browser's own zone. */
-  zone: ZoneChoice;
   /** The side panel's width in pixels, whether it follows the picker's time, and what it last showed. */
   dockWidth: number;
   dockFollow: boolean;
@@ -88,8 +86,6 @@ export type PickerSettings = {
   rotateZrt: boolean;
 };
 
-export type ZoneChoice = "volcano" | "utc" | "local";
-
 export const DEFAULT_SETTINGS: PickerSettings = {
   volcano: null,
   heliSid: null,
@@ -102,7 +98,6 @@ export const DEFAULT_SETTINGS: PickerSettings = {
   selectionMin: 5,
   lastType: null,
   splitPct: 36,
-  zone: "volcano",
   dockWidth: 360,
   dockFollow: true,
   dockLast: null,

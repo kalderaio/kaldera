@@ -387,7 +387,7 @@ func (s *Service) trendRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/trends", pRead, func(c *call) {
 		v := c.Query("volcano")
 		if v == "" {
-			api.Bad("volcano is required")
+			api.Required("volcano")
 		}
 		days := c.intQuery("days", 30, 7, 366)
 		start := dayStart(c.Now).Add(-time.Duration(days-1) * 24 * time.Hour)

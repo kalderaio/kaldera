@@ -53,11 +53,11 @@ func (fx *fixture) setChannel(id string, quota, rate int) {
 
 func TestDraftValidationAndPreview(t *testing.T) {
 	fx := newFixture(t)
-	fx.refused(422, "title is required", "POST", "/v1/broadcasts", operatorTok, map[string]any{"title": ""})
-	fx.refused(422, "audience.groups: g-x does not exist", "POST", "/v1/broadcasts", operatorTok, emailDraft(map[string]any{"audience": map[string]any{"groups": []string{"g-x"}}}))
+	fx.refused(400, "title is required", "POST", "/v1/broadcasts", operatorTok, map[string]any{"title": ""})
+	fx.refused(400, "audience.groups: g-x does not exist", "POST", "/v1/broadcasts", operatorTok, emailDraft(map[string]any{"audience": map[string]any{"groups": []string{"g-x"}}}))
 	fx.refused(404, "template tpl-x not found", "POST", "/v1/broadcasts", operatorTok, emailDraft(map[string]any{"template_id": "tpl-x"}))
-	fx.refused(422, "priority must be one of", "POST", "/v1/broadcasts", operatorTok, emailDraft(map[string]any{"priority": "urgent"}))
-	fx.refused(422, "scheduled_at is not a time", "POST", "/v1/broadcasts", operatorTok, emailDraft(map[string]any{"scheduled_at": "tomorrow"}))
+	fx.refused(400, "priority must be one of", "POST", "/v1/broadcasts", operatorTok, emailDraft(map[string]any{"priority": "urgent"}))
+	fx.refused(400, "scheduled_at is not a time", "POST", "/v1/broadcasts", operatorTok, emailDraft(map[string]any{"scheduled_at": "tomorrow"}))
 	fx.refused(403, "forbidden", "POST", "/v1/broadcasts", analystTok, emailDraft(nil))
 	// A draft may have no message yet.
 	b := fx.must(201, "POST", "/v1/broadcasts", operatorTok, map[string]any{"title": "Later", "created_by": "x@example.org"})
@@ -84,24 +84,24 @@ func TestDraftValidationAndPreview(t *testing.T) {
 func TestSendChecksNameEachFailure(t *testing.T) {
 	fx := newFixture(t)
 	id := fx.create(operatorTok, emailDraft(map[string]any{"channels": []string{"email", "whatsapp", "telegram"}, "variables": map[string]string{}}))
-	fx.refused(422, "cannot send: channel_not_connected(telegram), missing_content(whatsapp/id), missing_content(whatsapp/en), missing_content(telegram/id), missing_content(telegram/en), whatsapp_needs_template(whatsapp), missing_variable(level)",
+	fx.refused(409, "cannot send: channel_not_connected(telegram), missing_content(whatsapp/id), missing_content(whatsapp/en), missing_content(telegram/id), missing_content(telegram/en), whatsapp_needs_template(whatsapp), missing_variable(level)",
 		"POST", "/v1/broadcasts/"+id+"/send", operatorTok, nil)
 
 	expired := fx.now().Add(-time.Hour).Format(time.RFC3339)
 	w := fx.create(reviewerTok, emailDraft(map[string]any{"priority": "warning", "cap": map[string]any{"event": "Eruption", "area": "Summit", "expires": expired}}))
-	fx.refused(422, "cannot send: cap_expired", "POST", "/v1/broadcasts/"+w+"/submit", reviewerTok, nil)
+	fx.refused(409, "cannot send: cap_expired", "POST", "/v1/broadcasts/"+w+"/submit", reviewerTok, nil)
 	fx.must(200, "PUT", "/v1/broadcasts/"+w, reviewerTok, emailDraft(map[string]any{"priority": "warning", "cap": map[string]any{"event": "Eruption"}}))
-	fx.refused(422, "cannot send: cap_incomplete", "POST", "/v1/broadcasts/"+w+"/submit", reviewerTok, nil)
+	fx.refused(409, "cannot send: cap_incomplete", "POST", "/v1/broadcasts/"+w+"/submit", reviewerTok, nil)
 
 	past := fx.create(operatorTok, emailDraft(map[string]any{"scheduled_at": fx.now().Add(-time.Hour).Format(time.RFC3339)}))
-	fx.refused(422, "cannot send: schedule_past", "POST", "/v1/broadcasts/"+past+"/send", operatorTok, nil)
+	fx.refused(409, "cannot send: schedule_past", "POST", "/v1/broadcasts/"+past+"/send", operatorTok, nil)
 
 	nobody := fx.create(operatorTok, emailDraft(map[string]any{"audience": map[string]any{"contacts": []string{"c-1016"}}}))
-	fx.refused(422, "cannot send: no_recipients", "POST", "/v1/broadcasts/"+nobody+"/send", operatorTok, nil)
+	fx.refused(409, "cannot send: no_recipients", "POST", "/v1/broadcasts/"+nobody+"/send", operatorTok, nil)
 
 	fx.setChannel("email", 2, 60)
 	quota := fx.create(operatorTok, emailDraft(nil))
-	fx.refused(422, "cannot send: over_quota(email)", "POST", "/v1/broadcasts/"+quota+"/send", operatorTok, nil)
+	fx.refused(409, "cannot send: over_quota(email)", "POST", "/v1/broadcasts/"+quota+"/send", operatorTok, nil)
 	// A schedule is not held to today's quota.
 	fx.must(200, "PUT", "/v1/broadcasts/"+quota, operatorTok, emailDraft(map[string]any{"scheduled_at": fx.now().Add(48 * time.Hour).Format(time.RFC3339)}))
 	fx.must(200, "POST", "/v1/broadcasts/"+quota+"/send", operatorTok, nil)
@@ -111,10 +111,10 @@ func TestSendChecksNameEachFailure(t *testing.T) {
 		"content":   []any{map[string]any{"language": "id", "whatsapp_body": "Rapat {{volcano}} {{date}} {{time}} {{venue}} (changed)"}},
 		"variables": map[string]string{"volcano": "G", "date": "d", "time": "t", "venue": "v"}}
 	changed := fx.create(operatorTok, wa)
-	fx.refused(422, "cannot send: whatsapp_changed(whatsapp/id)", "POST", "/v1/broadcasts/"+changed+"/send", operatorTok, nil)
+	fx.refused(409, "cannot send: whatsapp_changed(whatsapp/id)", "POST", "/v1/broadcasts/"+changed+"/send", operatorTok, nil)
 	wa["language_mode"] = "en"
 	wa["content"] = []any{map[string]any{"language": "en", "whatsapp_body": "x"}}
-	fx.refused(422, "whatsapp_not_approved(whatsapp/en)", "POST", "/v1/broadcasts/"+fx.create(operatorTok, wa)+"/send", operatorTok, nil)
+	fx.refused(409, "whatsapp_not_approved(whatsapp/en)", "POST", "/v1/broadcasts/"+fx.create(operatorTok, wa)+"/send", operatorTok, nil)
 }
 
 // The advisory is written and submitted by one reviewer; the same person cannot approve it, another can.
@@ -132,7 +132,7 @@ func TestApprovalIsTwoPerson(t *testing.T) {
 	fx.refused(409, "the broadcast is waiting for approval", "POST", "/v1/broadcasts/"+id+"/send", adminTok, nil)
 	fx.refused(403, "two-person rule", "POST", "/v1/broadcasts/"+id+"/approve", reviewerTok, nil)
 	fx.refused(403, "forbidden", "POST", "/v1/broadcasts/"+id+"/approve", operatorTok, nil)
-	fx.refused(422, "say why the broadcast is rejected", "POST", "/v1/broadcasts/"+id+"/reject", adminTok, map[string]any{})
+	fx.refused(400, "say why the broadcast is rejected", "POST", "/v1/broadcasts/"+id+"/reject", adminTok, map[string]any{})
 	b = fx.must(200, "POST", "/v1/broadcasts/"+id+"/reject", adminTok, map[string]any{"comment": "Name the villages."})
 	if b["status"] != "draft" || b["review"].(map[string]any)["decision"] != "rejected" {
 		t.Fatalf("returned: %v", b)
@@ -502,8 +502,8 @@ func TestRetentionDropsOldDeliveryRecords(t *testing.T) {
 func TestBroadcastTestSend(t *testing.T) {
 	fx := newFixture(t)
 	id := fx.create(operatorTok, emailDraft(nil))
-	fx.refused(422, "the broadcast does not use sms", "POST", "/v1/broadcasts/"+id+"/test", operatorTok, map[string]any{"channel": "sms", "to": "+6281200001001"})
-	fx.refused(422, "to is not a valid email address", "POST", "/v1/broadcasts/"+id+"/test", operatorTok, map[string]any{"channel": "email", "to": "x"})
+	fx.refused(400, "the broadcast does not use sms", "POST", "/v1/broadcasts/"+id+"/test", operatorTok, map[string]any{"channel": "sms", "to": "+6281200001001"})
+	fx.refused(400, "to is not a valid email address", "POST", "/v1/broadcasts/"+id+"/test", operatorTok, map[string]any{"channel": "email", "to": "x"})
 	email := &fakeProvider{}
 	fx.svc.Providers = map[string]Provider{"email": email}
 	res := fx.must(200, "POST", "/v1/broadcasts/"+id+"/test", operatorTok, map[string]any{"channel": "email", "to": "Me@Example.org"})

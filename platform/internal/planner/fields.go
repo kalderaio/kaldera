@@ -16,7 +16,7 @@ import (
 func onlyFields(b map[string]any, allowed ...string) {
 	for k := range b {
 		if !slices.Contains(allowed, k) {
-			api.Bad("unknown field %s", k)
+			api.BadField(k, "unknown field %s", k)
 		}
 	}
 }
@@ -25,20 +25,20 @@ func text(b map[string]any, key string, required bool, max int) (string, bool) {
 	v, ok := b[key]
 	if !ok {
 		if required {
-			api.Bad("%s is required", key)
+			api.Required(key)
 		}
 		return "", false
 	}
 	s, isStr := v.(string)
 	if !isStr {
-		api.Bad("%s must be a string", key)
+		api.BadField(key, "%s must be a string", key)
 	}
 	s = strings.TrimSpace(s)
 	if required && s == "" {
-		api.Bad("%s is required", key)
+		api.Required(key)
 	}
 	if max > 0 && utf8.RuneCountInString(s) > max {
-		api.Bad("%s is longer than %d characters", key, max)
+		api.BadField(key, "%s is longer than %d characters", key, max)
 	}
 	return s, true
 }
@@ -50,7 +50,7 @@ func oneOf(b map[string]any, key string, values []string) (string, bool) {
 	}
 	s, isStr := v.(string)
 	if !isStr || !slices.Contains(values, s) {
-		api.Bad("%s must be one of %s", key, strings.Join(values, ", "))
+		api.BadField(key, "%s must be one of %s", key, strings.Join(values, ", "))
 	}
 	return s, true
 }
@@ -66,7 +66,7 @@ func day(b map[string]any, key string) (*string, bool) {
 	}
 	s, isStr := v.(string)
 	if !isStr || !isDay(s) {
-		api.Bad("%s must be a date (YYYY-MM-DD)", key)
+		api.BadField(key, "%s must be a date (YYYY-MM-DD)", key)
 	}
 	return &s, true
 }
@@ -78,14 +78,14 @@ func stringList(b map[string]any, key string) ([]string, bool) {
 	}
 	arr, isArr := v.([]any)
 	if !isArr {
-		api.Bad("%s must be a list of non-empty strings", key)
+		api.BadField(key, "%s must be a list of non-empty strings", key)
 	}
 	out := []string{}
 	for _, x := range arr {
 		s, isStr := x.(string)
 		s = strings.TrimSpace(s)
 		if !isStr || s == "" {
-			api.Bad("%s must be a list of non-empty strings", key)
+			api.BadField(key, "%s must be a list of non-empty strings", key)
 		}
 		if !slices.Contains(out, s) {
 			out = append(out, s)
@@ -101,7 +101,7 @@ func number(b map[string]any, key string, lo, hi float64) (float64, bool) {
 	}
 	f, isNum := v.(float64)
 	if !isNum || math.IsNaN(f) || math.IsInf(f, 0) || f < lo || f > hi {
-		api.Bad("%s must be a number from %s to %s", key, fmtNum(lo), fmtNum(hi))
+		api.BadField(key, "%s must be a number from %s to %s", key, fmtNum(lo), fmtNum(hi))
 	}
 	return f, true
 }
@@ -120,7 +120,7 @@ func boolean(b map[string]any, key string) (bool, bool) {
 	}
 	x, isBool := v.(bool)
 	if !isBool {
-		api.Bad("%s must be true or false", key)
+		api.BadField(key, "%s must be true or false", key)
 	}
 	return x, true
 }
@@ -133,9 +133,9 @@ func list(b map[string]any, key string, max int, what string) ([]map[string]any,
 	arr, isArr := v.([]any)
 	if !isArr || (max > 0 && len(arr) > max) {
 		if max > 0 {
-			api.Bad("%s must be a list of at most %d %s", key, max, what)
+			api.BadField(key, "%s must be a list of at most %d %s", key, max, what)
 		}
-		api.Bad("%s must be a list", key)
+		api.BadField(key, "%s must be a list", key)
 	}
 	out := make([]map[string]any, len(arr))
 	for i, x := range arr {

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { clsx } from "clsx";
 import { CheckCircle2, GitMerge } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Badge, Button, EmptyState, ErrorState, Flashbar, Loading, PageHeader } from "@openkaldera/ui";
+import { Badge, Button, EmptyState, ErrorState, errorSummary, Flashbar, Loading, PageHeader } from "@openkaldera/ui";
 import { useContacts, useDismissDuplicate, useDuplicates, useMerge } from "../api/hooks";
 import type { Contact, Duplicate } from "../api/schemas";
 import { displayAddress } from "../model/address";
@@ -103,7 +103,7 @@ function Suggestion({ d, contacts }: { d: Duplicate; contacts: Contact[] }) {
           <Button
             variant="ghost"
             loading={dismiss.isPending}
-            onClick={() => dismiss.mutate(d.contacts, { onSuccess: () => notify({ type: "success", header: t("dupDismissed") }), onError: (e) => notify({ type: "error", header: e.message }) })}
+            onClick={() => dismiss.mutate(d.contacts, { onSuccess: () => notify({ type: "success", header: t("dupDismissed") }), onError: (e) => notify({ type: "error", header: errorSummary(e) }) })}
           >
             {t("notDuplicates")}
           </Button>
@@ -113,7 +113,7 @@ function Suggestion({ d, contacts }: { d: Duplicate; contacts: Contact[] }) {
             onClick={() =>
               merge.mutate(
                 { primary, others: d.contacts.filter((x) => x !== primary) },
-                { onSuccess: (c) => notify({ type: "success", header: t("merged", { name: c.display_name }) }), onError: (e) => notify({ type: "error", header: e.message }) },
+                { onSuccess: (c) => notify({ type: "success", header: t("merged", { name: c.display_name }) }), onError: (e) => notify({ type: "error", header: errorSummary(e) }) },
               )
             }
           >

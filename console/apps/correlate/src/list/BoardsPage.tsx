@@ -5,6 +5,7 @@ import { useNotify } from "@openkaldera/app-sdk";
 import { useChosenVolcano, useVolcanoList, VOLCANO_PARAM, VolcanoMissing } from "@openkaldera/registry";
 import { Badge, buttonClass, ConfirmDialog, EmptyState, ErrorState, Loading, Menu, PageHeader, When, type MenuItem } from "@openkaldera/ui";
 import { useBoards, useDeleteBoard, type Board } from "../api/boards";
+import { useZone } from "../api/data";
 import { sourceOf } from "../api/sources";
 import { SeriesKey } from "../board/Lane";
 import { allSeries, type Spec } from "../model/spec";
@@ -90,10 +91,12 @@ const Heading = ({ id, title, body }: { id: string; title: string; body: string 
 
 function Size({ spec }: { spec: Spec }) {
   const t = useCT();
+  const { volcano } = useChosenVolcano(useVolcanoList().volcanoes);
+  const { zone } = useZone(volcano?.id ?? "");
   const { kind, days, from, to } = spec.range;
   const n = spec.lanes.length;
   if (kind === "last") return t("boardCount", { n, days: days ?? 90 });
-  return t("boardFixed", { n, from: dayText(Date.parse(from!) / 1000, "UTC"), to: dayText(Date.parse(to!) / 1000, "UTC") });
+  return t("boardFixed", { n, from: dayText(Date.parse(from!) / 1000, zone), to: dayText(Date.parse(to!) / 1000 - 1, zone) });
 }
 
 /** A template by what its lanes hold, not by curves that would look like data. */

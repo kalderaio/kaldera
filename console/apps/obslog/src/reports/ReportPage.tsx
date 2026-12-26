@@ -8,7 +8,7 @@ import { ArrowLeft, MoreHorizontal, Printer, Trash2 } from "lucide-react";
 import { useNotify, useShell } from "@openkaldera/app-sdk";
 import { useRecordVolcano } from "@openkaldera/registry";
 import { AssistantDraftNotice, useAssistantDraft } from "@openkaldera/sdk";
-import { Alert, Badge, Button, buttonClass, Card, CardHeader, ErrorState, FormField, Loading, PageHeader, Textarea, useNow, usePageTitle } from "@openkaldera/ui";
+import { Alert, Badge, Button, buttonClass, Card, CardHeader, ErrorState, errorSummary, FormField, Loading, PageHeader, Textarea, useNow, usePageTitle } from "@openkaldera/ui";
 import { useReport, useUpdateReport } from "../api/hooks";
 import type { Report } from "../api/schemas";
 import { todos } from "../document/fill";
@@ -90,7 +90,7 @@ function TemplatedReport({ r, prefill, notice, onReload }: ViewProps & { onReloa
   const flush = async () => {
     if (!(await x.flush())) return false;
     if (!noteDirty) return true;
-    return update.mutateAsync({ id: r.id, input: { correction_note: note } }).then((next) => (x.adopt(next), true), (e: Error) => (notify({ type: "error", header: t("actionFailed"), content: e.message }), false));
+    return update.mutateAsync({ id: r.id, input: { correction_note: note } }).then((next) => (x.adopt(next), true), (e: Error) => (notify({ type: "error", header: t("actionFailed"), content: errorSummary(e) }), false));
   };
   const flow = useReportFlow(r, {
     dirty: x.dirty || noteDirty,

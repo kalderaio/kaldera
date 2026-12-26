@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { clsx } from "clsx";
 import { ArrowLeftRight, NotebookPen, Trash2, UserPlus } from "lucide-react";
-import { formatDateTime, formatRelative } from "@openkaldera/app-sdk";
+import { formatDateTime, formatRelative, useInputZone, zoneTicks } from "@openkaldera/app-sdk";
 import { Button, EmptyState, ErrorState, Field, IconButton, Input, Loading, Select, Textarea, useNow } from "@openkaldera/ui";
 import { useCreateOverride, useDeleteOverride, useOverrides, useRota, useSwap, useWriteHandover } from "../api/client";
 import type { TeamRota } from "../api/schemas";
@@ -121,8 +121,7 @@ function Strip({ team: tm, from, to, now, name }: { team: TeamRota; from: number
   const hueOf = useHue();
   const span = to - from;
   const pct = (ms: number) => `${((Math.min(to, Math.max(from, ms)) - from) / span) * 100}%`;
-  const days: number[] = [];
-  for (let d = new Date(from); d.getTime() <= to; d.setHours(24, 0, 0, 0)) if (d.getTime() > from) days.push(d.getTime());
+  const days = zoneTicks(from, to, 24 * HOUR).filter((d) => d > from);
   const handed = new Set(tm.handovers.map((h) => h.shift));
   return (
     <div className="rounded-xl border border-line bg-surface p-4 shadow-card">
@@ -236,19 +235,15 @@ function Overrides({ team: tm, name, canEdit }: { team: TeamRota; name: (e: stri
   );
 }
 
-const local = (ms: number) => {
-  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000);
-  return d.toISOString().slice(0, 16);
-};
-
 function OverrideDialog({ team: tm, onClose }: { team: TeamRota; onClose: () => void }) {
   const t = useAT();
   const m = useCreateOverride();
   const me = useMe();
   const start0 = Math.ceil(Date.now() / HOUR) * HOUR;
   const [email, setEmail] = useState(tm.members.some((x) => x.email === me) && me !== tm.on_duty.primary ? me : tm.members.find((x) => x.email !== tm.on_duty.primary)?.email ?? "");
-  const [start, setStart] = useState(local(start0));
-  const [end, setEnd] = useState(local(start0 + 4 * HOUR));
+  const zone = useInputZone();
+  const [start, setStart] = useState(zone.show(start0));
+  const [end, setEnd] = useState(zone.show(start0 + 4 * HOUR));
   const [reason, setReason] = useState("");
   return (
     <FormDialog
@@ -260,14 +255,14 @@ function OverrideDialog({ team: tm, onClose }: { team: TeamRota; onClose: () => 
       error={m.error}
       disabled={!email || !start || !end || !reason.trim()}
       onClose={onClose}
-      onSubmit={() => m.mutate({ team_id: tm.team_id, email, start: new Date(start).toISOString(), end: new Date(end).toISOString(), reason: reason.trim() }, { onSuccess: onClose })}
+      onSubmit={() => m.mutate({ team_id: tm.team_id, email, start: zone.iso(start), end: zone.iso(end), reason: reason.trim() }, { onSuccess: onClose })}
     >
       <Field label={t("fieldWho")}>
         <Select value={email} onChange={(e) => setEmail(e.target.value)} options={tm.members.map((x) => ({ value: x.email, label: x.display_name }))} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={t("fieldStart")}><Input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} /></Field>
-        <Field label={t("fieldEnd")}><Input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
+        <Field label={zone.label(t("fieldStart"))}><Input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} /></Field>
+        <Field label={zone.label(t("fieldEnd"))}><Input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
       </div>
       <Field label={t("fieldReason")}><Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} /></Field>
     </FormDialog>

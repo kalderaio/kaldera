@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
@@ -75,15 +76,11 @@ func (c *call) decode(optional bool) map[string]any {
 	}
 	var v any
 	if err := json.Unmarshal(b, &v); err != nil {
-		api.Invalid("a JSON object is required")
+		api.Refuse(apierr.InvalidBody, "a JSON object is required")
 	}
-	return asObj(v, "the body")
-}
-
-func asObj(v any, what string) map[string]any {
 	m, ok := v.(map[string]any)
 	if !ok {
-		api.Invalid("%s must be a JSON object", what)
+		api.Refuse(apierr.InvalidBody, "the body must be a JSON object")
 	}
 	return m
 }

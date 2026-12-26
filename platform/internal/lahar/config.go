@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
@@ -101,11 +102,11 @@ func (s *Service) configRoutes(mux *http.ServeMux) {
 		volcano := *b.Text("volcano_id", 80, true)
 		channel := coords(b, "channel", false)
 		if channel == nil {
-			api.Bad("channel is required")
+			api.Required("channel")
 		}
 		catchment := coords(b, "catchment", true)
 		if catchment == nil {
-			api.Bad("catchment is required")
+			api.Required("catchment")
 		}
 		sector := ""
 		if v := b.Text("sector", 8, false); v != nil {
@@ -135,7 +136,7 @@ func (s *Service) configRoutes(mux *http.ServeMux) {
 			r = getRiver(t, c.Path("id"))
 			if v := b.Text("display_name", 80, false); v != nil {
 				if *v == "" {
-					api.Bad("display_name is required")
+					api.Required("display_name")
 				}
 				uniqueRiver(t, r.VolcanoID, r.ID, *v)
 				r.DisplayName = *v
@@ -191,7 +192,7 @@ func (s *Service) configRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			r = getRiver(t, c.Path("id"))
 			if len(allLahars(t, r.ID)) > 0 || len(allFlowEvents(t, r.ID)) > 0 {
-				api.Conflict("the river has recorded lahars or flow detections; they keep its history, so it cannot be deleted")
+				api.Refuse(apierr.LaharHasHistory, "the river has recorded lahars or flow detections; they keep its history, so it cannot be deleted")
 			}
 			for _, p := range allPoints(t, r.ID) {
 				t.Del(kPoints, p.ID)
@@ -334,7 +335,7 @@ func (s *Service) configRoutes(mux *http.ServeMux) {
 			for _, e := range allFlowEvents(t, cur.RiverID) {
 				for _, st := range e.Stations {
 					if st.DetectorID == cur.ID {
-						api.Conflict("the detector saw recorded flow events; set it inactive instead")
+						api.Refuse(apierr.LaharHasHistory, "the detector saw recorded flow events; set it inactive instead")
 					}
 				}
 			}
@@ -355,7 +356,7 @@ func (c *call) deposit(b api.Object) Deposit {
 func uniqueRiver(t tx, volcano, id, name string) {
 	for _, r := range allRivers(t, volcano) {
 		if r.ID != id && strings.EqualFold(r.DisplayName, name) {
-			api.Conflict("a river named %s already exists at this volcano", name)
+			api.Refuse(apierr.AlreadyExists, "a river named %s already exists at this volcano", name)
 		}
 	}
 }
@@ -365,7 +366,7 @@ func validThresholds(b api.Object) Thresholds {
 		p := b.Sub(key)
 		w, x := *p.Number("watch", 0, hi, true), *p.Number("warning", 0, hi, true)
 		if w >= x {
-			api.Bad("%s: watch must be below warning", key)
+			api.BadField(key, "%s: watch must be below warning", key)
 		}
 		return Pair{w, x}
 	}
@@ -377,19 +378,19 @@ func validThresholds(b api.Object) Thresholds {
 	id := b.Sub("id_curve")
 	curve := func(k string) Curve {
 		if !id.Has(k) || id[k] == nil {
-			api.Bad("id_curve.%s is required", k)
+			api.Missing("id_curve."+k, "id_curve.%s is required", k)
 		}
 		c := api.AsObject(id[k], "id_curve."+k)
 		return Curve{*c.Number("a", 0.1, 500, true), *c.Number("b", 0.01, 2, true)}
 	}
 	th.IDCurve.Watch, th.IDCurve.Warning = curve("watch"), curve("warning")
 	if th.IDCurve.Watch.A >= th.IDCurve.Warning.A {
-		api.Bad("id_curve: the watch curve must lie below the warning curve (smaller a)")
+		api.BadField("id_curve", "id_curve: the watch curve must lie below the warning curve (smaller a)")
 	}
 	f := b.Sub("flow")
 	th.Flow = FlowThreshold{Watch: *f.Number("watch", 0, 1e6, true), Detection: *f.Number("detection", 0, 1e6, true), MinDuration: *f.Number("min_duration_s", 0, 3600, true)}
 	if th.Flow.Watch >= th.Flow.Detection {
-		api.Bad("flow: watch must be below detection")
+		api.BadField("flow", "flow: watch must be below detection")
 	}
 	return th
 }
@@ -419,7 +420,7 @@ func pointInput(t tx, b api.Object, cur *Point) Point {
 	river := getRiver(t, p.RiverID)
 	if v := b.Text("display_name", 80, isNew); v != nil {
 		if *v == "" {
-			api.Bad("display_name is required")
+			api.Required("display_name")
 		}
 		p.DisplayName = *v
 	}
@@ -456,7 +457,7 @@ func gaugeInput(t tx, b api.Object, cur *Gauge) Gauge {
 	}
 	if v := b.Text("display_name", 80, isNew); v != nil {
 		if *v == "" {
-			api.Bad("display_name is required")
+			api.Required("display_name")
 		}
 		g.DisplayName = *v
 	}
@@ -491,7 +492,7 @@ func detectorInput(t tx, b api.Object, cur *Detector) Detector {
 	river := getRiver(t, d.RiverID)
 	if v := b.Text("display_name", 80, isNew); v != nil {
 		if *v == "" {
-			api.Bad("display_name is required")
+			api.Required("display_name")
 		}
 		d.DisplayName = *v
 	}

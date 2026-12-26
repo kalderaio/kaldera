@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Save, Send, ShieldCheck, Trash2 } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
 import { AssistantDraftNotice, useAssistantDraft } from "@openkaldera/sdk";
-import { Button, ConfirmDialog, ErrorState, Flashbar, Loading, PageHeader, useNow } from "@openkaldera/ui";
+import { Button, ConfirmDialog, ErrorState, errorSummary, Flashbar, Loading, PageHeader, useNow } from "@openkaldera/ui";
 import { useDeleteNotice, useNotice, useNoticeAction, useNotices, useObservations, useRecipients, useSaveNotice, useSettings, useVolcanoStates } from "../api/hooks";
 import { useAlertLevel, useLatestAssessment, useLatestEvent, useRegistryVolcanoes } from "../api/platform";
 import type { Notice, Observation } from "../api/schemas";
@@ -169,7 +169,7 @@ function Composer({ draft, initial, initialObs, notice, prefilled }: { draft: No
       notify({ type: "success", header: t("draftSaved") });
       if (!draft) nav(ap(`compose/${n.id}`), { replace: true });
     } catch (e) {
-      notify({ type: "error", header: t("saveFailed"), content: e instanceof Error ? e.message : undefined });
+      notify({ type: "error", header: t("saveFailed"), content: errorSummary(e) });
     }
   };
   const onIssue = async () => {
@@ -180,7 +180,7 @@ function Composer({ draft, initial, initialObs, notice, prefilled }: { draft: No
       notify({ type: "success", header: twoPerson ? t("submitted", { number: out.number ?? "" }) : t("sent", { number: out.number ?? "" }) });
       nav(ap(`notices/${out.id}`));
     } catch (e) {
-      notify({ type: "error", header: twoPerson ? t("submitFailed") : t("sendFailed"), content: e instanceof Error ? e.message : undefined });
+      notify({ type: "error", header: twoPerson ? t("submitFailed") : t("sendFailed"), content: errorSummary(e) });
     }
   };
   const onDelete = async () => {
@@ -191,7 +191,7 @@ function Composer({ draft, initial, initialObs, notice, prefilled }: { draft: No
       notify({ type: "success", header: t("draftDeleted") });
       nav(ap("notices"));
     } catch (e) {
-      notify({ type: "error", header: t("deleteFailed"), content: e instanceof Error ? e.message : undefined });
+      notify({ type: "error", header: t("deleteFailed"), content: errorSummary(e) });
     }
   };
 

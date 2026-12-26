@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowRight, Download, FilePen, Printer, RotateCcw, ShieldCheck, Undo2 } from "lucide-react";
 import { useNotify, useShell } from "@openkaldera/app-sdk";
-import { buttonClass, Button, Container, CopyButton, Dialog, EmptyState, ErrorState, Flashbar, FormField, Loading, PageHeader, ProportionBar, Textarea } from "@openkaldera/ui";
+import { Button, buttonClass, Container, CopyButton, Dialog, EmptyState, ErrorState, errorSummary, Flashbar, FormField, Loading, PageHeader, ProportionBar, Textarea } from "@openkaldera/ui";
 import { useDeliveries, useNotice, useNoticeAction, useObservations, useRetryDeliveries } from "../api/hooks";
 import type { Delivery, Notice } from "../api/schemas";
 import { CodeChip } from "../shared/codes";
@@ -58,7 +58,7 @@ function NoticeView({ n }: { n: Notice }) {
       else if (a === "return") nav(ap(`compose/${out.id}`));
       notify({ type: "success", header: a === "approve" ? t("sent", { number: out.number ?? "" }) : a === "return" ? t("returnedDone") : t("correctionStarted") });
     } catch (e) {
-      notify({ type: "error", header: t("actionFailed"), content: e instanceof Error ? e.message : undefined });
+      notify({ type: "error", header: t("actionFailed"), content: errorSummary(e) });
     }
   };
 
@@ -287,7 +287,7 @@ function Deliveries({ n }: { n: Notice }) {
             onClick={() =>
               retry.mutate(n.id, {
                 onSuccess: (r) => notify({ type: "success", header: t("retried", { count: r.retried }) }),
-                onError: (e) => notify({ type: "error", header: t("actionFailed"), content: e.message }),
+                onError: (e) => notify({ type: "error", header: t("actionFailed"), content: errorSummary(e) }),
               })
             }
           >

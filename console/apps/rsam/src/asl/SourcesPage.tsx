@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { MapPin, Waves } from "lucide-react";
+import { displayZone, zoneLabel } from "@openkaldera/app-sdk";
 import { usePlatformPermissions } from "@openkaldera/sdk";
 import { Badge, ErrorState, Loading, MultiSelect } from "@openkaldera/ui";
 import { useDr, useGrid, useLocations, usePosts, useRivers, useSummary, useSurface, type Dr, type Grid, type Location, type Post, type River, type Volcano } from "./api";
@@ -124,7 +125,7 @@ function Tiles({ summary }: { summary: NonNullable<ReturnType<typeof useSummary>
   const alarm = summary.alarms[0];
   return (
     <div className="grid grid-cols-2 gap-[var(--d-gap-s)] md:grid-cols-3 xl:grid-cols-6">
-      <Tile label={t("tileLatest")} value={where ? t("fromSummit", { km: num(where.metres / 1000, 1), dir: t(`dir_${where.dir}`) }) : "—"} detail={l ? t("latestDetail", { time: clock(Date.parse(l.time) / 1000), elevation: num(l.elevation_m) }) : t("noLatest")} />
+      <Tile label={t("tileLatest")} value={where ? t("fromSummit", { km: num(where.metres / 1000, 1), dir: t(`dir_${where.dir}`) }) : "—"} detail={l ? t("latestDetail", { time: clock(Date.parse(l.time) / 1000), zone: zoneLabel(displayZone(), Date.parse(l.time)), elevation: num(l.elevation_m) }) : t("noLatest")} />
       <Tile label={t("tileA0")} value={l ? t("a0Value", { value: num(l.a0, 1) }) : "—"} detail={t("a0Detail")} />
       <Tile label={t("tileMisfit")} value={l ? num(l.misfit, 3) : "—"} detail={l ? t("ellipseDetail", { major: num(l.semi_major_m), minor: num(l.semi_minor_m) }) : undefined} />
       <Tile label={t("tileHour")} value={t("hourValue", { inside: summary.hour.inside, windows: summary.hour.windows })} detail={t("hourDetail", { misfit: num(summary.hour.median_misfit, 3) })} />
@@ -193,7 +194,7 @@ function Window({ grid, volcano, sel }: { grid: Grid; volcano: string; sel: Loca
   const surface = useSurface(volcano, sel.time);
   const where = fromSummit(sel);
   return (
-    <Panel id="asl-window" title={t("windowTitle", { time: clock(Date.parse(sel.time) / 1000) })}>
+    <Panel id="asl-window" title={t("windowTitle", { time: clock(Date.parse(sel.time) / 1000), zone: zoneLabel(displayZone(), Date.parse(sel.time)) })}>
       <div className="grid gap-[var(--d-gap-s)] sm:grid-cols-[auto_minmax(0,1fr)]">
         {surface.error ? (
           <ErrorState error={surface.error} onRetry={() => surface.refetch()} />

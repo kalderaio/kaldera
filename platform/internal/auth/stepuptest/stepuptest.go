@@ -16,6 +16,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/openkaldera/kaldera/platform/internal/apierr"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 	"github.com/openkaldera/kaldera/platform/internal/signedtoken/signedtokentest"
@@ -87,7 +88,7 @@ func IsStepUp(status int, body []byte) bool {
 	var b struct {
 		Code string `json:"code"`
 	}
-	return status == 403 && json.Unmarshal(body, &b) == nil && b.Code == auth.StepUpCode
+	return status == 403 && json.Unmarshal(body, &b) == nil && b.Code == apierr.MFARequired.String()
 }
 
 // Check calls method path on h with a delegated token for email in app, then with the person's fresh exchanged

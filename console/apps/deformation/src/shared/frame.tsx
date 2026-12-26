@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { Download } from "lucide-react";
-import { useShell, useT } from "@openkaldera/app-sdk";
+import { inputZone, useShell, useT } from "@openkaldera/app-sdk";
 import { usePlatformPermissions } from "@openkaldera/sdk";
 import { AboutButton, Button, fieldClass, FigureButton, GuideButton, MultiSelect, type PageAbout, PageHeader, SegmentedControl, Select, useSideNavigationShown } from "@openkaldera/ui";
 import { REFERENCE_GLOBAL, type Station } from "../api/schemas";
@@ -146,9 +146,9 @@ export function RangeControl() {
         />
         {custom || range.preset === null ? (
           <span className="inline-flex flex-wrap items-center gap-1.5 text-sm">
-            <input type="date" aria-label={t("rangeFrom")} value={from} max={to} onChange={(e) => apply(e.target.value, to)} className={`${fieldClass} w-auto`} />
+            <input type="date" aria-label={inputZone("UTC").label(t("rangeFrom"))} title={inputZone("UTC").label(t("rangeFrom"))} value={from} max={to} onChange={(e) => apply(e.target.value, to)} className={`${fieldClass} w-auto`} />
             <span aria-hidden>–</span>
-            <input type="date" aria-label={t("rangeTo")} value={to} min={from} max={isoDay(Date.now())} onChange={(e) => apply(from, e.target.value)} className={`${fieldClass} w-auto`} />
+            <input type="date" aria-label={inputZone("UTC").label(t("rangeTo"))} title={inputZone("UTC").label(t("rangeTo"))} value={to} min={from} max={isoDay(Date.now())} onChange={(e) => apply(from, e.target.value)} className={`${fieldClass} w-auto`} />
           </span>
         ) : (
           <span className="text-sm tabular-nums text-fg-muted">{t("rangeSpan", { from: day(range.from), to: day(Date.parse(range.to) - 1) })}</span>

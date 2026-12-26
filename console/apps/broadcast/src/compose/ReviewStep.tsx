@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { clsx } from "clsx";
 import { AlertTriangle, CheckCircle2, Info, Send, ShieldCheck, XCircle } from "lucide-react";
 import { useNotify } from "@openkaldera/app-sdk";
-import { Button, ConfirmDialog, Container, ErrorState, Field, Input, Loading, Select } from "@openkaldera/ui";
+import { Button, ConfirmDialog, Container, ErrorState, errorSummary, Field, Input, Loading, Select } from "@openkaldera/ui";
 import { useBroadcastAction, useChannels, useSettings, useTestBroadcast } from "../api/hooks";
 import { TIMEZONES, type AudiencePreview, type Broadcast, type BroadcastInput, type ChannelKind, type Template } from "../api/schemas";
 import { validAddress } from "../model/address";
@@ -80,7 +80,7 @@ export function ReviewStep({
     try {
       await action.mutateAsync({ id, action: a });
     } catch (e) {
-      notify({ type: "error", header: e instanceof Error ? e.message : String(e) });
+      notify({ type: "error", header: errorSummary(e) });
       return;
     }
     setConfirm(false);
@@ -266,7 +266,7 @@ function TestSend({ persist, draft }: { persist: (quiet?: boolean) => Promise<st
         onClick={async () => {
           const id = await persist(true);
           if (!id) return;
-          test.mutate({ id, channel: ch, to }, { onSuccess: () => notify({ type: "success", header: t("testSent", { to, when: fmt.time(Date.now()) }) }), onError: (e) => notify({ type: "error", header: e.message }) });
+          test.mutate({ id, channel: ch, to }, { onSuccess: () => notify({ type: "success", header: t("testSent", { to, when: fmt.time(Date.now()) }) }), onError: (e) => notify({ type: "error", header: errorSummary(e) }) });
         }}
       >
         {t("sendTest")}

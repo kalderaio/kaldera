@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus, Wrench } from "lucide-react";
-import { format, formatDateTime, formatRelative, useT } from "@openkaldera/i18n";
+import { dayStart, format, formatDay, formatRelative, useT, wallTime } from "@openkaldera/i18n";
 import { Button, Container, EmptyState, Select } from "@openkaldera/ui";
 import { addEvent } from "../api";
 import { DeleteDialog } from "../forms";
@@ -38,7 +38,7 @@ export function WorkLog({ doc, objectType, objectId, canWrite, description }: { 
         {objectType === "site" && <LastTile label={t("wlLastVisit")} record={last("visit")} />}
         <div className="rounded-xl border border-line bg-surface p-4">
           <div className="type-eyebrow">{t("wlThisYear")}</div>
-          <div className="type-figure mt-1 text-2xl text-fg">{current.filter((r) => r.when.slice(0, 4) === new Date().toISOString().slice(0, 4)).length}</div>
+          <div className="type-figure mt-1 text-2xl text-fg">{current.filter((r) => wallTime(Date.parse(r.when)).slice(0, 4) === wallTime(Date.now()).slice(0, 4)).length}</div>
           <div className="text-xs text-fg-muted">{t("wlThisYearHint")}</div>
         </div>
       </div>
@@ -152,11 +152,11 @@ export function WorkLog({ doc, objectType, objectId, canWrite, description }: { 
 }
 
 function dayLabel(day: string): string {
-  const today = new Date().toISOString().slice(0, 10);
-  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const today = wallTime(Date.now()).slice(0, 10);
+  const yesterday = wallTime(dayStart(Date.now(), -1)).slice(0, 10);
   if (day === today) return format(registryMessages, "wlToday");
   if (day === yesterday) return format(registryMessages, "wlYesterday");
-  return formatDateTime(`${day}T00:00:00Z`, { dateStyle: "full", timeZone: "UTC" });
+  return formatDay(day, { dateStyle: "full" });
 }
 
 function LastTile({ label, record }: { label: string; record: WorkRecord | undefined }) {

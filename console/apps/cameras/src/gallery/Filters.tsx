@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
+import { inputZone, useDisplayZone } from "@openkaldera/app-sdk";
 import type { MediaStream } from "@openkaldera/sdk";
 import { Checkbox, inputClass, SegmentedControl } from "@openkaldera/ui";
-import { cameraName, fromLocalInput, PRESETS, toLocalInput } from "../model";
+import { cameraName, PRESETS } from "../model";
 import { useCamerasT } from "../text";
 import { KINDS, toggleCam, type GalleryQuery, type KindFilter } from "./query";
 
@@ -21,6 +22,7 @@ export function Filters({
   onChange: (patch: Partial<GalleryQuery>) => void;
 }) {
   const t = useCamerasT();
+  const zone = inputZone(useDisplayZone());
   const invalid = Date.parse(win.from) >= Date.parse(win.to);
   const span = Date.parse(win.to) - Date.parse(win.from);
   const preset = (h: number) => {
@@ -41,17 +43,17 @@ export function Filters({
         options={PRESETS.map((h) => ({ value: String(h), label: h < 24 ? t("presetHours", { count: h }) : t("presetDays", { count: h / 24 }) }))}
       />
       <label className={stacked ? "flex flex-col gap-1 text-sm" : "flex items-center gap-1 text-xs text-fg-muted"}>
-        <span className={stacked ? "font-medium text-fg" : ""}>{t("from")}</span>
-        <input type="datetime-local" className={`${inputClass} h-8 w-auto py-0 text-xs`} value={toLocalInput(win.from)} onChange={(e) => e.target.value && onChange({ from: fromLocalInput(e.target.value) })} />
+        <span className={stacked ? "font-medium text-fg" : ""}>{zone.label(t("from"))}</span>
+        <input type="datetime-local" className={`${inputClass} h-8 w-auto py-0 text-xs`} value={zone.show(win.from)} onChange={(e) => zone.iso(e.target.value) && onChange({ from: zone.iso(e.target.value) })} />
       </label>
       <label className={stacked ? "flex flex-col gap-1 text-sm" : "flex items-center gap-1 text-xs text-fg-muted"}>
-        <span className={stacked ? "font-medium text-fg" : ""}>{t("to")}</span>
+        <span className={stacked ? "font-medium text-fg" : ""}>{zone.label(t("to"))}</span>
         <input
           type="datetime-local"
           aria-invalid={invalid || undefined}
           className={`${inputClass} h-8 w-auto py-0 text-xs`}
-          value={toLocalInput(win.to)}
-          onChange={(e) => e.target.value && onChange({ to: fromLocalInput(e.target.value) })}
+          value={zone.show(win.to)}
+          onChange={(e) => zone.iso(e.target.value) && onChange({ to: zone.iso(e.target.value) })}
         />
       </label>
       {invalid && (

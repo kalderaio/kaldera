@@ -1,4 +1,4 @@
-<!-- Translated from ../../console/build-an-app.md version b7ed6ff8e97f -->
+<!-- Translated from ../../console/build-an-app.md version fbfec554fe21 -->
 
 # Membuat aplikasi
 
@@ -56,8 +56,8 @@ Di dalam halaman:
   atau tautan di dalamnya memakai `useRich` dengan tag (`"Copy <code>x</code>"`). Angka, tanggal, byte, dan durasi
   memakai `formatNumber`, `formatDateTime`, `formatBytes`, `formatSeconds`, yang mengikuti bahasa pengguna. Pakai CSS
   logis (`ps-4`, `text-end`), bukan kiri dan kanan. Bahasanya adalah Inggris (bawaan) dan Indonesia; pengguna memilihnya
-  di menu akun, dan pilihan itu disimpan per peramban (`localStorage` `kal.locale`, dicerminkan ke `<html lang>`). Waktu
-  ditampilkan dalam UTC. Aplikasi pihak ketiga mendapat `locale` dalam konteks bridge.
+  di Preferensi pada menu akun, dan pilihan itu disimpan per peramban (`localStorage` `kal.locale`, dicerminkan ke `<html lang>`). Waktu
+  mengikuti zona yang dipilih pengguna ([Waktu](#waktu)). Aplikasi pihak ketiga mendapat `locale` dalam konteks bridge.
 - Ekspor berjalan di server (`downloadExport` dengan `waveformExportUrl` atau `observationsExportUrl`); jangan pernah
   menyusun CSV di peramban.
 - Deret waktu memakai `TimeSeriesChart`, yang mengambil satu titik per piksel dan menggambar selubung min/maks, sehingga
@@ -95,6 +95,20 @@ catatan, perpindahan itu naik ke daftar tempat catatan tersebut dibuka. Fungsi p
 
 Halaman yang membandingkan beberapa gunung api, dan formulir yang menjadikan gunung api sebagai isian catatan, tetap
 memakai kontrolnya sendiri.
+
+### Waktu
+
+Setiap orang memilih zona waktu yang dibacanya, sehingga aplikasi tidak pernah memilih sendiri. Fungsi pembantunya ada
+di `@openkaldera/app-sdk`:
+
+- `formatDateTime`, dan `When` dari `@openkaldera/ui`, memakai zona yang dipilih. Komponen yang memformat waktu tanpa
+  `useT` memanggil `useDisplayZone()` agar digambar ulang saat pilihannya berubah. Berikan zona sebuah gunung api jika
+  barisnya tentang gunung api lain.
+- `useInputZone()` melayani kolom waktu di formulir: `show` mengisi kolom, `read` mengubah isian menjadi waktu yang
+  pasti, dan `label` menambahkan zona ke nama kolom. Zona saat formulir dibuka tetap dipakai sampai formulir ditutup.
+- Berikan `timeZone` hanya untuk waktu yang tidak boleh mengikuti pilihan, misalnya pemberitahuan penerbangan atau hari
+  yang dipotong layanan dalam UTC, dan sebutkan zonanya di sampingnya. Tanggal tanpa jam (`2026-12-01`) tidak pernah
+  digeser.
 
 ### Izin yang dideklarasikan aplikasi
 

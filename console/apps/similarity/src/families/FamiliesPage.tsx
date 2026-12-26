@@ -1,3 +1,4 @@
+import { displayZone, zoneName } from "@openkaldera/app-sdk";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Activity, AudioWaveform, BellRing, Layers, Repeat } from "lucide-react";
@@ -31,7 +32,7 @@ export function FamiliesPage() {
             <h2 id="sm-timeline" className="type-heading text-fg">
               {t("timelineTitle")}
             </h2>
-            <span className="text-xs text-fg-muted">{t("timelineSpan", { start: short(f.start), end: short(f.end) })}</span>
+            <span className="text-xs text-fg-muted">{t("timelineSpan", { start: short(f.start), end: short(f.end), zone: zoneName(displayZone()) })}</span>
           </div>
           {f.families.length === 0 ? (
             <p className="py-[var(--d-gap-l)] text-center text-sm text-fg-muted">{t("noFamilies", { cc: num(sum.data.settings.cc_threshold, 2) })}</p>

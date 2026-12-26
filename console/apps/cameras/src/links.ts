@@ -1,6 +1,6 @@
 import { recordedFor, type Cam } from "./cams";
 import { around } from "./gallery/query";
-import { localDay } from "./model";
+import { firstHour, localDay } from "./model";
 
 /** Paths relative to the app's base. */
 export function liveHref(key: string | null, at: string | null = null): string {
@@ -40,6 +40,7 @@ export const cameraPath = (sid: string) => `camera/${encodeURIComponent(sid)}`;
 
 /** A camera's page on the hour that holds `at`. */
 export function cameraAtHref(sid: string, at: string): string {
-  const d = new Date(at);
-  return `${cameraPath(sid)}?${new URLSearchParams({ day: localDay(d), hour: String(d.getHours()) })}`;
+  const t = Date.parse(at);
+  const day = localDay(t);
+  return `${cameraPath(sid)}?${new URLSearchParams({ day, hour: String(Math.floor((t - firstHour(day)) / 3600_000)) })}`;
 }

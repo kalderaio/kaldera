@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { formatNumber, formatSeconds } from "@openkaldera/app-sdk";
+import { formatDateTime, formatNumber, formatSeconds } from "@openkaldera/app-sdk";
 import { ALERT_LEVELS } from "@openkaldera/registry/volcanoes";
 import type { ActivityAlert } from "@openkaldera/sdk";
 import { Maximize } from "lucide-react";
@@ -75,7 +75,7 @@ export function Situation({ name, volcano, tz, now, record, recordState, levels,
         <p className="mt-1 text-sm text-fg-muted">{text.join(" ")}</p>
         {record && recordState !== "ok" && <p className="mt-1 text-sm font-medium text-warn">{t("staleRecord")}</p>}
         <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
-          <span className="tabular-nums">{t("clocks", { local: clock(now), zone: zoneName(now, tz), utc: utc(now) })}</span>
+          <span className="tabular-nums">{t("clocks", { local: formatDateTime(now, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: tz }), zone: zoneName(now, tz), utc: utc(now) })}</span>
           {rights.declare && cur && (
             <>
               <Button size="sm" variant="link" onClick={() => onDialog({ mode: "end", eruption: cur })}>{t("end")}</Button>

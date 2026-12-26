@@ -71,23 +71,23 @@ func coords(b api.Object, key string, polygon bool) []Coord {
 	}
 	arr, ok := v.([]any)
 	if !ok || len(arr) < minN || len(arr) > 5000 {
-		api.Bad("%s", msg)
+		api.BadField(key, "%s", msg)
 	}
 	out := make([]Coord, len(arr))
 	for i, x := range arr {
 		p, ok := x.([]any)
 		if !ok || len(p) != 2 {
-			api.Bad("%s", msg)
+			api.BadField(key, "%s", msg)
 		}
 		lon, ok1 := p[0].(float64)
 		lat, ok2 := p[1].(float64)
 		if !ok1 || !ok2 || math.Abs(lon) > 180 || math.Abs(lat) > 90 {
-			api.Bad("%s", msg)
+			api.BadField(key, "%s", msg)
 		}
 		out[i] = Coord{lon, lat}
 	}
 	if polygon && out[0] != out[len(out)-1] {
-		api.Bad("%s must end where it starts", key)
+		api.BadField(key, "%s must end where it starts", key)
 	}
 	return out
 }

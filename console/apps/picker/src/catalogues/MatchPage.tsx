@@ -1,7 +1,7 @@
 /** Two catalogues matched by origin time, epicentral distance and magnitude: where and when they agree, and what one lacks. */
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { formatNumber, useT } from "@openkaldera/app-sdk";
+import { formatNumber, useDisplayZone, useT } from "@openkaldera/app-sdk";
 import { Card, CardHeader, EmptyState, ErrorState, Field, linkButtonClass, Loading, PageHeader, ProportionBar, Select, StatTile } from "@openkaldera/ui";
 import { zoneLabel } from "@openkaldera/wavecharts";
 import { DEFAULT_TOLERANCE, MAIN, summitOf, useCatalogueDoc, useCatalogueRights, useCatalogues, useMatch, useVolcanoes, type Catalogue, type EventPoint, type Matching } from "../api";
@@ -52,7 +52,7 @@ function MatchBody({ c }: { c: Catalogue }) {
   const rights = useCatalogueRights(c);
   const covered = volcanoesOf(volcanoes.data, c);
   const volcano = covered.find((v) => v.id === params.get("volcano")) ?? covered[0] ?? null;
-  const tz = volcano?.timezone ?? "UTC";
+  const tz = useDisplayZone(volcano?.timezone);
   const { range, setPreset, setCustom } = useDateRange({ presets: PRESETS, defaultId: "30d", maxDays: MAX_DAYS, tz });
   const others = (catalogues.data ?? []).filter((x) => x.id !== c.id && !x.archived_at);
   const withId = params.get("with") || (c.id === MAIN ? (others[0]?.id ?? "") : MAIN);

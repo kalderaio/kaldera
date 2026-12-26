@@ -1,11 +1,11 @@
 /** A station's noise: per seismic channel its PPSD against the noise models, noise by time of day, and band levels. */
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { formatDateTime, formatNumber, useT } from "@openkaldera/app-sdk";
-import { useNoiseOverview, useNoisePpsd, usePublicSettings, type NoiseBand, type NoisePpsd } from "@openkaldera/sdk";
+import { formatDateTime, formatNumber, useDisplayZone, useT, zoneLabel, zoneName, zoneOffset } from "@openkaldera/app-sdk";
+import { useNoiseOverview, useNoisePpsd, type NoiseBand, type NoisePpsd } from "@openkaldera/sdk";
 import { Container, EmptyState, ErrorState, Loading, Select, StatTile } from "@openkaldera/ui";
 import { bandLabel, noiseMessages } from "./messages";
-import { localZone, noiseState } from "./model";
+import { noiseState } from "./model";
 import { channelOf } from "./plot";
 import { PpsdChart } from "./PpsdChart";
 import { TimeOfDayChart, type TodMode } from "./TimeOfDayChart";
@@ -80,9 +80,7 @@ export function StationNoise({ station }: { station: string }) {
 function ChannelNoise({ data, days, flags }: { data: NoisePpsd; days: number; flags: { kind: string; severity: string; detail: string }[] }) {
   const t = useT(noiseMessages);
   const [mode, setMode] = useState<TodMode>("relative");
-  const settings = usePublicSettings();
-  const local = localZone(settings.data?.defaults.time_zone ?? "");
-  const [zone, setZone] = useState<"utc" | "local">("local");
+  const zone = useDisplayZone();
   const s = data.summary;
   const pct = (v: number | null) => (v === null ? "–" : `${formatNumber(v, { maximumFractionDigits: 0 })}%`);
   const db = (v: number | null) => (v === null ? "–" : t("dbValue", { v: formatNumber(v, { maximumFractionDigits: 1, signDisplay: "exceptZero" }) }));
@@ -91,7 +89,7 @@ function ChannelNoise({ data, days, flags }: { data: NoisePpsd; days: number; fl
     <>
       {s.segments === 0 && (
         <p className="rounded-md border border-line bg-surface-2 px-[min(0.75rem,var(--d-pad))] py-2 text-sm text-fg-muted">
-          {data.live ? t("waitingLive", { windows: data.live.windows, from: formatDateTime(data.live.from, { timeStyle: "short", timeZone: "UTC" }) }) : t("waiting")}
+          {data.live ? t("waitingLive", { windows: data.live.windows, from: formatDateTime(data.live.from, { timeStyle: "short" }), zone: zoneLabel(zone, Date.parse(data.live.from)) }) : t("waiting")}
         </p>
       )}
       {flags.length > 0 && (
@@ -126,11 +124,10 @@ function ChannelNoise({ data, days, flags }: { data: NoisePpsd; days: number; fl
           actions={
             <div className="flex flex-wrap gap-2">
               <Select aria-label={t("todModeLabel")} width="auto" value={mode} onChange={(e) => setMode(e.target.value as TodMode)} options={[{ value: "relative", label: t("todRelative") }, { value: "absolute", label: t("todAbsolute") }]} />
-              <Select aria-label={t("zoneLabel")} width="auto" value={zone} onChange={(e) => setZone(e.target.value as "utc" | "local")} options={[{ value: "local", label: t("zoneLocal", { zone: local.name }) }, { value: "utc", label: "UTC" }]} />
             </div>
           }
         >
-          <TimeOfDayChart data={data} height={300} mode={mode} shift={zone === "utc" ? 0 : local.shift} zone={zone === "utc" ? "UTC" : local.name} />
+          <TimeOfDayChart data={data} height={300} mode={mode} shift={Math.round(zoneOffset(zone, Date.now()) / 1_800_000)} zone={zoneName(zone)} />
         </Container>
         <Container title={t("seriesTitle")} description={t("seriesSubtitle")}>
           <BandSeries data={data} />
@@ -207,8 +204,8 @@ function BandSeries({ data }: { data: NoisePpsd }) {
           }
           return <path key={b.name} d={d} fill="none" stroke={BAND_COLORS[i % BAND_COLORS.length]} strokeWidth={1.5} strokeLinejoin="round" />;
         })}
-        <text x={L} y={H - 6} fontSize={12} fill="var(--c-fg-muted)">{formatDateTime(t0, { dateStyle: "medium", timeZone: "UTC" })}</text>
-        <text x={W - 8} y={H - 6} textAnchor="end" fontSize={12} fill="var(--c-fg-muted)">{formatDateTime(t1, { dateStyle: "medium", timeZone: "UTC" })}</text>
+        <text x={L} y={H - 6} fontSize={12} fill="var(--c-fg-muted)">{formatDateTime(t0, { dateStyle: "medium" })}</text>
+        <text x={W - 8} y={H - 6} textAnchor="end" fontSize={12} fill="var(--c-fg-muted)">{formatDateTime(t1, { dateStyle: "medium" })}</text>
       </svg>
       <div className="mt-1 flex flex-wrap gap-x-[var(--d-gap)] gap-y-1 text-xs text-fg-muted">
         {data.bands.map((b, i) => (

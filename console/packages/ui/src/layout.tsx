@@ -28,6 +28,7 @@ export function AppLayout({
   density = "comfortable",
   bleed = false,
   aside,
+  status,
   guide,
 }: {
   topNavigation: ReactNode;
@@ -44,6 +45,8 @@ export function AppLayout({
   bleed?: boolean;
   /** A pane docked beside the page, such as the assistant on a workspace page. */
   aside?: ReactNode;
+  /** What the top bar has no room for on small screens, at the head of the page. */
+  status?: ReactNode;
   /** How to read the open page, shown beside it on request. */
   guide?: Guide;
 }) {
@@ -99,9 +102,10 @@ export function AppLayout({
                 { form: "max-w-5xl", default: "max-w-7xl", full: "max-w-none" }[contentWidth],
               )}
             >
-              {navigation && (
-                <div className="mb-3 md:hidden">
-                  <NavigationDrawer open={drawer} onOpenChange={setDrawer}>{navigation}</NavigationDrawer>
+              {(navigation || status) && (
+                <div className="mb-3 flex items-center gap-2 md:hidden">
+                  {navigation && <NavigationDrawer open={drawer} onOpenChange={setDrawer}>{navigation}</NavigationDrawer>}
+                  {status}
                 </div>
               )}
               {(breadcrumbs || (guide && !bleed)) && (

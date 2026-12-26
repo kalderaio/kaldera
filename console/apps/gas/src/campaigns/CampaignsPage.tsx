@@ -66,7 +66,7 @@ function CampaignCard({ c }: { c: Campaign }) {
         <Link to={`/gas/campaigns/${c.id}`} className="type-subheading text-fg hover:underline">{c.title}</Link>
         {c.origin === "sample" && <SampleBadge />}
       </div>
-      <p className="text-sm text-fg-muted">{t("campaignDates", { from: formatDateTime(c.started_on, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }), team: c.team.join(", ") || "—" })}</p>
+      <p className="text-sm text-fg-muted">{t("campaignDates", { from: formatDateTime(c.started_on, { day: "numeric", month: "short", year: "numeric" }), team: c.team.join(", ") || "—" })}</p>
       <div className="flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={t("campaignBar", { analysed: s.analysed, pending: s.pending, n: s.samples })}>
         {parts.filter((p) => p.n > 0).map((p) => <span key={p.label} style={{ width: `${(p.n / Math.max(1, s.samples)) * 100}%`, background: p.color }} />)}
       </div>

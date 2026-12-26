@@ -12,12 +12,18 @@ export class ApiError extends Error {
   readonly code: string;
   /** Seconds from Retry-After on a 429. */
   readonly retryAfter: number | null;
-  constructor(status: number, message: string, code = "", retryAfter: number | null = null) {
+  /** The request's ID in the service's logs. */
+  readonly requestId: string;
+  /** The field the service found at fault, when it is one. */
+  readonly field: string;
+  constructor(status: number, message: string, code = "", retryAfter: number | null = null, at: { requestId?: string; field?: string } = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.retryAfter = retryAfter;
+    this.requestId = at.requestId ?? "";
+    this.field = at.field ?? "";
   }
 }
 
@@ -122,6 +128,7 @@ export async function apiFetch<T>(
       errorText(text) || res.statusText || format(sdkMessages, "requestFailed"),
       errorCode(text),
       res.headers.has("Retry-After") && Number.isFinite(retry) ? retry : null,
+      { requestId: textField(text, "request_id") || (res.headers.get("X-Request-Id") ?? ""), field: textField(text, "field") },
     );
   }
   const body: unknown = text ? JSON.parse(text) : undefined;
@@ -149,11 +156,15 @@ async function send(path: string, init: RequestInit): Promise<Response> {
 
 /** The "code" field of a JSON error body, or "". */
 export function errorCode(body: string): string {
+  return textField(body, "code");
+}
+
+function textField(body: string, key: string): string {
   const text = body.trim();
   if (!text.startsWith("{")) return "";
   try {
     const v = JSON.parse(text) as Record<string, unknown>;
-    return typeof v.code === "string" ? v.code : "";
+    return typeof v[key] === "string" ? v[key] : "";
   } catch {
     return "";
   }

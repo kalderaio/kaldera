@@ -1,12 +1,12 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Clock, Layers, UsersRound } from "lucide-react";
-import { formatDateTime, useT } from "@openkaldera/app-sdk";
+import { dayEnd, formatDateTime, useInputZone, useT } from "@openkaldera/app-sdk";
 import { shareableRoles, useAccessLabels } from "@openkaldera/registry";
 import { ApiError, useApplyPreset, useChangeBindings, usePermissions, usePlatformPermissions, usePresets, usePrincipalBindings, type Preset } from "@openkaldera/sdk";
 import { Button, Card, Container, Dialog, EmptyState, ErrorState, Field, Input, Loading, Select, Textarea } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
-import { bindingsByResource, buildResource, endOfDay, presetParams, type PickedResource } from "./model";
+import { bindingsByResource, buildResource, presetParams, type PickedResource } from "./model";
 import { ResourcePicker } from "./pickers";
 import { RoleChip } from "./shared";
 
@@ -121,6 +121,7 @@ function GrantDialog({ principal, onClose }: { principal: string; onClose: () =>
   const name = "name" in result ? result.name : undefined;
   const roles = name ? shareableRoles(name) : [];
   const [role, setRole] = useState("viewer");
+  const zone = useInputZone();
   const [until, setUntil] = useState("");
   const perms = usePermissions(name, ["iam.bindings.set"]);
   const change = useChangeBindings();
@@ -128,7 +129,7 @@ function GrantDialog({ principal, onClose }: { principal: string; onClose: () =>
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!name || !chosen) return;
-    change.mutate({ grant: [{ resource: name, role: chosen, principal, valid_until: endOfDay(until) }] }, { onSuccess: onClose });
+    change.mutate({ grant: [{ resource: name, role: chosen, principal, valid_until: dayEnd(until, zone.zone) }] }, { onSuccess: onClose });
   };
   return (
     <Dialog open onClose={onClose} title={t("grantTitle", { principal })} description={t("grantDescription")}>
@@ -138,7 +139,7 @@ function GrantDialog({ principal, onClose }: { principal: string; onClose: () =>
           <Field label={t("role")} hint={l.roleHint(chosen) || undefined}>
             <Select value={chosen} onChange={(e) => setRole(e.target.value)} options={roles.map((r) => ({ value: r, label: l.role(r) }))} disabled={roles.length === 0} />
           </Field>
-          <Field label={t("until")} hint={t("untilHint")}>
+          <Field label={zone.label(t("until"))} hint={t("untilHint")}>
             <Input type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
           </Field>
         </div>
@@ -168,6 +169,7 @@ export function ApplyPresetDialog({ principal, preset: initial, onClose }: { pri
   const [who, setWho] = useState(principal ?? "");
   const [id, setId] = useState(initial ?? "");
   const [params, setParams] = useState<Record<string, string>>({});
+  const zone = useInputZone();
   const [until, setUntil] = useState("");
   const [error, setError] = useState<string | null>(null);
   const preset = presets.data?.find((p) => p.id === id);
@@ -179,7 +181,7 @@ export function ApplyPresetDialog({ principal, preset: initial, onClose }: { pri
     const { resources, wrong } = presetParams(preset, params);
     if (wrong.length) return setError(t("presetWrongNames", { names: wrong.join(", ") }));
     apply.mutate(
-      { preset: preset.id, principal: who.trim(), resources: Object.keys(resources).length ? resources : undefined, valid_until: endOfDay(until) },
+      { preset: preset.id, principal: who.trim(), resources: Object.keys(resources).length ? resources : undefined, valid_until: dayEnd(until, zone.zone) },
       { onSuccess: onClose, onError: (err) => setError(err instanceof ApiError ? err.message : t("applyFailed")) },
     );
   };
@@ -202,7 +204,7 @@ export function ApplyPresetDialog({ principal, preset: initial, onClose }: { pri
               <Textarea value={params[b.param] ?? ""} onChange={(e) => setParams({ ...params, [b.param]: e.target.value })} />
             </Field>
           ))}
-        <Field label={t("until")} hint={t("untilHint")}>
+        <Field label={zone.label(t("until"))} hint={t("untilHint")}>
           <Input type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
         </Field>
         {error && (
