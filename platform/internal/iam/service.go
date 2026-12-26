@@ -24,7 +24,7 @@ import (
 //go:embed migrations/*.sql
 var migrationFiles embed.FS
 
-// UserTokenTTL is how long a login lasts. Revoking a user stops new logins; existing tokens end at this age.
+// UserTokenTTL is how long a sign-in lasts, unless its session is ended first (sessions.go).
 const UserTokenTTL = 8 * time.Hour
 
 // Service is the IAM core, independent of HTTP.
@@ -352,8 +352,8 @@ func (s *Service) Login(ctx context.Context, email, password string) (string, ti
 	if err != nil {
 		return "", time.Time{}, err
 	}
-	now := s.now()
-	return s.signUser(a, now.Add(UserTokenTTL), []string{"pwd"}, now)
+	res, err := s.passwordSession(ctx, a, signInFrom{}, s.now())
+	return res.Token, res.ExpiresAt, err
 }
 
 func (s *Service) checkPassword(ctx context.Context, email, password string) (account, error) {
@@ -398,13 +398,13 @@ func (s *Service) Refresh(ctx context.Context, c signedtoken.Claims) (string, ti
 	if c.AuthTime != 0 {
 		authTime = time.Unix(c.AuthTime, 0)
 	}
-	return s.signUser(a, time.Unix(c.ExpiresAt, 0), c.AMR, authTime)
+	return s.signUser(a, c.Session, time.Unix(c.ExpiresAt, 0), c.AMR, authTime)
 }
 
-// signUser signs a person's token; amr and authTime say how and when they last proved who they are.
-func (s *Service) signUser(a account, exp time.Time, amr []string, authTime time.Time) (string, time.Time, error) {
+// signUser signs a person's token for a session; amr and authTime say how and when they last proved who they are.
+func (s *Service) signUser(a account, session string, exp time.Time, amr []string, authTime time.Time) (string, time.Time, error) {
 	exp = a.capExpiry(exp)
-	c := signedtoken.Claims{Subject: a.email, ExpiresAt: exp.Unix(), Kind: signedtoken.KindUser, AMR: amr}
+	c := signedtoken.Claims{Subject: a.email, ExpiresAt: exp.Unix(), Kind: signedtoken.KindUser, Session: session, AMR: amr}
 	if !authTime.IsZero() {
 		c.AuthTime = authTime.Unix()
 	}
@@ -614,20 +614,24 @@ func (s *Service) RevokeServiceToken(ctx context.Context, actor, id string) erro
 	return tx.Commit(ctx)
 }
 
-// Revoked lists the ids of revoked tokens that have not expired yet (expired ones are refused anyway).
+// Revoked lists the ids of revoked tokens and ended sessions that have not expired yet (expired ones are refused
+// anyway). A session also ends with its account.
 func (s *Service) Revoked(ctx context.Context) ([]string, error) {
-	rows, err := s.db.Query(ctx, `SELECT id FROM service_tokens WHERE revoked_at IS NOT NULL AND expires_at > now() ORDER BY id`)
+	rows, err := s.db.Query(ctx, `SELECT 'st-' || id FROM service_tokens WHERE revoked_at IS NOT NULL AND expires_at > $1
+		UNION ALL SELECT s.id FROM user_sessions s JOIN users u ON u.id = s.user_id
+		WHERE s.expires_at > $1 AND NOT (`+sessionLive+`)
+		ORDER BY 1`, s.now())
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	out := []string{}
 	for rows.Next() {
-		var id int64
+		var id string
 		if err := rows.Scan(&id); err != nil {
 			return nil, err
 		}
-		out = append(out, fmt.Sprintf("st-%d", id))
+		out = append(out, id)
 	}
 	return out, rows.Err()
 }

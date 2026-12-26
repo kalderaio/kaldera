@@ -22,7 +22,7 @@ import (
 //	GET  /v1/me                         the caller: principal, groups, apps and expiry
 //	PATCH /v1/me                        a signed-in person: {display_name}
 //	GET  /v1/me/permissions             ?resource=…&permission=… (each repeatable): what the caller may do
-//	POST /v1/auth/logout                records that a person signed out
+//	POST /v1/auth/logout                ends the caller's session
 //	POST /v1/tokens:exchange            a sign-in token -> a short one for a registered app
 //	POST /v1/tokens:delegate            a service's token and a person's app token -> a delegated one (delegate.go)
 //	GET  /v1/apps, GET /v1/apps/{id}    first-party and external apps and the permissions each may use; ?kind=…
@@ -37,11 +37,12 @@ import (
 //	GET  /v1/users, POST /v1/users, PUT /v1/users/{email}
 //	groups                              see groups_http.go
 //	GET/POST /v1/service-tokens, DELETE /v1/service-tokens/{id}
-//	GET  /v1/revocations                revoked token ids, for every service
+//	GET  /v1/revocations                ids of revoked tokens and ended sessions, for every service
 //	GET  /v1/keys                       the public keys that verify IAM's tokens (JWKS), for every service
 //	GET  /v1/audit                      ?limit ?offset ?service ?actor ?action (or group.*) ?since; {events, total, services, actors, actions}
 //	POST /v1/audit/entries              {entries}; service:audit-writer only
 //	GET  /v1/settings/public, GET /v1/settings, PUT /v1/settings
+//	GET, DELETE /v1/users/{email}/sessions, DELETE …/sessions/{id}   a person's sign-ins, and ending them
 //	profile pictures                    see avatar_http.go
 //	second factors                      see mfa_http.go
 func (s *Service) Handler() *http.ServeMux {
@@ -64,10 +65,13 @@ func (s *Service) Handler() *http.ServeMux {
 	mux.HandleFunc("GET /v1/users", s.can("iam.users.list", s.listUsers))
 	mux.HandleFunc("POST /v1/users", s.can("iam.users.create", s.createUser))
 	mux.HandleFunc("PUT /v1/users/{email}", s.can("iam.users.update", s.updateUser))
+	mux.HandleFunc("GET /v1/users/{email}/sessions", s.can("iam.sessions.list", s.listSessions))
+	mux.HandleFunc("DELETE /v1/users/{email}/sessions", s.can("iam.sessions.end", s.endSessions))
+	mux.HandleFunc("DELETE /v1/users/{email}/sessions/{id}", s.can("iam.sessions.end", s.endSessions))
 	mux.HandleFunc("POST /v1/service-tokens", s.can("iam.serviceTokens.create", s.serviceToken))
 	mux.HandleFunc("GET /v1/service-tokens", s.can("iam.serviceTokens.list", s.listServiceTokens))
 	mux.HandleFunc("DELETE /v1/service-tokens/{id}", s.can("iam.serviceTokens.revoke", s.revokeServiceToken))
-	// Not secret: the ids of revoked, unexpired tokens, for every service to refuse them.
+	// Not secret: the ids of revoked, unexpired tokens and ended sessions, for every service to refuse them.
 	mux.HandleFunc("GET /v1/revocations", s.revocations)
 	mux.HandleFunc("GET /v1/keys", s.publicKeys)
 	mux.HandleFunc("POST /v1/audit/entries", s.appendAudit)
@@ -106,7 +110,7 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	res, err := s.SignIn(r.Context(), req.Email, req.Password, signInFrom{ip: ip, failed: s.limits.count(emailKey, now)})
+	res, err := s.SignIn(r.Context(), req.Email, req.Password, signInFrom{ip: ip, agent: r.UserAgent(), failed: s.limits.count(emailKey, now)})
 	if errors.Is(err, ErrBadPassword) {
 		n := s.limits.fail(emailKey, now)
 		s.limits.fail(ipKey, now)
@@ -494,7 +498,8 @@ func (s *Service) can(permission string, next func(http.ResponseWriter, *http.Re
 	})
 }
 
-// caller verifies the bearer token. It writes 401 and returns false when the token is missing or invalid.
+// caller verifies the bearer token and that its session goes on. It writes 401 and returns false when the token is
+// missing or invalid.
 func (s *Service) caller(w http.ResponseWriter, r *http.Request) (signedtoken.Claims, bool) {
 	h := r.Header.Get("Authorization")
 	const prefix = "Bearer "
@@ -505,6 +510,16 @@ func (s *Service) caller(w http.ResponseWriter, r *http.Request) (signedtoken.Cl
 	c, err := s.Verify(strings.TrimSpace(h[len(prefix):]))
 	if err != nil || auth.PrincipalOf(c.Kind, c.Subject) == "" {
 		writeError(w, http.StatusUnauthorized, "invalid or expired token")
+		return signedtoken.Claims{}, false
+	}
+	live, err := s.touchSession(r.Context(), c)
+	if err != nil {
+		slog.Warn("iam: could not read a session", "err", err)
+		writeError(w, http.StatusServiceUnavailable, "could not read the session")
+		return signedtoken.Claims{}, false
+	}
+	if !live {
+		writeError(w, http.StatusUnauthorized, "this session has ended; sign in again")
 		return signedtoken.Claims{}, false
 	}
 	return c, true

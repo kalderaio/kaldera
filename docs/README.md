@@ -105,6 +105,7 @@ Start with [Running the platform locally](getting-started/running.md), then
 | [secrets.md](operations/secrets.md) | OpenBao and External Secrets, OpenFGA in the cluster, token signing keys. |
 | [backups.md](operations/backups.md) | What is backed up, where, and what is not. |
 | [monitoring.md](operations/monitoring.md) | The health service, probes, incidents and logs. |
+| [watchdog.md](operations/watchdog.md) | A small program on another machine that tells people when Kaldera itself goes silent. |
 | [storage-and-scaling.md](operations/storage-and-scaling.md) | What grows and how to make room; what scales and what is elected. |
 | [server-access.md](operations/server-access.md) | SSH to servers through the private network with short-lived certificates. |
 | [site-data.md](operations/site-data.md) | Exporting, reviewing and importing an observatory's master data as a bundle of YAML files. |

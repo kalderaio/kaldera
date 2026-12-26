@@ -386,6 +386,18 @@ components:
         never_expires: { type: boolean, description: Present and true only for a token without an expiry }
         revoked_at: { type: string, format: date-time }
         revoked_by: { type: string }
+    UserSession:
+      type: object
+      required: [id, created_at, last_seen_at, expires_at, method, ip, user_agent, current]
+      properties:
+        id: { type: string }
+        created_at: { type: string, format: date-time }
+        last_seen_at: { type: string, format: date-time, description: To the minute }
+        expires_at: { type: string, format: date-time }
+        method: { type: string, enum: [password, webauthn, totp, recovery], description: The last step of the sign-in }
+        ip: { type: string }
+        user_agent: { type: string, description: "The browser as it names itself, which can be made up" }
+        current: { type: boolean, description: The session this request was made with }
     AuditEvent:
       type: object
       properties:
@@ -397,7 +409,8 @@ components:
           type: string
           description: |
             What was done, as resource.verb: catalogue.archive, alarm.acknowledge. Notes about the change are in detail.
-            Sign-ins are session.created, session.failed, session.blocked (too many failures) and session.ended.
+            Sign-ins are session.created, session.failed, session.blocked (too many failures) and session.ended;
+            session.revoked is an administrator ending them.
           example: catalogue.archive
         target: { type: string, description: The target's full name }
         detail: { type: string }
@@ -524,12 +537,12 @@ paths:
   /v1/auth/logout:
     post:
       operationId: signOut
-      summary: Record that a person signed out
+      summary: Sign out
       description: |
-        A person's sign-in token only. Adds session.ended to the audit log. The caller then forgets the token; the token
-        itself stays valid until it expires.
+        A person's sign-in token only. Ends the session, so every token made from it stops working within 30 seconds, and
+        adds session.ended to the audit log.
       responses:
-        "204": { description: Recorded. }
+        "204": { description: Ended. }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
   /v1/auth/mfa/challenge:
@@ -922,6 +935,54 @@ paths:
         "204": { description: Reset. }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/StepUpRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/users/{email}/sessions:
+    parameters:
+      - $ref: "#/components/parameters/Email"
+    get:
+      operationId: listUserSessions
+      x-permission: iam.sessions.list
+      summary: A person's sign-ins that go on, the last used first
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                  sessions: { type: array, items: { $ref: "#/components/schemas/UserSession" } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: endUserSessions
+      x-permission: iam.sessions.end
+      x-audit-action: session.revoked
+      summary: End all of a person's sessions
+      description: |
+        Also ends a sign-in under way. Services refuse the sessions' tokens within 30 seconds. The person can sign in
+        again; an account that has ended (expires_at) cannot.
+      responses:
+        "204": { description: Ended. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/users/{email}/sessions/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Email"
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^ss-[0-9a-f]{32}$" } }
+    delete:
+      operationId: endUserSession
+      x-permission: iam.sessions.end
+      x-audit-action: session.revoked
+      summary: End one of a person's sessions
+      description: Ending one that has already ended changes nothing.
+      responses:
+        "204": { description: Ended. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
   /v1/avatars:
     get:
@@ -1613,8 +1674,10 @@ paths:
   /v1/revocations:
     get:
       operationId: listRevocations
-      summary: Ids of revoked tokens that have not expired
-      description: Not secret. Every service polls it to refuse revoked tokens. Served with no-store.
+      summary: Ids of revoked tokens and ended sessions that have not expired
+      description: |
+        Not secret. Every service polls it, and refuses a token whose id (jti) or session (sid) is in it. The sessions of
+        a disabled or expired account are listed too. Served with no-store.
       security: []
       responses:
         "200":

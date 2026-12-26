@@ -69,6 +69,9 @@ func (s *Service) DelegateToken(ctx context.Context, caller signedtoken.Claims, 
 	if live, err := s.serviceTokenLive(ctx, caller); err != nil || !live {
 		return Delegation{}, cmp.Or(err, ErrNotDelegator)
 	}
+	if live, err := s.touchSession(ctx, subject); err != nil || !live {
+		return Delegation{}, cmp.Or(err, ErrSubjectToken)
+	}
 	perms, err := s.exchangeable(ctx, subject.Audience)
 	if err != nil {
 		return Delegation{}, err
@@ -95,7 +98,7 @@ func (s *Service) DelegateToken(ctx context.Context, caller signedtoken.Claims, 
 	}
 	jti := "dt-" + hex.EncodeToString(id)
 	tok, err := s.sign(signedtoken.Claims{Subject: a.email, Kind: signedtoken.KindDelegated, Audience: subject.Audience, Actor: actor,
-		ExpiresAt: exp.Unix(), ID: jti}, now)
+		ExpiresAt: exp.Unix(), ID: jti, Session: subject.Session}, now)
 	if err != nil {
 		return Delegation{}, err
 	}

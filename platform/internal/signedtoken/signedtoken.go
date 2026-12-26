@@ -39,6 +39,9 @@ type Claims struct {
 	ExpiresAt int64  `json:"exp"`
 	// ID is "st-<row id>" for service and device tokens, so they can be revoked.
 	ID string `json:"jti,omitempty"`
+	// Session is the sign-in ("ss-…") a person's token comes from, on user, exchange and delegated tokens: ending the
+	// session ends them all.
+	Session string `json:"sid,omitempty"`
 	// Audience is the app an exchange or delegated token was issued to.
 	Audience string `json:"aud,omitempty"`
 	// Actor is the service a delegated token was issued to (service:<name>), acting for Subject.

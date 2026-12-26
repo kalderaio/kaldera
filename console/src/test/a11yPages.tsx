@@ -697,6 +697,7 @@ const AUDIT: [service: string, actor: string, action: string, target: string, de
   ["gas", "admin", "instrument.update", "instruments/doas-1", "version=2"],
   ["iam", "", "session.failed", "unknown account", "reason=password from=203.0.113.9"],
   ["access", "ana", "station_session.open", "stations/ST03", "minutes=30"],
+  ["iam", "admin", "session.revoked", "//iam.openkaldera.org/users/guest@kaldera.local", "sessions=1 from=203.0.113.9"],
   ["iam", "ana", "session.ended", "//iam.openkaldera.org/users/ana@kaldera.local", "from=10.0.4.18"],
   ["iam", "admin", "binding.set", "//registry.openkaldera.org/volcanoes/volcano1", "analyst to user:ana@kaldera.local"],
   ["iam", "admin", "user.create", "//iam.openkaldera.org/users/budi@kaldera.local"],
@@ -834,6 +835,17 @@ function respond(url: string): Response {
   if (path === "/api/iam/v1/users") {
     const base = FIX["/api/iam/v1/users"] as { users: unknown[] };
     return json({ users: [...base.users.map((u) => ({ ...(u as object), mfa_enrolled: true })), { name: "//iam.openkaldera.org/users/intern@kaldera.local", principal: "user:intern@kaldera.local", email: "intern@kaldera.local", display_name: "Intern", disabled: false, expires_at: new Date(Date.now() + 5 * 86_400_000).toISOString(), created_at: new Date(Date.now() - 30 * 86_400_000).toISOString() }] });
+  }
+  if (/^\/api\/iam\/v1\/users\/[^/]+\/sessions$/.test(path)) {
+    const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+    const row = (id: string, start: number, seen: number, method: string, ip: string, user_agent: string, current = false) => ({
+      id: `ss-${id}`, created_at: ago(start), last_seen_at: ago(seen), expires_at: ago(start - 480), method, ip, user_agent, current,
+    });
+    return json({ sessions: [
+      row("1", 95, 0, "webauthn", "10.0.4.12", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36", true),
+      row("2", 210, 12, "totp", "10.0.4.57", "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"),
+      row("3", 40, 3, "password", "203.0.113.9", "curl/8.7.1"),
+    ] });
   }
   if (path === "/api/iam/v1/check") {
     const q = new URLSearchParams(url.split("?")[1] ?? "");
@@ -2044,6 +2056,15 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
   it("/access/users/admin with the reset two-step sign-in confirmation open has no axe violations", async () => {
     const r = await check("/access/users/admin%40kaldera.local", async () => {
       fireEvent.click(await screen.findByRole("button", { name: /^(Reset two-step sign-in|Atur ulang masuk dua langkah)$/ }));
+      await screen.findByRole("alertdialog");
+    });
+    expect(r.crashed).toBeNull();
+    expect(r.violations).toEqual([]);
+  }, 120_000);
+
+  it("/access/users/admin with a session's end confirmation open has no axe violations", async () => {
+    const r = await check("/access/users/admin%40kaldera.local", async () => {
+      fireEvent.click(await screen.findByRole("button", { name: /203\.0\.113\.9$/ }));
       await screen.findByRole("alertdialog");
     });
     expect(r.crashed).toBeNull();

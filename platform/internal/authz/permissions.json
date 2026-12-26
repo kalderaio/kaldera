@@ -607,6 +607,16 @@
     "relation": "owner",
     "delegable": false
   },
+  "iam.sessions.end": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.sessions.list": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
   "iam.settings.read": {
     "authenticated": true
   },

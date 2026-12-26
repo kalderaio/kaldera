@@ -151,6 +151,8 @@ export const PERMISSION_INFO: Readonly<Record<string, PermissionInfo>> = {
   "iam.serviceTokens.create": { type: "platform", relation: "owner", delegable: false },
   "iam.serviceTokens.list": { type: "platform", relation: "owner", delegable: false },
   "iam.serviceTokens.revoke": { type: "platform", relation: "owner", delegable: false },
+  "iam.sessions.end": { type: "platform", relation: "owner", delegable: false },
+  "iam.sessions.list": { type: "platform", relation: "owner", delegable: false },
   "iam.settings.read": { authenticated: true, delegable: true },
   "iam.settings.update": { type: "platform", relation: "owner", delegable: false },
   "iam.tokens.delegate": { type: "app", relation: "delegator", delegable: false },

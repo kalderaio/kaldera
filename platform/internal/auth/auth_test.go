@@ -272,3 +272,36 @@ func TestProductionRefusesStaticTokens(t *testing.T) {
 		t.Error("production started with no IAM public keys")
 	}
 }
+
+func TestEndedSessionIsRefused(t *testing.T) {
+	s := &Store{}
+	s.SetPublicKeys(signedtokentest.PublicKeys())
+	now := time.Now()
+	sign := func(c signedtoken.Claims) string {
+		c.Subject, c.ExpiresAt = "ana@x.test", now.Add(time.Hour).Unix()
+		return signedtokentest.Sign(t, c, now)
+	}
+	user := sign(signedtoken.Claims{Kind: signedtoken.KindUser, Session: "ss-1"})
+	app := sign(signedtoken.Claims{Kind: signedtoken.KindExchange, Audience: "picker", Session: "ss-1"})
+	assistant := sign(signedtoken.Claims{Kind: signedtoken.KindDelegated, Audience: "picker", Actor: "service:assistant", ID: "dt-1", Session: "ss-1"})
+	other := sign(signedtoken.Claims{Kind: signedtoken.KindUser, Session: "ss-2"})
+	none := sign(signedtoken.Claims{Kind: signedtoken.KindUser})
+	open, ok := s.Verify(user)
+	if !ok || s.Revoked(open) {
+		t.Fatal("refused before the session ended")
+	}
+	s.SetRevoked([]string{"ss-1", ""})
+	for name, tok := range map[string]string{"user": user, "app": app, "assistant": assistant} {
+		if _, ok := s.Verify(tok); ok {
+			t.Errorf("%s: accepted after the session ended", name)
+		}
+	}
+	if !s.Revoked(open) {
+		t.Error("an open stream is not told")
+	}
+	for name, tok := range map[string]string{"other session": other, "no session": none} {
+		if x, ok := s.Verify(tok); !ok || s.Revoked(x) {
+			t.Errorf("%s: refused", name)
+		}
+	}
+}

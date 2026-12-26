@@ -32,7 +32,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(() => {
-    // For the audit trail only: signing out never waits for it.
+    // Ends the session at IAM, so a copy of the token stops working too; signing out never waits for it.
     if (getToken()) void apiFetch("/api/iam/v1/auth/logout", z.unknown(), { method: "POST", keepalive: true }).catch(() => {});
     forget();
   }, [forget]);

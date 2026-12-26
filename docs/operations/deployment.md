@@ -26,7 +26,7 @@ is air-gapped: images, charts and packages come from internal mirrors.
 | `deploy/images/` | Dockerfiles: `go.Dockerfile` builds any Go service, plus the Python apps and the console with its nginx |
 | `deploy/releases/` | Platform releases ([Releases](releases.md)): one manifest per version with every image's digest, the component that pins a site to it, `release.py` and the signing public key |
 | `deploy/mirror/` | `images.lock.yaml`: every image, chart and release manifest, pinned; `mirror.sh` copies them into Harbor, `bundle.sh` carries them across the air gap |
-| `deploy/systemd/` | Units for the Scream! gateways and the station agent, which run on machines, not in Kubernetes |
+| `deploy/systemd/` | Units for the Scream! gateways, the station agent and the [outside watchdog](watchdog.md), which run on machines, not in Kubernetes |
 | `deploy/station/` | `prepare-station.sh`: a station's SSH server for remote access through the agent |
 | `deploy/openstack/` | The OpenStack profile ([below](#openstack)): OpenTofu, kubeadm for VMs, the site's values, StorageClasses, overlays |
 | `deploy/capi/` | Cluster API on OpenStack, for when the platform manages several clusters |

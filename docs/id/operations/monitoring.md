@@ -1,10 +1,12 @@
-<!-- Translated from ../../operations/monitoring.md version 71582043bb0f -->
+<!-- Translated from ../../operations/monitoring.md version 2c5779599a58 -->
 
 # Pemantauan, log, dan kesehatan
 
 Platform memantau dirinya sendiri dengan layanan kesehatannya sendiri. Platform tidak menjalankan Prometheus. Setiap
 layanan menjawab endpoint probe yang sama. Layanan kesehatan membacanya bersama watermark, Kafka, dan penyimpanan, lalu
 mengubah temuannya menjadi insiden. Insiden yang terbuka sampai ke tim piket melalui papan alarm.
+Semua ini tidak dapat melaporkan bahwa platform mati seluruhnya; [watchdog di luar platform](watchdog.md) yang
+melakukannya.
 
 Konsol menampilkan hasilnya: Kesehatan aliran (insiden dan riwayat), Aliran peristiwa (Kafka), Penyimpanan (penyimpanan
 dan pertumbuhannya), dan Papan situasi. Semuanya membaca layanan kesehatan di `/api/health/`. Untuk membacanya

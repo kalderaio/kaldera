@@ -29,6 +29,17 @@ without its token. Every service with `AUTH_REVOCATIONS_URL` polls it every 30 s
 cannot be reached the last list stays in force. A leaked service token is therefore cut off within 30 s without
 rotating the signing key.
 
+**A person's session can be ended.** IAM records every sign-in with its time, method, client address and browser, and
+puts its id (`sid`) in the token. A refreshed token, one exchanged for an app and one delegated to a service carry the
+same id. An administrator sees where a person is signed in on their page in Identity & access, and ends one session or
+all of them (`GET` and `DELETE /v1/users/{email}/sessions`, audited as `session.revoked`). Signing out ends the session
+too. IAM refuses an ended session at once; other services do so within 30 s, through the same revocation list. The
+sessions of a disabled or expired account are on that list without anyone ending them. Open event and waveform streams stop
+as well. A camera picture that is already playing goes on until it is closed. Ending a session does not
+change the password: the person can sign in again. An expired session is deleted at the next sign-in of anyone.
+
+After the upgrade that adds sessions, everyone has to sign in once more: IAM refuses a sign-in that has none.
+
 **Station tokens may never expire.** A summit station may not be visited for years, so IAM can issue a device token
 (`device:<station>`) without an expiry; other tokens last 1 day to 5 years. Every verifying service accepts a token
 without an expiry only if it is a revocable device token for one station (`signedtoken.NeverExpires`). IAM records
@@ -205,7 +216,8 @@ only principal that route takes.
   `session.failed` has the actor `anonymous` and gives the reason: `password`, `second_factor`, `disabled` or `expired`.
   Within 15 minutes only the first failure for an account from each client address is recorded, then `session.blocked`
   when the account reaches the limit. An address without an account is recorded as `unknown account`, never as typed.
-  `session.ended` is recorded when a person signs out; a session that runs out leaves no entry.
+  `session.ended` is recorded when a person signs out, and `session.revoked` when an administrator ends their sessions;
+  a session that runs out leaves no entry.
 - **What is not.** Reads, refused requests other than sign-ins, dry runs, devices sending data, callbacks from message providers, and work
   a service does by itself, such as a scheduled job. In the contracts, `x-audit: none` marks calls that change nothing
   worth keeping (previews, read marks, assistant chat), and `x-audit: people` marks calls services make as routine

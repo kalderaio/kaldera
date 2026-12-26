@@ -22,6 +22,8 @@
         "iam.serviceTokens.create",
         "iam.serviceTokens.list",
         "iam.serviceTokens.revoke",
+        "iam.sessions.end",
+        "iam.sessions.list",
         "iam.users.create",
         "iam.users.list",
         "iam.users.mfaReset",

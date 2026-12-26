@@ -50,6 +50,8 @@ type Token struct {
 	// AMR and AuthTime are a person's sign-in methods and when they last proved who they are.
 	AMR      []string  `json:"-"`
 	AuthTime time.Time `json:"-"`
+	// id and session are what a revocation names.
+	id, session string
 }
 
 // PrincipalOf returns the principal a token of kind for subject speaks for, or "" for an unknown kind.
@@ -76,7 +78,7 @@ type Store struct {
 	// certOnly lists device ID patterns (path.Match syntax, e.g. gw-*) that must authenticate with a device
 	// certificate: a bearer token for them is refused, so a leaked token cannot upload.
 	certOnly []string
-	// revoked holds the ids of revoked IAM service tokens, refreshed from IAM.
+	// revoked holds the ids of revoked service tokens and ended sessions, refreshed from IAM.
 	revoked atomic.Pointer[map[string]bool]
 }
 
@@ -331,17 +333,16 @@ func (s *Store) Verify(presented string) (Token, bool) {
 		if err != nil {
 			return Token{}, false
 		}
-		if c.ID != "" {
-			if rv := s.revoked.Load(); rv != nil && (*rv)[c.ID] {
-				return Token{}, false
-			}
-		}
 		p := PrincipalOf(c.Kind, c.Subject)
 		if p == "" || c.Subject == "" {
 			return Token{}, false
 		}
-		return Token{Token: presented, Principal: p, Subject: c.Subject, Kind: c.Kind, IssuedAt: time.Unix(c.IssuedAt, 0), Audience: c.Audience,
-			Actor: c.Actor, AMR: c.AMR, AuthTime: time.Unix(c.AuthTime, 0)}, true
+		t := Token{Token: presented, Principal: p, Subject: c.Subject, Kind: c.Kind, IssuedAt: time.Unix(c.IssuedAt, 0), Audience: c.Audience,
+			Actor: c.Actor, AMR: c.AMR, AuthTime: time.Unix(c.AuthTime, 0), id: c.ID, session: c.Session}
+		if s.Revoked(t) {
+			return Token{}, false
+		}
+		return t, true
 	}
 	var found Token
 	ok := false
@@ -379,7 +380,14 @@ func bearer(r *http.Request) string {
 	return strings.TrimSpace(h[len(prefix):])
 }
 
-// SetRevoked replaces the set of revoked service-token ids.
+// Revoked reports whether a token that was accepted has been revoked since, or its session ended. A stream that stays
+// open asks it again; a new request does not need to.
+func (s *Store) Revoked(t Token) bool {
+	rv := s.revoked.Load()
+	return rv != nil && (t.id != "" && (*rv)[t.id] || t.session != "" && (*rv)[t.session])
+}
+
+// SetRevoked replaces the set of revoked token and session ids.
 func (s *Store) SetRevoked(ids []string) {
 	m := make(map[string]bool, len(ids))
 	for _, id := range ids {

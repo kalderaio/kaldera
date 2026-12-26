@@ -60,7 +60,7 @@ func (s *Service) ExchangeToken(ctx context.Context, caller signedtoken.Claims, 
 	exp = a.capExpiry(exp)
 	// The app's token carries the sign-in's second factor, so services can ask for a recent one.
 	tok, err := s.sign(signedtoken.Claims{Subject: a.email, Kind: signedtoken.KindExchange, Audience: audience, ExpiresAt: exp.Unix(),
-		AMR: caller.AMR, AuthTime: caller.AuthTime}, now)
+		Session: caller.Session, AMR: caller.AMR, AuthTime: caller.AuthTime}, now)
 	if err != nil {
 		return "", time.Time{}, nil, err
 	}

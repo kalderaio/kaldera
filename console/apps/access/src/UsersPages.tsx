@@ -10,6 +10,7 @@ import { AuditTable } from "./AuditTable";
 import { ago, Requires } from "./shared";
 import { AccountExpiry, UserGroups } from "./UserAccess";
 import { MfaMark, UserMfa } from "./UserMfa";
+import { UserSessions } from "./UserSessions";
 
 export function UsersPage() {
   const t = useT(accessMessages);
@@ -236,6 +237,7 @@ function UserDetail({ email }: { email: string }) {
         <AccountExpiry key={u.email} user={u} />
         <UserMfa user={u} />
       </div>
+      <UserSessions key={u.email} email={u.email} />
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Container title={t("userTokens")} description={t("userTokensDescription")}>
           {tokens.length === 0 ? (

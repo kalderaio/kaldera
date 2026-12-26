@@ -1,0 +1,33 @@
+{
+  "name": "Observatory office",
+  "timezone": "UTC",
+  "daily_at": "08:00",
+  "checks": [
+    {
+      "id": "kaldera",
+      "kind": "kaldera",
+      "url": "https://console.kaldera.example.org",
+      "token": "${WATCHDOG_KALDERA_TOKEN}"
+    }
+  ],
+  "notify": [
+    {
+      "id": "telegram",
+      "kind": "telegram",
+      "token": "${WATCHDOG_TELEGRAM_TOKEN}",
+      "chat_id": "-1000000000000"
+    },
+    {
+      "id": "email",
+      "kind": "email",
+      "host": "smtp.example.org",
+      "username": "watchdog@example.org",
+      "password": "${WATCHDOG_SMTP_PASSWORD}",
+      "from": "watchdog@example.org",
+      "to": ["duty@example.org"]
+    }
+  ],
+  "ping": {
+    "url": "${WATCHDOG_PING_URL}"
+  }
+}

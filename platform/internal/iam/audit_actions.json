@@ -24,6 +24,7 @@
   "session.created",
   "session.ended",
   "session.failed",
+  "session.revoked",
   "settings.update",
   "token.delegate",
   "token.exchange",

@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/auth.md version 7a9aa4f74770 -->
+<!-- Translated from ../../architecture/auth.md version 08dd97460f0f -->
 
 # Identitas dan otorisasi
 
@@ -33,6 +33,19 @@ token yang dicabut dan belum kedaluwarsa; endpoint ini tidak memerlukan kredensi
 tokennya. Setiap layanan yang memiliki `AUTH_REVOCATIONS_URL` mengambil daftar itu setiap 30 s dan menolak token-token
 tersebut; ketika IAM tidak dapat dihubungi, daftar terakhir tetap berlaku. Dengan demikian token layanan yang bocor
 diblokir dalam 30 s tanpa mengganti kunci penandatangan.
+
+**Sesi seseorang dapat diakhiri.** IAM mencatat setiap proses masuk beserta waktu, metode, alamat klien, dan browsernya,
+lalu menaruh id-nya (`sid`) di dalam token. Token yang diperbarui, yang ditukar untuk sebuah aplikasi, dan yang
+didelegasikan ke sebuah layanan membawa id yang sama. Administrator melihat di mana seseorang sedang masuk pada halaman
+orang itu di aplikasi Akses, lalu mengakhiri satu sesi atau semuanya (`GET` dan `DELETE /v1/users/{email}/sessions`,
+diaudit sebagai `session.revoked`). Keluar dari konsol juga mengakhiri sesi. IAM langsung menolak sesi yang sudah
+berakhir; layanan lain menolaknya dalam 30 s, melalui daftar pencabutan yang sama. Sesi milik akun yang dinonaktifkan
+atau kedaluwarsa masuk ke daftar itu tanpa perlu diakhiri siapa pun. Aliran peristiwa dan gelombang yang sedang terbuka
+ikut berhenti. Gambar kamera yang sudah diputar terus berjalan sampai ditutup. Mengakhiri sesi tidak mengubah kata
+sandi: orang itu dapat masuk lagi. Sesi yang kedaluwarsa dihapus saat siapa pun masuk berikutnya.
+
+Setelah pemutakhiran yang menambahkan sesi, semua orang harus masuk sekali lagi: IAM menolak proses masuk yang belum
+memiliki sesi.
 
 **Token stasiun boleh tidak pernah kedaluwarsa.** Stasiun di puncak mungkin tidak dikunjungi selama bertahun-tahun,
 sehingga IAM dapat menerbitkan token perangkat (`device:<station>`) tanpa waktu kedaluwarsa; token lain berlaku 1 hari
@@ -230,8 +243,8 @@ sendiri dalam transaksi yang sama dengan perubahan itu; setiap layanan lain meny
   `session.failed` memiliki pelaku `anonymous` dan memuat alasannya: `password`, `second_factor`, `disabled`, atau
   `expired`. Dalam 15 menit hanya kegagalan pertama untuk sebuah akun dari setiap alamat klien yang dicatat, lalu
   `session.blocked` ketika akun itu mencapai batas. Alamat email tanpa akun dicatat sebagai `unknown account`, tidak
-  pernah seperti yang diketik. `session.ended` dicatat ketika seseorang keluar; sesi yang habis masa berlakunya tidak
-  meninggalkan entri.
+  pernah seperti yang diketik. `session.ended` dicatat ketika seseorang keluar, dan `session.revoked`
+  ketika administrator mengakhiri sesinya; sesi yang habis masa berlakunya tidak meninggalkan entri.
 - **Yang tidak dicatat.** Pembacaan, permintaan yang ditolak selain proses masuk, uji coba tanpa penyimpanan (dry run), perangkat yang
   mengirim data, panggilan balik dari penyedia pesan, dan pekerjaan yang dilakukan layanan sendiri, seperti tugas
   terjadwal. Dalam kontrak, `x-audit: none` menandai panggilan yang tidak mengubah apa pun yang perlu disimpan

@@ -228,7 +228,7 @@ func (s *Service) mfaVerify(w http.ResponseWriter, r *http.Request) {
 	var g SignedGrant
 	var err error
 	if who.ticket != nil {
-		g, err = s.VerifySignIn(r.Context(), req.Ticket, req.MFAProof, signInFrom{ip: ip, failed: s.limits.count(key, now)})
+		g, err = s.VerifySignIn(r.Context(), req.Ticket, req.MFAProof, signInFrom{ip: ip, agent: r.UserAgent(), failed: s.limits.count(key, now)})
 	} else {
 		g, err = s.StepUp(r.Context(), who.claims, req.MFAProof)
 	}
@@ -355,7 +355,7 @@ func (s *Service) writeEnrolment(w http.ResponseWriter, r *http.Request, who mfa
 		out["recovery_codes"] = e.RecoveryCodes
 	}
 	if who.ticket != nil {
-		g, err := s.finishEnrolTicket(r.Context(), who, method, signInFrom{ip: clientIP(r)})
+		g, err := s.finishEnrolTicket(r.Context(), who, method, signInFrom{ip: clientIP(r), agent: r.UserAgent()})
 		if err != nil {
 			writeMFAError(w, err)
 			return
@@ -375,12 +375,13 @@ func (s *Service) finishEnrolTicket(ctx context.Context, who mfaCaller, method s
 	if _, err := tx.Exec(ctx, `DELETE FROM mfa_tickets WHERE id_hash = $1`, tokenHash(who.ticket.value)); err != nil {
 		return SignedGrant{}, err
 	}
-	if err := s.sessionCreated(ctx, tx, who.a, method, from); err != nil {
+	session, err := s.createSession(ctx, tx, who.a, method, from)
+	if err != nil {
 		return SignedGrant{}, err
 	}
 	now := s.now()
 	var g SignedGrant
-	if g.Token, g.ExpiresAt, err = s.signUser(who.a, now.Add(UserTokenTTL), []string{"pwd", auth.AMRMFA, amrOf[method]}, now); err != nil {
+	if g.Token, g.ExpiresAt, err = s.signUser(who.a, session, now.Add(UserTokenTTL), []string{"pwd", auth.AMRMFA, amrOf[method]}, now); err != nil {
 		return SignedGrant{}, err
 	}
 	return g, tx.Commit(ctx)

@@ -29,6 +29,8 @@ permissions:
   iam.avatars.get: { authenticated: true, routes: ["GET /v1/users/{email}/avatar", "GET /v1/avatars"] }
   iam.mfa.manage: { authenticated: true, delegable: false, routes: ["GET /v1/me/mfa", "POST /v1/me/mfa/passkeys/options", "POST /v1/me/mfa/passkeys", "DELETE /v1/me/mfa/passkeys/{id}", "POST /v1/me/mfa/totp/options", "POST /v1/me/mfa/totp", "DELETE /v1/me/mfa/totp", "POST /v1/me/mfa/recovery-codes"] }
   iam.users.mfaReset: { type: platform, relation: owner, delegable: false, routes: ["DELETE /v1/users/{email}/mfa"] }
+  iam.sessions.list: { type: platform, relation: owner, delegable: false, routes: ["GET /v1/users/{email}/sessions"] }
+  iam.sessions.end: { type: platform, relation: owner, delegable: false, routes: ["DELETE /v1/users/{email}/sessions", "DELETE /v1/users/{email}/sessions/{id}"] }
   iam.tokens.delegate: { type: app, relation: delegator, delegable: false, routes: ["POST /v1/tokens:delegate"] }
 
   # Registry

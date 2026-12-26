@@ -1,4 +1,4 @@
-<!-- Translated from ../README.md version c8de2f3fa5a9 -->
+<!-- Translated from ../README.md version 738e1a14d83f -->
 
 # Dokumentasi pengembang Kaldera
 
@@ -103,6 +103,7 @@ Mulailah dari [Menjalankan platform secara lokal](getting-started/running.md), l
 | [secrets.md](operations/secrets.md) | OpenBao dan External Secrets, OpenFGA di kluster, kunci penandatangan token. |
 | [backups.md](operations/backups.md) | Apa yang dicadangkan, di mana, dan apa yang tidak. |
 | [monitoring.md](operations/monitoring.md) | Layanan kesehatan, probe, insiden, dan log. |
+| [watchdog.md](operations/watchdog.md) | Program kecil di mesin lain yang memberi tahu orang ketika Kaldera sendiri diam. |
 | [storage-and-scaling.md](operations/storage-and-scaling.md) | Apa yang terus bertambah dan cara menyediakan ruang; apa yang dapat diperbanyak dan apa yang dipilih satu. |
 | [server-access.md](operations/server-access.md) | SSH ke server melalui jaringan privat dengan sertifikat berumur pendek. |
 | [site-data.md](operations/site-data.md) | Mengekspor, meninjau, dan mengimpor data induk observatorium sebagai bundel berkas YAML. |

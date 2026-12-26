@@ -3,6 +3,7 @@
 The platform watches itself with its own health service. It does not run Prometheus. Every service answers the
 same probe endpoints, and the health service reads them along with watermarks, Kafka and the stores, and turns
 what it finds into incidents. Open incidents reach the on-call team through the alarm board.
+None of this can report that the platform as a whole is down; the [outside watchdog](watchdog.md) does.
 
 The console shows the results: Stream health (incidents and history), Event streams (Kafka), Storage (stores and
 growth) and the Situation board. All read the health service at `/api/health/`. Reading needs `health.platform.read`.

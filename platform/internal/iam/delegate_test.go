@@ -92,6 +92,22 @@ func TestDelegationRefusesWrongCallersAndSubjects(t *testing.T) {
 	}
 }
 
+// delegated is a token for the administrator's session, held by the assistant.
+func (e *settingsEnv) delegated() string {
+	e.t.Helper()
+	c, err := e.svc.Verify(e.admin)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	now := e.svc.now()
+	tok, err := e.svc.sign(signedtoken.Claims{Subject: c.Subject, Kind: signedtoken.KindDelegated, Audience: "assistant",
+		Actor: "service:assistant", Session: c.Session, ExpiresAt: now.Add(5 * time.Minute).Unix()}, now)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	return tok
+}
+
 // stepUp are the routes whose handlers ask for a recent second factor: always, or for some bodies (members of a group,
 // bindings of a new user, a change of the second-factor policy), or for a person's own factors once they have one.
 var stepUp = []string{
@@ -107,10 +123,11 @@ var stepUp = []string{
 // factors are a signed-in person's own.
 func TestStepUpRoutesRefuseDelegatedTokens(t *testing.T) {
 	stepuptest.Match(t, "iam", stepUp)
-	s := unitService(t, authz.Tuple{User: "user:root@x.test", Relation: "admin", Object: authz.Platform})
-	srv := httptest.NewServer(s.Handler())
-	t.Cleanup(srv.Close)
-	tok := stepuptest.Delegated(t, "root@x.test", "assistant")
+	e := newSettingsEnv(t)
+	if err := e.svc.ConfigureMFA(MFAConfig{Key: make([]byte, 32)}); err != nil {
+		t.Fatal(err)
+	}
+	tok := e.delegated()
 	bodies := map[string]any{
 		"POST /v1/groups":             map[string]any{"id": "g1", "members": []map[string]any{{"user": "ana@x.test"}}},
 		"PUT /v1/groups/{id}":         map[string]any{"members": []map[string]any{{"user": "ana@x.test"}}},
@@ -127,7 +144,7 @@ func TestStepUpRoutesRefuseDelegatedTokens(t *testing.T) {
 		path = strings.NewReplacer("{id}", "x", "{email}", "eve@x.test").Replace(path)
 		var body bytes.Buffer
 		_ = json.NewEncoder(&body).Encode(bodies[route])
-		req, _ := http.NewRequest(method, srv.URL+path, &body)
+		req, _ := http.NewRequest(method, e.srv.URL+path, &body)
 		req.Header.Set("Authorization", "Bearer "+tok)
 		res, err := http.DefaultClient.Do(req)
 		if err != nil {
@@ -147,11 +164,11 @@ func TestStepUpRoutesRefuseDelegatedTokens(t *testing.T) {
 
 // Without second factors configured IAM asks for none, but still refuses a delegated token.
 func TestRecentMFARefusesDelegatedWithoutMFAConfigured(t *testing.T) {
-	s := &Service{now: time.Now, keys: signedtoken.KeySet{Public: signedtokentest.PublicKeys()}}
+	e := newSettingsEnv(t)
 	r := httptest.NewRequest("PUT", "/v1/bindings", nil)
-	r.Header.Set("Authorization", "Bearer "+stepuptest.Delegated(t, "root@x.test", "assistant"))
+	r.Header.Set("Authorization", "Bearer "+e.delegated())
 	w := httptest.NewRecorder()
-	if s.recentMFA(w, r) || !stepuptest.IsStepUp(w.Code, w.Body.Bytes()) {
+	if e.svc.recentMFA(w, r) || !stepuptest.IsStepUp(w.Code, w.Body.Bytes()) {
 		t.Fatalf("%d %s", w.Code, w.Body)
 	}
 }
@@ -214,5 +231,16 @@ func TestDelegateToken(t *testing.T) {
 	}
 	if code, got := e.do("POST", "/v1/tokens:delegate", assistant, map[string]any{"subject_token": picker}); code != 403 || got["code"] != "not_delegator" {
 		t.Errorf("a revoked service token: %d %v", code, got)
+	}
+
+	caller, err := e.svc.Verify(issue("assistant"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.svc.EndSessions(ctx, "user:admin@x.test", "admin@x.test", ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.svc.DelegateToken(ctx, caller, picker, 0); !errors.Is(err, ErrSubjectToken) {
+		t.Errorf("a token of an ended session was traded: %v", err)
 	}
 }

@@ -264,6 +264,9 @@ func (a *API) stream(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		case <-ping.C:
+			if a.Auth.Revoked(t) {
+				return
+			}
 			_ = rc.SetWriteDeadline(time.Now().Add(30 * time.Second))
 			if _, err := w.Write([]byte(": ping\n\n")); err != nil || rc.Flush() != nil {
 				return

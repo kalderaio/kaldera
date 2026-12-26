@@ -1,4 +1,4 @@
-<!-- Translated from ../../operations/deployment.md version bb826a378cf0 -->
+<!-- Translated from ../../operations/deployment.md version 1a41571fccbc -->
 
 # Pemasangan
 
@@ -28,7 +28,7 @@ ini terisolasi dari jaringan luar (air-gapped): image, chart, dan paket berasal 
 | `deploy/images/` | Dockerfile: `go.Dockerfile` membangun layanan Go mana pun, ditambah aplikasi Python dan konsol dengan nginx-nya |
 | `deploy/releases/` | Rilis platform ([Rilis](releases.md)): satu manifes per versi dengan digest setiap image, komponen yang menetapkan versi itu untuk sebuah lokasi, `release.py`, dan kunci publik penandatanganan |
 | `deploy/mirror/` | `images.lock.yaml`: setiap image, chart, dan manifes rilis, dengan versi yang ditetapkan; `mirror.sh` menyalinnya ke Harbor, `bundle.sh` membawanya melintasi air gap |
-| `deploy/systemd/` | Unit untuk gateway Scream! dan agen stasiun, yang berjalan di mesin, bukan di Kubernetes |
+| `deploy/systemd/` | Unit untuk gateway Scream!, agen stasiun, dan [watchdog di luar platform](watchdog.md), yang berjalan di mesin, bukan di Kubernetes |
 | `deploy/station/` | `prepare-station.sh`: server SSH stasiun untuk akses jarak jauh melalui agen |
 | `deploy/openstack/` | Profil OpenStack ([di bawah](#openstack)): OpenTofu, kubeadm untuk VM, nilai-nilai lokasi, StorageClass, overlay |
 | `deploy/capi/` | Cluster API di OpenStack, untuk saat platform mengelola beberapa kluster |

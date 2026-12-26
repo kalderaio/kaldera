@@ -36,6 +36,7 @@ export * from "./storage";
 export * from "./logs";
 export * from "./profile";
 export * from "./mfa";
+export * from "./userSessions";
 export * from "./webauthn";
 export { mfaMessages } from "./mfaMessages";
 export { ErrorLine, MethodArt, mfaErrorText, PasskeyNameForm, RecoveryCodes, SecondFactorForm, TotpSetup, useMfaAction } from "./MfaParts";

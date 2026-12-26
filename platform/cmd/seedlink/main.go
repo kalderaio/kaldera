@@ -102,7 +102,7 @@ func main() {
 		if err != nil {
 			return nil, err
 		}
-		return func(sid string) bool { return canRead(dataaccess.StreamID(sid)) }, nil
+		return func(sid string) bool { return !store.Revoked(t) && canRead(dataaccess.StreamID(sid)) }, nil
 	}
 	srv := &seedlink.Server{Ring: ring, Software: "kaldera", Organization: server.Addr("SEEDLINK_ORGANIZATION", "kaldera")}
 	go func() {
