@@ -189,6 +189,31 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Assessment" }
   schemas:
+    HazardMap:
+      type: object
+      additionalProperties: false
+      required: [title, source, issued, zones]
+      properties:
+        title: { type: string, maxLength: 120 }
+        source: { type: string, maxLength: 120, description: Who issued the map }
+        issued: { type: string, format: date }
+        zones:
+          type: array
+          minItems: 1
+          maxItems: 12
+          description: The most dangerous first
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, color, areas]
+            properties:
+              name: { type: string, maxLength: 60 }
+              meaning: { type: string, maxLength: 300 }
+              color: { type: string, pattern: "^#[0-9a-f]{6}$" }
+              areas:
+                type: array
+                description: "GeoJSON MultiPolygon coordinates: polygons, rings, [longitude, latitude]. At most 50,000 points in a map"
+                items: { type: array, items: { type: array, items: { type: array, minItems: 2, maxItems: 2, items: { type: number } } } }
     RoutingDocument:
       type: object
       properties:
@@ -3514,4 +3539,65 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { type: object }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "409": { description: Someone saved another version first. }
+  /v1/hazard-zones:
+    get:
+      operationId: listHazardZones
+      x-permission: events.settings.read
+      summary: 'Every volcano''s hazard zone map (scope: the volcano id): title, who issued it and when, and its zones, the most dangerous first, as WGS 84 polygons. A planning map: where flows could reach, not where they are'
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scopes: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/HazardMap" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/hazard-zones/export:
+    get:
+      operationId: exportHazardZones
+      x-permission: events.settings.read
+      summary: Every document as one file ({kind, exported_at, scopes}), to keep or import elsewhere
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object } } } }
+  /v1/hazard-zones/import:
+    post:
+      operationId: importHazardZones
+      x-permission: events.settings.update
+      summary: Read an export; every changed scope becomes a new version (dry_run=true only reports the diff)
+      parameters: [{ name: dry_run, in: query, schema: { type: boolean } }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { applied: { type: boolean }, scopes: { type: array, items: { type: object, properties: { scope: { type: string }, status: { type: string, enum: [added, changed, unchanged] }, version: { type: integer }, changes: { type: array, items: { type: object, properties: { path: { type: string }, old: {}, new: {} } } } } } } } } } } }
+        "400": { description: Not an export of this kind, or a document does not validate. }
+        "409": { description: A scope changed meanwhile. }
+  /v1/hazard-zones/{scope}:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: getHazardZones
+      x-permission: events.settings.read
+      summary: One scope's current document
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/HazardMap" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "404": { description: No such scope. }
+    put:
+      operationId: putHazardZones
+      x-permission: events.settings.update
+      summary: Write the scope's next version on top of the version edited (0 for a new scope); a null doc removes it
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [version], properties: { version: { type: integer }, doc: { nullable: true, allOf: [{ $ref: "#/components/schemas/HazardMap" }] }, note: { type: string } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/HazardMap" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
+        "400": { description: The document does not validate. }
+        "409": { description: Someone saved another version first. }
+  /v1/hazard-zones/{scope}/history:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: hazardZonesHistory
+      x-permission: events.settings.read
+      summary: The scope's versions, newest first, with who, when and why
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { versions: { type: array, items: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/HazardMap" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } } } } }
+  /v1/hazard-zones/{scope}/rollback:
+    parameters: [{ name: scope, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: rollbackHazardZones
+      x-permission: events.settings.update
+      summary: Write an earlier version again as the next version
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, version], properties: { to: { type: integer }, version: { type: integer } } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { scope: { type: string }, version: { type: integer }, doc: { $ref: "#/components/schemas/HazardMap" }, updated_by: { type: string }, updated_at: { type: string, format: date-time }, note: { type: string } } } } } }
         "409": { description: Someone saved another version first. }

@@ -13,7 +13,7 @@ const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { sta
 const ANALYST = ["events.eruptions.declare", "events.eruptions.note", "events.assessments.write", "alarms.alarms.respond", "aviation.notices.create", "broadcast.messages.create"];
 type Write = { method: string; path: string; body: unknown; ifMatch: string | null };
 
-function mount(scene: Scene, o: { allowed?: string[]; fail?: Record<string, number>; write?: (w: Write) => Response; path?: string } = {}) {
+function mount(scene: Scene, o: { allowed?: string[]; fail?: Record<string, number>; data?: Record<string, unknown>; write?: (w: Write) => Response; path?: string } = {}) {
   const writes: Write[] = [];
   const data = answers(scene, Date.now());
   vi.stubGlobal(
@@ -29,7 +29,7 @@ function mount(scene: Scene, o: { allowed?: string[]; fail?: Record<string, numb
       }
       const status = o.fail?.[u.pathname];
       if (status) return json({ error: "no answer" }, status);
-      const body = data[u.pathname] ?? (demo as Record<string, unknown>)[u.pathname];
+      const body = o.data?.[u.pathname] ?? data[u.pathname] ?? (demo as Record<string, unknown>)[u.pathname];
       return body === undefined ? json({ error: "not found" }, 404) : json(body);
     }),
   );
@@ -115,6 +115,21 @@ describe("eruption page", () => {
     expect(writes[0]).toMatchObject({ method: "POST", path: "/api/events/v1/eruptions", body: { volcano: "volcano1", alert_id: ALERT_ID, ended_at: null } });
     expect(Math.abs(Date.parse(body.began_at) - Date.parse(alert.started_at))).toBeLessThan(20_000);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("draws the hazard zones, and says so when they cannot be read", async () => {
+    const path = "/api/events/v1/hazard-zones/volcano1";
+    mount("quiet", { fail: { [path]: 500 } });
+    expect(await screen.findByText("The hazard zones could not be loaded.", undefined, { timeout: 8000 })).toBeTruthy();
+    cleanup();
+    const box = [[100, -8], [101, -8], [101, -7], [100, -7], [100, -8]];
+    mount("quiet", { data: { [path]: { scope: "volcano1", version: 1, updated_by: "r@x", updated_at: "2026-01-15T00:00:00Z", doc: { title: "Map", source: "Survey", issued: "2026-01-15", zones: [{ name: "Zone III", meaning: "", color: "#c62828", areas: [[box]] }] } } } });
+    const toggle = await screen.findByRole("button", { name: "Hazard zones" }, { timeout: 8000 });
+    expect(document.querySelectorAll("[data-hazard-zone]")).toHaveLength(1);
+    expect(screen.getByText(/^Where flows could reach, not where they are now/)).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^ST01.*Zone III/ }).length).toBe(1);
+    fireEvent.click(toggle);
+    expect(document.querySelectorAll("[data-hazard-zone]")).toHaveLength(0);
   });
 
   it("dismisses the question", async () => {

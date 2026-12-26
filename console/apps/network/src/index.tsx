@@ -19,7 +19,7 @@ export const app = defineApp({
   layer: "field-infrastructure",
   version: "2.0.0",
   permissions: [
-    "device.stations.getStatus", "device.status.read", "live.feeds.manage", "live.feeds.watch", "live.feeds.watchRestricted",
+    "device.stations.getStatus", "device.status.read", "events.settings.read", "live.feeds.manage", "live.feeds.watch", "live.feeds.watchRestricted",
     "registry.acquisitions.get", "registry.assets.get", "registry.datasets.create", "registry.datasets.get",
     "registry.instruments.get", "registry.links.create", "registry.links.delete", "registry.links.get",
     "registry.links.update", "registry.network.read", "registry.network.readPreciseLocation", "registry.records.write",

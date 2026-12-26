@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/settings.md version dfb0d25283a6 -->
+<!-- Translated from ../../architecture/settings.md version 82355c96bdc9 -->
 
 # Pengaturan di basis data
 
@@ -97,6 +97,22 @@ misalnya, membaca ulang setiap 30 sampai 60 s. Mengubah susunan jendela similari
 peristiwa-peristiwanya.
 
 Layanan yang sama menyimpan rute peringatan sebagai jenis kedua, `events.routing`, di bawah `/v1/alert-routing/settings`.
+
+## Kawasan rawan bencana
+
+Peta kawasan rawan bencana sebuah gunung api adalah dokumen tersendiri (jenis `events.hazard-zones`, tabel
+`events_hazard_settings`, scope: id gunung api), disajikan di `/api/events/v1/hazard-zones` dengan riwayat,
+pengembalian versi, ekspor, dan impor yang sama, serta dua izin yang sama dengan pengaturan gunung api. Kodenya adalah
+`platform/internal/events/hazard_zones.go`. Peta ini adalah peta perencanaan: menunjukkan ke mana aliran dapat
+mencapai, bukan posisinya sekarang.
+
+Isinya `title`, penerbitnya (`source`), tanggal terbit (`issued`), dan paling banyak 12 kawasan (`zones`), yang paling
+berbahaya lebih dahulu, masing-masing dengan nama, arti, warna, dan areanya sebagai poligon WGS 84. Pengaturan → Gunung
+api → Kawasan rawan bencana membaca berkas GeoJSON, menanyakan atribut mana yang menamai kawasan, dan menerbitkannya
+saat disimpan. Ekspor dahulu shapefile sebagai GeoJSON dalam WGS 84. Berkas dengan lebih dari 10.000 titik
+disederhanakan, dan halaman menyebutkan pergeseran terbesarnya (mulai dari 5 m); layanan menolak lebih dari 50.000
+titik. Kawasan tampil di halaman erupsi dan di Jaringan & lokasi, yang juga mencantumkan lokasi dan tautan di setiap
+kawasan.
 
 ## Pengaturan platform di IAM
 

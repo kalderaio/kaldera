@@ -10,6 +10,7 @@ import (
 
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
 func anyToken(auth.Token) bool { return true }
@@ -21,7 +22,9 @@ type API struct {
 	Auth  *auth.Store
 	// Settings are the volcanoes, as their settings documents say now, and the alert routing.
 	Settings *Settings
-	Hub      *Hub
+	// HazardZones are the volcanoes' hazard zone maps.
+	HazardZones *settingsdoc.Store
+	Hub         *Hub
 	// QuakeMLAuthority names the catalogue in QuakeML resource identifiers (smi:<authority>/event/<id>).
 	QuakeMLAuthority string
 	// FetchPrivate lets an import read a source on a private network (a development stack); FetchClient replaces
@@ -34,6 +37,7 @@ func (a *API) cfg() Config { return a.Settings.Config() }
 
 func (a *API) Mount(mux *http.ServeMux) {
 	a.mountSettings(mux)
+	a.mountHazardZones(mux)
 	mux.HandleFunc("GET /v1/event-types", a.types)
 	mux.HandleFunc("GET /v1/event-types/usage", a.typeUsage)
 	mux.HandleFunc("GET /v1/event-types/changes", a.typeChanges)

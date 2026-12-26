@@ -72,6 +72,7 @@ import { aviationApi } from "../../apps/aviation/src/test/fixtures";
 // eruption
 import { answers as eruptionAnswers, type Scene as EruptionScene } from "../../apps/eruption/src/test/fixtures";
 let eruptionScene: EruptionScene = "erupting";
+import hazardZones from "../../../deploy/local/config/hazard-zones.json";
 // end eruption
 // obslog
 // Responses recorded from the obslog service with its sample data.
@@ -703,6 +704,8 @@ function respond(url: string): Response {
   const infrasound = infrasoundApi(url);
   if (infrasound) return infrasound;
   // end infrasound
+  if (path === "/api/events/v1/hazard-zones/volcano1")
+    return json({ scope: "volcano1", version: 2, updated_by: "reviewer@example.org", updated_at: "2026-02-01T03:00:00Z", note: "", doc: hazardZones.scopes.volcano1 });
   if (path === "/api/events/v1/eruptions" || path === "/api/events/v1/eruption-notes") return json(eruptionAnswers(eruptionScene, Date.now())[path]);
   const thermal = thermalApi(url);
   if (thermal) return thermal;
@@ -1007,6 +1010,7 @@ const PAGES = [
   "/settings/general",
   "/settings/event-types",
   "/settings/volcanoes",
+  "/settings/volcanoes?section=hazards",
   "/settings/volcanoes?section=velocity",
   "/settings/volcanoes?section=detection",
   "/settings/volcanoes?section=picks",

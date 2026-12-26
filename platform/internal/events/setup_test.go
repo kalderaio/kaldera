@@ -22,6 +22,7 @@ import (
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 	"github.com/openkaldera/kaldera/platform/internal/signedtoken"
 	"github.com/openkaldera/kaldera/platform/internal/signedtoken/signedtokentest"
 )
@@ -111,7 +112,7 @@ func setupWith(t *testing.T, change func(*Config)) *env {
 	hub := NewHub(store)
 	go hub.Run(lctx)
 	mux := http.NewServeMux()
-	(&API{Store: store, Auth: as, Settings: StaticSettings(cfg), Hub: hub, QuakeMLAuthority: "id.test"}).Mount(mux)
+	(&API{Store: store, Auth: as, Settings: StaticSettings(cfg), HazardZones: settingsdoc.New(store.HazardZones()), Hub: hub, QuakeMLAuthority: "id.test"}).Mount(mux)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(func() { srv.CloseClientConnections(); srv.Close() })
 	return &env{t: t, srv: srv, store: store, cfg: cfg}

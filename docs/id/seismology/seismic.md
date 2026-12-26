@@ -1,4 +1,4 @@
-<!-- Translated from ../../seismology/seismic.md version 18a399251d40 -->
+<!-- Translated from ../../seismology/seismic.md version 8323fd6190ee -->
 
 # Rantai seismik: penerimaan data, pemilihan fase, lokasi, magnitudo, klasifikasi
 
@@ -266,8 +266,8 @@ Server-Sent Events di `GET /v1/events/stream`, yang diikuti aplikasi-aplikasi. J
 menerbitkan perubahan pada main ke `event.catalog.v1` (berurutan, dari outbox), transisi peringatan ke
 `alert.activity.v1`, dan transisi penilaian ke `assessment.v1`.
 
-Variabel lingkungan: `EVENTS_ADDR` (:8099), `EVENTS_DATABASE_URL`, `EVENTS_MIGRATE`, `EVENTS_SEED` dan
-`EVENTS_ROUTING_SEED` (hanya ditulis pada start pertama), `SETTINGS_INTERVAL` (5 s), `EVENTS_REGION`,
+Variabel lingkungan: `EVENTS_ADDR` (:8099), `EVENTS_DATABASE_URL`, `EVENTS_MIGRATE`, `EVENTS_SEED`,
+`EVENTS_ROUTING_SEED`, dan `EVENTS_HAZARDS_SEED` (hanya ditulis pada start pertama), `SETTINGS_INTERVAL` (5 s), `EVENTS_REGION`,
 `EVENTS_QUAKEML_AUTHORITY`, `EVENTS_SECRETS_DIR`, serta `AUTHZ_*` dan pengaturan token yang dimiliki setiap layanan.
 Daftar lengkapnya ada di bagian awal `platform/cmd/events/main.go`.
 

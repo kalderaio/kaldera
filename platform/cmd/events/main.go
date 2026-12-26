@@ -16,6 +16,7 @@
 //	EVENTS_ROUTING_SEED   default deploy/local/config/events-routing.json: the alert routing (an export: channels
 //	                      and routes) written on first start, when the database holds none; afterwards changed
 //	                      through /v1/alert-routing/settings (events.routing.read, events.routing.update)
+//	EVENTS_HAZARDS_SEED   default deploy/local/config/hazard-zones.json: the hazard zone maps (an export); used once, as above
 //	EVENTS_SECRETS_DIR    default /var/run/secrets/events-routing: the files the channels' secrets name
 //	SETTINGS_INTERVAL     default 5s: how often every replica checks for changed volcano and routing settings
 //	EVENTS_REGION         this region's ID, in published CloudEvents (default dev)
@@ -98,6 +99,13 @@ func main() {
 	} else if seeded {
 		slog.Info("events: volcano settings seeded", "file", seed, "volcanoes", len(settings.Config().Volcanoes))
 	}
+	hazards := settingsdoc.New(store.HazardZones())
+	hazardSeed := server.Addr("EVENTS_HAZARDS_SEED", "deploy/local/config/hazard-zones.json")
+	if seeded, err := hazards.SeedFile(ctx, hazardSeed, events.HazardZonesKind, events.ValidateHazardZones); err != nil {
+		must(err)
+	} else if seeded {
+		slog.Info("events: hazard zones seeded", "file", hazardSeed)
+	}
 	if len(settings.Config().Volcanoes) == 0 {
 		slog.Warn("events: no volcano settings yet; add a volcano in the console")
 	}
@@ -124,7 +132,7 @@ func main() {
 	})
 
 	mux := http.NewServeMux()
-	(&events.API{Store: store, Auth: authStore, Settings: settings, Hub: hub,
+	(&events.API{Store: store, Auth: authStore, Settings: settings, HazardZones: hazards, Hub: hub,
 		QuakeMLAuthority: server.Addr("EVENTS_QUAKEML_AUTHORITY", "id.kaldera"),
 		FetchPrivate:     os.Getenv("EVENTS_IMPORT_ALLOW_PRIVATE") == "true"}).Mount(mux)
 	must(server.RunWith(server.Options{Name: "events", Addr: server.Addr("EVENTS_ADDR", ":8099"), Stop: ctx,

@@ -182,7 +182,7 @@ function Board({ id, name }: { id: string; name: string }) {
           </div>
           <div className="flex min-w-0 flex-col gap-3 max-lg:order-2 lg:order-1 lg:min-h-0">
             {camera}
-            <StationMap doc={doc} volcano={id} name={name} stations={stations} />
+            <StationMap doc={doc} volcano={id} name={name} stations={stations} wall={wall} />
           </div>
           <div className="relative order-3 min-w-0 md:min-h-96 lg:min-h-0">{happened}</div>
         </div>

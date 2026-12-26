@@ -303,6 +303,7 @@
         "events.eruptions.declare",
         "events.eruptions.note",
         "events.eruptions.read",
+        "events.settings.read",
         "fdsnws.streams.read",
         "health.platform.read",
         "live.feeds.watch",
@@ -427,6 +428,7 @@
       "permissions": [
         "device.stations.getStatus",
         "device.status.read",
+        "events.settings.read",
         "live.feeds.manage",
         "live.feeds.watch",
         "live.feeds.watchRestricted",

@@ -5,6 +5,8 @@ import type { settingsMessages } from "../messages";
 type Key = keyof (typeof settingsMessages)["en"];
 
 export const SECTIONS = {
+  // A document of its own, so no part of the volcano's.
+  hazards: { label: "hzTitle", owns: [] },
   place: { label: "secPlace", owns: ["display_name", "timezone", "stations", "waveforms", "location.summit"] },
   velocity: { label: "velocityTitle", owns: ["location.model", "location.radius_km", "location.max_depth_km", "location.vp_km_s", "location.vp_vs"] },
   detection: { label: "detectionTitle", owns: ["detector", "mlpicker"] },
@@ -20,7 +22,7 @@ export const SECTIONS = {
 export type SectionId = keyof typeof SECTIONS;
 
 export const GROUPS: { label: Key; items: SectionId[] }[] = [
-  { label: "groupVolcano", items: ["place", "velocity"] },
+  { label: "groupVolcano", items: ["place", "hazards", "velocity"] },
   { label: "groupEvents", items: ["detection", "picks", "magnitude", "repeating", "moment"] },
   { label: "groupSignals", items: ["spectra", "tremor", "noise"] },
   { label: "groupAlerts", items: ["alerts"] },
@@ -38,8 +40,8 @@ export function countChanges(a: unknown, b: unknown): number {
   return 1;
 }
 
-export const changed = (id: SectionId, saved: VolcanoDoc, d: VolcanoDoc) => SECTIONS[id].owns.some((p) => countChanges(at(saved, p), at(d, p)) > 0);
-export const broken = (id: SectionId, invalid: string[]) => invalid.some((f) => SECTIONS[id].owns.some((p) => f === p || f.startsWith(`${p}.`)));
+export const changed = (id: SectionId, saved: VolcanoDoc, d: VolcanoDoc) => (SECTIONS[id].owns as readonly string[]).some((p) => countChanges(at(saved, p), at(d, p)) > 0);
+export const broken = (id: SectionId, invalid: string[]) => invalid.some((f) => (SECTIONS[id].owns as readonly string[]).some((p) => f === p || f.startsWith(`${p}.`)));
 
 /** Whether every application of the topic is switched off. Undefined for a topic that has no switch. */
 export function off(id: SectionId, d: VolcanoDoc): boolean | undefined {

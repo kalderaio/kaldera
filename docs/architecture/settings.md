@@ -94,6 +94,20 @@ events.
 
 The same service keeps the alert routing as a second kind, `events.routing`, under `/v1/alert-routing/settings`.
 
+## Hazard zones
+
+A volcano's hazard zone map is a document of its own (kind `events.hazard-zones`, table `events_hazard_settings`,
+scope: the volcano id), served at `/api/events/v1/hazard-zones` with the same history, restore, export and import, and
+the same two permissions as the volcano settings. The code is `platform/internal/events/hazard_zones.go`. It is a
+planning map: it shows where flows could reach, not where they are.
+
+It holds a `title`, the `source` that issued it, the `issued` date and up to 12 `zones`, the most dangerous first, each
+with a name, a meaning, a colour and its areas as WGS 84 polygons. Settings → Volcanoes → Hazard zones reads a GeoJSON
+file, asks which attribute names the zones, and publishes on save. Export a shapefile as GeoJSON in WGS 84 first. A
+file of more than 10,000 points is simplified, and the page says by how much at most (5 m to begin with); the service
+refuses more than 50,000. The zones appear on the eruption page and in Network & sites, which also lists the places and
+links in each zone.
+
 ## Platform settings in IAM
 
 IAM keeps one document for the whole installation in table `platform_settings`. It is a single row with a version

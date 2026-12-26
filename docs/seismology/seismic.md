@@ -242,8 +242,8 @@ Server-Sent Events on `GET /v1/events/stream`, which the applications follow. Wi
 publishes main's changes to `event.catalog.v1` (in order, from an outbox), alert transitions to `alert.activity.v1`
 and assessment transitions to `assessment.v1`.
 
-Environment: `EVENTS_ADDR` (:8099), `EVENTS_DATABASE_URL`, `EVENTS_MIGRATE`, `EVENTS_SEED` and
-`EVENTS_ROUTING_SEED` (written on first start only), `SETTINGS_INTERVAL` (5 s), `EVENTS_REGION`,
+Environment: `EVENTS_ADDR` (:8099), `EVENTS_DATABASE_URL`, `EVENTS_MIGRATE`, `EVENTS_SEED`,
+`EVENTS_ROUTING_SEED` and `EVENTS_HAZARDS_SEED` (written on first start only), `SETTINGS_INTERVAL` (5 s), `EVENTS_REGION`,
 `EVENTS_QUAKEML_AUTHORITY`, `EVENTS_SECRETS_DIR`, and the `AUTHZ_*` and token settings every service has. The full
 list is at the top of `platform/cmd/events/main.go`.
 

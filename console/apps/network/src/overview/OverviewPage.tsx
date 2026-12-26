@@ -4,7 +4,7 @@ import { ArrowRight, EyeOff, Plus, Radio, Tent, Waypoints } from "lucide-react";
 import { format, useT } from "@openkaldera/app-sdk";
 import { formatNumber, usePlatformPermissions } from "@openkaldera/sdk";
 import { Button, buttonClass, Container, Donut, GeoMap, PageHeader, StatTile, type MapLink, type MapPoint, type Tone } from "@openkaldera/ui";
-import { dependents, hasGeo, SiteDialog, siteLabel, type LinkFlowState, type NetworkDocument } from "@openkaldera/registry";
+import { dependents, hasGeo, hazardUnderlay, HazardFailed, HazardLegend, HazardToggle, useHazardMaps, zoneCorners, SiteDialog, siteLabel, type LinkFlowState, type NetworkDocument } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { probeText } from "../probeText";
 import { WithNetwork, type NetworkData } from "../shared/data";
@@ -12,6 +12,8 @@ import { activePlaces, placeStatus, type ProbeMap } from "../shared/model";
 import { PlaceActions } from "../shared/PlaceActions";
 import { FlowToggle } from "../shared/FlowToggle";
 import { FlowPanel } from "./FlowPanel";
+import { HazardPanel } from "./HazardPanel";
+import { zoneOfSite } from "./hazards";
 import { describe, selectionFor, type Selection } from "./describe";
 import { Legend } from "./Legend";
 
@@ -27,6 +29,10 @@ function Overview(data: NetworkData) {
   const [selection, setSelection] = useState<Selection>(null);
   const [registering, setRegistering] = useState(false);
   const [still, setStill] = useState(false);
+  const hazards = useHazardMaps(doc.volcanoes.map((v) => v.id));
+  const [zones, setZones] = useState(true);
+  const underlay = useMemo(() => hazardUnderlay(zones ? hazards.maps : []), [zones, hazards.maps]);
+  const extent = useMemo(() => (zones ? hazards.maps.flatMap(zoneCorners) : []), [zones, hazards.maps]);
   const places = activePlaces(doc);
   const stations = places.filter((s) => s.kind === "station");
   const posts = places.filter((s) => s.kind === "post");
@@ -55,6 +61,8 @@ function Overview(data: NetworkData) {
   const neverSeen = count("never_seen");
   const relayed = new Set(posts.flatMap((p) => dependents(doc, p.id).filter((d) => d.kind === "station").map((d) => d.id))).size;
   const selected = selection ? describe(doc, selection, stationStatus, probes, now) : null;
+  const selectedZone = selection?.kind === "site" ? zoneOfSite(doc, selection.id, hazards.maps) : null;
+  if (selected && selectedZone) selected.rows.push([t("hazardZone"), selectedZone]);
   const selectedSite = selection?.kind === "site" ? doc.sites.find((s) => s.id === selection.id) : undefined;
 
   return (
@@ -89,18 +97,30 @@ function Overview(data: NetworkData) {
           <Container
             title={t("geography")}
             description={t("geographyDescription")}
-            actions={moving ? <FlowToggle still={still} onChange={setStill} /> : undefined}
+            actions={
+              <>
+                {hazards.maps.length > 0 && <HazardToggle on={zones} onChange={setZones} />}
+                {moving && <FlowToggle still={still} onChange={setStill} />}
+              </>
+            }
             flush
           >
             <div className="p-[min(1rem,var(--d-pad))]">
-              <GeoMap label={t("mapLabel")} points={points} links={links} hiddenCount={hidden} selectedId={selection?.id ?? null} onSelect={(id) => setSelection(selectionFor(doc, id))} still={still} />
+              <GeoMap label={t("mapLabel")} points={points} links={links} hiddenCount={hidden} selectedId={selection?.id ?? null} onSelect={(id) => setSelection(selectionFor(doc, id))} still={still} underlay={underlay} extent={extent} />
             </div>
             <Legend />
+            {(hazards.failed || (zones && hazards.maps.length > 0)) && (
+              <div className="flex flex-col gap-2 border-t border-line px-[var(--d-pad)] py-3">
+                {hazards.failed && <HazardFailed />}
+                {zones && <HazardLegend maps={hazards.maps} />}
+              </div>
+            )}
           </Container>
         </div>
 
         <div className="flex flex-col gap-[var(--d-gap-l)]">
           <FlowPanel {...data} />
+          {hazards.maps.length > 0 && <HazardPanel doc={doc} maps={hazards.maps} />}
           <Container
             title={selected ? selected.rows[0]?.[1] ?? t("selectedObject") : t("selectedObject")}
             description={selected ? selected.kind : t("nothingSelected")}

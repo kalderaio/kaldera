@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/eruption.md version 454906ebbd87 -->
+<!-- Translated from ../../duty/eruption.md version 44c08c6802c2 -->
 
 # Halaman erupsi
 
@@ -33,7 +33,7 @@ tahu dan tidak ada yang tertimpa.
 | Tingkat aktivitas, warna penerbangan, tinggi abu | Tingkat yang diterbitkan, Penerbangan, dan tinggi kolom terbaru di Penerbangan atau log pengamatan |
 | Perlu ditangani sekarang | Alarm yang belum diakui siapa pun, notifikasi penerbangan yang sudah waktunya, dan tingkat yang belum memiliki laporan terbit sejak erupsi dimulai |
 | Kamera kawah | Kamera di tempat-tempat milik gunung api itu. Kamera yang tidak sedang mengalir dimulai dengan klik, karena menontonnya memakai tautan ke tempat itu |
-| Stasiun | Jaringan, dengan kesehatan setiap stasiun |
+| Stasiun | Jaringan, dengan kesehatan setiap stasiun, di atas [kawasan rawan bencana](../architecture/settings.md#kawasan-rawan-bencana) yang diterbitkan |
 | Getaran tanah | Gelombang vertikal langsung dari dua stasiun terdekat yang sedang mengirim. Stasiun yang berhenti digantikan oleh stasiun berikutnya |
 | 6 jam terakhir | RSAM stasiun terdekat yang mengirim, gempa per jam di katalog utama, dan tinggi kolom, pada satu sumbu waktu dengan tanda erupsi dan perubahan tingkat |
 | Apa yang terjadi | Log pengamatan, alarm, notifikasi penerbangan, siaran, perubahan tingkat, catatan erupsi, dan baris yang ditambahkan di sini |
@@ -70,5 +70,6 @@ lengkap, dengan cuaca dan jarak pandang, ditulis di [log pengamatan](obslog.md) 
 
 ## Yang tidak dilakukan
 
-Tidak ada zona bahaya dan posisi orang di lapangan. Catatan ini tidak diterbitkan ke Kafka;
+Kawasan rawan bencana adalah peta perencanaan: halaman ini tidak meramalkan ke mana aliran akan bergerak. Posisi orang
+di lapangan tidak ditampilkan. Catatan ini tidak diterbitkan ke Kafka;
 program lain membacanya dari API atau aliran perubahan (`eruption` dan `eruption-note` pada `GET /v1/events/stream`).

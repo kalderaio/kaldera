@@ -30,7 +30,7 @@ and nothing is overwritten.
 | Alert level, aviation colour, ash height | The published level, Aviation, and the newest plume height in Aviation or the observation log |
 | Needs someone now | Alarms nobody has acknowledged, an aviation notice that is due, and a level with no published assessment since the eruption began |
 | Crater camera | A camera at the volcano's places. One that is not streaming starts with a click, because watching uses the link to the place |
-| Stations | The network, with the health of each station |
+| Stations | The network, with the health of each station, over the published [hazard zones](../architecture/settings.md#hazard-zones) |
 | Ground shaking | The live vertical waveforms of the two nearest stations that are sending. A station that stops gives its place to the next |
 | Last 6 hours | RSAM of the nearest station sending, earthquakes per hour in the main catalogue, and plume heights, on one time axis with the eruption and the level changes marked |
 | What happened | The observation log, alarms, aviation notices, broadcasts, level changes, the eruption record, and the lines added here |
@@ -65,5 +65,6 @@ belongs in the [observation log](obslog.md) and appears in the same list.
 
 ## What it does not do
 
-It has no hazard zones and no positions of people in the field. The record is not published to Kafka;
+The hazard zones are a planning map: the page does not forecast where a flow will go. It has no positions of people in
+the field. The record is not published to Kafka;
 other programs read it from the API or the change stream (`eruption` and `eruption-note` on `GET /v1/events/stream`).

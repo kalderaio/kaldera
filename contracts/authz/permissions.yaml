@@ -137,8 +137,8 @@ permissions:
   events.eruptions.read: { type: catalogue, relation: viewer, routes: ["GET /v1/eruptions", "GET /v1/eruption-notes", "GET /v1/events/stream"] }
   events.eruptions.declare: { type: catalogue, relation: analyst, delegable: false, routes: ["POST /v1/eruptions", "PUT /v1/eruptions/{id}", "POST /v1/eruptions/{id}/withdraw", "POST /v1/eruption-proposals/{alert}/dismiss"] }
   events.eruptions.note: { type: catalogue, relation: analyst, delegable: false, routes: ["POST /v1/eruption-notes"] }
-  events.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history"] }
-  events.settings.update: { type: platform, relation: reviewer, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import"] }
+  events.settings.read: { type: platform, relation: viewer, routes: ["GET /v1/settings", "GET /v1/settings/export", "GET /v1/settings/{scope}", "GET /v1/settings/{scope}/history", "GET /v1/hazard-zones", "GET /v1/hazard-zones/export", "GET /v1/hazard-zones/{scope}", "GET /v1/hazard-zones/{scope}/history"] }
+  events.settings.update: { type: platform, relation: reviewer, routes: ["PUT /v1/settings/{scope}", "POST /v1/settings/{scope}/rollback", "POST /v1/settings/import", "PUT /v1/hazard-zones/{scope}", "POST /v1/hazard-zones/{scope}/rollback", "POST /v1/hazard-zones/import"] }
   events.alertRouting.test: { type: platform, relation: owner, delegable: false, routes: ["POST /v1/alert-routing/test"] }
   events.routing.read: { type: platform, relation: reviewer, delegable: false, routes: ["GET /v1/alert-routing/settings", "GET /v1/alert-routing/settings/export", "GET /v1/alert-routing/settings/{scope}", "GET /v1/alert-routing/settings/{scope}/history"] }
   events.routing.update: { type: platform, relation: owner, delegable: false, routes: ["PUT /v1/alert-routing/settings/{scope}", "POST /v1/alert-routing/settings/{scope}/rollback", "POST /v1/alert-routing/settings/import"] }

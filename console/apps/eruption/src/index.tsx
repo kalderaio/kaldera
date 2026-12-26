@@ -14,7 +14,7 @@ export const app = defineApp({
   permissions: [
     "alarms.alarms.read", "alarms.alarms.respond", "alarms.rota.read", "aviation.notices.create", "aviation.notices.list", "aviation.observations.list",
     "broadcast.messages.create", "broadcast.messages.list", "dataapi.segments.read", "events.assessments.read", "events.assessments.write", "events.catalogues.get",
-    "events.eruptions.declare", "events.eruptions.note", "events.eruptions.read", "fdsnws.streams.read", "health.platform.read", "live.feeds.watch",
+    "events.eruptions.declare", "events.eruptions.note", "events.eruptions.read", "events.settings.read", "fdsnws.streams.read", "health.platform.read", "live.feeds.watch",
     "obslog.log.read", "registry.network.read", "registry.network.readPreciseLocation", "seedlink.streams.read",
   ],
   icon: Flame,

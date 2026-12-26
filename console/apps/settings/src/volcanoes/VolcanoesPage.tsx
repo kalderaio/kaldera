@@ -7,7 +7,7 @@ import { useNotify, useT } from "@openkaldera/app-sdk";
 import { formatDateTime, SettingsHistoryButton, SettingsSaveBar, SettingsTransfer, usePlatformPermissions, usePlatformSettings, useSaveSettingsDoc, useSettingsDocs, type SettingsEntry } from "@openkaldera/sdk";
 import { Button, Dialog, EmptyState, ErrorState, Field, Loading, PageHeader, SectionNav, Select, Textarea, type SectionMark } from "@openkaldera/ui";
 import { SETTINGS_BASE, type Band, type VolcanoDoc } from "../api/volcanoSettings";
-import { useNetwork } from "@openkaldera/registry";
+import { useNetwork, type HazardMap } from "@openkaldera/registry";
 import { settingsMessages } from "../messages";
 import { VolcanoForm } from "../setup/VolcanoStep";
 import { AlertRulesCard, rulesInvalid } from "./AlertRulesCard";
@@ -18,6 +18,7 @@ import { MomentTensorCard, momentTensorInvalid, type MomentTensor } from "./Mome
 import { PicksCard, picksInvalid } from "./PicksCard";
 import { Detection } from "./DetectionCard";
 import { CHANNELS_RE, type Edit } from "./fields";
+import { HazardCard } from "./HazardCard";
 import { Magnitude } from "./MagnitudeCard";
 import { Identity, StationsMap } from "./PlaceCards";
 import { Spectral } from "./SpectralCard";
@@ -35,6 +36,7 @@ export function VolcanoesPage() {
   const linked = useSearchParams()[0].get("volcano");
   const [picked, setPicked] = useState<string | null>(linked);
   const [adding, setAdding] = useState(false);
+  const [hazards, setHazards] = useState<Record<string, HazardMap | undefined>>({});
   const header = (
     <PageHeader
       title={t("volcanoesTitle")}
@@ -81,7 +83,7 @@ export function VolcanoesPage() {
               })}
             </nav>
           )}
-          <VolcanoEditor key={`${entry.scope}:${entry.version}`} entry={entry} can={can} reason={reason} />
+          <VolcanoEditor key={`${entry.scope}:${entry.version}`} entry={entry} can={can} reason={reason} hazards={hazards[entry.scope]} onHazards={(d) => setHazards((h) => ({ ...h, [entry.scope]: d }))} />
         </>
       )}
       {adding && <AddVolcano existing={scopes} onClose={() => setAdding(false)} onAdded={(id) => setPicked(id)} />}
@@ -128,7 +130,7 @@ function AddVolcano({ existing, onClose, onAdded }: { existing: string[]; onClos
   );
 }
 
-function VolcanoEditor({ entry, can, reason }: { entry: SettingsEntry; can: boolean; reason?: string }) {
+function VolcanoEditor({ entry, can, reason, hazards, onHazards }: { entry: SettingsEntry; can: boolean; reason?: string; hazards: HazardMap | undefined; onHazards: (d: HazardMap | undefined) => void }) {
   const t = useT(settingsMessages);
   const notify = useNotify();
   const saved = useMemo(() => structuredClone(entry.doc) as VolcanoDoc, [entry]);
@@ -147,7 +149,7 @@ function VolcanoEditor({ entry, can, reason }: { entry: SettingsEntry; can: bool
     items: g.items.map((id) => {
       const marks: SectionMark[] = [];
       if (broken(id, invalid)) marks.push({ text: t("markFix"), tone: "bad" });
-      else if (changed(id, saved, d)) marks.push({ text: t("markChanged"), tone: "accent" });
+      else if (id === "hazards" ? hazards : changed(id, saved, d)) marks.push({ text: t("markChanged"), tone: "accent" });
       if (off(id, d)) marks.push({ text: t("markOff"), tone: "muted" });
       return { id, label: t(SECTIONS[id].label), marks };
     }),
@@ -180,6 +182,7 @@ function VolcanoEditor({ entry, can, reason }: { entry: SettingsEntry; can: bool
             <StationsMap {...ed} />
           </div>
         )}
+        {section === "hazards" && <HazardCard volcano={entry.scope} name={name} summit={d.location?.summit} can={can} reason={reason} draft={hazards} onDraft={onHazards} />}
         {section === "velocity" && <Velocity {...ed} />}
         {section === "detection" && <Detection {...ed} />}
         {section === "picks" && <PicksCard {...ed} />}
@@ -192,7 +195,7 @@ function VolcanoEditor({ entry, can, reason }: { entry: SettingsEntry; can: bool
         {section === "alerts" && <AlertRulesCard {...ed} volcano={entry.scope} />}
       </SectionNav>
       <SettingsSaveBar
-        changes={changes}
+        changes={section === "hazards" ? 0 : changes}
         saving={save.isPending}
         can={can && invalid.length === 0}
         reason={!can ? reason : invalid.length ? t("volcanoInvalid", { fields: invalid.join(", ") }) : undefined}
