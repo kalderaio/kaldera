@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 from .. import version
+from . import audit
 from .authz import Authorizer, Caller, Denied
 
 __all__ = [
@@ -67,6 +68,8 @@ class Request:
     raw: bytes = b""
     auth: Callable[[str, str], Caller] = _no_auth
     status: int = 200
+    #: Set for a request that changed nothing after all, such as a dry run, so the audit trail leaves it out.
+    unchanged: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
 
     def q(self, key: str) -> str | None:
@@ -136,6 +139,7 @@ class Routes:
     def __init__(self) -> None:
         self.routes: list[tuple[str, re.Pattern[str], str, Handler]] = []
         self.uploads: list[Handler] = []
+        self.audited: dict[Handler, audit.Rule] = {}
 
     def route(self, method: str, pattern: str, permission: str, handler: Handler, raw: bool = False) -> None:
         """Add a route; {name} matches one path segment. raw takes the body as uploaded bytes instead of JSON."""
@@ -143,6 +147,7 @@ class Routes:
         self.routes.append((method, rx, permission, handler))
         if raw:
             self.uploads.append(handler)
+        self.audited[handler] = audit.rule(self.service, method, pattern)
 
     def match(self, method: str, path: str) -> tuple[str, Handler, dict[str, str]] | str | None:
         """The permission, handler and path parameters; "method" when only the method is wrong; None for 404."""
@@ -298,8 +303,12 @@ def make_handler(
                 elif method != "POST" or "{" in path:
                     body = {}
 
+            acting = caller
+
             def auth(permission: str, resource: str) -> Caller:
-                return authz.require(header, permission, resource)
+                nonlocal acting
+                acting = authz.require(header, permission, resource)
+                return acting
 
             req = Request(
                 urllib.parse.parse_qs(query, keep_blank_values=True), params, body, caller, raw if upload else b"", auth
@@ -309,9 +318,10 @@ def make_handler(
                 out = handler(req)
             except (ApiError, Denied) as e:
                 return e.status, {"error": e.message}
-            if isinstance(out, Reply):
-                return out.status, out.body
-            return req.status, out
+            status, answer = (out.status, out.body) if isinstance(out, Reply) else (req.status, out)
+            if not req.unchanged:
+                audit.record(api.service, acting, method, path, status, api.audited[handler])
+            return status, answer
 
         def do_GET(self) -> None:
             self._handle("GET")

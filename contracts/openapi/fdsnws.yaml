@@ -371,6 +371,7 @@ paths:
         "413": { $ref: "#/components/responses/FdsnTooLarge" }
     post:
       operationId: dataselectQueryPost
+      x-audit: none
       x-permission: fdsnws.streams.read
       summary: miniSEED for several selections
       requestBody:
@@ -424,6 +425,7 @@ paths:
         "404": { description: "No data, with nodata=404." }
     post:
       operationId: stationQueryPost
+      x-audit: none
       x-permission: fdsnws.stations.read
       summary: StationXML for several selections
       requestBody:

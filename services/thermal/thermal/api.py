@@ -522,6 +522,7 @@ class Api(Routes):
         if out["rows"] == 0 and out["errors"]:
             raise ApiError(400, out["errors"][0])
         req.status = 200 if out["dry_run"] else 201
+        req.unchanged = out["dry_run"]
         return out
 
     # --- InSAR -----------------------------------------------------------------------------------

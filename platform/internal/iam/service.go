@@ -376,7 +376,7 @@ func (s *Service) checkPassword(ctx context.Context, email, password string) (ac
 		return account{}, err
 	}
 	if a.disabled {
-		return account{}, ErrBadPassword
+		return account{}, errDisabled
 	}
 	if a.expired(s.now()) {
 		return account{}, ErrExpired
@@ -485,7 +485,7 @@ func (s *Service) Verify(token string) (signedtoken.Claims, error) {
 func (s *Service) PublicKeys() map[string]ed25519.PublicKey { return s.keys.Public }
 
 func (s *Service) Audit(ctx context.Context, limit int) ([]AuditEvent, error) {
-	rows, err := s.db.Query(ctx, `SELECT at, actor, via, action, target, detail FROM audit_events ORDER BY id DESC LIMIT $1`, limit)
+	rows, err := s.db.Query(ctx, `SELECT at, service, actor, via, action, target, detail FROM audit_events ORDER BY at DESC, id DESC LIMIT $1`, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -493,7 +493,7 @@ func (s *Service) Audit(ctx context.Context, limit int) ([]AuditEvent, error) {
 	out := []AuditEvent{}
 	for rows.Next() {
 		var e AuditEvent
-		if err := rows.Scan(&e.At, &e.Actor, &e.Via, &e.Action, &e.Target, &e.Detail); err != nil {
+		if err := rows.Scan(&e.At, &e.Service, &e.Actor, &e.Via, &e.Action, &e.Target, &e.Detail); err != nil {
 			return nil, err
 		}
 		out = append(out, e)
@@ -502,8 +502,10 @@ func (s *Service) Audit(ctx context.Context, limit int) ([]AuditEvent, error) {
 }
 
 type AuditEvent struct {
-	At    time.Time `json:"at"`
-	Actor string    `json:"actor"`
+	At time.Time `json:"at"`
+	// Service is where the change was made.
+	Service string `json:"service"`
+	Actor   string `json:"actor"`
 	// Via is the service that acted for the actor with a delegated token.
 	Via    string `json:"via,omitempty"`
 	Action string `json:"action"`
@@ -517,6 +519,9 @@ func (s *Service) audit(ctx context.Context, tx dbtx, actor, action, target, det
 
 // auditVia records an action by actor that the service via took for them ("" when they acted themselves).
 func (s *Service) auditVia(ctx context.Context, tx dbtx, actor, via, action, target, detail string) error {
+	if !auditActions[action] {
+		return fmt.Errorf("audit action %q is not in audit_actions.json", action)
+	}
 	if via != "" {
 		via = principalName(via)
 	}

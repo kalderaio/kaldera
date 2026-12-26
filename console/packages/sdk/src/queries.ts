@@ -339,11 +339,12 @@ export async function checkAccess(q: { principal?: string; permission: string; r
   return apiFetch(`/api/iam/v1/check?${p}`, checkResultSchema);
 }
 
-export type AuditQuery = { limit: number; offset: number; actor?: string; action?: string; since?: string };
+export type AuditQuery = { limit: number; offset: number; service?: string; actor?: string; action?: string; since?: string };
 
 /** One page of the audit log, filtered on the server; the previous page stays shown while the next loads. */
 export function useAuditPage(q: AuditQuery, enabled = true) {
   const p = new URLSearchParams({ limit: String(q.limit), offset: String(q.offset) });
+  if (q.service) p.set("service", q.service);
   if (q.actor) p.set("actor", q.actor);
   if (q.action) p.set("action", q.action);
   if (q.since) p.set("since", q.since);
@@ -356,11 +357,11 @@ export function useAuditPage(q: AuditQuery, enabled = true) {
   });
 }
 
-/** The latest 100 events: for summaries (tiles, a user's recent changes), not for the log itself. */
+/** IAM's own latest 500 events: for summaries (tiles, a user's recent changes), not for the log itself. */
 export function useAudit(enabled: boolean) {
   return useQuery({
     queryKey: ["iam", "audit"] as const,
-    queryFn: async () => (await apiFetch("/api/iam/v1/audit?limit=100", auditResponseSchema)).events,
+    queryFn: async () => (await apiFetch("/api/iam/v1/audit?limit=500&service=iam", auditResponseSchema)).events,
     enabled,
     refetchInterval: 15_000,
   });

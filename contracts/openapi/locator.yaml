@@ -119,6 +119,7 @@ paths:
   /v1/events/{id}/locate:
     post:
       operationId: locateEvent
+      x-audit: none
       summary: Locate one event with an analyst's picks and options, storing nothing
       x-permission: events.events.update
       parameters:

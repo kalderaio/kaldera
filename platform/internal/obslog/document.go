@@ -14,20 +14,25 @@ import (
 type Block struct {
 	ID   string `json:"id"`
 	Type string `json:"type"`
-	// Text is a heading, a paragraph, a caption or a signatory's name. {codes} in it stand for the document's values.
+	// Text is a heading, a paragraph, a caption or a signatory's name. {codes} in it stand for the document's values;
+	// plainText lists its marks.
 	Text string `json:"text"`
 	// Fill is how a text starts in each report: standard (the template's words), confirm (the last signed report's
 	// words, which someone must confirm) or write (empty).
 	Fill string `json:"fill,omitempty"`
 	Hint string `json:"hint,omitempty"`
-	// Show is what a table or chart shows, or title on the heading that names the report; Days its span, 0 for the report's period; Lines the measured lines.
+	// Show is what a table or chart shows, title on the heading that names the report, or sub on a smaller heading; Days its span, 0 for the report's period; Lines the measured lines.
 	Show  string   `json:"show,omitempty"`
 	Days  int      `json:"days,omitempty"`
 	Lines []string `json:"lines,omitempty"`
+	// Width is a picture's, in per cent of the page's text; 0 is its own size.
+	Width int `json:"width,omitempty"`
 
 	Picture   string `json:"picture,omitempty"`
 	Confirmed bool   `json:"confirmed,omitempty"`
 	Skipped   bool   `json:"skipped,omitempty"`
+	// Added marks a block that a person added to this report, which the template does not have.
+	Added bool `json:"added,omitempty"`
 }
 
 type Letterhead struct {
@@ -91,18 +96,20 @@ type Picture struct {
 }
 
 var (
-	blockTypes  = []string{"letterhead", "heading", "text", "table", "chart", "picture", "signature", "page_break"}
-	fills       = []string{"standard", "confirm", "write"}
-	tableShows  = []string{"quakes", "flows", "rain", "lines"}
-	chartShows  = []string{"quakes", "lines", "rain", "plume"}
-	languages   = []string{"en", "id"}
-	codePattern = regexp.MustCompile(`\{([A-Za-z0-9_][A-Za-z0-9_.:-]*)\}`)
-	idPattern   = regexp.MustCompile(`^[A-Za-z0-9_-]{1,40}$`)
-	hashPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	blockTypes   = []string{"letterhead", "heading", "text", "table", "chart", "picture", "signature", "page_break"}
+	fills        = []string{"standard", "confirm", "write"}
+	tableShows   = []string{"quakes", "flows", "rain", "lines"}
+	headingShows = []string{"title", "sub"}
+	chartShows   = []string{"quakes", "lines", "rain", "plume"}
+	languages    = []string{"en", "id"}
+	codePattern  = regexp.MustCompile(`\{([A-Za-z0-9_][A-Za-z0-9_.:-]*)\}`)
+	idPattern    = regexp.MustCompile(`^[A-Za-z0-9_-]{1,40}$`)
+	hashPattern  = regexp.MustCompile(`^[0-9a-f]{64}$`)
 )
 
 const (
 	maxBlocks    = 80
+	maxDocBlocks = 160
 	maxBlockText = 8000
 	maxTrendDays = 180
 )
@@ -151,33 +158,44 @@ func checkLayout(l *Layout) {
 		if !slices.Contains(blockTypes, b.Type) {
 			invalid("block %d: type must be one of %s", i+1, strings.Join(blockTypes, ", "))
 		}
-		if utf8Len(b.Text) > maxBlockText || utf8Len(b.Hint) > 500 {
-			invalid("block %d: the text is too long", i+1)
+		b.Picture, b.Confirmed, b.Skipped, b.Added = "", false, false, false
+		if b.Type == "text" && b.Fill == "standard" && strings.TrimSpace(b.Text) == "" {
+			invalid("block %d: standard text cannot be empty", i+1)
 		}
-		b.Picture, b.Confirmed, b.Skipped = "", false, false
-		switch b.Type {
-		case "text":
-			if !slices.Contains(fills, b.Fill) {
-				invalid("block %d: fill must be one of %s", i+1, strings.Join(fills, ", "))
-			}
-			if b.Fill == "standard" && strings.TrimSpace(b.Text) == "" {
-				invalid("block %d: standard text cannot be empty", i+1)
-			}
-		case "heading", "signature":
-			if strings.TrimSpace(b.Text) == "" {
-				invalid("block %d: the text cannot be empty", i+1)
-			}
-		case "table", "chart":
-			shows := tableShows
-			if b.Type == "chart" {
-				shows = chartShows
-			}
-			if !slices.Contains(shows, b.Show) {
-				invalid("block %d: show must be one of %s", i+1, strings.Join(shows, ", "))
-			}
-			if b.Days < 0 || b.Days > maxTrendDays || len(b.Lines) > 12 {
-				invalid("block %d: at most %d days and 12 lines", i+1, maxTrendDays)
-			}
+		checkBlock(b, i+1)
+	}
+}
+
+// checkBlock refuses what no template or report may hold.
+func checkBlock(b *Block, n int) {
+	if utf8Len(b.Text) > maxBlockText || utf8Len(b.Hint) > 500 {
+		invalid("block %d: the text is too long", n)
+	}
+	if b.Width != 0 && (b.Type != "picture" || b.Width < 10 || b.Width > 100) {
+		invalid("block %d: a picture's width is 10 to 100 per cent", n)
+	}
+	switch b.Type {
+	case "text":
+		if !slices.Contains(fills, b.Fill) {
+			invalid("block %d: fill must be one of %s", n, strings.Join(fills, ", "))
+		}
+	case "heading", "signature":
+		if strings.TrimSpace(b.Text) == "" {
+			invalid("block %d: the text cannot be empty", n)
+		}
+		if b.Show != "" && (b.Type != "heading" || !slices.Contains(headingShows, b.Show)) {
+			invalid("block %d: show must be one of %s", n, strings.Join(headingShows, ", "))
+		}
+	case "table", "chart":
+		shows := tableShows
+		if b.Type == "chart" {
+			shows = chartShows
+		}
+		if !slices.Contains(shows, b.Show) {
+			invalid("block %d: show must be one of %s", n, strings.Join(shows, ", "))
+		}
+		if b.Days < 0 || b.Days > maxTrendDays || len(b.Lines) > 12 {
+			invalid("block %d: at most %d days and 12 lines", n, maxTrendDays)
 		}
 	}
 }
@@ -261,38 +279,92 @@ func (d *Document) text() string {
 		case "table", "chart", "picture":
 			s = "[" + s + "]"
 		}
-		out = append(out, strings.ReplaceAll(strings.TrimSpace(s), "**", ""))
+		out = append(out, strings.TrimSpace(plainText(s)))
 	}
 	return strings.Join(out, "\n\n")
 }
 
-// editDocument applies a person's edits, by block id: the words, the picture, and what is confirmed or left out.
-func editDocument(t tx, d *Document, raw any) {
-	var in struct {
-		Blocks []struct {
-			ID        string  `json:"id"`
-			Text      *string `json:"text"`
-			Picture   *string `json:"picture"`
-			Confirmed *bool   `json:"confirmed"`
-			Skipped   *bool   `json:"skipped"`
-		} `json:"blocks"`
+var (
+	escapePattern = regexp.MustCompile(`\\([*_\\.)-])`)
+	alignPattern  = regexp.MustCompile(`(?m)^\{:(?:center|right|justify)\}`)
+	emptyPattern  = regexp.MustCompile(`(?m)^\\$`)
+	markPatterns  = []*regexp.Regexp{regexp.MustCompile(`\*\*(\S(?:[^\n]*?\S)?)\*\*`), regexp.MustCompile(`__(\S(?:[^\n]*?\S)?)__`), regexp.MustCompile(`\*([^\s*](?:[^\n*]*[^\s*])?)\*`)}
+)
+
+// plainText takes a text's marks out: **bold**, *italic*, __underlined__, {:center} at a paragraph's start, a lone
+// backslash for an empty paragraph, and the backslash that keeps the next character as written.
+func plainText(s string) string {
+	s = emptyPattern.ReplaceAllString(alignPattern.ReplaceAllString(s, ""), "")
+	var kept []string
+	s = escapePattern.ReplaceAllStringFunc(s, func(m string) string {
+		kept = append(kept, m[1:])
+		return "\x00"
+	})
+	for _, p := range markPatterns {
+		s = p.ReplaceAllString(s, "$1")
 	}
+	for _, k := range kept {
+		s = strings.Replace(s, "\x00", k, 1)
+	}
+	return s
+}
+
+type documentEdit struct {
+	Blocks []struct {
+		Block
+		Text      *string   `json:"text"`
+		Show      *string   `json:"show"`
+		Days      *int      `json:"days"`
+		Lines     *[]string `json:"lines"`
+		Width     *int      `json:"width"`
+		Picture   *string   `json:"picture"`
+		Confirmed *bool     `json:"confirmed"`
+		Skipped   *bool     `json:"skipped"`
+	} `json:"blocks"`
+	Order   []string `json:"order"`
+	Removed []string `json:"removed"`
+}
+
+// editDocument applies a person's edits: blocks changed by id, blocks added under a new id, their order, and added
+// blocks taken out again. A template's block is never taken out, only left out with skipped.
+func editDocument(t tx, d *Document, raw any) {
+	var in documentEdit
 	b, _ := json.Marshal(raw)
 	if err := json.Unmarshal(b, &in); err != nil {
-		invalid("document must hold blocks with an id, text, picture, confirmed and skipped")
+		invalid("document must hold blocks, their order and those removed")
+	}
+	find := func(id string) int { return slices.IndexFunc(d.Blocks, func(b Block) bool { return b.ID == id }) }
+	for _, id := range in.Removed {
+		if i := find(id); i >= 0 {
+			if !d.Blocks[i].Added {
+				invalid("block %q comes from the template: leave it out with skipped", id)
+			}
+			d.Blocks = slices.Delete(d.Blocks, i, i+1)
+		}
 	}
 	for _, e := range in.Blocks {
-		i := slices.IndexFunc(d.Blocks, func(b Block) bool { return b.ID == e.ID })
+		i := find(e.ID)
 		if i < 0 {
-			invalid("the report has no block %q", e.ID)
+			if e.Type == "" {
+				invalid("the report has no block %q", e.ID)
+			}
+			if !idPattern.MatchString(e.ID) || !slices.Contains(blockTypes, e.Type) || e.Type == "letterhead" {
+				invalid("block %q cannot be added", e.ID)
+			}
+			n := Block{ID: e.ID, Type: e.Type, Added: true}
+			if n.Type == "text" {
+				n.Fill = "standard"
+			}
+			d.Blocks = append(d.Blocks, n)
+			i = len(d.Blocks) - 1
 		}
 		b := &d.Blocks[i]
-		if e.Text != nil {
-			if utf8Len(*e.Text) > maxBlockText {
-				invalid("block %d: the text is too long", i+1)
-			}
-			b.Text = *e.Text
-		}
+		set(&b.Text, e.Text)
+		set(&b.Show, e.Show)
+		set(&b.Days, e.Days)
+		set(&b.Lines, e.Lines)
+		set(&b.Width, e.Width)
+		set(&b.Skipped, e.Skipped)
 		if e.Picture != nil && b.Type == "picture" {
 			if *e.Picture != "" {
 				mustPicture(t, *e.Picture)
@@ -302,10 +374,40 @@ func editDocument(t tx, d *Document, raw any) {
 		if e.Confirmed != nil {
 			b.Confirmed = *e.Confirmed && b.Fill == "confirm"
 		}
-		if e.Skipped != nil {
-			b.Skipped = *e.Skipped
+		if !b.Skipped {
+			checkBlock(b, i+1)
 		}
 	}
+	if len(d.Blocks) > maxDocBlocks {
+		invalid("a report has at most %d blocks", maxDocBlocks)
+	}
+	reorder(d, in.Order)
+}
+
+func set[T any](to *T, v *T) {
+	if v != nil {
+		*to = *v
+	}
+}
+
+// reorder puts the blocks in the order given. One it does not name stays after the block it followed.
+func reorder(d *Document, order []string) {
+	if len(order) == 0 {
+		return
+	}
+	at := map[string]int{}
+	for i, id := range order {
+		at[id] = i + 1
+	}
+	last := 0
+	for _, b := range d.Blocks {
+		if n, ok := at[b.ID]; ok {
+			last = n
+		} else {
+			at[b.ID] = last
+		}
+	}
+	slices.SortStableFunc(d.Blocks, func(a, b Block) int { return at[a.ID] - at[b.ID] })
 }
 
 func mustPicture(t tx, id string) *Picture {

@@ -73,17 +73,20 @@ demo_feeds() {
   echo "live feeds set up: st01-crater, alpha-crater"
 }
 
-# apps_reader_token signs in as the demo's administrator and has IAM issue the service:apps-reader token the
-# services list external apps with; they read the file on every fetch, so it may appear after they start.
-apps_reader_token() {
-  local tok i
+# iam_service_tokens signs in as the demo's administrator and has IAM issue the tokens the services list external apps
+# with (service:apps-reader) and add to the audit trail with (service:audit-writer); they read the files on every
+# request, so they may appear after the services start.
+iam_service_tokens() {
+  local tok i s
   for i in $(seq 30); do curl -sf http://localhost:8091/readyz >/dev/null && break; sleep 1; done
   tok=$(scripts/local/mfa-signin.py http://localhost:8091 \
     -d '{"email":"admin@kaldera.local","password":"dev-admin-password-123"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
-  [[ -n $tok ]] || { echo "apps-reader token not issued: IAM sign-in failed"; return; }
-  curl -sf -X POST -H "Authorization: Bearer $tok" http://localhost:8091/v1/service-tokens \
-    -d '{"kind":"service","subject":"apps-reader","ttl_hours":720}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p' >"$D/apps-reader.token"
-  [[ -s $D/apps-reader.token ]] || echo "apps-reader token not issued"
+  [[ -n $tok ]] || { echo "service tokens not issued: IAM sign-in failed"; return; }
+  for s in apps-reader audit-writer; do
+    curl -sf -X POST -H "Authorization: Bearer $tok" http://localhost:8091/v1/service-tokens \
+      -d '{"kind":"service","subject":"'"$s"'","ttl_hours":720}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p' >"$D/$s.token"
+    [[ -s $D/$s.token ]] || echo "$s token not issued"
+  done
 }
 
 # alarms_contacts gives every IAM user a Broadcast contact (email only) when no contact has their email yet, so the
@@ -222,13 +225,15 @@ up() {
   export SIGNING_PUBLIC_KEYS_FILE=deploy/local/config/iam-signing-public.json AUTH_KEYS_URL=http://localhost:8091/v1/keys
   # Tokens exchanged for external apps are narrowed to what IAM approved for them, as in production.
   export AUTHZ_APPS_URL=http://localhost:8091 AUTHZ_APPS_TOKEN_FILE="$D/apps-reader.token"
+  # Every change made through a service reaches the audit trail, as in production.
+  export AUDIT_URL=http://localhost:8091 AUDIT_TOKEN_FILE="$D/audit-writer.token"
   # Second factors: TOTP secrets are sealed with a key kept in .state; passkeys work on the console at localhost.
   [[ -s $D/iam-mfa.key ]] || (umask 077 && openssl rand -hex 32 >"$D/iam-mfa.key")
   start iam IAM_ADDR=:8091 "IAM_DATABASE_URL=postgres://iam:iam-dev@localhost:15432/iam?sslmode=disable" \
     IAM_SIGNING_PRIVATE_KEY_FILE=deploy/local/config/iam-signing-ed25519.key IAM_BOOTSTRAP_EMAIL=admin@kaldera.local \
     IAM_BOOTSTRAP_PASSWORD=dev-admin-password-123 "IAM_MFA_KEY_FILE=$D/iam-mfa.key" IAM_WEBAUTHN_RP_ID=localhost \
     IAM_WEBAUTHN_ORIGINS=http://localhost:5173 "$BIN/iam"
-  apps_reader_token
+  iam_service_tokens
   # Demo only: videos are accepted without metadata removal, so the gallery can be tried with a clip.
   # Production keeps refusing them until removal exists.
   start registry REGISTRY_ADDR=:8082 "REGISTRY_DATA_DIR=$D/registry" REGISTRY_ALLOW_UNSANITISED_VIDEO=true "$BIN/registry"

@@ -57,29 +57,51 @@ Without a template, a report has a narrative and recommendations. A reviewer can
 belongs to the volcano and names the kinds of report it is used for, so weekly reports can have one while daily reports
 do not. Nothing about any observatory's layout is built in.
 
-A template is a list of blocks: letterhead, heading, text, table, chart, photo, signature and new page. Each text says
-how it starts in a new report:
+A template is written on the page itself, with the last period's data in it: letterhead, headings, text, tables, charts,
+photos, a signature and page breaks. Each text says how it starts in a new report. Select paragraphs and choose under
+**In each report**; only those paragraphs change:
 
 | In each report | What happens |
 |---|---|
 | Standard text | The template's words, with the period's numbers put in. |
 | Repeated, but must be confirmed | The words of the last signed report of the same kind. Someone must confirm they still hold; the confirmation is dropped when the words or their numbers change. |
-| Written each time | Starts empty, with a hint. |
+| Written each time | Starts empty. The words in the template are the instruction for the writer and do not print. |
 
-Text, headings and captions name values by a code in braces, chosen from a list in the editor: `{period}`,
+Type `{` in text, a heading or a caption to choose a value by name. It is kept as a code in braces: `{period}`,
 `{quakes.total}`, `{quakes.compare}`, `{plume.max}`, `{rockfall.list}`, `{rain.max}`, `{lahar.count}`,
 `{line.<id>.change}` and others. A value nobody measured has no number: the code stays marked in the text, and the
 report cannot be submitted until someone writes that part by hand or leaves the block out. Tables show earthquakes, flows
 and rockfalls, rain, or measured distances. Charts show earthquakes and distances for up to 180 days, or rain and plume
 height for the period. Photos are JPEG or PNG, at most 2 MB; the console shrinks larger ones.
 
-The report page shows the document as it prints, edited in place, with a list of what is left before it can be
-submitted. A drafted report keeps the layout it was made with when the template changes. **PDF** opens the printed page;
-choose "Save as PDF" in the browser's print window. Chrome and Edge add the footer and page numbers. A report that is
-not signed says so on every page.
+### The editor
+
+Templates and draft reports use the same editor. It shows A4 pages, and the pages end where the PDF's do: a paragraph,
+list item, table, chart or photo is never cut in two, and a heading stays with what follows it. On a phone the document
+is one long page.
+
+| To | Do |
+|---|---|
+| Format | Use the toolbar, or Ctrl/⌘ with B, I, U, Z. Type `# `, `## ` or `### ` for a title, heading or subheading, and `- ` or `1. ` for a list. |
+| Insert a table, chart, photo, heading, signature or page break | Type `/`, or use **Insert**. A photo can also be pasted or dropped on a report. |
+| Insert a value | Type `{` or `@`, or use **Value**. |
+| Move a block | Drag the handle beside it, or press Alt+Shift+↑ or ↓. |
+| Change what a table or chart shows | Click it; its settings are in the pane at the right. |
+
+A draft report saves itself two seconds after the typing stops. The audit trail gets one entry for each person in ten
+minutes of writing, not one for each save. If someone else changed the report meanwhile, the save is refused, the page
+stops taking changes and offers the latest version; nobody's words are overwritten. A template is saved only with
+**Save template**, because it affects every later report.
+
+A report can have blocks its template does not have. A template's block that is deleted from a report is listed under
+**Left out of this report** and can be put back. **Before you submit** lists what is missing or must be confirmed.
+The **Data** view shows everything the platform recorded for the period.
+
+A drafted report keeps the layout it was made with when the template changes. **PDF** opens the browser's print window;
+choose "Save as PDF". Chrome and Edge add the footer and page numbers. A report that is not signed says so on every page.
 
 The assistant can draft the paragraphs that are written each time. It cannot change standard or repeated text, confirm
-anything or add photos, and nothing is saved until a person saves it.
+anything or add photos, and nothing is saved until a person edits or submits the report, or presses Ctrl/⌘+S.
 
 An export leaves the logo out, because it is kept apart from the template.
 

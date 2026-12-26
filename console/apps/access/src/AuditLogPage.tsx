@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useT } from "@openkaldera/app-sdk";
-import { useAuditPage } from "@openkaldera/sdk";
+import { auditActionOptions, auditName, useAuditPage } from "@openkaldera/sdk";
 import { Container, EmptyState, ErrorState, inputClass, Loading, PageHeader, Pager, Select } from "@openkaldera/ui";
 import { accessMessages } from "./messages";
 import { AuditTable } from "./AuditTable";
@@ -39,7 +39,7 @@ function AuditLog() {
   const [when, setWhen] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const audit = useAuditPage({ limit: pageSize, offset: (page - 1) * pageSize, actor, action, since: sinceHours(when) });
+  const audit = useAuditPage({ limit: pageSize, offset: (page - 1) * pageSize, service: "iam", actor, action, since: sinceHours(when) });
   const filter = (set: () => void) => {
     set();
     setPage(1);
@@ -52,11 +52,11 @@ function AuditLog() {
       <div className="flex flex-wrap items-end gap-4 border-b border-line p-4">
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-fg">{t("filterActor")}</span>
-          <Select value={actor} onChange={(e) => filter(() => setActor(e.target.value))} options={[{ value: "", label: t("anyActor") }, ...actors.map((a) => ({ value: a, label: a }))]} />
+          <Select value={actor} onChange={(e) => filter(() => setActor(e.target.value))} options={[{ value: "", label: t("anyActor") }, ...actors.map((a) => ({ value: a, label: auditName(a) }))]} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-fg">{t("filterAction")}</span>
-          <Select value={action} onChange={(e) => filter(() => setAction(e.target.value))} options={[{ value: "", label: t("anyAction") }, ...actions.map((a) => ({ value: a, label: a }))]} />
+          <Select value={action} onChange={(e) => filter(() => setAction(e.target.value))} options={auditActionOptions(actions, t("anyAction"))} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium text-fg">{t("filterWhen")}</span>

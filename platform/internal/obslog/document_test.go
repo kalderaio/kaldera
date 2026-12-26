@@ -169,3 +169,66 @@ func TestPlacesAndWords(t *testing.T) {
 		t.Error(s)
 	}
 }
+
+func TestReportIsEditedLikeADocument(t *testing.T) {
+	fx := newFixture(t)
+	fx.must(200, "PUT", "/v1/report-templates/testvolcano", reviewerTok, weeklyTemplate())
+	r := fx.must(201, "POST", "/v1/reports", analystTok, map[string]any{"volcano": "testvolcano", "kind": "weekly", "period_start": "2026-11-20"})
+	url := "/v1/reports/" + r["id"].(string)
+	edit := func(doc map[string]any) map[string]any { return map[string]any{"document": doc} }
+	order := func(r map[string]any) string {
+		var ids []string
+		for _, b := range r["document"].(map[string]any)["blocks"].([]any) {
+			ids = append(ids, b.(map[string]any)["id"].(string))
+		}
+		return strings.Join(ids, " ")
+	}
+	r = fx.must(200, "PUT", url, analystTok, edit(map[string]any{
+		"blocks": []any{map[string]any{"id": "note", "type": "text", "fill": "confirm", "text": "An extra note."}, map[string]any{"id": "pic2", "type": "picture", "width": 50}},
+		"order":  []any{"head", "note", "danger", "quakes", "pic2"},
+	}))
+	if got := order(r); got != "head note danger dome photo chart quakes line pic2" {
+		t.Errorf("order %s", got)
+	}
+	if b := blocksOf(r); b["note"]["added"] != true || b["note"]["fill"] != "standard" || b["pic2"]["width"] != 50.0 {
+		t.Errorf("added blocks: %v %v", b["note"], b["pic2"])
+	}
+	rev := r["revision"].(float64)
+	fx.refused(409, "changed since", "PUT", url, analystTok, map[string]any{"revision": rev - 1, "narrative": "x"})
+	fx.refused(422, "comes from the template", "PUT", url, analystTok, edit(map[string]any{"removed": []any{"danger"}}))
+	fx.refused(422, "has no block", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "gone", "text": "x"}}}))
+	fx.refused(422, "cannot be added", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "l", "type": "letterhead"}}}))
+	fx.refused(422, "10 to 100", "PUT", url, analystTok, edit(map[string]any{"blocks": []any{map[string]any{"id": "pic2", "width": 5}}}))
+	r = fx.must(200, "PUT", url, analystTok, map[string]any{"revision": rev, "document": map[string]any{"removed": []any{"note", "pic2"}}})
+	if got := order(r); got != "head danger dome photo chart quakes line" || r["revision"].(float64) != rev+1 {
+		t.Errorf("after removing: %s, revision %v", got, r["revision"])
+	}
+}
+
+func TestPlainText(t *testing.T) {
+	for in, want := range map[string]string{
+		"**Bold** and *it***alic** __under__":  "Bold and italic under",
+		"{:center}Middle\n\n\\\n\n{:right}End": "Middle\n\n\n\nEnd",
+		`5 \* 3 \_\_ a\\b`:                     `5 * 3 __ a\b`,
+		"\\- not a list\n1\\. neither":         "- not a list\n1. neither",
+		"3 * 4 ** 5":                           "3 * 4 ** 5",
+	} {
+		if got := plainText(in); got != want {
+			t.Errorf("%q: %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestAutomaticSavesMakeOneAuditEntry(t *testing.T) {
+	var e editLog
+	at := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	for _, x := range []struct {
+		key  string
+		in   time.Duration
+		want bool
+	}{{"r1 a", 0, true}, {"r1 a", 9 * time.Minute, false}, {"r1 b", 9 * time.Minute, true}, {"r1 a", 10 * time.Minute, true}} {
+		if e.first(x.key, at.Add(x.in)) != x.want {
+			t.Errorf("%s after %s: want %v", x.key, x.in, x.want)
+		}
+	}
+}

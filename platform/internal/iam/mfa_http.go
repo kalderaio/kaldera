@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -223,14 +224,20 @@ func (s *Service) mfaVerify(w http.ResponseWriter, r *http.Request) {
 	if !ok || s.mfaThrottled(w, who.a.email) {
 		return
 	}
+	ip, key, now := clientIP(r), "mfa:"+who.a.email, s.now()
 	var g SignedGrant
 	var err error
 	if who.ticket != nil {
-		g, err = s.VerifySignIn(r.Context(), req.Ticket, req.MFAProof)
+		g, err = s.VerifySignIn(r.Context(), req.Ticket, req.MFAProof, signInFrom{ip: ip, failed: s.limits.count(key, now)})
 	} else {
 		g, err = s.StepUp(r.Context(), who.claims, req.MFAProof)
 	}
 	s.mfaOutcome(who.a.email, err)
+	if who.ticket != nil && errors.Is(err, ErrMFAInvalid) {
+		if err := s.signInFailed(r.Context(), who.a.email, ip, "second_factor", s.limits.count(key, now), maxMFAFailures, now); err != nil {
+			slog.Error("iam: a failed sign-in is not in the audit trail", "err", err)
+		}
+	}
 	if err != nil {
 		writeMFAError(w, err)
 		return
@@ -348,7 +355,7 @@ func (s *Service) writeEnrolment(w http.ResponseWriter, r *http.Request, who mfa
 		out["recovery_codes"] = e.RecoveryCodes
 	}
 	if who.ticket != nil {
-		g, err := s.finishEnrolTicket(r.Context(), who, method)
+		g, err := s.finishEnrolTicket(r.Context(), who, method, signInFrom{ip: clientIP(r)})
 		if err != nil {
 			writeMFAError(w, err)
 			return
@@ -359,7 +366,7 @@ func (s *Service) writeEnrolment(w http.ResponseWriter, r *http.Request, who mfa
 	writeJSON(w, http.StatusCreated, out)
 }
 
-func (s *Service) finishEnrolTicket(ctx context.Context, who mfaCaller, method string) (SignedGrant, error) {
+func (s *Service) finishEnrolTicket(ctx context.Context, who mfaCaller, method string, from signInFrom) (SignedGrant, error) {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return SignedGrant{}, err
@@ -368,7 +375,7 @@ func (s *Service) finishEnrolTicket(ctx context.Context, who mfaCaller, method s
 	if _, err := tx.Exec(ctx, `DELETE FROM mfa_tickets WHERE id_hash = $1`, tokenHash(who.ticket.value)); err != nil {
 		return SignedGrant{}, err
 	}
-	if err := s.audit(ctx, tx, "user:"+who.a.email, "mfa.verify", userName(who.a.email), method+", at enrolment"); err != nil {
+	if err := s.sessionCreated(ctx, tx, who.a, method, from); err != nil {
 		return SignedGrant{}, err
 	}
 	now := s.now()

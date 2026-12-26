@@ -1,3 +1,4 @@
+import type { DocumentChange } from "../document/changes";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiFetch, ApiError } from "@openkaldera/sdk";
@@ -169,13 +170,11 @@ export function useCreateReport() {
 export function useUpdateReport() {
   const inv = useInvalidate();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: { narrative?: string; recommendations?: string; correction_note?: string; document?: { blocks: BlockEdit[] } } }) =>
+    mutationFn: ({ id, input }: { id: string; input: { narrative?: string; recommendations?: string; correction_note?: string; revision?: number; document?: DocumentChange } }) =>
       apiFetch(`${BASE}/reports/${encodeURIComponent(id)}`, reportSchema, json("PUT", input)),
     onSuccess: inv,
   });
 }
-
-export type BlockEdit = { id: string; text?: string; picture?: string; confirmed?: boolean; skipped?: boolean };
 
 /** The volcano's report template, or null when it has none. */
 export function useTemplate(volcano: string) {

@@ -390,11 +390,29 @@ components:
       type: object
       properties:
         at: { type: string, format: date-time }
-        actor: { type: string, description: The actor's full name }
+        service: { type: string, description: "The service that made the change, such as iam or events" }
+        actor: { type: string, description: "The actor's full name; anonymous for a failed sign-in" }
         via: { type: string, description: "The service that acted for the actor with a delegated token (its full name); absent when the actor acted themselves" }
-        action: { type: string, description: "user.create, user.expiry, user.rename, group.create, group.update, group.delete, group.members, binding.set, binding.remove, token.issue, token.revoke, token.exchange, token.delegate, settings.update, avatar.update or avatar.remove" }
+        action:
+          type: string
+          description: |
+            What was done, as resource.verb: catalogue.archive, alarm.acknowledge. Notes about the change are in detail.
+            Sign-ins are session.created, session.failed, session.blocked (too many failures) and session.ended.
+          example: catalogue.archive
         target: { type: string, description: The target's full name }
         detail: { type: string }
+    AuditEntry:
+      type: object
+      required: [id, at, service, actor, action]
+      properties:
+        id: { type: string, pattern: "^[0-9a-f]{32}$", description: Chosen by the sender }
+        at: { type: string, format: date-time, description: Not more than 5 minutes ahead }
+        service: { type: string, pattern: "^[a-z][a-z0-9-]{0,39}$", description: Any but iam }
+        actor: { type: string, description: "user:<email> or service:<name>" }
+        via: { type: string, description: "The service that acted for the actor, as service:<name>" }
+        action: { type: string, pattern: "^[a-z][a-z0-9_]{0,59}(\\.[a-z][a-z0-9_]{0,59}){1,2}$", description: resource.verb }
+        target: { type: string, description: Cut to 500 characters }
+        detail: { type: string, description: Cut to 1000 characters }
     Observatory:
       type: object
       properties:
@@ -503,6 +521,17 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/TokenGrant" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+  /v1/auth/logout:
+    post:
+      operationId: signOut
+      summary: Record that a person signed out
+      description: |
+        A person's sign-in token only. Adds session.ended to the audit log. The caller then forgets the token; the token
+        itself stays valid until it expires.
+      responses:
+        "204": { description: Recorded. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /v1/auth/mfa/challenge:
     post:
       operationId: mfaChallenge
@@ -1636,6 +1665,7 @@ paths:
     get:
       operationId: listAudit
       summary: One page of the audit log, newest first
+      description: Every change made through any service of the platform, not only through IAM.
       x-permission: iam.audit.read
       parameters:
         - name: limit
@@ -1646,6 +1676,10 @@ paths:
           in: query
           description: Entries to skip, for the next page. Invalid values fall back to 0.
           schema: { type: integer, minimum: 0, default: 0 }
+        - name: service
+          in: query
+          description: Only this service's changes, such as iam or events. The actors and actions lists then cover it alone.
+          schema: { type: string }
         - name: actor
           in: query
           description: Exact actor.
@@ -1656,7 +1690,7 @@ paths:
           schema: { type: string }
         - name: action
           in: query
-          description: Exact action.
+          description: Exact action, or every action of one resource, such as session.*
           schema: { type: string }
         - name: since
           in: query
@@ -1672,11 +1706,38 @@ paths:
                 properties:
                   events: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }
                   total: { type: integer, description: "Entries matching the filters, across every page" }
-                  actors: { type: array, items: { type: string }, description: "Every actor in the whole log, for filter lists" }
-                  actions: { type: array, items: { type: string }, description: Every action in the whole log }
+                  services: { type: array, items: { type: string }, description: "Every service in the whole log, for filter lists" }
+                  actors: { type: array, items: { type: string }, description: "Every actor in the whole log, or of the chosen service" }
+                  actions: { type: array, items: { type: string }, description: "Every action in the whole log, or of the chosen service" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/audit/entries:
+    post:
+      operationId: appendAudit
+      summary: Other services' changes, for the audit log
+      description: |
+        Only the service token of service:audit-writer is taken; anyone else gets 403. An entry whose id is already kept
+        is ignored, so a batch may be sent again. Entries are never changed or deleted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entries]
+              properties:
+                entries:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items: { $ref: "#/components/schemas/AuditEntry" }
+      responses:
+        "204": { description: Kept. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
   /v1/settings/public:
     get:
       operationId: getPublicSettings

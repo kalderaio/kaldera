@@ -52,6 +52,7 @@ Conventions:
 | `authz/permissions.yaml` | `platform/internal/authz/permissions.json` and `console/packages/app-sdk/src/permissions_gen.ts` |
 | each application's `service.yaml` | `platform/internal/authz/apps.json` |
 | `assistant/tools.yaml` with `openapi/*.yaml` | `platform/internal/assistant/tools_gen.json` and `console/apps/assistant/src/contract_gen.ts`; fails on a read tool that is not GET or is `x-step-up`, a permission that is unknown, not delegable or not declared by the assistant app, or a draft route outside create and update |
+| `openapi/*.yaml` (`operationId`, `x-audit`, `x-audit-action`) | `platform/internal/audittrail/actions_gen.json` and `platform/sdk/python/kaldera/service/actions_gen.py`: what each change is called in the audit trail, as `resource.verb`; `x-audit-action` names one whose operationId reads badly; fails on a change without a name, or on `x-audit` other than `none` or `people` |
 
 Everything it generates is checked against the compiled model. Run it from the repository root:
 

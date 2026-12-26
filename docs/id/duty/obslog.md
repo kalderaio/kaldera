@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/obslog.md version e5d33ec3a1f0 -->
+<!-- Translated from ../../duty/obslog.md version 1fdbf953a165 -->
 
 # Log pengamatan dan laporan berkala
 
@@ -63,16 +63,18 @@ Tanpa templat, laporan berisi narasi dan rekomendasi. Peninjau dapat memberi seb
 milik gunung api tersebut dan menyebut jenis laporan yang memakainya, sehingga laporan mingguan dapat memilikinya
 sementara laporan harian tidak. Tidak ada tata letak observatorium mana pun yang tertanam di dalam platform.
 
-Templat adalah daftar blok: kop surat, judul, teks, tabel, grafik, foto, tanda tangan, dan halaman baru. Setiap teks
-menyatakan bagaimana ia dimulai dalam laporan baru:
+Templat ditulis langsung di halamannya, dengan data periode terakhir di dalamnya: kop surat, judul, teks, tabel, grafik,
+foto, tanda tangan, dan halaman baru. Setiap teks menyatakan bagaimana ia dimulai dalam laporan baru. Pilih paragraf,
+lalu tentukan di **Di setiap laporan**; hanya paragraf itu yang berubah:
 
 | Di setiap laporan | Yang terjadi |
 |---|---|
 | Teks standar | Kata-kata templat, dengan angka periode itu diisikan. |
 | Diulang, tetapi harus dikonfirmasi | Kata-kata laporan sejenis terakhir yang ditandatangani. Seseorang harus mengonfirmasi bahwa isinya masih berlaku; konfirmasi itu gugur ketika kata-kata atau angkanya berubah. |
-| Ditulis setiap kali | Dimulai kosong, dengan petunjuk. |
+| Ditulis setiap kali | Dimulai kosong. Kata-kata di templat adalah petunjuk bagi penulisnya dan tidak ikut dicetak. |
 
-Teks, judul, dan keterangan menyebut nilai dengan kode dalam kurung kurawal, yang dipilih dari daftar di editor:
+Ketik `{` di teks, judul, atau keterangan untuk memilih nilai menurut namanya. Nilai itu disimpan sebagai kode dalam
+kurung kurawal:
 `{period}`, `{quakes.total}`, `{quakes.compare}`, `{plume.max}`, `{rockfall.list}`, `{rain.max}`, `{lahar.count}`,
 `{line.<id>.change}`, dan lainnya. Nilai yang tidak diukur siapa pun tidak memiliki angka: kodenya tetap ditandai di
 dalam teks, dan laporan tidak dapat diajukan sampai seseorang menulis bagian itu sendiri atau menghilangkan bloknya.
@@ -80,13 +82,36 @@ Tabel menampilkan gempa, guguran dan awan panas, hujan, atau jarak terukur. Graf
 180 hari, atau hujan dan tinggi kepulan selama periode itu. Foto berformat JPEG atau PNG, paling besar 2 MB; konsol
 mengecilkan yang lebih besar.
 
-Halaman laporan menampilkan dokumen sesuai hasil cetaknya, diubah langsung di tempat, dengan daftar hal yang masih perlu
-diselesaikan sebelum diajukan. Laporan yang sudah dibuat drafnya mempertahankan tata letaknya ketika templat berubah.
-**PDF** membuka halaman cetaknya; pilih "Simpan sebagai PDF" di jendela cetak peramban. Chrome dan Edge menambahkan
-catatan kaki dan nomor halaman. Laporan yang belum ditandatangani menyatakannya di setiap halaman.
+### Editor
+
+Templat dan draf laporan memakai editor yang sama. Editor menampilkan halaman A4, dan halamannya berakhir di tempat yang
+sama dengan PDF: paragraf, butir daftar, tabel, grafik, atau foto tidak pernah terpotong, dan judul selalu bersama isi
+sesudahnya. Di ponsel, dokumen tampil sebagai satu halaman panjang.
+
+| Untuk | Lakukan |
+|---|---|
+| Memformat | Pakai bilah alat, atau Ctrl/⌘ dengan B, I, U, Z. Ketik `# `, `## `, atau `### ` untuk judul utama, judul bagian, atau subjudul, dan `- ` atau `1. ` untuk daftar. |
+| Menyisipkan tabel, grafik, foto, judul, tanda tangan, atau halaman baru | Ketik `/`, atau pakai **Sisipkan**. Foto juga dapat ditempel atau dijatuhkan ke laporan. |
+| Menyisipkan nilai | Ketik `{` atau `@`, atau pakai **Nilai**. |
+| Memindahkan blok | Seret pegangan di sampingnya, atau tekan Alt+Shift+↑ atau ↓. |
+| Mengubah isi tabel atau grafik | Klik tabel atau grafik itu; pengaturannya ada di panel kanan. |
+
+Draf laporan tersimpan sendiri dua detik setelah pengetikan berhenti. Jejak audit mendapat satu catatan untuk setiap
+orang per sepuluh menit penulisan, bukan satu untuk setiap penyimpanan. Jika sementara itu orang lain mengubah laporan
+yang sama, penyimpanan ditolak, halaman berhenti menerima perubahan dan menawarkan versi terbaru; tulisan siapa pun tidak
+tertimpa. Templat hanya tersimpan dengan **Simpan templat**, karena memengaruhi semua laporan berikutnya.
+
+Laporan dapat memiliki blok yang tidak ada di templatnya. Blok templat yang dihapus dari laporan tercantum di
+**Dihilangkan dari laporan ini** dan dapat dikembalikan. **Sebelum mengajukan** mencantumkan hal yang belum ada atau
+harus dikonfirmasi. Tampilan **Data** menunjukkan semua yang dicatat platform untuk periode itu.
+
+Laporan yang sudah dibuat drafnya mempertahankan tata letaknya ketika templat berubah. **PDF** membuka jendela cetak
+peramban; pilih "Simpan sebagai PDF". Chrome dan Edge menambahkan catatan kaki dan nomor halaman. Laporan yang belum
+ditandatangani menyatakannya di setiap halaman.
 
 Asisten dapat menyusun draf paragraf yang ditulis setiap kali. Asisten tidak dapat mengubah teks standar atau teks yang
-diulang, mengonfirmasi apa pun, atau menambahkan foto, dan tidak ada yang disimpan sampai seseorang menyimpannya.
+diulang, mengonfirmasi apa pun, atau menambahkan foto, dan tidak ada yang disimpan
+sampai seseorang mengubah atau mengajukan laporan itu, atau menekan Ctrl/⌘+S.
 
 Hasil ekspor tidak menyertakan logo, karena logo disimpan terpisah dari templat.
 

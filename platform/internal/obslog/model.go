@@ -94,15 +94,17 @@ type Entry struct {
 // Report is a periodic report from draft to signed. A signed report is never written again: a correction is a new
 // version that names it, and its history and publication live in their own records.
 type Report struct {
-	ID              string    `json:"id"`
-	Volcano         string    `json:"volcano"`
-	VolcanoName     string    `json:"volcano_name"`
-	Kind            string    `json:"kind"`
-	PeriodStart     time.Time `json:"period_start"`
-	PeriodEnd       time.Time `json:"period_end"`
-	Timezone        string    `json:"timezone"`
-	Version         int       `json:"version"`
-	Corrects        *string   `json:"corrects"`
+	ID          string    `json:"id"`
+	Volcano     string    `json:"volcano"`
+	VolcanoName string    `json:"volcano_name"`
+	Kind        string    `json:"kind"`
+	PeriodStart time.Time `json:"period_start"`
+	PeriodEnd   time.Time `json:"period_end"`
+	Timezone    string    `json:"timezone"`
+	Version     int       `json:"version"`
+	Corrects    *string   `json:"corrects"`
+	// Revision counts the saves, so that one made from an older copy is refused.
+	Revision        int       `json:"revision"`
 	CorrectionNote  string    `json:"correction_note"`
 	Status          string    `json:"status"`
 	Narrative       string    `json:"narrative"`

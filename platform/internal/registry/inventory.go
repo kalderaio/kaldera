@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/fdsnws"
 	"github.com/openkaldera/kaldera/platform/internal/federate"
@@ -371,6 +372,7 @@ func (a *API) importInventory(w http.ResponseWriter, r *http.Request, who auth.T
 	}
 	out := map[string]any{"applied": false, "format": format, "networks": diffs, "warnings": warnings}
 	if q.Get("dry_run") == "true" || len(changes) == 0 {
+		audittrail.Unchanged(r.Context())
 		writeJSON(w, http.StatusOK, out)
 		return
 	}

@@ -399,6 +399,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
     post:
       operationId: raiseAlarm
+      x-audit: people
       x-permission: alarms.alarms.raise
       summary: Raise an alarm by hand
       requestBody:
@@ -494,6 +495,7 @@ paths:
   /v1/signals:
     post:
       operationId: postSignal
+      x-audit: people
       x-permission: alarms.signals.write
       summary: Raise or clear a condition from a service
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SignalInput" } } } }
@@ -927,6 +929,7 @@ paths:
   /v1/criteria-backtest:
     post:
       operationId: backtestCriterion
+      x-audit: none
       x-permission: alarms.alarms.read
       summary: Replay a rule (saved or draft) over past data and report where it would have fired
       requestBody:
@@ -997,6 +1000,7 @@ paths:
   /v1/inbox/read:
     post:
       operationId: markInbox
+      x-audit: none
       x-permission: alarms.inbox.manage
       summary: Mark items read or unread, or everything read
       requestBody:
@@ -1016,6 +1020,7 @@ paths:
   /v1/inbox/messages:
     post:
       operationId: addInboxMessage
+      x-audit: people
       x-permission: alarms.inbox.manage
       summary: Keep a message the console showed the caller
       requestBody:

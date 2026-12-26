@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 )
 
@@ -298,6 +299,7 @@ func (h *Handlers) Import(w http.ResponseWriter, r *http.Request, actor string) 
 		}
 	}
 	if r.URL.Query().Get("dry_run") == "true" || len(changes) == 0 {
+		audittrail.Unchanged(r.Context())
 		writeJSON(w, http.StatusOK, map[string]any{"applied": false, "scopes": diffs})
 		return
 	}
@@ -416,6 +418,7 @@ func (h *Handlers) Mount(mux *http.ServeMux, prefix, readPerm, updatePerm string
 // AuditLog is the usual Audit: one structured log line per change, marked audit=true.
 func AuditLog(service, name string) func(r *http.Request, actor, action, scope string, version int) {
 	return func(r *http.Request, actor, action, scope string, version int) {
+		audittrail.Describe(r.Context(), name+"/"+scope, "version", version)
 		slog.Info(service+": "+action, append(append([]any{"audit", true, "name", name + "/" + scope}, auth.AuditWho(actor, auth.RequestVia(r))...), "version", version)...)
 	}
 }

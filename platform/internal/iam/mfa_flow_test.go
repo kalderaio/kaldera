@@ -262,7 +262,7 @@ func TestMFAFlows(t *testing.T) {
 	for _, ev := range events {
 		seen[ev.Action] = true
 	}
-	for _, a := range []string{"mfa.totp.add", "mfa.passkey.add", "mfa.totp.remove", "mfa.verify", "mfa.step_up", "mfa.recovery.use", "mfa.reset", "settings.update"} {
+	for _, a := range []string{"mfa.totp.add", "mfa.passkey.add", "mfa.totp.remove", "session.created", "session.failed", "mfa.step_up", "mfa.recovery.use", "mfa.reset", "settings.update"} {
 		if !seen[a] {
 			t.Errorf("no %s in the audit log", a)
 		}

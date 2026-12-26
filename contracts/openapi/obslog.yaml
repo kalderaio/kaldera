@@ -214,15 +214,17 @@ components:
       properties:
         id: { type: string, maxLength: 40 }
         type: { type: string, enum: [letterhead, heading, text, table, chart, picture, signature, page_break] }
-        text: { type: string, maxLength: 8000 }
+        text: { type: string, maxLength: 8000, description: "Codes in braces stand for the document's values. Marks: **bold**, *italic*, __underlined__; {:center}, {:right} or {:justify} at a paragraph's start; lines that start with - or 1. make lists; a backslash keeps the next mark as written." }
         fill: { type: string, enum: [standard, confirm, write], description: Of a text. }
         hint: { type: string, maxLength: 500, description: What to write. }
-        show: { type: string, enum: [title, quakes, flows, rain, lines, plume], description: "title on the heading that names the report. What a table (quakes, flows, rain, lines) or chart (quakes, lines, rain, plume) shows." }
+        show: { type: string, enum: [title, sub, quakes, flows, rain, lines, plume], description: "title on the heading that names the report, sub on a smaller one. What a table (quakes, flows, rain, lines) or chart (quakes, lines, rain, plume) shows." }
         days: { type: integer, minimum: 0, maximum: 180, description: "A quakes or lines chart's span before the period's end; 0 is the period." }
         lines: { type: array, maxItems: 12, items: { type: string }, description: EDM lines and GNSS baselines to show. }
+        width: { type: integer, minimum: 10, maximum: 100, description: "A picture's width, in per cent of the page's text." }
         picture: { type: string, description: In a report. }
         confirmed: { type: boolean, description: In a report. }
         skipped: { type: boolean, description: "In a report: left out." }
+        added: { type: boolean, description: "In a report: added by a person, not from the template." }
     Layout:
       type: object
       required: [title, language, blocks]
@@ -273,19 +275,27 @@ components:
             previous: { type: [object, "null"], additionalProperties: { type: integer }, description: Events per type in the period before. }
     DocumentEdit:
       type: object
-      description: A person's edits, by block id. Fields left out keep their value; blocks cannot be added or moved.
+      description: A person's edits. Blocks and fields left out keep their value.
       properties:
         blocks:
           type: array
+          description: Changes by block id. An id the report does not have adds a block, which then needs its type.
           items:
             type: object
             required: [id]
             properties:
-              id: { type: string }
+              id: { type: string, maxLength: 40 }
+              type: { type: string, enum: [heading, text, table, chart, picture, signature, page_break], description: Of an added block. }
               text: { type: string, maxLength: 8000 }
+              show: { type: string }
+              days: { type: integer, minimum: 0, maximum: 180 }
+              lines: { type: array, maxItems: 12, items: { type: string } }
+              width: { type: integer, minimum: 0, maximum: 100 }
               picture: { type: string }
               confirmed: { type: boolean }
               skipped: { type: boolean }
+        order: { type: array, items: { type: string }, description: Block ids from top to bottom. A block not named stays after the one it followed. }
+        removed: { type: array, items: { type: string }, description: Added blocks to take out. A template's block can only be skipped. }
     Section:
       type: object
       properties:
@@ -422,6 +432,7 @@ components:
         version: { type: integer }
         corrects: { type: [string, "null"] }
         correction_note: { type: string }
+        revision: { type: integer, description: Grows with every save. }
         corrected_by: { type: [string, "null"] }
         status: { type: string, enum: [draft, submitted, signed] }
         narrative: { type: string }
@@ -624,6 +635,7 @@ paths:
     parameters: [{ name: volcano, in: path, required: true, schema: { type: string } }]
     post:
       operationId: previewReportTemplate
+      x-audit: none
       x-permission: obslog.posts.update
       summary: Fill a template with the last complete period's data, without saving anything
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReportTemplate" } } } }
@@ -712,6 +724,7 @@ paths:
                 narrative: { type: string, maxLength: 20000 }
                 recommendations: { type: string, maxLength: 20000 }
                 correction_note: { type: string, maxLength: 2000 }
+                revision: { type: integer, description: The revision the changes were made from. The save is refused with 409 when the report has changed since. }
                 texts: { type: object, additionalProperties: { type: string, maxLength: 8000 }, description: "Only for a report whose volcano has a template for its kind: the text of each block whose fill is write, by block id (see getReportTemplate). It may name values as {codes}. Such a report has no narrative or recommendations." }
                 document: { $ref: "#/components/schemas/DocumentEdit" }
       responses:

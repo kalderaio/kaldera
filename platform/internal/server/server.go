@@ -41,6 +41,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/version"
 	"github.com/openkaldera/kaldera/shared/devicetls"
 )
@@ -120,9 +121,27 @@ func RunWith(o Options, mux *http.ServeMux) error {
 		w.WriteHeader(http.StatusOK)
 	})
 
+	// IAM writes its own changes to the trail, in the same transaction.
+	var trail audittrail.Sink
+	if sender := audittrail.FromEnv(); sender != nil && o.Name != "iam" {
+		trail = sender
+		ctx, stop := context.WithCancel(context.Background())
+		sent := make(chan struct{})
+		go func() {
+			sender.Run(ctx)
+			close(sent)
+		}()
+		defer func() {
+			stop()
+			<-sent
+		}()
+	} else if o.Name != "iam" && Production() {
+		slog.Warn("AUDIT_URL is not set: changes are logged but do not reach the audit trail", "service", o.Name)
+	}
+
 	srv := &http.Server{
 		Addr:              o.Addr,
-		Handler:           Middleware(o.Name, mux),
+		Handler:           middleware(o.Name, trail, mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       2 * time.Minute, // uploads are bounded by body limits; this bounds slow senders
 		WriteTimeout:      2 * time.Minute,
@@ -226,6 +245,10 @@ func RequestID(ctx context.Context) string {
 // Middleware adds a request ID (taken from X-Request-Id when the caller sent a sane one), recovers panics as 500,
 // and logs every request at debug level and every server error at error level.
 func Middleware(service string, next http.Handler) http.Handler {
+	return middleware(service, nil, next)
+}
+
+func middleware(service string, trail audittrail.Sink, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := r.Header.Get("X-Request-Id")
 		if !validRequestID(id) {
@@ -256,7 +279,9 @@ func Middleware(service string, next http.Handler) http.Handler {
 		if !decodeBody(rec, r) {
 			return
 		}
-		next.ServeHTTP(rec, r.WithContext(context.WithValue(r.Context(), requestIDKey, id)))
+		req, done := audittrail.Watch(service, trail, r.WithContext(context.WithValue(r.Context(), requestIDKey, id)))
+		next.ServeHTTP(rec, req)
+		done(rec.status, req.Pattern)
 	})
 }
 

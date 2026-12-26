@@ -4284,18 +4284,35 @@
               "type": "string"
             },
             "document": {
-              "description": "A person's edits, by block id. Fields left out keep their value; blocks cannot be added or moved.",
+              "description": "A person's edits. Blocks and fields left out keep their value.",
               "properties": {
                 "blocks": {
+                  "description": "Changes by block id. An id the report does not have adds a block, which then needs its type.",
                   "items": {
                     "properties": {
                       "confirmed": {
                         "type": "boolean"
                       },
+                      "days": {
+                        "maximum": 180,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
                       "id": {
+                        "maxLength": 40,
                         "type": "string"
                       },
+                      "lines": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "maxItems": 12,
+                        "type": "array"
+                      },
                       "picture": {
+                        "type": "string"
+                      },
+                      "show": {
                         "type": "string"
                       },
                       "skipped": {
@@ -4304,12 +4321,44 @@
                       "text": {
                         "maxLength": 8000,
                         "type": "string"
+                      },
+                      "type": {
+                        "description": "Of an added block.",
+                        "enum": [
+                          "heading",
+                          "text",
+                          "table",
+                          "chart",
+                          "picture",
+                          "signature",
+                          "page_break"
+                        ],
+                        "type": "string"
+                      },
+                      "width": {
+                        "maximum": 100,
+                        "minimum": 0,
+                        "type": "integer"
                       }
                     },
                     "required": [
                       "id"
                     ],
                     "type": "object"
+                  },
+                  "type": "array"
+                },
+                "order": {
+                  "description": "Block ids from top to bottom. A block not named stays after the one it followed.",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "removed": {
+                  "description": "Added blocks to take out. A template's block can only be skipped.",
+                  "items": {
+                    "type": "string"
                   },
                   "type": "array"
                 }
@@ -4323,6 +4372,10 @@
             "recommendations": {
               "maxLength": 20000,
               "type": "string"
+            },
+            "revision": {
+              "description": "The revision the changes were made from. The save is refused with 409 when the report has changed since.",
+              "type": "integer"
             },
             "texts": {
               "additionalProperties": {

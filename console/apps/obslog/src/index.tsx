@@ -51,9 +51,9 @@ export const app = defineApp({
     { path: "log/entries/:id", element: page("obslog.log.read", <EntryPage />), volcano: false },
     { path: "shifts/:id", element: page("obslog.log.read", <ShiftPage />) },
     { path: "reports", element: page("obslog.reports.read", <ReportsPage />) },
-    { path: "reports/:id", element: page("obslog.reports.read", <ReportPage />) },
+    { path: "reports/:id", element: page("obslog.reports.read", <ReportPage />), layout: "workspace" },
     { path: "reports/:id/print", element: page("obslog.reports.read", <PrintPage />), volcano: false },
-    { path: "settings/template", element: page("obslog.posts.update", <TemplatePage />) },
+    { path: "settings/template", element: page("obslog.posts.update", <TemplatePage />), layout: "workspace" },
     { path: "settings", element: page("obslog.reports.read", <SettingsPage />) },
   ],
   navigation: [

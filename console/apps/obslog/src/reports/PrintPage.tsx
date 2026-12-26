@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router";
 import { ArrowLeft, Printer } from "lucide-react";
 import { Button, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { usePosts, useReport } from "../api/hooks";
-import { Paper, Sheet } from "../document/Paper";
+import { Paper } from "../document/Paper";
 import { PrintSheet } from "../document/PrintSheet";
 import { op } from "../shared/paths";
 import { fmt, useOT } from "../text";
@@ -44,7 +44,7 @@ export function PrintPage() {
       {r.document ? (
         <>
           <p className="mb-3 text-sm text-fg-muted print:hidden">{t("pdfHint")}</p>
-          <Sheet><Paper doc={r.document} report={r} /></Sheet>
+          <div className="light-paper mx-auto w-full max-w-[210mm] border border-line bg-white p-5 shadow-card sm:px-[20mm] sm:py-[18mm]"><Paper doc={r.document} report={r} /></div>
           <PrintSheet doc={r.document} report={r} name={name} />
         </>
       ) : (

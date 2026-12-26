@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/auth.md version 9e5e4c757de2 -->
+<!-- Translated from ../../architecture/auth.md version 7a9aa4f74770 -->
 
 # Identitas dan otorisasi
 
@@ -142,13 +142,14 @@ lagi, diperpanjang, atau dipakai untuk mengelola IAM. Token hasil pertukaran tid
 **`via` dalam audit.** Catatan audit menyebutkan principal sebagai `by`, dan layanan yang bertindak sebagai `via` jika
 token delegasi dipakai, sehingga perubahan melalui asisten terbaca `by user:ana@… via service:assistant`. Baris log
 audit layanan mengambil keduanya dari token (`auth.Token.AuditWho`); jejak audit IAM memiliki kolom `via`, yang dapat
-disaring dengan `GET /v1/audit?via=`.
+disaring dengan `GET /v1/audit?via=` ([Jejak audit](#jejak-audit)).
 
 **Pemulihan.** Orang yang kehilangan semua faktornya memakai kode pemulihan. Jika itu tidak mungkin, administrator
 mengatur ulang faktor keduanya di aplikasi Identitas & akses (`DELETE /v1/users/{email}/mfa`, yang memerlukan faktor
 kedua yang baru dari administrator itu sendiri, diaudit sebagai `mfa.reset`); orang tersebut menyiapkannya lagi saat
-masuk berikutnya. Setiap pendaftaran, penghapusan, pembuatan ulang, pemakaian kode pemulihan, verifikasi saat masuk, dan
-verifikasi ulang diaudit (`mfa.*`). Akun darurat (break-glass) dijelaskan di [secrets.md](../operations/secrets.md).
+masuk berikutnya. Setiap pendaftaran, penghapusan, pembuatan ulang, pemakaian kode pemulihan, dan verifikasi ulang
+diaudit (`mfa.*`), sedangkan proses masuk diaudit sebagai `session.created` beserta metodenya. Akun darurat
+(break-glass) dijelaskan di [secrets.md](../operations/secrets.md).
 
 ## Izin dan peran
 
@@ -207,6 +208,44 @@ Tamu mendapat aplikasi ringkasan, kamera, dan bantuan serta stasiun yang dicantu
 aplikasi pemilih fase, notebook, dan bantuan, stasiun yang dicantumkan, serta katalog resmi; peserta magang mendapat
 aplikasi pemilih fase, jaringan, dan bantuan serta membaca setiap stasiun. Peneliti eksternal atau peserta magang
 memilih fase di katalog miliknya sendiri ([seismik](../seismology/seismic.md)).
+
+## Jejak audit
+
+IAM menyimpan satu jejak audit untuk seluruh platform, yang ditampilkan di aplikasi Audit di konsol (`iam.audit.read`).
+Tabelnya hanya menerima baris baru: basis data menolak perubahan atau penghapusan baris. IAM menulis perubahannya
+sendiri dalam transaksi yang sama dengan perubahan itu; setiap layanan lain menyerahkan perubahannya ke
+`POST /v1/audit/entries` dengan token `service:audit-writer`, satu-satunya principal yang diterima rute itu.
+
+- **Yang dicatat.** Setiap `POST`, `PUT`, `PATCH`, dan `DELETE` yang berhasil dengan pemanggil terverifikasi: waktu,
+  layanan, orang atau layanan pelakunya, `via`, tindakan, sasaran, dan, jika layanan menjelaskannya, rincian seperti
+  versi. Kode server yang mencatatnya, sehingga rute baru tercakup tanpa pekerjaan tambahan.
+- **Nama tindakan.** Setiap tindakan berbentuk `sumber_daya.kata_kerja` dalam bahasa Inggris, seperti
+  `catalogue.archive` atau `alarm.acknowledge`; IAM menolak bentuk lain, dan catatan tentang perubahan masuk ke
+  rinciannya. Namanya berasal dari operationId (`archiveCatalogue` menjadi `catalogue.archive`), atau dari
+  `x-audit-action` dalam kontrak jika hasilnya kurang jelas. Konsol menampilkan setiap nama beserta artinya, dan dapat
+  menyaring menurut satu tindakan atau seluruh sumber daya (`GET /v1/audit?action=session.*`). Sumber daya atau kata
+  kerja baru memerlukan kata-katanya di `console/packages/sdk/src/auditMessages.ts`; sebuah pengujian menyebutkan yang
+  belum ada.
+- **Proses masuk.** `session.created` memuat metode, alamat klien, dan jumlah percobaan yang gagal sebelumnya.
+  `session.failed` memiliki pelaku `anonymous` dan memuat alasannya: `password`, `second_factor`, `disabled`, atau
+  `expired`. Dalam 15 menit hanya kegagalan pertama untuk sebuah akun dari setiap alamat klien yang dicatat, lalu
+  `session.blocked` ketika akun itu mencapai batas. Alamat email tanpa akun dicatat sebagai `unknown account`, tidak
+  pernah seperti yang diketik. `session.ended` dicatat ketika seseorang keluar; sesi yang habis masa berlakunya tidak
+  meninggalkan entri.
+- **Yang tidak dicatat.** Pembacaan, permintaan yang ditolak selain proses masuk, uji coba tanpa penyimpanan (dry run), perangkat yang
+  mengirim data, panggilan balik dari penyedia pesan, dan pekerjaan yang dilakukan layanan sendiri, seperti tugas
+  terjadwal. Dalam kontrak, `x-audit: none` menandai panggilan yang tidak mengubah apa pun yang perlu disimpan
+  (pratinjau, tanda sudah dibaca, percakapan asisten), dan `x-audit: people` menandai panggilan yang rutin dilakukan
+  layanan (pick, pembacaan alat, sinyal alarm): panggilan orang dicatat, panggilan layanan tidak. Operasi dengan
+  `x-step-up` tidak pernah boleh ditandai `none`.
+- **Saat IAM tidak dapat dihubungi.** Layanan menyimpan hingga 20.000 entri di memori dan terus mencoba sampai IAM
+  menerimanya; setiap entri memiliki id, sehingga tidak ada yang tersimpan dua kali. Entri yang belum terkirim saat
+  layanan berhenti ditulis lengkap ke lognya, bertanda `audit=true`. Layanan yang dimatikan paksa kehilangan entri yang
+  belum terkirim, tetapi baris log yang ditulisnya untuk setiap perubahan tetap ada.
+
+`AUDIT_URL` (alamat IAM) dan `AUDIT_TOKEN_FILE` mengaktifkannya. Tanpa keduanya, perubahan hanya ditulis ke log, dan
+layanan Go di produksi memberi peringatan saat mulai. Penerbitan tokennya dijelaskan di
+[secrets.md](../operations/secrets.md).
 
 ## Klasifikasi dan kebijakan data
 

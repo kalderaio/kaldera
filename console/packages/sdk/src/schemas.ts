@@ -280,6 +280,7 @@ export const serviceTokenResponseSchema = z.object({
 
 export const auditEventSchema = z.object({
   at: z.string(),
+  service: z.string().default("iam"),
   actor: z.string(),
   via: z.string().optional(),
   action: z.string(),
@@ -288,10 +289,11 @@ export const auditEventSchema = z.object({
 });
 export type AuditEvent = z.infer<typeof auditEventSchema>;
 
-/** One page of the audit log, with the total matching the filters and the actors and actions in the whole log. */
+/** One page of the audit log, with the total matching the filters and the services, actors and actions to filter by. */
 export const auditPageSchema = z.object({
   events: z.array(auditEventSchema).nullish().transform((v) => v ?? []),
   total: z.number().nullish().transform((v) => v ?? 0),
+  services: z.array(z.string()).nullish().transform((v) => v ?? []),
   actors: z.array(z.string()).nullish().transform((v) => v ?? []),
   actions: z.array(z.string()).nullish().transform((v) => v ?? []),
 });

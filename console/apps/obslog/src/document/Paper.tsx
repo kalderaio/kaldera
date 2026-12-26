@@ -1,118 +1,106 @@
-/** A report's document as it prints: the letterhead, the text with its values in place, tables, charts and pictures, on white A4. */
-import { Fragment, type ReactNode } from "react";
-import { usePicture } from "../api/hooks";
+/** A report's document as it prints: the letterhead, the text with its values in place, tables, charts and pictures. */
+import type { ReactNode } from "react";
 import type { Block, Report, ReportDocument } from "../api/schemas";
-import { pieces } from "./fill";
 import { DocChart } from "./Figures";
+import { plain, readLine, readText, type Align, type Inline } from "./marks";
+import "./paper.css";
+import { Img } from "./Picture";
 import { DocTable } from "./Tables";
 import { docDate, WORDS } from "./words";
 
-type Wrap = (block: Block, node: ReactNode) => ReactNode;
-
-/** One document. `wrap` lets an editor put its controls around each block; without it, blocks left out are not shown. */
-export function Paper({ doc, report, wrap }: { doc: ReportDocument; report: Report; wrap?: Wrap }) {
-  const w = WORDS[doc.language];
+export function Paper({ doc, report }: { doc: ReportDocument; report: Report }) {
   return (
-    <div lang={doc.language} className="flex flex-col gap-3 text-[0.9375rem] leading-relaxed text-fg print:text-[11pt] print:leading-normal">
+    <>
+      <Standing report={report} language={doc.language} />
+      <div lang={doc.language} className="doc-paper doc-static">
+        {doc.blocks.map((b) => (b.skipped ? null : <BlockView key={b.id} block={b} doc={doc} report={report} />))}
+      </div>
+    </>
+  );
+}
+
+/** Whether the report corrects another, or was itself corrected. */
+export function Standing({ report, language }: { report: Report; language: "en" | "id" }) {
+  const w = WORDS[language];
+  if (!report.corrected_by && !report.corrects) return null;
+  return (
+    <div lang={language} className="mb-3 text-[10pt] text-fg">
       {report.corrected_by && <p className="font-semibold text-warn">{w.superseded}</p>}
-      {report.corrects && <p className="text-sm">{w.correction(report.version - 1, report.correction_note)}</p>}
-      {doc.blocks.map((b) => {
-        if (wrap) return <Fragment key={b.id}>{wrap(b, <BlockView block={b} doc={doc} report={report} />)}</Fragment>;
-        return b.skipped ? null : <BlockView key={b.id} block={b} doc={doc} report={report} />;
-      })}
+      {report.corrects && <p>{w.correction(report.version - 1, report.correction_note)}</p>}
     </div>
   );
 }
 
-/** The sheet the document lies on, on screen. */
-export const Sheet = ({ children }: { children: ReactNode }) => (
-  <div className="light-paper mx-auto w-full max-w-[210mm] rounded-sm border border-line bg-white p-5 text-fg shadow-card sm:px-[18mm] sm:py-[16mm]">{children}</div>
-);
-
-export function BlockView({ block: b, doc, report }: { block: Block; doc: ReportDocument; report: Report }) {
+/** A table's, chart's or picture's own part, without its caption. */
+export function Media({ block: b, doc, report }: { block: Block; doc: ReportDocument; report: Report }) {
+  if (b.type === "table") return <DocTable block={b} doc={doc} report={report} />;
+  if (b.type === "chart") return <DocChart block={b} doc={doc} report={report} />;
   const w = WORDS[doc.language];
-  const say = (s: string) => <Inline text={s} values={doc.values} />;
-  const caption = b.text.trim() ? <figcaption className="mt-1.5 text-center text-[0.875em]">{say(b.text)}</figcaption> : null;
+  return b.picture
+    ? <Img id={b.picture} alt={b.text.trim() ? plain(b.text, doc.values) : w.picture} className="doc-picture" width={b.width} />
+    : <div className="flex h-32 items-center justify-center border border-dashed border-line text-sm text-fg-muted">{w.picture}</div>;
+}
+
+export function SignedBy({ report, language }: { report: Report; language: "en" | "id" }) {
+  if (!report.signed_by || !report.signed_at) return null;
+  return <p className="mt-1 text-[0.8em]">{WORDS[language].signed(report.signed_by, docDate(report.signed_at, language, report.timezone))}</p>;
+}
+
+const aligned = (align?: Align) => (align ? { textAlign: align } : undefined);
+
+function BlockView({ block: b, doc, report }: { block: Block; doc: ReportDocument; report: Report }) {
+  const say = (body: Inline[]) => <Words body={body} values={doc.values} />;
+  const line = readLine(b.text);
   switch (b.type) {
     case "letterhead":
       return (
-        <div className="flex items-center gap-4 border-b-2 border-[#121735] pb-3">
-          {doc.letterhead.logo && <Img id={doc.letterhead.logo} alt={w.logo} className="h-16 w-auto shrink-0 object-contain" />}
-          <div className="min-w-0 flex-1 text-center">
-            {doc.letterhead.lines.map((l, i) => <p key={i} className={i === 0 ? "text-[1.15em] font-bold" : "text-[0.875em]"}>{say(l)}</p>)}
-          </div>
+        <div className="doc-letterhead">
+          {doc.letterhead.logo && <Img id={doc.letterhead.logo} alt={WORDS[doc.language].logo} />}
+          <div className="doc-letterhead-lines">{doc.letterhead.lines.map((l, i) => <div key={i}>{say(readLine(l).body)}</div>)}</div>
         </div>
       );
-    case "heading":
-      return b.show === "title"
-        ? <h2 className="my-2 whitespace-pre-line text-center text-[1.25em] font-bold leading-snug">{say(b.text)}</h2>
-        : <h3 className="mt-2 break-after-avoid font-bold">{say(b.text)}</h3>;
+    case "heading": {
+      const Tag = b.show === "sub" ? "h3" : "h2";
+      return <Tag className={`doc-h ${b.show === "title" ? "doc-title" : b.show === "sub" ? "doc-sub" : ""}`} style={aligned(line.align)}>{say(line.body)}</Tag>;
+    }
     case "text":
-      return <Prose text={b.text} values={doc.values} />;
-    case "table":
-      return <figure className="break-inside-avoid"><DocTable block={b} doc={doc} report={report} />{caption}</figure>;
-    case "chart":
-      return <figure className="break-inside-avoid"><DocChart block={b} doc={doc} report={report} />{caption}</figure>;
-    case "picture":
       return (
-        <figure className="break-inside-avoid">
-          {b.picture
-            ? <Img id={b.picture} alt={b.text.trim() ? pieces(b.text, doc.values).map((p) => p.text).join("") : w.picture} className="mx-auto max-h-[110mm] w-auto max-w-full object-contain" />
-            : <div className="flex h-32 items-center justify-center border border-dashed border-line text-sm text-fg-muted">{w.picture}</div>}
-          {caption}
-        </figure>
+        <div className="doc-prose">
+          {readText(b.text).map((p, i) => {
+            if (p.kind === "p") return <p key={i} style={aligned(p.align)}>{p.body.length ? say(p.body) : <br />}</p>;
+            const items = p.items.map((x, k) => <li key={k}><p>{say(x)}</p></li>);
+            return p.kind === "ul" ? <ul key={i}>{items}</ul> : <ol key={i} start={p.start}>{items}</ol>;
+          })}
+        </div>
       );
     case "signature":
       return (
-        <div className="ms-auto mt-6 w-fit min-w-[55mm] break-inside-avoid text-center">
-          <p className="whitespace-pre-line">{say(b.text)}</p>
-          {report.signed_by && report.signed_at && <p className="mt-1 text-[0.8em]">{w.signed(report.signed_by, docDate(report.signed_at, doc.language, report.timezone))}</p>}
+        <div className="doc-signature">
+          {say(line.body)}
+          <SignedBy report={report} language={doc.language} />
         </div>
       );
     case "page_break":
-      return <div className="break-after-page border-t border-dashed border-line print:border-0" />;
+      return <div className="doc-break" />;
+    default:
+      return (
+        <figure>
+          <Media block={b} doc={doc} report={report} />
+          {b.text.trim() && <figcaption>{say(line.body)}</figcaption>}
+        </figure>
+      );
   }
 }
 
-function Inline({ text, values }: { text: string; values: Record<string, string> }) {
-  return text.split("**").map((part, i) => {
-    const body = pieces(part, values).map((p, k) =>
-      p.missing ? <mark key={k} className="rounded-sm bg-warn-soft px-0.5 text-warn">{p.text}</mark> : <Fragment key={k}>{p.text}</Fragment>);
-    return i % 2 ? <strong key={i}>{body}</strong> : <Fragment key={i}>{body}</Fragment>;
+function Words({ body, values }: { body: Inline[]; values: Record<string, string> }) {
+  return body.map((x, i) => {
+    let el: ReactNode;
+    if ("br" in x) return <br key={i} />;
+    if ("text" in x) el = x.text;
+    else el = Object.hasOwn(values, x.code) ? values[x.code] : <mark className="doc-value" data-missing="">{`{${x.code}}`}</mark>;
+    if (x.u) el = <u>{el}</u>;
+    if (x.i) el = <em>{el}</em>;
+    if (x.b) el = <strong>{el}</strong>;
+    return <span key={i}>{el}</span>;
   });
-}
-
-/** Paragraphs parted by blank lines; lines that start with "- " or "1. " make lists. */
-export function Prose({ text, values }: { text: string; values: Record<string, string> }) {
-  const parts = text.trim().split(/\n\s*\n/).flatMap(groups);
-  return (
-    <div className="flex flex-col gap-2">
-      {parts.map((g, i) => {
-        if (g.kind === "p") return <p key={i} className="whitespace-pre-line">{<Inline text={g.lines.join("\n")} values={values} />}</p>;
-        const items = g.lines.map((l, k) => <li key={k}><Inline text={l} values={values} /></li>);
-        return g.kind === "ul" ? <ul key={i} className="list-disc ps-6">{items}</ul> : <ol key={i} start={g.start} className="list-decimal ps-6">{items}</ol>;
-      })}
-    </div>
-  );
-}
-
-type Group = { kind: "p" | "ul" | "ol"; lines: string[]; start?: number };
-
-function groups(part: string): Group[] {
-  const out: Group[] = [];
-  for (const line of part.split("\n")) {
-    const ul = /^\s*-\s+(.*)$/.exec(line);
-    const ol = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
-    const kind = ul ? "ul" : ol ? "ol" : "p";
-    const body = ul?.[1] ?? ol?.[2] ?? line;
-    const last = out.at(-1);
-    if (last?.kind === kind) last.lines.push(body);
-    else out.push({ kind, lines: [body], ...(ol ? { start: Number(ol[1]) } : {}) });
-  }
-  return out;
-}
-
-function Img({ id, alt, className }: { id: string; alt: string; className: string }) {
-  const q = usePicture(id);
-  return q.data ? <img src={q.data} alt={alt} className={className} /> : <span role="img" aria-label={alt} className="inline-block h-16 w-16 bg-surface-2" />;
 }

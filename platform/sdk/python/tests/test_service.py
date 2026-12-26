@@ -16,7 +16,8 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from kaldera.service.authz import PLATFORM, Authorizer, Denied, Fetch
+from kaldera.service import audit
+from kaldera.service.authz import PLATFORM, Authorizer, Caller, Denied, Fetch
 from kaldera.service.http import ApiError, Readiness, Reply, Request, Routes, encode, serve
 from kaldera.service.migrate import MigrationError, Migrations
 from kaldera.service.postgres import PgPool
@@ -247,3 +248,89 @@ def test_production_refuses_development_credentials(monkeypatch: pytest.MonkeyPa
         refuse_dev_credentials("demo")
     monkeypatch.setenv("DEMO_DATABASE_URL", "postgres://demo:s3cret@db/demo")
     refuse_dev_credentials("demo")
+
+
+class Trail(audit.Sender):
+    def __init__(self) -> None:
+        super().__init__("http://iam", "")
+
+
+@pytest.fixture
+def trail(monkeypatch: pytest.MonkeyPatch) -> Trail:
+    t = Trail()
+    monkeypatch.setattr(audit, "_from_env", lambda: t)
+    return t
+
+
+def test_a_change_is_recorded_by_itself(connect: Start, trail: Trail) -> None:
+    class Thermal(Demo):
+        service = "thermal"
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.route("POST", "/v1/hotspots/import", "demo.read", self.load)
+
+        def load(self, req: Request) -> dict[str, bool]:
+            req.unchanged = req.q("dry_run") == "true"
+            return {}
+
+    call, _ = connect(Thermal())
+    call("GET", "/v1/things/x")
+    call("PUT", "/v1/things/x", "{}")
+    call("POST", "/v1/things", '{"bad":true}')
+    call("POST", "/v1/hotspots/import?dry_run=true")
+    assert not trail.queue
+    call("POST", "/v1/hotspots/import")
+    call("POST", "/v1/things", "{}")
+    first, second = trail.queue
+    assert (first["service"], first["actor"], first["action"], first["target"]) == (
+        "thermal",
+        "user:ana@x.test",
+        "hotspot.import",
+        "/v1/hotspots/import",
+    )
+    assert len(first["id"]) == 32
+    assert (second["action"], second["detail"]) == ("other.change", "POST /v1/things")
+
+
+def test_the_caller_a_handler_authorizes_is_the_one_recorded(connect: Start, trail: Trail) -> None:
+    api = PerResource()
+    api.route("DELETE", "/v1/{id}", "demo.write", lambda r: r.auth("demo.write", "//demo/mine") and None)
+    call, _ = connect(api)
+    call("DELETE", "/v1/mine")
+    assert [e["actor"] for e in trail.queue] == ["user:ana@x.test"]
+
+
+def test_what_the_contract_leaves_out_is_not_recorded(trail: Trail) -> None:
+    preview = audit.rule("forecast", "POST", "/v1/ffm/preview")
+    assert preview.skip == "none"
+    person, service = Caller("user", "ana@x.test"), Caller("service", "detector")
+    audit.record("forecast", person, "POST", "/v1/ffm/preview", 200, preview)
+    audit.record("x", service, "POST", "/v1/x", 200, audit.Rule("x", "people"))
+    audit.record("x", Caller("device", "ST01"), "POST", "/v1/x", 200, audit.Rule("x"))
+    assert not trail.queue
+    audit.record("x", person, "POST", "/v1/x", 200, audit.Rule("x", "people"))
+    audit.record("x", service, "POST", "/v1/x", 200, audit.Rule("x"))
+    assert [e["actor"] for e in trail.queue] == ["user:ana@x.test", "service:detector"]
+
+
+def test_entries_wait_until_iam_takes_them(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    (tmp_path / "token").write_text("tok\n")
+    sent: list[int] = []
+    answers: list[Exception | None] = [OSError("away"), None, audit.Refused("bad"), None]
+
+    def post(url: str, token: str, body: bytes) -> None:
+        assert (url, token) == ("http://iam/v1/audit/entries", "tok")
+        a = answers.pop(0)
+        if a:
+            raise a
+        sent.append(len(json.loads(body)["entries"]))
+
+    s = audit.Sender("http://iam/", str(tmp_path / "token"), post)
+    for i in range(2 * audit.MAX_BATCH + 1):
+        s.add({"id": str(i)})
+    assert not s.flush()
+    assert len(s.queue) == 2 * audit.MAX_BATCH + 1
+    assert s.flush()
+    assert sent == [audit.MAX_BATCH, 1]
+    assert sum("did not reach" in r.message for r in caplog.records) == audit.MAX_BATCH

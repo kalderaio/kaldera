@@ -462,6 +462,7 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
     post:
       operationId: createConversation
+      x-audit: none
       summary: Start a conversation
       x-permission: assistant.chat.use
       requestBody:
@@ -484,6 +485,7 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
     patch:
       operationId: renameConversation
+      x-audit: none
       summary: Change a conversation's title
       x-permission: assistant.chat.use
       parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -507,6 +509,7 @@ paths:
   /v1/conversations/{id}/turns:
     post:
       operationId: createTurn
+      x-audit: none
       summary: Ask; the answer streams as server-sent events
       x-permission: assistant.chat.use
       parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -537,6 +540,7 @@ paths:
   /v1/conversations/{id}/turns/{turn}/cancel:
     post:
       operationId: cancelTurn
+      x-audit: none
       summary: Stop a running turn; it is stored as cancelled
       x-permission: assistant.chat.use
       parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/Turn" }]
@@ -547,6 +551,7 @@ paths:
   /v1/conversations/{id}/turns/{turn}/feedback:
     post:
       operationId: rateTurn
+      x-audit: none
       summary: Rate an answer
       x-permission: assistant.chat.use
       parameters: [{ $ref: "#/components/parameters/Id" }, { $ref: "#/components/parameters/Turn" }]

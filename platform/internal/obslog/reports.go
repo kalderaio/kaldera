@@ -4,7 +4,10 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 )
 
 var reportStatuses = []string{"draft", "submitted", "signed"}
@@ -29,6 +32,9 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 			if r.Status != "draft" {
 				conflict("only a draft can be edited: this report is %s", r.Status)
 			}
+			if v, ok := b["revision"].(float64); ok && int(v) != r.Revision {
+				conflict("the report changed since you opened it (revision %d)", r.Revision)
+			}
 			optString(b, "narrative", &r.Narrative, nil)
 			optString(b, "recommendations", &r.Recommendations, nil)
 			if v, ok := b["document"]; ok {
@@ -47,9 +53,14 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 				invalid("narrative and recommendations are limited to 20000 characters")
 			}
 			r.UpdatedAt = c.now
+			r.Revision++
 			t.put(kReports, r.ID, r)
 		})
-		c.audit("update report", nameOf("periodic_report", r.ID))
+		if s.edits.first(r.ID+" "+c.actor, c.now) {
+			c.audit("update report", nameOf("periodic_report", r.ID))
+		} else {
+			audittrail.Unchanged(c.ctx())
+		}
 		c.read(func(t tx) { c.reply(200, reportView(t, r, true)) })
 	})
 	s.handle(mux, "DELETE /v1/reports/{id}", write, func(c *call) {
@@ -170,6 +181,7 @@ func (c *call) step(fn func(t tx, r *Report, comment string)) {
 		before := r.Status
 		fn(t, r, comment)
 		r.UpdatedAt = c.now
+		r.Revision++
 		t.put(kReports, r.ID, r)
 		c.audit("report "+before+" to "+r.Status, nameOf("periodic_report", r.ID))
 	})
@@ -297,6 +309,7 @@ func (s *Service) refreshReport(c *call) {
 			conflict("only a draft's data can be refreshed")
 		}
 		r.Data, r.UpdatedAt = data, c.now
+		r.Revision++
 		if d, f := r.Document, fresh.Document; d != nil && f != nil {
 			d.Trend, d.Lines, d.Previous, d.TypeNames = f.Trend, f.Lines, f.Previous, f.TypeNames
 			d.refill(f.Values)
@@ -350,4 +363,28 @@ func (s *Service) correctReport(c *call) {
 	})
 	c.audit("correct report", nameOf("periodic_report", r.ID), "corrects", id)
 	c.read(func(t tx) { c.reply(201, reportView(t, r, true)) })
+}
+
+// editLog keeps an editor's automatic saves from filling the audit trail: one entry per person and report in ten minutes.
+type editLog struct {
+	mu   sync.Mutex
+	last map[string]time.Time
+}
+
+func (e *editLog) first(key string, now time.Time) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	for k, at := range e.last {
+		if now.Sub(at) >= 10*time.Minute {
+			delete(e.last, k)
+		}
+	}
+	if _, ok := e.last[key]; ok {
+		return false
+	}
+	if e.last == nil {
+		e.last = map[string]time.Time{}
+	}
+	e.last[key] = now
+	return true
 }

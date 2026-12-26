@@ -24,6 +24,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
 
@@ -334,6 +335,7 @@ func (a *API) importEvents(w http.ResponseWriter, r *http.Request) {
 	}
 	p.Events, p.Counts = plan(incoming, problems, existing, local, tol, summitTravel(v))
 	if in.DryRun {
+		audittrail.Unchanged(r.Context())
 		writeJSON(w, http.StatusOK, p)
 		return
 	}

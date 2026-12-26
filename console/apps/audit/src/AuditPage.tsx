@@ -2,19 +2,21 @@ import { useEffect, useMemo, useState } from "react";
 import { useT } from "@openkaldera/app-sdk";
 import { auditMessages } from "./messages";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
-import { useAuditPage, useDebounced, usePlatformPermissions } from "@openkaldera/sdk";
-import { Badge, BarList, Container, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, Loading, PageHeader, Pager, Status, Table, Tabs, tabId, tally, Td, Th, When } from "@openkaldera/ui";
+import { AuditAction, auditActionOptions, auditName, useAuditPage, useDebounced, usePlatformPermissions } from "@openkaldera/sdk";
+import { Badge, BarList, Container, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, FormField, Loading, PageHeader, Pager, Select, Status, Table, Tabs, tabId, tally, Td, Th, When } from "@openkaldera/ui";
 import { useNetwork } from "@openkaldera/registry";
 import { siteLabel, useChangesPage, verifyChain } from "@openkaldera/registry";
 import { useQuery } from "@tanstack/react-query";
 
-type Tab = "changes" | "access";
+type Tab = "activity" | "changes";
 
 export function AuditPage() {
   const t = useT(auditMessages);
   const perms = usePlatformPermissions(["registry.changes.verify", "iam.audit.read"]);
-  const [tab, setTab] = useState<Tab>("changes");
-  const canReadAccess = perms.can("iam.audit.read");
+  const [chosen, setTab] = useState<Tab | null>(null);
+  const canReadAll = perms.can("iam.audit.read");
+  const tab = canReadAll ? (chosen ?? "activity") : "changes";
+  if (perms.pending) return <Loading label={t("loadingActivity")} />;
   return (
     <>
       <PageHeader
@@ -27,12 +29,12 @@ export function AuditPage() {
         onChange={setTab}
         panelId="audit-panel"
         tabs={[
+          ...(canReadAll ? [{ id: "activity" as const, label: t("allActivity") }] : []),
           { id: "changes", label: t("changeLog") },
-          ...(canReadAccess ? [{ id: "access" as const, label: t("signInsAndAdministration") }] : []),
         ]}
       />
       <div className="mt-[var(--d-gap-l)]" role="tabpanel" id="audit-panel" aria-labelledby={tabId("audit-panel", tab)}>
-        {tab === "access" && canReadAccess ? <AccessLog /> : <ChangeLog canVerify={perms.can("registry.changes.verify")} />}
+        {tab === "activity" ? <ActivityLog /> : <ChangeLog canVerify={perms.can("registry.changes.verify")} />}
       </div>
     </>
   );
@@ -133,12 +135,12 @@ const WINDOW_DAYS = 14;
 const windowStart = () => new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - WINDOW_DAYS * 86_400_000).toISOString();
 
 /** Activity over the last two weeks, with what kinds and who: a summary above each log. */
-function Activity({ title, times, lists }: { title: string; times: string[]; lists: { label: string; items: { key: string; count: number }[] }[] }) {
+function Activity({ title, times, lists, capped = false }: { title: string; times: string[]; capped?: boolean; lists: { label: string; items: { key: string; count: number }[] }[] }) {
   const t = useT(auditMessages);
   const days = dailyCounts(times, WINDOW_DAYS, Date.now());
   return (
     <div className="mb-[var(--d-gap-l)] grid gap-[var(--d-gap-l)] lg:grid-cols-[3fr_2fr]">
-      <Container title={title} description={t("activityHint", { days: WINDOW_DAYS })}>
+      <Container title={title} description={t(capped ? "activityCapped" : "activityHint", { days: WINDOW_DAYS })}>
         <DailyBars label={title} days={days} />
       </Container>
       <Container title={t("whatAndWho")}>
@@ -159,54 +161,83 @@ function Activity({ title, times, lists }: { title: string; times: string[]; lis
   );
 }
 
-function AccessLog() {
+function ActivityLog() {
   const t = useT(auditMessages);
+  const [service, setService] = useState("");
+  const [actor, setActor] = useState("");
+  const [action, setAction] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const audit = useAuditPage({ limit: pageSize, offset: (page - 1) * pageSize });
-  const recent = useAuditPage({ limit: 500, offset: 0, since: windowStart() });
-  if (audit.isPending) return <Loading label={t("loadingSignInsAnd")} />;
+  const audit = useAuditPage({ limit: pageSize, offset: (page - 1) * pageSize, service, actor, action });
+  const recent = useAuditPage({ limit: 500, offset: 0, service, actor, action, since: windowStart() });
+  const name = (s: string) => (`svc_${s}` in auditMessages.en ? t(`svc_${s}` as "svc_iam") : s);
+  const filter = (set: () => void) => {
+    set();
+    setPage(1);
+  };
+  if (audit.isPending) return <Loading label={t("loadingActivity")} />;
   if (audit.isError) return <ErrorState error={audit.error} onRetry={() => audit.refetch()} />;
-  if (audit.data.total === 0) return <EmptyState title={t("noAdministrativeActionsYet")} description={t("userAndTokenChanges")} />;
+  const { events, total, services, actors, actions } = audit.data;
   const recentEvents = recent.data?.events ?? [];
+  const options = (any: string, values: string[], label = (v: string) => v) => [{ value: "", label: any }, ...values.map((v) => ({ value: v, label: label(v) }))];
   return (
     <>
-    <Activity
-      title={t("accessActivity")}
-      times={recentEvents.map((e) => e.at)}
-      lists={[
-        { label: t("byAction"), items: tally(recentEvents, (e) => e.action) },
-        { label: t("byPerson"), items: tally(recentEvents, (e) => e.actor) },
-      ]}
-    />
-    <Container title={t("administration")} description={t("userRoleAndToken")} flush>
-      <Table label={t("administrationAudit")}>
-        <thead>
-          <tr>
-            <Th>{t("when")}</Th>
-            <Th>{t("actor")}</Th>
-            <Th>{t("action")}</Th>
-            <Th>{t("target")}</Th>
-            <Th>{t("detail")}</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {audit.data.events.map((e, i) => (
-            <tr key={`${e.at}-${i}`}>
-              <Td><When at={e.at} /></Td>
-              <Td>
-                {e.actor}
-                {e.via && <span className="type-caption block">{t("viaService", { service: e.via })}</span>}
-              </Td>
-              <Td><Badge tone={e.action.startsWith("token") ? "warn" : "info"}>{e.action}</Badge></Td>
-              <Td mono>{e.target}</Td>
-              <Td mono className="text-fg-muted">{e.detail || "—"}</Td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-      <Pager page={page} pageSize={pageSize} total={audit.data.total} noun={t("entries")} onPage={setPage} onPageSize={(n) => { setPageSize(n); setPage(1); }} />
-    </Container>
+      <Activity
+        title={t("changeActivity")}
+        capped={(recent.data?.total ?? 0) > recentEvents.length}
+        times={recentEvents.map((e) => e.at)}
+        lists={[
+          service ? { label: t("byAction"), items: tally(recentEvents, (e) => e.action) } : { label: t("byService"), items: tally(recentEvents, (e) => name(e.service)) },
+          { label: t("byPerson"), items: tally(recentEvents, (e) => auditName(e.actor)) },
+        ]}
+      />
+      <Container title={t("allActivityTitle")} description={t("allActivityHint")} flush>
+        <div className="flex flex-wrap items-end gap-[var(--d-gap)] border-b border-line px-[var(--d-pad)] py-[min(0.75rem,var(--d-pad))]">
+          <FormField label={t("service")}>
+            <Select value={service} onChange={(e) => filter(() => { setService(e.target.value); setActor(""); setAction(""); })} options={options(t("anyService"), services, name)} />
+          </FormField>
+          <FormField label={t("who")}>
+            <Select value={actor} onChange={(e) => filter(() => setActor(e.target.value))} options={options(t("anyActor"), actors, auditName)} />
+          </FormField>
+          <FormField label={t("action")}>
+            <Select value={action} onChange={(e) => filter(() => setAction(e.target.value))} options={auditActionOptions(actions, t("anyAction"))} />
+          </FormField>
+        </div>
+        {total === 0 ? (
+          <EmptyState title={t("noActivityMatch")} description={t("activityAppears")} />
+        ) : (
+          <>
+            <Table label={t("allActivityTitle")}>
+              <thead>
+                <tr>
+                  <Th>{t("when")}</Th>
+                  <Th>{t("who")}</Th>
+                  <Th>{t("service")}</Th>
+                  <Th>{t("action")}</Th>
+                  <Th>{t("target")}</Th>
+                  <Th>{t("detail")}</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((e, i) => (
+                  <tr key={`${e.at}-${i}`}>
+                    <Td><When at={e.at} /></Td>
+                    <Td>
+                      <span title={e.actor}>{auditName(e.actor)}</span>
+                      {e.via && <span className="type-caption block">{t("viaService", { service: auditName(e.via) })}</span>}
+                    </Td>
+                    <Td>{name(e.service)}</Td>
+                    <Td><AuditAction action={e.action} /></Td>
+                    <Td mono><span title={e.target}>{auditName(e.target)}</span></Td>
+                    <Td mono className="text-fg-muted">{e.detail || "—"}</Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+            <Pager page={page} pageSize={pageSize} total={total} noun={t("entries")} onPage={setPage} onPageSize={(n) => filter(() => setPageSize(n))} />
+          </>
+        )}
+      </Container>
     </>
   );
 }

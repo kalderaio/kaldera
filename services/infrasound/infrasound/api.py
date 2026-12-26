@@ -522,4 +522,6 @@ class Api(Routes):
         dry = req.q("dry_run") == "true"
         if changes and not dry:
             self._write(changes, req, "import", "import")
+        else:
+            req.unchanged = True
         return {"applied": bool(changes) and not dry, "scopes": scopes}

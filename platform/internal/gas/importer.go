@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 )
 
 var importKinds = []string{"flux", "multigas", "results"}
@@ -116,6 +118,9 @@ func (s *Service) importRoutes(mux *http.ServeMux) {
 		kind := *b.oneOf("kind", importKinds, true)
 		text := *b.text("csv", 3<<20, true)
 		dry := b.boolean("dry_run", false)
+		if dry {
+			audittrail.Unchanged(c.r.Context())
+		}
 		head, rows, nums, err := readCSV(text)
 		if err != nil {
 			bad("%s", err.Error())

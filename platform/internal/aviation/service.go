@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
@@ -153,6 +154,7 @@ func (c *call) run(through func(context.Context, func(tx) error) error, fn func(
 }
 
 func (c *call) audit(action, name string, attrs ...any) {
+	audittrail.Describe(c.r.Context(), name, attrs...)
 	slog.Info("aviation: "+action, append(append([]any{"audit", true, "name", name}, c.token.AuditWho()...), attrs...)...)
 }
 

@@ -431,6 +431,7 @@ paths:
   /v1/batches:
     post:
       operationId: postBatch
+      x-audit: people
       x-permission: ingest.batches.create
       summary: Upload an observation batch (ingest)
       description: |
@@ -456,6 +457,7 @@ paths:
   /v1/waveforms:upload:
     post:
       operationId: uploadWaveforms
+      x-audit: people
       x-permission: ingest.streams.append
       summary: Upload miniSEED 3 records (ingest)
       description: |
@@ -485,6 +487,7 @@ paths:
   /v1/streams:append:
     post:
       operationId: appendStream
+      x-audit: people
       x-permission: ingest.streams.append
       summary: Publish a derived integer series, such as RSAM (ingest)
       description: |
@@ -524,6 +527,7 @@ paths:
   /v1/segments:upload:
     post:
       operationId: uploadSegment
+      x-audit: people
       x-permission: ingest.streams.append
       summary: Upload one file of a segment stream (ingest)
       description: |
@@ -651,6 +655,7 @@ paths:
   /v1/stations/{id}/desired-state/agent:
     put:
       operationId: putDesiredAgent
+      x-audit: people
       summary: Set only the agent build the station should run (device)
       description: The fleet service's call. null clears it. A station never configured gets the default desired state with this agent. Bumps the version, so the agent sees the change.
       x-permission: device.desiredState.update
@@ -678,6 +683,7 @@ paths:
   /v1/stations/{id}/desired-state/programs/{name}:
     put:
       operationId: putDesiredProgram
+      x-audit: people
       summary: Set or remove one program the station should run (device)
       description: The fleet service's call. null removes the program; the station's other programs, its agent build and the rest of its desired state are kept. A station never configured gets the default desired state with this program. Bumps the version, so the agent sees the change.
       x-permission: device.desiredState.update
@@ -760,6 +766,7 @@ paths:
   /v1/stations/{id}/desired-state/clips:
     put:
       operationId: putDesiredClips
+      x-audit: people
       summary: Set the camera clips a station should upload from its recording buffers (device)
       description: Replaces the list; an empty list clears it. The rest of the desired state is kept. Bumps the version, and the next heartbeat answer tells the station, which reports each clip's state in its heartbeats. Called by the live service.
       x-permission: device.desiredState.update
@@ -787,6 +794,7 @@ paths:
   /v1/stations/{id}/heartbeat:
     post:
       operationId: postHeartbeat
+      x-audit: people
       x-permission: device.heartbeats.create
       summary: Report link state and backlog (device)
       description: The station's own agent (its device relation).
@@ -854,6 +862,7 @@ paths:
   /v1/gateways/{id}/status:
     post:
       operationId: postGatewayStatus
+      x-audit: people
       x-permission: device.gateways.reportStatus
       summary: A gateway's full status, every 10 seconds (device)
       description: Only the gateway itself, device:<id>. The body is stored as sent.

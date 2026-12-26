@@ -22,6 +22,7 @@ import (
 //	GET  /v1/me                         the caller: principal, groups, apps and expiry
 //	PATCH /v1/me                        a signed-in person: {display_name}
 //	GET  /v1/me/permissions             ?resource=…&permission=… (each repeatable): what the caller may do
+//	POST /v1/auth/logout                records that a person signed out
 //	POST /v1/tokens:exchange            a sign-in token -> a short one for a registered app
 //	POST /v1/tokens:delegate            a service's token and a person's app token -> a delegated one (delegate.go)
 //	GET  /v1/apps, GET /v1/apps/{id}    first-party and external apps and the permissions each may use; ?kind=…
@@ -38,7 +39,8 @@ import (
 //	GET/POST /v1/service-tokens, DELETE /v1/service-tokens/{id}
 //	GET  /v1/revocations                revoked token ids, for every service
 //	GET  /v1/keys                       the public keys that verify IAM's tokens (JWKS), for every service
-//	GET  /v1/audit                      ?limit ?offset ?actor ?action ?since; {events, total, actors, actions}
+//	GET  /v1/audit                      ?limit ?offset ?service ?actor ?action (or group.*) ?since; {events, total, services, actors, actions}
+//	POST /v1/audit/entries              {entries}; service:audit-writer only
 //	GET  /v1/settings/public, GET /v1/settings, PUT /v1/settings
 //	profile pictures                    see avatar_http.go
 //	second factors                      see mfa_http.go
@@ -46,6 +48,7 @@ func (s *Service) Handler() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/auth/login", s.login)
 	mux.HandleFunc("POST /v1/auth/refresh", s.refresh)
+	mux.HandleFunc("POST /v1/auth/logout", s.logout)
 	mux.HandleFunc("GET /v1/me", s.me)
 	mux.HandleFunc("PATCH /v1/me", s.person(s.patchMe))
 	mux.HandleFunc("GET /v1/me/permissions", s.myPermissions)
@@ -67,6 +70,7 @@ func (s *Service) Handler() *http.ServeMux {
 	// Not secret: the ids of revoked, unexpired tokens, for every service to refuse them.
 	mux.HandleFunc("GET /v1/revocations", s.revocations)
 	mux.HandleFunc("GET /v1/keys", s.publicKeys)
+	mux.HandleFunc("POST /v1/audit/entries", s.appendAudit)
 	mux.HandleFunc("GET /v1/audit", s.can("iam.audit.read", s.auditLog))
 	mux.HandleFunc("GET /v1/settings/public", s.publicSettings)
 	mux.HandleFunc("GET /v1/settings", s.settings)
@@ -89,8 +93,8 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := s.now()
-	emailKey := "email:" + strings.ToLower(strings.TrimSpace(req.Email))
-	ipKey := "ip:" + clientIP(r)
+	email, ip := strings.ToLower(strings.TrimSpace(req.Email)), clientIP(r)
+	emailKey, ipKey := "email:"+email, "ip:"+ip
 	for _, k := range []struct {
 		key   string
 		limit int
@@ -102,16 +106,26 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	res, err := s.SignIn(r.Context(), req.Email, req.Password)
+	res, err := s.SignIn(r.Context(), req.Email, req.Password, signInFrom{ip: ip, failed: s.limits.count(emailKey, now)})
 	if errors.Is(err, ErrBadPassword) {
-		s.limits.fail(emailKey, now)
+		n := s.limits.fail(emailKey, now)
 		s.limits.fail(ipKey, now)
+		reason := "password"
+		if errors.Is(err, errDisabled) {
+			reason = "disabled"
+		}
+		if err := s.signInFailed(r.Context(), email, ip, reason, n, maxFailuresPerKey, now); err != nil {
+			slog.Error("iam: a failed sign-in is not in the audit trail", "err", err)
+		}
 		// The same answer for a wrong password, a missing user and a disabled user.
 		writeError(w, http.StatusUnauthorized, "invalid email or password")
 		return
 	}
 	if errors.Is(err, ErrExpired) {
 		s.limits.reset(emailKey)
+		if err := s.signInFailed(r.Context(), email, ip, "expired", 0, maxFailuresPerKey, now); err != nil {
+			slog.Error("iam: a failed sign-in is not in the audit trail", "err", err)
+		}
 		writeError(w, http.StatusForbidden, "this account has expired; ask an administrator to extend it")
 		return
 	}
@@ -120,6 +134,7 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.limits.reset(emailKey)
+	s.limits.reset("audit:" + email + "|" + ip)
 	writeJSON(w, http.StatusOK, s.signInJSON(res))
 }
 
@@ -441,7 +456,7 @@ func (s *Service) serviceToken(w http.ResponseWriter, r *http.Request, actor str
 		"principal": req.Kind + ":" + req.Subject, "expires_at": exp, "never_expires": req.NeverExpires})
 }
 
-// auditLog serves one page of the audit log: ?limit (1–500, default 100), ?offset, ?actor, ?via, ?action, ?since (RFC 3339).
+// auditLog serves one page of the audit log: ?limit (1–500, default 100), ?offset, ?service, ?actor, ?via, ?action, ?since (RFC 3339).
 func (s *Service) auditLog(w http.ResponseWriter, r *http.Request, _ string) {
 	q := r.URL.Query()
 	limit, err := strconv.Atoi(q.Get("limit"))
@@ -452,7 +467,7 @@ func (s *Service) auditLog(w http.ResponseWriter, r *http.Request, _ string) {
 	if err != nil || offset < 0 {
 		offset = 0
 	}
-	aq := AuditQuery{Limit: limit, Offset: offset, Actor: q.Get("actor"), Via: q.Get("via"), Action: q.Get("action")}
+	aq := AuditQuery{Limit: limit, Offset: offset, Service: q.Get("service"), Actor: q.Get("actor"), Via: q.Get("via"), Action: q.Get("action")}
 	if v := q.Get("since"); v != "" {
 		t, err := time.Parse(time.RFC3339, v)
 		if err != nil {

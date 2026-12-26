@@ -7,6 +7,8 @@
 //	contracts/openapi/*.yaml          -> checked: x-step-up marks only changes guarded by a known permission
 //	contracts/assistant/tools.yaml    -> platform/internal/assistant/tools_gen.json and
 //	                                     console/apps/assistant/src/contract_gen.ts (see tools.go)
+//	contracts/openapi/*.yaml          -> platform/internal/audittrail/actions_gen.json and
+//	                                     platform/sdk/python/kaldera/service/actions_gen.py (see audit.go)
 //
 // Both are checked against the authorization model (platform/internal/authz/model.json, produced from model.fga
 // by scripts/tools/authz-model.sh). With -check it writes nothing and fails when a generated file is out of date.
@@ -176,8 +178,14 @@ func Generate(root string) (map[string][]byte, error) {
 		appsOut:   appJSON,
 		appsTSOut: permissionsTS(perms.Permissions),
 	}
-	for p, b := range assistant {
-		out[p] = b
+	audit, err := auditFiles(root, ops)
+	if err != nil {
+		return nil, err
+	}
+	for _, files := range []map[string][]byte{assistant, audit} {
+		for p, b := range files {
+			out[p] = b
+		}
 	}
 	return out, nil
 }

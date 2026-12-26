@@ -98,6 +98,7 @@ paths:
   /v1/measure:
     post:
       operationId: measure
+      x-audit: none
       summary: Waveform measures and band energies of a window on a volcano's channels, and the classifier's suggestion for them; writes nothing
       x-permission: classifier.measures.read
       x-read-only: true

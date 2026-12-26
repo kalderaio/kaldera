@@ -377,6 +377,7 @@ paths:
   /v1/feeds/{id}/sessions:
     post:
       operationId: reportSession
+      x-audit: none
       summary: Report one player session
       x-permission: live.feeds.watch
       parameters:
@@ -694,6 +695,7 @@ paths:
       - { name: id, in: path, required: true, schema: { type: integer } }
     post:
       operationId: cancelDeletion
+      x-audit-action: clip_deletion.cancel
       summary: Hold a scheduled deletion; the file is not deleted by later passes either
       x-permission: live.recordings.manage
       responses:
@@ -709,6 +711,7 @@ paths:
   /v1/relay/auth:
     post:
       operationId: relayAuth
+      x-audit: none
       x-permission: live.feeds.watch
       summary: The relay's authentication hook (MediaMTX authMethod http)
       description: |

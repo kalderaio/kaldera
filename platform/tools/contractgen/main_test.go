@@ -124,3 +124,33 @@ func TestStepUpIsOnlyTrue(t *testing.T) {
 		}
 	}
 }
+
+func TestAuditRules(t *testing.T) {
+	for id, want := range map[string]string{"archiveCatalogue": "catalogue.archive", "startQCNoiseBackfill": "qc_noise_backfill.start", "putSettings": "settings.update",
+		"updateFamilies": "family.update", "postGatewayStatus": "gateway_status.post", "addPicks": "pick.add", "recluster": ""} {
+		if got := auditAction(id); got != want {
+			t.Errorf("%s is %q", id, got)
+		}
+	}
+	rules, err := auditRules([]Operation{
+		{Service: "gas", Method: "POST", Path: "/v1/scans/{id}/x", ID: "postScan", Audit: "people"},
+		{Service: "gas", Method: "GET", Path: "/v1/scans", ID: "listScans"},
+		{Service: "iam", Method: "POST", Path: "/v1/users", ID: "createUser"},
+		{Service: "gas", Method: "POST", Path: "/v1/import", ID: "importCsv", AuditAction: "gas_data.import"},
+	})
+	if err != nil || len(rules) != 2 || rules["gas POST /v1/scans/{}/x"] != (auditRule{Action: "scan.post", Skip: "people"}) || rules["gas POST /v1/import"].Action != "gas_data.import" {
+		t.Errorf("%v %v", rules, err)
+	}
+	for name, o := range map[string]Operation{
+		"a read":      {Method: "GET", ID: "x", Audit: "none"},
+		"a bad value": {Method: "POST", ID: "x", Audit: "never"},
+		"no name":     {Method: "POST"},
+		"one word":    {Method: "POST", ID: "recluster"},
+		"free text":   {Method: "POST", ID: "postScan", AuditAction: "post a scan"},
+		"a step-up":   {Method: "POST", ID: "x", Audit: "none", StepUp: true},
+	} {
+		if _, err := auditRules([]Operation{o}); err == nil {
+			t.Errorf("%s accepted", name)
+		}
+	}
+}

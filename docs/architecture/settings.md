@@ -38,7 +38,8 @@ Code holds defaults only. A field a document leaves out takes the default when t
 - **Seeding.** On first start, when the table holds no scope at all, the service writes an export file as the
   first versions (for example `EVENTS_SEED`, `QC_SEED`, `HEALTH_SEED`, `THERMAL_SEED`; the defaults are in
   `deploy/local/config/`). After that the database wins and the file is ignored.
-- **Audit.** Each change writes one structured log line marked `audit=true`, with the actor, scope and version.
+- **Audit.** Each change writes one structured log line marked `audit=true`, with the actor, scope and version, and goes to the
+  platform's audit trail ([auth.md](auth.md#audit-trail)).
 - **Development.** Without a database URL, QC and health keep the versions in a JSON file under `.state/`.
 
 ### HTTP shape

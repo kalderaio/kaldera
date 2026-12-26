@@ -1,4 +1,4 @@
-<!-- Translated from ../../operations/secrets.md version 28abf23ea9a3 -->
+<!-- Translated from ../../operations/secrets.md version d76dcd022933 -->
 
 # Rahasia, kunci, dan otorisasi di dalam kluster
 
@@ -137,3 +137,11 @@ layanan IAM untuk `service:apps-reader` (tidak memerlukan pemberian akses). Sete
 sekali dari Identitas & akses di konsol (Token layanan, jenis layanan, subjek `apps-reader`) dan simpan di
 `platform/iam-apps-reader-token` (properti `token`); External Secrets me-mount-nya dari `iam-apps-reader-token`.
 Selama token itu belum ada, token aplikasi eksternal ditolak; aplikasi bawaan tidak terpengaruh.
+
+Setiap layanan menambahkan perubahannya ke jejak audit dengan satu token layanan IAM untuk `service:audit-writer` (tidak
+memerlukan pemberian akses). Terbitkan dengan cara yang sama (subjek `audit-writer`) dan simpan di
+`platform/iam-audit-writer-token` (properti `token`); External Secrets me-mount-nya dari `iam-audit-writer-token`.
+Selama token itu belum ada, dan ketika masa berlakunya habis, layanan menyimpan entrinya di memori dan memberi
+peringatan di lognya. Ganti token sebelum masa berlakunya habis; layanan membaca ulang berkasnya untuk setiap kiriman,
+sehingga tidak ada yang perlu dimulai ulang. Pemegang token dapat menambahkan entri atas nama layanan mana pun, tetapi
+tidak dapat membaca, mengubah, atau menghapusnya.

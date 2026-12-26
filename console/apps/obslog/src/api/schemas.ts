@@ -197,6 +197,8 @@ export const blockSchema = z.object({
   picture: z.string().optional(),
   confirmed: z.boolean().optional(),
   skipped: z.boolean().optional(),
+  width: z.number().optional(),
+  added: z.boolean().optional(),
 });
 export type Block = z.infer<typeof blockSchema>;
 
@@ -239,6 +241,7 @@ export const reportSchema = z.object({
   timezone: z.string().catch("UTC"),
   version: z.number().catch(1),
   corrects: strOrNull,
+  revision: z.number().catch(0),
   correction_note: str,
   corrected_by: strOrNull,
   status: z.enum(REPORT_STATUSES),

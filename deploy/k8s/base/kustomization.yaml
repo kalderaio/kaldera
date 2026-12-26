@@ -102,6 +102,21 @@ patches:
       - op: add
         path: /spec/template/spec/volumes/-
         value: { name: iam-apps-token, secret: { secretName: iam-apps-reader-token, defaultMode: 288 } }
+  # Every service that takes changes hands them to IAM's audit trail with the service:audit-writer token.
+  - target: { kind: "(Deployment|StatefulSet)", name: "^(access|alarms|asl|assistant|aviation|broadcast|dataapi|deformation|device|events|fdsnws|fleet|forecast|gas|health|infrasound|ingest|lahar|live|logs|momenttensor|obslog|planner|projector|qc|registry|seedlink|similarity|thermal|twin|wavearchive)$" }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: AUDIT_URL, value: "http://iam" }
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: AUDIT_TOKEN_FILE, value: /var/run/secrets/iam-audit/token }
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value: { name: iam-audit-token, mountPath: /var/run/secrets/iam-audit, readOnly: true }
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value: { name: iam-audit-token, secret: { secretName: iam-audit-writer-token, optional: true, defaultMode: 292 } }
   # Sync waves within the platform, after the PreSync migrations: OpenFGA (-2), then the authorization model and IAM
   # (-1), then the data path and the registry it reads its inventory from (0), then every application (1).
   - target: { kind: Deployment, labelSelector: "app.kubernetes.io/name in (iam)" }

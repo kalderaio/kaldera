@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/settings.md version 42bee51cda1f -->
+<!-- Translated from ../../architecture/settings.md version 23cdea52d782 -->
 
 # Pengaturan di basis data
 
@@ -42,7 +42,8 @@ Kode hanya memuat nilai bawaan. Bidang yang tidak diisi dalam dokumen memperoleh
 - **Isi awal.** Saat pertama kali berjalan, ketika tabel belum memuat satu cakupan pun, layanan menulis sebuah berkas ekspor
   sebagai versi-versi pertama (misalnya `EVENTS_SEED`, `QC_SEED`, `HEALTH_SEED`, `THERMAL_SEED`; bawaannya ada di
   `deploy/local/config/`). Setelah itu basis data yang berlaku dan berkas tersebut diabaikan.
-- **Audit.** Setiap perubahan menulis satu baris log terstruktur bertanda `audit=true`, dengan pelaku, cakupan, dan versinya.
+- **Audit.** Setiap perubahan menulis satu baris log terstruktur bertanda `audit=true`, dengan pelaku, cakupan, dan versinya,
+  dan masuk ke jejak audit platform ([auth.md](auth.md#jejak-audit)).
 - **Pengembangan.** Tanpa URL basis data, QC dan health menyimpan versi-versinya dalam berkas JSON di bawah `.state/`.
 
 ### Bentuk HTTP

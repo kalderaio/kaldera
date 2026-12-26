@@ -126,12 +126,12 @@ Exchanged tokens are unchanged and keep the sign-in's `amr` and `auth_time`.
 **Audit `via`.** Audit records name the principal as `by`, and the acting service as `via` when a delegated token
 was used, so a change through the assistant reads `by user:ana@… via service:assistant`. Services' audit log lines
 take both from the token (`auth.Token.AuditWho`); IAM's audit trail has a `via` column, filterable with
-`GET /v1/audit?via=`.
+`GET /v1/audit?via=` ([Audit trail](#audit-trail)).
 
 **Recovery.** A person who lost every factor uses a recovery code. Failing that, an administrator resets their
 second factors in Identity & access (`DELETE /v1/users/{email}/mfa`, needing the administrator's own recent factor,
 audited as `mfa.reset`); they set one up again at their next sign-in. Every enrolment, removal, regeneration, use of
-a recovery code, sign-in verification and step-up is audited (`mfa.*`). Break-glass accounts are in
+a recovery code and step-up is audited (`mfa.*`), and a sign-in as `session.created` with its method. Break-glass accounts are in
 [secrets.md](../operations/secrets.md).
 
 ## Permissions and roles
@@ -185,6 +185,39 @@ administrator, operator, viewer, analyst, volcano analyst, seismologist, staff, 
 overview, cameras and help apps and listed stations; external researcher gets the picker, notebooks and help, listed
 stations and the official catalogue; intern gets the picker, network and help and reads every station. An external
 researcher or intern picks in a catalogue of their own ([seismic](../seismology/seismic.md)).
+
+## Audit trail
+
+IAM keeps one audit trail for the whole platform, shown in the console's Audit app (`iam.audit.read`). Its table takes
+new rows only: the database refuses to change or delete one. IAM writes its own changes in the transaction that makes
+them; every other service hands its changes to `POST /v1/audit/entries` with the token of `service:audit-writer`, the
+only principal that route takes.
+
+- **What is recorded.** Every successful `POST`, `PUT`, `PATCH` and `DELETE` with a verified caller: when, the service,
+  the person or service, `via`, the action, the target and, where the service describes it, details such as the
+  version. The server code records it, so a new route is covered without more work.
+- **Action names.** Every action is `resource.verb`, such as `catalogue.archive` or `alarm.acknowledge`; IAM refuses
+  anything else, and notes about a change go in its details. The name comes from the operationId (`archiveCatalogue` is
+  `catalogue.archive`), or from `x-audit-action` in the contract where that reads badly. The console shows each with its
+  meaning, and filters by one action or a whole resource (`GET /v1/audit?action=session.*`). A new resource or verb
+  needs its words in `console/packages/sdk/src/auditMessages.ts`; a test names the missing ones.
+- **Sign-ins.** `session.created` gives the method and the client address, and how many attempts failed before it.
+  `session.failed` has the actor `anonymous` and gives the reason: `password`, `second_factor`, `disabled` or `expired`.
+  Within 15 minutes only the first failure for an account from each client address is recorded, then `session.blocked`
+  when the account reaches the limit. An address without an account is recorded as `unknown account`, never as typed.
+  `session.ended` is recorded when a person signs out; a session that runs out leaves no entry.
+- **What is not.** Reads, refused requests other than sign-ins, dry runs, devices sending data, callbacks from message providers, and work
+  a service does by itself, such as a scheduled job. In the contracts, `x-audit: none` marks calls that change nothing
+  worth keeping (previews, read marks, assistant chat), and `x-audit: people` marks calls services make as routine
+  (picks, readings, alarm signals): a person's call is recorded, a service's is not. An operation with `x-step-up` can
+  never be marked `none`.
+- **When IAM is away.** A service keeps up to 20,000 entries in memory and tries again until IAM takes them; each entry
+  has an id, so none is kept twice. Entries still unsent when the service stops are written in full to its log, marked
+  `audit=true`. A service that is killed loses its unsent entries, but the log line it wrote for each change remains.
+
+`AUDIT_URL` (IAM's address) and `AUDIT_TOKEN_FILE` turn this on. Without them changes are only logged, and a Go service
+in production warns about it when it starts. Issuing the token is described in
+[secrets.md](../operations/secrets.md).
 
 ## Classification and data policy
 

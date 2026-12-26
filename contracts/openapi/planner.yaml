@@ -530,6 +530,7 @@ paths:
   /v1/tasks/bulk:
     post:
       operationId: bulkUpdateTasks
+      x-audit-action: task.bulk_update
       x-permission: planner.tasks.update
       summary: Change status, priority, assignees, due or kind of several tasks at once (all or nothing)
       requestBody:
@@ -585,6 +586,7 @@ paths:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
       operationId: commentOnTask
+      x-audit-action: task.comment
       x-permission: planner.tasks.update
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [body], properties: { body: { type: string, minLength: 1, maxLength: 4000 } } } } } }
       responses:
@@ -595,6 +597,7 @@ paths:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
       operationId: logTime
+      x-audit-action: task.log_time
       x-permission: planner.tasks.update
       requestBody:
         required: true
@@ -824,6 +827,7 @@ paths:
   /v1/notifications/read:
     post:
       operationId: markNotificationsRead
+      x-audit: none
       x-permission: planner.me.manage
       summary: Mark the given notifications read, or all of them without ids
       requestBody: { content: { application/json: { schema: { type: object, properties: { ids: { type: array, items: { type: string } } } } } } }

@@ -43,7 +43,7 @@ Beside the client, for applications in `services/`:
 | Module | What it does |
 |---|---|
 | `kaldera.runtime` | Health server (with `KALDERA_HEALTH_URL`, a heartbeat to the health service every 30 s), SeedLink input, archive replay, following the event catalogue. |
-| `kaldera.service` | For a service with an HTTP API: routes and server (`http`), permissions asked of IAM (`authz`), Postgres migrations (`migrate`) and connections (`postgres`), environment and logs (`process`). |
+| `kaldera.service` | For a service with an HTTP API: routes and server (`http`), permissions asked of IAM (`authz`), changes recorded in the audit trail (`audit`), Postgres migrations (`migrate`) and connections (`postgres`), environment and logs (`process`). |
 | `kaldera.settings` | `VolcanoSettings`: follows each volcano's settings, so a change in the console applies without a restart. |
 | `kaldera.lease` | Leader election among replicas with a Kubernetes Lease (`LEADER_LEASE`; unset, the process always leads). |
 | `kaldera.version` | The release, commit and build inputs a service reports. |

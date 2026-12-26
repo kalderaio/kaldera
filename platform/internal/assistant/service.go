@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
@@ -156,6 +157,7 @@ func (c *call) recover() {
 }
 
 func (c *call) audit(action, name string, attrs ...any) {
+	audittrail.Describe(c.r.Context(), name, attrs...)
 	slog.Info("assistant: "+action, append(append([]any{"audit", true, "name", name}, c.token.AuditWho()...), attrs...)...)
 }
 

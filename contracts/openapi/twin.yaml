@@ -820,6 +820,7 @@ paths:
   /v1/impact:
     post:
       operationId: simulateTwinImpact
+      x-audit: none
       x-permission: twin.impact.simulate
       summary: What a failure would take down
       description: Nothing is stored. The baseline is the network with whatever is already down at that time, so coverage before and after compare the same moment.
@@ -1061,6 +1062,7 @@ paths:
       - $ref: "#/components/parameters/VolcanoId"
     post:
       operationId: runTwinForwardModel
+      x-audit: none
       x-permission: twin.volcanoes.read
       summary: The velocity a source would give at each station, against the observed, without saving it
       requestBody:

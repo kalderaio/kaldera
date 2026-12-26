@@ -22,25 +22,6 @@
    }
   ]
  },
- "/api/iam/v1/audit": {
-  "events": [
-   {
-    "at": "2026-11-28T01:42:52.885102+07:00",
-    "actor": "bootstrap",
-    "action": "user.create",
-    "target": "admin@kaldera.local",
-    "detail": "admin,geo:restricted,read:*"
-   },
-   {
-    "at": "2026-11-28T02:10:00+07:00",
-    "actor": "admin@kaldera.local",
-    "via": "service:assistant",
-    "action": "token.create",
-    "target": "admin@kaldera.local",
-    "detail": ""
-   }
-  ]
- },
  "/api/registry/v1/network": {
   "organization": {
    "id": "org-national-agency",

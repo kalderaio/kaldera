@@ -442,6 +442,7 @@ paths:
   /v1/recluster:
     post:
       operationId: recluster
+      x-audit-action: family.recluster
       x-permission: similarity.families.update
       summary: Rebuild a volcano's families from the stored pairs at its current threshold
       requestBody:

@@ -512,6 +512,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
     post:
       operationId: postScan
+      x-audit: people
       x-permission: gas.readings.write
       summary: A scan from a scanning DOAS
       requestBody:
@@ -641,6 +642,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
     post:
       operationId: postReadings
+      x-audit: people
       x-permission: gas.readings.write
       summary: Readings from a MultiGAS station; a reading at the same time replaces it
       requestBody:
@@ -780,6 +782,7 @@ paths:
   /v1/samples/{id}/custody:
     post:
       operationId: recordCustody
+      x-audit-action: sample.record_custody
       x-permission: gas.samples.update
       parameters: [{ $ref: "#/components/parameters/Id" }]
       requestBody:
@@ -801,6 +804,7 @@ paths:
   /v1/samples/{id}/results:
     put:
       operationId: enterResults
+      x-audit-action: sample.enter_results
       x-permission: gas.samples.update
       parameters: [{ $ref: "#/components/parameters/Id" }]
       requestBody:
@@ -824,6 +828,7 @@ paths:
   /v1/import:
     post:
       operationId: importCsv
+      x-audit-action: gas_data.import
       x-permission: gas.data.import
       requestBody:
         required: true

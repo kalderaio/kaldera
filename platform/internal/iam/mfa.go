@@ -264,15 +264,14 @@ type SignInResult struct {
 }
 
 // SignIn checks the password and decides whether a second step is needed.
-func (s *Service) SignIn(ctx context.Context, email, password string) (SignInResult, error) {
+func (s *Service) SignIn(ctx context.Context, email, password string, from signInFrom) (SignInResult, error) {
 	a, err := s.checkPassword(ctx, email, password)
 	if err != nil {
 		return SignInResult{}, err
 	}
 	now := s.now()
 	if s.mfa == nil {
-		tok, exp, err := s.signUser(a, now.Add(UserTokenTTL), []string{"pwd"}, now)
-		return SignInResult{Token: tok, ExpiresAt: exp}, err
+		return s.passwordSession(ctx, a, from, now)
 	}
 	f, err := s.factors(ctx, s.db, a.id)
 	if err != nil {
@@ -293,11 +292,18 @@ func (s *Service) SignIn(ctx context.Context, email, password string) (SignInRes
 		}
 	}
 	if purpose == "" {
-		tok, exp, err := s.signUser(a, now.Add(UserTokenTTL), []string{"pwd"}, now)
-		return SignInResult{Token: tok, ExpiresAt: exp}, err
+		return s.passwordSession(ctx, a, from, now)
 	}
 	t, exp, err := s.newTicket(ctx, a.id, purpose)
 	return SignInResult{MFA: purpose, Ticket: t, TicketExpiresAt: exp, Methods: methods}, err
+}
+
+func (s *Service) passwordSession(ctx context.Context, a account, from signInFrom, now time.Time) (SignInResult, error) {
+	if err := s.sessionCreated(ctx, s.db, a, "password", from); err != nil {
+		return SignInResult{}, err
+	}
+	tok, exp, err := s.signUser(a, now.Add(UserTokenTTL), []string{"pwd"}, now)
+	return SignInResult{Token: tok, ExpiresAt: exp}, err
 }
 
 func (s *Service) newTicket(ctx context.Context, userID int64, purpose string) (string, time.Time, error) {
@@ -517,7 +523,7 @@ type SignedGrant struct {
 }
 
 // VerifySignIn finishes a two-step sign-in: the ticket and a second factor give a new session.
-func (s *Service) VerifySignIn(ctx context.Context, ticketValue string, p MFAProof) (SignedGrant, error) {
+func (s *Service) VerifySignIn(ctx context.Context, ticketValue string, p MFAProof, from signInFrom) (SignedGrant, error) {
 	if s.mfa == nil {
 		return SignedGrant{}, ErrMFAOff
 	}
@@ -529,9 +535,11 @@ func (s *Service) VerifySignIn(ctx context.Context, ticketValue string, p MFAPro
 		return SignedGrant{}, ErrTicketGone
 	}
 	now := s.now()
-	g, err := s.proveFactor(ctx, t.a, p, "mfa.verify", func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `DELETE FROM mfa_tickets WHERE id_hash = $1`, tokenHash(t.value))
-		return err
+	g, err := s.proveFactor(ctx, t.a, p, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `DELETE FROM mfa_tickets WHERE id_hash = $1`, tokenHash(t.value)); err != nil {
+			return err
+		}
+		return s.sessionCreated(ctx, tx, t.a, p.Method, from)
 	}, now.Add(UserTokenTTL))
 	if errors.Is(err, ErrMFAInvalid) {
 		s.ticketFailed(ctx, t.value)
@@ -551,10 +559,12 @@ func (s *Service) StepUp(ctx context.Context, c signedtoken.Claims, p MFAProof) 
 	if err != nil {
 		return SignedGrant{}, err
 	}
-	return s.proveFactor(ctx, a, p, "mfa.step_up", nil, time.Unix(c.ExpiresAt, 0))
+	return s.proveFactor(ctx, a, p, func(tx pgx.Tx) error {
+		return s.audit(ctx, tx, "user:"+a.email, "mfa.step_up", userName(a.email), "method="+p.Method)
+	}, time.Unix(c.ExpiresAt, 0))
 }
 
-func (s *Service) proveFactor(ctx context.Context, a account, p MFAProof, action string, also func(pgx.Tx) error, exp time.Time) (SignedGrant, error) {
+func (s *Service) proveFactor(ctx context.Context, a account, p MFAProof, record func(pgx.Tx) error, exp time.Time) (SignedGrant, error) {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return SignedGrant{}, err
@@ -564,12 +574,7 @@ func (s *Service) proveFactor(ctx context.Context, a account, p MFAProof, action
 	if err != nil {
 		return SignedGrant{}, err
 	}
-	if also != nil {
-		if err := also(tx); err != nil {
-			return SignedGrant{}, err
-		}
-	}
-	if err := s.audit(ctx, tx, "user:"+a.email, action, userName(a.email), p.Method); err != nil {
+	if err := record(tx); err != nil {
 		return SignedGrant{}, err
 	}
 	g := SignedGrant{}

@@ -227,6 +227,7 @@ paths:
   /v1/ffm/preview:
     post:
       operationId: previewFit
+      x-audit: none
       x-permission: forecast.data.read
       summary: Compute a failure forecast without storing it
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/FitInput" } } } }

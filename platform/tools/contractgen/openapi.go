@@ -21,6 +21,11 @@ type Operation struct {
 	// StepUp is x-step-up: the operation asks for a person's recent second factor, always or for some requests,
 	// so only a person may take it: a delegated token never passes.
 	StepUp bool
+	// Audit is x-audit: "none" for a call that changes nothing the audit trail keeps, "people" when only a person's
+	// call is kept because services make it as routine. Empty keeps every change.
+	Audit string
+	// AuditAction is x-audit-action: the action's name in the audit trail when the operationId does not give a good one.
+	AuditAction string
 }
 
 // Route is "METHOD /path", as permissions.yaml lists routes.
@@ -57,11 +62,13 @@ func readOperations(root string) ([]Operation, error) {
 					ID         string    `yaml:"operationId"`
 					Permission string    `yaml:"x-permission"`
 					StepUp     yaml.Node `yaml:"x-step-up"`
+					Audit      string    `yaml:"x-audit"`
+					Action     string    `yaml:"x-audit-action"`
 				}
 				if err := node.Decode(&op); err != nil {
 					return nil, fmt.Errorf("%s %s %s: %w", f, method, path, err)
 				}
-				o := Operation{Service: service, Method: strings.ToUpper(method), Path: path, ID: op.ID, Permission: op.Permission}
+				o := Operation{Service: service, Method: strings.ToUpper(method), Path: path, ID: op.ID, Permission: op.Permission, Audit: op.Audit, AuditAction: op.Action}
 				if op.StepUp.Kind != 0 {
 					if op.StepUp.Kind != yaml.ScalarNode || op.StepUp.Tag != "!!bool" || op.StepUp.Value != "true" {
 						errs = append(errs, fmt.Errorf("%s: %s: x-step-up is only ever true; leave it out otherwise", service, o.Route()))

@@ -58,9 +58,11 @@ function Panel({ anchor, onClose, children, ...dialog }: { anchor: RefObject<HTM
       window.removeEventListener("scroll", place, true);
     };
   }, [anchor]);
-  useEffect(() => {
-    focusables(ref.current)[0]?.focus();
-  }, []);
+  // Only once placed: a browser does not focus what is still hidden.
+  const placed = pos !== null;
+  useLayoutEffect(() => {
+    if (placed) focusables(ref.current)[0]?.focus();
+  }, [placed]);
   useEffect(() => {
     // The menu this may sit in would take a press in the panel for one outside itself, and close.
     const el = ref.current;

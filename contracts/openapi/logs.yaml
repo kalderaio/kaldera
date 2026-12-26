@@ -221,6 +221,7 @@ paths:
         "502": { $ref: "#/components/responses/Unavailable" }
   /v1/logs/push:
     post:
+      x-audit: none
       summary: A station's own lines (device)
       x-permission: logs.lines.push
       description: |

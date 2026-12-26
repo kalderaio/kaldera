@@ -684,6 +684,41 @@ function noiseApi(path: string): Response | null {
   });
 }
 
+const AUDIT: [service: string, actor: string, action: string, target: string, detail?: string, via?: string][] = [
+  ["iam", "admin", "session.created", "//iam.openkaldera.org/users/admin@kaldera.local", "method=totp from=10.0.4.12"],
+  ["alarms", "ana", "alarm.acknowledge", "alarms/al-204"],
+  ["iam", "budi", "session.created", "//iam.openkaldera.org/users/budi@kaldera.local", "method=password from=10.0.4.31 failed_before=1"],
+  ["iam", "", "session.failed", "//iam.openkaldera.org/users/budi@kaldera.local", "reason=password from=10.0.4.31"],
+  ["events", "ana", "event_type.update", "event-types/vt", "version=4"],
+  ["obslog", "budi", "report.sign", "reports/rpt-31"],
+  ["events", "ana", "catalogue.archive", "/v1/catalogues/swarm/archive", "", "service:assistant"],
+  ["iam", "", "session.blocked", "//iam.openkaldera.org/users/guest@kaldera.local", "failed=10 minutes=15 from=203.0.113.9"],
+  ["iam", "", "session.failed", "//iam.openkaldera.org/users/guest@kaldera.local", "reason=password from=203.0.113.9"],
+  ["gas", "admin", "instrument.update", "instruments/doas-1", "version=2"],
+  ["iam", "", "session.failed", "unknown account", "reason=password from=203.0.113.9"],
+  ["access", "ana", "station_session.open", "stations/ST03", "minutes=30"],
+  ["iam", "ana", "session.ended", "//iam.openkaldera.org/users/ana@kaldera.local", "from=10.0.4.18"],
+  ["iam", "admin", "binding.set", "//registry.openkaldera.org/volcanoes/volcano1", "analyst to user:ana@kaldera.local"],
+  ["iam", "admin", "user.create", "//iam.openkaldera.org/users/budi@kaldera.local"],
+  ["iam", "admin", "token.issue", "//iam.openkaldera.org/services/detector", "until 2027-06-01T00:00:00Z"],
+];
+
+/** Two weeks of the audit trail, filtered as IAM does. */
+function auditLog(url: string) {
+  const q = new URLSearchParams(url.split("?")[1] ?? "");
+  const now = Date.now();
+  const all = Array.from({ length: 48 }, (_, i) => {
+    const [service, who, action, target, detail = "", via] = AUDIT[i % AUDIT.length]!;
+    return { at: new Date(now - (i * 6.5 + 0.2) * 3600_000).toISOString(), service, actor: who ? `//iam.openkaldera.org/users/${who}@kaldera.local` : "anonymous", via, action, target, detail };
+  });
+  const [service, actor, action] = [q.get("service"), q.get("actor"), q.get("action")];
+  const inService = all.filter((e) => !service || e.service === service);
+  const events = inService.filter((e) => (!actor || e.actor === actor) && (!action || e.action === action || (action.endsWith(".*") && e.action.startsWith(action.slice(0, -1)))));
+  const names = (list: string[]) => [...new Set(list)].sort();
+  const offset = Number(q.get("offset") ?? 0);
+  return { events: events.slice(offset, offset + Number(q.get("limit") ?? 100)), total: events.length, services: names(all.map((e) => e.service)), actors: names(inService.map((e) => e.actor)), actions: names(inService.map((e) => e.action)) };
+}
+
 function respond(url: string): Response {
   const path = url.split("?")[0]!;
   const noise = noiseApi(path);
@@ -878,6 +913,7 @@ function respond(url: string): Response {
     const actors = ["admin@kaldera.local", "ana@kaldera.local", "budi@kaldera.local"];
     return json({ events: Array.from({ length: 24 }, (_, i) => ({ id: `ev-${i}`, at: new Date(now - (i * 13 + 2) * 3600_000).toISOString(), actor: actors[i % 3], object_type: "asset", object_id: "ast-srv-01", object_name: "//registry.openkaldera.org/assets/ast-srv-01", kind: kinds[i % 4], summary: `Change ${i}`, detail: "", attachment_ids: [], prev_hash: "0".repeat(64), hash: String(i).padStart(64, "a") })) });
   }
+  if (path === "/api/iam/v1/audit") return json(auditLog(url));
   if (path === "/api/qc/v1/qc/soh") return new Response(sohHistory(), { status: 200, headers: { "Content-Type": "application/x-ndjson" } });
   if (path === "/api/qc/v1/qc/minutes") return new Response(qcMinutes(), { status: 200, headers: { "Content-Type": "application/x-ndjson" } });
   if (path === "/api/device/v1/gateways") return json(faultyGateways());

@@ -1,0 +1,1155 @@
+{
+  "access POST /v1/access/grants/{}/revoke": {
+    "action": "grant.revoke"
+  },
+  "access POST /v1/access/ssh-certificates": {
+    "action": "ssh_certificate.grant"
+  },
+  "access POST /v1/access/station-sessions": {
+    "action": "station_session.open"
+  },
+  "access POST /v1/access/station-sessions/{}/end": {
+    "action": "station_session.end"
+  },
+  "access POST /v1/access/station-sessions/{}/join": {
+    "action": "station_session.join"
+  },
+  "alarms DELETE /v1/overrides/{}": {
+    "action": "override.delete"
+  },
+  "alarms DELETE /v1/rules/{}": {
+    "action": "rule.delete"
+  },
+  "alarms DELETE /v1/teams/{}": {
+    "action": "team.delete"
+  },
+  "alarms POST /v1/alarms": {
+    "action": "alarm.raise",
+    "skip": "people"
+  },
+  "alarms POST /v1/alarms/{}/acknowledge": {
+    "action": "alarm.acknowledge"
+  },
+  "alarms POST /v1/alarms/{}/notes": {
+    "action": "alarm_note.add"
+  },
+  "alarms POST /v1/alarms/{}/resolve": {
+    "action": "alarm.resolve"
+  },
+  "alarms POST /v1/alarms/{}/shelve": {
+    "action": "alarm.shelve"
+  },
+  "alarms POST /v1/alarms/{}/unshelve": {
+    "action": "alarm.unshelve"
+  },
+  "alarms POST /v1/criteria-backtest": {
+    "skip": "none"
+  },
+  "alarms POST /v1/criteria/import": {
+    "action": "criteria.import"
+  },
+  "alarms POST /v1/criteria/{}/rollback": {
+    "action": "criteria.rollback"
+  },
+  "alarms POST /v1/inbox/messages": {
+    "action": "inbox_message.add",
+    "skip": "people"
+  },
+  "alarms POST /v1/inbox/read": {
+    "skip": "none"
+  },
+  "alarms POST /v1/overrides": {
+    "action": "override.create"
+  },
+  "alarms POST /v1/rules": {
+    "action": "rule.create"
+  },
+  "alarms POST /v1/signals": {
+    "action": "signal.post",
+    "skip": "people"
+  },
+  "alarms POST /v1/swaps": {
+    "action": "shift.swap"
+  },
+  "alarms POST /v1/teams": {
+    "action": "team.create"
+  },
+  "alarms PUT /v1/criteria/{}": {
+    "action": "criteria.update"
+  },
+  "alarms PUT /v1/handovers/{}/{}": {
+    "action": "handover.write"
+  },
+  "alarms PUT /v1/rules/{}": {
+    "action": "rule.update"
+  },
+  "alarms PUT /v1/teams/{}": {
+    "action": "team.update"
+  },
+  "asl POST /v1/calibrations": {
+    "action": "calibration.create"
+  },
+  "asl POST /v1/calibrations/{}/review": {
+    "action": "calibration.review"
+  },
+  "assistant DELETE /v1/conversations/{}": {
+    "action": "conversation.delete"
+  },
+  "assistant PATCH /v1/conversations/{}": {
+    "skip": "none"
+  },
+  "assistant POST /v1/conversations": {
+    "skip": "none"
+  },
+  "assistant POST /v1/conversations/{}/drafts/{}/save": {
+    "action": "draft.save"
+  },
+  "assistant POST /v1/conversations/{}/turns": {
+    "skip": "none"
+  },
+  "assistant POST /v1/conversations/{}/turns/{}/cancel": {
+    "skip": "none"
+  },
+  "assistant POST /v1/conversations/{}/turns/{}/feedback": {
+    "skip": "none"
+  },
+  "assistant POST /v1/settings/import": {
+    "action": "settings.import"
+  },
+  "assistant POST /v1/settings/{}/rollback": {
+    "action": "settings.rollback"
+  },
+  "assistant PUT /v1/settings/{}": {
+    "action": "settings.update"
+  },
+  "aviation DELETE /v1/notices/{}": {
+    "action": "notice.delete"
+  },
+  "aviation DELETE /v1/observations/{}": {
+    "action": "observation.delete"
+  },
+  "aviation DELETE /v1/recipients/{}": {
+    "action": "recipient.delete"
+  },
+  "aviation POST /v1/notices": {
+    "action": "notice.create"
+  },
+  "aviation POST /v1/notices/{}/approve": {
+    "action": "notice.approve"
+  },
+  "aviation POST /v1/notices/{}/correct": {
+    "action": "notice.correct"
+  },
+  "aviation POST /v1/notices/{}/deliveries/retry": {
+    "action": "delivery.retry"
+  },
+  "aviation POST /v1/notices/{}/return": {
+    "action": "notice.return"
+  },
+  "aviation POST /v1/notices/{}/send": {
+    "action": "notice.send"
+  },
+  "aviation POST /v1/notices/{}/submit": {
+    "action": "notice.submit"
+  },
+  "aviation POST /v1/observations": {
+    "action": "observation.create"
+  },
+  "aviation POST /v1/recipients": {
+    "action": "recipient.create"
+  },
+  "aviation PUT /v1/notices/{}": {
+    "action": "notice.update"
+  },
+  "aviation PUT /v1/observations/{}": {
+    "action": "observation.update"
+  },
+  "aviation PUT /v1/recipients/{}": {
+    "action": "recipient.update"
+  },
+  "aviation PUT /v1/settings": {
+    "action": "settings.update"
+  },
+  "broadcast DELETE /v1/broadcasts/{}": {
+    "action": "broadcast.delete"
+  },
+  "broadcast DELETE /v1/contacts/{}": {
+    "action": "contact.delete"
+  },
+  "broadcast DELETE /v1/groups/{}": {
+    "action": "contact_group.delete"
+  },
+  "broadcast DELETE /v1/organisations/{}": {
+    "action": "organisation.delete"
+  },
+  "broadcast DELETE /v1/suppressions/{}": {
+    "action": "suppression.remove"
+  },
+  "broadcast DELETE /v1/templates/{}": {
+    "action": "template.delete"
+  },
+  "broadcast POST /v1/audience/preview": {
+    "skip": "none"
+  },
+  "broadcast POST /v1/broadcasts": {
+    "action": "broadcast.create"
+  },
+  "broadcast POST /v1/broadcasts/{}/approve": {
+    "action": "broadcast.approve"
+  },
+  "broadcast POST /v1/broadcasts/{}/cancel": {
+    "action": "broadcast.cancel"
+  },
+  "broadcast POST /v1/broadcasts/{}/reject": {
+    "action": "broadcast.reject"
+  },
+  "broadcast POST /v1/broadcasts/{}/retry": {
+    "action": "broadcast.retry"
+  },
+  "broadcast POST /v1/broadcasts/{}/send": {
+    "action": "broadcast.send"
+  },
+  "broadcast POST /v1/broadcasts/{}/submit": {
+    "action": "broadcast.submit"
+  },
+  "broadcast POST /v1/broadcasts/{}/test": {
+    "action": "broadcast.test"
+  },
+  "broadcast POST /v1/channels/{}/test": {
+    "action": "channel.test"
+  },
+  "broadcast POST /v1/contacts": {
+    "action": "contact.create"
+  },
+  "broadcast POST /v1/contacts/batch-delete": {
+    "action": "contact.batch_delete"
+  },
+  "broadcast POST /v1/contacts/batch-update": {
+    "action": "contact.batch_update"
+  },
+  "broadcast POST /v1/contacts/duplicates/dismiss": {
+    "action": "contact.dismiss_duplicate"
+  },
+  "broadcast POST /v1/contacts/import": {
+    "action": "contact.import"
+  },
+  "broadcast POST /v1/contacts/merge": {
+    "action": "contact.merge"
+  },
+  "broadcast POST /v1/groups": {
+    "action": "contact_group.create"
+  },
+  "broadcast POST /v1/organisations": {
+    "action": "organisation.create"
+  },
+  "broadcast POST /v1/pages": {
+    "action": "page.send",
+    "skip": "people"
+  },
+  "broadcast POST /v1/suppressions": {
+    "action": "suppression.add"
+  },
+  "broadcast POST /v1/templates": {
+    "action": "template.create"
+  },
+  "broadcast POST /v1/templates/{}/approve": {
+    "action": "template.approve"
+  },
+  "broadcast POST /v1/templates/{}/reject": {
+    "action": "template.reject"
+  },
+  "broadcast POST /v1/templates/{}/submit": {
+    "action": "template.submit"
+  },
+  "broadcast POST /v1/templates/{}/whatsapp-submit": {
+    "action": "template.submit_whatsapp"
+  },
+  "broadcast POST /v1/webhooks/simulated": {
+    "skip": "none"
+  },
+  "broadcast POST /v1/webhooks/sms": {
+    "skip": "none"
+  },
+  "broadcast POST /v1/webhooks/telegram": {
+    "skip": "none"
+  },
+  "broadcast POST /v1/webhooks/whatsapp": {
+    "skip": "none"
+  },
+  "broadcast PUT /v1/broadcasts/{}": {
+    "action": "broadcast.update"
+  },
+  "broadcast PUT /v1/channels/{}": {
+    "action": "channel.update"
+  },
+  "broadcast PUT /v1/contacts/{}": {
+    "action": "contact.update"
+  },
+  "broadcast PUT /v1/contacts/{}/consent/{}": {
+    "action": "consent.set"
+  },
+  "broadcast PUT /v1/groups/{}": {
+    "action": "contact_group.update"
+  },
+  "broadcast PUT /v1/organisations/{}": {
+    "action": "organisation.update"
+  },
+  "broadcast PUT /v1/replies/{}": {
+    "action": "reply.update"
+  },
+  "broadcast PUT /v1/settings": {
+    "action": "settings.update"
+  },
+  "broadcast PUT /v1/templates/{}": {
+    "action": "template.update"
+  },
+  "classifier POST /v1/measure": {
+    "skip": "none"
+  },
+  "deformation DELETE /v1/edm/lines/{}/measurements/{}": {
+    "action": "edm_measurement.delete"
+  },
+  "deformation DELETE /v1/events/{}": {
+    "action": "event.delete"
+  },
+  "deformation DELETE /v1/models/{}": {
+    "action": "model.delete"
+  },
+  "deformation PATCH /v1/events/{}": {
+    "action": "event.update"
+  },
+  "deformation PATCH /v1/models/{}": {
+    "action": "model.update"
+  },
+  "deformation POST /v1/edm/lines/{}/measurements": {
+    "action": "edm_measurement.record"
+  },
+  "deformation POST /v1/events": {
+    "action": "event.create"
+  },
+  "deformation POST /v1/models": {
+    "action": "model.run"
+  },
+  "deformation POST /v1/models/{}/prefer": {
+    "action": "model.prefer"
+  },
+  "deformation POST /v1/settings/import": {
+    "action": "settings.import"
+  },
+  "deformation POST /v1/settings/{}/rollback": {
+    "action": "settings.rollback"
+  },
+  "deformation PUT /v1/settings/{}": {
+    "action": "settings.update"
+  },
+  "events DELETE /v1/event-types/{}": {
+    "action": "event_type.delete"
+  },
+  "events DELETE /v1/events/{}": {
+    "action": "event.delete"
+  },
+  "events POST /v1/alert-routing/settings/import": {
+    "action": "routing_settings.import"
+  },
+  "events POST /v1/alert-routing/settings/{}/rollback": {
+    "action": "routing_settings.rollback"
+  },
+  "events POST /v1/alert-routing/test": {
+    "action": "alert_channel.test"
+  },
+  "events POST /v1/alerts/{}/acknowledge": {
+    "action": "alert.acknowledge"
+  },
+  "events POST /v1/assessments": {
+    "action": "assessment.create"
+  },
+  "events POST /v1/assessments/{}/{}": {
+    "action": "assessment.move"
+  },
+  "events POST /v1/catalogues": {
+    "action": "catalogue.create"
+  },
+  "events POST /v1/catalogues/{}/archive": {
+    "action": "catalogue.archive"
+  },
+  "events POST /v1/catalogues/{}/copy": {
+    "action": "catalogue.copy_events"
+  },
+  "events POST /v1/catalogues/{}/import": {
+    "action": "event.import"
+  },
+  "events POST /v1/catalogues/{}/restore": {
+    "action": "catalogue.restore"
+  },
+  "events POST /v1/eruption-notes": {
+    "action": "eruption_note.add"
+  },
+  "events POST /v1/eruption-proposals/{}/dismiss": {
+    "action": "eruption_proposal.dismiss"
+  },
+  "events POST /v1/eruptions": {
+    "action": "eruption.declare"
+  },
+  "events POST /v1/eruptions/{}/withdraw": {
+    "action": "eruption.withdraw"
+  },
+  "events POST /v1/event-types": {
+    "action": "event_type.create"
+  },
+  "events POST /v1/events": {
+    "action": "event.create",
+    "skip": "people"
+  },
+  "events POST /v1/events/{}/moment-tensors": {
+    "action": "event_moment_tensor.add",
+    "skip": "people"
+  },
+  "events POST /v1/events/{}/propose": {
+    "action": "event.propose"
+  },
+  "events POST /v1/events/{}/restore": {
+    "action": "event.restore"
+  },
+  "events POST /v1/hazard-zones/import": {
+    "action": "hazard_zone.import"
+  },
+  "events POST /v1/hazard-zones/{}/rollback": {
+    "action": "hazard_zone.rollback"
+  },
+  "events POST /v1/picks": {
+    "action": "pick.add",
+    "skip": "people"
+  },
+  "events POST /v1/relocations": {
+    "action": "relocation_run.create"
+  },
+  "events POST /v1/relocations/{}/claim": {
+    "action": "relocation_run.claim",
+    "skip": "people"
+  },
+  "events POST /v1/relocations/{}/{}": {
+    "action": "relocation_run.decide"
+  },
+  "events POST /v1/settings/import": {
+    "action": "settings.import"
+  },
+  "events POST /v1/settings/{}/rollback": {
+    "action": "settings.rollback"
+  },
+  "events PUT /v1/alert-routing/settings/{}": {
+    "action": "routing_settings.update"
+  },
+  "events PUT /v1/assessments/{}": {
+    "action": "assessment.update"
+  },
+  "events PUT /v1/catalogues/{}": {
+    "action": "catalogue.update"
+  },
+  "events PUT /v1/catalogues/{}/members": {
+    "action": "catalogue_member.set"
+  },
+  "events PUT /v1/eruptions/{}": {
+    "action": "eruption.update"
+  },
+  "events PUT /v1/event-types/order": {
+    "action": "event_type.reorder"
+  },
+  "events PUT /v1/event-types/{}": {
+    "action": "event_type.update"
+  },
+  "events PUT /v1/events/{}": {
+    "action": "event.update"
+  },
+  "events PUT /v1/events/{}/classification": {
+    "action": "event_classification.set",
+    "skip": "people"
+  },
+  "events PUT /v1/events/{}/magnitude": {
+    "action": "event_magnitude.review",
+    "skip": "people"
+  },
+  "events PUT /v1/events/{}/measurements": {
+    "action": "event_measurement.set",
+    "skip": "people"
+  },
+  "events PUT /v1/events/{}/mechanism": {
+    "action": "event_mechanism.review",
+    "skip": "people"
+  },
+  "events PUT /v1/events/{}/origin": {
+    "action": "event_origin.set",
+    "skip": "people"
+  },
+  "events PUT /v1/events/{}/preferred-moment-tensor": {
+    "action": "event_moment_tensor.prefer"
+  },
+  "events PUT /v1/events/{}/preferred-origin": {
+    "action": "event_origin.prefer"
+  },
+  "events PUT /v1/hazard-zones/{}": {
+    "action": "hazard_zone.update"
+  },
+  "events PUT /v1/relocations/{}/progress": {
+    "action": "relocation_progress.report",
+    "skip": "people"
+  },
+  "events PUT /v1/relocations/{}/result": {
+    "action": "relocation_run.finish",
+    "skip": "people"
+  },
+  "events PUT /v1/settings/{}": {
+    "action": "settings.update"
+  },
+  "fdsnws POST /fdsnws/dataselect/1/query": {
+    "skip": "none"
+  },
+  "fdsnws POST /fdsnws/station/1/query": {
+    "skip": "none"
+  },
+  "fleet DELETE /v1/programs/{}/releases/{}/{}": {
+    "action": "program_release.delete"
+  },
+  "fleet DELETE /v1/releases/{}/{}/{}": {
+    "action": "release.delete"
+  },
+  "fleet DELETE /v1/stations/{}/programs/{}": {
+    "action": "program.unassign"
+  },
+  "fleet POST /v1/programs/{}/releases": {
+    "action": "program_release.upload"
+  },
+  "fleet POST /v1/releases": {
+    "action": "release.upload"
+  },
+  "fleet POST /v1/rollouts": {
+    "action": "rollout.start"
+  },
+  "fleet POST /v1/rollouts/{}/abort": {
+    "action": "rollout.abort"
+  },
+  "fleet POST /v1/rollouts/{}/pause": {
+    "action": "rollout.pause"
+  },
+  "fleet POST /v1/rollouts/{}/resume": {
+    "action": "rollout.resume"
+  },
+  "fleet PUT /v1/stations/{}/programs/{}": {
+    "action": "program.assign"
+  },
+  "forecast DELETE /v1/ffm/fits/{}": {
+    "action": "fit.delete"
+  },
+  "forecast POST /v1/dvv/recompute": {
+    "action": "correlation.recompute"
+  },
+  "forecast POST /v1/ffm/fits": {
+    "action": "fit.create"
+  },
+  "forecast POST /v1/ffm/preview": {
+    "skip": "none"
+  },
+  "gas DELETE /v1/campaigns/{}": {
+    "action": "campaign.delete"
+  },
+  "gas DELETE /v1/fumaroles/{}": {
+    "action": "fumarole.delete"
+  },
+  "gas DELETE /v1/instruments/{}": {
+    "action": "instrument.delete"
+  },
+  "gas DELETE /v1/samples/{}": {
+    "action": "sample.delete"
+  },
+  "gas DELETE /v1/traverses/{}": {
+    "action": "traverse.delete"
+  },
+  "gas PATCH /v1/campaigns/{}": {
+    "action": "campaign.update"
+  },
+  "gas PATCH /v1/fumaroles/{}": {
+    "action": "fumarole.update"
+  },
+  "gas PATCH /v1/instruments/{}": {
+    "action": "instrument.update"
+  },
+  "gas PATCH /v1/samples/{}": {
+    "action": "sample.update"
+  },
+  "gas POST /v1/campaigns": {
+    "action": "campaign.create"
+  },
+  "gas POST /v1/fumaroles": {
+    "action": "fumarole.create"
+  },
+  "gas POST /v1/import": {
+    "action": "gas_data.import"
+  },
+  "gas POST /v1/instruments": {
+    "action": "instrument.create"
+  },
+  "gas POST /v1/multigas": {
+    "action": "reading.post",
+    "skip": "people"
+  },
+  "gas POST /v1/samples": {
+    "action": "sample.create"
+  },
+  "gas POST /v1/samples/{}/custody": {
+    "action": "sample.record_custody"
+  },
+  "gas POST /v1/scans": {
+    "action": "scan.post",
+    "skip": "people"
+  },
+  "gas POST /v1/traverses": {
+    "action": "traverse.create"
+  },
+  "gas PUT /v1/multigas/{}/review": {
+    "action": "reading.review"
+  },
+  "gas PUT /v1/samples/{}/results": {
+    "action": "sample.enter_results"
+  },
+  "gas PUT /v1/scans/{}/review": {
+    "action": "scan.review"
+  },
+  "gas PUT /v1/thresholds/{}": {
+    "action": "thresholds.set"
+  },
+  "health POST /v1/health/heartbeats": {
+    "action": "heartbeat.report",
+    "skip": "people"
+  },
+  "health POST /v1/settings/import": {
+    "action": "settings.import"
+  },
+  "health POST /v1/settings/{}/rollback": {
+    "action": "settings.rollback"
+  },
+  "health PUT /v1/settings/{}": {
+    "action": "settings.update"
+  },
+  "infrasound DELETE /v1/cameras/{}": {
+    "action": "camera.delete"
+  },
+  "infrasound POST /v1/settings/import": {
+    "action": "settings.import"
+  },
+  "infrasound POST /v1/settings/{}/rollback": {
+    "action": "settings.rollback"
+  },
+  "infrasound PUT /v1/cameras/{}": {
+    "action": "camera.update"
+  },
+  "infrasound PUT /v1/settings/{}": {
+    "action": "settings.update"
+  },
+  "lahar DELETE /v1/detectors/{}": {
+    "action": "detector.delete"
+  },
+  "lahar DELETE /v1/gauges/{}": {
+    "action": "gauge.delete"
+  },
+  "lahar DELETE /v1/lahars/{}": {
+    "action": "lahar.delete"
+  },
+  "lahar DELETE /v1/points/{}": {
+    "action": "point.delete"
+  },
+  "lahar DELETE /v1/rivers/{}": {
+    "action": "river.delete"
+  },
+  "lahar PATCH /v1/detectors/{}": {
+    "action": "detector.update"
+  },
+  "lahar PATCH /v1/gauges/{}": {
+    "action": "gauge.update"
+  },
+  "lahar PATCH /v1/lahars/{}": {
+    "action": "lahar.update"
+  },
+  "lahar PATCH /v1/points/{}": {
+    "action": "point.update"
+  },
+  "lahar PATCH /v1/rivers/{}": {
+    "action": "river.update"
+  },
+  "lahar POST /v1/alarms/{}/acknowledge": {
+    "action": "alarm.acknowledge"
+  },
+  "lahar POST /v1/alarms/{}/warnings": {
+    "action": "warning.record"
+  },
+  "lahar POST /v1/detectors": {
+    "action": "detector.create"
+  },
+  "lahar POST /v1/flow-events/{}/confirm": {
+    "action": "flow_event.confirm"
+  },
+  "lahar POST /v1/flow-events/{}/reject": {
+    "action": "flow_event.reject"
+  },
+  "lahar POST /v1/gauges": {
+    "action": "gauge.create"
+  },
+  "lahar POST /v1/lahars": {
+    "action": "lahar.create"
+  },
+  "lahar POST /v1/points": {
+    "action": "point.create"
+  },
+  "lahar POST /v1/readings": {
+    "action": "reading.post",
+    "skip": "people"
+  },
+  "lahar POST /v1/rivers": {
+    "action": "river.create"
+  },
+  "lahar PUT /v1/rivers/{}/thresholds": {
+    "action": "thresholds.set"
+  },
+  "lahar PUT /v1/rivers/{}/warning": {
+    "action": "warning_setup.set"
+  },
+  "live DELETE /v1/feeds/{}": {
+    "action": "feed.delete"
+  },
+  "live DELETE /v1/recordings/clips/{}": {
+    "action": "clip.cancel"
+  },
+  "live DELETE /v1/recordings/retention/{}": {
+    "action": "retention_override.delete"
+  },
+  "live POST /v1/feeds/{}/sessions": {
+    "skip": "none"
+  },
+  "live POST /v1/recordings/clips": {
+    "action": "clip.request"
+  },
+  "live POST /v1/recordings/deletions/{}/cancel": {
+    "action": "clip_deletion.cancel"
+  },
+  "live POST /v1/relay/auth": {
+    "skip": "none"
+  },
+  "live PUT /v1/feeds/{}": {
+    "action": "feed.update"
+  },
+  "live PUT /v1/recordings/clips/{}/keep": {
+    "action": "clip.keep"
+  },
+  "live PUT /v1/recordings/retention/{}": {
+    "action": "retention_override.update"
+  },
+  "live PUT /v1/recordings/rules": {
+    "action": "clip_rule.update"
+  },
+  "live PUT /v1/settings": {
+    "action": "settings.update"
+  },
+  "locator POST /v1/events/{}/locate": {
+    "skip": "none"
+  },
+  "logs POST /v1/logs/push": {
+    "skip": "none"
+  },
+  "momenttensor POST /v1/runs": {
+    "action": "run.create"
+  },
+  "obslog DELETE /v1/entries/{}": {
+    "action": "entry.delete"
+  },
+  "obslog DELETE /v1/posts/{}": {
+    "action": "post.delete"
+  },
+  "obslog DELETE /v1/report-templates/{}": {
+    "action": "report_template.delete"
+  },
+  "obslog DELETE /v1/reports/{}": {
+    "action": "report.delete"
+  },
+  "obslog POST /v1/entries": {
+    "action": "entry.create"
+  },
+  "obslog POST /v1/posts": {
+    "action": "post.create"
+  },
+  "obslog POST /v1/report-pictures": {
+    "action": "report_picture.add"
+  },
+  "obslog POST /v1/report-templates/{}/preview": {
+    "skip": "none"
+  },
+  "obslog POST /v1/reports": {
+    "action": "report.create"
+  },
+  "obslog POST /v1/reports/{}/correct": {
+    "action": "report.correct"
+  },
+  "obslog POST /v1/reports/{}/deliveries/retry": {
+    "action": "publication.retry"
+  },
+  "obslog POST /v1/reports/{}/publish": {
+    "action": "report.publish"
+  },
+  "obslog POST /v1/reports/{}/refresh": {
+    "action": "report.refresh"
+  },
+  "obslog POST /v1/reports/{}/return": {
+    "action": "report.return"
+  },
+  "obslog POST /v1/reports/{}/sign": {
+    "action": "report.sign"
+  },
+  "obslog POST /v1/reports/{}/submit": {
+    "action": "report.submit"
+  },
+  "obslog POST /v1/shifts/{}/sign": {
+    "action": "shift.sign"
+  },
+  "obslog PUT /v1/entries/{}": {
+    "action": "entry.update"
+  },
+  "obslog PUT /v1/posts/{}": {
+    "action": "post.update"
+  },
+  "obslog PUT /v1/report-templates/{}": {
+    "action": "report_template.update"
+  },
+  "obslog PUT /v1/reports/{}": {
+    "action": "report.update"
+  },
+  "obslog PUT /v1/settings": {
+    "action": "settings.update"
+  },
+  "planner DELETE /v1/maintenance/{}": {
+    "action": "schedule.delete"
+  },
+  "planner DELETE /v1/people/{}/absences/{}": {
+    "action": "absence.remove"
+  },
+  "planner DELETE /v1/plans/{}": {
+    "action": "plan.delete"
+  },
+  "planner DELETE /v1/plans/{}/docs/{}": {
+    "action": "doc.delete"
+  },
+  "planner DELETE /v1/task-templates/{}": {
+    "action": "task_template.delete"
+  },
+  "planner DELETE /v1/tasks/{}": {
+    "action": "task.delete"
+  },
+  "planner DELETE /v1/views/{}": {
+    "action": "view.delete"
+  },
+  "planner PATCH /v1/maintenance/{}": {
+    "action": "schedule.update"
+  },
+  "planner PATCH /v1/people/{}": {
+    "action": "person.update"
+  },
+  "planner PATCH /v1/plans/{}": {
+    "action": "plan.update"
+  },
+  "planner PATCH /v1/plans/{}/docs/{}": {
+    "action": "doc.update"
+  },
+  "planner PATCH /v1/tasks/{}": {
+    "action": "task.update"
+  },
+  "planner POST /v1/maintenance": {
+    "action": "schedule.create"
+  },
+  "planner POST /v1/maintenance/{}/done": {
+    "action": "visit.record"
+  },
+  "planner POST /v1/maintenance/{}/task": {
+    "action": "schedule_task.create"
+  },
+  "planner POST /v1/notifications/read": {
+    "skip": "none"
+  },
+  "planner POST /v1/people/{}/absences": {
+    "action": "absence.add"
+  },
+  "planner POST /v1/plans": {
+    "action": "plan.create"
+  },
+  "planner POST /v1/plans/{}/approve": {
+    "action": "plan.approve"
+  },
+  "planner POST /v1/plans/{}/cancel": {
+    "action": "plan.cancel"
+  },
+  "planner POST /v1/plans/{}/complete": {
+    "action": "plan.complete"
+  },
+  "planner POST /v1/plans/{}/docs": {
+    "action": "doc.create"
+  },
+  "planner POST /v1/plans/{}/reject": {
+    "action": "plan.reject"
+  },
+  "planner POST /v1/plans/{}/reopen": {
+    "action": "plan.reopen"
+  },
+  "planner POST /v1/plans/{}/start": {
+    "action": "plan.start"
+  },
+  "planner POST /v1/plans/{}/submit": {
+    "action": "plan.submit"
+  },
+  "planner POST /v1/task-templates": {
+    "action": "task_template.create"
+  },
+  "planner POST /v1/tasks": {
+    "action": "task.create"
+  },
+  "planner POST /v1/tasks/bulk": {
+    "action": "task.bulk_update"
+  },
+  "planner POST /v1/tasks/{}/comments": {
+    "action": "task.comment"
+  },
+  "planner POST /v1/tasks/{}/time": {
+    "action": "task.log_time"
+  },
+  "planner POST /v1/views": {
+    "action": "view.save"
+  },
+  "platform POST /v1/batches": {
+    "action": "batch.post",
+    "skip": "people"
+  },
+  "platform POST /v1/gateways/{}/status": {
+    "action": "gateway_status.post",
+    "skip": "people"
+  },
+  "platform POST /v1/segments:upload": {
+    "action": "segment.upload",
+    "skip": "people"
+  },
+  "platform POST /v1/stations/{}/heartbeat": {
+    "action": "heartbeat.post",
+    "skip": "people"
+  },
+  "platform POST /v1/streams:append": {
+    "action": "stream.append",
+    "skip": "people"
+  },
+  "platform POST /v1/waveforms:upload": {
+    "action": "waveform.upload",
+    "skip": "people"
+  },
+  "platform PUT /v1/stations/{}/desired-state": {
+    "action": "desired_state.update"
+  },
+  "platform PUT /v1/stations/{}/desired-state/agent": {
+    "action": "desired_agent.update",
+    "skip": "people"
+  },
+  "platform PUT /v1/stations/{}/desired-state/clips": {
+    "action": "desired_clip.update",
+    "skip": "people"
+  },
+  "platform PUT /v1/stations/{}/desired-state/logs": {
+    "action": "desired_logs.update"
+  },
+  "platform PUT /v1/stations/{}/desired-state/programs/{}": {
+    "action": "desired_program.update",
+    "skip": "people"
+  },
+  "platform PUT /v1/stations/{}/desired-state/remote-access": {
+    "action": "desired_remote_access.update"
+  },
+  "qc POST /v1/qc/noise/backfill": {
+    "action": "qc_noise_backfill.start"
+  },
+  "qc POST /v1/qc/noise/backfill/{}/cancel": {
+    "action": "qc_noise_backfill.cancel"
+  },
+  "qc POST /v1/settings/import": {
+    "action": "settings.import"
+  },
+  "qc POST /v1/settings/{}/rollback": {
+    "action": "settings.rollback"
+  },
+  "qc PUT /v1/settings/{}": {
+    "action": "settings.update"
+  },
+  "registry DELETE /v1/acquisitions/{}": {
+    "action": "acquisition.delete"
+  },
+  "registry DELETE /v1/assets/{}": {
+    "action": "asset.delete"
+  },
+  "registry DELETE /v1/attachments/{}": {
+    "action": "attachment.remove"
+  },
+  "registry DELETE /v1/gateways/{}": {
+    "action": "gateway.delete"
+  },
+  "registry DELETE /v1/gateways/{}/sources/{}": {
+    "action": "gateway_source.delete"
+  },
+  "registry DELETE /v1/links/{}": {
+    "action": "link.remove"
+  },
+  "registry DELETE /v1/sites/{}": {
+    "action": "site.delete"
+  },
+  "registry PATCH /v1/acquisitions/{}": {
+    "action": "acquisition.update"
+  },
+  "registry PATCH /v1/assets/{}": {
+    "action": "asset.update"
+  },
+  "registry PATCH /v1/gateways/{}": {
+    "action": "gateway.update"
+  },
+  "registry PATCH /v1/links/{}": {
+    "action": "link.update"
+  },
+  "registry PATCH /v1/networks/{}": {
+    "action": "network.update"
+  },
+  "registry PATCH /v1/sites/{}": {
+    "action": "site.update"
+  },
+  "registry PATCH /v1/volcanoes/{}": {
+    "action": "volcano.update"
+  },
+  "registry POST /v1/acquisitions": {
+    "action": "acquisition.create"
+  },
+  "registry POST /v1/assets": {
+    "action": "asset.create"
+  },
+  "registry POST /v1/assets/{}/transitions": {
+    "action": "asset.transition"
+  },
+  "registry POST /v1/attachments": {
+    "action": "attachment.upload"
+  },
+  "registry POST /v1/datasets": {
+    "action": "dataset.create"
+  },
+  "registry POST /v1/gateways": {
+    "action": "gateway.create"
+  },
+  "registry POST /v1/instruments": {
+    "action": "instrument.create"
+  },
+  "registry POST /v1/inventory/import": {
+    "action": "inventory.import"
+  },
+  "registry POST /v1/inventory/networks/{}/rollback": {
+    "action": "inventory_network.rollback"
+  },
+  "registry POST /v1/links": {
+    "action": "link.create"
+  },
+  "registry POST /v1/manual-observations": {
+    "action": "manual_observation.create"
+  },
+  "registry POST /v1/networks": {
+    "action": "network.create"
+  },
+  "registry POST /v1/objects/{}/{}/events": {
+    "action": "object_event.add"
+  },
+  "registry POST /v1/sites": {
+    "action": "site.create"
+  },
+  "registry POST /v1/sites/{}/restore": {
+    "action": "site.restore"
+  },
+  "registry POST /v1/sites/{}/retire": {
+    "action": "site.retire"
+  },
+  "registry POST /v1/volcanoes": {
+    "action": "volcano.create"
+  },
+  "registry PUT /v1/gateways/{}/sources/{}": {
+    "action": "gateway_source.update"
+  },
+  "registry PUT /v1/inventory/networks/{}": {
+    "action": "inventory_network.update"
+  },
+  "registry PUT /v1/inventory/regions/{}": {
+    "action": "inventory_region.update"
+  },
+  "similarity DELETE /v1/templates/{}": {
+    "action": "template.delete"
+  },
+  "similarity PATCH /v1/families/{}": {
+    "action": "family.update"
+  },
+  "similarity PATCH /v1/templates/{}": {
+    "action": "template.update"
+  },
+  "similarity POST /v1/recluster": {
+    "action": "family.recluster"
+  },
+  "similarity POST /v1/runs": {
+    "action": "run.create"
+  },
+  "similarity POST /v1/runs/{}/cancel": {
+    "action": "run.cancel"
+  },
+  "similarity POST /v1/runs/{}/retract": {
+    "action": "run.retract"
+  },
+  "similarity POST /v1/templates": {
+    "action": "template.create"
+  },
+  "thermal DELETE /v1/insar/datasets/{}": {
+    "action": "insar_dataset.delete"
+  },
+  "thermal POST /v1/hotspots/import": {
+    "action": "hotspot.import"
+  },
+  "thermal POST /v1/insar/import": {
+    "action": "insar.import"
+  },
+  "thermal PUT /v1/cameras/{}/settings": {
+    "action": "camera_settings.update"
+  },
+  "thermal PUT /v1/volcanoes/{}/settings": {
+    "action": "volcano_settings.update"
+  },
+  "twin DELETE /v1/scenarios/{}": {
+    "action": "twin_scenario.delete"
+  },
+  "twin DELETE /v1/volcanoes/{}/runs/{}": {
+    "action": "twin_forward_run.delete"
+  },
+  "twin PATCH /v1/scenarios/{}": {
+    "action": "twin_scenario.update"
+  },
+  "twin PATCH /v1/volcanoes/{}/runs/{}": {
+    "action": "twin_forward_run.update"
+  },
+  "twin POST /v1/impact": {
+    "skip": "none"
+  },
+  "twin POST /v1/predictions/{}/dismiss": {
+    "action": "twin_prediction.dismiss"
+  },
+  "twin POST /v1/predictions/{}/restore": {
+    "action": "twin_prediction.restore"
+  },
+  "twin POST /v1/predictions/{}/task": {
+    "action": "twin_prediction_task.record"
+  },
+  "twin POST /v1/scenarios": {
+    "action": "twin_scenario.create"
+  },
+  "twin POST /v1/volcanoes/{}/forward": {
+    "skip": "none"
+  },
+  "twin POST /v1/volcanoes/{}/runs": {
+    "action": "twin_forward_run.create"
+  }
+}

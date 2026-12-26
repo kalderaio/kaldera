@@ -598,6 +598,7 @@ paths:
   /v1/readings:
     post:
       operationId: postReadings
+      x-audit: people
       x-permission: lahar.readings.write
       summary: Readings of gauges and detectors from a feeder
       requestBody:

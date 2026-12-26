@@ -260,6 +260,7 @@ paths:
   /v1/health/heartbeats:
     post:
       operationId: reportHeartbeat
+      x-audit: people
       x-permission: health.heartbeats.report
       summary: A worker's build, sent every 30 s by a service that health has no address to read
       description: >-

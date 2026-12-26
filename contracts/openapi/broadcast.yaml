@@ -540,6 +540,7 @@ paths:
   /v1/contacts/duplicates/dismiss:
     post:
       operationId: dismissDuplicate
+      x-audit-action: contact.dismiss_duplicate
       x-permission: broadcast.contacts.update
       summary: Mark contacts as different people
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [contacts], properties: { contacts: { type: array, minItems: 2, items: { type: string } } } } } } }
@@ -569,6 +570,7 @@ paths:
   /v1/contacts/batch-update:
     post:
       operationId: batchUpdateContacts
+      x-audit-action: contact.batch_update
       x-permission: broadcast.contacts.update
       summary: Add or remove groups on many contacts
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string } }, add_groups: { type: array, items: { type: string } }, remove_groups: { type: array, items: { type: string } } } } } } }
@@ -579,6 +581,7 @@ paths:
   /v1/contacts/batch-delete:
     post:
       operationId: batchDeleteContacts
+      x-audit-action: contact.batch_delete
       x-permission: broadcast.contacts.delete
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string } } } } } } }
       responses:
@@ -685,6 +688,7 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { groups: { type: array, items: { $ref: "#/components/schemas/Group" } } } } } } }
     post:
       operationId: createGroup
+      x-audit-action: contact_group.create
       x-permission: broadcast.contacts.update
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GroupInput" } } } }
       responses:
@@ -701,6 +705,7 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
     put:
       operationId: updateGroup
+      x-audit-action: contact_group.update
       x-permission: broadcast.contacts.update
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/GroupInput" } } } }
       responses:
@@ -710,6 +715,7 @@ paths:
         "422": { description: Invalid, or the kind changed. }
     delete:
       operationId: deleteGroup
+      x-audit-action: contact_group.delete
       x-permission: broadcast.contacts.delete
       description: Contacts lose the group; sent broadcasts are unchanged.
       responses:
@@ -857,6 +863,7 @@ paths:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     post:
       operationId: submitTemplateToWhatsApp
+      x-audit-action: template.submit_whatsapp
       x-permission: broadcast.templates.update
       summary: Submit one language's WhatsApp text to WhatsApp for approval
       description: The language becomes pending; WhatsApp's decision arrives later (approved, or rejected with a reason).
@@ -870,6 +877,7 @@ paths:
   /v1/pages:
     post:
       operationId: sendPage
+      x-audit: people
       x-step-up: true
       x-permission: broadcast.pages.send
       summary: Page named staff at once
@@ -897,6 +905,7 @@ paths:
   /v1/audience/preview:
     post:
       operationId: previewAudience
+      x-audit: none
       x-permission: broadcast.messages.create
       summary: Who a broadcast would reach, per channel, now
       description: The message may be partly written; languages with no text yet (and an email with only a subject or only a body) are left out of the count.
@@ -1053,6 +1062,7 @@ paths:
   /v1/webhooks/simulated:
     post:
       operationId: simulatedCallback
+      x-audit: none
       summary: A simulated provider's receipt or reply (tests and demos)
       description: |
         Signed with the service's simulated-callback secret: X-Signature-256: sha256=<hex HMAC-SHA256 of the body>.
@@ -1094,6 +1104,7 @@ paths:
         "403": { description: Verification failed. }
     post:
       operationId: whatsappCallback
+      x-audit: none
       summary: WhatsApp message statuses and incoming messages
       description: Verified by X-Hub-Signature-256 (HMAC-SHA256 of the body with the Meta app secret).
       security: []
@@ -1105,6 +1116,7 @@ paths:
   /v1/webhooks/sms:
     post:
       operationId: smsCallback
+      x-audit: none
       summary: The SMS gateway's status callbacks and incoming messages (Twilio-style form posts)
       description: Verified by X-Twilio-Signature (base64 HMAC-SHA1 of the public URL and the sorted form fields, with the SMS channel's api_key).
       security: []
@@ -1116,6 +1128,7 @@ paths:
   /v1/webhooks/telegram:
     post:
       operationId: telegramCallback
+      x-audit: none
       summary: Telegram updates (messages to the bot)
       description: Verified by X-Telegram-Bot-Api-Secret-Token, the secret_token given to setWebhook.
       security: []

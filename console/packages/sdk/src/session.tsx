@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { clearToken, getToken, setToken } from "./api";
+import { apiFetch, clearToken, getToken, setToken } from "./api";
+import { z } from "zod";
 
 const EXPIRED_EVENT = "kal:session-expired";
 
@@ -24,17 +25,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setTokenState(t);
   }, []);
 
-  const signOut = useCallback(() => {
+  const forget = useCallback(() => {
     clearToken();
     setTokenState(null);
     void clearBrowserData();
   }, []);
 
+  const signOut = useCallback(() => {
+    // For the audit trail only: signing out never waits for it.
+    if (getToken()) void apiFetch("/api/iam/v1/auth/logout", z.unknown(), { method: "POST", keepalive: true }).catch(() => {});
+    forget();
+  }, [forget]);
+
   useEffect(() => {
-    const onExpired = () => signOut();
+    const onExpired = () => forget();
     window.addEventListener(EXPIRED_EVENT, onExpired);
     return () => window.removeEventListener(EXPIRED_EVENT, onExpired);
-  }, [signOut]);
+  }, [forget]);
 
   const value = useMemo(() => ({ token, signIn, signOut }), [token, signIn, signOut]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

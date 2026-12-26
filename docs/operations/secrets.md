@@ -128,3 +128,10 @@ External apps registered in IAM are learnt by every service that checks app toke
 tokens, kind service, subject `apps-reader`) and store it at `platform/iam-apps-reader-token` (property `token`);
 External Secrets mounts it from `iam-apps-reader-token`. Until it is there, tokens of external apps are refused;
 first-party apps are not affected.
+
+Every service adds its changes to the audit trail with one IAM service token for `service:audit-writer` (it needs no
+grants). Issue it the same way (subject `audit-writer`) and store it at `platform/iam-audit-writer-token` (property
+`token`); External Secrets mounts it from `iam-audit-writer-token`. Until it is there, and when it expires, services
+keep their entries in memory and warn in their logs. Replace the token before it expires; services read the file again
+for every batch, so none needs a restart. Anyone holding the token can add entries under any service's name, but can
+read, change or delete none.

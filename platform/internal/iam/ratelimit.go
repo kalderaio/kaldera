@@ -34,6 +34,16 @@ type limiter struct {
 
 func newLimiter() *limiter { return &limiter{keys: map[string]*failureWindow{}} }
 
+// count is how often key failed in the current window.
+func (l *limiter) count(key string, now time.Time) int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if w := l.keys[key]; w != nil && now.Sub(w.start) < loginWindow {
+		return w.count
+	}
+	return 0
+}
+
 // blocked reports whether key is over limit, and for how long.
 func (l *limiter) blocked(key string, limit int, now time.Time) (bool, time.Duration) {
 	l.mu.Lock()
@@ -48,7 +58,8 @@ func (l *limiter) blocked(key string, limit int, now time.Time) (bool, time.Dura
 	return false, 0
 }
 
-func (l *limiter) fail(key string, now time.Time) {
+// fail counts a failure and returns how many there are in the window.
+func (l *limiter) fail(key string, now time.Time) int {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if len(l.keys) >= maxTrackedKeys {
@@ -68,6 +79,7 @@ func (l *limiter) fail(key string, now time.Time) {
 		l.keys[key] = w
 	}
 	w.count++
+	return w.count
 }
 
 func (l *limiter) reset(key string) {

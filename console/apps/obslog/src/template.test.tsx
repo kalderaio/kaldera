@@ -8,7 +8,8 @@ import { setLocale } from "@openkaldera/i18n";
 import { setToken } from "@openkaldera/sdk";
 import type { Block } from "./api/schemas";
 import { exampleTemplate } from "./document/example";
-import { pieces, todos, withEdit } from "./document/fill";
+import { changesFrom, withLeftOut } from "./document/changes";
+import { pieces, todos } from "./document/fill";
 import { PrintPage } from "./reports/PrintPage";
 import { ReportPage } from "./reports/ReportPage";
 import { SettingsPage } from "./settings/SettingsPage";
@@ -21,7 +22,7 @@ const T = { timeout: 8000 };
 
 type Write = { method: string; path: string; body: Record<string, unknown> | null };
 
-function stub({ draft, noTemplate = false }: { draft?: unknown; noTemplate?: boolean } = {}) {
+function stub({ draft, noTemplate = false, conflict = false }: { draft?: unknown; noTemplate?: boolean; conflict?: boolean } = {}) {
   const writes: Write[] = [];
   vi.stubGlobal(
     "fetch",
@@ -37,6 +38,7 @@ function stub({ draft, noTemplate = false }: { draft?: unknown; noTemplate?: boo
       if (noTemplate && path.endsWith("/report-templates/volcano1") && (init?.method ?? "GET") === "GET") return json({ error: "not found" }, 404);
       if (init?.method && init.method !== "GET") {
         writes.push({ method: init.method, path, body: init.body ? JSON.parse(String(init.body)) : null });
+        if (conflict && init.method === "PUT") return json({ error: "the report changed since you opened it" }, 409);
         if (path.endsWith("/report-pictures")) return json({ id: PHOTO }, 201);
       }
       return obslogApi(path + u.search) ?? json({ error: "not found" }, 404);
@@ -61,6 +63,9 @@ function mount(path: string, route: string, el: ReactNode) {
 }
 
 beforeEach(() => {
+  // jsdom lays nothing out, and the editor asks where its cursor is.
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => new DOMRect();
   setToken("test");
   setLocale("en");
   localStorage.clear();
@@ -87,11 +92,13 @@ describe("a document's text", () => {
     expect(todos(blocks, {})).toEqual([{ id: "a", why: "empty" }, { id: "b", why: "confirm" }, { id: "c", why: "picture" }, { id: "d", why: "missing", code: "{gone}" }]);
   });
 
-  it("forgets an edit that returns to what is saved", () => {
-    const b: Block = { id: "a", type: "text", fill: "confirm", text: "Old" };
-    const e = withEdit(b, {}, { text: "New", confirmed: false });
-    expect(e).toEqual({ a: { text: "New" } });
-    expect(withEdit(b, e, { text: "Old" })).toEqual({});
+  it("sends only what changed, keeps a template's block that left the page, and takes an added one out", () => {
+    const saved: Block[] = [{ id: "a", type: "heading", text: "A" }, { id: "b", type: "text", fill: "confirm", text: "B" }, { id: "x", type: "text", fill: "standard", text: "X", added: true }, { id: "c", type: "text", fill: "standard", text: "C" }];
+    expect(changesFrom(saved, withLeftOut(saved, saved))).toBeNull();
+    const page: Block[] = [saved[0]!, { ...saved[3]!, text: "C2" }, { id: "n", type: "chart", show: "rain", text: "" }];
+    const now = withLeftOut(saved, page);
+    expect(now.map((b) => [b.id, !!b.skipped])).toEqual([["a", false], ["b", true], ["c", false], ["n", false]]);
+    expect(changesFrom(saved, now)).toEqual({ blocks: [{ id: "b", skipped: true }, { id: "c", text: "C2" }, { id: "n", type: "chart", show: "rain" }], order: ["a", "b", "c", "n"], removed: ["x"] });
   });
 
   it("has the same example in both languages", () => {
@@ -101,26 +108,43 @@ describe("a document's text", () => {
 });
 
 describe("a report with a template", () => {
-  it("is written in place, says what is left, and saves only what changed", async () => {
+  const page = () => screen.findByRole("textbox", { name: "The document" }, T);
+  const paste = async (text: string) => fireEvent.paste(await page(), { clipboardData: { getData: (type: string) => (type === "text/plain" ? text : ""), files: [], types: ["text/plain"] } });
+
+  it("is written on the page, says what is left, and saves only what changed", async () => {
     const { writes } = stub();
     mount(`/obslog/reports/${TEMPLATED_DRAFT}`, "/obslog/reports/:id", <ReportPage />);
-    expect(await screen.findByText("Sample Volcano Observatory", {}, T)).toBeTruthy();
-    expect(screen.queryByLabelText("Narrative")).toBeNull();
+    expect((await page()).textContent).toContain("Sample Volcano Observatory");
     const submit = await screen.findByRole("button", { name: "Submit for signature" });
     expect(submit.getAttribute("aria-disabled")).toBe("true");
-    expect(screen.getByText("3 things left to do", { selector: "header p" })).toBeTruthy();
-    fireEvent.change(screen.getByRole("textbox", { name: "Text" }), { target: { value: "Activity stayed the same." } });
+    expect(screen.getByText("3 things left to do", { selector: "p" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Write this paragraph/ }));
+    await paste("Activity stayed the same.");
     fireEvent.click(screen.getByRole("checkbox", { name: /right for this period/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Leave out of this report: Photo" }));
+    expect(screen.getByText("1 thing left to do", { selector: "p" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Add the photo/ }));
+    fireEvent.keyDown(await page(), { key: "Delete", keyCode: 46 });
     expect(screen.getByText("Everything is filled in and confirmed.")).toBeTruthy();
     expect(submit.getAttribute("aria-disabled")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Save report" }));
+    expect(screen.getByRole("button", { name: /^Put back: The volcano during/ })).toBeTruthy();
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
     await waitFor(() => expect(writes.length).toBe(1));
     expect(writes[0]).toEqual({
       method: "PUT",
       path: `/api/obslog/v1/reports/${TEMPLATED_DRAFT}`,
-      body: { document: { blocks: [{ id: "conclusion-text", text: "Activity stayed the same." }, { id: "advice-text", confirmed: true }, { id: "photo", skipped: true }] } },
+      body: { revision: 0, document: { blocks: [{ id: "conclusion-text", text: "Activity stayed the same." }, { id: "advice-text", confirmed: true }, { id: "photo", skipped: true }] } },
     });
+  });
+
+  it("saves by itself, and stops when someone else changed the report", async () => {
+    const { writes } = stub({ conflict: true });
+    mount(`/obslog/reports/${TEMPLATED_DRAFT}`, "/obslog/reports/:id", <ReportPage />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: /right for this period/ }, T));
+    expect(screen.getByText("Not saved yet")).toBeTruthy();
+    expect(await screen.findByText("Someone else changed this report", {}, T)).toBeTruthy();
+    expect(writes.length).toBe(1);
+    expect(screen.queryByRole("textbox", { name: "The document" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Load the latest version" })).toBeTruthy();
   });
 
   it("asks again to confirm a repeated text whose words change", async () => {
@@ -130,20 +154,31 @@ describe("a report with a template", () => {
     await screen.findByRole("checkbox", { name: /right for this period/ }, T);
     fireEvent.click(box());
     expect(box().checked).toBe(true);
-    const block = document.getElementById("block-advice-text")!;
-    fireEvent.click(within(block).getByRole("button", { name: "Edit: Text" }));
-    fireEvent.change(within(block).getByRole("textbox"), { target: { value: "Keep 5 km away." } });
+    fireEvent.click(screen.getByRole("button", { name: /^6. Recommendations.*Keep out/ }));
+    await paste("Always ");
     expect(box().checked).toBe(false);
   });
 
   it("takes an assistant's paragraphs only where a person would write", async () => {
     const { writes } = stub({ draft: { id: "d-1", kind: "obslog_report", title: "", fields: { volcano: "volcano1", texts: { "conclusion-text": "Drafted conclusion.", "advice-text": "Everyone may return.", "visual-text": "Nothing happened." } } } });
     mount(`/obslog/reports/${TEMPLATED_DRAFT}?assistantDraft=d-1`, "/obslog/reports/:id", <ReportPage />);
-    expect(await screen.findByText("Drafted conclusion.", {}, T)).toBeTruthy();
-    expect(screen.queryByText(/Everyone may return/)).toBeNull();
-    expect(screen.queryByText(/Nothing happened/)).toBeNull();
+    const text = (await page()).textContent!;
+    expect(text).toContain("Drafted conclusion.");
+    expect(text).not.toMatch(/Everyone may return|Nothing happened/);
     expect(((await screen.findByRole("checkbox", { name: /right for this period/ }, T)) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText("Not saved yet")).toBeTruthy();
     expect(writes).toEqual([]);
+  });
+
+  it("cannot be typed in once signed, and shows who signed it", async () => {
+    stub();
+    mount(`/obslog/reports/${TEMPLATED_SIGNED}`, "/obslog/reports/:id", <ReportPage />);
+    const doc = await screen.findByRole("document", { name: "The document" }, T);
+    expect(doc.getAttribute("contenteditable")).toBe("false");
+    expect(within(doc).getByText(/Signed by reviewer@example.org/)).toBeTruthy();
+    expect(screen.queryByRole("toolbar")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Data" }));
+    expect(screen.getByText("The period at a glance")).toBeTruthy();
   });
 
   it("prints alone, with its footer and page numbers, and says who signed it", async () => {
@@ -170,14 +205,21 @@ describe("the template page", () => {
     const { writes } = stub({ noTemplate: true });
     mount("/obslog/settings/template", "/obslog/settings/template", <TemplatePage />);
     fireEvent.click(await screen.findByRole("button", { name: "Start from the example" }, T));
-    expect(await screen.findByText(/Plume colour: white and grey/, {}, T)).toBeTruthy();
+    const page = await screen.findByRole("textbox", { name: "The document" }, T);
+    await waitFor(() => expect(page.textContent).toContain("Plume colour: white and grey"), T);
     expect(writes.map((w) => w.path)).toEqual(["/api/obslog/v1/report-templates/volcano1/preview"]);
     fireEvent.change(screen.getByLabelText("Template name"), { target: { value: "Our weekly report" } });
-    fireEvent.click(screen.getByRole("button", { name: "Move down: 2. Heading" }));
+    // The cursor starts in the first paragraph: it alone becomes one that is written each time, and moves below the rest.
+    fireEvent.click(screen.getByRole("radio", { name: /^Written each time/ }));
+    fireEvent.keyDown(page, { key: "ArrowDown", altKey: true, shiftKey: true, keyCode: 40 });
     fireEvent.click(screen.getByRole("button", { name: "Save template" }));
     await waitFor(() => expect(writes.length).toBe(2));
     expect(writes[1]).toMatchObject({ method: "PUT", path: "/api/obslog/v1/report-templates/volcano1", body: { title: "Our weekly report", kinds: ["weekly"], version: 0 } });
-    expect((writes[1]!.body!.blocks as Block[]).slice(0, 3).map((b) => b.id)).toEqual(["letterhead", "visual", "name"]);
+    const blocks = writes[1]!.body!.blocks as Block[];
+    expect(blocks.slice(0, 3).map((b) => b.id)).toEqual(["letterhead", "name", "visual"]);
+    expect(blocks[3]!.text).toMatch(/^Rockfalls: /);
+    expect(blocks[4]).toMatchObject({ id: "visual-text", fill: "write", text: "" });
+    expect(blocks[4]!.hint).toContain("Plume colour: {plume.colour}");
   });
 
   it("is named in the settings, with who changed it", async () => {

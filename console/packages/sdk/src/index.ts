@@ -6,6 +6,7 @@ export * from "./schemas";
 export * from "./services";
 export * from "./format";
 export * from "./queries";
+export * from "./auditActions";
 export * from "./client";
 export * from "./components";
 export * from "./waveforms";
