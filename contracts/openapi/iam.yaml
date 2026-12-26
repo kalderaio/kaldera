@@ -250,14 +250,16 @@ components:
       properties:
         mfa:
           type: string
-          enum: [verify, enrol]
-          description: verify asks for a second factor; enrol means MFA is required and the person must set one up first.
+          enum: [verify, enrol, password]
+          description: |
+            verify asks for a second factor; enrol means MFA is required and the person must set one up first. password
+            means the password is temporary: the person sets their own with POST /v1/auth/password.
         ticket: { type: string, writeOnly: false, description: "Proof of the password for 10 minutes and 5 attempts; never logged." }
         ticket_expires_at: { type: string, format: date-time }
         methods:
           type: array
           items: { type: string, enum: [webauthn, totp, recovery] }
-          description: For verify, what the person has; for enrol, what can be set up here.
+          description: "For verify, what the person has; for enrol, what can be set up here; empty for password."
     StepUpRequired:
       type: object
       required: [error, code, max_age]
@@ -338,13 +340,13 @@ components:
         avatar_version: { type: integer }
         expires_at: { type: [string, "null"], format: date-time }
         mfa_enrolled: { type: boolean, description: The person has a passkey or an authenticator app }
+        password_temporary_until: { type: [string, "null"], format: date-time, description: Set while the person has yet to replace a temporary password }
     UserCreate:
       type: object
-      required: [email, password]
+      required: [email]
       properties:
         email: { type: string }
         display_name: { type: string, maxLength: 100 }
-        password: { type: string, minLength: 12, writeOnly: true }
         bindings:
           type: array
           description: Granted to the new user in the same request (their principal is ignored); the caller must own each resource.
@@ -356,6 +358,11 @@ components:
           type: [string, "null"]
           format: date-time
           description: Absent leaves it unchanged; null removes it.
+        disabled:
+          type: boolean
+          description: |
+            true ends the person's sessions and refuses their sign-ins at once; false needs a recent second factor.
+            Nobody can disable their own account.
     ServiceTokenCreate:
       type: object
       required: [subject, kind]
@@ -507,7 +514,7 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
-          description: The account has expired.
+          description: The account has expired, or a temporary password has (code temporary_password_expired).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -545,6 +552,36 @@ paths:
         "204": { description: Ended. }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/auth/password:
+    post:
+      operationId: replaceTemporaryPassword
+      x-audit-action: password.change
+      summary: Replace a temporary password during sign-in
+      description: |
+        With the ticket of a password step. Sets the person's own password and goes on with the sign-in: a token, or
+        the ticket for the second factor.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticket, password]
+              properties:
+                ticket: { type: string }
+                password: { type: string, minLength: 12, writeOnly: true, description: At most 72 bytes and not the temporary one }
+      responses:
+        "200":
+          description: Signed in, or the second step is needed.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: "#/components/schemas/TokenGrant" }
+                  - { $ref: "#/components/schemas/MFAStep" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /v1/auth/mfa/challenge:
     post:
       operationId: mfaChallenge
@@ -745,6 +782,40 @@ paths:
         "204": { description: "Removed, or there was none." }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/me/password:
+    put:
+      operationId: changeMyPassword
+      x-permission: iam.password.change
+      x-audit-action: password.change
+      x-step-up: true
+      summary: Change one's own password
+      description: |
+        A person's sign-in token only, with a recent second factor once they have one. Ends the person's other sessions.
+        Wrong current passwords are throttled with 429.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, password]
+              properties:
+                current_password: { type: string, writeOnly: true }
+                password: { type: string, minLength: 12, writeOnly: true, description: At most 72 bytes and not the current one }
+      responses:
+        "204": { description: Changed. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: The current password is wrong (code wrong_password), or a recent second factor is needed (code mfa_required).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: Too many wrong passwords. Retry-After says when to try again.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
   /v1/me/mfa:
     get:
       operationId: getMyMFA
@@ -920,6 +991,34 @@ paths:
                   recovery_codes: { type: array, items: { type: string } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/StepUpRequired" }
+  /v1/users/{email}/password/reset:
+    parameters:
+      - $ref: "#/components/parameters/Email"
+    post:
+      operationId: resetUserPassword
+      x-permission: iam.users.passwordReset
+      x-audit-action: password.reset
+      x-step-up: true
+      summary: Give a person a temporary password
+      description: |
+        Replaces the password with a random one that is returned only here, and ends the person's sessions. It works for
+        72 hours, and only to set a password of their own at the next sign-in. Second factors stay as they are. Needs the
+        administrator's own recent second factor. Not for one's own account.
+      responses:
+        "200":
+          description: Reset. Served with no-store.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [password, expires_at]
+                properties:
+                  password: { type: string }
+                  expires_at: { type: string, format: date-time }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/StepUpRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /v1/users/{email}/mfa:
     parameters:
       - $ref: "#/components/parameters/Email"
@@ -1571,6 +1670,9 @@ paths:
       operationId: createUser
       x-step-up: true
       summary: Create a user, with their first bindings
+      description: |
+        The answer carries a temporary password, returned only here. It works for 72 hours, and only to set a password of
+        their own at the first sign-in. A request that chooses a password is refused with 400.
       x-permission: iam.users.create
       requestBody:
         required: true
@@ -1579,15 +1681,18 @@ paths:
             schema: { $ref: "#/components/schemas/UserCreate" }
       responses:
         "201":
-          description: Created.
+          description: Created. Served with no-store.
           content:
             application/json:
               schema:
                 type: object
+                required: [email, password, password_expires_at]
                 properties:
                   email: { type: string, description: Normalised to lower case }
                   name: { $ref: "#/components/schemas/ResourceName" }
                   principal: { $ref: "#/components/schemas/Principal" }
+                  password: { type: string, description: The temporary password }
+                  password_expires_at: { type: string, format: date-time }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -1600,8 +1705,11 @@ paths:
   /v1/users/{email}:
     put:
       operationId: updateUser
-      summary: Change a user's account expiry
-      description: Recorded as user.expiry.
+      x-step-up: true
+      summary: Change a user's account expiry, or disable or enable the account
+      description: |
+        Recorded as user.expiry, user.disable and user.enable. Only enabling an account needs the administrator's own
+        recent second factor.
       x-permission: iam.users.update
       parameters:
         - $ref: "#/components/parameters/Email"

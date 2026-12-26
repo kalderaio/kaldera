@@ -2,9 +2,10 @@ import { ApiError, type AuthGrant, type EnrolResult, type LoginResponse } from "
 
 export type EnrolMethod = "webauthn" | "totp";
 
-/** Where sign-in is: the password, a second factor, a first enrolment, the recovery codes once, or done. */
+/** Where sign-in is: the password, a new one in place of a temporary password, a second factor, a first enrolment, the recovery codes once, or done. */
 export type SignInState =
   | { step: "password"; expired?: boolean }
+  | { step: "newPassword"; ticket: string }
   | { step: "verify"; ticket: string; methods: string[] }
   | { step: "enrol"; ticket: string; methods: string[]; method: EnrolMethod | null }
   | { step: "codes"; codes: string[]; token: string }
@@ -23,8 +24,9 @@ export const initialSignIn: SignInState = { step: "password" };
 export function signInReducer(state: SignInState, e: SignInEvent): SignInState {
   switch (e.type) {
     case "login":
-      if (state.step !== "password") return state;
+      if (state.step !== "password" && state.step !== "newPassword") return state;
       if ("mfa" in e.result) {
+        if (e.result.mfa === "password") return { step: "newPassword", ticket: e.result.ticket };
         return e.result.mfa === "verify"
           ? { step: "verify", ticket: e.result.ticket, methods: e.result.methods }
           : { step: "enrol", ticket: e.result.ticket, methods: e.result.methods, method: null };

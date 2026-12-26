@@ -44,9 +44,7 @@ func TestGroupsLiveInTheModel(t *testing.T) {
 	e := newSettingsEnv(t)
 	e.network()
 	ctx := context.Background()
-	if err := e.svc.CreateUser(ctx, "user:admin@x.test", "intern@x.test", "", "intern-password-123", nil); err != nil {
-		t.Fatal(err)
-	}
+	createWithPassword(t, e.svc, "intern@x.test", "intern-password-123")
 	soon := time.Now().Add(3 * 24 * time.Hour).UTC().Truncate(time.Second)
 
 	if code, _ := e.do("GET", "/v1/groups", e.viewr, nil); code != 403 {
@@ -186,9 +184,7 @@ func TestGroupsLiveInTheModel(t *testing.T) {
 func TestExpiry(t *testing.T) {
 	e := newSettingsEnv(t)
 	ctx := context.Background()
-	if err := e.svc.CreateUser(ctx, "user:admin@x.test", "guest@x.test", "", "guest-password-123", nil); err != nil {
-		t.Fatal(err)
-	}
+	createWithPassword(t, e.svc, "guest@x.test", "guest-password-123")
 	start := time.Now()
 	if _, err := e.svc.CreateGroup(ctx, "user:admin@x.test", Group{ID: "guests", DisplayName: "Guests",
 		Members: []Member{{User: "guest@x.test", ExpiresAt: ptr(start.Add(time.Hour))}}}); err != nil {

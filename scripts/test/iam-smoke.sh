@@ -140,30 +140,35 @@ for t in HMAC OTHER; do
 done
 
 echo "== administration"
-call POST "$IAM/v1/users" "$ADMIN" "{\"email\":\"$ALICE_EMAIL\",\"display_name\":\"Alice\",\"password\":\"$ALICE_PW\",
+call POST "$IAM/v1/users" "$ADMIN" "{\"email\":\"$ALICE_EMAIL\",\"display_name\":\"Alice\",
   \"bindings\":[{\"resource\":\"$(STATION ST01)\",\"role\":\"viewer\",\"principal\":\"user:$ALICE_EMAIL\"}]}"
 check "$([[ $code == 201 && $(field principal) == "user:$ALICE_EMAIL" ]] && echo 1)" "admin creates alice as a viewer of ST01 (HTTP $code)"
+call POST "$IAM/v1/auth/login" "" "$(login $ALICE_EMAIL "$(field password)")"
+check "$([[ $code == 200 && $(field mfa) == password && -z $(field token) ]] && echo 1)" \
+  "alice's temporary password only opens the step to set her own (HTTP $code)"
+call POST "$IAM/v1/auth/password" "" "{\"ticket\":\"$(field ticket)\",\"password\":\"$ALICE_PW\"}"
+check "$([[ $code == 200 ]] && echo 1)" "alice sets her own password (HTTP $code)"
 
-call POST "$IAM/v1/users" "$ADMIN" "{\"email\":\"bad-role-$RUN@kaldera.local\",\"password\":\"long-enough-password-1\",
+call POST "$IAM/v1/users" "$ADMIN" "{\"email\":\"bad-role-$RUN@kaldera.local\",
   \"bindings\":[{\"resource\":\"$(STATION ST01)\",\"role\":\"reader\",\"principal\":\"user:x\"}]}"
 check "$([[ $code == 400 ]] && echo 1)" "a role the station does not have is refused, not granted silently (HTTP $code)"
 call POST "$IAM/v1/auth/login" "" "$(login bad-role-$RUN@kaldera.local long-enough-password-1)"
 check "$([[ $code == 401 ]] && echo 1)" "the refused user was not created (HTTP $code)"
 
-call POST "$IAM/v1/users" "$ADMIN" "{\"email\":\"weakpw-$RUN@kaldera.local\",\"password\":\"short\"}"
-check "$([[ $code == 400 ]] && echo 1)" "a short password is refused (HTTP $code)"
+call POST "$IAM/v1/users" "$ADMIN" "{\"email\":\"chosenpw-$RUN@kaldera.local\",\"password\":\"chosen-by-the-admin\"}"
+check "$([[ $code == 400 ]] && echo 1)" "an administrator cannot choose the password (HTTP $code)"
 
-call POST "$IAM/v1/users" "$ADMIN" '{"email":"not-an-address","password":"long-enough-password-3"}'
+call POST "$IAM/v1/users" "$ADMIN" '{"email":"not-an-address"}'
 check "$([[ $code == 400 ]] && echo 1)" "a malformed email address is refused (HTTP $code)"
 
-call POST "$IAM/v1/users" "$ADMIN" "{\"email\":\"$ALICE_EMAIL\",\"password\":\"long-enough-password-4\"}"
+call POST "$IAM/v1/users" "$ADMIN" "{\"email\":\"$ALICE_EMAIL\"}"
 check "$([[ $code == 409 ]] && echo 1)" "a second account with the same email is refused (HTTP $code)"
 
 call POST "$IAM/v1/auth/login" "" "$(login $ALICE_EMAIL $ALICE_PW)"
 ALICE=$(field token)
 check "$([[ $code == 200 && -n $ALICE ]] && echo 1)" "alice signs in (HTTP $code)"
 
-call POST "$IAM/v1/users" "$ALICE" "{\"email\":\"mallory-$RUN@kaldera.local\",\"password\":\"long-enough-password-2\"}"
+call POST "$IAM/v1/users" "$ALICE" "{\"email\":\"mallory-$RUN@kaldera.local\"}"
 check "$([[ $code == 403 ]] && echo 1)" "alice cannot create users (HTTP $code)"
 
 call PUT "$IAM/v1/bindings" "$ALICE" "{\"bindings\":[{\"resource\":\"//iam.openkaldera.org/platform\",\"role\":\"admin\",\"principal\":\"user:$ALICE_EMAIL\"}]}"

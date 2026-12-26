@@ -47,6 +47,13 @@ describe("sign-in steps", () => {
     expect(signInReducer(s, { type: "restart" })).toEqual({ step: "password", expired: undefined });
   });
 
+  it("a temporary password is replaced first, then the sign-in goes on", () => {
+    const s = run(login({ mfa: "password", ticket: "tk", ticket_expires_at: "x", methods: [] }));
+    expect(s).toEqual({ step: "newPassword", ticket: "tk" });
+    expect(signInReducer(s, login(grant("t5")))).toEqual({ step: "done", token: "t5" });
+    expect(signInReducer(s, login({ mfa: "verify", ticket: "t2", ticket_expires_at: "x", methods: ["totp"] }))).toEqual({ step: "verify", ticket: "t2", methods: ["totp"] });
+  });
+
   it("ignores events out of place", () => {
     expect(run({ type: "verified", grant: grant("x") })).toBe(initialSignIn);
     expect(run({ type: "codesSaved" })).toBe(initialSignIn);

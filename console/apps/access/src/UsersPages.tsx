@@ -9,6 +9,7 @@ import { eventsFor, groupsOf } from "./model";
 import { AuditTable } from "./AuditTable";
 import { ago, Requires } from "./shared";
 import { AccountExpiry, UserGroups } from "./UserAccess";
+import { AccountStatus, TemporaryPasswordNote, UserPassword } from "./UserAccount";
 import { MfaMark, UserMfa } from "./UserMfa";
 import { UserSessions } from "./UserSessions";
 
@@ -121,28 +122,22 @@ function CreateUser() {
   const perms = usePlatformPermissions(["iam.users.create"]);
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [password, setPassword] = useState("");
   const [preset, setPreset] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
-  const [done, setDone] = useState("");
+  const [issued, setIssued] = useState<{ email: string; password: string; expires_at: string }[]>([]);
   const listed = presets.data?.find((p) => p.id === preset)?.bindings.some((b) => b.param);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    setDone("");
-    const who = email.trim();
     create.mutate(
-      { email: who, display_name: displayName.trim(), password },
+      { email: email.trim(), display_name: displayName.trim() },
       {
         onSuccess: (r) => {
-          const reset = () => {
-            setEmail("");
-            setDisplayName("");
-            setPassword("");
-            setDone(t("userCreated", { email: r.email }));
-          };
-          if (!preset) return reset();
-          apply.mutate({ preset, principal: `user:${r.email}` }, { onSuccess: reset, onError: (err) => setFormError(t("presetAfterCreateFailed", { reason: err.message })) });
+          setIssued((was) => [...was, { email: r.email, password: r.password, expires_at: r.password_expires_at }]);
+          setEmail("");
+          setDisplayName("");
+          create.reset();
+          if (preset) apply.mutate({ preset, principal: `user:${r.email}` }, { onError: (err) => setFormError(t("presetAfterCreateFailed", { reason: err.message })) });
         },
         onError: (err) => setFormError(err instanceof ApiError ? err.message : t("createUserFailed")),
       },
@@ -150,34 +145,32 @@ function CreateUser() {
   };
   return (
     <Container title={t("createUserTitle")} description={t("createUserDescription")}>
-      <form onSubmit={submit} className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <form onSubmit={submit} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Field label={t("email")}>
           <input type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} required />
         </Field>
         <Field label={t("displayName")}>
           <input className={inputClass} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
         </Field>
-        <Field label={t("initialPassword")} hint={t("atLeast12Characters")}>
-          <input type="password" className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </Field>
         <Field label={t("startingAccess")} hint={listed ? t("presetListedLater") : t("startingAccessHint")}>
           <Select value={preset} onChange={(e) => setPreset(e.target.value)} options={[{ value: "", label: t("presetNone") }, ...(presets.data ?? []).map((p) => ({ value: p.id, label: p.display_name || p.id }))]} />
         </Field>
-        <div className="flex items-end justify-between gap-3 md:col-span-2 xl:col-span-4">
-          {formError ? (
-            <span role="alert" className="text-sm text-bad">
-              {formError}
-            </span>
-          ) : (
-            <span role="status" className="text-sm text-fg-muted">
-              {done}
-            </span>
-          )}
+        <div className="flex items-end justify-between gap-3 md:col-span-2 xl:col-span-3">
+          <span role="alert" className="text-sm text-bad">
+            {formError}
+          </span>
           <Button type="submit" variant="primary" loading={create.isPending || apply.isPending} disabledReason={perms.reason("iam.users.create")}>
             {t("createUser")}
           </Button>
         </div>
       </form>
+      {issued.length > 0 && (
+        <div className="mt-5 flex flex-col gap-3">
+          {issued.map((p) => (
+            <TemporaryPasswordNote key={p.email} title={t("userCreated", { email: p.email })} issued={p} onHide={() => setIssued((was) => was.filter((x) => x !== p))} />
+          ))}
+        </div>
+      )}
     </Container>
   );
 }
@@ -234,8 +227,10 @@ function UserDetail({ email }: { email: string }) {
           </dl>
         </Container>
         <UserGroups email={u.email} />
-        <AccountExpiry key={u.email} user={u} />
         <UserMfa user={u} />
+        <AccountExpiry key={u.email} user={u} />
+        <UserPassword key={`${u.email} password`} user={u} />
+        <AccountStatus key={`${u.email} status`} user={u} />
       </div>
       <UserSessions key={u.email} email={u.email} />
       <div className="mt-6 grid gap-6 xl:grid-cols-2">

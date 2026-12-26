@@ -172,14 +172,11 @@ func (s *Service) EndSessions(ctx context.Context, actor, email, id string) erro
 		}
 		return tx.Commit(ctx)
 	}
-	tag, err := tx.Exec(ctx, `UPDATE user_sessions SET ended_at = $1 WHERE user_id = $2 AND ended_at IS NULL AND expires_at > $1`, s.now(), user)
+	n, err := s.endAllSessions(ctx, tx, user, "")
 	if err != nil {
 		return err
 	}
-	if _, err := tx.Exec(ctx, `DELETE FROM mfa_tickets WHERE user_id = $1`, user); err != nil {
-		return err
-	}
-	if err := s.audit(ctx, tx, actor, "session.revoked", userName(email), fmt.Sprintf("sessions=%d", tag.RowsAffected())); err != nil {
+	if err := s.audit(ctx, tx, actor, "session.revoked", userName(email), fmt.Sprintf("sessions=%d", n)); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)

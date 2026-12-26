@@ -123,7 +123,7 @@ export type AuthGrant = z.infer<typeof authGrantSchema>;
 
 /** The password was right and a second step remains: verify an enrolled factor, or enrol a first one. */
 export const mfaStepSchema = z.object({
-  mfa: z.enum(["verify", "enrol"]),
+  mfa: z.enum(["verify", "enrol", "password"]),
   ticket: z.string().min(1),
   ticket_expires_at: z.string(),
   methods: z.array(z.string()).nullish().transform((v) => v ?? []),
@@ -164,6 +164,8 @@ export const iamUserSchema = z.object({
   created_at: z.string(),
   expires_at: z.string().nullish().transform((v) => v ?? null),
   mfa_enrolled: z.boolean().nullish().transform((v) => v ?? false),
+  /** Set while the person has yet to replace a temporary password. */
+  password_temporary_until: z.string().nullish().transform((v) => v ?? null),
 });
 export type IamUser = z.infer<typeof iamUserSchema>;
 

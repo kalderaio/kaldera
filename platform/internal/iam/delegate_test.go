@@ -113,7 +113,7 @@ func (e *settingsEnv) delegated() string {
 var stepUp = []string{
 	"PUT /v1/bindings", "DELETE /v1/bindings", "POST /v1/presets/{id}/apply",
 	"POST /v1/groups", "PUT /v1/groups/{id}", "PUT /v1/groups/{id}/members",
-	"POST /v1/users", "DELETE /v1/users/{email}/mfa", "PUT /v1/settings",
+	"POST /v1/users", "PUT /v1/users/{email}", "POST /v1/users/{email}/password/reset", "PUT /v1/me/password", "DELETE /v1/users/{email}/mfa", "PUT /v1/settings",
 	"POST /v1/me/mfa/passkeys/options", "POST /v1/me/mfa/passkeys", "DELETE /v1/me/mfa/passkeys/{id}",
 	"POST /v1/me/mfa/totp/options", "POST /v1/me/mfa/totp", "DELETE /v1/me/mfa/totp", "POST /v1/me/mfa/recovery-codes",
 }
@@ -131,7 +131,8 @@ func TestStepUpRoutesRefuseDelegatedTokens(t *testing.T) {
 	bodies := map[string]any{
 		"POST /v1/groups":             map[string]any{"id": "g1", "members": []map[string]any{{"user": "ana@x.test"}}},
 		"PUT /v1/groups/{id}":         map[string]any{"members": []map[string]any{{"user": "ana@x.test"}}},
-		"POST /v1/users":              map[string]any{"email": "ana@x.test", "password": "a-long-password-1", "bindings": []map[string]any{{"resource": platformName, "role": "admin"}}},
+		"POST /v1/users":              map[string]any{"email": "ana@x.test", "bindings": []map[string]any{{"resource": platformName, "role": "admin"}}},
+		"PUT /v1/users/{email}":       map[string]any{"disabled": false},
 		"PUT /v1/settings":            map[string]any{"version": 1, "settings": map[string]any{"security": map[string]any{"mfa": "required"}}},
 		"PUT /v1/bindings":            map[string]any{"bindings": []map[string]any{{"resource": platformName, "role": "admin", "principal": "user:eve@x.test"}}},
 		"DELETE /v1/bindings":         map[string]any{"bindings": []map[string]any{{"resource": platformName, "role": "admin", "principal": "user:eve@x.test"}}},

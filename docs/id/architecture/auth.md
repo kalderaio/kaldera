@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/auth.md version 08dd97460f0f -->
+<!-- Translated from ../../architecture/auth.md version 2472ea5cec77 -->
 
 # Identitas dan otorisasi
 
@@ -42,10 +42,26 @@ diaudit sebagai `session.revoked`). Keluar dari konsol juga mengakhiri sesi. IAM
 berakhir; layanan lain menolaknya dalam 30 s, melalui daftar pencabutan yang sama. Sesi milik akun yang dinonaktifkan
 atau kedaluwarsa masuk ke daftar itu tanpa perlu diakhiri siapa pun. Aliran peristiwa dan gelombang yang sedang terbuka
 ikut berhenti. Gambar kamera yang sudah diputar terus berjalan sampai ditutup. Mengakhiri sesi tidak mengubah kata
-sandi: orang itu dapat masuk lagi. Sesi yang kedaluwarsa dihapus saat siapa pun masuk berikutnya.
+sandi: orang itu dapat masuk lagi kecuali akunnya dinonaktifkan atau kata sandinya diatur ulang. Sesi yang kedaluwarsa dihapus saat siapa pun masuk berikutnya.
 
 Setelah pemutakhiran yang menambahkan sesi, semua orang harus masuk sekali lagi: IAM menolak proses masuk yang belum
 memiliki sesi.
+
+**Akun dapat dinonaktifkan.** Administrator melakukannya di halaman orang itu (`PUT /v1/users/{email}` dengan
+`disabled: true`, diaudit sebagai `user.disable`). Tindakan ini langsung mengakhiri sesi orang itu dan menolak proses
+masuknya; peran, grup, riwayat, dan jadwal tugasnya tidak berubah. Penonaktifan tidak pernah menunggu faktor kedua,
+sehingga akun yang dicuri dapat segera dihentikan; pengaktifan memerlukannya (`user.enable`) dan tidak menghidupkan lagi
+sesi lama. Tidak ada orang yang dapat menonaktifkan akunnya sendiri. Sertifikat SSH yang sudah diterbitkan tetap berlaku
+sampai kedaluwarsa atau dicabut di Akses jarak jauh.
+
+**Kata sandi.** Setiap orang mengubah kata sandinya sendiri di profilnya (`PUT /v1/me/password`) dengan memasukkan kata
+sandi saat ini; sesinya yang lain berakhir. Administrator tidak pernah memilihkan kata sandi untuk orang lain: akun
+baru (`POST /v1/users`) dan pengaturan ulang (`POST /v1/users/{email}/password/reset`) mengembalikan kata sandi sementara
+yang acak, ditampilkan satu kali. Pengaturan ulang juga mengakhiri sesi orang itu. Kata sandi sementara berlaku 72 jam dan hanya membuka langkah untuk membuat kata
+sandi sendiri (`mfa: password` saat masuk, lalu `POST /v1/auth/password`); setelah itu faktor kedua diminta seperti
+biasa. Jika masa berlakunya habis sebelum dipakai, kata sandi orang itu perlu diatur ulang. Semuanya diaudit sebagai
+`user.create`, `password.reset`, dan `password.change`, tidak pernah beserta kata sandinya. Kata sandi administrator
+pertama (bootstrap) adalah yang dikonfigurasi, bukan kata sandi sementara.
 
 **Token stasiun boleh tidak pernah kedaluwarsa.** Stasiun di puncak mungkin tidak dikunjungi selama bertahun-tahun,
 sehingga IAM dapat menerbitkan token perangkat (`device:<station>`) tanpa waktu kedaluwarsa; token lain berlaku 1 hari
@@ -123,7 +139,7 @@ secara lokal oleh layanan dari token (`auth.RequireRecentMFA`), tanpa memanggil 
 | broadcast | `POST /v1/broadcasts/{id}/send`, `POST /v1/pages` |
 | events | `POST /v1/assessments/{id}/publish`, `POST /v1/assessments/{id}/withdraw` |
 | access | `POST /v1/access/ssh-certificates`, `POST /v1/access/station-sessions` |
-| iam | `PUT`/`DELETE /v1/bindings`, `POST /v1/presets/{id}/apply`, `PUT /v1/groups/{id}/members`, `POST /v1/groups` dan `PUT /v1/groups/{id}` dengan anggota, `POST /v1/users` dengan binding, `DELETE /v1/users/{email}/mfa`, `PUT /v1/settings` yang mengubah `security`, serta menambah atau menghapus faktor milik sendiri jika sudah ada satu faktor |
+| iam | `PUT`/`DELETE /v1/bindings`, `POST /v1/presets/{id}/apply`, `PUT /v1/groups/{id}/members`, `POST /v1/groups` dan `PUT /v1/groups/{id}` dengan anggota, `POST /v1/users` dengan binding, `PUT /v1/users/{email}` yang mengaktifkan akun, `POST /v1/users/{email}/password/reset`, `DELETE /v1/users/{email}/mfa`, `PUT /v1/me/password` jika sudah memiliki faktor, `PUT /v1/settings` yang mengubah `security`, serta menambah atau menghapus faktor milik sendiri jika sudah ada satu faktor |
 
 Setiap operasi ini ditandai `x-step-up: true` dalam kontrak OpenAPI layanannya, termasuk jika verifikasi ulang hanya
 diminta untuk sebagian permintaan. Daftar itulah yang dibaca alat lain (contractgen memeriksa bahwa hanya operasi yang
@@ -240,8 +256,8 @@ sendiri dalam transaksi yang sama dengan perubahan itu; setiap layanan lain meny
   kerja baru memerlukan kata-katanya di `console/packages/sdk/src/auditMessages.ts`; sebuah pengujian menyebutkan yang
   belum ada.
 - **Proses masuk.** `session.created` memuat metode, alamat klien, dan jumlah percobaan yang gagal sebelumnya.
-  `session.failed` memiliki pelaku `anonymous` dan memuat alasannya: `password`, `second_factor`, `disabled`, atau
-  `expired`. Dalam 15 menit hanya kegagalan pertama untuk sebuah akun dari setiap alamat klien yang dicatat, lalu
+  `session.failed` memiliki pelaku `anonymous` dan memuat alasannya: `password`, `second_factor`,
+  `temporary_password` (yang sudah habis masa berlakunya), `disabled`, atau `expired`. Dalam 15 menit hanya kegagalan pertama untuk sebuah akun dari setiap alamat klien yang dicatat, lalu
   `session.blocked` ketika akun itu mencapai batas. Alamat email tanpa akun dicatat sebagai `unknown account`, tidak
   pernah seperti yang diketik. `session.ended` dicatat ketika seseorang keluar, dan `session.revoked`
   ketika administrator mengakhiri sesinya; sesi yang habis masa berlakunya tidak meninggalkan entri.

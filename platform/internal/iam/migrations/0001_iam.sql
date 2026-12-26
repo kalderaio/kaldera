@@ -2,14 +2,17 @@
 -- The indexes are created with their tables, which are empty, so nothing waits on them.
 
 -- Users sign in with email. Addresses are stored lower-cased, so lookups are case-insensitive.
+-- password_temporary_until is set while the password is one an administrator handed out: until it is replaced, it opens
+-- only the step that replaces it.
 CREATE TABLE IF NOT EXISTS users (
-    id            BIGSERIAL PRIMARY KEY,
-    email         TEXT NOT NULL UNIQUE,
-    display_name  TEXT NOT NULL DEFAULT '',
-    password_hash TEXT NOT NULL,
-    disabled      BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-    expires_at    TIMESTAMPTZ
+    id                       BIGSERIAL PRIMARY KEY,
+    email                    TEXT NOT NULL UNIQUE,
+    display_name             TEXT NOT NULL DEFAULT '',
+    password_hash            TEXT NOT NULL,
+    password_temporary_until TIMESTAMPTZ,
+    disabled                 BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at               TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at               TIMESTAMPTZ
 );
 
 -- One small square JPEG per user, re-encoded by IAM so no camera or location metadata is kept.
@@ -48,18 +51,31 @@ CREATE TABLE IF NOT EXISTS service_tokens (
     kind       TEXT NOT NULL DEFAULT 'service'
 );
 
+-- The audit trail of every service. entry_id is the sender's own id for an entry, so one sent twice is kept once.
 CREATE TABLE IF NOT EXISTS audit_events (
-    id     BIGSERIAL PRIMARY KEY,
-    at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-    actor  TEXT NOT NULL,
-    via    TEXT NOT NULL DEFAULT '',
-    action TEXT NOT NULL,
-    target TEXT NOT NULL,
-    detail TEXT NOT NULL DEFAULT ''
+    id       BIGSERIAL PRIMARY KEY,
+    at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    service  TEXT NOT NULL DEFAULT 'iam',
+    entry_id TEXT,
+    actor    TEXT NOT NULL,
+    via      TEXT NOT NULL DEFAULT '',
+    action   TEXT NOT NULL,
+    target   TEXT NOT NULL,
+    detail   TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS audit_events_at ON audit_events (at DESC);
 CREATE INDEX IF NOT EXISTS audit_events_actor ON audit_events (actor, id DESC);
 CREATE INDEX IF NOT EXISTS audit_events_action ON audit_events (action, id DESC);
+CREATE INDEX IF NOT EXISTS audit_events_service ON audit_events (service, id DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS audit_events_entry ON audit_events (entry_id) WHERE entry_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION audit_events_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'the audit trail is append-only' USING ERRCODE = '55000';
+END $$;
+DROP TRIGGER IF EXISTS audit_events_append_only ON audit_events;
+CREATE TRIGGER audit_events_append_only BEFORE UPDATE OR DELETE ON audit_events
+    FOR EACH ROW EXECUTE FUNCTION audit_events_append_only();
 
 -- One versioned document an administrator edits from the console.
 CREATE TABLE IF NOT EXISTS platform_settings (
@@ -85,6 +101,21 @@ CREATE TABLE IF NOT EXISTS external_apps (
     approved_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- People's sign-ins. Every token made from one carries its id (sid); services refuse those of an ended session.
+CREATE TABLE IF NOT EXISTS user_sessions (
+    id           TEXT PRIMARY KEY,
+    user_id      BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at   TIMESTAMPTZ NOT NULL,
+    last_seen_at TIMESTAMPTZ NOT NULL,
+    expires_at   TIMESTAMPTZ NOT NULL,
+    method       TEXT NOT NULL,
+    ip           TEXT NOT NULL DEFAULT '',
+    user_agent   TEXT NOT NULL DEFAULT '',
+    ended_at     TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS user_sessions_user ON user_sessions (user_id);
+CREATE INDEX IF NOT EXISTS user_sessions_expires ON user_sessions (expires_at);
 
 -- Second factors. A passkey row holds the WebAuthn credential (public key, signature counter, flags): nothing
 -- secret. A TOTP secret is sealed with the MFA key; recovery codes are kept only as keyed hashes.
@@ -115,9 +146,10 @@ CREATE TABLE IF NOT EXISTS user_recovery_codes (
 );
 CREATE INDEX IF NOT EXISTS user_recovery_codes_user ON user_recovery_codes (user_id);
 
--- A ticket proves the password was right, for the second step of a sign-in (verify) or a forced first enrolment
--- (enrol). A challenge is one WebAuthn ceremony or a TOTP secret awaiting its first code. Both are single-use,
--- short-lived and stored by the SHA-256 of their value, so every replica can finish what another began.
+-- A ticket proves the password was right, for the second step of a sign-in (verify), a forced first enrolment
+-- (enrol) or replacing a temporary password (password). A challenge is one WebAuthn ceremony or a TOTP secret awaiting
+-- its first code. Both are single-use, short-lived and stored by the SHA-256 of their value, so every replica can
+-- finish what another began.
 CREATE TABLE IF NOT EXISTS mfa_tickets (
     id_hash    BYTEA PRIMARY KEY,
     user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

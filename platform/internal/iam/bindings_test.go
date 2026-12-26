@@ -39,9 +39,7 @@ func TestBindings(t *testing.T) {
 	e.network()
 	ctx := context.Background()
 	for _, u := range []string{"vera@x.test", "sam@x.test", "gina@x.test"} {
-		if err := e.svc.CreateUser(ctx, "user:admin@x.test", u, "", "long-password-123", nil); err != nil {
-			t.Fatal(err)
-		}
+		createWithPassword(t, e.svc, u, "long-password-123")
 	}
 	if _, err := e.svc.CreateGroup(ctx, "user:admin@x.test", Group{ID: "geodesy", DisplayName: "Geodesy", Members: []Member{{User: "gina@x.test"}}}); err != nil {
 		t.Fatal(err)
@@ -216,10 +214,11 @@ func TestPresetsAndNewUsers(t *testing.T) {
 	}
 
 	// An external researcher: listed stations, the picker, the official catalogue read-only, ending with the visit.
-	code, got := e.do("POST", "/v1/users", e.admin, map[string]any{"email": "res@x.test", "password": "research-password-1"})
+	code, got := e.do("POST", "/v1/users", e.admin, map[string]any{"email": "res@x.test"})
 	if code != 201 || got["principal"] != "user:res@x.test" {
 		t.Fatalf("create: %d %v", code, got)
 	}
+	setOwnPassword(t, e.svc, "res@x.test", "research-password-1")
 	until := time.Now().Add(90 * 24 * time.Hour).UTC().Truncate(time.Second)
 	body := map[string]any{"principal": "user:res@x.test", "resources": map[string][]string{"stations": {st01}}, "valid_until": until}
 	if code, _ := e.do("POST", "/v1/presets/external-researcher/apply", e.viewr, body); code != 403 {
@@ -246,7 +245,7 @@ func TestPresetsAndNewUsers(t *testing.T) {
 	}
 
 	// A user created with bindings gets them at once; a bad binding creates nobody.
-	code, _ = e.do("POST", "/v1/users", e.admin, map[string]any{"email": "ana@x.test", "password": "analyst-password-1",
+	code, _ = e.do("POST", "/v1/users", e.admin, map[string]any{"email": "ana@x.test",
 		"bindings": []map[string]any{{"resource": mainName, "role": "analyst"}}})
 	if code != 201 {
 		t.Fatalf("create with bindings: %d", code)
@@ -254,7 +253,7 @@ func TestPresetsAndNewUsers(t *testing.T) {
 	if ok, _ := e.svc.authz.Check(ctx, "user:ana@x.test", "events.events.create", mainName); !ok {
 		t.Error("the new analyst cannot pick")
 	}
-	code, _ = e.do("POST", "/v1/users", e.admin, map[string]any{"email": "bad@x.test", "password": "analyst-password-1",
+	code, _ = e.do("POST", "/v1/users", e.admin, map[string]any{"email": "bad@x.test",
 		"bindings": []map[string]any{{"resource": mainName, "role": "wizard"}}})
 	if code != 400 {
 		t.Errorf("bad binding: %d", code)

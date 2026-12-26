@@ -36,9 +36,23 @@ all of them (`GET` and `DELETE /v1/users/{email}/sessions`, audited as `session.
 too. IAM refuses an ended session at once; other services do so within 30 s, through the same revocation list. The
 sessions of a disabled or expired account are on that list without anyone ending them. Open event and waveform streams stop
 as well. A camera picture that is already playing goes on until it is closed. Ending a session does not
-change the password: the person can sign in again. An expired session is deleted at the next sign-in of anyone.
+change the password: the person can sign in again unless the account is disabled or the password reset. An expired session is deleted at the next sign-in of anyone.
 
 After the upgrade that adds sessions, everyone has to sign in once more: IAM refuses a sign-in that has none.
+
+**An account can be disabled.** An administrator does so on the person's page (`PUT /v1/users/{email}` with
+`disabled: true`, audited as `user.disable`). It ends the person's sessions and refuses their sign-ins at once; roles,
+groups, history and the duty rota stay as they are. Disabling never waits for a second factor, so a stolen account can be
+stopped quickly; enabling does (`user.enable`), and it does not bring old sessions back. Nobody can disable their own account.
+An SSH certificate already issued works until it expires or is revoked under Remote access.
+
+**Passwords.** A person changes their own in their profile (`PUT /v1/me/password`), with the current one; their other
+sessions end. An administrator never chooses a password for someone else: a new account (`POST /v1/users`) and a
+reset (`POST /v1/users/{email}/password/reset`) return a random temporary one, shown once. A reset also ends the person's
+sessions. The temporary password works for 72 hours and only opens the step where the person sets their own (`mfa: password` at sign-in, then
+`POST /v1/auth/password`), after which the second factor is asked as usual. When it runs out unused, the
+person needs a reset. Audited as `user.create`, `password.reset` and `password.change`, never with the password. The
+bootstrap administrator's password is the one configured, not a temporary one.
 
 **Station tokens may never expire.** A summit station may not be visited for years, so IAM can issue a device token
 (`device:<station>`) without an expiry; other tokens last 1 day to 5 years. Every verifying service accepts a token
@@ -108,7 +122,7 @@ actions need a second factor from the last 10 minutes, checked locally by the se
 | broadcast | `POST /v1/broadcasts/{id}/send`, `POST /v1/pages` |
 | events | `POST /v1/assessments/{id}/publish`, `POST /v1/assessments/{id}/withdraw` |
 | access | `POST /v1/access/ssh-certificates`, `POST /v1/access/station-sessions` |
-| iam | `PUT`/`DELETE /v1/bindings`, `POST /v1/presets/{id}/apply`, `PUT /v1/groups/{id}/members`, `POST /v1/groups` and `PUT /v1/groups/{id}` with members, `POST /v1/users` with bindings, `DELETE /v1/users/{email}/mfa`, `PUT /v1/settings` changing `security`, and adding or removing one's own factors once one exists |
+| iam | `PUT`/`DELETE /v1/bindings`, `POST /v1/presets/{id}/apply`, `PUT /v1/groups/{id}/members`, `POST /v1/groups` and `PUT /v1/groups/{id}` with members, `POST /v1/users` with bindings, `PUT /v1/users/{email}` enabling an account, `POST /v1/users/{email}/password/reset`, `DELETE /v1/users/{email}/mfa`, `PUT /v1/me/password` once one has a factor, `PUT /v1/settings` changing `security`, and adding or removing one's own factors once one exists |
 
 Each of these operations is marked `x-step-up: true` in its service's OpenAPI contract, also when it steps up only
 for some requests. That is the list other tools read (contractgen checks that only operations that change something,
@@ -213,7 +227,8 @@ only principal that route takes.
   meaning, and filters by one action or a whole resource (`GET /v1/audit?action=session.*`). A new resource or verb
   needs its words in `console/packages/sdk/src/auditMessages.ts`; a test names the missing ones.
 - **Sign-ins.** `session.created` gives the method and the client address, and how many attempts failed before it.
-  `session.failed` has the actor `anonymous` and gives the reason: `password`, `second_factor`, `disabled` or `expired`.
+  `session.failed` has the actor `anonymous` and gives the reason: `password`, `second_factor`, `temporary_password`
+  (one that ran out), `disabled` or `expired`.
   Within 15 minutes only the first failure for an account from each client address is recorded, then `session.blocked`
   when the account reaches the limit. An address without an account is recorded as `unknown account`, never as typed.
   `session.ended` is recorded when a person signs out, and `session.revoked` when an administrator ends their sessions;

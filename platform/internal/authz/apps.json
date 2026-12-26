@@ -27,6 +27,7 @@
         "iam.users.create",
         "iam.users.list",
         "iam.users.mfaReset",
+        "iam.users.passwordReset",
         "iam.users.update"
       ]
     },

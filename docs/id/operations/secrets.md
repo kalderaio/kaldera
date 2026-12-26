@@ -1,4 +1,4 @@
-<!-- Translated from ../../operations/secrets.md version d76dcd022933 -->
+<!-- Translated from ../../operations/secrets.md version 43fd29d70900 -->
 
 # Rahasia, kunci, dan otorisasi di dalam kluster
 
@@ -116,18 +116,24 @@ di profilnya. Jika tidak punya kode, administrator memastikan identitas orang it
 atau menelepon balik ke nomor yang sudah dikenal), lalu mereset faktor keduanya di halaman orang itu di aplikasi
 Akses. Reset itu dicatat dalam audit sebagai `mfa.reset`; tinjau catatan tersebut setiap minggu.
 
+**Lupa kata sandi.** Dengan cara yang sama, administrator memastikan identitas orang itu, lalu mengatur ulang kata
+sandinya di halaman orang itu dan memberikan kata sandi sementaranya secara langsung atau lewat telepon, bukan email.
+Jika akun mungkin dikuasai orang lain, nonaktifkan dulu, cabut sertifikat SSH orang itu di Akses jarak jauh, lalu
+aktifkan lagi setelah pengaturan ulang. Tinjau juga catatan `password.reset` setiap minggu.
+
 **Akun darurat (break-glass).** Setiap instalasi menyimpan dua akun administrator yang bukan akun harian siapa pun,
 untuk keadaan ketika semua administrator kehilangan faktornya atau kebijakan IAM membuat orang tidak dapat masuk di
 tengah krisis:
 
-1. Buat `breakglass-1@<site>` dan `breakglass-2@<site>` dengan kata sandi acak yang panjang dan beri keduanya binding
-   `owner` pada platform.
+1. Buat `breakglass-1@<site>` dan `breakglass-2@<site>` dan beri keduanya binding `owner` pada
+   platform. Masuk ke masing-masing akun dengan kata sandi sementaranya dalam 72 jam, lalu buat kata sandi acak yang
+   panjang.
 2. Daftarkan dua kunci perangkat keras (FIDO2, seperti YubiKey) pada masing-masing akun sebagai passkey, tanpa
    aplikasi autentikator; cetak kode pemulihannya.
 3. Segel kata sandi setiap akun, satu kuncinya, dan kode pemulihannya di dalam amplop; simpan amplop-amplop itu di dua
    brankas terpisah (observatorium dan kantor wilayah), dan kunci kedua masing-masing pada kepala observatorium.
 4. Pemakaian: dua orang membuka sebuah amplop, masuk, melakukan seperlunya saja (mereset faktor seorang administrator,
-   melonggarkan kebijakan), dan mencatat alasannya di buku log. Setelah itu ganti kata sandinya, tinjau jejak audit
+   melonggarkan kebijakan), dan mencatat alasannya di buku log. Setelah itu ganti kata sandinya di profil akun itu, tinjau jejak audit
    (`actor` adalah akun darurat itu), dan segel kembali.
 5. Uji kedua akun setiap triwulan, dan setiap kali host konsol berubah, karena perubahan itu membuat passkey tidak
    berlaku.

@@ -48,8 +48,12 @@ trap cleanup EXIT
 ADMIN=$(scripts/local/mfa-signin.py "$IAM" admin@kaldera.local dev-admin-password-123 |
   python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])') || fail "administrator sign-in"
 for who in "$A" "$B"; do
-  call "$ADMIN" POST /v1/users "{\"email\":\"$who\",\"display_name\":\"MFA e2e\",\"password\":\"$PW\"}"
+  call "$ADMIN" POST /v1/users "{\"email\":\"$who\",\"display_name\":\"MFA e2e\"}"
   expect 201 "create $who"
+  login "$who" "$(json 'd["password"]')"
+  [[ $(json 'd.get("mfa")') == password ]] || fail "$who signed in with a temporary password"
+  call "" POST /v1/auth/password "{\"ticket\":\"$(json 'd["ticket"]')\",\"password\":\"$PW\"}"
+  expect 200 "$who sets their own password"
 done
 pass "the administrator signed in with a second factor and created two people"
 

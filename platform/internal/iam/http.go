@@ -34,7 +34,10 @@ import (
 //	PUT  /v1/bindings                   {bindings: [{resource, role, principal, valid_until}]}, owner of each resource
 //	DELETE /v1/bindings                 the same body
 //	GET  /v1/check                      ?principal&permission&resource
-//	GET  /v1/users, POST /v1/users, PUT /v1/users/{email}
+//	GET  /v1/users, POST /v1/users, PUT /v1/users/{email}   the last also disables and enables
+//	POST /v1/users/{email}/password/reset   a temporary password, returned once
+//	POST /v1/auth/password              {ticket, password}: replaces a temporary password during sign-in
+//	PUT  /v1/me/password                {current_password, password}
 //	groups                              see groups_http.go
 //	GET/POST /v1/service-tokens, DELETE /v1/service-tokens/{id}
 //	GET  /v1/revocations                ids of revoked tokens and ended sessions, for every service
@@ -50,6 +53,8 @@ func (s *Service) Handler() *http.ServeMux {
 	mux.HandleFunc("POST /v1/auth/login", s.login)
 	mux.HandleFunc("POST /v1/auth/refresh", s.refresh)
 	mux.HandleFunc("POST /v1/auth/logout", s.logout)
+	mux.HandleFunc("POST /v1/auth/password", s.replaceTemporary)
+	mux.HandleFunc("PUT /v1/me/password", s.person(s.changeMyPassword))
 	mux.HandleFunc("GET /v1/me", s.me)
 	mux.HandleFunc("PATCH /v1/me", s.person(s.patchMe))
 	mux.HandleFunc("GET /v1/me/permissions", s.myPermissions)
@@ -65,6 +70,7 @@ func (s *Service) Handler() *http.ServeMux {
 	mux.HandleFunc("GET /v1/users", s.can("iam.users.list", s.listUsers))
 	mux.HandleFunc("POST /v1/users", s.can("iam.users.create", s.createUser))
 	mux.HandleFunc("PUT /v1/users/{email}", s.can("iam.users.update", s.updateUser))
+	mux.HandleFunc("POST /v1/users/{email}/password/reset", s.can("iam.users.passwordReset", s.resetPassword))
 	mux.HandleFunc("GET /v1/users/{email}/sessions", s.can("iam.sessions.list", s.listSessions))
 	mux.HandleFunc("DELETE /v1/users/{email}/sessions", s.can("iam.sessions.end", s.endSessions))
 	mux.HandleFunc("DELETE /v1/users/{email}/sessions/{id}", s.can("iam.sessions.end", s.endSessions))
@@ -131,6 +137,14 @@ func (s *Service) login(w http.ResponseWriter, r *http.Request) {
 			slog.Error("iam: a failed sign-in is not in the audit trail", "err", err)
 		}
 		writeError(w, http.StatusForbidden, "this account has expired; ask an administrator to extend it")
+		return
+	}
+	if errors.Is(err, ErrTemporaryExpired) {
+		s.limits.reset(emailKey)
+		if err := s.signInFailed(r.Context(), email, ip, "temporary_password", 0, maxFailuresPerKey, now); err != nil {
+			slog.Error("iam: a failed sign-in is not in the audit trail", "err", err)
+		}
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": err.Error(), "code": "temporary_password_expired"})
 		return
 	}
 	if err != nil {
@@ -341,7 +355,8 @@ func (s *Service) listUsers(w http.ResponseWriter, r *http.Request, _ string) {
 type createUserReq struct {
 	Email       string `json:"email"`
 	DisplayName string `json:"display_name"`
-	Password    string `json:"password"`
+	// Password is refused rather than ignored, so a caller that chose one does not hand it out.
+	Password *string `json:"password"`
 	// Bindings are granted to the new user; their principal is ignored.
 	Bindings []Binding `json:"bindings"`
 }
@@ -354,7 +369,11 @@ func (s *Service) createUser(w http.ResponseWriter, r *http.Request, actor strin
 	if len(req.Bindings) > 0 && !s.recentMFA(w, r) {
 		return
 	}
-	err := s.CreateUser(r.Context(), actor, req.Email, req.DisplayName, req.Password, req.Bindings)
+	if req.Password != nil {
+		writeError(w, http.StatusBadRequest, errChosenPassword.Error())
+		return
+	}
+	pw, until, err := s.CreateUser(r.Context(), actor, req.Email, req.DisplayName, req.Bindings)
 	switch {
 	case errors.Is(err, ErrExists):
 		writeError(w, http.StatusConflict, err.Error())
@@ -363,11 +382,12 @@ func (s *Service) createUser(w http.ResponseWriter, r *http.Request, actor strin
 	case errors.Is(err, authz.ErrUnavailable):
 		writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
 	case err != nil:
-		// Validation failures (email, password, bindings) are the caller's to fix.
+		// Validation failures (email, bindings) are the caller's to fix.
 		writeError(w, http.StatusBadRequest, err.Error())
 	default:
 		e := strings.ToLower(strings.TrimSpace(req.Email))
-		writeJSON(w, http.StatusCreated, map[string]string{"email": e, "name": userName(e), "principal": "user:" + e})
+		w.Header().Set("Cache-Control", "no-store")
+		writeJSON(w, http.StatusCreated, map[string]any{"email": e, "name": userName(e), "principal": "user:" + e, "password": pw, "password_expires_at": until})
 	}
 }
 
@@ -391,6 +411,7 @@ func parseWithin(v string) (time.Duration, error) {
 type userUpdateReq struct {
 	// absent: unchanged; null: no expiry
 	ExpiresAt json.RawMessage `json:"expires_at"`
+	Disabled  *bool           `json:"disabled"`
 }
 
 func (s *Service) updateUser(w http.ResponseWriter, r *http.Request, actor string) {
@@ -398,7 +419,11 @@ func (s *Service) updateUser(w http.ResponseWriter, r *http.Request, actor strin
 	if !decode(w, r, &req) {
 		return
 	}
-	var upd UserUpdate
+	// Taking access away is immediate; giving it back needs a recent second factor.
+	if req.Disabled != nil && !*req.Disabled && !s.recentMFA(w, r) {
+		return
+	}
+	upd := UserUpdate{Disabled: req.Disabled}
 	if len(req.ExpiresAt) > 0 {
 		upd.SetExpiry = true
 		if err := json.Unmarshal(req.ExpiresAt, &upd.ExpiresAt); err != nil {

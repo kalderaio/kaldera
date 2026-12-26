@@ -109,17 +109,22 @@ profile. Without one, an administrator confirms who they are out of band (in per
 number), then resets their second factors on their page in Identity & access. The reset is audited as `mfa.reset`;
 review those entries weekly.
 
+**Lost password.** In the same way, an administrator confirms who the person is, then resets the password on their page and
+gives them the temporary one in person or by phone, not by email. When an account may be in someone else's hands, disable
+it first, revoke the person's SSH certificates under Remote access, and enable it again after the reset. Review
+`password.reset` entries weekly too.
+
 **Break-glass.** Each installation keeps two administrator accounts that are not anyone's daily account, for when
 every administrator has lost their factors or IAM's policy locks people out during a crisis:
 
-1. Create `breakglass-1@<site>` and `breakglass-2@<site>` with long random passwords and bind them `owner` on the
-   platform.
+1. Create `breakglass-1@<site>` and `breakglass-2@<site>` and bind them `owner` on the
+   platform. Sign in to each with its temporary password within 72 hours and set a long random one.
 2. Enrol two hardware keys (FIDO2, such as YubiKeys) on each as passkeys, and no authenticator app; print the
    recovery codes.
 3. Seal each account's password, one key and its recovery codes in an envelope; keep the envelopes in two separate
    safes (the observatory and the regional office), the second keys with the head of the observatory.
 4. Use: two people open an envelope, sign in, do the minimum (reset an administrator's factors, relax the policy),
-   and record why in the log book. Afterwards change the password, review the audit trail (`actor` the break-glass
+   and record why in the log book. Afterwards change the password in the account's profile, review the audit trail (`actor` the break-glass
    account) and reseal.
 5. Test both accounts every quarter, and when the console's host changes, which invalidates the passkeys.
 

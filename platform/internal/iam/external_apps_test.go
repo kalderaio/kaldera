@@ -87,9 +87,7 @@ func TestExternalAppRegistry(t *testing.T) {
 	e := newSettingsEnv(t)
 	e.network()
 	ctx := context.Background()
-	if err := e.svc.CreateUser(ctx, "user:admin@x.test", "ana@x.test", "", "long-password-123", nil); err != nil {
-		t.Fatal(err)
-	}
+	createWithPassword(t, e.svc, "ana@x.test", "long-password-123")
 	ana := e.login("ana@x.test", "long-password-123")
 	perms := []string{"fdsnws.stations.read", "qc.stations.read"}
 	reg := func(tok string, m map[string]any, approved []string) (int, map[string]any) {

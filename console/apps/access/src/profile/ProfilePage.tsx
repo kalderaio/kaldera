@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { ImageUp, Trash2 } from "lucide-react";
 import { useT } from "@openkaldera/app-sdk";
-import { Avatar, useMe, useRemoveMyAvatar, useRenameMe, useSetMyAvatar } from "@openkaldera/sdk";
+import { Avatar, changeMyPassword, NewPasswordForm, useMe, useRemoveMyAvatar, useRenameMe, useSetMyAvatar } from "@openkaldera/sdk";
 import { Button, Container, ErrorState, Field, inputClass, Loading, PageHeader } from "@openkaldera/ui";
 import { accessMessages } from "../messages";
 import { SecurityCard } from "./SecurityCard";
@@ -30,6 +30,9 @@ export function ProfilePage() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <PictureCard email={email} version={me.data.avatar_version} />
           <NameCard email={email} name={me.data.display_name ?? ""} />
+          <div className="lg:col-span-2">
+            <PasswordCard />
+          </div>
           <div className="lg:col-span-2">
             <SecurityCard />
           </div>
@@ -105,6 +108,29 @@ function PictureCard({ email, version }: { email: string; version?: number | nul
           {error}
         </p>
       )}
+    </Container>
+  );
+}
+
+function PasswordCard() {
+  const t = useT(accessMessages);
+  const [saved, setSaved] = useState(false);
+  return (
+    <Container title={t("passwordTitle")} description={t("myPasswordDescription")}>
+      <div className="flex max-w-md flex-col gap-3">
+        <NewPasswordForm
+          askCurrent
+          submitLabel={t("myPasswordSave")}
+          onSubmit={async (password, current) => {
+            setSaved(false);
+            await changeMyPassword(current, password);
+            setSaved(true);
+          }}
+        />
+        <p role="status" className="text-sm text-ok">
+          {saved ? t("myPasswordSaved") : ""}
+        </p>
+      </div>
     </Container>
   );
 }

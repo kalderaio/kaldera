@@ -582,6 +582,10 @@
     "authenticated": true,
     "delegable": false
   },
+  "iam.password.change": {
+    "authenticated": true,
+    "delegable": false
+  },
   "iam.permissions.read": {
     "authenticated": true
   },
@@ -641,6 +645,11 @@
     "delegable": false
   },
   "iam.users.mfaReset": {
+    "type": "platform",
+    "relation": "owner",
+    "delegable": false
+  },
+  "iam.users.passwordReset": {
     "type": "platform",
     "relation": "owner",
     "delegable": false

@@ -720,7 +720,7 @@ function auditLog(url: string) {
   return { events: events.slice(offset, offset + Number(q.get("limit") ?? 100)), total: events.length, services: names(all.map((e) => e.service)), actors: names(inService.map((e) => e.actor)), actions: names(inService.map((e) => e.action)) };
 }
 
-function respond(url: string): Response {
+function respond(url: string, init?: RequestInit): Response {
   const path = url.split("?")[0]!;
   const noise = noiseApi(path);
   if (noise) return noise;
@@ -803,7 +803,9 @@ function respond(url: string): Response {
     ] });
   }
   if (path === "/api/iam/v1/me/mfa/totp/options") return json({ challenge_id: "c-totp", secret: "JBSWY3DPEHPK3PXP", uri: "otpauth://totp/kaldera:admin@kaldera.local?secret=JBSWY3DPEHPK3PXP&issuer=kaldera" });
-  if (path === "/api/iam/v1/auth/login") return json({ mfa: "verify", ticket: "tk", ticket_expires_at: new Date(Date.now() + 600_000).toISOString(), methods: ["webauthn", "totp", "recovery"] });
+  if (path === "/api/iam/v1/auth/login") return json({ mfa: String(init?.body).includes("temporary") ? "password" : "verify", ticket: "tk", ticket_expires_at: new Date(Date.now() + 600_000).toISOString(), methods: ["webauthn", "totp", "recovery"] });
+  if (path === "/api/iam/v1/auth/password") return json({ mfa: "verify", ticket: "t2", ticket_expires_at: new Date(Date.now() + 600_000).toISOString(), methods: ["totp"] });
+  if (/^\/api\/iam\/v1\/users\/[^/]+\/password\/reset$/.test(path)) return json({ password: "k7mq-2vtx-9hsd-4wbn", expires_at: new Date(Date.now() + 72 * 3_600_000).toISOString() });
   if (path === "/api/iam/v1/auth/mfa/challenge") return json({ challenge_id: "c-step", methods: ["totp", "recovery"], webauthn: null });
   // end mfa
   if (path === "/api/iam/v1/me" && meApps) return json({ principal: "user:intern@kaldera.local", name: "//iam.openkaldera.org/users/intern@kaldera.local", subject: "intern@kaldera.local", kind: "user", apps: meApps, groups: ["g-interns"], expires_at: new Date(Date.now() + 3600_000).toISOString() });
@@ -832,6 +834,7 @@ function respond(url: string): Response {
       { resource: "//registry.openkaldera.org/volcanoes/volcano1/stations/ST01", role: "operator", principal: "group:g-interns" },
     ] });
   }
+  if (path === "/api/iam/v1/users" && init?.method === "POST") return json({ email: "new@kaldera.local", password: "p4hd-8xkn-2mwq-6tcz", password_expires_at: new Date(Date.now() + 72 * 3_600_000).toISOString() });
   if (path === "/api/iam/v1/users") {
     const base = FIX["/api/iam/v1/users"] as { users: unknown[] };
     return json({ users: [...base.users.map((u) => ({ ...(u as object), mfa_enrolled: true })), { name: "//iam.openkaldera.org/users/intern@kaldera.local", principal: "user:intern@kaldera.local", email: "intern@kaldera.local", display_name: "Intern", disabled: false, expires_at: new Date(Date.now() + 5 * 86_400_000).toISOString(), created_at: new Date(Date.now() - 30 * 86_400_000).toISOString() }] });
@@ -1402,7 +1405,7 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
   beforeAll(() => {
     setToken("test-token");
     setLocale(locale);
-    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => respond(typeof input === "string" ? input : input instanceof URL ? input.pathname + input.search : input.url)));
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => respond(typeof input === "string" ? input : input instanceof URL ? input.pathname + input.search : input.url, init)));
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
   afterAll(() => {
@@ -2056,6 +2059,49 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
   it("/access/users/admin with the reset two-step sign-in confirmation open has no axe violations", async () => {
     const r = await check("/access/users/admin%40kaldera.local", async () => {
       fireEvent.click(await screen.findByRole("button", { name: /^(Reset two-step sign-in|Atur ulang masuk dua langkah)$/ }));
+      await screen.findByRole("alertdialog");
+    });
+    expect(r.crashed).toBeNull();
+    expect(r.violations).toEqual([]);
+  }, 120_000);
+
+  it("/sign-in with a temporary password asks for a new one, with no axe violations", async () => {
+    clearToken();
+    try {
+      const r = await check("/sign-in", async () => {
+        fireEvent.change(screen.getByLabelText(/^Email$/), { target: { value: "admin@kaldera.local" } });
+        fireEvent.change(screen.getByLabelText(/^(Password|Kata sandi)$/), { target: { value: "temporary" } });
+        fireEvent.click(screen.getByRole("button", { name: /^(Sign in|Masuk)$/ }));
+        await screen.findByRole("heading", { name: /^(Choose your own password|Buat kata sandi Anda sendiri)$/ });
+        fireEvent.change(screen.getByLabelText(/^(New password|Kata sandi baru)$/), { target: { value: "short" } });
+        fireEvent.change(screen.getByLabelText(/^(Repeat the new password|Ulangi kata sandi baru)$/), { target: { value: "short" } });
+        fireEvent.click(screen.getByRole("button", { name: /^(Set password and continue|Simpan kata sandi dan lanjutkan)$/ }));
+        await screen.findByText(/^(Use at least 12 characters|Gunakan minimal 12 karakter)\.$/);
+      });
+      expect(r.violations).toEqual([]);
+      expect(r.h1s).toBe(1);
+    } finally {
+      setToken("test-token");
+    }
+  }, 120_000);
+
+  it("/access/users shows a new account's temporary password, with no axe violations", async () => {
+    const r = await check("/access/users", async () => {
+      fireEvent.change(await screen.findByLabelText(/^Email$/), { target: { value: "new@kaldera.local" } });
+      fireEvent.click(screen.getByRole("button", { name: /^(Create user|Buat pengguna)$/ }));
+      await screen.findByText("p4hd-8xkn-2mwq-6tcz");
+    });
+    expect(r.crashed).toBeNull();
+    expect(r.violations).toEqual([]);
+  }, 120_000);
+
+  it("/access/users/intern with a password just reset and the disable confirmation open has no axe violations", async () => {
+    const r = await check("/access/users/intern%40kaldera.local", async () => {
+      const name = /^(Reset password|Atur ulang kata sandi)$/;
+      fireEvent.click(await screen.findByRole("button", { name }));
+      fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
+      await screen.findByText("k7mq-2vtx-9hsd-4wbn");
+      fireEvent.click(await screen.findByRole("button", { name: /^(Disable account|Nonaktifkan akun)$/ }));
       await screen.findByRole("alertdialog");
     });
     expect(r.crashed).toBeNull();

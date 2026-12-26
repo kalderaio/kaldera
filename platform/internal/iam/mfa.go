@@ -253,7 +253,7 @@ func mfaPolicy(v string) string {
 	return "optional"
 }
 
-// SignInResult is a token, or a ticket for the second step (MFA verify or enrol).
+// SignInResult is a token, or a ticket for the next step (MFA verify or enrol, or password to replace a temporary one).
 type SignInResult struct {
 	Token           string
 	ExpiresAt       time.Time
@@ -269,6 +269,15 @@ func (s *Service) SignIn(ctx context.Context, email, password string, from signI
 	if err != nil {
 		return SignInResult{}, err
 	}
+	if a.temporaryUntil != nil {
+		t, exp, err := s.newTicket(ctx, a.id, ticketPassword)
+		return SignInResult{MFA: ticketPassword, Ticket: t, TicketExpiresAt: exp, Methods: []string{}}, err
+	}
+	return s.afterPassword(ctx, a, from)
+}
+
+// afterPassword goes on once the password was right: a session, or a ticket for the second factor.
+func (s *Service) afterPassword(ctx context.Context, a account, from signInFrom) (SignInResult, error) {
 	now := s.now()
 	if s.mfa == nil {
 		return s.passwordSession(ctx, a, from, now)

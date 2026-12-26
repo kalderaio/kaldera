@@ -7,8 +7,11 @@ import {
   mfaErrorText,
   mfaMessages,
   mfaVerify,
+  NewPasswordForm,
+  passwordMessages,
   PasskeyNameForm,
   RecoveryCodes,
+  replaceTemporaryPassword,
   SecondFactorForm,
   TotpSetup,
   totpOptions,
@@ -19,11 +22,12 @@ import { useT } from "@openkaldera/i18n";
 import { Button, Loading } from "@openkaldera/ui";
 import { ticketGone, type SignInEvent, type SignInState } from "./signInFlow";
 
-type Step = Extract<SignInState, { step: "verify" | "enrol" | "codes" }>;
+type Step = Extract<SignInState, { step: "newPassword" | "verify" | "enrol" | "codes" }>;
 
-/** The step after the password: a second factor, or a first enrolment and its recovery codes. */
+/** The step after the password: a new password for a temporary one, a second factor, or a first enrolment and its recovery codes. */
 export function SecondStep({ state, dispatch }: { state: Step; dispatch: Dispatch<SignInEvent> }) {
   const t = useT(mfaMessages);
+  const tp = useT(passwordMessages);
   const heading = useRef<HTMLHeadingElement>(null);
   const key = state.step === "enrol" ? `enrol:${state.method ?? ""}` : state.step;
   useEffect(() => heading.current?.focus(), [key]);
@@ -38,12 +42,24 @@ export function SecondStep({ state, dispatch }: { state: Step; dispatch: Dispatc
     }
   };
 
-  const title = state.step === "verify" ? t("verifyTitle") : state.step === "enrol" ? t("enrolTitle") : t("codesTitle");
+  const title = state.step === "newPassword" ? tp("temporaryTitle") : state.step === "verify" ? t("verifyTitle") : state.step === "enrol" ? t("enrolTitle") : t("codesTitle");
   return (
     <div className="flex flex-col gap-4">
       <h2 ref={heading} tabIndex={-1} className="type-subheading text-fg focus:outline-none">
         {title}
       </h2>
+      {state.step === "newPassword" && (
+        <>
+          <p className="text-sm text-fg-muted">{tp("temporaryIntro")}</p>
+          <NewPasswordForm
+            submitLabel={tp("temporarySubmit")}
+            onSubmit={async (password) => {
+              const result = await guard(() => replaceTemporaryPassword(state.ticket, password));
+              dispatch({ type: "login", result });
+            }}
+          />
+        </>
+      )}
       {state.step === "verify" && (
         <>
           <p className="text-sm text-fg-muted">{t("verifyIntro")}</p>

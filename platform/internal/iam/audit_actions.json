@@ -20,6 +20,8 @@
   "mfa.step_up",
   "mfa.totp.add",
   "mfa.totp.remove",
+  "password.change",
+  "password.reset",
   "session.blocked",
   "session.created",
   "session.ended",
@@ -31,6 +33,8 @@
   "token.issue",
   "token.revoke",
   "user.create",
+  "user.disable",
+  "user.enable",
   "user.expiry",
   "user.rename"
 ]

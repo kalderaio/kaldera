@@ -105,7 +105,10 @@ def iso(t: datetime) -> str:
 
 def people(admin: str) -> None:
     for email, (name, password) in PEOPLE.items():
-        ok_if(409, call, "POST", f"{IAM}/v1/users", admin, {"email": email, "display_name": name, "password": password})
+        made = ok_if(409, call, "POST", f"{IAM}/v1/users", admin, {"email": email, "display_name": name})
+        if made:
+            step = call("POST", f"{IAM}/v1/auth/login", "", {"email": email, "password": made["password"]})
+            call("POST", f"{IAM}/v1/auth/password", "", {"ticket": step["ticket"], "password": password})
 
     def preset(pid: str, principal: str, resources: dict[str, list[str]] | None = None) -> None:
         body: dict[str, Any] = {"principal": principal}

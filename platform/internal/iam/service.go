@@ -51,6 +51,8 @@ type User struct {
 	AvatarVersion int64      `json:"avatar_version,omitempty"`
 	ExpiresAt     *time.Time `json:"expires_at"`
 	MFAEnrolled   bool       `json:"mfa_enrolled"`
+	// PasswordTemporaryUntil is set while the person has yet to replace a password from a reset.
+	PasswordTemporaryUntil *time.Time `json:"password_temporary_until"`
 }
 
 // dbtx is a transaction or the pool.
@@ -182,7 +184,7 @@ func (s *Service) Bootstrap(ctx context.Context, email, password string) (create
 	if n > 0 {
 		return false, nil
 	}
-	if err := s.insertUser(ctx, "bootstrap", email, "Administrator", password, func(e string) []authz.Tuple {
+	if err := s.insertUser(ctx, "bootstrap", email, "Administrator", password, nil, func(e string) []authz.Tuple {
 		return []authz.Tuple{{User: "user:" + e, Relation: "admin", Object: authz.Platform}}
 	}); err != nil {
 		return false, err
@@ -191,35 +193,43 @@ func (s *Service) Bootstrap(ctx context.Context, email, password string) (create
 }
 
 // CreateUser adds a person and grants them bindings (each with the new user as principal), all or nothing. The
-// actor must own every resource a binding is on.
-func (s *Service) CreateUser(ctx context.Context, actor, email, displayName, password string, bindings []Binding) error {
+// actor must own every resource a binding is on. It returns the temporary password they first sign in with.
+func (s *Service) CreateUser(ctx context.Context, actor, email, displayName string, bindings []Binding) (string, time.Time, error) {
 	e, err := NormaliseEmail(email)
 	if err != nil {
-		return err
+		return "", time.Time{}, err
 	}
 	if len(bindings) > maxBindings {
-		return invalid(fmt.Sprintf("at most %d bindings", maxBindings))
+		return "", time.Time{}, invalid(fmt.Sprintf("at most %d bindings", maxBindings))
 	}
 	var tuples []authz.Tuple
 	for i := range bindings {
 		bindings[i].Principal = "user:" + e
 		t, err := s.tupleOf(bindings[i])
 		if err != nil {
-			return err
+			return "", time.Time{}, err
 		}
 		ok, err := s.authz.Check(ctx, actor, "iam.bindings.set", bindings[i].Resource)
 		if err != nil {
-			return err
+			return "", time.Time{}, err
 		}
 		if !ok {
-			return fmt.Errorf("%w: granting roles on %s needs owner", ErrForbidden, bindings[i].Resource)
+			return "", time.Time{}, fmt.Errorf("%w: granting roles on %s needs owner", ErrForbidden, bindings[i].Resource)
 		}
 		tuples = append(tuples, t)
 	}
-	return s.insertUser(ctx, actor, e, displayName, password, func(string) []authz.Tuple { return tuples })
+	pw, err := temporaryPassword()
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	until := s.temporaryUntil()
+	if err := s.insertUser(ctx, actor, e, displayName, pw, &until, func(string) []authz.Tuple { return tuples }); err != nil {
+		return "", time.Time{}, err
+	}
+	return pw, until, nil
 }
 
-func (s *Service) insertUser(ctx context.Context, actor, email, displayName, password string, grants func(email string) []authz.Tuple) error {
+func (s *Service) insertUser(ctx context.Context, actor, email, displayName, password string, temporaryUntil *time.Time, grants func(email string) []authz.Tuple) error {
 	email, err := NormaliseEmail(email)
 	if err != nil {
 		return err
@@ -238,8 +248,8 @@ func (s *Service) insertUser(ctx context.Context, actor, email, displayName, pas
 	defer tx.Rollback(ctx)
 
 	var id int64
-	err = tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash) VALUES ($1, $2, $3) RETURNING id`,
-		email, displayName, hash).Scan(&id)
+	err = tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash, password_temporary_until) VALUES ($1, $2, $3, $4) RETURNING id`,
+		email, displayName, hash, temporaryUntil).Scan(&id)
 	if err != nil {
 		var pe *pgconn.PgError
 		if errors.As(err, &pe) && pe.Code == "23505" { // unique_violation on users.email
@@ -285,7 +295,7 @@ func (s *Service) queryUsers(ctx context.Context, where string, args ...any) ([]
 	rows, err := s.db.Query(ctx, `
 		SELECT u.email, u.display_name, u.disabled, u.created_at,
 			COALESCE((SELECT (extract(epoch FROM a.updated_at) * 1000)::bigint FROM user_avatars a WHERE a.user_id = u.id), 0),
-			u.expires_at,
+			u.expires_at, u.password_temporary_until,
 			EXISTS (SELECT 1 FROM user_passkeys p WHERE p.user_id = u.id) OR EXISTS (SELECT 1 FROM user_totp t WHERE t.user_id = u.id)
 		FROM users u `+where+` ORDER BY u.email`, args...)
 	if err != nil {
@@ -295,7 +305,7 @@ func (s *Service) queryUsers(ctx context.Context, where string, args ...any) ([]
 	out := []User{}
 	for rows.Next() {
 		var u User
-		if err := rows.Scan(&u.Email, &u.DisplayName, &u.Disabled, &u.CreatedAt, &u.AvatarVersion, &u.ExpiresAt, &u.MFAEnrolled); err != nil {
+		if err := rows.Scan(&u.Email, &u.DisplayName, &u.Disabled, &u.CreatedAt, &u.AvatarVersion, &u.ExpiresAt, &u.PasswordTemporaryUntil, &u.MFAEnrolled); err != nil {
 			return nil, err
 		}
 		u.Name, u.Principal = userName(u.Email), "user:"+u.Email
@@ -308,6 +318,8 @@ func (s *Service) queryUsers(ctx context.Context, where string, args ...any) ([]
 type UserUpdate struct {
 	SetExpiry bool
 	ExpiresAt *time.Time
+	// Disabled stops the person at once, sessions included, until it is set back.
+	Disabled *bool
 }
 
 func (s *Service) UpdateUser(ctx context.Context, actor, email string, upd UserUpdate) (User, error) {
@@ -317,6 +329,9 @@ func (s *Service) UpdateUser(ctx context.Context, actor, email string, upd UserU
 	}
 	if upd.SetExpiry && upd.ExpiresAt != nil && !upd.ExpiresAt.After(s.now()) {
 		return User{}, invalid("expires_at must be in the future")
+	}
+	if upd.Disabled != nil && *upd.Disabled && actor == "user:"+email {
+		return User{}, errOwnDisable
 	}
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
@@ -337,6 +352,25 @@ func (s *Service) UpdateUser(ctx context.Context, actor, email string, upd UserU
 		}
 		if err := s.audit(ctx, tx, actor, "user.expiry", userName(email), detail); err != nil {
 			return User{}, err
+		}
+	}
+	if upd.Disabled != nil {
+		tag, err := tx.Exec(ctx, `UPDATE users SET disabled = $2 WHERE id = $1 AND disabled <> $2`, id, *upd.Disabled)
+		if err != nil {
+			return User{}, err
+		}
+		action, detail := "user.enable", ""
+		if *upd.Disabled {
+			n, err := s.endAllSessions(ctx, tx, id, "")
+			if err != nil {
+				return User{}, err
+			}
+			action, detail = "user.disable", fmt.Sprintf("sessions=%d", n)
+		}
+		if tag.RowsAffected() > 0 {
+			if err := s.audit(ctx, tx, actor, action, userName(email), detail); err != nil {
+				return User{}, err
+			}
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -380,6 +414,9 @@ func (s *Service) checkPassword(ctx context.Context, email, password string) (ac
 	}
 	if a.expired(s.now()) {
 		return account{}, ErrExpired
+	}
+	if a.temporaryUntil != nil && !s.now().Before(*a.temporaryUntil) {
+		return account{}, ErrTemporaryExpired
 	}
 	return a, nil
 }
@@ -642,6 +679,8 @@ type account struct {
 	hash      string
 	disabled  bool
 	expiresAt *time.Time
+	// temporaryUntil is set while the password is one an administrator handed out.
+	temporaryUntil *time.Time
 }
 
 func (a account) expired(now time.Time) bool { return a.expiresAt != nil && !now.Before(*a.expiresAt) }
@@ -655,8 +694,8 @@ func (a account) capExpiry(exp time.Time) time.Time {
 
 func (s *Service) account(ctx context.Context, email string) (account, error) {
 	a := account{email: email}
-	err := s.db.QueryRow(ctx, `SELECT id, password_hash, disabled, expires_at FROM users WHERE email = $1`, email).
-		Scan(&a.id, &a.hash, &a.disabled, &a.expiresAt)
+	err := s.db.QueryRow(ctx, `SELECT id, password_hash, disabled, expires_at, password_temporary_until FROM users WHERE email = $1`, email).
+		Scan(&a.id, &a.hash, &a.disabled, &a.expiresAt, &a.temporaryUntil)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return a, ErrNotFound
 	}

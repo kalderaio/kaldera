@@ -27,7 +27,7 @@ export const app = defineApp({
     "access.certificates.create", "access.grants.list", "access.grants.revoke", "access.targets.list",
     "iam.apps.get", "iam.apps.manage", "iam.audit.read", "iam.bindings.list", "iam.bindings.set", "iam.checks.other", "iam.groups.create",
     "iam.groups.delete", "iam.groups.get", "iam.groups.list", "iam.groups.update", "iam.serviceTokens.create",
-    "iam.serviceTokens.list", "iam.serviceTokens.revoke", "iam.sessions.end", "iam.sessions.list", "iam.users.create", "iam.users.list", "iam.users.mfaReset", "iam.users.update",
+    "iam.serviceTokens.list", "iam.serviceTokens.revoke", "iam.sessions.end", "iam.sessions.list", "iam.users.create", "iam.users.list", "iam.users.mfaReset", "iam.users.passwordReset", "iam.users.update",
   ],
   icon: KeyRound,
   keywords: ["iam", "users", "roles", "bindings", "share", "who has access", "check", "permissions", "presets", "tokens", "audit", "peran", "izin", "bagikan", "akses", "pengguna", "ssh", "remote", "jarak jauh", "groups", "grup", "apps", "aplikasi", "expiry", "kedaluwarsa", "intern", "magang"],

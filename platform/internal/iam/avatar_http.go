@@ -34,7 +34,7 @@ func (s *Service) person(h func(http.ResponseWriter, *http.Request, signedtoken.
 			return
 		}
 		if c.Kind != "user" {
-			writeError(w, http.StatusForbidden, "profile pictures are for signed-in people")
+			writeError(w, http.StatusForbidden, "only for people signed in to the console")
 			return
 		}
 		h(w, r, c)

@@ -62,10 +62,7 @@ func newSettingsEnv(t *testing.T) *settingsEnv {
 	if created, err := svc.Bootstrap(ctx, "admin@x.test", "admin-password-123"); err != nil || !created {
 		t.Fatal(created, err)
 	}
-	if err := svc.CreateUser(ctx, "user:admin@x.test", "viewer@x.test", "", "viewer-password-123",
-		[]Binding{{Resource: platformName, Role: "viewer"}}); err != nil {
-		t.Fatal(err)
-	}
+	createWithPassword(t, svc, "viewer@x.test", "viewer-password-123", Binding{Resource: platformName, Role: "viewer"})
 	adm, _, err := svc.Login(ctx, "admin@x.test", "admin-password-123")
 	if err != nil {
 		t.Fatal(err)
@@ -77,6 +74,27 @@ func newSettingsEnv(t *testing.T) *settingsEnv {
 	srv := httptest.NewServer(svc.Handler())
 	t.Cleanup(srv.Close)
 	return &settingsEnv{t: t, srv: srv, svc: svc, admin: adm, viewr: vw}
+}
+
+// createWithPassword adds a person who has already replaced their temporary password with pw.
+func createWithPassword(t *testing.T, svc *Service, email, pw string, bindings ...Binding) {
+	t.Helper()
+	ctx := context.Background()
+	if _, _, err := svc.CreateUser(ctx, "user:admin@x.test", email, "", bindings); err != nil {
+		t.Fatal(err)
+	}
+	setOwnPassword(t, svc, email, pw)
+}
+
+func setOwnPassword(t *testing.T, svc *Service, email, pw string) {
+	t.Helper()
+	hash, err := HashPassword(pw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.db.Exec(context.Background(), `UPDATE users SET password_hash = $2, password_temporary_until = NULL WHERE email = $1`, email, hash); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func (e *settingsEnv) do(method, path, token string, body any) (int, map[string]any) {

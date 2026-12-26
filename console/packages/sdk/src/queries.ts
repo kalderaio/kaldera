@@ -273,11 +273,11 @@ export function useDeleteGroup() {
   });
 }
 
-/** Changes a person's account expiry (null: never). */
+/** Changes when a person's account ends (null: never), or disables or enables it. */
 export function useUpdateIamUser(email: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { expires_at: string | null }) =>
+    mutationFn: (input: { expires_at?: string | null; disabled?: boolean }) =>
       apiFetch(`/api/iam/v1/users/${encodeURIComponent(email)}`, z.unknown(), { method: "PUT", body: JSON.stringify(input) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["iam"] }),
   });
@@ -368,14 +368,16 @@ export function useAudit(enabled: boolean) {
 }
 
 /** Creates a person, with their first bindings when given (their principal is filled in by IAM). */
+/** Adds a person; the answer holds the temporary password for their first sign-in, shown only once. */
 export function useCreateIamUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { email: string; display_name: string; password: string; bindings?: Omit<BindingInput, "principal">[] }) =>
-      apiFetch("/api/iam/v1/users", z.object({ email: z.string() }), {
+    mutationFn: (input: { email: string; display_name: string; bindings?: Omit<BindingInput, "principal">[] }) =>
+      apiFetch("/api/iam/v1/users", z.object({ email: z.string(), password: z.string().min(1), password_expires_at: z.string() }), {
         method: "POST",
         body: JSON.stringify(input),
       }),
+    gcTime: 0,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["iam"] }),
   });
 }

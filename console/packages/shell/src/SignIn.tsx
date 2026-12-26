@@ -74,7 +74,9 @@ export function SignIn() {
     ? login.error instanceof ApiError && login.error.status === 401
       ? t("wrongPassword")
       : login.error instanceof ApiError && login.error.status === 403
-        ? /expired/i.test(login.error.message)
+        ? login.error.code === "temporary_password_expired"
+          ? t("temporaryExpired")
+          : /expired/i.test(login.error.message)
           ? t("accountExpired")
           : login.error.message
         : t("iamUnreachable")
@@ -95,7 +97,7 @@ export function SignIn() {
                 <p className="text-xs text-fg-muted">{observatory || t("platformConsole")}</p>
               </div>
             </div>
-            {flow.step === "verify" || flow.step === "enrol" || flow.step === "codes" ? (
+            {flow.step === "newPassword" || flow.step === "verify" || flow.step === "enrol" || flow.step === "codes" ? (
               <SecondStep state={flow} dispatch={dispatch} />
             ) : (
               <>
