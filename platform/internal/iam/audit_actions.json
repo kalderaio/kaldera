@@ -4,6 +4,7 @@
   "app.register",
   "app.remove",
   "app.update",
+  "audit.accept",
   "avatar.remove",
   "avatar.update",
   "binding.remove",

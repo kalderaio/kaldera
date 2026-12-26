@@ -8,12 +8,14 @@ CREATE TABLE IF NOT EXISTS alarms_alarms (
     id         TEXT PRIMARY KEY,
     dedup_key  TEXT NOT NULL DEFAULT '',
     open       TEXT NOT NULL DEFAULT '',
+    drill      TEXT NOT NULL DEFAULT '0',
     sort_at    TEXT NOT NULL DEFAULT '',
     doc        JSONB NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS alarms_alarms_key ON alarms_alarms (dedup_key, sort_at DESC);
 CREATE INDEX IF NOT EXISTS alarms_alarms_open ON alarms_alarms (open, sort_at DESC);
+CREATE INDEX IF NOT EXISTS alarms_alarms_drill ON alarms_alarms (sort_at DESC) WHERE drill = '1';
 CREATE INDEX IF NOT EXISTS alarms_alarms_sort ON alarms_alarms (sort_at DESC);
 
 CREATE TABLE IF NOT EXISTS alarms_teams (

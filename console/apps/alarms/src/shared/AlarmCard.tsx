@@ -4,7 +4,7 @@ import { BellRing, Repeat } from "lucide-react";
 import { formatRelative } from "@openkaldera/app-sdk";
 import type { Alarm } from "../api/schemas";
 import { useAT } from "./frame";
-import { fmtDuration, Person, SEV, SeverityBadge, sourceLabel, StateBadge, subjectText, usePeople } from "./ui";
+import { DrillBadge, fmtDuration, Person, SEV, SeverityBadge, sourceLabel, StateBadge, subjectText, usePeople } from "./ui";
 
 /** One alarm as a row on the board: priority stripe, what and where, who has it, and the next escalation. */
 export function AlarmCard({ alarm: a, now }: { alarm: Alarm; now: number }) {
@@ -18,6 +18,7 @@ export function AlarmCard({ alarm: a, now }: { alarm: Alarm; now: number }) {
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-[min(0.75rem,var(--d-pad))] sm:flex-row sm:items-center sm:gap-[var(--d-gap)]">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
+            {a.drill && <DrillBadge />}
             <SeverityBadge severity={a.severity} />
             <StateBadge alarm={a} />
             {a.flaps > 0 && (

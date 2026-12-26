@@ -17,7 +17,7 @@ func TestAuditPagedFiltersAndCounts(t *testing.T) {
 		if i%2 == 1 {
 			action = "token.issue"
 		}
-		if _, err := e.svc.db.Exec(ctx, `INSERT INTO audit_events (actor, action, target, detail) VALUES ($1, $2, $3, '')`, "ops@x.test", action, fmt.Sprintf("t%d", i)); err != nil {
+		if err := e.svc.audit(ctx, e.svc.db, "user:ops@x.test", action, fmt.Sprintf("t%d", i), ""); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -25,7 +25,7 @@ func TestAuditPagedFiltersAndCounts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, err := e.svc.AuditPaged(ctx, AuditQuery{Limit: 2, Offset: 1, Actor: "ops@x.test", Action: "token.issue"})
+	p, err := e.svc.AuditPaged(ctx, AuditQuery{Limit: 2, Offset: 1, Actor: userName("ops@x.test"), Action: "token.issue"})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -74,6 +74,7 @@ func (s *Service) ConfigureMFA(c MFAConfig) error {
 		}
 	}
 	s.mfa = m
+	s.seals.key = keys.audit
 	return nil
 }
 

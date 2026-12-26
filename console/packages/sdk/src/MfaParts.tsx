@@ -3,9 +3,9 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { Download } from "lucide-react";
 import qrcode from "qrcode-generator";
 import { format, useT } from "@openkaldera/i18n";
-import { Button, Checkbox, CopyButton, Field, inputClass } from "@openkaldera/ui";
+import { Button, Checkbox, CodeInput, CopyButton, Field, inputClass } from "@openkaldera/ui";
 import { ApiError } from "./api";
-import { totpDigits, type TotpOptions, type VerifyInput } from "./mfa";
+import type { TotpOptions, VerifyInput } from "./mfa";
 import { mfaMessages } from "./mfaMessages";
 import { PasskeyCancelled, webauthnSupported } from "./webauthn";
 
@@ -106,9 +106,21 @@ export function SecondFactorForm({ methods, passkey, onVerify }: { methods: stri
     a.setError(null);
     setMode(m);
   };
+  const verify = (value: string) =>
+    void a.run("code", async () => {
+      try {
+        await onVerify({ method: mode, code: value });
+      } catch (e) {
+        if (mode === "totp" && e instanceof ApiError && e.code === "mfa_invalid") {
+          setCode("");
+          input.current?.focus();
+        }
+        throw e;
+      }
+    });
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void a.run("code", () => onVerify({ method: mode, code: mode === "totp" ? totpDigits(code) : code }));
+    verify(code);
   };
 
   return (
@@ -133,18 +145,7 @@ export function SecondFactorForm({ methods, passkey, onVerify }: { methods: stri
         <form onSubmit={submit} className="flex flex-col gap-3">
           <Field label={mode === "totp" ? t("appCode") : t("recoveryCode")} hint={mode === "totp" ? t("appCodeHint") : t("recoveryCodeHint")}>
             {mode === "totp" ? (
-              <input
-                ref={input}
-                key="totp"
-                className={`${inputClass} font-mono tracking-[0.3em]`}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9 ]{6,7}"
-                maxLength={7}
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                required
-              />
+              <CodeInput ref={input} key="totp" value={code} onChange={setCode} onComplete={verify} required />
             ) : (
               <input ref={input} key="recovery" className={`${inputClass} font-mono`} autoComplete="off" autoCapitalize="none" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} required />
             )}
@@ -228,6 +229,7 @@ export function TotpSetup({ options, onConfirm }: { options: TotpOptions; onConf
   const [code, setCode] = useState("");
   const a = useMfaAction();
   const step1 = useId();
+  const confirm = (value: string) => void a.run("confirm", () => onConfirm(value));
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby={step1} className="flex gap-3">
@@ -262,12 +264,12 @@ export function TotpSetup({ options, onConfirm }: { options: TotpOptions; onConf
         className="flex flex-col gap-3 ps-12"
         onSubmit={(e) => {
           e.preventDefault();
-          void a.run("confirm", () => onConfirm(totpDigits(code)));
+          confirm(code);
         }}
       >
         <h3 className="text-sm font-semibold text-fg">2. {t("totpStep2")}</h3>
         <Field label={t("appCode")} hint={t("appCodeHint")}>
-          <input className={`${inputClass} max-w-40 font-mono tracking-[0.3em]`} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} value={code} onChange={(e) => setCode(e.target.value)} required />
+          <CodeInput className="max-w-72" value={code} onChange={setCode} onComplete={confirm} required />
         </Field>
         <Button type="submit" variant="primary" className="self-start" loading={a.busy === "confirm"}>
           {t("confirmCode")}

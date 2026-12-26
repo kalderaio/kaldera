@@ -99,11 +99,12 @@ describe("sign-in second step", () => {
     expect(screen.queryByRole("button", { name: /passkey/i })).toBeNull();
 
     fireEvent.change(screen.getByLabelText("Code from your authenticator app"), { target: { value: "000 000" } });
-    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/not accepted/);
+    const code = screen.getByLabelText<HTMLInputElement>("Code from your authenticator app");
+    expect(code.value).toBe("");
+    expect(document.activeElement).toBe(code);
 
     fireEvent.change(screen.getByLabelText("Code from your authenticator app"), { target: { value: "123 456" } });
-    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
     await waitFor(() => expect(getToken()).toBe("t-mfa"));
     expect(calls.filter((c) => c.path === "/api/iam/v1/auth/mfa/verify").map((c) => c.body)).toEqual([
       { ticket: "tk1", method: "totp", code: "000000" },

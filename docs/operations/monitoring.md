@@ -56,6 +56,9 @@ run is the reference. A rolling upgrade inside the grace period raises nothing.
 **Backups.** When a site turns the backup component on, a backup job that failed or is overdue is an incident; see
 [Backups](backups.md#the-second-store).
 
+**Audit trail.** Entries changed directly in IAM's database are an incident (`HEALTH_IAM_URL`); see
+[Seals](../architecture/auth.md#seals).
+
 The console's versions page lists every service health reads, and every tenant service the app registry declares
 (its `service.yaml`). The local demo writes the address of each service it starts to a file named by
 `HEALTH_VERSION_SERVICES_FILE`, which health re-reads.

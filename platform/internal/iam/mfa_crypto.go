@@ -76,6 +76,7 @@ type mfaKeys struct {
 	aead     cipher.AEAD
 	keyID    string
 	recovery []byte
+	audit    []byte
 }
 
 // parseMFAKey takes 32 bytes, raw or as hex or base64 text.
@@ -112,7 +113,8 @@ func newMFAKeys(key []byte) (*mfaKeys, error) {
 		return nil, err
 	}
 	sum := sha256.Sum256(raw)
-	return &mfaKeys{aead: aead, keyID: hex.EncodeToString(sum[:4]), recovery: derive("kaldera iam recovery codes")}, nil
+	return &mfaKeys{aead: aead, keyID: hex.EncodeToString(sum[:4]), recovery: derive("kaldera iam recovery codes"),
+		audit: derive("kaldera iam audit trail")}, nil
 }
 
 func totpAAD(userID int64) []byte { return []byte("totp:" + strconv.FormatInt(userID, 10)) }

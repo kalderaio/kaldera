@@ -1,0 +1,7 @@
+# Known security holes that do not affect the platform, for scripts/tools/vulnerability-scan.sh. Each needs a reason
+# and a date after which the scan reports it again.
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-03-31
+reason = "Pillow, no fix yet: a crash in ImageMath, which the services do not use."

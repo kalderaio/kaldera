@@ -421,6 +421,32 @@ components:
           example: catalogue.archive
         target: { type: string, description: The target's full name }
         detail: { type: string }
+    AuditIntegrity:
+      type: object
+      required: [status, entries, seq, seal, found, accepted, problems]
+      properties:
+        status: { type: string, enum: [pending, intact, broken], description: "pending until the first check ends" }
+        checked_at: { type: string, format: date-time }
+        entries: { type: integer }
+        seq: { type: integer, description: The number of the newest entry }
+        seal: { type: string, description: "The newest entry's seal (hex). Together with seq it is a checkpoint to compare later" }
+        found: { type: integer, description: Problems found }
+        accepted: { type: integer, description: Problems an operator has looked into and accepted (iam audit accept) }
+        problems:
+          type: array
+          description: The first 20.
+          items:
+            type: object
+            required: [kind]
+            properties:
+              kind:
+                type: string
+                enum: [changed, removed, added, end]
+                description: |
+                  changed: the content of entry seq. removed: entries after seq. added: a row IAM did not write.
+                  end: the newest entries, after about seq, are gone or replaced.
+              seq: { type: integer }
+              at: { type: string, format: date-time, description: The time in the entry concerned }
     AuditEntry:
       type: object
       required: [id, at, service, actor, action]
@@ -1883,6 +1909,33 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+  /v1/audit/integrity:
+    get:
+      operationId: getAuditIntegrity
+      summary: Whether the audit log is as IAM wrote it
+      description: |
+        The last check's result. IAM checks the whole log at start and every hour, and its newest entry every minute.
+        Every entry is sealed together with the one before it, with a key that is not in the database.
+      x-permission: iam.audit.verify
+      responses:
+        "200":
+          description: The last check.
+          content: { application/json: { schema: { $ref: "#/components/schemas/AuditIntegrity" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: verifyAudit
+      summary: Check the whole audit log now
+      description: A result less than 10 seconds old is answered again.
+      x-permission: iam.audit.verify
+      x-audit: none
+      responses:
+        "200":
+          description: The result.
+          content: { application/json: { schema: { $ref: "#/components/schemas/AuditIntegrity" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503": { $ref: "#/components/responses/Unavailable" }
   /v1/audit/entries:
     post:
       operationId: appendAudit

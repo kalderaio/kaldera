@@ -49,7 +49,6 @@ HARBOR = "harbor.local/kaldera/"
 REF = re.compile(r"^kaldera/([a-z0-9][a-z0-9-]*)$")
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 MULTI = {"go", "python-app"}
-# Copied into every image at /usr/share/licenses/kaldera/.
 LICENCES = ("LICENSE", "THIRD_PARTY.md")
 INPUTS = re.compile(r"^sha256:[0-9a-f]{64}$")
 SOURCE_DATE_EPOCH = "315532800"
@@ -60,7 +59,7 @@ WORKLOADS = {"Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob"}
 PUBLIC = {
     "REGISTRY": "docker.io",
     "DISTROLESS": "gcr.io/distroless",
-    "HUB_BASE": "quay.io/jupyterhub/jupyterhub:5.4",
+    "HUB_BASE": "quay.io/jupyterhub/jupyterhub:5.5",
     "GOPROXY": "https://proxy.golang.org,direct",
     "PIP_INDEX_URL": "https://pypi.org/simple",
     "TORCH_INDEX_URL": "https://download.pytorch.org/whl/cpu",

@@ -347,7 +347,7 @@ EOF
     echo "RSAM, spectral, magnitude, classifier and detector not started: set SCI_PYTHON to a Python with ObsPy, NumPy, SciPy and scikit-learn"
   fi
   # Storage sizes PostgreSQL as the iam role, which owns the dev container; production uses a pg_monitor role.
-  start health HEALTH_ADDR=:8095 HEALTH_TOKEN=dev-service-health-0000000000011 \
+  start health HEALTH_ADDR=:8095 HEALTH_IAM_URL=http://localhost:8091 HEALTH_TOKEN=dev-service-health-0000000000011 \
     "HEALTH_DATABASE_URL=postgres://health:health-dev@localhost:15432/health?sslmode=disable" \
     "HEALTH_SERVICES=ingest=http://localhost:8081,wavearchive=http://localhost:8087,fdsnws=http://localhost:8088,seedlink=http://localhost:8089,qc=http://localhost:8098" \
     HEALTH_INGEST_URL=http://localhost:8081 HEALTH_ARCHIVE_URL=http://localhost:8087 HEALTH_REGISTRY_URL=http://localhost:8082 \

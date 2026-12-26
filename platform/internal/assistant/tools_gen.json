@@ -606,12 +606,16 @@
       "input_schema": {
         "additionalProperties": false,
         "properties": {
+          "drills": {
+            "description": "Include drills. (default false)",
+            "type": "boolean"
+          },
           "limit": {
             "description": "(default 200, maximum 1000, minimum 1)",
             "type": "integer"
           },
           "mine": {
-            "description": "Only alarms assigned to the caller or that paged them.",
+            "description": "Only alarms assigned to the caller or that paged them, drills included.",
             "type": "boolean"
           },
           "severity": {
@@ -625,6 +629,7 @@
             "type": "string"
           },
           "source": {
+            "description": "drill is a failed drill, which is a real alarm; a drill itself has the source it plays.",
             "enum": [
               "events",
               "health",
@@ -633,9 +638,12 @@
               "twin",
               "gas",
               "similarity",
+              "thermal",
+              "infrasound",
               "criteria",
               "manual",
-              "signal"
+              "signal",
+              "drill"
             ],
             "type": "string"
           },

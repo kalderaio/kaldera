@@ -54,6 +54,7 @@
 //	                  Consumer groups too far behind (rules "kafka_lag") become incidents in the streams layer.
 //	HEALTH_BACKUP_JOBS  optional: the label selector of the backup CronJobs in POD_NAMESPACE; one that failed or has
 //	                  not succeeded for its openkaldera.org/max-age is an incident
+//	HEALTH_IAM_URL    optional: IAM's address; an audit trail that was changed outside IAM is an incident
 //	STORAGE_INTERVAL  default 5m; CLICKHOUSE_* and STORAGE_POSTGRES_URL are optional (cmd/health/storage.go)
 package main
 
@@ -138,6 +139,7 @@ func main() {
 	streams := startStreams(ctx)
 	backups, err := health.BackupsFromEnv()
 	must(err)
+	trail := health.AuditTrailFromEnv(col)
 	go func() {
 		for {
 			cctx, ccancel := context.WithTimeout(ctx, interval)
@@ -148,7 +150,7 @@ func main() {
 				r = r.With(health.LagIncidents(streams.View(), *lagRules.Load()))
 			}
 			bctx, bcancel := context.WithTimeout(ctx, interval)
-			r = r.With(backups.Incidents(bctx, snap.Now))
+			r = r.With(backups.Incidents(bctx, snap.Now)).With(trail.Incidents(bctx, snap.Now))
 			bcancel()
 			notes := tracker.Update(r)
 			resp := &response{Report: r, Open: tracker.Open()}

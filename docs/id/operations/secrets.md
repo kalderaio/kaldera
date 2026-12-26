@@ -1,4 +1,4 @@
-<!-- Translated from ../../operations/secrets.md version 43fd29d70900 -->
+<!-- Translated from ../../operations/secrets.md version debf2200be87 -->
 
 # Rahasia, kunci, dan otorisasi di dalam kluster
 
@@ -25,7 +25,7 @@ Path KV utama:
 | `postgres/<service>` | kata sandi basis data layanan | CloudNativePG (peran terkelola) dan layanan itu |
 | `platform/<service>-token`, `platform/<service>-service-token` | token layanan IAM milik layanan itu | layanan yang memanggil layanan lain |
 | `iam/signing-private-key`, `iam/signing-public-keys` | kunci penandatangan token dan JWKS-nya | hanya IAM; setiap layanan |
-| `iam/mfa-key` | 32 byte acak (hex) untuk menyegel rahasia TOTP dan menjadi kunci hash kode pemulihan | hanya IAM |
+| `iam/mfa-key` | 32 byte acak (hex) untuk menyegel rahasia TOTP, menjadi kunci hash kode pemulihan, dan menyegel jejak audit | hanya IAM |
 | `clickhouse/*` | pengguna ClickHouse dan bucket tingkat dingin (cold tier) | ClickHouse dan kliennya (projector, wavearchive, fdsnws, dataapi, qc, health) |
 | `openfga/preshared-key` | kunci klien OpenFGA | setiap layanan yang memeriksa izin |
 | `pki/region-ca` | CA internal wilayah | layanan yang memverifikasi TLS internal, seperti TLS penyimpanan objek |
@@ -107,7 +107,8 @@ yang tidak ada di antara kunci publik akan ditolak.
 Kunci MFA milik IAM (`iam/mfa-key`, properti `key`, di-mount dari `iam-mfa-key` sebagai `IAM_MFA_KEY_FILE`) dibuat
 sekali dengan `openssl rand -hex 32`; IAM menolak berjalan tanpanya. Kunci ini tidak dapat dirotasi di tempat: jika
 hilang atau diganti, semua aplikasi autentikator dan kode pemulihan tidak dapat dipakai lagi (passkey tetap
-berfungsi), dan setiap orang yang hanya memiliki keduanya harus direset. Cadangkan kunci ini bersama OpenBao. Passkey
+berfungsi), dan setiap orang yang hanya memiliki keduanya harus direset. Entri lama di jejak audit pun tidak
+lagi cocok dengan [segelnya](../architecture/auth.md#segel); terima dengan `iam audit accept`. Cadangkan kunci ini bersama OpenBao. Passkey
 memerlukan `IAM_WEBAUTHN_RP_ID` dan `IAM_WEBAUTHN_ORIGINS`, yaitu host konsol dan origin https-nya, di overlay lokasi;
 mengganti nama host konsol membuat semua passkey tidak berlaku.
 

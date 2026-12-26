@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { IntlMessageFormat } from "intl-messageformat";
 import { allMessages, format, formatNumber, setLocale } from "./index";
@@ -70,7 +71,7 @@ describe("message catalogs", () => {
 
 describe("hard-coded text", () => {
   it("has no user-visible text outside the catalogs in packages/ and apps/", () => {
-    const root = new URL("../../..", import.meta.url).pathname.replace(/^\/@fs/, "");
+    const root = join(import.meta.dirname, "../../..");
     const findings = scan(root) as { file: string; line: number; text: string }[];
     expect(findings.map((f) => `${f.file}:${f.line} ${f.text}`)).toEqual([]);
   });

@@ -23,7 +23,7 @@ The main KV paths:
 | `postgres/<service>` | the service's database password | CloudNativePG (managed roles) and the service |
 | `platform/<service>-token`, `platform/<service>-service-token` | the service's IAM service token | services that call other services |
 | `iam/signing-private-key`, `iam/signing-public-keys` | the token signing key and its JWKS | IAM alone; every service |
-| `iam/mfa-key` | 32 random bytes (hex) sealing TOTP secrets and keying recovery-code hashes | IAM alone |
+| `iam/mfa-key` | 32 random bytes (hex) sealing TOTP secrets, keying recovery-code hashes and sealing the audit trail | IAM alone |
 | `clickhouse/*` | ClickHouse users and the cold-tier bucket | ClickHouse and its clients (projector, wavearchive, fdsnws, dataapi, qc, health) |
 | `openfga/preshared-key` | OpenFGA's client key | every service that checks permissions |
 | `pki/region-ca` | the region's internal CA | services that verify internal TLS, such as the object store's |
@@ -101,7 +101,8 @@ refused.
 IAM's MFA key (`iam/mfa-key`, property `key`, mounted from `iam-mfa-key` as `IAM_MFA_KEY_FILE`) is created once with
 `openssl rand -hex 32`; IAM refuses to start without it. It cannot be rotated in place: losing or replacing it makes
 every authenticator app and recovery code useless (passkeys keep working), and every person with only those must be
-reset. Back it up with OpenBao. Passkeys need `IAM_WEBAUTHN_RP_ID` and `IAM_WEBAUTHN_ORIGINS`, the console's host
+reset. The audit trail's older entries then no longer match their [seals](../architecture/auth.md#seals); accept them
+with `iam audit accept`. Back it up with OpenBao. Passkeys need `IAM_WEBAUTHN_RP_ID` and `IAM_WEBAUTHN_ORIGINS`, the console's host
 and its https origin, in the site's overlay; renaming the console's host invalidates every passkey.
 
 **Lost factors.** The person uses a recovery code, then sets up a new factor and replaces the codes in their

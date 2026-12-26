@@ -138,7 +138,7 @@ type rule struct {
 }
 
 var rules = map[string]rule{
-	"destructive": {re: regexp.MustCompile(`(?i)\b(DROP\s+(TABLE|COLUMN|SCHEMA|DATABASE|VIEW|INDEX)|TRUNCATE)\b`),
+	"destructive": {re: regexp.MustCompile(`(?im)\bDROP\s+(TABLE|COLUMN|SCHEMA|DATABASE|VIEW|INDEX)\b|(^|;|\bBEGIN|\bTHEN|\bELSE)\s*TRUNCATE\b`),
 		dialect: []Dialect{Postgres, ClickHouse}, why: "drops or truncates data; do it in a later release, after no code reads it"},
 	"rename": {re: regexp.MustCompile(`(?i)\bRENAME\b`),
 		dialect: []Dialect{Postgres, ClickHouse}, why: "breaks the previous release, which still uses the old name; add the new name, copy, then drop later"},

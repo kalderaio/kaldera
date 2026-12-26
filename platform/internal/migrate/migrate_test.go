@@ -68,7 +68,14 @@ func TestLint(t *testing.T) {
 			t.Errorf("%s still reported when allowed: %v", rule, err)
 		}
 	}
+	for _, sql := range []string{"TRUNCATE users;", "SELECT 1; truncate TABLE users;", "DO $$ BEGIN\n  TRUNCATE users; END $$;"} {
+		m, _ := parse(1, "x", sql)
+		if err := Lint(m, Postgres); !errors.Is(err, ErrLint) {
+			t.Errorf("%s: %v", sql, err)
+		}
+	}
 	good := []string{
+		"CREATE TRIGGER keep BEFORE TRUNCATE ON t FOR EACH STATEMENT EXECUTE FUNCTION refuse();",
 		"CREATE TABLE IF NOT EXISTS t (id int);",
 		"ALTER TABLE users ADD COLUMN x text NOT NULL DEFAULT '';",
 		"ALTER TABLE users ADD COLUMN y text;",

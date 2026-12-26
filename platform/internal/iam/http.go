@@ -43,6 +43,7 @@ import (
 //	GET  /v1/revocations                ids of revoked tokens and ended sessions, for every service
 //	GET  /v1/keys                       the public keys that verify IAM's tokens (JWKS), for every service
 //	GET  /v1/audit                      ?limit ?offset ?service ?actor ?action (or group.*) ?since; {events, total, services, actors, actions}
+//	GET  /v1/audit/integrity            whether the audit trail is as IAM wrote it; POST checks it now
 //	POST /v1/audit/entries              {entries}; service:audit-writer only
 //	GET  /v1/settings/public, GET /v1/settings, PUT /v1/settings
 //	GET, DELETE /v1/users/{email}/sessions, DELETE …/sessions/{id}   a person's sign-ins, and ending them
@@ -81,6 +82,8 @@ func (s *Service) Handler() *http.ServeMux {
 	mux.HandleFunc("GET /v1/revocations", s.revocations)
 	mux.HandleFunc("GET /v1/keys", s.publicKeys)
 	mux.HandleFunc("POST /v1/audit/entries", s.appendAudit)
+	mux.HandleFunc("GET /v1/audit/integrity", s.can("iam.audit.verify", s.auditIntegrity))
+	mux.HandleFunc("POST /v1/audit/integrity", s.can("iam.audit.verify", s.verifyAudit))
 	mux.HandleFunc("GET /v1/audit", s.can("iam.audit.read", s.auditLog))
 	mux.HandleFunc("GET /v1/settings/public", s.publicSettings)
 	mux.HandleFunc("GET /v1/settings", s.settings)

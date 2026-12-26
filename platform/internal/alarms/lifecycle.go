@@ -125,15 +125,16 @@ func getAlarm(t tx, id string) Alarm {
 	return a
 }
 
+// openAlarms and allAlarms leave drills out.
 func openAlarms(t tx) []Alarm {
 	var list []Alarm
-	t.list(kAlarms, map[string]string{"open": "1"}, &list)
+	t.list(kAlarms, map[string]string{"open": "1", "drill": "0"}, &list)
 	return list
 }
 
 func allAlarms(t tx) []Alarm {
 	var list []Alarm
-	t.list(kAlarms, nil, &list)
+	t.list(kAlarms, map[string]string{"drill": "0"}, &list)
 	return list
 }
 
@@ -237,6 +238,14 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 			default:
 				bad("state must be active, shelved, closed or all")
 			}
+			// Drills are listed for those who ask, and for the person one is waiting for.
+			if c.query("drills") == "true" || mine {
+				for _, a := range drills(t) {
+					if a.Open() || state == "closed" || state == "all" {
+						list = append(list, a)
+					}
+				}
+			}
 			v := newViews(t, c.now)
 			for _, a := range list {
 				switch {
@@ -299,6 +308,9 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 		if v := b.oneOf("source", sourceKinds, false); v != nil {
 			src = *v
 		}
+		if src == "drill" {
+			bad("source drill is for failed drills: POST /v1/drills")
+		}
 		if src == "manual" {
 			bad("source manual is for alarms people raise: POST /v1/alarms")
 		}
@@ -344,6 +356,9 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 			if !a.Open() {
 				conflict("a %s alarm cannot be shelved", a.State)
 			}
+			if a.Drill != nil {
+				conflict("a drill cannot be shelved; acknowledge it")
+			}
 			until := c.now.Add(time.Duration(minutes * float64(time.Minute)))
 			a.Shelf = &Shelf{Until: until, Reason: reason, By: c.actor, At: c.now}
 			a.log(Entry{At: c.now, Kind: "shelved", By: c.actor, Note: reason + " (until " + until.Format(time.RFC3339) + ")"})
@@ -365,6 +380,9 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 			if !a.Open() {
 				conflict("the alarm is already %s", a.State)
 			}
+			if a.Drill != nil && a.AckedAt == nil {
+				a.AckedAt, a.AckedBy = &c.now, c.actor
+			}
 			a.State, a.ClosedAt, a.ClosedBy, a.Shelf = "resolved", &c.now, c.actor, nil
 			a.log(Entry{At: c.now, Kind: "resolved", By: c.actor, Note: note})
 		})
@@ -381,6 +399,7 @@ func (s *Service) change(c *call, what string, fn func(a *Alarm)) {
 		a := getAlarm(t, c.path("id"))
 		fn(&a)
 		a.UpdatedAt = c.now
+		s.settleDrill(t, &a, c.now)
 		t.put(kAlarms, a.ID, &a)
 		out = newViews(t, c.now).alarm(a)
 	})

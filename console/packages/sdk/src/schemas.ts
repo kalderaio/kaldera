@@ -301,6 +301,19 @@ export const auditPageSchema = z.object({
 });
 export type AuditPage = z.infer<typeof auditPageSchema>;
 
+/** Whether the audit log is as IAM wrote it. */
+export const auditIntegritySchema = z.object({
+  status: z.enum(["pending", "intact", "broken"]),
+  checked_at: z.string().nullish(),
+  entries: z.number(),
+  seq: z.number(),
+  seal: z.string(),
+  found: z.number(),
+  accepted: z.number(),
+  problems: z.array(z.object({ kind: z.string(), seq: z.number().nullish(), at: z.string().nullish() })).nullish().transform((v) => v ?? []),
+});
+export type AuditIntegrity = z.infer<typeof auditIntegritySchema>;
+
 export const auditResponseSchema = z.object({
   events: z.array(auditEventSchema).nullish().transform((v) => v ?? []),
 });

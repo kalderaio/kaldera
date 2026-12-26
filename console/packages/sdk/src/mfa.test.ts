@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "./api";
-import { enrolResultSchema, mfaChallengeSchema, mfaVerify, myMfaSchema, totpDigits } from "./mfa";
+import { enrolResultSchema, mfaChallengeSchema, mfaVerify, myMfaSchema } from "./mfa";
 import { mfaErrorText } from "./MfaParts";
 import { loginResponseSchema } from "./schemas";
 import { PasskeyCancelled } from "./webauthn";
@@ -68,11 +68,6 @@ describe("MFA documents", () => {
 
   it("a challenge without passkeys has no webauthn options", () => {
     expect(mfaChallengeSchema.parse({ challenge_id: "c", methods: ["totp"] }).webauthn).toBeNull();
-  });
-
-  it("keeps only the digits of a typed code", () => {
-    expect(totpDigits(" 123 456 ")).toBe("123456");
-    expect(totpDigits("1234567")).toBe("123456");
   });
 });
 

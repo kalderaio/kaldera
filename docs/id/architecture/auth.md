@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/auth.md version 2472ea5cec77 -->
+<!-- Translated from ../../architecture/auth.md version 7633d1e1d872 -->
 
 # Identitas dan otorisasi
 
@@ -241,7 +241,8 @@ memilih fase di katalog miliknya sendiri ([seismik](../seismology/seismic.md)).
 ## Jejak audit
 
 IAM menyimpan satu jejak audit untuk seluruh platform, yang ditampilkan di aplikasi Audit di konsol (`iam.audit.read`).
-Tabelnya hanya menerima baris baru: basis data menolak perubahan atau penghapusan baris. IAM menulis perubahannya
+Tabelnya hanya menerima baris baru: basis data menolak perubahan atau penghapusan baris, dan perubahan yang mengakali
+penolakan itu akan terlihat ([Segel](#segel)). IAM menulis perubahannya
 sendiri dalam transaksi yang sama dengan perubahan itu; setiap layanan lain menyerahkan perubahannya ke
 `POST /v1/audit/entries` dengan token `service:audit-writer`, satu-satunya principal yang diterima rute itu.
 
@@ -271,6 +272,35 @@ sendiri dalam transaksi yang sama dengan perubahan itu; setiap layanan lain meny
   menerimanya; setiap entri memiliki id, sehingga tidak ada yang tersimpan dua kali. Entri yang belum terkirim saat
   layanan berhenti ditulis lengkap ke lognya, bertanda `audit=true`. Layanan yang dimatikan paksa kehilangan entri yang
   belum terkirim, tetapi baris log yang ditulisnya untuk setiap perubahan tetap ada.
+
+### Segel
+
+Orang yang dapat mengelola basis data dapat mematikan perlindungannya. Agar hal itu terlihat, IAM memberi nomor urut
+tanpa celah pada setiap entri dan menyegelnya bersama segel entri sebelumnya (HMAC-SHA-256). Kuncinya diturunkan dari
+kunci MFA milik IAM, yang tidak ada di basis data, sehingga orang yang hanya memegang basis data tidak dapat menyegel
+ulang entri yang diubah.
+
+IAM menghitung ulang semua segel saat mulai dan setiap jam, dan memeriksa entri terbaru setiap menit. Hasilnya ada di
+aplikasi Audit, dengan tombol **Periksa sekarang**, dan di `GET /v1/audit/integrity`. Pemeriksaan ini menemukan entri
+yang diubah, entri yang dihapus, baris yang tidak ditulis IAM, dan entri terbaru yang hilang. Temuan ditulis ke log IAM
+sebagai galat, dan layanan kesehatan (`HEALTH_IAM_URL`) menjadikannya insiden, sehingga layanan alarm memberi tahu
+petugas piket yang menangani kesehatan platform.
+
+**Jika ada temuan.** Cari tahu siapa yang memiliki akses ke basis data, lalu bandingkan entri-entrinya dengan cadangan
+dan dengan log layanan, yang memuat satu baris untuk setiap perubahan. Kemudian, di host yang memiliki pengaturan IAM,
+jalankan `iam audit accept "apa yang terjadi"`. Temuan itu tetap ada di jejak audit; pemeriksaan berikutnya
+menghitungnya sebagai sudah diterima dan hanya melaporkan yang baru. `iam audit check` memeriksa dari baris perintah dan
+keluar dengan kode 1 jika ada yang salah.
+
+**Setelah pemulihan.** Basis data yang dipulihkan dari cadangan berakhir lebih awal daripada yang diingat IAM. Mulai
+ulang IAM setelah pemulihan, agar IAM memulai dari jejak yang dipulihkan. Setiap pemeriksaan per jam juga menulis titik
+periksa ke log IAM, yaitu nomor dan segel entri terbaru. Bandingkan titik periksa lama dengan `seq` dan `seal` entri itu
+untuk menunjukkan bahwa jejaknya masih memuat apa yang dimuatnya saat itu.
+
+**Yang tidak terlihat.** Orang yang memegang basis data sekaligus kunci MFA milik IAM dapat menulis jejak baru yang sah;
+hanya titik periksa di log yang akan berbeda. IAM mengingat entri terbaru di memori: entri yang dihapus dalam satu menit
+sebelum sempat terlihat, atau selama IAM berhenti, hanya tampak jika dibandingkan dengan titik periksa. Entri yang
+tersegel membuktikan apa yang disampaikan kepada IAM, bukan bahwa isinya benar.
 
 `AUDIT_URL` (alamat IAM) dan `AUDIT_TOKEN_FILE` mengaktifkannya. Tanpa keduanya, perubahan hanya ditulis ke log, dan
 layanan Go di produksi memberi peringatan saat mulai. Penerbitan tokennya dijelaskan di

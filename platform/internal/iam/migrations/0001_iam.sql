@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS service_tokens (
 );
 
 -- The audit trail of every service. entry_id is the sender's own id for an entry, so one sent twice is kept once.
+-- IAM numbers the entries without gaps (seq) and seals each together with the one before it, with a key that is not
+-- in the database (audit_seal.go). A row without them was not written by IAM.
 CREATE TABLE IF NOT EXISTS audit_events (
     id       BIGSERIAL PRIMARY KEY,
     at       TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -61,7 +63,9 @@ CREATE TABLE IF NOT EXISTS audit_events (
     via      TEXT NOT NULL DEFAULT '',
     action   TEXT NOT NULL,
     target   TEXT NOT NULL,
-    detail   TEXT NOT NULL DEFAULT ''
+    detail   TEXT NOT NULL DEFAULT '',
+    seq      BIGINT UNIQUE,
+    seal     BYTEA
 );
 CREATE INDEX IF NOT EXISTS audit_events_at ON audit_events (at DESC);
 CREATE INDEX IF NOT EXISTS audit_events_actor ON audit_events (actor, id DESC);
@@ -76,6 +80,17 @@ END $$;
 DROP TRIGGER IF EXISTS audit_events_append_only ON audit_events;
 CREATE TRIGGER audit_events_append_only BEFORE UPDATE OR DELETE ON audit_events
     FOR EACH ROW EXECUTE FUNCTION audit_events_append_only();
+DROP TRIGGER IF EXISTS audit_events_no_truncate ON audit_events;
+CREATE TRIGGER audit_events_no_truncate BEFORE TRUNCATE ON audit_events
+    FOR EACH STATEMENT EXECUTE FUNCTION audit_events_append_only();
+
+-- The last sealed entry. Its row lock puts entries in one order.
+CREATE TABLE IF NOT EXISTS audit_head (
+    id   SMALLINT PRIMARY KEY CHECK (id = 1),
+    seq  BIGINT NOT NULL,
+    seal BYTEA NOT NULL
+);
+INSERT INTO audit_head (id, seq, seal) VALUES (1, 0, '') ON CONFLICT (id) DO NOTHING;
 
 -- One versioned document an administrator edits from the console.
 CREATE TABLE IF NOT EXISTS platform_settings (

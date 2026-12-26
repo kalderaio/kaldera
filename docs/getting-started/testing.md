@@ -8,12 +8,20 @@ make build         # build every Go module
 make test          # unit tests
 make vet           # static checks
 make python-check  # Python services and SDK
+make vulnerability-scan  # known security holes in the libraries used (needs Docker and internet)
 cd console && npx tsc -b && npx vitest run   # the console
 ```
 
 On GitHub, `.github/workflows/ci.yml` runs these for every pull request and every push to `main`, with a secret scan
 (`.gitleaks.toml` lists its known false positives); require its `CI ok` job in the branch protection rules.
 The database integration tests and the end-to-end tests below run only by hand; run them before a release.
+
+`.github/workflows/vulnerabilities.yml` looks up the libraries in the public lists of known security holes every day,
+and when a dependency changes: Go with `govulncheck`, which reports only what our code can reach, and the console and
+Python with `osv-scanner`. It is not part of `CI ok`, so a hole published today does not hold up unrelated work;
+GitHub emails a failed daily run. To fix a finding, raise the library's version. When there is no fix, or the hole
+cannot be reached here, add it to `osv-scanner.toml` with the reason and a date to look again. The scan covers
+libraries, not the operating system inside the images.
 
 End-to-end tests, each on a fresh stack:
 

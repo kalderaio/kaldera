@@ -42,8 +42,13 @@ export function StateBadge({ alarm }: { alarm: Pick<Alarm, "state" | "shelved"> 
   return <span className={clsx("inline-flex whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium", STATE_TONE[alarm.state])}>{t(STATE_KEY[alarm.state])}</span>;
 }
 
-const SOURCE_KEY: Record<string, "srcEvents" | "srcHealth" | "srcLahar" | "srcAviation" | "srcTwin" | "srcGas" | "srcSimilarity" | "srcInfrasound" | "srcManual" | "srcSignal"> = {
-  events: "srcEvents", health: "srcHealth", lahar: "srcLahar", aviation: "srcAviation", twin: "srcTwin", gas: "srcGas", similarity: "srcSimilarity", infrasound: "srcInfrasound", manual: "srcManual", signal: "srcSignal",
+export function DrillBadge() {
+  const t = useAT();
+  return <span className="inline-flex whitespace-nowrap rounded-md bg-info-soft px-1.5 py-0.5 text-xs font-semibold text-info">{t("drillBadge")}</span>;
+}
+
+const SOURCE_KEY: Record<string, "srcEvents" | "srcHealth" | "srcLahar" | "srcAviation" | "srcTwin" | "srcGas" | "srcSimilarity" | "srcThermal" | "srcInfrasound" | "srcCriteria" | "srcManual" | "srcSignal" | "srcDrill"> = {
+  events: "srcEvents", health: "srcHealth", lahar: "srcLahar", aviation: "srcAviation", twin: "srcTwin", gas: "srcGas", similarity: "srcSimilarity", thermal: "srcThermal", infrasound: "srcInfrasound", criteria: "srcCriteria", manual: "srcManual", signal: "srcSignal", drill: "srcDrill",
 };
 export const sourceLabel = (t: AT, s: string) => (SOURCE_KEY[s] ? t(SOURCE_KEY[s]!) : s);
 

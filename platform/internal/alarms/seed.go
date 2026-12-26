@@ -78,7 +78,7 @@ func (s *Service) Seed(ctx context.Context, people []Member) (int, error) {
 		rules := []Rule{
 			{ID: "ru-hazard", DisplayName: "Hazards to the duty seismologist", Order: 10, Sources: []string{"events", "lahar", "aviation", "gas"}, MinSeverity: "medium", TeamID: "tm-duty", Notify: true},
 			{ID: "ru-people", DisplayName: "Alarms people raise", Order: 20, Sources: []string{"manual", "signal"}, MinSeverity: "low", TeamID: "tm-duty", Notify: true},
-			{ID: "ru-platform", DisplayName: "Platform health", Order: 30, Sources: []string{"health"}, MinSeverity: "medium", TeamID: "tm-platform", Notify: true},
+			{ID: "ru-platform", DisplayName: "Platform health", Order: 30, Sources: []string{"health", "drill"}, MinSeverity: "medium", TeamID: "tm-platform", Notify: true},
 			{ID: "ru-forecasts", DisplayName: "Station forecasts (no page)", Order: 40, Sources: []string{"twin"}, MinSeverity: "low", TeamID: "tm-platform", Notify: false},
 			{ID: "ru-rest", DisplayName: "Everything else (no page)", Order: 100, MinSeverity: "low", TeamID: "tm-duty", Notify: false},
 		}

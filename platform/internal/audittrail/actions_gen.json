@@ -51,6 +51,12 @@
   "alarms POST /v1/criteria/{}/rollback": {
     "action": "criteria.rollback"
   },
+  "alarms POST /v1/drills": {
+    "action": "drill.start"
+  },
+  "alarms POST /v1/drills/{}/stop": {
+    "action": "drill.stop"
+  },
   "alarms POST /v1/inbox/messages": {
     "action": "inbox_message.add",
     "skip": "people"
@@ -76,6 +82,9 @@
   },
   "alarms PUT /v1/criteria/{}": {
     "action": "criteria.update"
+  },
+  "alarms PUT /v1/drills/schedule": {
+    "action": "drill_schedule.update"
   },
   "alarms PUT /v1/handovers/{}/{}": {
     "action": "handover.write"

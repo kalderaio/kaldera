@@ -8,6 +8,7 @@ import {
 import { z } from "zod";
 import { apiFetch } from "./api";
 import {
+  auditIntegritySchema,
   auditPageSchema,
   auditResponseSchema,
   catalogResponseSchema,
@@ -354,6 +355,21 @@ export function useAuditPage(q: AuditQuery, enabled = true) {
     enabled,
     refetchInterval: 15_000,
     placeholderData: keepPreviousData,
+  });
+}
+
+const integrityKey = ["iam", "audit-integrity"] as const;
+
+export function useAuditIntegrity(enabled = true) {
+  return useQuery({ queryKey: integrityKey, queryFn: () => apiFetch("/api/iam/v1/audit/integrity", auditIntegritySchema), enabled, refetchInterval: 60_000 });
+}
+
+/** Has IAM check every entry now. */
+export function useCheckAudit() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiFetch("/api/iam/v1/audit/integrity", auditIntegritySchema, { method: "POST" }),
+    onSuccess: (r) => qc.setQueryData(integrityKey, r),
   });
 }
 

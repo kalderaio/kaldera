@@ -13,12 +13,15 @@ const EVENTS = [
   { at, service: "new-service", actor: "ana@example.org", action: "thing.create", target: "things/1", detail: "" },
 ];
 
-function mount(allowed: boolean) {
+const INTACT = { status: "intact", checked_at: at, entries: 2, seq: 2, seal: "ab", found: 0, accepted: 0, problems: [] };
+
+function mount(allowed: boolean, integrity: object = INTACT, recheck: object = integrity) {
   const asked: URLSearchParams[] = [];
-  vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+  vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => {
     const u = new URL(input, "http://x");
     if (u.pathname.endsWith("/me/permissions"))
       return json({ results: u.searchParams.getAll("resource").flatMap((resource) => u.searchParams.getAll("permission").map((permission) => ({ resource, permission, allowed }))) });
+    if (u.pathname === "/api/iam/v1/audit/integrity") return json(init?.method === "POST" ? recheck : integrity);
     if (u.pathname === "/api/iam/v1/audit") {
       asked.push(u.searchParams);
       const events = EVENTS.filter((e) => [e.service, null].includes(u.searchParams.get("service")));
@@ -56,6 +59,18 @@ describe("the audit page", () => {
     expect(screen.getByText("Archive catalogue")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Action"), { target: { value: "catalogue.archive" } });
     await waitFor(() => expect(asked.at(-1)!.get("action")).toBe("catalogue.archive"));
+  });
+
+  it("says whether the log was changed in the database, and checks again when asked", async () => {
+    mount(true, INTACT, { ...INTACT, status: "broken", found: 23, problems: [{ kind: "changed", seq: 1204, at }, { kind: "end", seq: 1300 }] });
+    await screen.findByText("Log intact");
+    fireEvent.click(screen.getByRole("button", { name: "Check now" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("23 entries were changed outside the platform");
+    expect(within(alert).getByText(/Entry 1,204 was changed/)).toBeTruthy();
+    expect(within(alert).getByText(/after 1,300, are gone/)).toBeTruthy();
+    expect(within(alert).getByText("and 21 more")).toBeTruthy();
+    expect(screen.queryByText("Log intact")).toBeNull();
   });
 
   it("keeps the trail from people who may not read it", async () => {

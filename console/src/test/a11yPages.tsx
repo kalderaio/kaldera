@@ -928,6 +928,7 @@ function respond(url: string, init?: RequestInit): Response {
     const actors = ["admin@kaldera.local", "ana@kaldera.local", "budi@kaldera.local"];
     return json({ events: Array.from({ length: 24 }, (_, i) => ({ id: `ev-${i}`, at: new Date(now - (i * 13 + 2) * 3600_000).toISOString(), actor: actors[i % 3], object_type: "asset", object_id: "ast-srv-01", object_name: "//registry.openkaldera.org/assets/ast-srv-01", kind: kinds[i % 4], summary: `Change ${i}`, detail: "", attachment_ids: [], prev_hash: "0".repeat(64), hash: String(i).padStart(64, "a") })) });
   }
+  if (path === "/api/iam/v1/audit/integrity") return json({ status: "intact", checked_at: new Date(Date.now() - 12 * 60_000).toISOString(), entries: 18_204, seq: 18_204, seal: "9f2c".repeat(16), found: 0, accepted: 0, problems: [] });
   if (path === "/api/iam/v1/audit") return json(auditLog(url));
   if (path === "/api/qc/v1/qc/soh") return new Response(sohHistory(), { status: 200, headers: { "Content-Type": "application/x-ndjson" } });
   if (path === "/api/qc/v1/qc/minutes") return new Response(qcMinutes(), { status: 200, headers: { "Content-Type": "application/x-ndjson" } });
@@ -1353,6 +1354,7 @@ const PAGES = [
   "/alarms/a/al-vaultsample",
   "/alarms/rota",
   "/alarms/analytics",
+  "/alarms/drills",
   "/alarms/settings",
   // end alarms
   "/notebooks",

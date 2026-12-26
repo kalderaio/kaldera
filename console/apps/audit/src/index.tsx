@@ -12,7 +12,7 @@ export const app = defineApp({
   layer: "platform",
   version: "1.0.0",
   permissions: [
-    "iam.audit.read", "registry.acquisitions.get", "registry.assets.get", "registry.changes.verify",
+    "iam.audit.read", "iam.audit.verify", "registry.acquisitions.get", "registry.assets.get", "registry.changes.verify",
     "registry.datasets.get", "registry.instruments.get", "registry.links.get", "registry.network.read",
     "registry.network.readPreciseLocation", "registry.sites.get", "registry.sites.readPreciseLocation",
     "registry.stations.get", "registry.stations.readPreciseLocation", "registry.volcanoes.get",

@@ -91,9 +91,6 @@ export function enrolTotp(challengeId: string, code: string, ticket?: string): P
   return post("/me/mfa/totp", enrolResultSchema, { ...withTicket(ticket), challenge_id: challengeId, code: code.trim() });
 }
 
-/** Only the digits of a typed six-digit code, so "123 456" works. */
-export const totpDigits = (code: string) => code.replace(/\D/g, "").slice(0, 6);
-
 const MINE = ["iam", "me", "mfa"] as const;
 
 export function useMyMfa(enabled = true) {

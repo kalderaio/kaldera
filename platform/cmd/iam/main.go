@@ -8,6 +8,8 @@
 //	iam authz seed FILE     write the relationships listed in FILE (YAML: tuples: [{user, relation, object}]), idempotent
 //	iam authz check PRINCIPAL PERMISSION RESOURCE
 //	                        print whether PRINCIPAL holds PERMISSION on RESOURCE (a full name)
+//	iam audit check         check the audit trail's seals now; exit 1 if it was changed outside IAM
+//	iam audit accept REASON note that what the check finds was looked into; later checks report only what is new
 //	iam keys generate PRIVATE PUBLIC
 //	                        write a new Ed25519 signing key to PRIVATE (PEM) and add its public key to the JWKS
 //	                        file PUBLIC, creating it if missing
@@ -81,13 +83,17 @@ func main() {
 	svc, err := iam.New(ctx, dsn, keys, az)
 	must(err)
 	defer svc.Close()
-	if len(os.Args) == 1 {
+	auditMode := len(os.Args) > 1 && os.Args[1] == "audit"
+	if len(os.Args) == 1 || auditMode {
 		must(configureMFA(svc))
+	}
+	if auditMode {
+		os.Exit(auditCmd(ctx, svc, os.Args[2:]))
 	}
 
 	if len(os.Args) > 1 {
 		if os.Args[1] != "migrate" || len(os.Args) != 3 {
-			fmt.Fprintln(os.Stderr, "usage: iam [migrate up|status|check | authz bootstrap|seed FILE|check P PERM RES | keys generate PRIVATE PUBLIC]")
+			fmt.Fprintln(os.Stderr, "usage: iam [migrate up|status|check | audit check|accept REASON | authz bootstrap|seed FILE|check P PERM RES | keys generate PRIVATE PUBLIC]")
 			os.Exit(2)
 		}
 		os.Exit(migrateCmd(ctx, svc, os.Args[2]))
@@ -125,6 +131,7 @@ func main() {
 	notices, stopNotices := context.WithCancel(context.Background())
 	defer stopNotices()
 	go svc.WarnExpiring(notices, 24*time.Hour)
+	go svc.WatchAudit(notices)
 
 	must(server.RunWith(server.Options{
 		Name:  "iam",
@@ -172,6 +179,38 @@ func migrateCmd(ctx context.Context, svc *iam.Service, action string) int {
 		return 0
 	}
 	fmt.Fprintln(os.Stderr, "usage: iam migrate up|status|check")
+	return 2
+}
+
+func auditCmd(ctx context.Context, svc *iam.Service, args []string) int {
+	switch {
+	case len(args) == 1 && args[0] == "check":
+		r, err := svc.CheckAudit(ctx)
+		if err != nil {
+			slog.Error("audit check failed", "err", err)
+			return 1
+		}
+		fmt.Printf("%s: %d entries, newest %d, seal %s, accepted problems %d\n", r.Status, r.Entries, r.Seq, r.Seal, r.Accepted)
+		for _, p := range r.Problems {
+			at := ""
+			if p.At != nil {
+				at = " at " + p.At.UTC().Format(time.RFC3339)
+			}
+			fmt.Printf("%s: entry %d%s\n", p.Kind, p.Seq, at)
+		}
+		if r.Status != "intact" {
+			return 1
+		}
+		return 0
+	case len(args) == 2 && args[0] == "accept":
+		if err := svc.AcceptAudit(ctx, args[1]); err != nil {
+			slog.Error("audit accept failed", "err", err)
+			return 1
+		}
+		fmt.Println("accepted")
+		return 0
+	}
+	fmt.Fprintln(os.Stderr, "usage: iam audit check|accept REASON")
 	return 2
 }
 

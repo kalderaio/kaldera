@@ -43,7 +43,7 @@ components:
       type: object
       properties:
         id: { type: string }
-        kind: { type: string, description: "service, gateway, acquisition-server, station, post, stream, application, consumer-group, release, backup" }
+        kind: { type: string, description: "service, gateway, acquisition-server, station, post, stream, application, consumer-group, release, backup, audit-trail" }
         layer: { $ref: "#/components/schemas/Layer" }
     Incident:
       type: object

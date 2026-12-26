@@ -62,6 +62,7 @@
         "alarms.alarms.raise",
         "alarms.alarms.read",
         "alarms.alarms.respond",
+        "alarms.drills.run",
         "alarms.rota.read",
         "alarms.rota.update",
         "alarms.settings.update",
@@ -160,6 +161,7 @@
       "source": "console/apps/audit/src/index.tsx",
       "permissions": [
         "iam.audit.read",
+        "iam.audit.verify",
         "registry.acquisitions.get",
         "registry.assets.get",
         "registry.changes.verify",

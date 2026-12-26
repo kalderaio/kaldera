@@ -206,7 +206,7 @@ services:
       context: ../..
       dockerfile: deploy/images/notebook-hub.Dockerfile
       args:
-        HUB_BASE: quay.io/jupyterhub/jupyterhub:5.4
+        HUB_BASE: quay.io/jupyterhub/jupyterhub:5.5
         PIP_INDEX_URL: https://pypi.org/simple
     image: kaldera-local-notebook-hub
     profiles: [notebooks]

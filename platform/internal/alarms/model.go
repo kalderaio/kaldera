@@ -8,13 +8,17 @@ import (
 )
 
 var (
-	kAlarms = kind{table: "alarms_alarms", cols: []string{"dedup_key", "open", "sort_at"}, order: "sort_at", index: func(v any) map[string]string {
+	kAlarms = kind{table: "alarms_alarms", cols: []string{"dedup_key", "open", "drill", "sort_at"}, order: "sort_at", index: func(v any) map[string]string {
 		a := v.(*Alarm)
 		open := "0"
 		if a.Open() {
 			open = "1"
 		}
-		return map[string]string{"dedup_key": a.Key, "open": open, "sort_at": stamp(a.RaisedAt) + " " + a.ID}
+		drill := "0"
+		if a.Drill != nil {
+			drill = "1"
+		}
+		return map[string]string{"dedup_key": a.Key, "open": open, "drill": drill, "sort_at": stamp(a.RaisedAt) + " " + a.ID}
 	}}
 	kTeams     = kind{table: "alarms_teams", index: noIndex}
 	kRules     = kind{table: "alarms_rules", index: noIndex}
@@ -44,7 +48,7 @@ func sevRank(s string) int {
 
 var (
 	states       = []string{"raised", "acknowledged", "resolved", "cleared"}
-	sourceKinds  = []string{"events", "health", "lahar", "aviation", "twin", "gas", "similarity", "thermal", "infrasound", "criteria", "manual", "signal"}
+	sourceKinds  = []string{"events", "health", "lahar", "aviation", "twin", "gas", "similarity", "thermal", "infrasound", "criteria", "manual", "signal", "drill"}
 	subjectKinds = []string{"station", "stream", "post", "gateway", "acquisition-server", "service", "application", "consumer-group", "river", "volcano", "catalogue", "other"}
 	targets      = []string{"primary", "secondary", "head"}
 	pageChannels = []string{"email", "sms", "telegram"}
@@ -73,6 +77,8 @@ type Step struct {
 	Status      string    `json:"status"` // sending, sent, failed, no_one, no_contact
 	BroadcastID string    `json:"broadcast_id"`
 	Detail      string    `json:"detail"`
+	// Receipt follows a drill's page to its delivery.
+	Receipt *Receipt `json:"receipt,omitempty"`
 }
 
 type Entry struct {
@@ -115,6 +121,8 @@ type Alarm struct {
 	// EscalateFrom is when the ladder's timers count from: the raise, a re-raise or the end of a shelving.
 	EscalateFrom time.Time `json:"escalate_from"`
 	Timeline     []Entry   `json:"timeline"`
+	// Drill is set on a drill: a test alarm, not a real one.
+	Drill *Drill `json:"drill"`
 }
 
 func (a *Alarm) Open() bool { return a.State == "raised" || a.State == "acknowledged" }

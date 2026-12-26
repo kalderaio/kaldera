@@ -220,10 +220,13 @@ release-sign:
 release-plan:
 	python3 deploy/releases/release.py inputs --version $(VERSION) --upstream $(UPSTREAM) --platforms $(PLATFORMS)
 
-# Which translated guides (docs/<language>/) are out of date or missing.
 .PHONY: docs-translations
 docs-translations:
 	@node scripts/tools/docs-translations.mjs
+
+.PHONY: vulnerability-scan
+vulnerability-scan:
+	scripts/tools/vulnerability-scan.sh $(VULN_PARTS)
 
 PYTHON ?= python3
 

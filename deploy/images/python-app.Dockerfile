@@ -24,8 +24,8 @@ RUN test -n "${APP}" && pip install --index-url "${PIP_INDEX_URL}" "obspy==1.5.*
     && if [ "${APP}" = classifier ]; then pip install --index-url "${PIP_INDEX_URL}" "scikit-learn>=1.4,<2" "joblib>=1.3"; fi \
     && if [ "${APP}" = similarity ]; then pip install --index-url "${PIP_INDEX_URL}" "psycopg[binary]>=3.2,<4"; fi \
     && if [ "${APP}" = momenttensor ]; then pip install --index-url "${PIP_INDEX_URL}" "psycopg[binary]>=3.2,<4"; fi \
-    && if [ "${APP}" = infrasound ]; then pip install --index-url "${PIP_INDEX_URL}" "psycopg[binary]>=3.2,<4" "pillow>=10,<13"; fi \
-    && if [ "${APP}" = thermal ]; then pip install --index-url "${PIP_INDEX_URL}" "psycopg[binary]>=3.2,<4" "pillow>=10,<13"; fi \
+    && if [ "${APP}" = infrasound ]; then pip install --index-url "${PIP_INDEX_URL}" "psycopg[binary]>=3.2,<4" "pillow>=13,<14"; fi \
+    && if [ "${APP}" = thermal ]; then pip install --index-url "${PIP_INDEX_URL}" "psycopg[binary]>=3.2,<4" "pillow>=13,<14"; fi \
     && if [ "${APP}" = locator ]; then apt-get update && apt-get install -y --no-install-recommends libgfortran5 \
       && rm -rf /var/lib/apt/lists/*; fi
 COPY --from=location-tools /opt/location-tools /opt/location-tools

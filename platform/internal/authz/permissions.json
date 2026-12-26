@@ -45,6 +45,11 @@
     "type": "platform",
     "relation": "contributor"
   },
+  "alarms.drills.run": {
+    "type": "platform",
+    "relation": "reviewer",
+    "delegable": false
+  },
   "alarms.inbox.manage": {
     "authenticated": true
   },
@@ -533,6 +538,11 @@
   "iam.audit.read": {
     "type": "platform",
     "relation": "owner",
+    "delegable": false
+  },
+  "iam.audit.verify": {
+    "type": "platform",
+    "relation": "viewer",
     "delegable": false
   },
   "iam.avatars.get": {

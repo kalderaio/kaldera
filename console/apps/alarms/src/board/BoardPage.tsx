@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import { Plus } from "lucide-react";
 import { formatDateTime } from "@openkaldera/app-sdk";
 import { Button, EmptyState, ErrorState, Field, Flashbar, Input, Loading, Select, Tabs, Textarea, useNow } from "@openkaldera/ui";
-import { useAlarms, useRaise, useSummary } from "../api/client";
+import { useAlarms, useDrills, useRaise, useSummary } from "../api/client";
 import { SEVERITIES, type Severity, type Summary } from "../api/schemas";
 import { AlarmCard } from "../shared/AlarmCard";
 import { FormDialog } from "../shared/FormDialog";
@@ -35,12 +35,14 @@ function Board() {
   const now = useNow(1000);
   const summary = useSummary();
   const active = useAlarms({ state: "active", limit: 500 });
+  const drilling = useDrills().data?.drills.some((d) => d.result === "running");
   if (summary.error) return <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />;
   if (!summary.data || !active.data) return <Loading label={t("loading")} />;
   const s = summary.data;
   const total = SEVERITIES.reduce((n, k) => n + (s.active[k] ?? 0), 0);
   return (
     <div className="flex flex-col gap-[var(--d-gap-l)]">
+      {drilling && <Flashbar tone="info" title={t("drillRunningBoard")}><Link to="/alarms/drills" className="underline">{t("openDrills")}</Link></Flashbar>}
       {total === 0 ? (
         <Flashbar tone="ok" title={t("allClear")}>{t("allClearBody")}</Flashbar>
       ) : (

@@ -53,6 +53,7 @@ spec:
         - { name: HEALTH_QC_URL, value: http://qc }
         - { name: HEALTH_DATA_URL, value: http://dataapi }
         - { name: HEALTH_LIVE_URL, value: http://live }
+        - { name: HEALTH_IAM_URL, value: http://iam }
         - { name: INVENTORY_REGISTRY_URL, value: http://registry }
         - name: INVENTORY_REGISTRY_TOKEN
           valueFrom: { secretKeyRef: { name: stations-registry-token, key: token } }

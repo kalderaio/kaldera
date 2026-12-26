@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { useT } from "@openkaldera/app-sdk";
+import { formatRelative, useT } from "@openkaldera/app-sdk";
 import { auditMessages } from "./messages";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
-import { AuditAction, auditActionOptions, auditName, useAuditPage, useDebounced, usePlatformPermissions } from "@openkaldera/sdk";
-import { Badge, BarList, Container, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, FormField, Loading, PageHeader, Pager, Select, Status, Table, Tabs, tabId, tally, Td, Th, When } from "@openkaldera/ui";
+import { AuditAction, auditActionOptions, auditName, useAuditIntegrity, useAuditPage, useCheckAudit, useDebounced, usePlatformPermissions, type AuditIntegrity } from "@openkaldera/sdk";
+import { Alert, Badge, BarList, Button, Container, DailyBars, dailyCounts, EmptyState, ErrorState, FilterBar, formatDateTime, FormField, Loading, PageHeader, Pager, Select, Status, Table, Tabs, tabId, tally, Td, Th, When } from "@openkaldera/ui";
 import { useNetwork } from "@openkaldera/registry";
 import { siteLabel, useChangesPage, verifyChain } from "@openkaldera/registry";
 import { useQuery } from "@tanstack/react-query";
@@ -12,7 +12,7 @@ type Tab = "activity" | "changes";
 
 export function AuditPage() {
   const t = useT(auditMessages);
-  const perms = usePlatformPermissions(["registry.changes.verify", "iam.audit.read"]);
+  const perms = usePlatformPermissions(["registry.changes.verify", "iam.audit.read", "iam.audit.verify"]);
   const [chosen, setTab] = useState<Tab | null>(null);
   const canReadAll = perms.can("iam.audit.read");
   const tab = canReadAll ? (chosen ?? "activity") : "changes";
@@ -34,7 +34,7 @@ export function AuditPage() {
         ]}
       />
       <div className="mt-[var(--d-gap-l)]" role="tabpanel" id="audit-panel" aria-labelledby={tabId("audit-panel", tab)}>
-        {tab === "activity" ? <ActivityLog /> : <ChangeLog canVerify={perms.can("registry.changes.verify")} />}
+        {tab === "activity" ? <ActivityLog canVerify={perms.can("iam.audit.verify")} /> : <ChangeLog canVerify={perms.can("registry.changes.verify")} />}
       </div>
     </>
   );
@@ -161,8 +161,57 @@ function Activity({ title, times, lists, capped = false }: { title: string; time
   );
 }
 
-function ActivityLog() {
+const PROBLEM = { changed: "problemChanged", removed: "problemRemoved", added: "problemAdded", end: "problemEnd" } as const;
+
+function Integrity({ check }: { check: AuditIntegrity | undefined }) {
   const t = useT(auditMessages);
+  const again = useCheckAudit();
+  if (!check) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {check.status === "pending" && <Badge>{t("checkingIntegrity")}</Badge>}
+      {check.status === "intact" && (
+        <Status tone="ok">
+          <ShieldCheck aria-hidden className="size-4" />
+          {t("logIntact")}
+          {check.checked_at && <span className="font-normal text-fg-muted">· {formatRelative(check.checked_at)}</span>}
+        </Status>
+      )}
+      {check.status === "broken" && (
+        <Status tone="bad">
+          <ShieldAlert aria-hidden className="size-4" />
+          {t("logChanged")}
+        </Status>
+      )}
+      <Button size="sm" loading={again.isPending} onClick={() => again.mutate()}>{t("checkNow")}</Button>
+      {again.isError && <span role="alert" className="text-xs font-medium text-bad">{t("checkFailed")}</span>}
+    </div>
+  );
+}
+
+function IntegrityProblems({ check }: { check: AuditIntegrity }) {
+  const t = useT(auditMessages);
+  return (
+    <div className="mb-[var(--d-gap-l)]">
+      <Alert type="error" header={t("logChangedTitle", { count: check.found })}>
+        <p>{t("logChangedBody")}</p>
+        <ul className="mt-2 list-disc ps-5 text-fg">
+          {check.problems.map((p, i) => (
+            <li key={i}>
+              {p.kind in PROBLEM ? t(PROBLEM[p.kind as keyof typeof PROBLEM], { seq: p.seq ?? 0 }) : p.kind}
+              {p.at && <span className="text-fg-muted"> · {formatDateTime(p.at)}</span>}
+            </li>
+          ))}
+        </ul>
+        {check.found > check.problems.length && <p className="mt-1">{t("andMore", { count: check.found - check.problems.length })}</p>}
+      </Alert>
+    </div>
+  );
+}
+
+function ActivityLog({ canVerify }: { canVerify: boolean }) {
+  const t = useT(auditMessages);
+  const integrity = useAuditIntegrity(canVerify);
   const [service, setService] = useState("");
   const [actor, setActor] = useState("");
   const [action, setAction] = useState("");
@@ -182,6 +231,7 @@ function ActivityLog() {
   const options = (any: string, values: string[], label = (v: string) => v) => [{ value: "", label: any }, ...values.map((v) => ({ value: v, label: label(v) }))];
   return (
     <>
+      {integrity.data?.status === "broken" && <IntegrityProblems check={integrity.data} />}
       <Activity
         title={t("changeActivity")}
         capped={(recent.data?.total ?? 0) > recentEvents.length}
@@ -191,7 +241,7 @@ function ActivityLog() {
           { label: t("byPerson"), items: tally(recentEvents, (e) => auditName(e.actor)) },
         ]}
       />
-      <Container title={t("allActivityTitle")} description={t("allActivityHint")} flush>
+      <Container title={t("allActivityTitle")} description={t("allActivityHint")} actions={<Integrity check={integrity.data} />} flush>
         <div className="flex flex-wrap items-end gap-[var(--d-gap)] border-b border-line px-[var(--d-pad)] py-[min(0.75rem,var(--d-pad))]">
           <FormField label={t("service")}>
             <Select value={service} onChange={(e) => filter(() => { setService(e.target.value); setActor(""); setAction(""); })} options={options(t("anyService"), services, name)} />

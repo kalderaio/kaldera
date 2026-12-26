@@ -3,7 +3,7 @@
 # the repository root:
 #   docker build -f deploy/images/notebook-hub.Dockerfile -t harbor.local/kaldera/notebook-hub:0.1.0 .
 # Air-gapped: the base image comes from the Harbor mirror and packages from the internal PyPI mirror.
-ARG HUB_BASE=harbor.local/mirror-quay.io/jupyterhub/jupyterhub:5.4
+ARG HUB_BASE=harbor.local/mirror-quay.io/jupyterhub/jupyterhub:5.5
 FROM ${HUB_BASE}
 ARG PIP_INDEX_URL=https://pypi.office.kaldera.lan/simple
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PYTHONPATH=/srv/kaldera

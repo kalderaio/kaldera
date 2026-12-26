@@ -160,20 +160,12 @@ func (s *Service) appendAudit(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	tx, err := s.db.Begin(r.Context())
-	if err == nil {
-		defer tx.Rollback(r.Context())
-		for _, e := range in.Entries {
-			if _, err = tx.Exec(r.Context(), `INSERT INTO audit_events (entry_id, at, service, actor, via, action, target, detail)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (entry_id) WHERE entry_id IS NOT NULL DO NOTHING`,
-				e.ID, e.At, e.Service, principalName(e.Actor), auditName(e.Via), e.Action, clip(e.Target, 500), clip(e.Detail, 1000)); err != nil {
-				break
-			}
-		}
+	entries := make([]sealedEntry, len(in.Entries))
+	for i, e := range in.Entries {
+		entries[i] = sealedEntry{id: e.ID, at: e.At, service: e.Service, actor: principalName(e.Actor), via: auditName(e.Via),
+			action: e.Action, target: clip(e.Target, 500), detail: clip(e.Detail, 1000)}
 	}
-	if err == nil {
-		err = tx.Commit(r.Context())
-	}
+	err := s.appendSealed(r.Context(), s.db, entries)
 	if err != nil {
 		writeError(w, http.StatusServiceUnavailable, "could not keep the entries")
 		return

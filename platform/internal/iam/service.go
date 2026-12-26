@@ -38,6 +38,7 @@ type Service struct {
 	limits *limiter
 	authz  *authz.Authorizer
 	mfa    *mfaConfig
+	seals  auditSeals
 }
 
 type User struct {
@@ -562,8 +563,7 @@ func (s *Service) auditVia(ctx context.Context, tx dbtx, actor, via, action, tar
 	if via != "" {
 		via = principalName(via)
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO audit_events (actor, via, action, target, detail) VALUES ($1, $2, $3, $4, $5)`, principalName(actor), via, action, target, detail)
-	return err
+	return s.appendSealed(ctx, tx, []sealedEntry{{service: "iam", actor: principalName(actor), via: via, action: action, target: target, detail: detail}})
 }
 
 func userID(ctx context.Context, tx pgx.Tx, email string) (int64, error) {

@@ -214,7 +214,8 @@ researcher or intern picks in a catalogue of their own ([seismic](../seismology/
 ## Audit trail
 
 IAM keeps one audit trail for the whole platform, shown in the console's Audit app (`iam.audit.read`). Its table takes
-new rows only: the database refuses to change or delete one. IAM writes its own changes in the transaction that makes
+new rows only: the database refuses to change or delete one, and a change made around that shows
+([Seals](#seals)). IAM writes its own changes in the transaction that makes
 them; every other service hands its changes to `POST /v1/audit/entries` with the token of `service:audit-writer`, the
 only principal that route takes.
 
@@ -241,6 +242,33 @@ only principal that route takes.
 - **When IAM is away.** A service keeps up to 20,000 entries in memory and tries again until IAM takes them; each entry
   has an id, so none is kept twice. Entries still unsent when the service stops are written in full to its log, marked
   `audit=true`. A service that is killed loses its unsent entries, but the log line it wrote for each change remains.
+
+### Seals
+
+Someone who can administer the database can switch its protection off. So that this shows, IAM numbers the entries
+without gaps and seals each one together with the seal before it (HMAC-SHA-256). The key is derived from IAM's MFA key,
+which is not in the database, so nobody with only the database can seal a changed entry again.
+
+IAM recomputes every seal when it starts and every hour, and looks at the newest entry every minute. The result is in
+the Audit app, with **Check now**, and at `GET /v1/audit/integrity`. It finds an entry that was changed, entries
+removed, rows IAM did not write, and newest entries that are gone. A finding is written to IAM's log as an error, and
+the health service (`HEALTH_IAM_URL`) makes it an incident, so the alarms service notifies whoever is on duty for
+platform health.
+
+**When it finds something.** Find out who had access to the database, and compare the entries with a backup and with
+the services' logs, which hold a line for every change. Then, on a host with IAM's settings, run
+`iam audit accept "what happened"`. The findings stay in the trail; checks count them as accepted and report only what
+is new. `iam audit check` checks from the command line and exits with 1 when something is wrong.
+
+**After a restore.** A database restored from a backup ends earlier than IAM remembers. Restart IAM after the restore, so
+that it starts from the restored trail. Each hourly check also writes a checkpoint to IAM's log, the newest entry's
+number and seal. Compare an old checkpoint with that entry's `seq` and `seal` to show that the trail still holds what
+it held then.
+
+**What it does not show.** Someone who has both the database and IAM's MFA key can write a new, valid trail; only the
+checkpoints in the log would differ. IAM remembers the newest entry in memory: entries removed within the minute before
+they were first seen, or while IAM is stopped, show only against the checkpoints. A sealed entry proves what IAM was
+told, not that it was true.
 
 `AUDIT_URL` (IAM's address) and `AUDIT_TOKEN_FILE` turn this on. Without them changes are only logged, and a Go service
 in production warns about it when it starts. Issuing the token is described in

@@ -2,8 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { z } from "zod";
 import { apiFetch } from "@openkaldera/sdk";
 import {
-  alarmSchema, alarmsResponse, analyticsSchema, handoverSchema, handoversResponse, overrideSchema, overridesResponse, rotaSchema, ruleSchema, rulesResponse,
-  summarySchema, teamSchema, teamsResponse, type Level, type Member, type Rule, type Severity, type Subject,
+  alarmSchema, alarmsResponse, analyticsSchema, drillSchema, drillScheduleSchema, drillsResponse, handoverSchema, handoversResponse, overrideSchema, overridesResponse, rotaSchema, ruleSchema, rulesResponse,
+  summarySchema, teamSchema, teamsResponse, type DrillSchedule, type Level, type Member, type Rule, type Severity, type Subject,
 } from "./schemas";
 
 export const ALARMS_API = "/api/alarms/v1";
@@ -28,6 +28,7 @@ export const ak = {
   overrides: (team: string) => ["alarms", "overrides", team] as const,
   handovers: (team: string) => ["alarms", "handovers", team] as const,
   rules: ["alarms", "rules"] as const,
+  drills: ["alarms", "drills"] as const,
 };
 
 /** The board is what the person on duty watches: it refreshes often. */
@@ -49,6 +50,14 @@ export const useOverrides = (team: string) =>
 export const useHandovers = (team: string) =>
   useQuery({ queryKey: ak.handovers(team), queryFn: () => apiFetch(`${ALARMS_API}/handovers?${qs({ team })}`, handoversResponse).then((r) => r.handovers) });
 export const useRules = () => useQuery({ queryKey: ak.rules, queryFn: () => apiFetch(`${ALARMS_API}/rules`, rulesResponse).then((r) => r.rules) });
+
+/** Read every two seconds while a drill runs, so its steps appear as they happen. */
+export const useDrills = () =>
+  useQuery({
+    queryKey: ak.drills,
+    queryFn: () => apiFetch(`${ALARMS_API}/drills`, drillsResponse),
+    refetchInterval: (q) => (q.state.data?.drills.some((d) => d.result === "running") ? 2_000 : LIVE),
+  });
 
 /** A change can move any alarm, the rota or the summary, so everything the app shows is refreshed. */
 function useAlarmsMutation<V, R>(fn: (v: V) => Promise<R>) {
@@ -91,3 +100,9 @@ export type RuleInput = Pick<Rule, "display_name" | "order" | "sources" | "subje
 export const useSaveRule = () =>
   useAlarmsMutation(({ id, body }: { id?: string; body: RuleInput }) => apiFetch(id ? `${ALARMS_API}/rules/${enc(id)}` : `${ALARMS_API}/rules`, ruleSchema, send(id ? "PUT" : "POST", body)));
 export const useDeleteRule = () => useAlarmsMutation((id: string) => apiFetch(`${ALARMS_API}/rules/${enc(id)}`, none, send("DELETE")));
+
+export type DrillInput = Pick<DrillSchedule, "source" | "severity" | "limit_minutes">;
+export const useStartDrill = () => useAlarmsMutation((body: DrillInput) => apiFetch(`${ALARMS_API}/drills`, drillSchema, send("POST", body)));
+export const useStopDrill = () => useAlarmsMutation((id: string) => apiFetch(`${ALARMS_API}/drills/${enc(id)}/stop`, drillSchema, send("POST")));
+export type DrillScheduleInput = DrillInput & Pick<DrillSchedule, "enabled" | "every_weeks" | "weekday" | "time" | "timezone">;
+export const useSaveDrillSchedule = () => useAlarmsMutation((body: DrillScheduleInput) => apiFetch(`${ALARMS_API}/drills/schedule`, drillScheduleSchema, send("PUT", body)));

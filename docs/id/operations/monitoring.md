@@ -1,4 +1,4 @@
-<!-- Translated from ../../operations/monitoring.md version 2c5779599a58 -->
+<!-- Translated from ../../operations/monitoring.md version 505b15a7c6d5 -->
 
 # Pemantauan, log, dan kesehatan
 
@@ -63,6 +63,9 @@ memunculkan apa pun.
 
 **Cadangan.** Jika sebuah situs mengaktifkan komponen cadangan, job cadangan yang gagal atau terlambat menjadi insiden; lihat
 [Pencadangan](backups.md).
+
+**Jejak audit.** Entri yang diubah langsung di basis data IAM menjadi insiden (`HEALTH_IAM_URL`); lihat
+[Segel](../architecture/auth.md#segel).
 
 Halaman versi di konsol mencantumkan setiap layanan yang dibaca layanan kesehatan, dan setiap layanan tenant yang
 dideklarasikan registri aplikasi (`service.yaml`-nya). Demo lokal menulis alamat setiap layanan yang dijalankannya ke

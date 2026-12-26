@@ -15,7 +15,7 @@ ARG PIP_INDEX_URL=https://pypi.office.kaldera.lan/simple
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 MPLCONFIGDIR=/tmp/matplotlib \
     HOME=/home/researcher SHELL=/bin/bash
 RUN --mount=type=bind,from=wheels,source=/wheels,target=/wheels \
-    pip install --find-links /wheels --index-url "${PIP_INDEX_URL}" "jupyterhub==5.4.*" "jupyterlab==4.*" \
+    pip install --find-links /wheels --index-url "${PIP_INDEX_URL}" "jupyterhub==5.5.*" "jupyterlab==4.*" \
       "obspy==1.5.*" "numpy<3" "scipy>=1.11,<2" "pandas>=2,<3" "matplotlib>=3.8,<4" \
     && useradd --uid 1000 --gid 100 --home-dir /home/researcher --create-home --shell /bin/bash researcher
 COPY platform/sdk/python /opt/kaldera/sdk

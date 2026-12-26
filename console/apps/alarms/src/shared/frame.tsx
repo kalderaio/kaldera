@@ -9,7 +9,7 @@ export const useAT = () => useT(alarmsMessages);
 export type AT = ReturnType<typeof useAT>;
 
 export const ALARM_PERMISSIONS = [
-  "alarms.alarms.read", "alarms.alarms.respond", "alarms.alarms.raise", "alarms.rota.read", "alarms.rota.update", "alarms.settings.update", "lahar.status.read",
+  "alarms.alarms.read", "alarms.alarms.respond", "alarms.alarms.raise", "alarms.rota.read", "alarms.rota.update", "alarms.settings.update", "alarms.drills.run", "lahar.status.read",
 ] as const;
 export const useAlarmPermissions = () => usePlatformPermissions(ALARM_PERMISSIONS);
 

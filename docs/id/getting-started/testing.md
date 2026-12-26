@@ -1,4 +1,4 @@
-<!-- Translated from ../../getting-started/testing.md version 8742669ad330 -->
+<!-- Translated from ../../getting-started/testing.md version 3dca9d4b702e -->
 
 # Memeriksa perubahan
 
@@ -10,6 +10,7 @@ make build         # membangun setiap modul Go
 make test          # pengujian unit
 make vet           # pemeriksaan statis
 make python-check  # layanan dan SDK Python
+make vulnerability-scan  # celah keamanan yang diketahui pada pustaka yang dipakai (perlu Docker dan internet)
 cd console && npx tsc -b && npx vitest run   # konsol
 ```
 
@@ -17,6 +18,14 @@ Di GitHub, `.github/workflows/ci.yml` menjalankan semua ini untuk setiap pull re
 pemindaian rahasia (`.gitleaks.toml` mendaftar positif palsu yang sudah diketahui). Wajibkan job `CI ok` dalam aturan
 perlindungan branch. Pengujian integrasi basis data dan pengujian ujung ke ujung di bawah ini hanya dijalankan secara
 manual; jalankan sebelum merilis.
+
+`.github/workflows/vulnerabilities.yml` mencocokkan pustaka dengan daftar publik celah keamanan yang sudah diketahui
+setiap hari, dan setiap kali sebuah dependensi berubah: Go dengan `govulncheck`, yang hanya melaporkan celah yang dapat
+dijangkau kode kita, sedangkan konsol dan Python dengan `osv-scanner`. Pemindaian ini bukan bagian dari `CI ok`, sehingga
+celah yang diumumkan hari ini tidak menahan pekerjaan lain; GitHub mengirim email bila pemindaian harian gagal. Untuk
+memperbaiki temuan, naikkan versi pustakanya. Bila belum ada perbaikan, atau celahnya tidak dapat dijangkau di sini,
+tambahkan ke `osv-scanner.toml` beserta alasan dan tanggal untuk memeriksanya kembali. Pemindaian mencakup pustaka,
+bukan sistem operasi di dalam image.
 
 Pengujian ujung ke ujung, masing-masing dengan stack yang baru:
 

@@ -55,15 +55,14 @@ func readToken(file, fallback string) (string, error) {
 	return strings.TrimSpace(string(b)), nil
 }
 
-func (p *HTTPPager) Page(ctx context.Context, in PageRequest) (PageResult, error) {
+func (p *HTTPPager) do(ctx context.Context, method, path string, in []byte) ([]byte, error) {
 	tok, err := readToken(p.TokenFile, p.Token)
 	if err != nil {
-		return PageResult{}, err
+		return nil, err
 	}
-	raw, _ := json.Marshal(in)
-	req, err := http.NewRequestWithContext(ctx, "POST", strings.TrimRight(p.URL, "/")+"/v1/pages", bytes.NewReader(raw))
+	req, err := http.NewRequestWithContext(ctx, method, strings.TrimRight(p.URL, "/")+path, bytes.NewReader(in))
 	if err != nil {
-		return PageResult{}, err
+		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+tok)
 	req.Header.Set("Content-Type", "application/json")
@@ -73,7 +72,7 @@ func (p *HTTPPager) Page(ctx context.Context, in PageRequest) (PageResult, error
 	}
 	res, err := hc.Do(req)
 	if err != nil {
-		return PageResult{}, err
+		return nil, err
 	}
 	defer res.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
@@ -81,9 +80,18 @@ func (p *HTTPPager) Page(ctx context.Context, in PageRequest) (PageResult, error
 		var e struct{ Error string }
 		_ = json.Unmarshal(body, &e)
 		if strings.Contains(e.Error, "no contact has") {
-			return PageResult{}, errNoContact
+			return nil, errNoContact
 		}
-		return PageResult{}, fmt.Errorf("broadcast: %d %s", res.StatusCode, e.Error)
+		return nil, fmt.Errorf("broadcast: %d %s", res.StatusCode, e.Error)
+	}
+	return body, nil
+}
+
+func (p *HTTPPager) Page(ctx context.Context, in PageRequest) (PageResult, error) {
+	raw, _ := json.Marshal(in)
+	body, err := p.do(ctx, http.MethodPost, "/v1/pages", raw)
+	if err != nil {
+		return PageResult{}, err
 	}
 	var out struct {
 		ID   string `json:"id"`
@@ -111,7 +119,9 @@ func (s *Service) Tick(ctx context.Context) error {
 	var jobs []pageJob
 	err := s.Store.Write(ctx, func(t tx) error {
 		teams := map[string]*Team{}
-		for _, a := range openAlarms(t) {
+		var open []Alarm
+		t.list(kAlarms, map[string]string{"open": "1"}, &open)
+		for _, a := range open {
 			changed := false
 			if a.Shelf != nil && !a.Shelf.Until.After(now) {
 				a.Shelf, a.EscalateFrom, changed = nil, now, true
@@ -136,7 +146,7 @@ func (s *Service) Tick(ctx context.Context) error {
 	for _, j := range jobs {
 		s.deliver(ctx, j)
 	}
-	return nil
+	return s.runDrills(ctx)
 }
 
 func (s *Service) escalate(t tx, a *Alarm, now time.Time, teams map[string]*Team) (*pageJob, bool) {
@@ -194,6 +204,9 @@ func (s *Service) escalate(t tx, a *Alarm, now time.Time, teams map[string]*Team
 		channels = []string{"email"}
 	}
 	title := "[" + strings.ToUpper(a.Severity) + "] " + a.Title
+	if a.Drill != nil {
+		title = "[DRILL] " + strings.ToUpper(a.Severity) + " test alarm"
+	}
 	if len([]rune(title)) > 200 {
 		title = string([]rune(title)[:199]) + "…"
 	}

@@ -130,12 +130,13 @@ type InboxItem struct {
 	Read     bool       `json:"read"`
 
 	sortKey string
+	drill   bool
 }
 
 func alarmItem(a *Alarm, person string) InboxItem {
 	it := InboxItem{ID: a.ID, Kind: "alarm", Keys: []string{"alarm:" + a.ID}, Source: a.Source, Severity: a.Severity, Title: a.Title,
 		Detail: a.Detail, State: a.State, At: a.RaisedAt, ClosedAt: a.ClosedAt, ForMe: concerns(a, person),
-		Href: "/alarms/a/" + a.ID, sortKey: kAlarms.index(a)["sort_at"]}
+		Href: "/alarms/a/" + a.ID, sortKey: kAlarms.index(a)["sort_at"], drill: a.Drill != nil}
 	for prefix, bell := range bellKeys {
 		if ref, ok := strings.CutPrefix(a.Key, prefix); ok {
 			it.Keys = append(it.Keys, bell+ref)
@@ -212,6 +213,9 @@ func eachItem(t tx, person string, alarms, messages bool, before string, now tim
 		}
 		it := next.buf[0]
 		next.buf = next.buf[1:]
+		if it.drill && !it.ForMe {
+			continue
+		}
 		if now.Sub(it.At) > inboxKeep || !fn(it) {
 			return
 		}

@@ -14,6 +14,7 @@ export { usePageTitle, usePageTitleFor } from "./pageTitle";
 export * from "./forms";
 export { ListFilter, MultiSelect, shortList, textMatches, type PickOption } from "./pick";
 export * from "./PasswordInput";
+export { CodeInput } from "./CodeInput";
 export { CopyButton, OneTimeSecret } from "./Copy";
 export { FigureButton } from "./figure/FigureButton";
 export { CAPTURE_EVENT } from "./figure/capture";

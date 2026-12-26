@@ -1,0 +1,53 @@
+# Looks for known security holes in the libraries the platform uses. Holes are published at any time, so it runs every
+# day as well as when a dependency changes. It is not part of CI's "CI ok" job: a hole published today must not
+# hold up unrelated work.
+name: Vulnerabilities
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: &dependencies
+      - "**/go.mod"
+      - "**/go.sum"
+      - "console/package-lock.json"
+      - "deploy/images/*.Dockerfile"
+      - "osv-scanner.toml"
+      - "scripts/tools/vulnerability-scan.sh"
+      - ".github/workflows/vulnerabilities.yml"
+  push:
+    branches: [main]
+    paths: *dependencies
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vulnerabilities-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Libraries (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [go, console, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: matrix.part == 'go'
+        with:
+          go-version: "1.26.x"
+          check-latest: true
+          cache-dependency-path: "**/go.sum"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.part == 'python'
+        with:
+          python-version: "3.12"
+      - run: scripts/tools/vulnerability-scan.sh ${{ matrix.part }}

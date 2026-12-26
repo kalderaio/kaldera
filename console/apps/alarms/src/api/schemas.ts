@@ -2,13 +2,15 @@ import { z } from "zod";
 
 export const SEVERITIES = ["critical", "high", "medium", "low"] as const;
 export type Severity = (typeof SEVERITIES)[number];
-export const SOURCES = ["events", "health", "lahar", "aviation", "twin", "gas", "similarity", "infrasound", "manual", "signal"] as const;
+export const SOURCES = ["events", "health", "lahar", "aviation", "twin", "gas", "similarity", "thermal", "infrasound", "criteria", "manual", "signal", "drill"] as const;
 export type Source = (typeof SOURCES)[number];
 export const SUBJECT_KINDS = ["station", "stream", "post", "gateway", "acquisition-server", "service", "application", "consumer-group", "river", "volcano", "catalogue", "other"] as const;
 export const TARGETS = ["primary", "secondary", "head"] as const;
 export type Target = (typeof TARGETS)[number];
 export const PAGE_CHANNELS = ["email", "sms", "telegram"] as const;
 export const SHIFT_HOURS = [4, 6, 8, 12, 24, 48, 72, 168] as const;
+
+export const DRILL_RESULTS = ["running", "passed", "failed", "stopped"] as const;
 
 const str = z.string();
 const time = z.string();
@@ -60,9 +62,27 @@ export const alarmSchema = z.object({
   escalate_from: time,
   ladder: z.array(rungSchema),
   timeline: z.array(entrySchema),
+  drill: opt(z.object({ result: z.enum(DRILL_RESULTS), deadline: time })),
 });
 export type Alarm = z.infer<typeof alarmSchema>;
 export const alarmsResponse = z.object({ alarms: z.array(alarmSchema) });
+
+export const drillStepSchema = z.object({
+  step: z.enum(["source", "rule", "duty", "message", "acknowledge"]), status: z.enum(["ok", "warning", "failed", "waiting", "not_reached", "unchecked"]),
+  at: opt(time), seconds: opt(z.number()), who: str.default(""), detail: str.default(""),
+});
+export type DrillStep = z.infer<typeof drillStepSchema>;
+export const drillSchema = z.object({
+  id: str, name: str, source: str, severity: z.enum(SEVERITIES), started_at: time, started_by: str, limit_minutes: z.number(), deadline: time,
+  result: z.enum(DRILL_RESULTS), failed_at: str.default(""), ended_at: opt(time), team_name: str.default(""), levels: z.number(), steps: z.array(drillStepSchema),
+});
+export type Drill = z.infer<typeof drillSchema>;
+export const drillScheduleSchema = z.object({
+  enabled: z.boolean(), source: str, severity: z.enum(SEVERITIES), limit_minutes: z.number(), every_weeks: z.number(), weekday: z.number(), time: str, timezone: str,
+  next_at: opt(time), skipped_at: opt(time), updated_at: opt(time), updated_by: str.default(""),
+});
+export type DrillSchedule = z.infer<typeof drillScheduleSchema>;
+export const drillsResponse = z.object({ drills: z.array(drillSchema), schedule: drillScheduleSchema, blocked: str.default("") });
 
 export const memberSchema = z.object({ email: str, display_name: str });
 export type Member = z.infer<typeof memberSchema>;

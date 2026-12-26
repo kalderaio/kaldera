@@ -8,7 +8,7 @@ import { useAcknowledge, useAddNote, useAlarm, useResolve, useShelve, useUnshelv
 import type { Alarm, Entry } from "../api/schemas";
 import { FormDialog } from "../shared/FormDialog";
 import { AlarmsFrame, useAlarmPermissions, useAT, type AT } from "../shared/frame";
-import { dayHhmm, kindLabel, SEV, SeverityBadge, sourceLabel, StateBadge, usePeople } from "../shared/ui";
+import { dayHhmm, DrillBadge, kindLabel, SEV, SeverityBadge, sourceLabel, StateBadge, usePeople } from "../shared/ui";
 import { Ladder } from "./Ladder";
 
 type Action = "acknowledge" | "shelve" | "unshelve" | "resolve" | "note";
@@ -33,7 +33,7 @@ function Actions({ alarm: a }: { alarm: Alarm }) {
   return (
     <div className="flex flex-wrap gap-2">
       {a.state === "raised" && <Button variant="primary" onClick={() => setOpen("acknowledge")}><Check aria-hidden className="size-4" />{t("acknowledge")}</Button>}
-      {live && !a.shelved && <Button onClick={() => setOpen("shelve")}><PauseCircle aria-hidden className="size-4" />{t("shelve")}</Button>}
+      {live && !a.shelved && !a.drill && <Button onClick={() => setOpen("shelve")}><PauseCircle aria-hidden className="size-4" />{t("shelve")}</Button>}
       {a.shelved && <Button onClick={() => setOpen("unshelve")}><PlayCircle aria-hidden className="size-4" />{t("unshelve")}</Button>}
       {live && <Button onClick={() => setOpen("resolve")}><CheckCheck aria-hidden className="size-4" />{t("resolve")}</Button>}
       <Button variant="ghost" onClick={() => setOpen("note")}><MessageSquarePlus aria-hidden className="size-4" />{t("addNote")}</Button>
@@ -100,11 +100,13 @@ function Detail({ alarm: a }: { alarm: Alarm }) {
       <section aria-label={t("alarmFacts")} className="relative overflow-hidden rounded-xl border border-line bg-surface p-4 shadow-card">
         <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: SEV[a.severity].stroke }} />
         <div className="flex flex-wrap items-center gap-2 pl-2">
+          {a.drill && <DrillBadge />}
           <SeverityBadge severity={a.severity} />
           <StateBadge alarm={a} />
           {a.active ? <span className="text-xs font-medium text-bad">{t("conditionActive")}</span> : <span className="text-xs text-ok">{t("conditionClear")}</span>}
         </div>
         {a.detail && <p className="mt-2 whitespace-pre-line pl-2 text-sm text-fg">{a.detail}</p>}
+        {a.drill && <Link to="/alarms/drills" className="mt-2 ml-2 inline-block text-sm text-link hover:underline">{t("openDrills")}</Link>}
         {consolePath(a.source_ref) && <Link to={a.source_ref} className="mt-2 ml-2 inline-block text-sm text-link hover:underline">{t("openAbout")}</Link>}
         {a.shelf && a.shelved && (
           <p className="mt-2 ml-2 flex items-center gap-2 rounded-md bg-info-soft px-3 py-2 text-sm text-info">
@@ -174,7 +176,7 @@ function entryText(t: AT, e: Entry, name: (email: string) => string): string {
 }
 
 function byText(t: AT, by: string): string {
-  if (by === "system" || by === "rules" || by === "escalation" || by === "broadcast") return t(({ system: "bySystem", rules: "byRules", escalation: "byEscalation", broadcast: "byBroadcast" } as const)[by]);
+  if (by === "system" || by === "rules" || by === "escalation" || by === "broadcast" || by === "schedule") return t(({ system: "bySystem", rules: "byRules", escalation: "byEscalation", broadcast: "byBroadcast", schedule: "drillBySchedule" } as const)[by]);
   if (by.startsWith("source:")) return sourceLabel(t, by.slice(7));
   if (by.startsWith("service:")) return sourceLabel(t, by.slice(8));
   return by;

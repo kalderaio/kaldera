@@ -59,6 +59,36 @@ usually at once. Each level is paged when its wait has passed since the alarm wa
 acknowledged. Pages go through Broadcast's `POST /v1/pages`: a short message on the team's channels, sent at once to
 the contacts whose email matches, with no approval and no quiet hours. The page says where to acknowledge.
 
+## Drills
+
+A drill sends a test alarm the way a real one goes, to find out whether an alarm would reach someone. Reviewers start
+one on the Drills page (`alarms.drills.run`), or set a schedule there: every so many weeks, on a day and time in a time
+zone. The person starting it chooses which source to imitate, the priority and how long people have to acknowledge.
+
+The people on duty get a real message on the team's channels, with a title that starts with `[DRILL]`, and the ladder
+climbs as usual. They acknowledge it like any alarm. The page shows each step as it happens, with the time since the
+start:
+
+| Step | Passes when |
+|---|---|
+| Source | the source was heard from within the last ten minutes; otherwise a warning, which does not fail the drill |
+| Alarm rule | a rule sends such an alarm to a team and notifies it |
+| On duty | the rota names someone |
+| Message | Broadcast sent it; when the provider confirms delivery, the page says so |
+| Acknowledged | someone acknowledged the test alarm within the limit (15 minutes unless changed) |
+
+A failed drill raises a real alarm (source `drill`, priority high), because a real alarm would have failed the same
+way. It clears when the same drill, with the same source and priority, next passes. Whoever started the drill or set
+the schedule also gets a message in the inbox. Send alarms from the source `drill` to a team other than the one being
+tested, so that a broken rota does not hide the warning about itself.
+
+A drill does not start while another one runs or while a critical alarm is open. A scheduled one waits up to 12 hours,
+then is left out, and the page says so. The last 200 drills are kept. They do not count on the board, in the analytics
+or in what other services read.
+
+**What a drill does not test.** It begins where a source's report arrives. Whether the picker, a gas instrument or a
+camera would have noticed something is not tested; only when the source was last heard from is shown.
+
 ## The inbox
 
 Each person has an inbox in the console at `/inbox`, opened from the bell or the search. It lists, newest first:
@@ -88,7 +118,7 @@ the share acknowledged within ten minutes.
 |---|---|
 | `ALARMS_ADDR` | listen address, default `:8119` |
 | `ALARMS_DATABASE_URL` | Postgres; empty keeps everything in memory |
-| `ALARMS_TICK` | how often shelves expire and the ladder is checked, default 15 s |
+| `ALARMS_TICK` | how often shelves expire, and the ladder and drills are checked, default 15 s |
 | `ALARMS_POLL_EVERY` | how often the sources are polled, default 30 s |
 | `ALARMS_FLAP_WINDOW` | how soon a returning condition counts as a flap, default 10 min |
 | `ALARMS_HEALTH_URL`, `ALARMS_LAHAR_URL`, `ALARMS_AVIATION_URL`, `ALARMS_TWIN_URL`, `ALARMS_GAS_URL`, `ALARMS_SIMILARITY_URL`, `ALARMS_ASL_URL`, `ALARMS_THERMAL_URL`, `ALARMS_INFRASOUND_URL`, `ALARMS_EVENTS_URL` | source services; an empty one is not polled |
@@ -96,7 +126,7 @@ the share acknowledged within ten minutes.
 | `ALARMS_CRITERIA_SEED` | criteria written when the database holds none |
 | `ALARMS_MIGRATE` | `auto` (default) or `check` |
 | `KAFKA_BROKERS`, `ALARMS_KAFKA_GROUP` | the activity alert stream |
-| `ALARMS_BROADCAST_URL` | Broadcast, for pages |
+| `ALARMS_BROADCAST_URL` | Broadcast, for pages and whether a drill's message was delivered |
 | `ALARMS_SERVICE_TOKEN_FILE` | the service's own token for the sources and Broadcast |
 | `ALARMS_CONSOLE_URL` | the console's address, for the link in pages |
 

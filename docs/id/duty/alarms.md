@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/alarms.md version 3f8faa207e3d -->
+<!-- Translated from ../../duty/alarms.md version 98144461a5c3 -->
 
 # Alarm & piket
 
@@ -64,6 +64,38 @@ muncul sudah lewat, selama belum ada yang mengakui. Panggilan dikirim melalui `P
 pendek di kanal-kanal tim, dikirim langsung ke kontak yang emailnya cocok, tanpa persetujuan dan tanpa jam tenang.
 Panggilan itu menyebutkan di mana alarm dapat diakui.
 
+## Latihan
+
+Latihan mengirim alarm uji lewat jalur alarm sungguhan, untuk mengetahui apakah sebuah alarm akan sampai ke seseorang.
+Peninjau (reviewer) memulainya di halaman Latihan (`alarms.drills.run`), atau mengatur jadwalnya di sana: setiap
+beberapa minggu, pada hari dan jam tertentu menurut sebuah zona waktu. Orang yang memulainya memilih sumber yang
+ditirukan, prioritasnya, dan berapa lama waktu untuk menanggapi.
+
+Petugas piket menerima pesan sungguhan di kanal-kanal tim, dengan judul yang diawali `[DRILL]`, dan tangga eskalasi naik
+seperti biasa. Mereka menanggapinya seperti alarm lain. Halaman itu menampilkan setiap langkah saat terjadi, beserta
+waktunya sejak latihan dimulai:
+
+| Langkah | Lulus ketika |
+|---|---|
+| Sumber | sumber itu terdengar dalam sepuluh menit terakhir; jika tidak, muncul peringatan yang tidak menggagalkan latihan |
+| Aturan alarm | sebuah aturan meneruskan alarm seperti itu ke sebuah tim dan memanggil tim itu |
+| Petugas piket | jadwal piket menyebut seseorang |
+| Pesan | Broadcast sudah mengirimnya; jika penyedia memastikan pesan itu sampai, halaman menyebutkannya |
+| Ditanggapi | seseorang menanggapi alarm uji dalam batas waktu (15 menit jika tidak diubah) |
+
+Latihan yang gagal memunculkan alarm sungguhan (sumber `drill`, prioritas high), karena alarm sungguhan pun akan gagal
+dengan cara yang sama. Alarm itu hilang ketika latihan yang sama, dengan sumber dan prioritas yang sama, berikutnya
+lulus. Orang yang memulai latihan atau mengatur jadwalnya juga mendapat pesan di kotak masuk. Teruskan alarm dari sumber
+`drill` ke tim selain tim yang diuji, agar jadwal piket yang rusak tidak menyembunyikan peringatan tentang dirinya
+sendiri.
+
+Latihan tidak dimulai selama latihan lain berjalan atau selama ada alarm kritis yang terbuka. Latihan terjadwal menunggu
+paling lama 12 jam, lalu dilewati, dan halaman itu menyebutkannya. 200 latihan terakhir disimpan. Latihan tidak dihitung
+di papan, di analitik, atau dalam apa yang dibaca layanan lain.
+
+**Yang tidak diuji latihan.** Latihan dimulai di titik laporan sumber diterima. Apakah pemilih fase, alat gas, atau
+kamera akan menangkap sesuatu tidak diuji; yang ditampilkan hanya kapan sumber itu terakhir terdengar.
+
 ## Kotak masuk
 
 Setiap orang memiliki kotak masuk di konsol pada `/inbox`, yang dibuka dari lonceng atau pencarian. Isinya, dari yang
@@ -98,7 +130,7 @@ diakui, dan bagian alarm yang diakui dalam sepuluh menit.
 |---|---|
 | `ALARMS_ADDR` | alamat dengar, bawaan `:8119` |
 | `ALARMS_DATABASE_URL` | Postgres; jika kosong, semuanya disimpan di memori |
-| `ALARMS_TICK` | seberapa sering penundaan yang habis waktunya diakhiri dan tangga eskalasi diperiksa, bawaan 15 s |
+| `ALARMS_TICK` | seberapa sering penundaan yang habis waktunya diakhiri, serta tangga eskalasi dan latihan diperiksa, bawaan 15 s |
 | `ALARMS_POLL_EVERY` | seberapa sering sumber ditanyai, bawaan 30 s |
 | `ALARMS_FLAP_WINDOW` | seberapa cepat kondisi yang kembali dihitung sebagai kedip, bawaan 10 min |
 | `ALARMS_HEALTH_URL`, `ALARMS_LAHAR_URL`, `ALARMS_AVIATION_URL`, `ALARMS_TWIN_URL`, `ALARMS_GAS_URL`, `ALARMS_SIMILARITY_URL`, `ALARMS_ASL_URL`, `ALARMS_THERMAL_URL`, `ALARMS_INFRASOUND_URL`, `ALARMS_EVENTS_URL` | layanan sumber; yang kosong tidak ditanyai |
@@ -106,7 +138,7 @@ diakui, dan bagian alarm yang diakui dalam sepuluh menit.
 | `ALARMS_CRITERIA_SEED` | kriteria yang ditulis bila basis data belum memilikinya |
 | `ALARMS_MIGRATE` | `auto` (bawaan) atau `check` |
 | `KAFKA_BROKERS`, `ALARMS_KAFKA_GROUP` | aliran peringatan aktivitas |
-| `ALARMS_BROADCAST_URL` | Broadcast, untuk panggilan |
+| `ALARMS_BROADCAST_URL` | Broadcast, untuk panggilan dan untuk mengetahui apakah pesan latihan sampai |
 | `ALARMS_SERVICE_TOKEN_FILE` | token milik layanan ini sendiri untuk sumber dan Broadcast |
 | `ALARMS_CONSOLE_URL` | alamat konsol, untuk tautan di dalam panggilan |
 

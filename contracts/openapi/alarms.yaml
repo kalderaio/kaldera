@@ -44,6 +44,12 @@ info:
     clearing stops the ladder. Each step records who was paged and how it went: sent, failed, no_one (nobody holds
     the role) or no_contact (no Broadcast contact has the email).
 
+    Drills. A drill is a test alarm (drill is set on it) that plays an alarm from a source. It goes through the same
+    rules, rota, ladder and pages, whose titles start with [DRILL], and passes when someone acknowledges it in time.
+    One that fails raises a real alarm with source drill, cleared when the same drill next passes. Drills are left out
+    of the summary, the analytics and, unless asked for, the list of alarms. A drill starts where a source's report
+    arrives: whether the source would detect anything is not tested, only when it was last heard from.
+
     Times are RFC 3339. Every resource carries its full name, such as //alarms.openkaldera.org/alarms/al-x. Routes
     marked x-permission need that permission on the platform; the actor of every change is the caller.
 
@@ -88,7 +94,7 @@ components:
       properties: { error: { type: string } }
     ResourceName: { type: string, description: "A resource's full name, //alarms.openkaldera.org/<collection>/<id>." }
     Severity: { type: string, enum: [critical, high, medium, low], description: "The priority, highest first." }
-    Source: { type: string, enum: [events, health, lahar, aviation, twin, gas, similarity, criteria, manual, signal] }
+    Source: { type: string, enum: [events, health, lahar, aviation, twin, gas, similarity, thermal, infrasound, criteria, manual, signal, drill], description: "drill is a failed drill, which is a real alarm; a drill itself has the source it plays." }
     SubjectKind: { type: string, enum: [station, stream, post, gateway, acquisition-server, service, application, consumer-group, river, volcano, catalogue, other] }
     Target: { type: string, enum: [primary, secondary, head] }
     PageChannel: { type: string, enum: [email, sms, telegram] }
@@ -109,6 +115,13 @@ components:
         status: { type: string, enum: [sending, sent, failed, no_one, no_contact] }
         broadcast_id: { type: string }
         detail: { type: string }
+        receipt:
+          type: object
+          description: "In a drill, what became of the message after Broadcast took it"
+          properties:
+            status: { type: string, enum: [delivered, sent, failed] }
+            detail: { type: string }
+            at: { type: [string, "null"], format: date-time }
     Entry:
       type: object
       properties:
@@ -171,6 +184,53 @@ components:
         escalate_from: { type: string, format: date-time }
         ladder: { type: array, items: { $ref: "#/components/schemas/LadderRung" } }
         timeline: { type: array, items: { $ref: "#/components/schemas/Entry" } }
+        drill: { type: [object, "null"], description: "Set on a drill, a test alarm: started_by, deadline, result (running, passed, failed or stopped) and more; see GET /v1/drills" }
+    DrillSource: { type: string, enum: [events, health, lahar, aviation, twin, gas, similarity, thermal, infrasound, criteria, manual, signal] }
+    Drill:
+      type: object
+      properties:
+        id: { type: string, description: "The id of the drill's alarm; the person paged acknowledges it like any other" }
+        name: { $ref: "#/components/schemas/ResourceName" }
+        source: { $ref: "#/components/schemas/DrillSource" }
+        severity: { $ref: "#/components/schemas/Severity" }
+        started_at: { type: string, format: date-time }
+        started_by: { type: string, description: "A person's email, or schedule" }
+        limit_minutes: { type: number }
+        deadline: { type: string, format: date-time }
+        result: { type: string, enum: [running, passed, failed, stopped] }
+        failed_at: { type: string, enum: ["", rule, duty, message, acknowledge], description: The step it stopped at }
+        ended_at: { type: [string, "null"], format: date-time }
+        team_name: { type: string }
+        levels: { type: integer, description: How many escalation levels were reached }
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              step: { type: string, enum: [source, rule, duty, message, acknowledge] }
+              status:
+                type: string
+                enum: [ok, warning, failed, waiting, not_reached, unchecked]
+                description: "source is a warning when it was not heard from in the last 10 minutes, and unchecked when it reports nothing by itself"
+              at: { type: [string, "null"], format: date-time }
+              seconds: { type: [number, "null"], description: Since the drill started }
+              who: { type: string }
+              detail: { type: string }
+    DrillSchedule:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        source: { $ref: "#/components/schemas/DrillSource" }
+        severity: { $ref: "#/components/schemas/Severity" }
+        limit_minutes: { type: number }
+        every_weeks: { type: integer }
+        weekday: { type: integer }
+        time: { type: string }
+        timezone: { type: string }
+        next_at: { type: [string, "null"], format: date-time }
+        skipped_at: { type: [string, "null"], format: date-time, description: The last drill left out because a critical alarm stayed open }
+        updated_at: { type: [string, "null"], format: date-time }
+        updated_by: { type: string }
     Member:
       type: object
       required: [email, display_name]
@@ -392,7 +452,8 @@ paths:
         - { name: source, in: query, schema: { $ref: "#/components/schemas/Source" } }
         - { name: severity, in: query, schema: { $ref: "#/components/schemas/Severity" } }
         - { $ref: "#/components/parameters/Team" }
-        - { name: mine, in: query, schema: { type: boolean }, description: Only alarms assigned to the caller or that paged them. }
+        - { name: mine, in: query, schema: { type: boolean }, description: "Only alarms assigned to the caller or that paged them, drills included." }
+        - { name: drills, in: query, schema: { type: boolean, default: false }, description: Include drills. }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { alarms: { type: array, items: { $ref: "#/components/schemas/Alarm" } } } } } } }
@@ -503,6 +564,84 @@ paths:
         "200":
           description: The alarm the signal raised, refreshed or cleared; null when a clear matched nothing.
           content: { application/json: { schema: { type: object, properties: { alarm: { oneOf: [{ $ref: "#/components/schemas/Alarm" }, { type: "null" }] } } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /v1/drills:
+    get:
+      operationId: listDrills
+      summary: The drills, newest first, and their schedule
+      description: The last 200 are kept.
+      x-permission: alarms.alarms.read
+      responses:
+        "200":
+          description: Drills.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [drills, schedule, blocked]
+                properties:
+                  drills: { type: array, items: { $ref: "#/components/schemas/Drill" } }
+                  schedule: { $ref: "#/components/schemas/DrillSchedule" }
+                  blocked: { type: string, description: "Why no drill can start now; empty when one can" }
+    post:
+      operationId: startDrill
+      summary: Start a drill now
+      description: |
+        Raises a test alarm marked as a drill, as if source had reported it. It goes through the routing rules, the rota,
+        the escalation ladder and Broadcast, to real people, until someone acknowledges it or limit_minutes pass. 409
+        while another drill runs or a critical alarm is open.
+      x-permission: alarms.drills.run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source, severity]
+              properties:
+                source: { $ref: "#/components/schemas/DrillSource" }
+                severity: { $ref: "#/components/schemas/Severity" }
+                limit_minutes: { type: number, minimum: 1, maximum: 240, default: 15 }
+      responses:
+        "201": { description: Started., content: { application/json: { schema: { $ref: "#/components/schemas/Drill" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/drills/{id}/stop:
+    post:
+      operationId: stopDrill
+      summary: Stop a running drill
+      description: Nobody else is paged, and it counts neither as passed nor as failed.
+      x-permission: alarms.drills.run
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Stopped., content: { application/json: { schema: { $ref: "#/components/schemas/Drill" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /v1/drills/schedule:
+    put:
+      operationId: updateDrillSchedule
+      summary: Set when drills run by themselves
+      description: |
+        A drill that is due while a critical alarm is open waits, at most 12 hours, and is then left out (skipped_at).
+      x-permission: alarms.drills.run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source, severity, every_weeks, weekday, time, timezone]
+              properties:
+                enabled: { type: boolean, default: true }
+                source: { $ref: "#/components/schemas/DrillSource" }
+                severity: { $ref: "#/components/schemas/Severity" }
+                limit_minutes: { type: number, minimum: 1, maximum: 240, default: 15 }
+                every_weeks: { type: integer, minimum: 1, maximum: 13 }
+                weekday: { type: integer, minimum: 0, maximum: 6, description: 0 is Sunday. }
+                time: { type: string, description: "HH:MM in timezone", example: "10:00" }
+                timezone: { type: string, example: Asia/Jakarta }
+      responses:
+        "200": { description: The schedule., content: { application/json: { schema: { $ref: "#/components/schemas/DrillSchedule" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
   /v1/summary:
     get:
