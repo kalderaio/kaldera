@@ -87,6 +87,7 @@ export const RESOURCE_TYPES: readonly ResourceType[] = [
   { name: "observation_post", service: "obslog", pattern: "posts/{post}", parents: ["platform"], authz: "", authzId: "" },
   { name: "observation_shift", service: "obslog", pattern: "shifts/{shift}", parents: ["platform"], authz: "", authzId: "" },
   { name: "observation_entry", service: "obslog", pattern: "entries/{entry}", parents: ["platform"], authz: "", authzId: "" },
+  { name: "board", service: "obslog", pattern: "boards/{board}", parents: ["platform"], authz: "", authzId: "" },
   { name: "periodic_report", service: "obslog", pattern: "reports/{report}", parents: ["platform"], authz: "", authzId: "" },
   { name: "alarm", service: "alarms", pattern: "alarms/{alarm}", parents: ["platform"], authz: "", authzId: "" },
   { name: "alarm_team", service: "alarms", pattern: "teams/{team}", parents: ["platform"], authz: "", authzId: "" },

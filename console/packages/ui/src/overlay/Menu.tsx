@@ -2,9 +2,9 @@
 import { useId, useLayoutEffect, useRef, useState, useEffect, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { clsx } from "clsx";
-import type { LucideIcon } from "lucide-react";
+import { Check, type LucideIcon } from "lucide-react";
 
-export type MenuItem = { key: string; label: string; icon?: LucideIcon; hint?: string; danger?: boolean; disabled?: boolean; checked?: boolean; rule?: boolean; onSelect: () => void };
+export type MenuItem = { key: string; label: string; icon?: LucideIcon; hint?: string; danger?: boolean; disabled?: boolean; checked?: boolean; /** Checked on its own, not one of several; the menu stays open. */ toggle?: boolean; rule?: boolean; onSelect: () => void };
 
 export function Menu({ label, items, children, className, onOpenChange, buttonProps }: { label: string; items: MenuItem[]; children: ReactNode; className?: string; onOpenChange?: (open: boolean) => void; buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement> }) {
   const id = useId();
@@ -78,12 +78,12 @@ export function Menu({ label, items, children, className, onOpenChange, buttonPr
               <button
                 key={x.key}
                 type="button"
-                role={x.checked === undefined ? "menuitem" : "menuitemradio"}
+                role={x.checked === undefined ? "menuitem" : x.toggle ? "menuitemcheckbox" : "menuitemradio"}
                 aria-checked={x.checked}
                 tabIndex={-1}
                 disabled={x.disabled}
                 onClick={() => {
-                  close(false);
+                  if (!x.toggle) close(false);
                   x.onSelect();
                 }}
                 className={clsx(
@@ -95,6 +95,7 @@ export function Menu({ label, items, children, className, onOpenChange, buttonPr
               >
                 {x.icon && <x.icon aria-hidden className="size-4 shrink-0 text-fg-muted" />}
                 <span className="min-w-0 flex-1">{x.label}</span>
+                {x.toggle && x.checked && <Check aria-hidden className="size-4 shrink-0 text-accent" />}
                 {x.hint && <span aria-hidden className="shrink-0 text-xs text-fg-muted">{x.hint}</span>}
               </button>
             ))}

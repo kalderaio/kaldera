@@ -74,6 +74,7 @@ Start with [Running the platform locally](getting-started/running.md), then
 | Guide | For |
 |---|---|
 | [forecast.md](analysis/forecast.md) | Failure forecasts and seismic velocity changes (dv/v). |
+| [correlate.md](analysis/correlate.md) | Several measurements on one time axis: relationships, boards and templates. |
 | [twin.md](analysis/twin.md) | The digital twin: condition, dependencies, impact and forecasts. |
 | [notebooks.md](analysis/notebooks.md) | A JupyterLab per researcher. |
 | [assistant.md](analysis/assistant.md) | The AI assistant: data rules, providers per site, limits, costs, permissions and evaluation. |

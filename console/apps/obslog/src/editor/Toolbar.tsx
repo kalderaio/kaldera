@@ -10,7 +10,7 @@ import { Select } from "@openkaldera/ui";
 import { useOT } from "../text";
 import { alignOf, inList, setAlign, setStyle, styleOf, toggleList, type StyleName } from "./commands";
 import { blockMenu } from "./insert";
-import { Menu } from "./Menu";
+import { Menu } from "@openkaldera/ui";
 import { schema } from "./schema";
 import type { Editor } from "./useEditor";
 

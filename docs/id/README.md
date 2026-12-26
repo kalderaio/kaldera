@@ -1,4 +1,4 @@
-<!-- Translated from ../README.md version 738e1a14d83f -->
+<!-- Translated from ../README.md version 7a955600a63d -->
 
 # Dokumentasi pengembang Kaldera
 
@@ -72,6 +72,7 @@ Mulailah dari [Menjalankan platform secara lokal](getting-started/running.md), l
 | Panduan | Isi |
 |---|---|
 | [forecast.md](analysis/forecast.md) | Prakiraan keruntuhan (FFM) dan perubahan kecepatan seismik (dv/v). |
+| [correlate.md](analysis/correlate.md) | Beberapa pengukuran pada satu sumbu waktu: hubungan, papan, dan templat. |
 | [twin.md](analysis/twin.md) | Kembaran digital: kondisi, ketergantungan, dampak, dan prakiraan. |
 | [notebooks.md](analysis/notebooks.md) | Satu JupyterLab untuk setiap peneliti. |
 | [assistant.md](analysis/assistant.md) | Asisten AI: aturan data, penyedia per lokasi, batas, biaya, izin, dan evaluasi. |

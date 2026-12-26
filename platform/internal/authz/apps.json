@@ -258,6 +258,29 @@
       "source": "console/apps/catalog/src/index.tsx",
       "permissions": []
     },
+    "correlate": {
+      "kind": "console",
+      "source": "console/apps/correlate/src/index.tsx",
+      "permissions": [
+        "deformation.solutions.read",
+        "events.assessments.read",
+        "events.catalogues.get",
+        "events.eruptions.read",
+        "events.eventTypes.list",
+        "fdsnws.streams.read",
+        "forecast.data.read",
+        "gas.data.read",
+        "infrasound.arrays.read",
+        "lahar.status.read",
+        "obslog.boards.manage",
+        "obslog.boards.read",
+        "obslog.boards.write",
+        "obslog.log.read",
+        "planner.maintenance.list",
+        "registry.network.read",
+        "thermal.data.read"
+      ]
+    },
     "data": {
       "kind": "console",
       "source": "console/apps/data/src/index.tsx",

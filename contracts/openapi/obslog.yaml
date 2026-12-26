@@ -68,6 +68,15 @@ info:
     last two are retryable through deliveries/retry. GET /v1/reports/{id}/deliveries folds in Broadcast's
     per-recipient states.
 
+    Boards. A board is a saved composition for one volcano: up to 16 lanes on one time axis, each with up to 8 series
+    named by source and target, the marks shown behind them, the pair being compared, an earlier period laid over this
+    one, and notes on time spans. A template is the same without a volcano, notes, compared period or fixed dates, and
+    starts boards at any volcano; a series' slot is its target's place in the source's list, to find the matching one
+    there. Neither holds measurements: whoever opens one reads them from the services that own them, with their own
+    permissions. A board is private to its owner (404 for others) until shared; then everyone with
+    obslog.boards.read sees it, and its owner or a holder of obslog.boards.manage changes or deletes it (403
+    otherwise). A change must name the version it was made from (409). A note keeps its author until its words change.
+
     Every resource carries its full name, such as //obslog.openkaldera.org/reports/rpt-1. Routes marked x-permission
     need that permission on the platform. The actor of every change is the caller, read from the token.
 
@@ -107,6 +116,86 @@ components:
     Volcano:
       type: object
       properties: { id: { type: string }, display_name: { type: string }, timezone: { type: string } }
+    BoardSeries:
+      type: object
+      required: [id, source, target, slot, style, transform, color, shift]
+      properties:
+        id: { type: string }
+        source: { type: string, description: "What is measured, such as quakes, rsam, tilt or rain; the console knows them." }
+        target: { type: string, maxLength: 200, description: "The station, stream, line, river or event type; empty when the source has one series." }
+        slot: { type: integer, minimum: 0, description: The target's place in the source's list. }
+        style: { type: string, enum: [bars, line, dots] }
+        transform: { type: string, enum: [none, cumulative, change, smooth] }
+        color: { type: integer, minimum: 1, maximum: 8, description: A slot of the console's chart palette. }
+        shift: { type: integer, minimum: -366, maximum: 366, description: Steps the series is drawn later (or earlier when negative). }
+    BoardSpec:
+      type: object
+      required: [range, step, marks, lanes]
+      properties:
+        range:
+          type: object
+          required: [kind]
+          properties:
+            kind: { type: string, enum: [last, fixed] }
+            days: { type: integer, minimum: 1, maximum: 366, description: With last. }
+            from: { type: string, format: date-time, description: With fixed. }
+            to: { type: string, format: date-time, description: With fixed. }
+        step: { type: string, enum: [auto, hour, day, week] }
+        marks: { type: array, items: { type: string, enum: [levels, eruptions, observations, maintenance] } }
+        lanes:
+          type: array
+          maxItems: 16
+          items:
+            type: object
+            required: [id, height, scale, series]
+            properties:
+              id: { type: string }
+              height: { type: string, enum: [small, medium, large] }
+              scale: { type: string, enum: [value, log, common], description: "common draws every series from its lowest to its highest value." }
+              series: { type: array, minItems: 1, maxItems: 8, items: { $ref: "#/components/schemas/BoardSeries" } }
+        pair:
+          oneOf:
+            - { type: "null" }
+            - { type: object, required: [a, b, lag], properties: { a: { type: string }, b: { type: string }, lag: { type: integer, description: Steps b follows a. } } }
+        compare:
+          oneOf:
+            - { type: "null" }
+            - { type: object, required: [from], properties: { from: { type: string, format: date-time }, label: { type: string, maxLength: 120 } } }
+        notes:
+          type: array
+          maxItems: 100
+          items:
+            type: object
+            required: [id, from, to, text]
+            properties:
+              id: { type: string }
+              from: { type: string, format: date-time }
+              to: { type: string, format: date-time }
+              text: { type: string, maxLength: 1000 }
+              by: { type: string, description: Set by the service. }
+    BoardInput:
+      type: object
+      required: [kind, title, spec]
+      properties:
+        kind: { type: string, enum: [board, template] }
+        title: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 1000 }
+        volcano: { type: string, description: Required for a board; empty for a template. }
+        shared: { type: boolean }
+        spec: { $ref: "#/components/schemas/BoardSpec" }
+        version: { type: integer, description: On a change, the version it was made from. }
+    Board:
+      allOf:
+        - { $ref: "#/components/schemas/BoardInput" }
+        - type: object
+          properties:
+            name: { $ref: "#/components/schemas/ResourceName" }
+            id: { type: string }
+            can_edit: { type: boolean, description: Whether the caller may change or delete it. }
+            created_at: { type: string, format: date-time }
+            created_by: { type: string }
+            updated_at: { type: string, format: date-time }
+            updated_by: { type: string }
     PostInput:
       type: object
       properties:
@@ -836,3 +925,45 @@ paths:
         "200": { $ref: "#/components/responses/Report" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+  /v1/boards:
+    get:
+      operationId: listBoards
+      x-permission: obslog.boards.read
+      summary: The caller's boards and templates and the shared ones, newest change first
+      parameters: [{ name: volcano, in: query, description: Boards of this volcano; templates are always listed., schema: { type: string } }]
+      responses:
+        "200": { description: Boards., content: { application/json: { schema: { type: object, properties: { boards: { type: array, items: { $ref: "#/components/schemas/Board" } } } } } } }
+    post:
+      operationId: createBoard
+      x-permission: obslog.boards.write
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BoardInput" } } } }
+      responses:
+        "201": { description: Created., content: { application/json: { schema: { $ref: "#/components/schemas/Board" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/boards/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getBoard
+      x-permission: obslog.boards.read
+      responses:
+        "200": { description: The board., content: { application/json: { schema: { $ref: "#/components/schemas/Board" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: updateBoard
+      x-permission: obslog.boards.write
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/BoardInput" } } } }
+      responses:
+        "200": { description: Changed., content: { application/json: { schema: { $ref: "#/components/schemas/Board" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteBoard
+      x-permission: obslog.boards.write
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }

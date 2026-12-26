@@ -135,6 +135,18 @@ DROP TRIGGER IF EXISTS obslog_report_pictures_append_only ON obslog_report_pictu
 CREATE TRIGGER obslog_report_pictures_append_only BEFORE UPDATE OR DELETE ON obslog_report_pictures
     FOR EACH ROW EXECUTE FUNCTION obslog_append_only();
 
+-- Compositions of series on one time axis, and the templates that start them. They hold no measurements.
+CREATE TABLE IF NOT EXISTS obslog_boards (
+    id         TEXT PRIMARY KEY,
+    volcano    TEXT NOT NULL DEFAULT '',
+    kind       TEXT NOT NULL DEFAULT '',
+    sort_at    TEXT NOT NULL DEFAULT '',
+    doc        JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT obslog_boards_kind CHECK (kind IN ('board', 'template'))
+);
+CREATE INDEX IF NOT EXISTS obslog_boards_sort ON obslog_boards (sort_at DESC);
+
 CREATE TABLE IF NOT EXISTS obslog_publications (
     id         TEXT PRIMARY KEY,
     doc        JSONB NOT NULL,

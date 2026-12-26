@@ -18,6 +18,7 @@ service is `platform/cmd/obslog` with its code in `platform/internal/obslog`, an
 | Publication | A signed report's hand-over to Broadcast, with its state and delivery totals. |
 | Settings | The shift length and start, the Broadcast groups reports are published to, and the Broadcast priority. |
 | History | Every step of every report, newest last, never changed. |
+| Board | A composition or template of the [Correlate](../analysis/correlate.md) app, kept here. |
 
 ## The log
 

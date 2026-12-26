@@ -61,6 +61,7 @@ var (
 	kPublications = kind{table: "obslog_publications", index: func(any) map[string]string { return nil }}
 	kSettings     = kind{table: "obslog_settings", index: func(any) map[string]string { return nil }}
 	kTemplates    = kind{table: "obslog_report_templates", index: func(any) map[string]string { return nil }}
+	kBoards       = kind{table: "obslog_boards", cols: []string{"volcano", "kind", "sort_at"}, order: "sort_at", index: boardIndex}
 	kPictures     = kind{table: "obslog_report_pictures", index: func(any) map[string]string { return nil }, frozen: func(map[string]string) bool { return true }}
 )
 

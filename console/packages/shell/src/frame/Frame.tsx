@@ -28,7 +28,6 @@ import type { AppRegistry } from "../registry";
 import { GrantedRegistry, NoAccess } from "../NoAccess";
 import { ServicesMenu } from "../ServicesMenu";
 import { TopBar } from "../topbar";
-import { VolcanoPicker } from "../topbar/VolcanoPicker";
 import { useNewRelease } from "../consoleVersion";
 import { UpdateBanner } from "../UpdateBanner";
 import { breadcrumbsFor, routeFor, toSideNav } from "./navigation";
@@ -260,7 +259,7 @@ export function Frame({
               servicesButtonRef={servicesButton}
               onToggleServices={() => (servicesOpen ? closeServices() : setServicesOpen(true))}
               onSearch={() => setPaletteOpen(true)}
-              volcano={smallScreen ? undefined : volcano}
+              volcano={volcano}
               projects={showProjects ? projects : []}
               project={project}
               onProject={setProject}
@@ -288,7 +287,6 @@ export function Frame({
             />
           }
           navigation={navigation}
-          context={smallScreen && (volcano.volcano || (volcano.volcanoes?.length ?? 0) > 1) ? <VolcanoPicker {...volcano} inPage /> : undefined}
           contentWidth={current?.kind === "builtin" ? (route?.contentWidth ?? current.def.contentWidth) : undefined}
           density={current?.kind === "builtin" ? (route?.density ?? current.def.density) : undefined}
           navigationOpen={navOpen}

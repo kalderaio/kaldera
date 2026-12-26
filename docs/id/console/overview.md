@@ -1,4 +1,4 @@
-<!-- Translated from ../../console/overview.md version 89f5e683772f -->
+<!-- Translated from ../../console/overview.md version cc0a40fd9713 -->
 
 # Konsol
 
@@ -52,8 +52,9 @@ mengimpor aplikasi lain.
 - **Gunung api:** setiap halaman tentang satu gunung api menampilkan gunung api yang dipilih di sini, dengan tingkat
   aktivitasnya di dalam daftar. Pilihan itu terbawa dari aplikasi ke aplikasi, diingat, dan ada di alamat (`?volcano=`),
   sehingga tautan yang dibagikan membuka gunung api pengirimnya. Jika hanya ada satu gunung api, tampilannya berupa nama
-  biasa; halaman yang tidak tentang gunung api tertentu menampilkan "Semua gunung api". Di ponsel, pilihan ini berada di
-  bagian atas halaman. Lihat [build-an-app.md](build-an-app.md#halaman-tentang-satu-gunung-api).
+  biasa; halaman yang tidak tentang gunung api tertentu menampilkan "Semua gunung api". Di ponsel, pilihan ini tetap
+  berada di bilah atas, di samping menu Lainnya yang memuat asisten dan bantuan; pada layar yang lebih sempit dari
+  360 px, pilihan ini pindah ke menu tersebut. Lihat [build-an-app.md](build-an-app.md#halaman-tentang-satu-gunung-api).
 - **Kotak masuk** (`/inbox`, `packages/shell/src/inbox`): notifikasi 90 hari terakhir, yang disimpan layanan alarms,
   dengan pencarian, filter, dan status baca per orang. Ikon lonceng menautkan ke sana. Semua yang dikirim aplikasi
   dengan `notify` disimpan di sana. Lihat [alarms.md](../duty/alarms.md#kotak-masuk).
@@ -113,6 +114,7 @@ mengimpor aplikasi lain.
 | Lahar & hujan | `/lahar` | Aplikasi |
 | Notebook | `/notebooks` | Aplikasi |
 | Log pengamatan | `/obslog` | Aplikasi |
+| Korelasi | `/correlate` | Aplikasi |
 | Perencana | `/planner` | Aplikasi |
 | Gempa berulang | `/similarity` | Aplikasi |
 | Termal | `/thermal` | Aplikasi |

@@ -80,6 +80,7 @@ var Types = []Type{
 	{Name: "observation_post", Service: "obslog", Pattern: "posts/{post}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
 	{Name: "observation_shift", Service: "obslog", Pattern: "shifts/{shift}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
 	{Name: "observation_entry", Service: "obslog", Pattern: "entries/{entry}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
+	{Name: "board", Service: "obslog", Pattern: "boards/{board}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
 	{Name: "periodic_report", Service: "obslog", Pattern: "reports/{report}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
 	{Name: "alarm", Service: "alarms", Pattern: "alarms/{alarm}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},
 	{Name: "alarm_team", Service: "alarms", Pattern: "teams/{team}", Parents: []string{"platform"}, Authz: "", AuthzID: ""},

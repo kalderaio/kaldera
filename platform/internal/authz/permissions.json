@@ -798,6 +798,18 @@
     "type": "catalogue",
     "relation": "viewer"
   },
+  "obslog.boards.manage": {
+    "type": "platform",
+    "relation": "reviewer"
+  },
+  "obslog.boards.read": {
+    "type": "platform",
+    "relation": "viewer"
+  },
+  "obslog.boards.write": {
+    "type": "platform",
+    "relation": "contributor"
+  },
   "obslog.log.read": {
     "type": "platform",
     "relation": "viewer"

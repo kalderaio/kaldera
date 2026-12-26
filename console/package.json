@@ -28,6 +28,7 @@
     "@openkaldera/app-broadcast": "0.1.0",
     "@openkaldera/app-cameras": "0.1.0",
     "@openkaldera/app-catalog": "0.1.0",
+    "@openkaldera/app-correlate": "0.1.0",
     "@openkaldera/app-data": "0.1.0",
     "@openkaldera/app-deformation": "0.1.0",
     "@openkaldera/app-developer": "0.1.0",

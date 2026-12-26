@@ -185,6 +185,10 @@ func TestOverviewAndDailyFlux(t *testing.T) {
 		t.Fatalf("%d days with traverses", withTraverse)
 	}
 	fx.refused(400, "volcano is required", "GET", "/v1/flux/daily", viewerTok, nil)
+	past := objs(fx.must(200, "GET", "/v1/flux/daily?volcano=volcano1&days=5&to="+fx.now().Add(-72*time.Hour).UTC().Format(time.RFC3339), viewerTok, nil)["days"])
+	if len(past) != 5 || past[4]["day"] != days[len(days)-4]["day"] {
+		t.Fatalf("days ending in the past: %v", past)
+	}
 	fx.must(401, "GET", "/v1/overview?volcano=volcano1", "", nil)
 }
 

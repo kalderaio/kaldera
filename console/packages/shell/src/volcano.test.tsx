@@ -51,13 +51,13 @@ function stub(list: [string, string][], shortName = "") {
   );
 }
 
-function mount(path: string) {
+function mount(path: string, use = config) {
   seen.length = 0;
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <SessionProvider>
         <MemoryRouter initialEntries={[path]}>
-          <ConsoleApp config={config} />
+          <ConsoleApp config={use} />
         </MemoryRouter>
       </SessionProvider>
     </QueryClientProvider>,
@@ -137,13 +137,44 @@ describe("the top bar's volcano", () => {
     expect(where).toBe("/gas?volcano=v12");
   });
 
-  it("stands at the top of the page on a phone, where the bar has no room", async () => {
+  it("stays in the bar on a phone, which has no assistant to make room for", async () => {
     stub(TWO);
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width"), addEventListener() {}, removeEventListener() {} }));
     mount("/gas?volcano=v2");
     const name = await button("Volcano 2");
-    expect(screen.getByRole("main").contains(name)).toBe(true);
+    expect(screen.getByRole("banner").contains(name)).toBe(true);
     expect(screen.getAllByRole("button", { name: /^Volcano:/ })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Help and documentation" })).toBeTruthy();
+  });
+
+  it("shares the bar on a phone with one More menu, which gives the focus back", async () => {
+    stub(TWO);
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width"), addEventListener() {}, removeEventListener() {} }));
+    const helper = defineApp({ id: "helper", messages, category: "applications", layer: "applications", version: "1.0.0", routes: [{ path: "", element: <Page name="Helper" /> }], assistantPanel: () => <button type="button" data-autofocus>Ask away</button> });
+    mount("/gas?volcano=v2", { ...config, apps: [...config.apps, helper] });
+    const user = userEvent.setup();
+    const more = await screen.findByRole("button", { name: "More" });
+    const bar = screen.getByRole("banner");
+    expect(within(bar).queryByRole("button", { name: "Help and documentation" })).toBeNull();
+    expect(within(bar).queryByRole("button", { name: "Assistant" })).toBeNull();
+    expect(within(bar).getByRole("button", { name: /^Notifications/ })).toBeTruthy();
+    await user.click(more);
+    await user.click(screen.getByRole("menuitem", { name: "Assistant" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Ask away" })));
+    expect(screen.queryByRole("menu", { name: "More" })).toBeNull();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(document.activeElement).toBe(more));
+    await user.click(more);
+    await user.click(screen.getByRole("menuitem", { name: "Help and documentation" }));
+    await user.click(within(await screen.findByRole("dialog", { name: "Help" })).getByRole("button", { name: "Close help" }));
+    await waitFor(() => expect(document.activeElement).toBe(more));
+    await user.click(more);
+    const menu = screen.getByRole("menu", { name: "More" }).parentElement!;
+    await user.click(within(menu).getByRole("button", { name: "Volcano: Volcano 2" }));
+    await user.click(screen.getByRole("menuitemradio", { name: /Volcano 1/ }));
+    expect(where).toBe("/gas?volcano=v1");
+    expect(screen.queryByRole("menu", { name: "More" })).toBeNull();
   });
 
   it("says so on a page that is not about one volcano", async () => {

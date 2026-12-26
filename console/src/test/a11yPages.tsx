@@ -78,6 +78,11 @@ import hazardZones from "../../../deploy/local/config/hazard-zones.json";
 // Responses recorded from the obslog service with its sample data.
 import { obslogApi } from "../../apps/obslog/src/test/fixtures";
 // end obslog
+// correlate
+import { boardsApi, measurementsApi } from "../../apps/correlate/src/test/fixtures";
+/** Set while a board is open: its lanes read a volcano of their own, not the other pages' samples. */
+let correlateScene = false;
+// end correlate
 // alarms
 // Responses recorded from the alarms service with its sample data.
 import { alarmsApi } from "../../apps/alarms/src/test/fixtures";
@@ -730,6 +735,8 @@ function auditLog(url: string) {
 
 function respond(url: string, init?: RequestInit): Response {
   const path = url.split("?")[0]!;
+  const boards = boardsApi(url, init) ?? (correlateScene ? measurementsApi(url) : null);
+  if (boards) return boards;
   const noise = noiseApi(path);
   if (noise) return noise;
   const workbench = workbenchApi(path, url);
@@ -1357,6 +1364,8 @@ const PAGES = [
   "/obslog/settings",
   "/obslog/settings/template",
   // end obslog
+  "/correlate",
+  "/correlate/new",
   // alarms
   "/alarms",
   "/alarms/a/al-vaultsample",
@@ -2156,6 +2165,20 @@ export const accessibility = (locale: "en" | "id") => describe(`accessibility ($
       expect(r.violations).toEqual([]);
     } finally {
       eruptionScene = "erupting";
+    }
+  }, 120_000);
+
+  it.each(["/correlate/new?template=overview", "/correlate/boards/brd-1", "/correlate/boards/tpl-1"])("%s with its lanes drawn has no axe violations", async (path) => {
+    correlateScene = true;
+    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(900);
+    try {
+      const r = await check(path);
+      expect(r.crashed).toBeNull();
+      expect(r.violations).toEqual([]);
+      expect(r.h1s).toBe(1);
+    } finally {
+      width.mockRestore();
+      correlateScene = false;
     }
   }, 120_000);
 

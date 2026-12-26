@@ -7,6 +7,7 @@ import { app as assistant } from "@openkaldera/app-assistant";
 import { app as audit } from "@openkaldera/app-audit";
 import { app as cameras } from "@openkaldera/app-cameras";
 import { app as catalog } from "@openkaldera/app-catalog";
+import { app as correlate } from "@openkaldera/app-correlate";
 import { app as data } from "@openkaldera/app-data";
 import { app as eruption } from "@openkaldera/app-eruption";
 import { app as eventStreams } from "@openkaldera/app-event-streams";
@@ -70,6 +71,7 @@ export const FIRST_PARTY_APPS: AppDefinition[] = [
   thermal,
   infrasound,
   obslog,
+  correlate,
   alarms,
   assistant,
   notebooks,

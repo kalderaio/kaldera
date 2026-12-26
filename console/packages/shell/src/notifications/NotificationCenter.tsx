@@ -66,7 +66,7 @@ export function NotificationCenter({ appMessages, chromeIconClass }: { appMessag
           <span
             aria-hidden
             className={clsx(
-              "absolute -end-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full px-1 text-xs font-semibold text-white tabular-nums",
+              "absolute -end-0.5 -top-0.5 max-sm:end-0.5 max-sm:top-1 flex min-w-4 items-center justify-center rounded-full px-1 text-xs font-semibold text-white tabular-nums",
               urgent ? "bg-bad" : "bg-brand",
             )}
           >

@@ -29,7 +29,6 @@ export function AppLayout({
   bleed = false,
   aside,
   guide,
-  context,
 }: {
   topNavigation: ReactNode;
   navigation?: ReactNode;
@@ -47,8 +46,6 @@ export function AppLayout({
   aside?: ReactNode;
   /** How to read the open page, shown beside it on request. */
   guide?: Guide;
-  /** Small screens: what the page is about, on the row of the navigation button, where the top bar has no room. */
-  context?: ReactNode;
 }) {
   const [drawer, setDrawer] = useState(false);
   const large = useLargeScreen();
@@ -102,10 +99,9 @@ export function AppLayout({
                 { form: "max-w-5xl", default: "max-w-7xl", full: "max-w-none" }[contentWidth],
               )}
             >
-              {(navigation || context) && (
-                <div className="relative mb-3 flex items-center gap-2 md:hidden">
-                  {navigation && <NavigationDrawer open={drawer} onOpenChange={setDrawer}>{navigation}</NavigationDrawer>}
-                  {context}
+              {navigation && (
+                <div className="mb-3 md:hidden">
+                  <NavigationDrawer open={drawer} onOpenChange={setDrawer}>{navigation}</NavigationDrawer>
                 </div>
               )}
               {(breadcrumbs || (guide && !bleed)) && (

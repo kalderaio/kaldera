@@ -59,6 +59,6 @@ export function useMenuKeys(open: boolean) {
 export const chromeButton =
   "flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-chrome-fg hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus max-sm:h-11 max-sm:min-w-11 max-sm:justify-center max-sm:px-2";
 export const chromeIcon =
-  "relative flex size-8 items-center justify-center rounded-lg text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-chrome-focus max-sm:size-11";
+  "relative flex size-8 shrink-0 items-center justify-center rounded-lg text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-chrome-focus max-sm:size-11";
 export const menuPanel = "absolute end-0 top-10 z-40 rounded-xl border border-line bg-surface p-1.5 text-fg shadow-xl";
 export const menuItem = "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent";

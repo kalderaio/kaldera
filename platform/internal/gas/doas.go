@@ -340,7 +340,8 @@ func (s *Service) doasRoutes(mux *http.ServeMux) {
 			bad("volcano is required")
 		}
 		days := c.intQuery("days", 30, 1, 366)
-		start := dayStart(c.now).Add(-time.Duration(days-1) * 24 * time.Hour)
+		_, to := c.window(24, 366)
+		start := dayStart(to).Add(-time.Duration(days-1) * 24 * time.Hour)
 		var out []DailyFlux
 		c.read(func(t tx) { out = dailyFlux(t, v, start, days) })
 		c.reply(200, map[string]any{"volcano_id": v, "days": out})

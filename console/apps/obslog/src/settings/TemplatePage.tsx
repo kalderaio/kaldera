@@ -10,7 +10,7 @@ import { exampleTemplate } from "../document/example";
 import { PictureButton } from "../document/PictureButton";
 import { BlockOptions, Section } from "../editor/BlockOptions";
 import { setAttrs } from "../editor/commands";
-import { Menu } from "../editor/Menu";
+import { Menu } from "@openkaldera/ui";
 import { schema, toNode } from "../editor/schema";
 import type { Editor } from "../editor/useEditor";
 import { DeskFrame, DocumentDesk } from "../editor/Workspace";

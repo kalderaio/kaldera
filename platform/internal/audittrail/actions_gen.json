@@ -771,6 +771,9 @@
   "momenttensor POST /v1/runs": {
     "action": "run.create"
   },
+  "obslog DELETE /v1/boards/{}": {
+    "action": "board.delete"
+  },
   "obslog DELETE /v1/entries/{}": {
     "action": "entry.delete"
   },
@@ -782,6 +785,9 @@
   },
   "obslog DELETE /v1/reports/{}": {
     "action": "report.delete"
+  },
+  "obslog POST /v1/boards": {
+    "action": "board.create"
   },
   "obslog POST /v1/entries": {
     "action": "entry.create"
@@ -821,6 +827,9 @@
   },
   "obslog POST /v1/shifts/{}/sign": {
     "action": "shift.sign"
+  },
+  "obslog PUT /v1/boards/{}": {
+    "action": "board.update"
   },
   "obslog PUT /v1/entries/{}": {
     "action": "entry.update"

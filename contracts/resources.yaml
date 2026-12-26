@@ -92,6 +92,7 @@ types:
   - { type: observation_post, service: obslog, pattern: "posts/{post}", parent: platform }
   - { type: observation_shift, service: obslog, pattern: "shifts/{shift}", parent: platform }
   - { type: observation_entry, service: obslog, pattern: "entries/{entry}", parent: platform }
+  - { type: board, service: obslog, pattern: "boards/{board}", parent: platform }
   - { type: periodic_report, service: obslog, pattern: "reports/{report}", parent: platform }
 
   - { type: alarm, service: alarms, pattern: "alarms/{alarm}", parent: platform }

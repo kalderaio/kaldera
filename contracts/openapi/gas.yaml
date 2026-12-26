@@ -574,10 +574,10 @@ paths:
     get:
       operationId: getDailyFlux
       x-permission: gas.data.read
-      parameters: [{ $ref: "#/components/parameters/VolcanoRequired" }, { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 366, default: 30 } }]
+      parameters: [{ $ref: "#/components/parameters/VolcanoRequired" }, { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 366, default: 30 } }, { $ref: "#/components/parameters/To" }]
       responses:
         "200":
-          description: One entry per UTC day, oldest first, ending today.
+          description: "One entry per UTC day, oldest first, ending on the day of to (default today)."
           content: { application/json: { schema: { type: object, properties: { volcano_id: { type: string }, days: { type: array, items: { $ref: "#/components/schemas/DailyFlux" } } } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
   /v1/traverses:

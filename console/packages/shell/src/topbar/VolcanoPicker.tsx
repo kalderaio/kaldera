@@ -16,6 +16,7 @@ const SEARCH_FROM = 9;
 /** Each level is one request, so a long list shows them for its first rows; searching brings up the others. */
 const LEVELS_SHOWN = 30;
 
+const NAME = "max-w-48 truncate max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:text-start max-sm:text-xs max-sm:leading-tight";
 const pageButton = "flex h-11 max-w-full items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent";
 
 const levelSchema = z.object({ current: z.object({ level: z.string() }).nullish() });
@@ -35,8 +36,8 @@ function useAlertLevels(ids: string[]): Map<string, AlertLevel> {
 
 /**
  * The volcano every page shows, on the right of the top bar. With one volcano it is a plain name, since a picker
- * that changes nothing would mislead; on a page that is not about one volcano it says so in grey. Small screens have no
- * room for a name in the bar, so there it stands at the top of the page (`inPage`).
+ * that changes nothing would mislead; on a page that is not about one volcano it says so in grey. On phones
+ * the name may take two lines; on the narrowest it stands in the bar's More menu (`inPage`).
  */
 export function VolcanoPicker({ volcanoes, volcano, choose, inPage = false }: VolcanoContext & { inPage?: boolean }) {
   const t = useT(shellMessages);
@@ -46,18 +47,18 @@ export function VolcanoPicker({ volcanoes, volcano, choose, inPage = false }: Vo
   const several = (volcanoes?.length ?? 0) > 1;
   if (!volcano || !several)
     return (
-      <span title={volcano ? volcano.name : t("allVolcanoesHint")} className={clsx("flex min-w-0 items-center gap-1.5 px-2.5 text-sm", volcano && "font-medium", inPage ? (volcano ? "text-fg" : "text-fg-muted") : volcano ? "text-chrome-fg" : "text-chrome-muted")}>
-        <MountainSnow aria-hidden className={clsx("size-4 shrink-0", !inPage && "text-chrome-muted")} />
+      <span title={volcano ? volcano.name : t("allVolcanoesHint")} className={clsx("flex min-w-0 items-center gap-1.5 px-2.5 text-sm max-sm:px-1.5", volcano && "font-medium", inPage ? (volcano ? "text-fg" : "text-fg-muted") : volcano ? "text-chrome-fg" : "text-chrome-muted")}>
+        <MountainSnow aria-hidden className={clsx("size-4 shrink-0", !inPage && "text-chrome-muted max-sm:hidden")} />
         <span className="sr-only">{t("volcano")}: </span>
-        <span className={clsx("truncate", !inPage && "max-w-48")}>{volcano?.name ?? t("allVolcanoes")}</span>
+        <span className={inPage ? "truncate" : NAME}>{volcano?.name ?? t("allVolcanoes")}</span>
       </span>
     );
   return (
     <div className={clsx("min-w-0", !inPage && "relative")} ref={ref}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={t("choiceLabel", { label: t("volcano"), value: volcano.name })} title={volcano.name} className={inPage ? pageButton : clsx(chromeButton, "max-w-full font-medium", open && "bg-chrome-hover")}>
-        <MountainSnow aria-hidden className={clsx("size-4 shrink-0", inPage ? "text-fg-muted" : "text-chrome-muted")} />
-        <span className={clsx("truncate", !inPage && "max-w-48")}>{volcano.name}</span>
-        <ChevronDown aria-hidden className={clsx("size-3.5 shrink-0", inPage ? "text-fg-muted" : "text-chrome-muted")} />
+        <MountainSnow aria-hidden className={clsx("size-4 shrink-0", inPage ? "text-fg-muted" : "text-chrome-muted max-sm:hidden")} />
+        <span className={inPage ? "truncate" : NAME}>{volcano.name}</span>
+        <ChevronDown aria-hidden className={clsx("size-3.5 shrink-0", inPage ? "text-fg-muted" : "text-chrome-muted max-[389px]:hidden")} />
       </button>
       {open && (
         <VolcanoMenu
@@ -86,7 +87,7 @@ function VolcanoMenu({ volcanoes, current, inPage, onChoose }: { volcanoes: { id
   const rows = want ? volcanoes.filter((v) => v.name.toLocaleLowerCase().includes(want) || v.id.includes(want)) : volcanoes;
   const levels = useAlertLevels(rows.slice(0, LEVELS_SHOWN).map((v) => v.id));
   return (
-    <div className={clsx(menuPanel, inPage ? "start-0 top-12" : "w-72")}>
+    <div className={clsx(menuPanel, inPage ? "start-0 top-12" : "w-72 max-sm:fixed max-sm:inset-x-2 max-sm:top-12 max-sm:w-auto")}>
       {searchable ? (
         <label className="mb-1 flex h-9 items-center gap-2 rounded-lg border border-line px-2.5 focus-within:outline-2 focus-within:outline-accent">
           <Search aria-hidden className="size-4 shrink-0 text-fg-muted" />
@@ -114,7 +115,7 @@ function VolcanoMenu({ volcanoes, current, inPage, onChoose }: { volcanoes: { id
       {rows.length > 0 && (
         <div ref={menu} role="menu" aria-label={t("volcano")} onKeyDown={onKeyDown} className="max-h-[min(24rem,70dvh)] overflow-y-auto">
           {rows.map((v) => (
-            <button key={v.id} type="button" role="menuitemradio" aria-checked={v.id === current} tabIndex={-1} onClick={() => onChoose(v.id)} className={clsx(menuItem, inPage && "min-h-11", v.id === current && "bg-surface-2 font-medium")}>
+            <button key={v.id} type="button" role="menuitemradio" aria-checked={v.id === current} tabIndex={-1} onClick={() => onChoose(v.id)} className={clsx(menuItem, "max-sm:min-h-11", v.id === current && "bg-surface-2 font-medium")}>
               <Check aria-hidden className={clsx("size-4 shrink-0 text-accent", v.id !== current && "invisible")} />
               <span className="min-w-0 flex-1 break-words">{v.name}</span>
               {levels.has(v.id) && <Level level={levels.get(v.id)!} />}

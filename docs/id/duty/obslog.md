@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/obslog.md version 1fdbf953a165 -->
+<!-- Translated from ../../duty/obslog.md version d57ab1a625d0 -->
 
 # Log pengamatan dan laporan berkala
 
@@ -20,6 +20,7 @@ adalah `platform/cmd/obslog` dengan kode di `platform/internal/obslog`, dan kont
 | Publikasi | Penyerahan laporan yang sudah ditandatangani ke Broadcast, dengan status dan jumlah pengirimannya. |
 | Pengaturan | Panjang dan awal giliran jaga, grup Broadcast tujuan penerbitan laporan, dan prioritas Broadcast. |
 | Riwayat | Setiap langkah setiap laporan, yang terbaru paling akhir, tidak pernah diubah. |
+| Papan | Susunan atau templat dari aplikasi [Korelasi](../analysis/correlate.md), disimpan di sini. |
 
 ## Log
 

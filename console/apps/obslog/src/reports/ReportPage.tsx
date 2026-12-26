@@ -12,7 +12,7 @@ import { Alert, Badge, Button, buttonClass, Card, CardHeader, ErrorState, FormFi
 import { useReport, useUpdateReport } from "../api/hooks";
 import type { Report } from "../api/schemas";
 import { todos } from "../document/fill";
-import { Menu } from "../editor/Menu";
+import { Menu } from "@openkaldera/ui";
 import { op } from "../shared/paths";
 import { usePerms } from "../shared/perms";
 import { fmt, useOT } from "../text";

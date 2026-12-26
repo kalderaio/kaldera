@@ -1,0 +1,24 @@
+/*
+ * Series take the categorical slots in a fixed order, checked for colour-vision deficiency and contrast against the
+ * light and dark surfaces. The light steps of four slots are under 3:1, so every series is also named and in the table.
+ */
+:root {
+  --cor-1: #257de0;
+  --cor-2: #f47230;
+  --cor-3: #00b894;
+  --cor-4: #f2a600;
+  --cor-5: #ee7fac;
+  --cor-6: #008a17;
+  --cor-7: #6a4ce2;
+  --cor-8: #ec4647;
+}
+.dark {
+  --cor-1: #338ced;
+  --cor-2: #e76624;
+  --cor-3: #00a888;
+  --cor-4: #d28e05;
+  --cor-5: #e24d8b;
+  --cor-6: #0aac23;
+  --cor-7: #9887ef;
+  --cor-8: #eb6263;
+}

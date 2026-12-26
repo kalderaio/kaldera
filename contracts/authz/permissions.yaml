@@ -264,6 +264,9 @@ permissions:
   lahar.readings.write: { type: platform, relation: writer, delegable: false, routes: ["POST /v1/readings"] }
 
   # Observation log and reports
+  obslog.boards.read: { type: platform, relation: viewer, routes: ["GET /v1/boards", "GET /v1/boards/{id}"] }
+  obslog.boards.write: { type: platform, relation: contributor, routes: ["POST /v1/boards", "PUT /v1/boards/{id}", "DELETE /v1/boards/{id}"] }
+  obslog.boards.manage: { type: platform, relation: reviewer, routes: ["PUT /v1/boards/{id}", "DELETE /v1/boards/{id}"] }
   obslog.log.read: { type: platform, relation: viewer, routes: ["GET /v1/posts", "GET /v1/posts/{id}", "GET /v1/shifts", "GET /v1/shifts/{id}", "GET /v1/entries", "GET /v1/entries/{id}"] }
   obslog.log.write: { type: platform, relation: contributor, routes: ["POST /v1/entries", "PUT /v1/entries/{id}", "DELETE /v1/entries/{id}", "POST /v1/shifts/{id}/sign"] }
   obslog.posts.update: { type: platform, relation: reviewer, routes: ["POST /v1/posts", "PUT /v1/posts/{id}", "DELETE /v1/posts/{id}", "PUT /v1/settings", "PUT /v1/report-templates/{volcano}", "DELETE /v1/report-templates/{volcano}", "POST /v1/report-templates/{volcano}/preview"] }

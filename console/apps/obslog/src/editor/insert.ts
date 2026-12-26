@@ -3,7 +3,7 @@ import { CHART_SHOWS, TABLE_SHOWS } from "../api/schemas";
 import type { OT } from "../text";
 import type { Command } from "prosemirror-state";
 import { figure, heading, insertBlock, pageBreak, setStyle, signature, styleOf, toggleList } from "./commands";
-import type { MenuItem } from "./Menu";
+import type { MenuItem } from "@openkaldera/ui";
 import { schema } from "./schema";
 import type { Editor } from "./useEditor";
 

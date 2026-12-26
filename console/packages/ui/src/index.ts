@@ -24,6 +24,7 @@ export * from "./theme";
 export * from "./format";
 export { ConfirmDialog, Dialog, Dialog as Modal } from "./overlay/Dialog";
 export { Drawer } from "./overlay/Drawer";
+export { Menu, type MenuItem } from "./overlay/Menu";
 export { useVirtualList, visibleRange, scrollToReveal } from "./virtual";
 export { Donut, type DonutSegment } from "./charts/Donut";
 export { TimeSeriesChart, type ChartSeries, type TimeRange } from "./charts/TimeSeriesChart";

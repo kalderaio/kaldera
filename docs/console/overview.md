@@ -47,8 +47,8 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
   what services return.
 - **Volcano:** every page about one volcano shows the one chosen here, with its alert level in the list. The choice
   follows from app to app, is remembered, and is in the address (`?volcano=`), so a shared link opens the sender's
-  volcano. With one volcano it is a plain name; pages about none in particular say "All volcanoes". On phones it stands
-  at the top of the page. See [build-an-app.md](build-an-app.md#pages-about-one-volcano).
+  volcano. With one volcano it is a plain name; pages about none in particular say "All volcanoes". On phones it stays
+  in the bar beside the More menu, which holds the assistant and help; under 360 px wide it moves into that menu. See [build-an-app.md](build-an-app.md#pages-about-one-volcano).
 - **Inbox** (`/inbox`, `packages/shell/src/inbox`): the notifications of the last 90 days, kept by the alarms service,
   with search, filters and read state per person. The bell links to it. Everything an app sends with `notify` is kept
   there. See [alarms.md](../duty/alarms.md#the-inbox).
@@ -107,6 +107,7 @@ Dependencies point one way: `ui` ← `sdk` ← `registry`; `app-sdk` stands alon
 | Lahar & rain | `/lahar` | Applications |
 | Notebooks | `/notebooks` | Applications |
 | Observation log | `/obslog` | Applications |
+| Correlate | `/correlate` | Applications |
 | Planner | `/planner` | Applications |
 | Repeating events | `/similarity` | Applications |
 | Thermal | `/thermal` | Applications |

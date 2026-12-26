@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Copy, GripVertical, Trash2 } from "lucide-react";
 import { NodeSelection } from "prosemirror-state";
 import { useOT } from "../text";
 import { duplicateBlock, moveBlock, removeBlock } from "./commands";
-import { Menu } from "./Menu";
+import { Menu } from "@openkaldera/ui";
 import { schema } from "./schema";
 import { key } from "./Toolbar";
 import type { Editor } from "./useEditor";

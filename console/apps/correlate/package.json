@@ -1,0 +1,18 @@
+{
+  "name": "@openkaldera/app-correlate",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "Any of the platform's measurements stacked on one time axis: marks, periods laid over each other, how two of them move together and at what lag, and boards and templates to keep and share.",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@openkaldera/app-sdk": "0.1.0",
+    "@openkaldera/registry": "0.1.0",
+    "@openkaldera/sdk": "0.1.0",
+    "@openkaldera/ui": "0.1.0",
+    "react": "^19.3.1"
+  }
+}
