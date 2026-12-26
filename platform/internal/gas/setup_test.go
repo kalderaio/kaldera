@@ -112,7 +112,7 @@ func testStore(t *testing.T) Store {
 	}
 	defer pool.Close()
 	for _, k := range allKinds {
-		_, _ = pool.Exec(ctx, "DELETE FROM "+k.table)
+		_, _ = pool.Exec(ctx, "DELETE FROM "+k.Table)
 	}
 	pg, err := OpenPG(ctx, u, "auto")
 	if err != nil {

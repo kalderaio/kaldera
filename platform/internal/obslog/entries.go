@@ -6,6 +6,9 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 var (
@@ -26,7 +29,7 @@ func (s *Service) logRoutes(mux *http.ServeMux) {
 		write = "obslog.log.write"
 	)
 	s.handle(mux, "GET /v1/shifts", read, func(c *call) {
-		q := c.r.URL.Query()
+		q := c.R.URL.Query()
 		from, to := queryTime(q.Get("from"), "from"), queryTime(q.Get("to"), "to")
 		limit := queryInt(q.Get("limit"), "limit", 100, 1, 500)
 		where := map[string]string{}
@@ -47,46 +50,46 @@ func (s *Service) logRoutes(mux *http.ServeMux) {
 				}
 			}
 		})
-		c.reply(200, map[string]any{"shifts": out})
+		c.Reply(200, map[string]any{"shifts": out})
 	})
 	s.handle(mux, "GET /v1/shifts/{id}", read, func(c *call) {
 		c.read(func(t tx) {
-			sh := mustShift(t, c.path("id"))
-			c.reply(200, shiftOut{Shift: sh, Entries: shiftEntries(t, sh.ID)})
+			sh := mustShift(t, c.Path("id"))
+			c.Reply(200, shiftOut{Shift: sh, Entries: shiftEntries(t, sh.ID)})
 		})
 	})
 	s.handle(mux, "POST /v1/shifts/{id}/sign", write, func(c *call) {
-		b := c.decode(true)
+		b := c.Object(true)
 		comment, _ := b["comment"].(string)
 		if utf8Len(comment) > 2000 {
-			invalid("comment is limited to 2000 characters")
+			api.Invalid("comment is limited to 2000 characters")
 		}
 		var sh *Shift
 		c.write(func(t tx) {
-			sh = mustShift(t, c.path("id"))
+			sh = mustShift(t, c.Path("id"))
 			if sh.Status == "signed" {
-				conflict("the shift was signed by %s", sh.SignedBy)
+				api.Conflict("the shift was signed by %s", sh.SignedBy)
 			}
-			if c.now.Before(sh.Start) {
-				conflict("the shift has not started")
+			if c.Now.Before(sh.Start) {
+				api.Conflict("the shift has not started")
 			}
 			entries := entriesWhere(t, map[string]string{"shift_id": sh.ID}, "", 0)
 			if len(entries) == 0 {
-				invalid("a shift without entries cannot be signed")
+				api.Invalid("a shift without entries cannot be signed")
 			}
 			for _, e := range entries {
 				e.Signed = true
-				t.put(kEntries, e.ID, e)
+				t.Put(kEntries, e.ID, e)
 			}
-			at := c.now
-			sh.Status, sh.SignedBy, sh.SignedAt, sh.SignComment = "signed", c.actor, &at, strings.TrimSpace(comment)
-			t.put(kShifts, sh.ID, sh)
+			at := c.Now
+			sh.Status, sh.SignedBy, sh.SignedAt, sh.SignComment = "signed", c.Actor, &at, strings.TrimSpace(comment)
+			t.Put(kShifts, sh.ID, sh)
 		})
-		c.audit("sign shift", nameOf("observation_shift", sh.ID), "entries", sh.EntryCount)
-		c.read(func(t tx) { c.reply(200, shiftOut{Shift: sh, Entries: shiftEntries(t, sh.ID)}) })
+		c.Audit("sign shift", nameOf("observation_shift", sh.ID), "entries", sh.EntryCount)
+		c.read(func(t tx) { c.Reply(200, shiftOut{Shift: sh, Entries: shiftEntries(t, sh.ID)}) })
 	})
 	s.handle(mux, "GET /v1/entries", read, func(c *call) {
-		q := c.r.URL.Query()
+		q := c.R.URL.Query()
 		from, to := queryTime(q.Get("from"), "from"), queryTime(q.Get("to"), "to")
 		limit := queryInt(q.Get("limit"), "limit", 200, 1, 1000)
 		where := map[string]string{}
@@ -97,7 +100,7 @@ func (s *Service) logRoutes(mux *http.ServeMux) {
 		}
 		before := ""
 		if to != nil {
-			before = stamp(*to)
+			before = docstore.Stamp(*to)
 		}
 		out := []entryOut{}
 		c.read(func(t tx) {
@@ -111,42 +114,42 @@ func (s *Service) logRoutes(mux *http.ServeMux) {
 				}
 			}
 		})
-		c.reply(200, map[string]any{"entries": out})
+		c.Reply(200, map[string]any{"entries": out})
 	})
 	s.handle(mux, "GET /v1/entries/{id}", read, func(c *call) {
-		c.read(func(t tx) { c.reply(200, entryOut(*mustEntry(t, c.path("id")))) })
+		c.read(func(t tx) { c.Reply(200, entryOut(*mustEntry(t, c.Path("id")))) })
 	})
 	s.handle(mux, "POST /v1/entries", write, func(c *call) {
-		b := c.decode(false)
+		b := c.Object(false)
 		postID, _ := b["post_id"].(string)
-		e := parseEntry(b, &Entry{}, c.now)
-		e.ID = newID("obs")
-		e.CreatedBy, e.CreatedAt, e.UpdatedBy, e.UpdatedAt = c.actor, c.now, c.actor, c.now
-		zone := s.zones(c.ctx())
+		e := parseEntry(b, &Entry{}, c.Now)
+		e.ID = api.NewID("obs")
+		e.CreatedBy, e.CreatedAt, e.UpdatedBy, e.UpdatedAt = c.Actor, c.Now, c.Actor, c.Now
+		zone := s.zones(c.Ctx())
 		c.write(func(t tx) {
 			p := mustPost(t, postID)
 			if !p.Active {
-				conflict("post %s is inactive", p.DisplayName)
+				api.Conflict("post %s is inactive", p.DisplayName)
 			}
 			e.PostID, e.Volcano = p.ID, p.Volcano
 			loc, _ := zone(p.Volcano)
 			c.attach(t, e, p, loc)
-			t.put(kEntries, e.ID, e)
+			t.Put(kEntries, e.ID, e)
 		})
-		c.audit("create entry", nameOf("observation_entry", e.ID), "shift", e.ShiftID)
-		c.reply(201, entryOut(*e))
+		c.Audit("create entry", nameOf("observation_entry", e.ID), "shift", e.ShiftID)
+		c.Reply(201, entryOut(*e))
 	})
 	s.handle(mux, "PUT /v1/entries/{id}", write, func(c *call) {
-		b := c.decode(false)
+		b := c.Object(false)
 		var e *Entry
-		zone := s.zones(c.ctx())
+		zone := s.zones(c.Ctx())
 		c.write(func(t tx) {
-			old := mustEntry(t, c.path("id"))
+			old := mustEntry(t, c.Path("id"))
 			if old.Signed {
-				conflict("the entry's shift was signed: it can no longer change")
+				api.Conflict("the entry's shift was signed: it can no longer change")
 			}
-			e = parseEntry(b, old, c.now)
-			e.UpdatedBy, e.UpdatedAt = c.actor, c.now
+			e = parseEntry(b, old, c.Now)
+			e.UpdatedBy, e.UpdatedAt = c.Actor, c.Now
 			p := mustPost(t, old.PostID)
 			loc, _ := zone(p.Volcano)
 			if next := shiftAt(p, e.ObservedAt, loc, getSettings(t)); next.ID != old.ShiftID {
@@ -155,30 +158,30 @@ func (s *Service) logRoutes(mux *http.ServeMux) {
 			} else {
 				c.observer(t, old.ShiftID)
 			}
-			t.put(kEntries, e.ID, e)
+			t.Put(kEntries, e.ID, e)
 		})
-		c.audit("update entry", nameOf("observation_entry", e.ID))
-		c.reply(200, entryOut(*e))
+		c.Audit("update entry", nameOf("observation_entry", e.ID))
+		c.Reply(200, entryOut(*e))
 	})
 	s.handle(mux, "DELETE /v1/entries/{id}", write, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			e := mustEntry(t, id)
 			if e.Signed {
-				conflict("the entry's shift was signed: it is kept")
+				api.Conflict("the entry's shift was signed: it is kept")
 			}
-			t.del(kEntries, id)
+			t.Del(kEntries, id)
 			c.detach(t, e)
 		})
-		c.audit("delete entry", nameOf("observation_entry", id))
-		c.reply(204, nil)
+		c.Audit("delete entry", nameOf("observation_entry", id))
+		c.Reply(204, nil)
 	})
 }
 
 func mustShift(t tx, id string) *Shift {
 	sh, ok := getShift(t, id)
 	if !ok {
-		notFound("shift %s", id)
+		api.NotFound("shift", id)
 	}
 	return sh
 }
@@ -186,7 +189,7 @@ func mustShift(t tx, id string) *Shift {
 func mustEntry(t tx, id string) *Entry {
 	e, ok := getEntry(t, id)
 	if !ok {
-		notFound("entry %s", id)
+		api.NotFound("entry", id)
 	}
 	return e
 }
@@ -206,17 +209,17 @@ func (c *call) attach(t tx, e *Entry, p *Post, loc *time.Location) {
 	if stored, ok := getShift(t, sh.ID); ok {
 		sh = stored
 	} else {
-		sh.OpenedAt = c.now
+		sh.OpenedAt = c.Now
 	}
 	if sh.Status == "signed" {
-		conflict("the shift %s was signed by %s: entries for its hours can no longer be added", sh.ID, sh.SignedBy)
+		api.Conflict("the shift %s was signed by %s: entries for its hours can no longer be added", sh.ID, sh.SignedBy)
 	}
 	sh.EntryCount++
-	if !slices.Contains(sh.Observers, c.actor) {
-		sh.Observers = append(sh.Observers, c.actor)
+	if !slices.Contains(sh.Observers, c.Actor) {
+		sh.Observers = append(sh.Observers, c.Actor)
 	}
 	e.ShiftID = sh.ID
-	t.put(kShifts, sh.ID, sh)
+	t.Put(kShifts, sh.ID, sh)
 }
 
 // detach takes an entry out of its shift; an open shift left without entries is removed.
@@ -227,17 +230,17 @@ func (c *call) detach(t tx, e *Entry) {
 	}
 	sh.EntryCount--
 	if sh.EntryCount <= 0 {
-		t.del(kShifts, sh.ID)
+		t.Del(kShifts, sh.ID)
 		return
 	}
-	t.put(kShifts, sh.ID, sh)
+	t.Put(kShifts, sh.ID, sh)
 }
 
 func (c *call) observer(t tx, shiftID string) {
 	sh, ok := getShift(t, shiftID)
-	if ok && !slices.Contains(sh.Observers, c.actor) {
-		sh.Observers = append(sh.Observers, c.actor)
-		t.put(kShifts, sh.ID, sh)
+	if ok && !slices.Contains(sh.Observers, c.Actor) {
+		sh.Observers = append(sh.Observers, c.Actor)
+		t.Put(kShifts, sh.ID, sh)
 	}
 }
 
@@ -246,30 +249,30 @@ func parseEntry(b map[string]any, base *Entry, now time.Time) *Entry {
 	if v, ok := b["observed_at"].(string); ok {
 		at, err := time.Parse(time.RFC3339, v)
 		if err != nil {
-			invalid("observed_at must be a date-time")
+			api.Invalid("observed_at must be a date-time")
 		}
 		e.ObservedAt = at.UTC()
 	}
 	if e.ObservedAt.IsZero() {
-		invalid("observed_at is required")
+		api.Invalid("observed_at is required")
 	}
 	if e.ObservedAt.After(now.Add(5 * time.Minute)) {
-		invalid("observed_at is in the future")
+		api.Invalid("observed_at is in the future")
 	}
 	e.Weather = pick(b, "weather", weathers, e.Weather)
 	e.Visibility = pick(b, "visibility", visibilities, e.Visibility)
 	e.Summit = pick(b, "summit", summits, e.Summit)
 	if e.Weather == "" || e.Visibility == "" || e.Summit == "" {
-		invalid("weather, visibility and summit are required")
+		api.Invalid("weather, visibility and summit are required")
 	}
 	optNumber(b, "visibility_km", &e.VisibilityKm)
 	if e.VisibilityKm != nil && (*e.VisibilityKm < 0 || *e.VisibilityKm > 100) {
-		invalid("visibility_km must be between 0 and 100")
+		api.Invalid("visibility_km must be between 0 and 100")
 	}
 	if v, ok := b["plume"]; ok {
 		m, isObj := v.(map[string]any)
 		if !isObj {
-			invalid("plume must be an object")
+			api.Invalid("plume must be an object")
 		}
 		e.Plume = parsePlume(m)
 	}
@@ -286,13 +289,13 @@ func parseEntry(b map[string]any, base *Entry, now time.Time) *Entry {
 	if v, ok := b["sounds"]; ok {
 		list, isList := v.([]any)
 		if !isList {
-			invalid("sounds must be a list")
+			api.Invalid("sounds must be a list")
 		}
 		e.Sounds = []string{}
 		for _, x := range list {
 			s, _ := x.(string)
 			if !slices.Contains(soundKinds, s) {
-				invalid("sounds must be among %s", strings.Join(soundKinds, ", "))
+				api.Invalid("sounds must be among %s", strings.Join(soundKinds, ", "))
 			}
 			if !slices.Contains(e.Sounds, s) {
 				e.Sounds = append(e.Sounds, s)
@@ -320,14 +323,14 @@ func parsePlume(m map[string]any) Plume {
 	}
 	p.Colour = pick(m, "colour", plumeColours, "")
 	if p.Colour == "" {
-		invalid("plume.colour is required when a plume is observed")
+		api.Invalid("plume.colour is required when a plume is observed")
 	}
 	p.Intensity = pick(m, "intensity", intensities, "")
 	p.Drift = pick(m, "drift", drifts, "")
 	if v, ok := m["height_m"]; ok && v != nil {
 		f, isNum := v.(float64)
 		if !isNum || math.IsNaN(f) || f < 0 || f > 20000 {
-			invalid("plume.height_m (above the summit) must be between 0 and 20000 m, or null")
+			api.Invalid("plume.height_m (above the summit) must be between 0 and 20000 m, or null")
 		}
 		p.HeightM = &f
 	}
@@ -337,35 +340,35 @@ func parsePlume(m map[string]any) Plume {
 func parseActivity(v any) []Activity {
 	list, isList := v.([]any)
 	if !isList || len(list) > 30 {
-		invalid("activity must be a list of at most 30 items")
+		api.Invalid("activity must be a list of at most 30 items")
 	}
 	out := []Activity{}
 	for _, x := range list {
 		m, isObj := x.(map[string]any)
 		if !isObj {
-			invalid("each activity must be an object")
+			api.Invalid("each activity must be an object")
 		}
 		a := Activity{Kind: pick(m, "kind", activityKinds, ""), Direction: pick(m, "direction", directions, ""), Count: 1}
 		if a.Kind == "" || a.Direction == "" {
-			invalid("each activity needs kind and direction")
+			api.Invalid("each activity needs kind and direction")
 		}
 		if c, ok := m["count"]; ok {
 			f, isNum := c.(float64)
 			if !isNum || f < 1 || f > 500 || f != math.Trunc(f) {
-				invalid("activity count must be a whole number from 1 to 500")
+				api.Invalid("activity count must be a whole number from 1 to 500")
 			}
 			a.Count = int(f)
 		}
 		if r, ok := m["runout_m"]; ok && r != nil {
 			f, isNum := r.(float64)
 			if !isNum || f < 0 || f > 20000 {
-				invalid("activity runout_m must be between 0 and 20000 m, or null")
+				api.Invalid("activity runout_m must be between 0 and 20000 m, or null")
 			}
 			a.RunoutM = &f
 		}
 		optString(m, "place", &a.Place, nil)
 		if utf8Len(a.Place) > 80 {
-			invalid("activity place is limited to 80 characters")
+			api.Invalid("activity place is limited to 80 characters")
 		}
 		out = append(out, a)
 	}
@@ -375,7 +378,7 @@ func parseActivity(v any) []Activity {
 func parseFrames(v any) []Frame {
 	frames, isList := v.([]any)
 	if !isList || len(frames) > 6 {
-		invalid("frames must be a list of at most 6 camera frames")
+		api.Invalid("frames must be a list of at most 6 camera frames")
 	}
 	out := []Frame{}
 	for _, x := range frames {
@@ -384,7 +387,7 @@ func parseFrames(v any) []Frame {
 		sha, ok2 := m["sha256"].(string)
 		start, ok3 := m["start"].(string)
 		if !ok1 || !ok2 || !ok3 || sid == "" || sha == "" {
-			invalid("each frame needs sid, sha256 and start")
+			api.Invalid("each frame needs sid, sha256 and start")
 		}
 		station, _ := m["station"].(string)
 		out = append(out, Frame{SID: sid, SHA256: sha, Start: start, Station: station})

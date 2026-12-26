@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // The demo's work plan: the demo sign-ins and a few fictional colleagues, a survey campaign under way, plans in
@@ -44,12 +46,12 @@ func (s *seeder) at(day string, hour int) time.Time {
 }
 
 // put writes an object the first time the seed runs; later runs leave it as people changed it.
-func (s *seeder) put(k kind, id string, v any) {
+func (s *seeder) put(k docstore.Kind, id string, v any) {
 	var existing map[string]any
-	if s.t.get(k, id, &existing) {
+	if s.t.Get(k, id, &existing) {
 		return
 	}
-	s.t.put(k, id, v)
+	s.t.Put(k, id, v)
 	s.added++
 }
 
@@ -465,12 +467,12 @@ The digitised layer is published in the map service as *Lava 2026*.`, true)
 	// ST03's power check is overdue and already has an open task.
 	var st03 Schedule
 	var existing map[string]any
-	if !s.t.get(kTasks, "t-seed-st03-power", &existing) && s.t.get(kSchedules, "ms-seed-st03-power", &st03) && st03.OpenTaskID == "" && st03.LastDone != nil {
+	if !s.t.Get(kTasks, "t-seed-st03-power", &existing) && s.t.Get(kSchedules, "ms-seed-st03-power", &st03) && st03.OpenTaskID == "" && st03.LastDone != nil {
 		task := s.task(Task{ID: "t-seed-st03-power", Title: "Power system check (ST03)", Kind: "maintenance", Priority: "high", Assignees: []string{seedBima},
 			Due: ptr(addInterval(*st03.LastDone, 1, "month")), Stations: []string{"ST03"}, ScheduleID: st03.ID, EstimateHours: 2,
 			Checklist: s.items(power[0], false, power[1], false, power[2], false, power[3], false)})
 		st03.OpenTaskID = task.ID
-		s.t.put(kSchedules, st03.ID, &st03)
+		s.t.Put(kSchedules, st03.ID, &st03)
 	}
 
 	s.put(kTaskTemplates, "tt-seed-battery", &TaskTemplate{ID: "tt-seed-battery", Title: "Replace a station battery", Kind: "repair", Priority: "high",

@@ -5,18 +5,14 @@ import (
 	"errors"
 	"testing"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // refusedByStore tells whether storage itself refuses a change, whatever the handlers do.
-func refusedByStore(s Store, fn func(t tx)) (refused bool) {
-	defer func() {
-		if v := recover(); v != nil {
-			se, ok := v.(storeError)
-			refused = ok && errors.Is(se, errFrozen)
-		}
-	}()
+func refusedByStore(s Store, fn func(t tx)) bool {
 	err := s.Write(context.Background(), func(t tx) error { fn(t); return nil })
-	return errors.Is(err, errFrozen)
+	return errors.Is(err, docstore.ErrFrozen)
 }
 
 func TestPeriods(t *testing.T) {
@@ -118,7 +114,7 @@ func TestLogFlow(t *testing.T) {
 	fx.refused(409, "signed", "DELETE", "/v1/entries/"+id, observerTok, nil)
 	fx.refused(409, "signed", "POST", "/v1/entries", observerTok, entryBody(post, at.Add(5*time.Minute), nil))
 	fx.refused(409, "signed", "POST", "/v1/shifts/"+shift+"/sign", observerTok, nil)
-	if !refusedByStore(fx.svc.Store, func(t tx) { t.del(kEntries, id) }) {
+	if !refusedByStore(fx.svc.Store, func(t tx) { t.Del(kEntries, id) }) {
 		t.Error("storage lets an entry of a signed shift go")
 	}
 
@@ -209,11 +205,11 @@ func TestReportFlow(t *testing.T) {
 	if !refusedByStore(fx.svc.Store, func(t tx) {
 		r, _ := getReport(t, id)
 		r.Narrative = "rewritten"
-		t.put(kReports, id, r)
+		t.Put(kReports, id, r)
 	}) {
 		t.Error("storage lets a signed report change")
 	}
-	if !refusedByStore(fx.svc.Store, func(t tx) { t.del(kReports, id) }) {
+	if !refusedByStore(fx.svc.Store, func(t tx) { t.Del(kReports, id) }) {
 		t.Error("storage lets a signed report go")
 	}
 

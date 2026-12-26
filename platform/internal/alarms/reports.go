@@ -5,6 +5,8 @@ import (
 	"sort"
 	"strconv"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 // standingAfter: an alarm open longer than this is a standing alarm.
@@ -41,13 +43,13 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 		}
 		c.read(func(t tx) {
 			for _, a := range allAlarms(t) {
-				if a.RaisedAt.After(c.now.Add(-24 * time.Hour)) {
+				if a.RaisedAt.After(c.Now.Add(-24 * time.Hour)) {
 					out.RaisedToday++
 				}
 				if !a.Open() {
 					continue
 				}
-				if a.shelved(c.now) {
+				if a.shelved(c.Now) {
 					out.Shelved++
 					continue
 				}
@@ -59,39 +61,39 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 				} else {
 					out.Acked++
 				}
-				if c.now.Sub(a.RaisedAt) > standingAfter {
+				if c.Now.Sub(a.RaisedAt) > standingAfter {
 					out.Standing++
 				}
 				if a.TeamID == "" {
 					out.Unrouted++
 				}
-				if concerns(&a, c.actor) {
+				if concerns(&a, c.Actor) {
 					out.Mine++
 				}
 			}
 			for _, tm := range allTeams(t) {
 				ovs := teamOverrides(t, tm.ID)
-				out.Duty = append(out.Duty, duty{TeamID: tm.ID, DisplayName: tm.DisplayName, OnDuty: dutyAt(&tm, ovs, c.now), Next: nextHandoff(&tm, ovs, c.now), Members: nz(tm.Members)})
+				out.Duty = append(out.Duty, duty{TeamID: tm.ID, DisplayName: tm.DisplayName, OnDuty: dutyAt(&tm, ovs, c.Now), Next: nextHandoff(&tm, ovs, c.Now), Members: nz(tm.Members)})
 			}
 			out.Sources = sourceStatuses(t)
 		})
-		c.reply(200, out)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "GET /v1/sources", pRead, func(c *call) {
 		var out []SourceStatus
 		c.read(func(t tx) { out = sourceStatuses(t) })
-		c.reply(200, map[string]any{"sources": out})
+		c.Reply(200, map[string]any{"sources": out})
 	})
 	s.handle(mux, "GET /v1/analytics", pRead, func(c *call) {
 		days := 7
-		if v := c.query("days"); v != "" {
+		if v := c.Query("days"); v != "" {
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1 || n > 30 {
-				bad("days must be from 1 to 30")
+				api.Bad("days must be from 1 to 30")
 			}
 			days = n
 		}
-		c.reply(200, s.analytics(c, days))
+		c.Reply(200, s.analytics(c, days))
 	})
 }
 
@@ -99,7 +101,7 @@ func sourceStatuses(t tx) []SourceStatus {
 	out := []SourceStatus{}
 	for _, src := range sourceKinds {
 		var st SourceStatus
-		if t.get(kState, "source."+src, &st) {
+		if t.Get(kState, "source."+src, &st) {
 			out = append(out, st)
 		}
 	}
@@ -139,7 +141,7 @@ type standing struct {
 // analytics follows EEMUA 191's alarm-system measures: raises per hour against the manageable rate, floods,
 // the most frequent (chattering) alarms, standing alarms, and how fast people acknowledge.
 func (s *Service) analytics(c *call, days int) any {
-	from := c.now.Truncate(time.Hour).Add(-time.Duration(days*24-1) * time.Hour)
+	from := c.Now.Truncate(time.Hour).Add(-time.Duration(days*24-1) * time.Hour)
 	hours := make([]hourCount, days*24)
 	for i := range hours {
 		hours[i] = hourCount{Hour: from.Add(time.Duration(i) * time.Hour), BySev: map[string]int{}}
@@ -181,9 +183,9 @@ func (s *Service) analytics(c *call, days int) any {
 			if a.AckedAt != nil && !a.RaisedAt.Before(from) {
 				ackMins = append(ackMins, a.AckedAt.Sub(a.RaisedAt).Minutes())
 			}
-			if a.Open() && c.now.Sub(a.RaisedAt) > standingAfter {
+			if a.Open() && c.Now.Sub(a.RaisedAt) > standingAfter {
 				standings = append(standings, standing{AlarmID: a.ID, Title: a.Title, Source: a.Source, Subject: a.Subject, Severity: a.Severity, State: a.State,
-					RaisedAt: a.RaisedAt, Hours: round1(c.now.Sub(a.RaisedAt).Hours()), Shelved: a.shelved(c.now)})
+					RaisedAt: a.RaisedAt, Hours: round1(c.Now.Sub(a.RaisedAt).Hours()), Shelved: a.shelved(c.Now)})
 			}
 		}
 	})
@@ -221,7 +223,7 @@ func (s *Service) analytics(c *call, days int) any {
 		mtta = ptr(round1(sum / float64(len(ackMins))))
 	}
 	return map[string]any{
-		"from": from, "to": c.now, "days": days, "hours": hours, "total": total,
+		"from": from, "to": c.Now, "days": days, "hours": hours, "total": total,
 		"per_hour": round1(float64(total) / float64(days*24)), "peak_hour": peak, "flood_hours": floods,
 		"chattering": chattering, "standing": standings, "by_source": bySource,
 		"acknowledged": len(ackMins), "acknowledged_within_10m": within, "mean_minutes_to_acknowledge": mtta,

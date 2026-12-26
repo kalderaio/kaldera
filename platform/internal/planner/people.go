@@ -10,6 +10,9 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 func (s *Service) peopleRoutes(mux *http.ServeMux) {
@@ -27,8 +30,8 @@ func (s *Service) peopleRoutes(mux *http.ServeMux) {
 // people is the directory with the caller in it.
 func (c *call) people(t tx) []*Person {
 	all := allPeople(t)
-	if strings.Contains(c.actor, "@") && !slices.ContainsFunc(all, func(p *Person) bool { return p.Email == c.actor }) {
-		all = append(all, newPerson(c.actor))
+	if strings.Contains(c.Actor, "@") && !slices.ContainsFunc(all, func(p *Person) bool { return p.Email == c.Actor }) {
+		all = append(all, newPerson(c.Actor))
 	}
 	return all
 }
@@ -37,28 +40,28 @@ func (c *call) mustPerson(t tx, email string) *Person {
 	if p, ok := getPerson(t, email); ok {
 		return p
 	}
-	if email == c.actor && strings.Contains(email, "@") {
+	if email == c.Actor && strings.Contains(email, "@") {
 		return newPerson(email)
 	}
-	notFound("person")
+	api.NotFound("person")
 	return nil
 }
 
 func (s *Service) listPeople(c *call) {
 	var out []*Person
 	c.read(func(t tx) { out = c.people(t) })
-	c.reply(http.StatusOK, map[string]any{"people": out})
+	c.Reply(http.StatusOK, map[string]any{"people": out})
 }
 
 func (s *Service) patchPerson(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	onlyFields(b, "display_name", "team", "title", "capacity_hours")
 	var p *Person
 	c.write(func(t tx) {
-		p = c.mustPerson(t, c.path("email"))
+		p = c.mustPerson(t, c.Path("email"))
 		if v, ok := text(b, "display_name", false, 120); ok {
 			if v == "" {
-				bad("display_name is required")
+				api.Bad("display_name is required")
 			}
 			p.DisplayName = v
 		}
@@ -71,112 +74,114 @@ func (s *Service) patchPerson(c *call) {
 		if v, ok := number(b, "capacity_hours", 0, 80); ok {
 			p.CapacityHours = v
 		}
-		t.put(kPeople, p.Email, p)
+		t.Put(kPeople, p.Email, p)
 	})
-	c.audit("person updated", nameOf("planner_person", p.Email), "fields", keys(b))
-	c.reply(http.StatusOK, p)
+	c.Audit("person updated", nameOf("planner_person", p.Email), "fields", keys(b))
+	c.Reply(http.StatusOK, p)
 }
 
 func (s *Service) addAbsence(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	from, _ := day(b, "from")
 	if from == nil {
-		bad("from is required")
+		api.Bad("from is required")
 	}
 	to, _ := day(b, "to")
 	if to == nil {
-		bad("to is required")
+		api.Bad("to is required")
 	}
 	if *from > *to {
-		bad("to is before from")
+		api.Bad("to is before from")
 	}
 	kind, ok := oneOf(b, "kind", absenceKinds)
 	if !ok {
-		bad("kind is required")
+		api.Bad("kind is required")
 	}
 	note, _ := text(b, "note", false, 300)
 	var p *Person
 	c.write(func(t tx) {
-		p = c.mustPerson(t, c.path("email"))
-		p.Absences = append(p.Absences, Absence{ID: newID("abs"), Kind: kind, From: *from, To: *to, Note: note})
+		p = c.mustPerson(t, c.Path("email"))
+		p.Absences = append(p.Absences, Absence{ID: api.NewID("abs"), Kind: kind, From: *from, To: *to, Note: note})
 		slices.SortStableFunc(p.Absences, func(a, b Absence) int { return compareText(a.From, b.From) })
-		t.put(kPeople, p.Email, p)
+		t.Put(kPeople, p.Email, p)
 	})
-	c.audit("absence added", nameOf("planner_person", p.Email), "kind", kind, "from", *from, "to", *to)
-	c.reply(http.StatusCreated, p)
+	c.Audit("absence added", nameOf("planner_person", p.Email), "kind", kind, "from", *from, "to", *to)
+	c.Reply(http.StatusCreated, p)
 }
 
 func (s *Service) removeAbsence(c *call) {
-	email, id := c.path("email"), c.path("id")
+	email, id := c.Path("email"), c.Path("id")
 	c.write(func(t tx) {
 		p, ok := getPerson(t, email)
 		if !ok {
-			notFound("person")
+			api.NotFound("person")
 		}
 		n := len(p.Absences)
 		p.Absences = slices.DeleteFunc(p.Absences, func(a Absence) bool { return a.ID == id })
 		if len(p.Absences) == n {
-			notFound("absence")
+			api.NotFound("absence")
 		}
-		t.put(kPeople, p.Email, p)
+		t.Put(kPeople, p.Email, p)
 	})
-	c.audit("absence removed", nameOf("planner_person", email), "absence", id)
-	c.reply(http.StatusNoContent, nil)
+	c.Audit("absence removed", nameOf("planner_person", email), "absence", id)
+	c.Reply(http.StatusNoContent, nil)
 }
 
 // listViews returns the caller's own views and those others shared with everyone.
 func (s *Service) listViews(c *call) {
 	var all []*View
-	c.read(func(t tx) { t.list(kViews, query{}, &all) })
+	c.read(func(t tx) { t.List(kViews, docstore.Query{}, &all) })
 	out := []*View{}
 	for _, v := range all {
-		if v.Owner == c.actor || v.Shared {
+		if v.Owner == c.Actor || v.Shared {
 			out = append(out, v)
 		}
 	}
 	slices.SortFunc(out, func(a, b *View) int { return a.CreatedAt.Compare(b.CreatedAt) })
-	c.reply(http.StatusOK, map[string]any{"views": out})
+	c.Reply(http.StatusOK, map[string]any{"views": out})
 }
 
 func (s *Service) saveView(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	title, _ := text(b, "title", true, 80)
 	q, _ := text(b, "query", false, 2000)
 	shared, _ := boolean(b, "shared")
-	v := &View{ID: newID("v"), Owner: c.actor, Title: title, Query: q, Shared: shared, CreatedAt: c.now}
+	v := &View{ID: api.NewID("v"), Owner: c.Actor, Title: title, Query: q, Shared: shared, CreatedAt: c.Now}
 	c.write(func(t tx) {
 		var mine []*View
-		t.list(kViews, query{where: map[string]string{"owner": c.actor}}, &mine)
+		t.List(kViews, docstore.Query{Where: map[string]string{"owner": c.Actor}}, &mine)
 		for _, m := range mine {
 			if strings.EqualFold(m.Title, title) {
-				bad("you already have a view with that name")
+				api.Bad("you already have a view with that name")
 			}
 		}
 		if len(mine) >= 30 {
-			bad("at most 30 saved views")
+			api.Bad("at most 30 saved views")
 		}
-		t.put(kViews, v.ID, v)
+		t.Put(kViews, v.ID, v)
 	})
-	c.audit("view saved", nameOf("planner_view", v.ID), "shared", shared)
-	c.reply(http.StatusCreated, v)
+	c.Audit("view saved", nameOf("planner_view", v.ID), "shared", shared)
+	c.Reply(http.StatusCreated, v)
 }
 
 func (s *Service) deleteView(c *call) {
-	id := c.path("id")
+	id := c.Path("id")
 	c.write(func(t tx) {
 		var v View
-		if !t.get(kViews, id, &v) || v.Owner != c.actor {
-			notFound("view")
+		if !t.Get(kViews, id, &v) || v.Owner != c.Actor {
+			api.NotFound("view")
 		}
-		t.del(kViews, id)
+		t.Del(kViews, id)
 	})
-	c.audit("view deleted", nameOf("planner_view", id))
-	c.reply(http.StatusNoContent, nil)
+	c.Audit("view deleted", nameOf("planner_view", id))
+	c.Reply(http.StatusNoContent, nil)
 }
 
 func (s *Service) listNotifications(c *call) {
 	var mine []*Notification
-	c.read(func(t tx) { t.list(kNotifications, query{where: map[string]string{"recipient": c.actor}}, &mine) })
+	c.read(func(t tx) {
+		t.List(kNotifications, docstore.Query{Where: map[string]string{"recipient": c.Actor}}, &mine)
+	})
 	unread := 0
 	for _, n := range mine {
 		if !n.Read {
@@ -189,11 +194,11 @@ func (s *Service) listNotifications(c *call) {
 	if mine == nil {
 		mine = []*Notification{}
 	}
-	c.reply(http.StatusOK, map[string]any{"notifications": mine, "unread": unread})
+	c.Reply(http.StatusOK, map[string]any{"notifications": mine, "unread": unread})
 }
 
 func (s *Service) markRead(c *call) {
-	b := c.decode(true)
+	b := c.Object(true)
 	var ids []string
 	all := true
 	if v, ok := b["ids"].([]any); ok {
@@ -206,16 +211,16 @@ func (s *Service) markRead(c *call) {
 	}
 	c.write(func(t tx) {
 		var mine []*Notification
-		t.list(kNotifications, query{where: map[string]string{"recipient": c.actor}}, &mine)
+		t.List(kNotifications, docstore.Query{Where: map[string]string{"recipient": c.Actor}}, &mine)
 		for _, n := range mine {
 			if !n.Read && (all || slices.Contains(ids, n.ID)) {
 				n.Read = true
-				n.To = c.actor
-				t.put(kNotifications, n.ID, n)
+				n.To = c.Actor
+				t.Put(kNotifications, n.ID, n)
 			}
 		}
 	})
-	c.reply(http.StatusNoContent, nil)
+	c.Reply(http.StatusNoContent, nil)
 }
 
 // Directory lists the people who hold a role on the platform, directly or through a group.
@@ -235,7 +240,7 @@ func (d *IAMDirectory) PlatformUsers(ctx context.Context) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	u := strings.TrimRight(d.URL, "/") + "/v1/bindings?resource=" + url.QueryEscape(platformName)
+	u := strings.TrimRight(d.URL, "/") + "/v1/bindings?resource=" + url.QueryEscape(api.Platform)
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	req.Header.Set("Authorization", "Bearer "+tok)
 	hc := d.HTTP
@@ -284,7 +289,7 @@ func (s *Service) reviewers(ctx context.Context) []string {
 	})
 	var out []string
 	for _, e := range candidates {
-		if ok, err := s.Authz.Check(ctx, "user:"+e, "planner.plans.approve", platformName); ok && err == nil {
+		if ok, err := s.Authz.Check(ctx, "user:"+e, "planner.plans.approve", api.Platform); ok && err == nil {
 			out = append(out, e)
 		}
 	}
@@ -304,7 +309,7 @@ func (s *Service) SyncPeople(ctx context.Context) (added int, err error) {
 	err = s.Store.Write(ctx, func(t tx) error {
 		for _, e := range users {
 			if _, ok := getPerson(t, e); !ok {
-				t.put(kPeople, e, newPerson(e))
+				t.Put(kPeople, e, newPerson(e))
 				added++
 			}
 		}

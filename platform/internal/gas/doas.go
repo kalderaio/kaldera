@@ -7,45 +7,48 @@ import (
 	"slices"
 	"strconv"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // window is the [from, to) asked for, at most maxDays long, by default the last defHours; to is never after now.
 func (c *call) window(defHours, maxDays int) (time.Time, time.Time) {
-	to := c.now
+	to := c.Now
 	parse := func(v string) time.Time {
 		t, err := time.Parse(time.RFC3339Nano, v)
 		if err != nil {
-			bad("from and to must be RFC 3339 times, from before to")
+			api.Bad("from and to must be RFC 3339 times, from before to")
 		}
 		return t.UTC()
 	}
-	if v := c.query("to"); v != "" {
+	if v := c.Query("to"); v != "" {
 		to = parse(v)
 	}
 	from := to.Add(-time.Duration(defHours) * time.Hour)
-	if v := c.query("from"); v != "" {
+	if v := c.Query("from"); v != "" {
 		from = parse(v)
 	}
 	if !from.Before(to) {
-		bad("from and to must be RFC 3339 times, from before to")
+		api.Bad("from and to must be RFC 3339 times, from before to")
 	}
 	if to.Sub(from) > time.Duration(maxDays)*24*time.Hour {
-		bad("the window may be at most %d days", maxDays)
+		api.Bad("the window may be at most %d days", maxDays)
 	}
-	if to.After(c.now) {
-		to = c.now.Add(time.Second)
+	if to.After(c.Now) {
+		to = c.Now.Add(time.Second)
 	}
 	return from, to
 }
 
 func (c *call) intQuery(name string, def, lo, hi int) int {
-	v := c.query(name)
+	v := c.Query(name)
 	if v == "" {
 		return def
 	}
 	n, err := strconv.Atoi(v)
 	if err != nil || n < lo || n > hi {
-		bad("%s must be a whole number from %d to %d", name, lo, hi)
+		api.Bad("%s must be a whole number from %d to %d", name, lo, hi)
 	}
 	return n
 }
@@ -56,8 +59,8 @@ func scanID(instrument string, at time.Time) string {
 
 func getScan(t tx, id string) Scan {
 	var x Scan
-	if !t.get(kScans, id, &x) {
-		notFound("scan", id)
+	if !t.Get(kScans, id, &x) {
+		api.NotFound("scan", id)
 	}
 	return x
 }
@@ -126,50 +129,50 @@ func buildScan(in Instrument, x ScanInput, now time.Time) (Scan, *Profile) {
 // putScan writes a scan, keeping the review of a scan it replaces.
 func putScan(t tx, sc Scan, prof *Profile) Scan {
 	var prev Scan
-	if t.get(kScans, sc.ID, &prev) && prev.Review != nil {
+	if t.Get(kScans, sc.ID, &prev) && prev.Review != nil {
 		sc.Review = prev.Review
 		sc.Quality = prev.Review.Quality
 	}
-	t.put(kScans, sc.ID, &sc)
+	t.Put(kScans, sc.ID, &sc)
 	if prof != nil {
-		t.put(kProfiles, sc.ID, prof)
+		t.Put(kProfiles, sc.ID, prof)
 	} else if prev.HasProfile {
-		t.del(kProfiles, sc.ID)
+		t.Del(kProfiles, sc.ID)
 	}
 	return sc
 }
 
-func (c *call) scanInput(b obj, in Instrument) ScanInput {
-	x := ScanInput{StartedAt: *c.time(b, "started_at", true), Origin: "instrument"}
-	if c.token.Principal != "" && !isService(c.token.Principal) {
+func (c *call) scanInput(b api.Object, in Instrument) ScanInput {
+	x := ScanInput{StartedAt: *c.PastTime(b, "started_at", true), Origin: "instrument"}
+	if c.Token.Principal != "" && !isService(c.Token.Principal) {
 		x.Origin = "manual"
 	}
-	x.DurationS = int(deref(b.number("duration_s", 0, 3600, false)))
-	x.HeightM = *b.number("plume_height_m", 10, 20000, true)
-	x.SpeedMS = *b.number("plume_speed_ms", 0.1, 60, true)
-	x.DirDeg = *b.number("plume_direction_deg", 0, 360, true)
-	x.SpeedSource = *b.oneOf("speed_source", speedSourceNames(), true)
-	if q := b.oneOf("quality", qualities, false); q != nil {
+	x.DurationS = int(deref(b.Number("duration_s", 0, 3600, false)))
+	x.HeightM = *b.Number("plume_height_m", 10, 20000, true)
+	x.SpeedMS = *b.Number("plume_speed_ms", 0.1, 60, true)
+	x.DirDeg = *b.Number("plume_direction_deg", 0, 360, true)
+	x.SpeedSource = *b.OneOf("speed_source", speedSourceNames(), true)
+	if q := b.OneOf("quality", qualities, false); q != nil {
 		x.Quality = *q
 	}
-	x.Angles, x.Columns, x.ColumnErr = b.floats("angles", -90, 90), b.floats("columns", -1e5, 1e6), b.floats("column_err", 0, 1e6)
+	x.Angles, x.Columns, x.ColumnErr = floatsField(b, "angles", -90, 90), floatsField(b, "columns", -1e5, 1e6), floatsField(b, "column_err", 0, 1e6)
 	if len(x.Columns) > 0 {
 		if len(x.Angles) != len(x.Columns) || (len(x.ColumnErr) > 0 && len(x.ColumnErr) != len(x.Columns)) {
-			bad("angles, columns and column_err must have the same length")
+			api.Bad("angles, columns and column_err must have the same length")
 		}
 		if len(x.Columns) < 5 {
-			bad("a profile needs at least 5 angles")
+			api.Bad("a profile needs at least 5 angles")
 		}
 		if in.Scan == nil {
-			bad("the instrument has no scan geometry")
+			api.Bad("the instrument has no scan geometry")
 		}
 	} else {
-		x.FluxKgS = b.number("flux_kg_s", 0, 1e4, false)
+		x.FluxKgS = b.Number("flux_kg_s", 0, 1e4, false)
 		if x.FluxKgS == nil {
-			bad("give either columns (with angles) or flux_kg_s")
+			api.Bad("give either columns (with angles) or flux_kg_s")
 		}
-		x.FluxErrKgS = b.number("flux_err_kg_s", 0, 1e4, false)
-		x.Complete = b.number("completeness", 0, 1, false)
+		x.FluxErrKgS = b.Number("flux_err_kg_s", 0, 1e4, false)
+		x.Complete = b.Number("completeness", 0, 1, false)
 	}
 	return x
 }
@@ -177,20 +180,20 @@ func (c *call) scanInput(b obj, in Instrument) ScanInput {
 func isService(p string) bool { return len(p) > 8 && p[:8] == "service:" }
 
 // floats reads a list of numbers in [lo, hi], at most 2000.
-func (b obj) floats(key string, lo, hi float64) []float64 {
+func floatsField(b api.Object, key string, lo, hi float64) []float64 {
 	v, ok := b[key]
 	if !ok || v == nil {
 		return nil
 	}
 	arr, ok := v.([]any)
 	if !ok || len(arr) > 2000 {
-		bad("%s must be a list of at most 2000 numbers", key)
+		api.Bad("%s must be a list of at most 2000 numbers", key)
 	}
 	out := make([]float64, len(arr))
 	for i, x := range arr {
 		f, ok := x.(float64)
 		if !ok || f < lo || f > hi {
-			bad("%s must be numbers between %s and %s", key, fnum(lo), fnum(hi))
+			api.Bad("%s must be numbers between %s and %s", key, fnum(lo), fnum(hi))
 		}
 		out[i] = f
 	}
@@ -213,9 +216,9 @@ type DailyFlux struct {
 func dailyFlux(t tx, volcano string, start time.Time, days int) []DailyFlux {
 	end := start.Add(time.Duration(days) * 24 * time.Hour)
 	var scans []Scan
-	t.list(kScans, eq("volcano_id", volcano).between(start, end), &scans)
+	t.List(kScans, docstore.Match("volcano_id", volcano).Between(start, end), &scans)
 	var travs []Traverse
-	t.list(kTraverses, eq("volcano_id", volcano).between(start, end), &travs)
+	t.List(kTraverses, docstore.Match("volcano_id", volcano).Between(start, end), &travs)
 	out := make([]DailyFlux, days)
 	vals := make([][]float64, days)
 	errs := make([][]float64, days)
@@ -278,145 +281,147 @@ func (s *Service) doasRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/scans", pRead, func(c *call) {
 		from, to := c.window(24, 31)
 		limit := c.intQuery("limit", 2000, 1, 5000)
-		q := c.query("quality")
+		q := c.Query("quality")
 		if q != "" && !slices.Contains(qualities, q) {
-			bad("quality must be one of good, fair, poor")
+			api.Bad("quality must be one of good, fair, poor")
 		}
 		out := []Scan{}
 		c.read(func(t tx) {
-			t.list(kScans, eq("volcano_id", c.query("volcano"), "instrument_id", c.query("instrument")).between(from, to).top(limit), &out)
+			t.List(kScans, docstore.Match("volcano_id", c.Query("volcano"), "instrument_id", c.Query("instrument")).Between(from, to).Top(limit), &out)
 		})
 		if q != "" {
 			out = slices.DeleteFunc(out, func(x Scan) bool { return x.Quality != q })
 		}
-		c.reply(200, map[string]any{"scans": out, "from": from, "to": to})
+		c.Reply(200, map[string]any{"scans": out, "from": from, "to": to})
 	})
 	s.handle(mux, "GET /v1/scans/{id}", pRead, func(c *call) {
 		var sc Scan
 		var prof *Profile
 		var in Instrument
 		c.read(func(t tx) {
-			sc = getScan(t, c.path("id"))
+			sc = getScan(t, c.Path("id"))
 			var p Profile
-			if t.get(kProfiles, sc.ID, &p) {
+			if t.Get(kProfiles, sc.ID, &p) {
 				prof = &p
 			}
-			t.get(kInstruments, sc.InstrumentID, &in)
+			t.Get(kInstruments, sc.InstrumentID, &in)
 		})
-		c.reply(200, map[string]any{"scan": sc, "profile": prof, "geometry": in.Scan})
+		c.Reply(200, map[string]any{"scan": sc, "profile": prof, "geometry": in.Scan})
 	})
 	s.handle(mux, "POST /v1/scans", pWrite, func(c *call) {
-		b := c.body(false)
+		b := c.Object(false)
 		var sc Scan
 		c.write(func(t tx) {
-			in := getInstrument(t, *b.text("instrument_id", 63, true))
+			in := getInstrument(t, *b.Text("instrument_id", 63, true))
 			if in.Kind != "scanning_doas" {
-				bad("the instrument is not a scanning DOAS")
+				api.Bad("the instrument is not a scanning DOAS")
 			}
 			if !in.Active {
-				conflict("the instrument is not active")
+				api.Conflict("the instrument is not active")
 			}
-			x, prof := buildScan(in, c.scanInput(b, in), c.now)
+			x, prof := buildScan(in, c.scanInput(b, in), c.Now)
 			sc = putScan(t, x, prof)
 		})
-		c.audit("scan recorded", sc.Name, "flux_t_d", sc.FluxTD)
-		c.reply(201, sc)
+		c.Audit("scan recorded", sc.Name, "flux_t_d", sc.FluxTD)
+		c.Reply(201, sc)
 	})
 	s.handle(mux, "PUT /v1/scans/{id}/review", pReview, func(c *call) {
-		b := c.body(false)
-		rv := Review{Quality: *b.oneOf("quality", qualities, true), Note: deref(b.text("note", 500, false)), By: c.actor, At: c.now}
+		b := c.Object(false)
+		rv := Review{Quality: *b.OneOf("quality", qualities, true), Note: deref(b.Text("note", 500, false)), By: c.Actor, At: c.Now}
 		var sc Scan
 		c.write(func(t tx) {
-			sc = getScan(t, c.path("id"))
+			sc = getScan(t, c.Path("id"))
 			sc.Review, sc.Quality = &rv, rv.Quality
-			t.put(kScans, sc.ID, &sc)
+			t.Put(kScans, sc.ID, &sc)
 		})
-		c.audit("scan reviewed", sc.Name, "quality", rv.Quality)
-		c.reply(200, sc)
+		c.Audit("scan reviewed", sc.Name, "quality", rv.Quality)
+		c.Reply(200, sc)
 	})
 	s.handle(mux, "GET /v1/flux/daily", pRead, func(c *call) {
-		v := c.query("volcano")
+		v := c.Query("volcano")
 		if v == "" {
-			bad("volcano is required")
+			api.Bad("volcano is required")
 		}
 		days := c.intQuery("days", 30, 1, 366)
 		_, to := c.window(24, 366)
 		start := dayStart(to).Add(-time.Duration(days-1) * 24 * time.Hour)
 		var out []DailyFlux
 		c.read(func(t tx) { out = dailyFlux(t, v, start, days) })
-		c.reply(200, map[string]any{"volcano_id": v, "days": out})
+		c.Reply(200, map[string]any{"volcano_id": v, "days": out})
 	})
 
 	s.handle(mux, "GET /v1/traverses", pRead, func(c *call) {
 		from, to := c.window(90*24, 366)
 		out := []Traverse{}
-		c.read(func(t tx) { t.list(kTraverses, eq("volcano_id", c.query("volcano")).between(from, to), &out) })
+		c.read(func(t tx) {
+			t.List(kTraverses, docstore.Match("volcano_id", c.Query("volcano")).Between(from, to), &out)
+		})
 		for i := range out {
 			out[i].Points = nil
 		}
-		c.reply(200, map[string]any{"traverses": out})
+		c.Reply(200, map[string]any{"traverses": out})
 	})
 	s.handle(mux, "GET /v1/traverses/{id}", pRead, func(c *call) {
 		var x Traverse
 		c.read(func(t tx) {
-			if !t.get(kTraverses, c.path("id"), &x) {
-				notFound("traverse", c.path("id"))
+			if !t.Get(kTraverses, c.Path("id"), &x) {
+				api.NotFound("traverse", c.Path("id"))
 			}
 		})
-		c.reply(200, x)
+		c.Reply(200, x)
 	})
 	s.handle(mux, "POST /v1/traverses", pImport, func(c *call) {
-		b := c.body(false)
+		b := c.Object(false)
 		var x Traverse
 		c.write(func(t tx) {
 			x = c.traverseInput(t, b)
-			t.put(kTraverses, x.ID, &x)
+			t.Put(kTraverses, x.ID, &x)
 		})
-		c.audit("traverse recorded", x.Name, "flux_t_d", x.FluxTD)
-		c.reply(201, x)
+		c.Audit("traverse recorded", x.Name, "flux_t_d", x.FluxTD)
+		c.Reply(201, x)
 	})
 	s.handle(mux, "DELETE /v1/traverses/{id}", pImport, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			var x Traverse
-			if !t.get(kTraverses, id, &x) {
-				notFound("traverse", id)
+			if !t.Get(kTraverses, id, &x) {
+				api.NotFound("traverse", id)
 			}
-			t.del(kTraverses, id)
+			t.Del(kTraverses, id)
 		})
-		c.audit("traverse deleted", nameOf("gas_traverse", id))
-		c.reply(204, nil)
+		c.Audit("traverse deleted", nameOf("gas_traverse", id))
+		c.Reply(204, nil)
 	})
 }
 
-func (c *call) traverseInput(t tx, b obj) Traverse {
-	x := Traverse{ID: newID("tr"), Origin: "manual", CreatedBy: c.actor, CreatedAt: c.now}
-	x.VolcanoID = b.volcano(true, "")
-	if id := b.text("instrument_id", 63, false); id != nil && *id != "" {
+func (c *call) traverseInput(t tx, b api.Object) Traverse {
+	x := Traverse{ID: api.NewID("tr"), Origin: "manual", CreatedBy: c.Actor, CreatedAt: c.Now}
+	x.VolcanoID = volcanoField(b, true, "")
+	if id := b.Text("instrument_id", 63, false); id != nil && *id != "" {
 		in := getInstrument(t, *id)
 		if in.Kind != "mobile_doas" {
-			bad("the instrument is not a mobile DOAS")
+			api.Bad("the instrument is not a mobile DOAS")
 		}
 		x.InstrumentID = id
 	}
-	x.StartedAt = *c.time(b, "started_at", true)
-	x.EndedAt = *c.time(b, "ended_at", true)
+	x.StartedAt = *c.PastTime(b, "started_at", true)
+	x.EndedAt = *c.PastTime(b, "ended_at", true)
 	if !x.EndedAt.After(x.StartedAt) {
-		bad("ended_at must be after started_at")
+		api.Bad("ended_at must be after started_at")
 	}
-	x.PlumeSpeedMS = *b.number("plume_speed_ms", 0.1, 60, true)
-	x.PlumeDirectionDeg = *b.number("plume_direction_deg", 0, 360, true)
-	x.SpeedSource = *b.oneOf("speed_source", speedSourceNames(), true)
+	x.PlumeSpeedMS = *b.Number("plume_speed_ms", 0.1, 60, true)
+	x.PlumeDirectionDeg = *b.Number("plume_direction_deg", 0, 360, true)
+	x.SpeedSource = *b.OneOf("speed_source", speedSourceNames(), true)
 	arr, ok := b["points"].([]any)
 	if !ok || len(arr) < 5 || len(arr) > 5000 {
-		bad("points must be a list of 5 to 5000 positions with their columns")
+		api.Bad("points must be a list of 5 to 5000 positions with their columns")
 	}
 	for _, p := range arr {
-		o := asObj(p, "a point")
-		x.Points = append(x.Points, TraversePoint{Lon: *o.number("lon", -180, 180, true), Lat: *o.number("lat", -90, 90, true), Column: *o.number("column_ppmm", -1e4, 1e5, true)})
+		o := api.AsObject(p, "a point")
+		x.Points = append(x.Points, TraversePoint{Lon: *o.Number("lon", -180, 180, true), Lat: *o.Number("lat", -90, 90, true), Column: *o.Number("column_ppmm", -1e4, 1e5, true)})
 	}
 	x.FluxTD, x.FluxErrTD, x.LengthKm = traverseFlux(x.Points, x.PlumeSpeedMS, x.PlumeDirectionDeg, x.SpeedSource)
-	if v := b.text("notes", 2000, false); v != nil {
+	if v := b.Text("notes", 2000, false); v != nil {
 		x.Notes = *v
 	}
 	x.Name = nameOf("gas_traverse", x.ID)

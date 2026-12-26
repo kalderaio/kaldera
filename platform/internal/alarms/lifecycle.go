@@ -7,6 +7,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // Signal is a condition a source reports: raised while it holds, cleared when it no longer does.
@@ -32,7 +35,7 @@ func (s *Service) flapWindow() time.Duration {
 // again; an alarm resolved while its condition held stays resolved until the condition clears.
 func (s *Service) raise(t tx, sig Signal, now time.Time, by string) *Alarm {
 	var list []Alarm
-	t.list(kAlarms, map[string]string{"dedup_key": sig.Key}, &list)
+	t.List(kAlarms, docstore.Query{Where: map[string]string{"dedup_key": sig.Key}}, &list)
 	if len(list) > 0 {
 		a := &list[0]
 		switch {
@@ -47,11 +50,11 @@ func (s *Service) raise(t tx, sig Signal, now time.Time, by string) *Alarm {
 				a.Title = sig.Title
 			}
 			a.Detail, a.Subject, a.SourceRef = sig.Detail, sig.Subject, sig.SourceRef
-			t.put(kAlarms, a.ID, a)
+			t.Put(kAlarms, a.ID, a)
 			return a
 		case a.State == "resolved" && a.Active:
 			a.LastSeen = now
-			t.put(kAlarms, a.ID, a)
+			t.Put(kAlarms, a.ID, a)
 			return a
 		case a.State == "cleared" && a.ClosedAt != nil && now.Sub(*a.ClosedAt) <= s.flapWindow():
 			a.State, a.Active, a.LastSeen, a.UpdatedAt = "raised", true, now, now
@@ -61,16 +64,16 @@ func (s *Service) raise(t tx, sig Signal, now time.Time, by string) *Alarm {
 			a.Severity, a.Title, a.Detail, a.Subject, a.SourceRef = sig.Severity, sig.Title, sig.Detail, sig.Subject, sig.SourceRef
 			a.EscalateFrom = now
 			a.log(Entry{At: now, Kind: "reraised", By: by, Severity: sig.Severity, Note: "back within the flap window: reopened, not paged again"})
-			t.put(kAlarms, a.ID, a)
+			t.Put(kAlarms, a.ID, a)
 			return a
 		}
 	}
-	a := &Alarm{ID: newID("al"), Key: sig.Key, Source: sig.Source, SourceRef: sig.SourceRef, Severity: sig.Severity, Title: sig.Title,
+	a := &Alarm{ID: api.NewID("al"), Key: sig.Key, Source: sig.Source, SourceRef: sig.SourceRef, Severity: sig.Severity, Title: sig.Title,
 		Detail: sig.Detail, Subject: sig.Subject, State: "raised", Active: true, RaisedAt: now, LastSeen: now, UpdatedAt: now, Count: 1,
 		Steps: []Step{}, Timeline: []Entry{}, EscalateFrom: now}
 	a.log(Entry{At: now, Kind: "raised", By: by, Severity: sig.Severity, Note: sig.Detail})
 	route(t, a, now)
-	t.put(kAlarms, a.ID, a)
+	t.Put(kAlarms, a.ID, a)
 	return a
 }
 
@@ -78,7 +81,7 @@ func (s *Service) raise(t tx, sig Signal, now time.Time, by string) *Alarm {
 // whose condition held as no longer active.
 func (s *Service) clear(t tx, key string, now time.Time, by string) *Alarm {
 	var list []Alarm
-	t.list(kAlarms, map[string]string{"dedup_key": key}, &list)
+	t.List(kAlarms, docstore.Query{Where: map[string]string{"dedup_key": key}}, &list)
 	if len(list) == 0 {
 		return nil
 	}
@@ -94,7 +97,7 @@ func (s *Service) clear(t tx, key string, now time.Time, by string) *Alarm {
 	default:
 		return nil
 	}
-	t.put(kAlarms, a.ID, a)
+	t.Put(kAlarms, a.ID, a)
 	return a
 }
 
@@ -105,7 +108,7 @@ func route(t tx, a *Alarm, now time.Time) {
 			continue
 		}
 		var tm Team
-		if !t.get(kTeams, r.TeamID, &tm) {
+		if !t.Get(kTeams, r.TeamID, &tm) {
 			continue
 		}
 		a.RuleID, a.TeamID, a.Notify = r.ID, tm.ID, r.Notify
@@ -119,8 +122,8 @@ func route(t tx, a *Alarm, now time.Time) {
 
 func getAlarm(t tx, id string) Alarm {
 	var a Alarm
-	if !t.get(kAlarms, id, &a) {
-		notFound("alarm", id)
+	if !t.Get(kAlarms, id, &a) {
+		api.NotFound("alarm", id)
 	}
 	return a
 }
@@ -128,13 +131,13 @@ func getAlarm(t tx, id string) Alarm {
 // openAlarms and allAlarms leave drills out.
 func openAlarms(t tx) []Alarm {
 	var list []Alarm
-	t.list(kAlarms, map[string]string{"open": "1", "drill": "0"}, &list)
+	t.List(kAlarms, docstore.Query{Where: map[string]string{"open": "1", "drill": "0"}}, &list)
 	return list
 }
 
 func allAlarms(t tx) []Alarm {
 	var list []Alarm
-	t.list(kAlarms, map[string]string{"drill": "0"}, &list)
+	t.List(kAlarms, docstore.Query{Where: map[string]string{"drill": "0"}}, &list)
 	return list
 }
 
@@ -175,7 +178,7 @@ func (v *views) team(id string) *Team {
 	}
 	var tm Team
 	var p *Team
-	if id != "" && v.t.get(kTeams, id, &tm) {
+	if id != "" && v.t.Get(kTeams, id, &tm) {
 		p = &tm
 		v.ovs[id] = teamOverrides(v.t, id)
 	}
@@ -219,10 +222,10 @@ func (v *views) alarm(a Alarm) alarmOut {
 
 func (s *Service) alarmRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/alarms", pRead, func(c *call) {
-		state, source, sev, team := c.query("state"), c.query("source"), c.query("severity"), c.query("team")
-		mine := c.query("mine") == "true"
+		state, source, sev, team := c.Query("state"), c.Query("source"), c.Query("severity"), c.Query("team")
+		mine := c.Query("mine") == "true"
 		limit := 200
-		if v := c.query("limit"); v != "" {
+		if v := c.Query("limit"); v != "" {
 			if n, err := strconv.Atoi(v); err == nil && n > 0 && n <= 1000 {
 				limit = n
 			}
@@ -236,25 +239,25 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 			case "closed", "all":
 				list = allAlarms(t)
 			default:
-				bad("state must be active, shelved, closed or all")
+				api.Bad("state must be active, shelved, closed or all")
 			}
 			// Drills are listed for those who ask, and for the person one is waiting for.
-			if c.query("drills") == "true" || mine {
+			if c.Query("drills") == "true" || mine {
 				for _, a := range drills(t) {
 					if a.Open() || state == "closed" || state == "all" {
 						list = append(list, a)
 					}
 				}
 			}
-			v := newViews(t, c.now)
+			v := newViews(t, c.Now)
 			for _, a := range list {
 				switch {
 				case state == "" || state == "active":
-					if a.shelved(c.now) {
+					if a.shelved(c.Now) {
 						continue
 					}
 				case state == "shelved":
-					if !a.shelved(c.now) {
+					if !a.shelved(c.Now) {
 						continue
 					}
 				case state == "closed":
@@ -265,7 +268,7 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 				if (source != "" && a.Source != source) || (sev != "" && a.Severity != sev) || (team != "" && a.TeamID != team) {
 					continue
 				}
-				if mine && !concerns(&a, c.actor) {
+				if mine && !concerns(&a, c.Actor) {
 					continue
 				}
 				out = append(out, v.alarm(a))
@@ -283,128 +286,128 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 			}
 			return out[i].RaisedAt.After(out[j].RaisedAt)
 		})
-		c.reply(200, map[string]any{"alarms": out})
+		c.Reply(200, map[string]any{"alarms": out})
 	})
 	s.handle(mux, "GET /v1/alarms/{id}", pRead, func(c *call) {
 		var out alarmOut
-		c.read(func(t tx) { out = newViews(t, c.now).alarm(getAlarm(t, c.path("id"))) })
-		c.reply(200, out)
+		c.read(func(t tx) { out = newViews(t, c.Now).alarm(getAlarm(t, c.Path("id"))) })
+		c.Reply(200, out)
 	})
 	s.handle(mux, "POST /v1/alarms", pRaise, func(c *call) {
-		b := c.body(false)
-		sig := Signal{Source: "manual", Key: "manual:" + newID("m"), Severity: *b.oneOf("severity", severities, true),
-			Title: *b.text("title", 200, true), Detail: deref(b.text("detail", 2000, false)), Subject: subjectInput(b)}
+		b := c.Object(false)
+		sig := Signal{Source: "manual", Key: "manual:" + api.NewID("m"), Severity: *b.OneOf("severity", severities, true),
+			Title: *b.Text("title", 200, true), Detail: deref(b.Text("detail", 2000, false)), Subject: subjectInput(b)}
 		var out alarmOut
 		c.write(func(t tx) {
-			a := s.raise(t, sig, c.now, c.actor)
-			out = newViews(t, c.now).alarm(*a)
+			a := s.raise(t, sig, c.Now, c.Actor)
+			out = newViews(t, c.Now).alarm(*a)
 		})
-		c.audit("alarm raised", out.Name, "severity", out.Severity)
-		c.reply(201, out)
+		c.Audit("alarm raised", out.Name, "severity", out.Severity)
+		c.Reply(201, out)
 	})
 	s.handle(mux, "POST /v1/signals", pSignal, func(c *call) {
-		b := c.body(false)
+		b := c.Object(false)
 		src := "signal"
-		if v := b.oneOf("source", sourceKinds, false); v != nil {
+		if v := b.OneOf("source", sourceKinds, false); v != nil {
 			src = *v
 		}
 		if src == "drill" {
-			bad("source drill is for failed drills: POST /v1/drills")
+			api.Bad("source drill is for failed drills: POST /v1/drills")
 		}
 		if src == "manual" {
-			bad("source manual is for alarms people raise: POST /v1/alarms")
+			api.Bad("source manual is for alarms people raise: POST /v1/alarms")
 		}
-		key := src + ":" + *b.text("key", 200, true)
+		key := src + ":" + *b.Text("key", 200, true)
 		var out *alarmOut
 		status := 200
 		c.write(func(t tx) {
 			var a *Alarm
-			if *b.oneOf("state", []string{"raise", "clear"}, true) == "clear" {
-				a = s.clear(t, key, c.now, c.actor)
+			if *b.OneOf("state", []string{"raise", "clear"}, true) == "clear" {
+				a = s.clear(t, key, c.Now, c.Actor)
 			} else {
-				sig := Signal{Source: src, Key: key, Severity: *b.oneOf("severity", severities, true), Title: *b.text("title", 200, true),
-					Detail: deref(b.text("detail", 2000, false)), SourceRef: deref(b.text("source_ref", 300, false)), Subject: subjectInput(b)}
-				a = s.raise(t, sig, c.now, c.actor)
+				sig := Signal{Source: src, Key: key, Severity: *b.OneOf("severity", severities, true), Title: *b.Text("title", 200, true),
+					Detail: deref(b.Text("detail", 2000, false)), SourceRef: deref(b.Text("source_ref", 300, false)), Subject: subjectInput(b)}
+				a = s.raise(t, sig, c.Now, c.Actor)
 			}
 			if a != nil {
-				o := newViews(t, c.now).alarm(*a)
+				o := newViews(t, c.Now).alarm(*a)
 				out = &o
 			}
 		})
 		if out == nil {
-			c.reply(200, map[string]any{"alarm": nil})
+			c.Reply(200, map[string]any{"alarm": nil})
 			return
 		}
-		c.audit("signal", out.Name, "state", out.State)
-		c.reply(status, map[string]any{"alarm": out})
+		c.Audit("signal", out.Name, "state", out.State)
+		c.Reply(status, map[string]any{"alarm": out})
 	})
 	s.handle(mux, "POST /v1/alarms/{id}/acknowledge", pRespond, func(c *call) {
-		note := deref(c.body(true).text("note", 1000, false))
+		note := deref(c.Object(true).Text("note", 1000, false))
 		s.change(c, "acknowledged", func(a *Alarm) {
 			if a.State != "raised" {
-				conflict("only a raised alarm can be acknowledged; this one is %s", a.State)
+				api.Conflict("only a raised alarm can be acknowledged; this one is %s", a.State)
 			}
-			a.State, a.AckedAt, a.AckedBy = "acknowledged", &c.now, c.actor
-			a.log(Entry{At: c.now, Kind: "acknowledged", By: c.actor, Note: note})
+			a.State, a.AckedAt, a.AckedBy = "acknowledged", &c.Now, c.Actor
+			a.log(Entry{At: c.Now, Kind: "acknowledged", By: c.Actor, Note: note})
 		})
 	})
 	s.handle(mux, "POST /v1/alarms/{id}/shelve", pRespond, func(c *call) {
-		b := c.body(false)
-		minutes := *b.number("minutes", 5, 7*24*60, true)
-		reason := *b.text("reason", 500, true)
+		b := c.Object(false)
+		minutes := *b.Number("minutes", 5, 7*24*60, true)
+		reason := *b.Text("reason", 500, true)
 		s.change(c, "shelved", func(a *Alarm) {
 			if !a.Open() {
-				conflict("a %s alarm cannot be shelved", a.State)
+				api.Conflict("a %s alarm cannot be shelved", a.State)
 			}
 			if a.Drill != nil {
-				conflict("a drill cannot be shelved; acknowledge it")
+				api.Conflict("a drill cannot be shelved; acknowledge it")
 			}
-			until := c.now.Add(time.Duration(minutes * float64(time.Minute)))
-			a.Shelf = &Shelf{Until: until, Reason: reason, By: c.actor, At: c.now}
-			a.log(Entry{At: c.now, Kind: "shelved", By: c.actor, Note: reason + " (until " + until.Format(time.RFC3339) + ")"})
+			until := c.Now.Add(time.Duration(minutes * float64(time.Minute)))
+			a.Shelf = &Shelf{Until: until, Reason: reason, By: c.Actor, At: c.Now}
+			a.log(Entry{At: c.Now, Kind: "shelved", By: c.Actor, Note: reason + " (until " + until.Format(time.RFC3339) + ")"})
 		})
 	})
 	s.handle(mux, "POST /v1/alarms/{id}/unshelve", pRespond, func(c *call) {
-		note := deref(c.body(true).text("note", 1000, false))
+		note := deref(c.Object(true).Text("note", 1000, false))
 		s.change(c, "unshelved", func(a *Alarm) {
-			if !a.shelved(c.now) {
-				conflict("the alarm is not shelved")
+			if !a.shelved(c.Now) {
+				api.Conflict("the alarm is not shelved")
 			}
-			a.Shelf, a.EscalateFrom = nil, c.now
-			a.log(Entry{At: c.now, Kind: "unshelved", By: c.actor, Note: note})
+			a.Shelf, a.EscalateFrom = nil, c.Now
+			a.log(Entry{At: c.Now, Kind: "unshelved", By: c.Actor, Note: note})
 		})
 	})
 	s.handle(mux, "POST /v1/alarms/{id}/resolve", pRespond, func(c *call) {
-		note := *c.body(false).text("note", 2000, true)
+		note := *c.Object(false).Text("note", 2000, true)
 		s.change(c, "resolved", func(a *Alarm) {
 			if !a.Open() {
-				conflict("the alarm is already %s", a.State)
+				api.Conflict("the alarm is already %s", a.State)
 			}
 			if a.Drill != nil && a.AckedAt == nil {
-				a.AckedAt, a.AckedBy = &c.now, c.actor
+				a.AckedAt, a.AckedBy = &c.Now, c.Actor
 			}
-			a.State, a.ClosedAt, a.ClosedBy, a.Shelf = "resolved", &c.now, c.actor, nil
-			a.log(Entry{At: c.now, Kind: "resolved", By: c.actor, Note: note})
+			a.State, a.ClosedAt, a.ClosedBy, a.Shelf = "resolved", &c.Now, c.Actor, nil
+			a.log(Entry{At: c.Now, Kind: "resolved", By: c.Actor, Note: note})
 		})
 	})
 	s.handle(mux, "POST /v1/alarms/{id}/notes", pRespond, func(c *call) {
-		note := *c.body(false).text("note", 2000, true)
-		s.change(c, "note added", func(a *Alarm) { a.log(Entry{At: c.now, Kind: "note", By: c.actor, Note: note}) })
+		note := *c.Object(false).Text("note", 2000, true)
+		s.change(c, "note added", func(a *Alarm) { a.log(Entry{At: c.Now, Kind: "note", By: c.Actor, Note: note}) })
 	})
 }
 
 func (s *Service) change(c *call, what string, fn func(a *Alarm)) {
 	var out alarmOut
 	c.write(func(t tx) {
-		a := getAlarm(t, c.path("id"))
+		a := getAlarm(t, c.Path("id"))
 		fn(&a)
-		a.UpdatedAt = c.now
-		s.settleDrill(t, &a, c.now)
-		t.put(kAlarms, a.ID, &a)
-		out = newViews(t, c.now).alarm(a)
+		a.UpdatedAt = c.Now
+		s.settleDrill(t, &a, c.Now)
+		t.Put(kAlarms, a.ID, &a)
+		out = newViews(t, c.Now).alarm(a)
 	})
-	c.audit("alarm "+what, out.Name, "state", out.State)
-	c.reply(200, out)
+	c.Audit("alarm "+what, out.Name, "state", out.State)
+	c.Reply(200, out)
 }
 
 // concerns: the alarm is assigned to the person or paged them.
@@ -415,14 +418,14 @@ func concerns(a *Alarm, email string) bool {
 	return slices.ContainsFunc(a.Steps, func(st Step) bool { return st.Email == email })
 }
 
-func subjectInput(b obj) Subject {
-	if !b.has("subject") || b["subject"] == nil {
+func subjectInput(b api.Object) Subject {
+	if !b.Has("subject") || b["subject"] == nil {
 		return Subject{Kind: "other"}
 	}
-	o := asObj(b["subject"], "subject")
-	sub := Subject{Kind: *o.oneOf("kind", subjectKinds, true), ID: deref(o.text("id", 200, false)), Label: deref(o.text("label", 200, false))}
+	o := api.AsObject(b["subject"], "subject")
+	sub := Subject{Kind: *o.OneOf("kind", subjectKinds, true), ID: deref(o.Text("id", 200, false)), Label: deref(o.Text("label", 200, false))}
 	if strings.TrimSpace(sub.ID) == "" && sub.Kind != "other" {
-		bad("subject.id is required")
+		api.Bad("subject.id is required")
 	}
 	return sub
 }

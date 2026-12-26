@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 const whatsappLimit = 1024
@@ -18,28 +20,28 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 			for _, x := range allTemplates(t) {
 				out = append(out, templateView(x))
 			}
-			c.reply(200, map[string]any{"templates": out})
+			c.Reply(200, map[string]any{"templates": out})
 		})
 	})
 	s.handle(mux, "POST /v1/templates", update, func(c *call) {
 		in := templateInput(c.decode(false))
-		x := &Template{ID: newID("tpl"), DisplayName: in.DisplayName, Purpose: in.Purpose, Priority: in.Priority, Status: "draft", Version: 1, Variants: in.Variants,
-			Versions: []VersionNote{{Version: 1, At: c.now, By: c.actor, Note: in.note}}, UpdatedAt: c.now, UpdatedBy: c.actor}
-		c.write(func(t tx) { t.put(kTemplates, x.ID, x) })
-		c.audit("create template", nameOf("message_template", x.ID))
-		c.reply(201, templateView(x))
+		x := &Template{ID: api.NewID("tpl"), DisplayName: in.DisplayName, Purpose: in.Purpose, Priority: in.Priority, Status: "draft", Version: 1, Variants: in.Variants,
+			Versions: []VersionNote{{Version: 1, At: c.Now, By: c.Actor, Note: in.note}}, UpdatedAt: c.Now, UpdatedBy: c.Actor}
+		c.write(func(t tx) { t.Put(kTemplates, x.ID, x) })
+		c.Audit("create template", nameOf("message_template", x.ID))
+		c.Reply(201, templateView(x))
 	})
 	s.handle(mux, "GET /v1/templates/{id}", list, func(c *call) {
-		c.read(func(t tx) { c.reply(200, templateView(mustTemplate(t, c.path("id")))) })
+		c.read(func(t tx) { c.Reply(200, templateView(mustTemplate(t, c.Path("id")))) })
 	})
 	s.handle(mux, "PUT /v1/templates/{id}", update, func(c *call) {
 		b := c.decode(false)
 		var x *Template
 		c.write(func(t tx) {
-			x = mustTemplate(t, c.path("id"))
+			x = mustTemplate(t, c.Path("id"))
 			in := templateInput(b)
 			if x.Status == "in_review" {
-				conflict("the template is in review: wait for the decision before changing it")
+				api.Conflict("the template is in review: wait for the decision before changing it")
 			}
 			before := map[string]Variant{}
 			for _, v := range x.Variants {
@@ -54,62 +56,62 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 			x.Variants, x.DisplayName, x.Purpose, x.Priority = in.Variants, in.DisplayName, in.Purpose, in.Priority
 			x.Version++
 			x.Status, x.Review = "draft", nil
-			x.Versions = append(x.Versions, VersionNote{Version: x.Version, At: c.now, By: c.actor, Note: in.note})
-			x.UpdatedAt, x.UpdatedBy = c.now, c.actor
-			t.put(kTemplates, x.ID, x)
+			x.Versions = append(x.Versions, VersionNote{Version: x.Version, At: c.Now, By: c.Actor, Note: in.note})
+			x.UpdatedAt, x.UpdatedBy = c.Now, c.Actor
+			t.Put(kTemplates, x.ID, x)
 		})
-		c.audit("update template", nameOf("message_template", x.ID), "version", x.Version)
-		c.reply(200, templateView(x))
+		c.Audit("update template", nameOf("message_template", x.ID), "version", x.Version)
+		c.Reply(200, templateView(x))
 	})
 	s.handle(mux, "DELETE /v1/templates/{id}", update, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			mustTemplate(t, id)
 			for _, b := range allBroadcasts(t) {
 				if b.TemplateID != nil && *b.TemplateID == id && b.Phase != "launched" {
-					conflict("an unsent broadcast uses this template")
+					api.Conflict("an unsent broadcast uses this template")
 				}
 			}
-			t.del(kTemplates, id)
+			t.Del(kTemplates, id)
 		})
-		c.audit("delete template", nameOf("message_template", id))
-		c.reply(204, nil)
+		c.Audit("delete template", nameOf("message_template", id))
+		c.Reply(204, nil)
 	})
 	s.handle(mux, "POST /v1/templates/{id}/submit", update, func(c *call) {
 		var x *Template
 		c.write(func(t tx) {
-			x = mustTemplate(t, c.path("id"))
+			x = mustTemplate(t, c.Path("id"))
 			if x.Status != "draft" && x.Status != "rejected" {
-				conflict("a %s template cannot be sent for review", x.Status)
+				api.Conflict("a %s template cannot be sent for review", x.Status)
 			}
-			x.Status, x.UpdatedAt = "in_review", c.now
-			t.put(kTemplates, x.ID, x)
+			x.Status, x.UpdatedAt = "in_review", c.Now
+			t.Put(kTemplates, x.ID, x)
 		})
-		c.audit("submit template", nameOf("message_template", x.ID))
-		c.reply(200, templateView(x))
+		c.Audit("submit template", nameOf("message_template", x.ID))
+		c.Reply(200, templateView(x))
 	})
 	decide := func(decision string) func(c *call) {
 		return func(c *call) {
 			b := c.decode(true)
 			var x *Template
 			c.write(func(t tx) {
-				x = mustTemplate(t, c.path("id"))
+				x = mustTemplate(t, c.Path("id"))
 				if x.Status != "in_review" {
-					conflict("only a template in review can be decided")
+					api.Conflict("only a template in review can be decided")
 				}
-				if x.UpdatedBy == c.actor {
-					forbidden("two-person rule: someone other than the last editor must review the template")
+				if x.UpdatedBy == c.Actor {
+					api.Forbidden("two-person rule: someone other than the last editor must review the template")
 				}
 				comment := text(b["comment"], "comment", 1000)
 				if decision == "rejected" && comment == "" {
-					bad("say why the template is rejected")
+					api.Invalid("say why the template is rejected")
 				}
 				x.Status = decision
-				x.Review = &Review{By: c.actor, At: c.now, Comment: comment, Decision: decision}
-				t.put(kTemplates, x.ID, x)
+				x.Review = &Review{By: c.Actor, At: c.Now, Comment: comment, Decision: decision}
+				t.Put(kTemplates, x.ID, x)
 			})
-			c.audit(strings.TrimSuffix(decision, "d")+" template", nameOf("message_template", x.ID))
-			c.reply(200, templateView(x))
+			c.Audit(strings.TrimSuffix(decision, "d")+" template", nameOf("message_template", x.ID))
+			c.Reply(200, templateView(x))
 		}
 	}
 	s.handle(mux, "POST /v1/templates/{id}/approve", approve, decide("approved"))
@@ -119,7 +121,7 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 		var x *Template
 		var ch *Channel
 		check := func(t tx) *Variant {
-			x = mustTemplate(t, c.path("id"))
+			x = mustTemplate(t, c.Path("id"))
 			var v *Variant
 			for i := range x.Variants {
 				if x.Variants[i].Language == lang {
@@ -127,13 +129,13 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 				}
 			}
 			if v == nil {
-				notFound(lang + " variant")
+				api.NotFound(lang + " variant")
 			}
 			if v.WhatsAppBody == "" {
-				bad("this language has no WhatsApp message")
+				api.Invalid("this language has no WhatsApp message")
 			}
 			if v.WhatsAppStatus == "pending" || v.WhatsAppStatus == "approved" {
-				conflict("the WhatsApp template is already %s", v.WhatsAppStatus)
+				api.Conflict("the WhatsApp template is already %s", v.WhatsAppStatus)
 			}
 			return v
 		}
@@ -146,23 +148,23 @@ func (s *Service) templateRoutes(mux *http.ServeMux) {
 		if r, ok := s.provider("whatsapp").(TemplateReviewer); ok {
 			if _, sim := s.provider("whatsapp").(Simulated); !sim {
 				if ch.Status != "connected" {
-					conflict("the whatsapp channel is not connected")
+					api.Conflict("the whatsapp channel is not connected")
 				}
 				var err error
-				ref, err = r.SubmitTemplate(c.ctx(), s.creds(ch), waTemplateName(x.ID, lang), lang, body, variablesIn(body))
+				ref, err = r.SubmitTemplate(c.Ctx(), s.creds(ch), waTemplateName(x.ID, lang), lang, body, variablesIn(body))
 				if err != nil {
 					slog.Warn("broadcast: WhatsApp template submission failed", "template", x.ID, "err", err)
-					fail(http.StatusBadGateway, "WhatsApp did not accept the template: "+err.Error())
+					api.Fail(http.StatusBadGateway, "WhatsApp did not accept the template: "+err.Error())
 				}
 			}
 		}
 		c.write(func(t tx) {
 			v := check(t)
-			v.WhatsAppStatus, v.WhatsAppReason, v.WASubmittedAt, v.WARef = "pending", "", timePtr(c.now), ref
-			t.put(kTemplates, x.ID, x)
+			v.WhatsAppStatus, v.WhatsAppReason, v.WASubmittedAt, v.WARef = "pending", "", timePtr(c.Now), ref
+			t.Put(kTemplates, x.ID, x)
 		})
-		c.audit("submit template to WhatsApp", nameOf("message_template", x.ID), "language", lang)
-		c.reply(200, templateView(x))
+		c.Audit("submit template to WhatsApp", nameOf("message_template", x.ID), "language", lang)
+		c.Reply(200, templateView(x))
 	})
 }
 
@@ -187,7 +189,7 @@ func templateInput(b map[string]any) templateIn {
 func variantsInput(v any, requireOne bool) []Variant {
 	items := objList(v, "variants")
 	if requireOne && len(items) == 0 {
-		bad("variants must hold at least one language")
+		api.Invalid("variants must hold at least one language")
 	}
 	out := make([]Variant, 0, len(items))
 	seen := map[string]bool{}
@@ -198,14 +200,14 @@ func variantsInput(v any, requireOne bool) []Variant {
 			SMSBody: text(x["sms_body"], f("sms_body"), 918), TelegramBody: text(x["telegram_body"], f("telegram_body"), 4096),
 			WhatsAppStatus: "not_submitted"}
 		if seen[v.Language] {
-			bad("each language may appear once")
+			api.Invalid("each language may appear once")
 		}
 		seen[v.Language] = true
 		if v.EmailBody == "" && v.WhatsAppBody == "" && v.SMSBody == "" && v.TelegramBody == "" {
-			bad("variants[%d] has no message for any channel", i)
+			api.Invalid("variants[%d] has no message for any channel", i)
 		}
 		if (v.EmailSubject == "") != (v.EmailBody == "") {
-			bad("variants[%d]: an email needs both a subject and a body", i)
+			api.Invalid("variants[%d]: an email needs both a subject and a body", i)
 		}
 		out = append(out, v)
 	}

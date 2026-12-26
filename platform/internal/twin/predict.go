@@ -11,6 +11,7 @@ import (
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
 	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 const (
@@ -228,7 +229,7 @@ func (s *Service) RunForecasts(ctx context.Context) error {
 		}
 		p, ok := active[key]
 		if !ok {
-			id := newID("pr")
+			id := api.NewID("pr")
 			p = Prediction{ID: id, Name: resname.MustBuild("twin_prediction", id), NodeID: f.NodeID, Kind: kind, State: PredOpen, CreatedAt: now}
 		}
 		p.ForecastID, p.Station, p.Severity, p.CrossesAt, p.Due, p.Confidence = f.ID, f.Station, severity, *cross, due, f.Confidence

@@ -72,7 +72,7 @@ func (s *Service) Seed(ctx context.Context, people []Member) (int, error) {
 		}
 		for i := range teams {
 			teams[i].UpdatedAt, teams[i].UpdatedBy = now, "seed"
-			t.put(kTeams, teams[i].ID, &teams[i])
+			t.Put(kTeams, teams[i].ID, &teams[i])
 			n++
 		}
 		rules := []Rule{
@@ -84,7 +84,7 @@ func (s *Service) Seed(ctx context.Context, people []Member) (int, error) {
 		}
 		for i := range rules {
 			rules[i].Enabled, rules[i].UpdatedAt, rules[i].UpdatedBy = true, now, "seed"
-			t.put(kRules, rules[i].ID, &rules[i])
+			t.Put(kRules, rules[i].ID, &rules[i])
 			n++
 		}
 		return nil

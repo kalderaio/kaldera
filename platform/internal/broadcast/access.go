@@ -4,26 +4,29 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // Typed access over a transaction, and the documents as the contract shows them.
 
-func get[T any](t tx, k kind, id string) (*T, bool) {
+func get[T any](t tx, k docstore.Kind, id string) (*T, bool) {
 	var x T
-	if id == "" || !t.get(k, id, &x) {
+	if id == "" || !t.Get(k, id, &x) {
 		return nil, false
 	}
 	return &x, true
 }
 
-func all[T any](t tx, k kind, q query) []*T {
+func all[T any](t tx, k docstore.Kind, q docstore.Query) []*T {
 	var out []*T
-	t.list(k, q, &out)
+	t.List(k, q, &out)
 	return out
 }
 
 func allContacts(t tx) []*Contact {
-	out := all[Contact](t, kContacts, query{})
+	out := all[Contact](t, kContacts, docstore.Query{})
 	slices.SortFunc(out, func(a, b *Contact) int {
 		if c := b.CreatedAt.Compare(a.CreatedAt); c != 0 {
 			return c
@@ -38,25 +41,25 @@ func putContact(t tx, c *Contact) {
 	if c.Consent == nil {
 		c.Consent = map[string]Consent{}
 	}
-	t.put(kContacts, c.ID, c)
+	t.Put(kContacts, c.ID, c)
 }
 
 func mustContact(t tx, id string) *Contact {
 	c, ok := get[Contact](t, kContacts, id)
 	if !ok {
-		notFound("contact " + id)
+		api.NotFound("contact", id)
 	}
 	return c
 }
 
 func allOrgs(t tx) []*Organisation {
-	out := all[Organisation](t, kOrgs, query{})
+	out := all[Organisation](t, kOrgs, docstore.Query{})
 	slices.SortFunc(out, func(a, b *Organisation) int { return strings.Compare(a.DisplayName, b.DisplayName) })
 	return out
 }
 
 func allGroups(t tx) []*Group {
-	out := all[Group](t, kGroups, query{})
+	out := all[Group](t, kGroups, docstore.Query{})
 	slices.SortFunc(out, func(a, b *Group) int {
 		if c := a.CreatedAt.Compare(b.CreatedAt); c != 0 {
 			return c
@@ -67,7 +70,7 @@ func allGroups(t tx) []*Group {
 }
 
 func allTemplates(t tx) []*Template {
-	out := all[Template](t, kTemplates, query{})
+	out := all[Template](t, kTemplates, docstore.Query{})
 	slices.SortFunc(out, func(a, b *Template) int { return b.UpdatedAt.Compare(a.UpdatedAt) })
 	return out
 }
@@ -75,13 +78,13 @@ func allTemplates(t tx) []*Template {
 func mustTemplate(t tx, id string) *Template {
 	x, ok := get[Template](t, kTemplates, id)
 	if !ok {
-		notFound("template " + id)
+		api.NotFound("template", id)
 	}
 	return x
 }
 
 func allSuppressions(t tx) []*Suppression {
-	out := all[Suppression](t, kSuppressions, query{})
+	out := all[Suppression](t, kSuppressions, docstore.Query{})
 	slices.SortFunc(out, func(a, b *Suppression) int { return b.CreatedAt.Compare(a.CreatedAt) })
 	return out
 }
@@ -98,7 +101,7 @@ func allChannels(t tx) []*Channel {
 
 func mustChannel(t tx, id string) *Channel {
 	if !slices.Contains(channelKinds, id) {
-		notFound("channel " + id)
+		api.NotFound("channel", id)
 	}
 	c, ok := get[Channel](t, kChannels, id)
 	if !ok {
@@ -125,28 +128,28 @@ func getSettings(t tx) *Settings {
 func mustBroadcast(t tx, id string) *Broadcast {
 	b, ok := get[Broadcast](t, kBroadcasts, id)
 	if !ok {
-		notFound("broadcast " + id)
+		api.NotFound("broadcast", id)
 	}
 	return b
 }
 
-func allBroadcasts(t tx) []*Broadcast { return all[Broadcast](t, kBroadcasts, query{}) }
+func allBroadcasts(t tx) []*Broadcast { return all[Broadcast](t, kBroadcasts, docstore.Query{}) }
 
 func putBroadcast(t tx, b *Broadcast) {
 	b.Channels, b.Content = nonNil(b.Channels), nonNil(b.Content)
 	if b.Variables == nil {
 		b.Variables = map[string]string{}
 	}
-	t.put(kBroadcasts, b.ID, b)
+	t.Put(kBroadcasts, b.ID, b)
 }
 
 func recipientsOf(t tx, broadcastID string) []*Recipient {
-	out := all[Recipient](t, kRecipients, query{where: map[string]string{"broadcast_id": broadcastID}})
+	out := all[Recipient](t, kRecipients, docstore.Query{Where: map[string]string{"broadcast_id": broadcastID}})
 	slices.Reverse(out)
 	return out
 }
 
-func allReplies(t tx) []*Reply { return all[Reply](t, kReplies, query{}) }
+func allReplies(t tx) []*Reply { return all[Reply](t, kReplies, docstore.Query{}) }
 
 // Outputs
 

@@ -11,6 +11,9 @@ import (
 	"strings"
 	"time"
 	_ "time/tzdata"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // A drill is an alarm marked as one. It goes through the same rules, rota, pages and acknowledgement as a real alarm
@@ -116,7 +119,7 @@ type DrillSchedule struct {
 
 func drillSchedule(t tx) DrillSchedule {
 	d := DrillSchedule{Source: "events", Severity: "critical", LimitMinutes: drillLimit, EveryWeeks: 4, Weekday: 2, Time: "10:00", Timezone: "UTC"}
-	t.get(kState, drillScheduleID, &d)
+	t.Get(kState, drillScheduleID, &d)
 	return d
 }
 
@@ -145,7 +148,7 @@ func (d *DrillSchedule) following(now time.Time) time.Time {
 
 func drills(t tx) []Alarm {
 	var list []Alarm
-	t.list(kAlarms, map[string]string{"drill": "1"}, &list)
+	t.List(kAlarms, docstore.Query{Where: map[string]string{"drill": "1"}}, &list)
 	return list
 }
 
@@ -165,10 +168,10 @@ func drillBlocked(t tx) string {
 }
 
 func (s *Service) startDrill(t tx, source, severity string, limit float64, by, owner string, now time.Time) *Alarm {
-	id := newID("al")
+	id := api.NewID("al")
 	d := &Drill{StartedBy: by, Owner: owner, LimitMinutes: limit, Deadline: now.Add(time.Duration(limit * float64(time.Minute))), Result: drillRunning}
 	var st SourceStatus
-	if t.get(kState, "source."+source, &st) {
+	if t.Get(kState, "source."+source, &st) {
 		d.SourceHeard, d.SourceError = st.LastOK, st.LastErr
 	}
 	starter := by
@@ -182,11 +185,11 @@ func (s *Service) startDrill(t tx, source, severity string, limit float64, by, o
 	a.log(Entry{At: now, Kind: "raised", By: by, Severity: severity, Note: a.Detail})
 	route(t, a, now)
 	var r Rule
-	if t.get(kRules, a.RuleID, &r) {
+	if t.Get(kRules, a.RuleID, &r) {
 		d.RuleName = r.DisplayName
 	}
 	s.settleDrill(t, a, now)
-	t.put(kAlarms, a.ID, a)
+	t.Put(kAlarms, a.ID, a)
 	s.trimDrills(t)
 	return a
 }
@@ -198,7 +201,7 @@ func (s *Service) trimDrills(t tx) {
 			old = append(old, a.ID)
 		}
 	}
-	t.del(kAlarms, old...)
+	t.Del(kAlarms, old...)
 }
 
 // settleDrill ends a running drill once its outcome is known. The caller stores the alarm.
@@ -208,7 +211,7 @@ func (s *Service) settleDrill(t tx, a *Alarm, now time.Time) {
 		return
 	}
 	var tm Team
-	hasTeam := a.TeamID != "" && t.get(kTeams, a.TeamID, &tm)
+	hasTeam := a.TeamID != "" && t.Get(kTeams, a.TeamID, &tm)
 	pending, reached, someone := false, false, false
 	for _, st := range a.Steps {
 		pending = pending || st.Status == "sending"
@@ -265,7 +268,7 @@ func (s *Service) endDrill(t tx, a *Alarm, result, failedAt string, now time.Tim
 		if strings.Contains(d.Owner, "@") {
 			m := Message{ID: "m-" + strings.ReplaceAll(a.ID, "al-", "drill-"), Owner: d.Owner, Type: "error", Title: "Alarm drill failed: " + what,
 				Detail: detail, App: "alarms", Href: "/alarms/drills", At: now}
-			t.put(kMessages, m.ID, &m)
+			t.Put(kMessages, m.ID, &m)
 		}
 	}
 }
@@ -286,17 +289,17 @@ func (s *Service) runDrills(ctx context.Context) error {
 				a := s.startDrill(t, d.Source, d.Severity, d.LimitMinutes, "schedule", d.UpdatedBy, now)
 				slog.Info("alarms: scheduled drill started", "alarm", a.ID)
 				d.NextAt = ptr(d.following(now))
-				t.put(kState, drillScheduleID, &d)
+				t.Put(kState, drillScheduleID, &d)
 			case now.Sub(*d.NextAt) > drillWait:
 				slog.Warn("alarms: scheduled drill left out", "due", d.NextAt, "why", blocked)
 				d.SkippedAt, d.NextAt = d.NextAt, ptr(d.following(now))
-				t.put(kState, drillScheduleID, &d)
+				t.Put(kState, drillScheduleID, &d)
 			}
 		}
 		for _, a := range drills(t) {
 			if a.Drill.Result == drillRunning {
 				s.settleDrill(t, &a, now)
-				t.put(kAlarms, a.ID, &a)
+				t.Put(kAlarms, a.ID, &a)
 			}
 			if now.Sub(a.RaisedAt) > drillReceiptFor+time.Duration(a.Drill.LimitMinutes)*time.Minute {
 				continue
@@ -324,9 +327,9 @@ func (s *Service) runDrills(ctx context.Context) error {
 		}
 		err = s.Store.Write(ctx, func(t tx) error {
 			var a Alarm
-			if t.get(kAlarms, q.alarm, &a) && q.level < len(a.Steps) {
+			if t.Get(kAlarms, q.alarm, &a) && q.level < len(a.Steps) {
 				a.Steps[q.level].Receipt = &got
-				t.put(kAlarms, a.ID, &a)
+				t.Put(kAlarms, a.ID, &a)
 			}
 			return nil
 		})
@@ -459,71 +462,71 @@ func (s *Service) drillRoutes(mux *http.ServeMux) {
 			Blocked  string        `json:"blocked"`
 		}{Drills: []drillOut{}}
 		c.read(func(t tx) {
-			v := newViews(t, c.now)
+			v := newViews(t, c.Now)
 			for _, a := range drills(t) {
 				out.Drills = append(out.Drills, drillView(v, &a))
 			}
 			out.Schedule, out.Blocked = drillSchedule(t), drillBlocked(t)
 		})
-		c.reply(200, out)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "POST /v1/drills", pDrills, func(c *call) {
-		b := c.body(false)
+		b := c.Object(false)
 		source, severity, limit := drillInput(b)
 		var out drillOut
 		c.write(func(t tx) {
 			if why := drillBlocked(t); why != "" {
-				conflict("%s", why)
+				api.Conflict("%s", why)
 			}
-			out = drillView(newViews(t, c.now), s.startDrill(t, source, severity, limit, c.actor, c.actor, c.now))
+			out = drillView(newViews(t, c.Now), s.startDrill(t, source, severity, limit, c.Actor, c.Actor, c.Now))
 		})
-		c.audit("drill started", out.Name, "source", source, "severity", severity)
-		c.reply(201, out)
+		c.Audit("drill started", out.Name, "source", source, "severity", severity)
+		c.Reply(201, out)
 	})
 	s.handle(mux, "POST /v1/drills/{id}/stop", pDrills, func(c *call) {
 		var out drillOut
 		c.write(func(t tx) {
-			a := getAlarm(t, c.path("id"))
+			a := getAlarm(t, c.Path("id"))
 			if a.Drill == nil {
-				notFound("drill", a.ID)
+				api.NotFound("drill", a.ID)
 			}
 			if a.Drill.Result != drillRunning {
-				conflict("the drill has already ended")
+				api.Conflict("the drill has already ended")
 			}
-			s.endDrill(t, &a, drillStopped, "", c.now)
-			t.put(kAlarms, a.ID, &a)
-			out = drillView(newViews(t, c.now), &a)
+			s.endDrill(t, &a, drillStopped, "", c.Now)
+			t.Put(kAlarms, a.ID, &a)
+			out = drillView(newViews(t, c.Now), &a)
 		})
-		c.audit("drill stopped", out.Name)
-		c.reply(200, out)
+		c.Audit("drill stopped", out.Name)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "PUT /v1/drills/schedule", pDrills, func(c *call) {
-		b := c.body(false)
-		d := DrillSchedule{Enabled: b.boolean("enabled", true), UpdatedAt: &c.now, UpdatedBy: c.actor}
+		b := c.Object(false)
+		d := DrillSchedule{Enabled: b.Bool("enabled", true), UpdatedAt: &c.Now, UpdatedBy: c.Actor}
 		d.Source, d.Severity, d.LimitMinutes = drillInput(b)
-		d.EveryWeeks, d.Weekday = int(*b.number("every_weeks", 1, 13, true)), int(*b.number("weekday", 0, 6, true))
-		d.Time, d.Timezone = *b.text("time", 5, true), *b.text("timezone", 64, true)
+		d.EveryWeeks, d.Weekday = int(*b.Number("every_weeks", 1, 13, true)), int(*b.Number("weekday", 0, 6, true))
+		d.Time, d.Timezone = *b.Text("time", 5, true), *b.Text("timezone", 64, true)
 		if _, err := time.Parse("15:04", d.Time); err != nil || len(d.Time) != 5 {
-			bad("time must be HH:MM")
+			api.Bad("time must be HH:MM")
 		}
 		if _, err := time.LoadLocation(d.Timezone); err != nil || d.Timezone == "Local" {
-			bad("timezone must be an IANA name, such as Asia/Jakarta")
+			api.Bad("timezone must be an IANA name, such as Asia/Jakarta")
 		}
 		if d.Enabled {
-			d.NextAt = ptr(d.first(c.now))
+			d.NextAt = ptr(d.first(c.Now))
 		}
 		c.write(func(t tx) {
 			d.SkippedAt = drillSchedule(t).SkippedAt
-			t.put(kState, drillScheduleID, &d)
+			t.Put(kState, drillScheduleID, &d)
 		})
-		c.audit("drill schedule updated", platformName, "enabled", d.Enabled)
-		c.reply(200, d)
+		c.Audit("drill schedule updated", api.Platform, "enabled", d.Enabled)
+		c.Reply(200, d)
 	})
 }
 
-func drillInput(b obj) (source, severity string, limit float64) {
-	source, severity, limit = *b.oneOf("source", drillSources, true), *b.oneOf("severity", severities, true), drillLimit
-	if v := b.number("limit_minutes", 1, 240, false); v != nil {
+func drillInput(b api.Object) (source, severity string, limit float64) {
+	source, severity, limit = *b.OneOf("source", drillSources, true), *b.OneOf("severity", severities, true), drillLimit
+	if v := b.Number("limit_minutes", 1, 240, false); v != nil {
 		limit = *v
 	}
 	return source, severity, limit

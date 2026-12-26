@@ -8,6 +8,9 @@ import (
 	"net/http"
 	"slices"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 func volcanoesOf(t tx) []string {
@@ -34,7 +37,7 @@ func conditions(t tx, volcano string, now time.Time) []Alarm {
 	}
 
 	var scans []Scan
-	t.list(kScans, eq("volcano_id", volcano).between(now.Add(-time.Duration(th.FluxWindowH)*time.Hour), now.Add(time.Minute)), &scans)
+	t.List(kScans, docstore.Match("volcano_id", volcano).Between(now.Add(-time.Duration(th.FluxWindowH)*time.Hour), now.Add(time.Minute)), &scans)
 	var flux []float64
 	for _, s := range scans {
 		if usable(s.Quality) {
@@ -54,7 +57,7 @@ func conditions(t tx, volcano string, now time.Time) []Alarm {
 
 	split := now.Add(-time.Duration(th.RatioWindowH) * time.Hour)
 	var rs []Reading
-	t.list(kReadings, eq("volcano_id", volcano).between(split.Add(-time.Duration(th.BaselineDays)*24*time.Hour), now.Add(time.Minute)), &rs)
+	t.List(kReadings, docstore.Match("volcano_id", volcano).Between(split.Add(-time.Duration(th.BaselineDays)*24*time.Hour), now.Add(time.Minute)), &rs)
 	ratio := func(kind, label string, get func(Reading) *float64, jump float64, warn *float64) {
 		var recent, base []float64
 		for _, r := range rs {
@@ -94,7 +97,7 @@ func conditions(t tx, volcano string, now time.Time) []Alarm {
 
 func activeRecords(t tx, volcano string) map[string]AlarmRecord {
 	var list []AlarmRecord
-	t.list(kAlarms, eq("volcano_id", volcano).top(200), &list)
+	t.List(kAlarms, docstore.Match("volcano_id", volcano).Top(200), &list)
 	out := map[string]AlarmRecord{}
 	for _, r := range list {
 		if r.EndedAt == nil {
@@ -135,19 +138,19 @@ func (s *Service) Evaluate(ctx context.Context) error {
 				seen[a.ID] = true
 				r, ok := recs[a.ID]
 				if !ok {
-					r = AlarmRecord{ID: newID("ga"), Key: a.ID, VolcanoID: v, Kind: a.Kind, Since: now}
+					r = AlarmRecord{ID: api.NewID("ga"), Key: a.ID, VolcanoID: v, Kind: a.Kind, Since: now}
 					slog.Info("gas: condition began", "volcano", v, "kind", a.Kind, "level", a.Level, "value", a.Value)
 				}
 				if r.Level != "warning" {
 					r.Level = a.Level
 				}
 				r.Peak = max(r.Peak, a.Value)
-				t.put(kAlarms, r.ID, &r)
+				t.Put(kAlarms, r.ID, &r)
 			}
 			for key, r := range recs {
 				if !seen[key] {
 					r.EndedAt = ptr(now)
-					t.put(kAlarms, r.ID, &r)
+					t.Put(kAlarms, r.ID, &r)
 					slog.Info("gas: condition ended", "volcano", v, "kind", r.Kind)
 				}
 			}
@@ -230,13 +233,13 @@ func overview(t tx, volcano string, now time.Time) Overview {
 		switch in.Kind {
 		case "scanning_doas":
 			var list []Scan
-			t.list(kScans, eq("instrument_id", in.ID).between(now.Add(-7*24*time.Hour), now.Add(time.Minute)).top(1), &list)
+			t.List(kScans, docstore.Match("instrument_id", in.ID).Between(now.Add(-7*24*time.Hour), now.Add(time.Minute)).Top(1), &list)
 			if len(list) > 0 {
 				st.Scan, st.LastAt = &list[0], &list[0].StartedAt
 			}
 		case "multigas":
 			var list []Reading
-			t.list(kReadings, eq("instrument_id", in.ID).between(now.Add(-7*24*time.Hour), now.Add(time.Minute)).top(1), &list)
+			t.List(kReadings, docstore.Match("instrument_id", in.ID).Between(now.Add(-7*24*time.Hour), now.Add(time.Minute)).Top(1), &list)
 			if len(list) > 0 {
 				st.Reading, st.LastAt = &list[0], &list[0].At
 			}
@@ -254,7 +257,7 @@ func overview(t tx, volcano string, now time.Time) Overview {
 		o.Instruments = append(o.Instruments, st)
 	}
 	var scans []Scan
-	t.list(kScans, eq("volcano_id", volcano).between(now.Add(-18*time.Hour), now.Add(time.Minute)).top(50), &scans)
+	t.List(kScans, docstore.Match("volcano_id", volcano).Between(now.Add(-18*time.Hour), now.Add(time.Minute)).Top(50), &scans)
 	for _, s := range scans {
 		if s.Quality == "good" {
 			o.Plume = &Plume{At: s.StartedAt, DirectionDeg: s.PlumeDirectionDeg, SpeedMS: s.PlumeSpeedMS, HeightM: s.PlumeHeightM, FluxTD: s.FluxTD, FluxErrTD: s.FluxErrTD, ScanID: s.ID}
@@ -262,7 +265,7 @@ func overview(t tx, volcano string, now time.Time) Overview {
 		}
 	}
 	var camps []Campaign
-	t.list(kCampaigns, eq("volcano_id", volcano), &camps)
+	t.List(kCampaigns, docstore.Match("volcano_id", volcano), &camps)
 	for _, cp := range camps {
 		o.Pending += statsOf(samplesOf(t, cp.ID, "")).Pending
 	}
@@ -274,19 +277,19 @@ func (s *Service) alarmRoutes(mux *http.ServeMux) {
 		var out []Alarm
 		var history []AlarmRecord
 		c.read(func(t tx) {
-			out = currentAlarms(t, c.query("volcano"), c.now)
+			out = currentAlarms(t, c.Query("volcano"), c.Now)
 			history = []AlarmRecord{}
-			t.list(kAlarms, eq("volcano_id", c.query("volcano")).top(100), &history)
+			t.List(kAlarms, docstore.Match("volcano_id", c.Query("volcano")).Top(100), &history)
 		})
-		c.reply(200, map[string]any{"alarms": out, "history": history})
+		c.Reply(200, map[string]any{"alarms": out, "history": history})
 	})
 	s.handle(mux, "GET /v1/overview", pRead, func(c *call) {
-		v := c.query("volcano")
+		v := c.Query("volcano")
 		if v == "" {
-			bad("volcano is required")
+			api.Bad("volcano is required")
 		}
 		var o Overview
-		c.read(func(t tx) { o = overview(t, v, c.now) })
-		c.reply(200, o)
+		c.read(func(t tx) { o = overview(t, v, c.Now) })
+		c.Reply(200, o)
 	})
 }

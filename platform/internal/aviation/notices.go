@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 var noticeStatuses = []string{"draft", "pending_approval", "sent"}
@@ -21,26 +23,26 @@ func (s *Service) noticeRoutes(mux *http.ServeMux) {
 	)
 	s.handle(mux, "GET /v1/volcanoes", list, func(c *call) {
 		c.read(func(t tx) {
-			c.reply(200, map[string]any{"volcanoes": volcanoStates(t, c.now)})
+			c.Reply(200, map[string]any{"volcanoes": volcanoStates(t, c.Now)})
 		})
 	})
 	s.handle(mux, "GET /v1/notices", list, listNotices)
 	s.handle(mux, "POST /v1/notices", create, createNotice)
 	s.handle(mux, "GET /v1/notices/{id}", list, func(c *call) {
-		c.read(func(t tx) { c.reply(200, c.out(t, mustNotice(t, c.path("id")))) })
+		c.read(func(t tx) { c.Reply(200, c.out(t, mustNotice(t, c.Path("id")))) })
 	})
 	s.handle(mux, "PUT /v1/notices/{id}", create, updateNotice)
 	s.handle(mux, "DELETE /v1/notices/{id}", create, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			if mustNotice(t, id).Status != "draft" {
-				conflict("only a draft can be deleted: submitted and sent notices are kept")
+				api.Conflict("only a draft can be deleted: submitted and sent notices are kept")
 			}
-			t.del(kNotices, id)
+			t.Del(kNotices, id)
 			c.history(t, id, "deleted", "")
 		})
-		c.audit("delete notice", nameOf("vona", id))
-		c.reply(204, nil)
+		c.Audit("delete notice", nameOf("vona", id))
+		c.Reply(204, nil)
 	})
 	s.handle(mux, "POST /v1/notices/{id}/submit", create, submitNotice)
 	s.handle(mux, "POST /v1/notices/{id}/return", approve, returnNotice)
@@ -54,7 +56,7 @@ func (s *Service) noticeRoutes(mux *http.ServeMux) {
 func mustNotice(t tx, id string) *Notice {
 	n, ok := getNotice(t, id)
 	if !ok {
-		notFound("notice %s", id)
+		api.NotFound("notice", id)
 	}
 	return n
 }
@@ -171,11 +173,11 @@ func volcanoStates(t tx, now time.Time) []VolcanoState {
 }
 
 func listNotices(c *call) {
-	q := c.r.URL.Query()
+	q := c.R.URL.Query()
 	volcano, status, code := q.Get("volcano"), q.Get("status"), q.Get("code")
 	text := strings.ToLower(strings.TrimSpace(q.Get("q")))
 	if status != "" && !slices.Contains(noticeStatuses, status) {
-		invalid("status is not valid")
+		api.Invalid("status is not valid")
 	}
 	from, to := queryTime(q.Get("from"), "from"), queryTime(q.Get("to"), "to")
 	c.read(func(t tx) {
@@ -201,7 +203,7 @@ func listNotices(c *call) {
 			}
 			out = append(out, c.out(t, n))
 		}
-		c.reply(200, map[string]any{"notices": out})
+		c.Reply(200, map[string]any{"notices": out})
 	})
 }
 
@@ -211,7 +213,7 @@ func queryTime(v, key string) *time.Time {
 	}
 	t, err := time.Parse(time.RFC3339, v)
 	if err != nil {
-		invalid("%s must be a date-time", key)
+		api.Invalid("%s must be a date-time", key)
 	}
 	return &t
 }
@@ -229,7 +231,7 @@ func optNumber(b map[string]any, key string, dst **float64) {
 	}
 	f, isNum := v.(float64)
 	if !isNum || math.IsNaN(f) || math.IsInf(f, 0) {
-		invalid("%s must be a number or null", key)
+		api.Invalid("%s must be a number or null", key)
 	}
 	*dst = &f
 }
@@ -246,7 +248,7 @@ func optTime(b map[string]any, key string, dst **time.Time) {
 	s, isStr := v.(string)
 	t, err := time.Parse(time.RFC3339, s)
 	if !isStr || err != nil {
-		invalid("%s must be a date-time or null", key)
+		api.Invalid("%s must be a date-time or null", key)
 	}
 	t = t.UTC()
 	*dst = &t
@@ -259,17 +261,17 @@ func optString(b map[string]any, key string, dst *string, values []string) {
 	}
 	s, isStr := v.(string)
 	if !isStr {
-		invalid("%s must be a string", key)
+		api.Invalid("%s must be a string", key)
 	}
 	if values != nil && !slices.Contains(values, s) {
 		shown := strings.Join(values, ", ")
 		if values[0] == "" {
 			shown = `"", ` + strings.Join(values[1:], ", ")
 		}
-		invalid("%s must be one of %s", key, shown)
+		api.Invalid("%s must be one of %s", key, shown)
 	}
 	if utf8Len(s) > 2000 {
-		invalid("%s is too long", key)
+		api.Invalid("%s is too long", key)
 	}
 	*dst = s
 }
@@ -283,7 +285,7 @@ func optBool(b map[string]any, key string, dst *bool) {
 	}
 	x, isBool := v.(bool)
 	if !isBool {
-		invalid("%s must be a boolean", key)
+		api.Invalid("%s must be a boolean", key)
 	}
 	*dst = x
 }
@@ -320,7 +322,7 @@ func parseFields(b map[string]any, base Fields) Fields {
 	optString(b, "next_kind", &f.NextKind, nextKinds)
 	optTime(b, "next_at", &f.NextAt)
 	if f.Volcano == "" {
-		invalid("volcano is required")
+		api.Invalid("volcano is required")
 	}
 	return f
 }
@@ -332,16 +334,16 @@ func observationIDs(t tx, b map[string]any, fallback []string) []string {
 	}
 	arr, isArr := v.([]any)
 	if !isArr {
-		invalid("observation_ids must be a list of ids")
+		api.Invalid("observation_ids must be a list of ids")
 	}
 	out := []string{}
 	for _, x := range arr {
 		id, isStr := x.(string)
 		if !isStr {
-			invalid("observation_ids must be a list of ids")
+			api.Invalid("observation_ids must be a list of ids")
 		}
 		if _, ok := getObservation(t, id); !ok {
-			invalid("observation %s does not exist", id)
+			api.Invalid("observation %s does not exist", id)
 		}
 		if !slices.Contains(out, id) {
 			out = append(out, id)
@@ -351,41 +353,41 @@ func observationIDs(t tx, b map[string]any, fallback []string) []string {
 }
 
 func createNotice(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	var n *Notice
 	c.write(func(t tx) {
 		s := getSettings(t)
 		base := emptyFields()
 		base.Contacts, base.SVO, base.CloudUnit, base.SourceElevUnit = s.Contacts, s.SVO, s.CloudUnit, s.ElevUnit
-		n = &Notice{ID: newID("vona"), Status: "draft", Fields: parseFields(b, base), ObservationIDs: observationIDs(t, b, []string{}),
-			CreatedAt: c.now, CreatedBy: c.actor, UpdatedAt: c.now}
+		n = &Notice{ID: api.NewID("vona"), Status: "draft", Fields: parseFields(b, base), ObservationIDs: observationIDs(t, b, []string{}),
+			CreatedAt: c.Now, CreatedBy: c.Actor, UpdatedAt: c.Now}
 		putNotice(t, n)
 		c.history(t, n.ID, "created", "")
 	})
-	c.audit("create notice", nameOf("vona", n.ID), "volcano", n.Volcano)
-	c.read(func(t tx) { c.reply(201, c.out(t, n)) })
+	c.Audit("create notice", nameOf("vona", n.ID), "volcano", n.Volcano)
+	c.read(func(t tx) { c.Reply(201, c.out(t, n)) })
 }
 
 func updateNotice(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	var n *Notice
 	c.write(func(t tx) {
-		n = mustNotice(t, c.path("id"))
+		n = mustNotice(t, c.Path("id"))
 		if n.Status != "draft" {
-			conflict("only a draft can be changed: a notice is fixed once submitted or sent")
+			api.Conflict("only a draft can be changed: a notice is fixed once submitted or sent")
 		}
 		volcano := n.Volcano
 		n.Fields = parseFields(b, n.Fields)
 		n.Volcano = volcano
 		n.ObservationIDs = observationIDs(t, b, n.ObservationIDs)
-		n.UpdatedAt = c.now
+		n.UpdatedAt = c.Now
 		putNotice(t, n)
 		if h := historyOf(t, n.ID); len(h) == 0 || h[len(h)-1].Action != "edited" {
 			c.history(t, n.ID, "edited", "")
 		}
 	})
-	c.audit("update notice", nameOf("vona", n.ID))
-	c.read(func(t tx) { c.reply(200, c.out(t, n)) })
+	c.Audit("update notice", nameOf("vona", n.ID))
+	c.read(func(t tx) { c.Reply(200, c.out(t, n)) })
 }
 
 func checkIssuable(t tx, n *Notice, now time.Time) {
@@ -394,10 +396,10 @@ func checkIssuable(t tx, n *Notice, now time.Time) {
 		for i, p := range errs {
 			parts[i] = fmt.Sprintf("%s (%s)", p.Field, p.Code)
 		}
-		invalid("the notice breaks a rule: %s", strings.Join(parts, ", "))
+		api.Invalid("the notice breaks a rule: %s", strings.Join(parts, ", "))
 	}
 	if !slices.ContainsFunc(allRecipients(t), func(r *Recipient) bool { return r.Active }) {
-		invalid("no active recipients: add one in the settings")
+		api.Invalid("no active recipients: add one in the settings")
 	}
 }
 
@@ -430,57 +432,57 @@ func submitNotice(c *call) {
 	var n *Notice
 	c.write(func(t tx) {
 		if !getSettings(t).TwoPersonRule {
-			conflict("the two-person rule is off: send the notice directly")
+			api.Conflict("the two-person rule is off: send the notice directly")
 		}
-		n = mustNotice(t, c.path("id"))
+		n = mustNotice(t, c.Path("id"))
 		if n.Status != "draft" {
-			conflict("only a draft can be submitted")
+			api.Conflict("only a draft can be submitted")
 		}
 		if len(allNotices(t, map[string]string{"volcano": n.Volcano, "status": "pending_approval"})) > 0 {
-			conflict("another notice for this volcano is awaiting approval")
+			api.Conflict("another notice for this volcano is awaiting approval")
 		}
-		checkIssuable(t, n, c.now)
-		assignIssue(t, n, c.now)
-		n.Status, n.SubmittedBy, n.ReturnComment, n.UpdatedAt = "pending_approval", c.actor, "", c.now
+		checkIssuable(t, n, c.Now)
+		assignIssue(t, n, c.Now)
+		n.Status, n.SubmittedBy, n.ReturnComment, n.UpdatedAt = "pending_approval", c.Actor, "", c.Now
 		putNotice(t, n)
 		c.history(t, n.ID, "submitted", "")
 	})
-	c.audit("submit notice", nameOf("vona", n.ID), "number", str(n.Number))
-	c.read(func(t tx) { c.reply(200, c.out(t, n)) })
+	c.Audit("submit notice", nameOf("vona", n.ID), "number", str(n.Number))
+	c.read(func(t tx) { c.Reply(200, c.out(t, n)) })
 }
 
 func returnNotice(c *call) {
-	b := c.decode(true)
+	b := c.Object(true)
 	comment, _ := b["comment"].(string)
 	comment = strings.TrimSpace(comment)
 	var n *Notice
 	c.write(func(t tx) {
-		n = mustNotice(t, c.path("id"))
+		n = mustNotice(t, c.Path("id"))
 		if n.Status != "pending_approval" {
-			conflict("only a notice awaiting approval can be returned")
+			api.Conflict("only a notice awaiting approval can be returned")
 		}
-		if n.SubmittedBy == c.actor {
-			forbidden("the person who submitted a notice cannot review it")
+		if n.SubmittedBy == c.Actor {
+			api.Forbidden("the person who submitted a notice cannot review it")
 		}
 		if comment == "" {
-			invalid("say what to change")
+			api.Invalid("say what to change")
 		}
 		if utf8Len(comment) > 1000 {
-			invalid("the comment is limited to 1000 characters")
+			api.Invalid("the comment is limited to 1000 characters")
 		}
 		clearIssue(n)
-		n.Status, n.ReturnComment, n.UpdatedAt = "draft", comment, c.now
+		n.Status, n.ReturnComment, n.UpdatedAt = "draft", comment, c.Now
 		putNotice(t, n)
 		c.history(t, n.ID, "returned", comment)
 	})
-	c.audit("return notice", nameOf("vona", n.ID))
-	c.read(func(t tx) { c.reply(200, c.out(t, n)) })
+	c.Audit("return notice", nameOf("vona", n.ID))
+	c.read(func(t tx) { c.Reply(200, c.out(t, n)) })
 }
 
 // issueNotice marks the notice sent, which freezes it, and records a delivery per active recipient; then it hands
 // the notice to each channel and records what each did.
 func (c *call) issueNotice(t tx, n *Notice) {
-	n.Status, n.SentAt, n.SentBy, n.UpdatedAt = "sent", &c.now, c.actor, c.now
+	n.Status, n.SentAt, n.SentBy, n.UpdatedAt = "sent", &c.Now, c.Actor, c.Now
 	putNotice(t, n)
 	c.history(t, n.ID, "sent", "")
 	s := getSettings(t)
@@ -489,7 +491,7 @@ func (c *call) issueNotice(t tx, n *Notice) {
 			continue
 		}
 		d := &Delivery{NoticeID: n.ID, RecipientID: r.ID, RecipientName: r.DisplayName, Kind: r.Kind, Channel: r.Channel, Address: r.Address, Events: []DeliveryEvent{}}
-		d.set("pending", "", false, c.now)
+		d.set("pending", "", false, c.Now)
 		if r.Channel == "aftn" {
 			c.aftn(d, s)
 		}
@@ -500,10 +502,10 @@ func (c *call) issueNotice(t tx, n *Notice) {
 // aftn hands the notice to the AFTN gateway. The gateway is a stub: the delivery is recorded as sent.
 func (c *call) aftn(d *Delivery, s *Settings) {
 	if s.AFTN.Enabled {
-		d.set("queued", "", false, c.now)
-		d.set("sent", "gateway_stub", false, c.now)
+		d.set("queued", "", false, c.Now)
+		d.set("sent", "gateway_stub", false, c.Now)
 	} else {
-		d.set("failed", "aftn_disabled", true, c.now)
+		d.set("failed", "aftn_disabled", true, c.Now)
 	}
 }
 
@@ -547,53 +549,53 @@ func (c *call) deliverEmail(id string) {
 func approveNotice(c *call) {
 	var n *Notice
 	c.write(func(t tx) {
-		n = mustNotice(t, c.path("id"))
+		n = mustNotice(t, c.Path("id"))
 		if n.Status != "pending_approval" {
-			conflict("only a notice awaiting approval can be approved")
+			api.Conflict("only a notice awaiting approval can be approved")
 		}
-		if n.SubmittedBy == c.actor {
-			forbidden("the person who submitted a notice cannot approve it")
+		if n.SubmittedBy == c.Actor {
+			api.Forbidden("the person who submitted a notice cannot approve it")
 		}
-		n.ApprovedBy = c.actor
+		n.ApprovedBy = c.Actor
 		c.history(t, n.ID, "approved", "")
 		c.issueNotice(t, n)
 	})
-	c.audit("approve and send notice", nameOf("vona", n.ID), "number", str(n.Number))
+	c.Audit("approve and send notice", nameOf("vona", n.ID), "number", str(n.Number))
 	c.deliverEmail(n.ID)
-	c.read(func(t tx) { c.reply(200, c.out(t, mustNotice(t, n.ID))) })
+	c.read(func(t tx) { c.Reply(200, c.out(t, mustNotice(t, n.ID))) })
 }
 
 func sendNotice(c *call) {
 	var n *Notice
 	c.write(func(t tx) {
 		if getSettings(t).TwoPersonRule {
-			conflict("the two-person rule is on: submit the notice for approval")
+			api.Conflict("the two-person rule is on: submit the notice for approval")
 		}
-		n = mustNotice(t, c.path("id"))
+		n = mustNotice(t, c.Path("id"))
 		if n.Status != "draft" {
-			conflict("only a draft can be sent")
+			api.Conflict("only a draft can be sent")
 		}
-		checkIssuable(t, n, c.now)
-		assignIssue(t, n, c.now)
-		n.SubmittedBy = c.actor
+		checkIssuable(t, n, c.Now)
+		assignIssue(t, n, c.Now)
+		n.SubmittedBy = c.Actor
 		c.issueNotice(t, n)
 	})
-	c.audit("send notice", nameOf("vona", n.ID), "number", str(n.Number))
+	c.Audit("send notice", nameOf("vona", n.ID), "number", str(n.Number))
 	c.deliverEmail(n.ID)
-	c.read(func(t tx) { c.reply(200, c.out(t, mustNotice(t, n.ID))) })
+	c.read(func(t tx) { c.Reply(200, c.out(t, mustNotice(t, n.ID))) })
 }
 
 func correctNotice(c *call) {
 	var n *Notice
 	created := false
 	c.write(func(t tx) {
-		old := mustNotice(t, c.path("id"))
+		old := mustNotice(t, c.Path("id"))
 		if old.Status != "sent" {
-			conflict("only a sent notice can be corrected")
+			api.Conflict("only a sent notice can be corrected")
 		}
 		for _, x := range allNotices(t, map[string]string{"corrects": old.ID}) {
 			if x.Status == "sent" {
-				conflict("already corrected by %s", str(x.Number))
+				api.Conflict("already corrected by %s", str(x.Number))
 			}
 			n = x
 		}
@@ -602,12 +604,12 @@ func correctNotice(c *call) {
 		}
 		f := old.Fields
 		f.Remarks = truncate("CORRECTS VONA "+str(old.Number)+". "+old.Remarks, maxRemarks)
-		if f.NextAt == nil || !f.NextAt.After(c.now) {
+		if f.NextAt == nil || !f.NextAt.After(c.Now) {
 			f.NextAt, f.NextKind = nil, "conditional"
 		}
 		corrects := old.ID
-		n = &Notice{ID: newID("vona"), Status: "draft", Fields: f, Corrects: &corrects, ObservationIDs: slices.Clone(old.ObservationIDs),
-			CreatedAt: c.now, CreatedBy: c.actor, UpdatedAt: c.now}
+		n = &Notice{ID: api.NewID("vona"), Status: "draft", Fields: f, Corrects: &corrects, ObservationIDs: slices.Clone(old.ObservationIDs),
+			CreatedAt: c.Now, CreatedBy: c.Actor, UpdatedAt: c.Now}
 		if n.ObservationIDs == nil {
 			n.ObservationIDs = []string{}
 		}
@@ -618,9 +620,9 @@ func correctNotice(c *call) {
 	status := 200
 	if created {
 		status = 201
-		c.audit("correct notice", nameOf("vona", n.ID), "corrects", str(n.Corrects))
+		c.Audit("correct notice", nameOf("vona", n.ID), "corrects", str(n.Corrects))
 	}
-	c.read(func(t tx) { c.reply(status, c.out(t, n)) })
+	c.read(func(t tx) { c.Reply(status, c.out(t, n)) })
 }
 
 func truncate(s string, n int) string {
@@ -632,13 +634,13 @@ func truncate(s string, n int) string {
 }
 
 func listDeliveries(c *call) {
-	id := c.path("id")
+	id := c.Path("id")
 	var rows []*Delivery
 	c.read(func(t tx) {
 		mustNotice(t, id)
 		rows = deliveriesOf(t, id)
 	})
-	if c.s.syncEmail(c.ctx(), rows) {
+	if c.s.syncEmail(c.Ctx(), rows) {
 		c.write(func(t tx) {
 			for _, d := range rows {
 				putDelivery(t, d)
@@ -648,16 +650,16 @@ func listDeliveries(c *call) {
 	if rows == nil {
 		rows = []*Delivery{}
 	}
-	c.reply(200, map[string]any{"deliveries": rows})
+	c.Reply(200, map[string]any{"deliveries": rows})
 }
 
 func retryDeliveries(c *call) {
-	id := c.path("id")
+	id := c.Path("id")
 	failed := 0
 	c.write(func(t tx) {
 		n := mustNotice(t, id)
 		if n.Status != "sent" {
-			conflict("only a sent notice has deliveries to retry")
+			api.Conflict("only a sent notice has deliveries to retry")
 		}
 		s := getSettings(t)
 		for _, d := range deliveriesOf(t, id) {
@@ -671,13 +673,13 @@ func retryDeliveries(c *call) {
 			}
 		}
 		if failed == 0 {
-			conflict("nothing to retry")
+			api.Conflict("nothing to retry")
 		}
 		c.history(t, id, "retried", "")
 	})
-	c.audit("retry deliveries", nameOf("vona", id), "deliveries", failed)
+	c.Audit("retry deliveries", nameOf("vona", id), "deliveries", failed)
 	c.deliverEmail(id)
 	var rows []*Delivery
 	c.read(func(t tx) { rows = deliveriesOf(t, id) })
-	c.reply(200, map[string]any{"deliveries": rows, "retried": failed})
+	c.Reply(200, map[string]any{"deliveries": rows, "retried": failed})
 }

@@ -6,7 +6,6 @@ package twin
 
 import (
 	"context"
-	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,6 +17,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/api"
 	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
@@ -52,14 +52,9 @@ type Service struct {
 	volcanoes sourceCache
 }
 
-type Route struct{ Method, Path, Permission string }
+type Route = api.Route
 
-func (s *Service) now() time.Time {
-	if s.Now != nil {
-		return s.Now().UTC()
-	}
-	return time.Now().UTC()
-}
+func (s *Service) now() time.Time { return api.Clock(s.Now) }
 
 func (s *Service) retention() time.Duration {
 	if s.Retention > 0 {
@@ -119,35 +114,34 @@ func (c *call) ctx() context.Context { return c.r.Context() }
 // handle registers a route. A scoped route answers a caller without the permission on the platform with what they may
 // read per object (403 when that is nothing); any other route needs the permission on the platform.
 func (s *Service) handle(mux *http.ServeMux, pattern, permission string, scoped bool, fn func(c *call) (int, any, error)) {
-	method, path, _ := strings.Cut(pattern, " ")
-	s.routes = append(s.routes, Route{method, path, permission})
+	s.routes = append(s.routes, api.NewRoute(pattern, permission))
 	mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 		t, ok := s.Auth.Authenticate(r)
 		if !ok {
 			w.Header().Set("WWW-Authenticate", `Bearer realm="kaldera"`)
-			writeError(w, http.StatusUnauthorized, "unauthorized")
+			api.WriteError(w, http.StatusUnauthorized, "unauthorized")
 			return
 		}
 		c := &call{s: s, w: w, r: r, token: t}
 		if scoped {
 			v, err := s.viewFor(r.Context(), t, permission)
 			if err != nil {
-				writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
+				api.WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
 				return
 			}
 			if v.empty() {
-				writeError(w, http.StatusForbidden, "forbidden")
+				api.WriteError(w, http.StatusForbidden, "forbidden")
 				return
 			}
 			c.view = v
 		} else {
 			ok, err := s.Authz.CheckToken(r.Context(), t, permission, platformName)
 			if errors.Is(err, authz.ErrUnavailable) {
-				writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
+				api.WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
 				return
 			}
 			if !ok || err != nil {
-				writeError(w, http.StatusForbidden, "forbidden")
+				api.WriteError(w, http.StatusForbidden, "forbidden")
 				return
 			}
 			c.view = view{all: true}
@@ -156,12 +150,12 @@ func (s *Service) handle(mux *http.ServeMux, pattern, permission string, scoped 
 		var ae *apiError
 		switch {
 		case errors.As(err, &ae):
-			writeError(w, ae.code, ae.msg)
+			api.WriteError(w, ae.code, ae.msg)
 		case err != nil:
 			slog.Error("twin: storage", "err", err, "method", r.Method, "path", r.URL.Path)
-			writeError(w, http.StatusServiceUnavailable, "the twin's storage is unavailable")
+			api.WriteError(w, http.StatusServiceUnavailable, "the twin's storage is unavailable")
 		default:
-			writeJSON(w, status, body)
+			api.WriteJSON(w, status, body)
 		}
 	})
 }
@@ -173,22 +167,7 @@ func (c *call) audit(action, name string, attrs ...any) {
 
 // actor is how people appear in the twin: by email; other principals keep their kind.
 func (c *call) actor() string {
-	if e, ok := strings.CutPrefix(c.token.Principal, "user:"); ok {
-		return e
-	}
-	return c.token.Principal
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	if status != http.StatusNoContent && v != nil {
-		_ = json.NewEncoder(w).Encode(v)
-	}
-}
-
-func writeError(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]string{"error": msg})
+	return api.Person(c.token.Principal)
 }
 
 func (c *call) decode(out any) error {
@@ -203,16 +182,6 @@ func (c *call) decode(out any) error {
 		return fail(400, "the body must be a JSON object")
 	}
 	return nil
-}
-
-func newID(prefix string) string {
-	const alphabet = "abcdefghijkmnpqrstuvwxyz23456789"
-	b := make([]byte, 10)
-	_, _ = rand.Read(b)
-	for i := range b {
-		b[i] = alphabet[int(b[i])%len(alphabet)]
-	}
-	return prefix + "-" + string(b)
 }
 
 // Routes registers every operation of the contract.

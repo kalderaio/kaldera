@@ -178,7 +178,7 @@ func (s *Service) simulateOnce(ctx context.Context) error {
 	now := s.now()
 	return s.Store.Write(ctx, func(t tx) error {
 		var st Settings
-		t.get(kSettings, "settings", &st)
+		t.Get(kSettings, "settings", &st)
 		if st.SampleSeededAt == nil {
 			return nil
 		}
@@ -196,7 +196,7 @@ func (s *Service) simulateOnce(ctx context.Context) error {
 		}
 		next := until
 		st.SimulatedUntil = &next
-		t.put(kSettings, "settings", &st)
+		t.Put(kSettings, "settings", &st)
 		return nil
 	})
 }

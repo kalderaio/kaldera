@@ -13,6 +13,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 // Registry is what the planner needs from the registry: which stations, places, assets and instruments exist, and
@@ -181,9 +183,9 @@ func (c *call) index() *RegistryIndex {
 	if c.s.Registry == nil {
 		return nil
 	}
-	idx, err := c.s.Registry.Index(c.ctx())
+	idx, err := c.s.Registry.Index(c.Ctx())
 	if err != nil {
-		fail(http.StatusServiceUnavailable, "the registry cannot be reached to check stations, places and equipment")
+		api.Fail(http.StatusServiceUnavailable, "the registry cannot be reached to check stations, places and equipment")
 	}
 	return idx
 }
@@ -209,15 +211,15 @@ func (c *call) checkRefs(b map[string]any) {
 			switch key {
 			case "stations":
 				if _, ok := idx.Stations[id]; !ok {
-					bad("stations: %s is not a station in the registry", id)
+					api.Bad("stations: %s is not a station in the registry", id)
 				}
 			case "sites":
 				if _, ok := idx.Sites[id]; !ok {
-					bad("sites: %s is not a place in the registry", id)
+					api.Bad("sites: %s is not a place in the registry", id)
 				}
 			case "assets":
 				if _, ok := idx.Assets[id]; !ok {
-					bad("assets: %s is not an asset or instrument in the registry", id)
+					api.Bad("assets: %s is not an asset or instrument in the registry", id)
 				}
 			}
 		}

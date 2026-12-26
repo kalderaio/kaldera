@@ -13,6 +13,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 type PageRequest struct {
@@ -120,7 +122,7 @@ func (s *Service) Tick(ctx context.Context) error {
 	err := s.Store.Write(ctx, func(t tx) error {
 		teams := map[string]*Team{}
 		var open []Alarm
-		t.list(kAlarms, map[string]string{"open": "1"}, &open)
+		t.List(kAlarms, docstore.Query{Where: map[string]string{"open": "1"}}, &open)
 		for _, a := range open {
 			changed := false
 			if a.Shelf != nil && !a.Shelf.Until.After(now) {
@@ -135,7 +137,7 @@ func (s *Service) Tick(ctx context.Context) error {
 			}
 			if changed {
 				a.UpdatedAt = now
-				t.put(kAlarms, a.ID, &a)
+				t.Put(kAlarms, a.ID, &a)
 			}
 		}
 		return nil
@@ -156,7 +158,7 @@ func (s *Service) escalate(t tx, a *Alarm, now time.Time, teams map[string]*Team
 	tm, ok := teams[a.TeamID]
 	if !ok {
 		var x Team
-		if t.get(kTeams, a.TeamID, &x) {
+		if t.Get(kTeams, a.TeamID, &x) {
 			tm = &x
 		}
 		teams[a.TeamID] = tm
@@ -236,7 +238,7 @@ func (s *Service) deliver(ctx context.Context, j pageJob) {
 	now := s.now()
 	err := s.Store.Write(ctx, func(t tx) error {
 		var a Alarm
-		if !t.get(kAlarms, j.alarmID, &a) || j.level >= len(a.Steps) {
+		if !t.Get(kAlarms, j.alarmID, &a) || j.level >= len(a.Steps) {
 			return nil
 		}
 		st := &a.Steps[j.level]
@@ -250,7 +252,7 @@ func (s *Service) deliver(ctx context.Context, j pageJob) {
 			note = detail
 		}
 		a.log(Entry{At: now, Kind: kind, By: "broadcast", Email: st.Email, Level: ptr(j.level), Note: note})
-		t.put(kAlarms, a.ID, &a)
+		t.Put(kAlarms, a.ID, &a)
 		return nil
 	})
 	if err != nil {

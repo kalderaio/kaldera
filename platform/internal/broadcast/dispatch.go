@@ -6,6 +6,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // The dispatcher. Recipients are the queue: each has a state and a due time. A pass claims the due ones in a
@@ -61,7 +63,7 @@ func (s *Service) DispatchOnce(ctx context.Context) (n int, err error) {
 	now := s.now()
 	var due []*Recipient
 	if err := s.Store.Read(ctx, func(t tx) error {
-		t.list(kRecipients, query{dueBy: stamp(now), limit: 1}, &due)
+		t.List(kRecipients, docstore.Query{Due: &docstore.Due{Col: "due", By: docstore.Stamp(now)}, Limit: 1}, &due)
 		return nil
 	}); err != nil {
 		return 0, err
@@ -71,15 +73,6 @@ func (s *Service) DispatchOnce(ctx context.Context) (n int, err error) {
 	}
 	var jobs []claimed
 	err = s.Store.Write(ctx, func(t tx) error {
-		defer func() {
-			if v := recover(); v != nil {
-				if se, ok := v.(storeError); ok {
-					err = se
-					return
-				}
-				panic(v)
-			}
-		}()
 		jobs, n = s.claim(t, now)
 		return nil
 	})
@@ -139,7 +132,7 @@ func (p *pass) save() {
 		}
 	}
 	for _, c := range p.channels {
-		p.t.put(kChannels, c.ID, c)
+		p.t.Put(kChannels, c.ID, c)
 	}
 }
 
@@ -150,13 +143,13 @@ func newPass(t tx, now time.Time) *pass {
 func (s *Service) claim(t tx, now time.Time) ([]claimed, int) {
 	p := newPass(t, now)
 	var due []*Recipient
-	t.list(kRecipients, query{dueBy: stamp(now), limit: batchSize}, &due)
+	t.List(kRecipients, docstore.Query{Due: &docstore.Due{Col: "due", By: docstore.Stamp(now)}, Limit: batchSize}, &due)
 	var jobs []claimed
 	for _, r := range due {
 		b := p.broadcast(r.BroadcastID)
 		if b == nil {
 			r.X.State = stDone
-			t.put(kRecipients, r.ID, r)
+			t.Put(kRecipients, r.ID, r)
 			continue
 		}
 		switch r.X.State {
@@ -167,7 +160,7 @@ func (s *Service) claim(t tx, now time.Time) ([]claimed, int) {
 		case stOpen:
 			s.playSim(p, b, r)
 		}
-		t.put(kRecipients, r.ID, r)
+		t.Put(kRecipients, r.ID, r)
 	}
 	p.save()
 	return jobs, len(due)
@@ -316,7 +309,7 @@ func (s *Service) record(t tx, jobs []claimed, results []sendResult) {
 			r.Retryable = se.Retryable
 			r.X.State = stDone
 			s.fallback(p, b, r, res.at)
-			t.put(kRecipients, r.ID, r)
+			t.Put(kRecipients, r.ID, r)
 			continue
 		}
 		setStatus(t, b, r, "sent", "", res.at, "")
@@ -326,7 +319,7 @@ func (s *Service) record(t tx, jobs []claimed, results []sendResult) {
 		}
 		r.X.Sim = res.res.Sim
 		s.schedule(b, r)
-		t.put(kRecipients, r.ID, r)
+		t.Put(kRecipients, r.ID, r)
 	}
 	p.save()
 }
@@ -384,7 +377,7 @@ func (s *Service) fallback(p *pass, b *Broadcast, r *Recipient, at time.Time) {
 		Address: r.X.FallbackAddress, Language: r.Language, Attempt: 1, FallbackOf: &of, CreatedAt: at,
 		X: recipientState{State: stWait, Due: at, Values: r.X.Values, AckExpected: r.X.AckExpected}}
 	setStatus(p.t, b, fb, "queued", "", at, "fallback")
-	p.t.put(kRecipients, fb.ID, fb)
+	p.t.Put(kRecipients, fb.ID, fb)
 }
 
 // RunJobs runs the slower housekeeping until ctx ends: WhatsApp template decisions and the retention of delivery
@@ -474,7 +467,7 @@ func (s *Service) ReviewTemplates(ctx context.Context) error {
 				}
 			}
 			if changed {
-				t.put(kTemplates, x.ID, x)
+				t.Put(kTemplates, x.ID, x)
 			}
 		}
 		return nil
@@ -494,14 +487,14 @@ func (s *Service) Retain(ctx context.Context) (int, error) {
 			}
 			for _, r := range recipientsOf(t, b.ID) {
 				if r.X.State == stDone || r.X.Settled {
-					t.del(kRecipients, r.ID)
+					t.Del(kRecipients, r.ID)
 					n++
 				}
 			}
 		}
 		for _, r := range allReplies(t) {
 			if r.ReceivedAt.Before(cutoff) {
-				t.del(kReplies, r.ID)
+				t.Del(kReplies, r.ID)
 				n++
 			}
 		}

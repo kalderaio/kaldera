@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // Collector polls one owning service for the conditions it reports now. The service keeps its own thresholds and
@@ -466,14 +468,14 @@ func (s *Service) Collect(ctx context.Context, col Collector) error {
 func (s *Service) recordSource(ctx context.Context, source, mode string, now time.Time, failure error) {
 	err := s.Store.Write(ctx, func(t tx) error {
 		var st SourceStatus
-		t.get(kState, "source."+source, &st)
+		t.Get(kState, "source."+source, &st)
 		st.Source, st.Mode = source, mode
 		if failure == nil {
 			st.LastOK, st.LastErr, st.ErrAt = &now, "", nil
 		} else {
 			st.LastErr, st.ErrAt = failure.Error(), &now
 		}
-		t.put(kState, "source."+source, &st)
+		t.Put(kState, "source."+source, &st)
 		return nil
 	})
 	if err != nil && ctx.Err() == nil {
@@ -510,11 +512,11 @@ func (s *Service) EventTransition(ctx context.Context, what string, a EventAlert
 			s.clear(t, "events:"+a.ID, now, "source:events")
 		case "acknowledged":
 			var list []Alarm
-			t.list(kAlarms, map[string]string{"dedup_key": "events:" + a.ID}, &list)
+			t.List(kAlarms, docstore.Query{Where: map[string]string{"dedup_key": "events:" + a.ID}}, &list)
 			if len(list) > 0 && list[0].Open() {
 				x := list[0]
 				x.log(Entry{At: now, Kind: "note", By: "source:events", Note: "acknowledged in the events service"})
-				t.put(kAlarms, x.ID, &x)
+				t.Put(kAlarms, x.ID, &x)
 			}
 		}
 		return nil

@@ -275,7 +275,7 @@ func (s *snapshot) alarm(r *River) Alarm {
 		since = history[len(history)-1].At
 	}
 	var rec AlarmRecord
-	s.t.get(kAlarms, r.ID, &rec)
+	s.t.Get(kAlarms, r.ID, &rec)
 	a := Alarm{Name: nameOf("lahar_alarm", r.ID), RiverID: r.ID, State: state, Since: since, Reasons: reasons, History: history, Warnings: nz(rec.Warnings)}
 	sort.SliceStable(a.Warnings, func(i, j int) bool { return a.Warnings[i].At.After(a.Warnings[j].At) })
 	if rec.Ack != nil && rec.Ack.Since.Equal(since) && state != "normal" {

@@ -7,12 +7,15 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 func (s *Service) broadcastRoutes(mux *http.ServeMux) {
 	const list, create, approve, send = "broadcast.messages.list", "broadcast.messages.create", "broadcast.messages.approve", "broadcast.messages.send"
 	s.handle(mux, "GET /v1/summary", list, func(c *call) {
-		c.read(func(t tx) { c.reply(200, summary(t, c.now)) })
+		c.read(func(t tx) { c.Reply(200, summary(t, c.Now)) })
 	})
 	s.handle(mux, "POST /v1/audience/preview", create, func(c *call) {
 		b := c.decode(false)
@@ -20,16 +23,16 @@ func (s *Service) broadcastRoutes(mux *http.ServeMux) {
 		c.read(func(t tx) {
 			b["title"] = "preview"
 			in := broadcastInput(t, b)
-			c.reply(200, s.preview(t, loadWorld(t), in, c.now))
+			c.Reply(200, s.preview(t, loadWorld(t), in, c.Now))
 		})
 	})
 	s.handle(mux, "GET /v1/broadcasts", list, func(c *call) {
 		c.read(func(t tx) {
 			out := []broadcastOut{}
 			for _, b := range allBroadcasts(t) {
-				out = append(out, broadcastView(b, c.now))
+				out = append(out, broadcastView(b, c.Now))
 			}
-			c.reply(200, map[string]any{"broadcasts": out})
+			c.Reply(200, map[string]any{"broadcasts": out})
 		})
 	})
 	s.handle(mux, "POST /v1/broadcasts", create, func(c *call) {
@@ -37,38 +40,38 @@ func (s *Service) broadcastRoutes(mux *http.ServeMux) {
 		var b *Broadcast
 		c.write(func(t tx) {
 			b = broadcastInput(t, body)
-			b.ID, b.Phase = newID("bc"), "draft"
-			b.CreatedAt, b.CreatedBy, b.UpdatedAt = c.now, c.actor, c.now
+			b.ID, b.Phase = api.NewID("bc"), "draft"
+			b.CreatedAt, b.CreatedBy, b.UpdatedAt = c.Now, c.Actor, c.Now
 			putBroadcast(t, b)
 		})
-		c.audit("create broadcast", nameOf("broadcast", b.ID), "priority", b.Priority)
-		c.reply(201, broadcastView(b, c.now))
+		c.Audit("create broadcast", nameOf("broadcast", b.ID), "priority", b.Priority)
+		c.Reply(201, broadcastView(b, c.Now))
 	})
 	s.handle(mux, "GET /v1/broadcasts/{id}", list, func(c *call) {
-		c.read(func(t tx) { c.reply(200, broadcastView(mustBroadcast(t, c.path("id")), c.now)) })
+		c.read(func(t tx) { c.Reply(200, broadcastView(mustBroadcast(t, c.Path("id")), c.Now)) })
 	})
 	s.handle(mux, "GET /v1/broadcasts/{id}/recipients", list, func(c *call) {
 		c.read(func(t tx) {
-			b := mustBroadcast(t, c.path("id"))
+			b := mustBroadcast(t, c.Path("id"))
 			out := []recipientOut{}
-			if b.Phase == "launched" && broadcastStatus(b, c.now) != "scheduled" {
+			if b.Phase == "launched" && broadcastStatus(b, c.Now) != "scheduled" {
 				for _, r := range recipientsOf(t, b.ID) {
 					out = append(out, recipientView(r))
 				}
 			}
-			c.reply(200, map[string]any{"recipients": out, "excluded": nonNil(b.X.Excluded)})
+			c.Reply(200, map[string]any{"recipients": out, "excluded": nonNil(b.X.Excluded)})
 		})
 	})
 	s.handle(mux, "PUT /v1/broadcasts/{id}", create, func(c *call) {
 		body := c.decode(false)
 		var b *Broadcast
 		c.write(func(t tx) {
-			old := mustBroadcast(t, c.path("id"))
+			old := mustBroadcast(t, c.Path("id"))
 			if old.Phase == "launched" {
-				conflict("a broadcast that has been sent or scheduled cannot be changed")
+				api.Conflict("a broadcast that has been sent or scheduled cannot be changed")
 			}
 			b = broadcastInput(t, body)
-			b.ID, b.Phase, b.CreatedAt, b.CreatedBy, b.UpdatedAt = old.ID, old.Phase, old.CreatedAt, old.CreatedBy, c.now
+			b.ID, b.Phase, b.CreatedAt, b.CreatedBy, b.UpdatedAt = old.ID, old.Phase, old.CreatedAt, old.CreatedBy, c.Now
 			b.SubmittedAt, b.SubmittedBy, b.Review = old.SubmittedAt, old.SubmittedBy, old.Review
 			// Any change after submission needs a fresh review.
 			if b.Phase != "draft" {
@@ -76,62 +79,62 @@ func (s *Service) broadcastRoutes(mux *http.ServeMux) {
 			}
 			putBroadcast(t, b)
 		})
-		c.audit("update broadcast", nameOf("broadcast", b.ID))
-		c.reply(200, broadcastView(b, c.now))
+		c.Audit("update broadcast", nameOf("broadcast", b.ID))
+		c.Reply(200, broadcastView(b, c.Now))
 	})
 	s.handle(mux, "DELETE /v1/broadcasts/{id}", create, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			if mustBroadcast(t, id).Phase == "launched" {
-				conflict("a sent or scheduled broadcast is kept: cancel it instead")
+				api.Conflict("a sent or scheduled broadcast is kept: cancel it instead")
 			}
-			t.del(kBroadcasts, id)
+			t.Del(kBroadcasts, id)
 		})
-		c.audit("delete broadcast", nameOf("broadcast", id))
-		c.reply(204, nil)
+		c.Audit("delete broadcast", nameOf("broadcast", id))
+		c.Reply(204, nil)
 	})
 	s.handle(mux, "POST /v1/broadcasts/{id}/submit", create, func(c *call) {
 		var b *Broadcast
 		c.write(func(t tx) {
-			b = mustBroadcast(t, c.path("id"))
+			b = mustBroadcast(t, c.Path("id"))
 			if b.Phase != "draft" {
-				conflict("a %s broadcast cannot be submitted", strings.ReplaceAll(b.Phase, "_", " "))
+				api.Conflict("a %s broadcast cannot be submitted", strings.ReplaceAll(b.Phase, "_", " "))
 			}
 			if !slices.Contains(getSettings(t).ApprovalPriorities, b.Priority) {
-				conflict("%s broadcasts do not need approval: send it", b.Priority)
+				api.Conflict("%s broadcasts do not need approval: send it", b.Priority)
 			}
-			s.requireSendable(t, b, c.now, "over_quota")
-			b.Phase, b.SubmittedAt, b.SubmittedBy, b.Review = "pending_approval", timePtr(c.now), c.actor, nil
+			s.requireSendable(t, b, c.Now, "over_quota")
+			b.Phase, b.SubmittedAt, b.SubmittedBy, b.Review = "pending_approval", timePtr(c.Now), c.Actor, nil
 			putBroadcast(t, b)
 		})
-		c.audit("submit broadcast", nameOf("broadcast", b.ID))
-		c.reply(200, broadcastView(b, c.now))
+		c.Audit("submit broadcast", nameOf("broadcast", b.ID))
+		c.Reply(200, broadcastView(b, c.Now))
 	})
 	decide := func(decision string) func(c *call) {
 		return func(c *call) {
 			body := c.decode(true)
 			var b *Broadcast
 			c.write(func(t tx) {
-				b = mustBroadcast(t, c.path("id"))
+				b = mustBroadcast(t, c.Path("id"))
 				if b.Phase != "pending_approval" {
-					conflict("only a broadcast awaiting approval can be decided")
+					api.Conflict("only a broadcast awaiting approval can be decided")
 				}
-				if b.SubmittedBy == c.actor {
-					forbidden("two-person rule: someone other than the submitter must approve")
+				if b.SubmittedBy == c.Actor {
+					api.Forbidden("two-person rule: someone other than the submitter must approve")
 				}
 				comment := text(body["comment"], "comment", 1000)
 				if decision == "rejected" && comment == "" {
-					bad("say why the broadcast is rejected")
+					api.Invalid("say why the broadcast is rejected")
 				}
-				b.Review = &Review{By: c.actor, At: c.now, Comment: comment, Decision: decision}
+				b.Review = &Review{By: c.Actor, At: c.Now, Comment: comment, Decision: decision}
 				b.Phase = "draft"
 				if decision == "approved" {
 					b.Phase = "approved"
 				}
 				putBroadcast(t, b)
 			})
-			c.audit(strings.TrimSuffix(decision, "d")+" broadcast", nameOf("broadcast", b.ID))
-			c.reply(200, broadcastView(b, c.now))
+			c.Audit(strings.TrimSuffix(decision, "d")+" broadcast", nameOf("broadcast", b.ID))
+			c.Reply(200, broadcastView(b, c.Now))
 		}
 	}
 	s.handle(mux, "POST /v1/broadcasts/{id}/approve", approve, decide("approved"))
@@ -139,25 +142,25 @@ func (s *Service) broadcastRoutes(mux *http.ServeMux) {
 	s.handle(mux, "POST /v1/broadcasts/{id}/send", send, func(c *call) {
 		var b *Broadcast
 		c.write(func(t tx) {
-			b = mustBroadcast(t, c.path("id"))
+			b = mustBroadcast(t, c.Path("id"))
 			switch {
 			case b.Phase == "launched":
-				conflict("the broadcast has already been sent or scheduled")
+				api.Conflict("the broadcast has already been sent or scheduled")
 			case b.Phase == "pending_approval":
-				conflict("the broadcast is waiting for approval")
+				api.Conflict("the broadcast is waiting for approval")
 			case slices.Contains(getSettings(t).ApprovalPriorities, b.Priority) && b.Phase != "approved":
-				conflict("%s broadcasts must be approved before sending", b.Priority)
+				api.Conflict("%s broadcasts must be approved before sending", b.Priority)
 			}
-			s.requireSendable(t, b, c.now)
-			requested := c.now
+			s.requireSendable(t, b, c.Now)
+			requested := c.Now
 			if b.ScheduledAt != nil {
 				requested = *b.ScheduledAt
 			}
-			s.launch(t, b, requested, c.now, c.actor)
+			s.launch(t, b, requested, c.Now, c.Actor)
 		})
-		c.audit("send broadcast", nameOf("broadcast", b.ID), "recipients", b.X.Unsettled, "start", b.X.Start)
-		c.after = append(c.after, s.wake)
-		c.reply(200, broadcastView(b, c.now))
+		c.Audit("send broadcast", nameOf("broadcast", b.ID), "recipients", b.X.Unsettled, "start", b.X.Start)
+		c.After(s.wake)
+		c.Reply(200, broadcastView(b, c.Now))
 	})
 	s.handle(mux, "POST /v1/broadcasts/{id}/test", create, func(c *call) {
 		body := c.decode(false)
@@ -167,56 +170,56 @@ func (s *Service) broadcastRoutes(mux *http.ServeMux) {
 		var ch *Channel
 		var tpl *Template
 		c.read(func(t tx) {
-			b = mustBroadcast(t, c.path("id"))
+			b = mustBroadcast(t, c.Path("id"))
 			ch = mustChannel(t, channel)
 			if b.TemplateID != nil {
 				tpl, _ = get[Template](t, kTemplates, *b.TemplateID)
 			}
 		})
 		if !slices.Contains(b.Channels, channel) {
-			bad("the broadcast does not use %s", channel)
+			api.Invalid("the broadcast does not use %s", channel)
 		}
 		if !validAddress(channel, to) {
-			bad("to is not a valid %s address", channel)
+			api.Invalid("to is not a valid %s address", channel)
 		}
 		if ch.Status != "connected" {
-			conflict("the %s channel is not connected", channel)
+			api.Conflict("the %s channel is not connected", channel)
 		}
 		v := pickVariant(b.Content, b.LanguageMode, "id")
 		if v == nil || !hasChannel(v, channel) {
-			bad("the broadcast has no %s message yet", channel)
+			api.Invalid("the broadcast has no %s message yet", channel)
 		}
 		values := map[string]string{"name": "Test", "first_name": "Test"}
 		m := renderMessage(b, tpl, v, channel, values)
-		res := s.testSend(c.ctx(), ch, to, m, c.now)
-		c.audit("test broadcast", nameOf("broadcast", b.ID), "channel", channel, "ok", res.OK)
-		c.reply(200, res)
+		res := s.testSend(c.Ctx(), ch, to, m, c.Now)
+		c.Audit("test broadcast", nameOf("broadcast", b.ID), "channel", channel, "ok", res.OK)
+		c.Reply(200, res)
 	})
 	s.handle(mux, "POST /v1/broadcasts/{id}/cancel", send, func(c *call) {
 		var b *Broadcast
 		c.write(func(t tx) {
-			b = mustBroadcast(t, c.path("id"))
-			if st := broadcastStatus(b, c.now); st != "scheduled" && st != "sending" {
-				conflict("a %s broadcast cannot be cancelled", st)
+			b = mustBroadcast(t, c.Path("id"))
+			if st := broadcastStatus(b, c.Now); st != "scheduled" && st != "sending" {
+				api.Conflict("a %s broadcast cannot be cancelled", st)
 			}
-			b.CancelledAt, b.CancelledBy = timePtr(c.now), c.actor
-			for _, r := range all[Recipient](t, kRecipients, query{where: map[string]string{"broadcast_id": b.ID, "state": stWait}}) {
-				setStatus(t, b, r, "cancelled", "", c.now, "")
+			b.CancelledAt, b.CancelledBy = timePtr(c.Now), c.Actor
+			for _, r := range all[Recipient](t, kRecipients, docstore.Query{Where: map[string]string{"broadcast_id": b.ID, "state": stWait}}) {
+				setStatus(t, b, r, "cancelled", "", c.Now, "")
 				r.X.State = stDone
-				t.put(kRecipients, r.ID, r)
+				t.Put(kRecipients, r.ID, r)
 			}
 			putBroadcast(t, b)
 		})
-		c.audit("cancel broadcast", nameOf("broadcast", b.ID))
-		c.reply(200, broadcastView(b, c.now))
+		c.Audit("cancel broadcast", nameOf("broadcast", b.ID))
+		c.Reply(200, broadcastView(b, c.Now))
 	})
 	s.handle(mux, "POST /v1/broadcasts/{id}/retry", send, func(c *call) {
 		var b *Broadcast
 		retried := 0
 		c.write(func(t tx) {
-			b = mustBroadcast(t, c.path("id"))
+			b = mustBroadcast(t, c.Path("id"))
 			if b.Phase != "launched" {
-				conflict("only a sent broadcast can be retried")
+				api.Conflict("only a sent broadcast can be retried")
 			}
 			var failed []*Recipient
 			for _, r := range recipientsOf(t, b.ID) {
@@ -225,26 +228,26 @@ func (s *Service) broadcastRoutes(mux *http.ServeMux) {
 				}
 			}
 			if len(failed) == 0 {
-				conflict("no failed message can be retried")
+				api.Conflict("no failed message can be retried")
 			}
 			for _, r := range failed {
 				if mustChannel(t, r.Channel).Status != "connected" {
-					conflict("the %s channel is not connected", r.Channel)
+					api.Conflict("the %s channel is not connected", r.Channel)
 				}
 			}
 			for _, r := range failed {
 				r.Attempt++
-				setStatus(t, b, r, "queued", "", c.now, "retry")
-				r.X.State, r.X.Due, r.X.Sim, r.X.Ref = stWait, c.now, nil, ""
-				t.put(kRecipients, r.ID, r)
+				setStatus(t, b, r, "queued", "", c.Now, "retry")
+				r.X.State, r.X.Due, r.X.Sim, r.X.Ref = stWait, c.Now, nil, ""
+				t.Put(kRecipients, r.ID, r)
 			}
 			retried = len(failed)
 			b.CancelledAt, b.CancelledBy = nil, ""
 			putBroadcast(t, b)
 		})
-		c.audit("retry broadcast", nameOf("broadcast", b.ID), "retried", retried)
-		c.after = append(c.after, s.wake)
-		c.reply(200, map[string]any{"retried": retried, "broadcast": broadcastView(b, c.now)})
+		c.Audit("retry broadcast", nameOf("broadcast", b.ID), "retried", retried)
+		c.After(s.wake)
+		c.Reply(200, map[string]any{"retried": retried, "broadcast": broadcastView(b, c.Now)})
 	})
 
 	s.handle(mux, "GET /v1/replies", list, func(c *call) {
@@ -258,30 +261,30 @@ func (s *Service) broadcastRoutes(mux *http.ServeMux) {
 			for _, r := range allReplies(t) {
 				out = append(out, replyView(r, w, titles))
 			}
-			c.reply(200, map[string]any{"replies": out})
+			c.Reply(200, map[string]any{"replies": out})
 		})
 	})
 	s.handle(mux, "PUT /v1/replies/{id}", create, func(c *call) {
 		handled, _ := c.decode(false)["handled"].(bool)
 		var out replyOut
 		c.write(func(t tx) {
-			r, ok := get[Reply](t, kReplies, c.path("id"))
+			r, ok := get[Reply](t, kReplies, c.Path("id"))
 			if !ok {
-				notFound("reply " + c.path("id"))
+				api.NotFound("reply", c.Path("id"))
 			}
 			r.Handled, r.HandledBy, r.HandledAt = handled, "", nil
 			if handled {
-				r.HandledBy, r.HandledAt = c.actor, timePtr(c.now)
+				r.HandledBy, r.HandledAt = c.Actor, timePtr(c.Now)
 			}
-			t.put(kReplies, r.ID, r)
+			t.Put(kReplies, r.ID, r)
 			titles := map[string]string{}
 			if b, ok := get[Broadcast](t, kBroadcasts, r.BroadcastID); ok {
 				titles[b.ID] = b.Title
 			}
 			out = replyView(r, loadWorld(t), titles)
 		})
-		c.audit("update reply", out.Name, "handled", handled)
-		c.reply(200, out)
+		c.Audit("update reply", out.Name, "handled", handled)
+		c.Reply(200, out)
 	})
 }
 
@@ -326,12 +329,12 @@ func broadcastInput(t tx, b map[string]any) *Broadcast {
 		Contacts: strList(a["contacts"], "audience.contacts"), Exclude: strList(a["exclude"], "audience.exclude")}
 	for _, g := range x.Audience.Groups {
 		if _, ok := get[Group](t, kGroups, g); !ok {
-			bad("audience.groups: %s does not exist", g)
+			api.Invalid("audience.groups: %s does not exist", g)
 		}
 	}
 	for _, o := range x.Audience.Organisations {
 		if _, ok := get[Organisation](t, kOrgs, o); !ok {
-			bad("audience.organisations: %s does not exist", o)
+			api.Invalid("audience.organisations: %s does not exist", o)
 		}
 	}
 	x.Channels = []string{}
@@ -654,7 +657,7 @@ func (s *Service) requireSendable(t tx, b *Broadcast, now time.Time, skip ...str
 		}
 	}
 	if len(errs) > 0 {
-		bad("cannot send: %s", strings.Join(errs, ", "))
+		api.Invalid("cannot send: %s", strings.Join(errs, ", "))
 	}
 }
 
@@ -694,7 +697,7 @@ func (s *Service) launch(t tx, b *Broadcast, requested, now time.Time, by string
 			}
 			r.Status = ""
 			setStatus(t, b, r, "queued", "", start, "")
-			t.put(kRecipients, r.ID, r)
+			t.Put(kRecipients, r.ID, r)
 		}
 	}
 	b.Phase, b.X.Start, b.X.Requested = "launched", &start, &requested
@@ -771,7 +774,7 @@ func bump(t tx, at time.Time, sent, failed int) {
 	}
 	d.Sent += sent
 	d.Failed += failed
-	t.put(kDaily, day, d)
+	t.Put(kDaily, day, d)
 }
 
 func summary(t tx, now time.Time) map[string]any {

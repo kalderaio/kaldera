@@ -9,6 +9,9 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 const (
@@ -123,36 +126,36 @@ func (s *Service) boardRoutes(mux *http.ServeMux) {
 		write = "obslog.boards.write"
 	)
 	s.handle(mux, "GET /v1/boards", read, func(c *call) {
-		volcano := c.r.URL.Query().Get("volcano")
+		volcano := c.R.URL.Query().Get("volcano")
 		manages := c.managesBoards()
 		out := []boardOut{}
 		c.read(func(t tx) {
 			var all []*Board
-			t.list(kBoards, query{limit: maxBoardList}, &all)
+			t.List(kBoards, docstore.Query{Limit: maxBoardList}, &all)
 			for _, b := range all {
 				if c.seesBoard(b) && (volcano == "" || b.Kind == "template" || b.Volcano == volcano) {
 					out = append(out, boardOut{b, c.editsBoard(b, manages)})
 				}
 			}
 		})
-		c.reply(200, map[string]any{"boards": out})
+		c.Reply(200, map[string]any{"boards": out})
 	})
 	s.handle(mux, "GET /v1/boards/{id}", read, func(c *call) {
 		manages := c.managesBoards()
 		c.read(func(t tx) {
 			b := c.mustBoard(t)
-			c.reply(200, boardOut{b, c.editsBoard(b, manages)})
+			c.Reply(200, boardOut{b, c.editsBoard(b, manages)})
 		})
 	})
 	s.handle(mux, "POST /v1/boards", write, func(c *call) {
 		b := c.boardBody()
-		b.ID, b.Version = newID("board"), 1
-		b.CreatedAt, b.CreatedBy = c.now, c.actor
-		b.UpdatedAt, b.UpdatedBy = c.now, c.actor
+		b.ID, b.Version = api.NewID("board"), 1
+		b.CreatedAt, b.CreatedBy = c.Now, c.Actor
+		b.UpdatedAt, b.UpdatedBy = c.Now, c.Actor
 		c.signNotes(b, nil)
-		c.write(func(t tx) { t.put(kBoards, b.ID, b) })
-		c.audit("create board", nameOf("board", b.ID), "kind", b.Kind, "shared", b.Shared)
-		c.reply(201, boardOut{b, true})
+		c.write(func(t tx) { t.Put(kBoards, b.ID, b) })
+		c.Audit("create board", nameOf("board", b.ID), "kind", b.Kind, "shared", b.Shared)
+		c.Reply(201, boardOut{b, true})
 	})
 	s.handle(mux, "PUT /v1/boards/{id}", write, func(c *call) {
 		b := c.boardBody()
@@ -160,57 +163,56 @@ func (s *Service) boardRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			old := c.mustBoard(t)
 			if !c.editsBoard(old, manages) {
-				forbidden("only its owner or a reviewer changes this board: save a copy instead")
+				api.Forbidden("only its owner or a reviewer changes this board: save a copy instead")
 			}
 			if b.Version != old.Version {
-				conflict("the board changed since you opened it (version %d)", old.Version)
+				api.Conflict("the board changed since you opened it (version %d)", old.Version)
 			}
 			if b.Kind != old.Kind || b.Volcano != old.Volcano {
-				invalid("a board keeps its kind and volcano: save a copy instead")
+				api.Invalid("a board keeps its kind and volcano: save a copy instead")
 			}
-			if !b.Shared && old.CreatedBy != c.actor {
-				forbidden("only its owner makes a board private")
+			if !b.Shared && old.CreatedBy != c.Actor {
+				api.Forbidden("only its owner makes a board private")
 			}
 			b.ID, b.Version = old.ID, old.Version+1
 			b.CreatedAt, b.CreatedBy = old.CreatedAt, old.CreatedBy
-			b.UpdatedAt, b.UpdatedBy = c.now, c.actor
+			b.UpdatedAt, b.UpdatedBy = c.Now, c.Actor
 			c.signNotes(b, old)
-			t.put(kBoards, b.ID, b)
+			t.Put(kBoards, b.ID, b)
 		})
-		c.audit("update board", nameOf("board", b.ID), "version", b.Version, "shared", b.Shared)
-		c.reply(200, boardOut{b, true})
+		c.Audit("update board", nameOf("board", b.ID), "version", b.Version, "shared", b.Shared)
+		c.Reply(200, boardOut{b, true})
 	})
 	s.handle(mux, "DELETE /v1/boards/{id}", write, func(c *call) {
 		manages := c.managesBoards()
 		c.write(func(t tx) {
 			b := c.mustBoard(t)
 			if !c.editsBoard(b, manages) {
-				forbidden("only its owner or a reviewer deletes this board")
+				api.Forbidden("only its owner or a reviewer deletes this board")
 			}
-			t.del(kBoards, b.ID)
+			t.Del(kBoards, b.ID)
 		})
-		c.audit("delete board", nameOf("board", c.path("id")))
-		c.reply(204, nil)
+		c.Audit("delete board", nameOf("board", c.Path("id")))
+		c.Reply(204, nil)
 	})
 }
 
-func (c *call) seesBoard(b *Board) bool { return b.Shared || b.CreatedBy == c.actor }
+func (c *call) seesBoard(b *Board) bool { return b.Shared || b.CreatedBy == c.Actor }
 
 func (c *call) editsBoard(b *Board, manages bool) bool {
-	return b.CreatedBy == c.actor || (b.Shared && manages)
+	return b.CreatedBy == c.Actor || (b.Shared && manages)
 }
 
-// managesBoards tells whether the caller may change shared boards of others. When that cannot be asked, they may not.
+// managesBoards tells whether the caller may change shared boards of others.
 func (c *call) managesBoards() bool {
-	ok, err := c.s.Authz.CheckToken(c.ctx(), c.token, "obslog.boards.manage", platformName)
-	return ok && err == nil
+	return c.Can("obslog.boards.manage")
 }
 
 // mustBoard answers 404 for somebody else's private board too, so its existence is not told.
 func (c *call) mustBoard(t tx) *Board {
 	var b Board
-	if !t.get(kBoards, c.path("id"), &b) || !c.seesBoard(&b) {
-		notFound("board %s", c.path("id"))
+	if !t.Get(kBoards, c.Path("id"), &b) || !c.seesBoard(&b) {
+		api.NotFound("board", c.Path("id"))
 	}
 	return &b
 }
@@ -228,35 +230,35 @@ func (c *call) signNotes(b, old *Board) {
 		if o, ok := was[n.ID]; ok && o.Text == n.Text {
 			n.By = o.By
 		} else {
-			n.By = c.actor
+			n.By = c.Actor
 		}
 	}
 }
 
 func (c *call) boardBody() *Board {
-	raw, _ := json.Marshal(c.decode(false))
+	raw, _ := json.Marshal(c.Object(false))
 	var b Board
 	if err := json.NewDecoder(bytes.NewReader(raw)).Decode(&b); err != nil {
-		invalid("the board has a field of the wrong type")
+		api.Invalid("the board has a field of the wrong type")
 	}
 	b.Title, b.Description = strings.TrimSpace(b.Title), strings.TrimSpace(b.Description)
 	if b.Title == "" || utf8Len(b.Title) > 120 {
-		invalid("title is required, at most 120 characters")
+		api.Invalid("title is required, at most 120 characters")
 	}
 	if utf8Len(b.Description) > 1000 {
-		invalid("description is at most 1000 characters")
+		api.Invalid("description is at most 1000 characters")
 	}
 	switch b.Kind {
 	case "board":
 		if b.Volcano == "" || len(b.Volcano) > 100 {
-			invalid("volcano is required")
+			api.Invalid("volcano is required")
 		}
 	case "template":
 		if b.Volcano != "" || len(b.Spec.Notes) > 0 || b.Spec.Compare != nil || b.Spec.Range.Kind != "last" {
-			invalid("a template belongs to no volcano: it has no notes, compared period or fixed dates")
+			api.Invalid("a template belongs to no volcano: it has no notes, compared period or fixed dates")
 		}
 	default:
-		invalid("kind must be board or template")
+		api.Invalid("kind must be board or template")
 	}
 	checkBoard(&b.Spec)
 	return &b
@@ -264,7 +266,7 @@ func (c *call) boardBody() *Board {
 
 func oneOf(what, v string, values []string) {
 	if !slices.Contains(values, v) {
-		invalid("%s must be one of %s", what, strings.Join(values, ", "))
+		api.Invalid("%s must be one of %s", what, strings.Join(values, ", "))
 	}
 }
 
@@ -272,16 +274,16 @@ func checkBoard(s *BoardSpec) {
 	switch r := &s.Range; r.Kind {
 	case "last":
 		if r.Days < 1 || r.Days > maxBoardDays {
-			invalid("range.days must be from 1 to %d", maxBoardDays)
+			api.Invalid("range.days must be from 1 to %d", maxBoardDays)
 		}
 		r.From, r.To = nil, nil
 	case "fixed":
 		if r.From == nil || r.To == nil || !r.From.Before(*r.To) || r.To.Sub(*r.From) > (maxBoardDays+1)*24*time.Hour {
-			invalid("range.from must be before range.to, at most %d days apart", maxBoardDays)
+			api.Invalid("range.from must be before range.to, at most %d days apart", maxBoardDays)
 		}
 		r.Days = 0
 	default:
-		invalid("range.kind must be last or fixed")
+		api.Invalid("range.kind must be last or fixed")
 	}
 	oneOf("step", s.Step, boardSteps)
 	if s.Marks == nil {
@@ -291,7 +293,7 @@ func checkBoard(s *BoardSpec) {
 		oneOf("marks", m, boardMarks)
 	}
 	if len(s.Lanes) > maxBoardLanes {
-		invalid("a board has at most %d lanes", maxBoardLanes)
+		api.Invalid("a board has at most %d lanes", maxBoardLanes)
 	}
 	if s.Lanes == nil {
 		s.Lanes = []BoardLane{}
@@ -299,7 +301,7 @@ func checkBoard(s *BoardSpec) {
 	ids := map[string]bool{}
 	id := func(what, v string) {
 		if !boardID.MatchString(v) || ids[what+v] {
-			invalid("every %s needs an id of its own", what)
+			api.Invalid("every %s needs an id of its own", what)
 		}
 		ids[what+v] = true
 	}
@@ -309,30 +311,30 @@ func checkBoard(s *BoardSpec) {
 		oneOf("height", l.Height, boardHeights)
 		oneOf("scale", l.Scale, boardScales)
 		if len(l.Series) == 0 || len(l.Series) > maxBoardSeries {
-			invalid("a lane has from 1 to %d series", maxBoardSeries)
+			api.Invalid("a lane has from 1 to %d series", maxBoardSeries)
 		}
 		for _, x := range l.Series {
 			id("series", x.ID)
 			oneOf("style", x.Style, boardStyles)
 			oneOf("transform", x.Transform, boardTransforms)
 			if !boardSource.MatchString(x.Source) || len(x.Target) > 200 {
-				invalid("series %s has no valid source", x.ID)
+				api.Invalid("series %s has no valid source", x.ID)
 			}
 			if x.Color < 1 || x.Color > 8 || x.Slot < 0 || x.Slot > 1000 || x.Shift < -maxBoardDays || x.Shift > maxBoardDays {
-				invalid("series %s has a color, slot or shift out of range", x.ID)
+				api.Invalid("series %s has a color, slot or shift out of range", x.ID)
 			}
 		}
 	}
 	if p := s.Pair; p != nil {
 		if p.A == p.B || !ids["series"+p.A] || !ids["series"+p.B] || p.Lag < -maxBoardDays || p.Lag > maxBoardDays {
-			invalid("pair must name two series of the board")
+			api.Invalid("pair must name two series of the board")
 		}
 	}
 	if c := s.Compare; c != nil && (c.From.IsZero() || utf8Len(c.Label) > 120) {
-		invalid("compare needs a start, and a label of at most 120 characters")
+		api.Invalid("compare needs a start, and a label of at most 120 characters")
 	}
 	if len(s.Notes) > maxBoardNotes {
-		invalid("a board has at most %d notes", maxBoardNotes)
+		api.Invalid("a board has at most %d notes", maxBoardNotes)
 	}
 	if s.Notes == nil {
 		s.Notes = []BoardNote{}
@@ -342,12 +344,12 @@ func checkBoard(s *BoardSpec) {
 		id("note", n.ID)
 		n.Text = strings.TrimSpace(n.Text)
 		if n.Text == "" || utf8Len(n.Text) > 1000 || n.From.IsZero() || n.To.Before(n.From) {
-			invalid("a note needs a time span and from 1 to 1000 characters of text")
+			api.Invalid("a note needs a time span and from 1 to 1000 characters of text")
 		}
 	}
 }
 
 func boardIndex(v any) map[string]string {
 	b := v.(*Board)
-	return map[string]string{"volcano": b.Volcano, "kind": b.Kind, "sort_at": fmt.Sprintf("%s %s", stamp(b.UpdatedAt), b.ID)}
+	return map[string]string{"volcano": b.Volcano, "kind": b.Kind, "sort_at": fmt.Sprintf("%s %s", docstore.Stamp(b.UpdatedAt), b.ID)}
 }

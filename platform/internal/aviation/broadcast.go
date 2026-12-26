@@ -259,7 +259,7 @@ func (c *call) sendEmail(n *Notice, rows []*Delivery, recipients map[string]*Rec
 	}
 	failAll := func(ds []*Delivery, reason string) {
 		for _, d := range ds {
-			d.set("failed", reason, true, c.now)
+			d.set("failed", reason, true, c.Now)
 		}
 	}
 	bc := c.s.Broadcast
@@ -267,7 +267,7 @@ func (c *call) sendEmail(n *Notice, rows []*Delivery, recipients map[string]*Rec
 		failAll(emails, "broadcast_unavailable")
 		return
 	}
-	ctx := c.ctx()
+	ctx := c.Ctx()
 	contacts, err := bc.Contacts(ctx)
 	if err != nil {
 		failAll(emails, "broadcast_unavailable: "+err.Error())
@@ -282,7 +282,7 @@ func (c *call) sendEmail(n *Notice, rows []*Delivery, recipients map[string]*Rec
 		cid, ok := match[d.RecipientID]
 		if !ok {
 			d.ContactID = nil
-			d.set("failed", "no_contact", true, c.now)
+			d.set("failed", "no_contact", true, c.Now)
 			continue
 		}
 		d.ContactID = &cid
@@ -301,7 +301,7 @@ func (c *call) sendEmail(n *Notice, rows []*Delivery, recipients map[string]*Rec
 	pending := func(reason string) {
 		for _, d := range reachable {
 			d.BroadcastID = &bid
-			d.set("pending", reason, true, c.now)
+			d.set("pending", reason, true, c.Now)
 		}
 	}
 	err = func() error {
@@ -311,7 +311,7 @@ func (c *call) sendEmail(n *Notice, rows []*Delivery, recipients map[string]*Rec
 		}
 		switch status {
 		case "", "draft", "cancelled", "failed", "rejected":
-			id, err := bc.Create(ctx, broadcastInput(n, ids, s, c.now))
+			id, err := bc.Create(ctx, broadcastInput(n, ids, s, c.Now))
 			if err != nil {
 				return err
 			}
@@ -327,7 +327,7 @@ func (c *call) sendEmail(n *Notice, rows []*Delivery, recipients map[string]*Rec
 			}
 		}
 		if status == "pending_approval" {
-			if err := bc.Approve(ctx, c.token.Token, bid); err != nil {
+			if err := bc.Approve(ctx, c.Token.Token, bid); err != nil {
 				pending("broadcast_approval")
 				return nil
 			}
@@ -343,7 +343,7 @@ func (c *call) sendEmail(n *Notice, rows []*Delivery, recipients map[string]*Rec
 		}
 		for _, d := range reachable {
 			d.BroadcastID = &bid
-			d.set("queued", "", false, c.now)
+			d.set("queued", "", false, c.Now)
 		}
 		return nil
 	}()
@@ -352,7 +352,7 @@ func (c *call) sendEmail(n *Notice, rows []*Delivery, recipients map[string]*Rec
 			if bid != "" {
 				d.BroadcastID = &bid
 			}
-			d.set("failed", "broadcast_refused: "+err.Error(), true, c.now)
+			d.set("failed", "broadcast_refused: "+err.Error(), true, c.Now)
 		}
 	}
 }

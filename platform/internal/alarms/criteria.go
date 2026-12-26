@@ -14,6 +14,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 	"github.com/openkaldera/kaldera/platform/internal/settingsdoc"
 )
 
@@ -377,7 +379,7 @@ func (s *Service) lastFired(ctx context.Context, states []RuleState) {
 				continue
 			}
 			var list []Alarm
-			t.list(kAlarms, map[string]string{"dedup_key": criteriaKey(st.Volcano, st.Rule.ID)}, &list)
+			t.List(kAlarms, docstore.Query{Where: map[string]string{"dedup_key": criteriaKey(st.Volcano, st.Rule.ID)}}, &list)
 			for _, a := range list {
 				if a.Source == "criteria" && (st.LastFiredAt == nil || a.LastSeen.After(*st.LastFiredAt)) {
 					seen := a.LastSeen
@@ -455,47 +457,47 @@ func finite(v float64) *float64 {
 func (s *Service) criteriaRoutes(mux *http.ServeMux) {
 	need := func(*call) *Criteria {
 		if s.Criteria == nil {
-			fail(http.StatusServiceUnavailable, "criteria are not configured")
+			api.Fail(http.StatusServiceUnavailable, "criteria are not configured")
 		}
 		return s.Criteria
 	}
-	s.handle(mux, "GET /v1/criteria", pRead, func(c *call) { need(c).docs.List(c.w, c.r) })
-	s.handle(mux, "GET /v1/criteria/export", pRead, func(c *call) { need(c).docs.Export(c.w, c.r) })
-	s.handle(mux, "POST /v1/criteria/import", pSettings, func(c *call) { need(c).docs.Import(c.w, c.r, c.actor) })
-	s.handle(mux, "GET /v1/criteria/{scope}", pRead, func(c *call) { need(c).docs.Get(c.w, c.r, c.path("scope")) })
-	s.handle(mux, "GET /v1/criteria/{scope}/history", pRead, func(c *call) { need(c).docs.History(c.w, c.r, c.path("scope")) })
-	s.handle(mux, "PUT /v1/criteria/{scope}", pSettings, func(c *call) { need(c).docs.Put(c.w, c.r, c.actor, c.path("scope")) })
-	s.handle(mux, "POST /v1/criteria/{scope}/rollback", pSettings, func(c *call) { need(c).docs.Rollback(c.w, c.r, c.actor, c.path("scope")) })
+	s.handle(mux, "GET /v1/criteria", pRead, func(c *call) { need(c).docs.List(c.W, c.R) })
+	s.handle(mux, "GET /v1/criteria/export", pRead, func(c *call) { need(c).docs.Export(c.W, c.R) })
+	s.handle(mux, "POST /v1/criteria/import", pSettings, func(c *call) { need(c).docs.Import(c.W, c.R, c.Actor) })
+	s.handle(mux, "GET /v1/criteria/{scope}", pRead, func(c *call) { need(c).docs.Get(c.W, c.R, c.Path("scope")) })
+	s.handle(mux, "GET /v1/criteria/{scope}/history", pRead, func(c *call) { need(c).docs.History(c.W, c.R, c.Path("scope")) })
+	s.handle(mux, "PUT /v1/criteria/{scope}", pSettings, func(c *call) { need(c).docs.Put(c.W, c.R, c.Actor, c.Path("scope")) })
+	s.handle(mux, "POST /v1/criteria/{scope}/rollback", pSettings, func(c *call) { need(c).docs.Rollback(c.W, c.R, c.Actor, c.Path("scope")) })
 	s.handle(mux, "GET /v1/criteria-inputs", pRead, func(c *call) {
-		v := c.query("volcano")
+		v := c.Query("volcano")
 		if !criteriaScopeRe.MatchString(v) {
-			bad("volcano is required")
+			api.Bad("volcano is required")
 		}
-		c.reply(200, need(c).Inputs.Options(c.ctx(), v))
+		c.Reply(200, need(c).Inputs.Options(c.Ctx(), v))
 	})
 	s.handle(mux, "GET /v1/criteria-state", pRead, func(c *call) {
-		v := c.query("volcano")
+		v := c.Query("volcano")
 		if v != "" && !criteriaScopeRe.MatchString(v) {
-			bad("volcano is not a volcano id")
+			api.Bad("volcano is not a volcano id")
 		}
-		rules := need(c).Evaluate(c.ctx(), v, c.now)
-		s.lastFired(c.ctx(), rules)
-		c.reply(200, map[string]any{"at": c.now, "rules": rules})
+		rules := need(c).Evaluate(c.Ctx(), v, c.Now)
+		s.lastFired(c.Ctx(), rules)
+		c.Reply(200, map[string]any{"at": c.Now, "rules": rules})
 	})
 	s.handle(mux, "POST /v1/criteria-backtest", pRead, func(c *call) {
 		cr := need(c)
-		b := c.body(false)
-		v := *b.text("volcano", 63, true)
+		b := c.Object(false)
+		v := *b.Text("volcano", 63, true)
 		if !criteriaScopeRe.MatchString(v) {
-			bad("volcano is not a volcano id")
+			api.Bad("volcano is not a volcano id")
 		}
 		raw, err := json.Marshal(b["rule"])
 		if err != nil || b["rule"] == nil {
-			bad("rule is required")
+			api.Bad("rule is required")
 		}
 		var r Criterion
 		if err := settingsdoc.Decode(raw, &r); err != nil {
-			bad("rule: %v", err)
+			api.Bad("rule: %v", err)
 		}
 		if r.ID == "" {
 			r.ID = "draft"
@@ -504,31 +506,31 @@ func (s *Service) criteriaRoutes(mux *http.ServeMux) {
 			r.DisplayName = "Draft"
 		}
 		if err := r.check(); err != nil {
-			bad("%v", err)
+			api.Bad("%v", err)
 		}
-		end := c.now
-		if t := c.time(b, "end", false); t != nil {
+		end := c.Now
+		if t := c.PastTime(b, "end", false); t != nil {
 			end = *t
 		}
 		start := end.Add(-30 * 24 * time.Hour)
-		if t := c.time(b, "start", false); t != nil {
+		if t := c.PastTime(b, "start", false); t != nil {
 			start = *t
 		}
 		if !start.Before(end) || end.Sub(start) > 366*24*time.Hour {
-			bad("start must be before end, at most 366 days")
+			api.Bad("start must be before end, at most 366 days")
 		}
 		step := time.Hour
-		if x := b.number("step_s", 300, 86400, false); x != nil {
+		if x := b.Number("step_s", 300, 86400, false); x != nil {
 			step = time.Duration(*x) * time.Second
 		}
 		if int(end.Sub(start)/step) > maxBacktestSteps {
-			bad("at most %d steps; use a longer step or a shorter range", maxBacktestSteps)
+			api.Bad("at most %d steps; use a longer step or a shorter range", maxBacktestSteps)
 		}
 		from := start.Add(-r.lookback() - time.Hour)
 		series := make([]Series, len(r.Conditions))
 		out := backtestOut{Volcano: v, Start: start, End: end, StepS: int(step / time.Second)}
 		for i, cd := range r.Conditions {
-			sr, err := cr.Inputs.Fetch(c.ctx(), v, cd.Input, from, end)
+			sr, err := cr.Inputs.Fetch(c.Ctx(), v, cd.Input, from, end)
 			bc := backtestCondition{}
 			if err != nil {
 				bc.Error = sourceError(err)
@@ -561,7 +563,7 @@ func (s *Service) criteriaRoutes(mux *http.ServeMux) {
 			}
 		}
 		out.Summary.HoursFiring = round(out.Summary.HoursFiring, 2)
-		c.reply(200, out)
+		c.Reply(200, out)
 	})
 }
 

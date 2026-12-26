@@ -10,7 +10,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/api"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // The inbox is each person's record of what the console notified them about: every alarm of the last inboxKeep, for
@@ -94,7 +96,7 @@ func (st *InboxState) markAll(upTo time.Time) {
 
 func inboxState(t tx, person string, now time.Time) *InboxState {
 	st := &InboxState{}
-	if !t.get(kInbox, person, st) {
+	if !t.Get(kInbox, person, st) {
 		st.ReadBefore = now.Add(-inboxFresh)
 	}
 	if st.Read == nil {
@@ -136,7 +138,7 @@ type InboxItem struct {
 func alarmItem(a *Alarm, person string) InboxItem {
 	it := InboxItem{ID: a.ID, Kind: "alarm", Keys: []string{"alarm:" + a.ID}, Source: a.Source, Severity: a.Severity, Title: a.Title,
 		Detail: a.Detail, State: a.State, At: a.RaisedAt, ClosedAt: a.ClosedAt, ForMe: concerns(a, person),
-		Href: "/alarms/a/" + a.ID, sortKey: kAlarms.index(a)["sort_at"], drill: a.Drill != nil}
+		Href: "/alarms/a/" + a.ID, sortKey: kAlarms.Index(a)["sort_at"], drill: a.Drill != nil}
 	for prefix, bell := range bellKeys {
 		if ref, ok := strings.CutPrefix(a.Key, prefix); ok {
 			it.Keys = append(it.Keys, bell+ref)
@@ -150,7 +152,7 @@ var bellKeys = map[string]string{"events:": "alert:", "health:": "incident:"}
 
 func messageItem(m *Message) InboxItem {
 	return InboxItem{ID: m.ID, Kind: "message", Keys: []string{"app:" + m.ID}, Source: m.App, Severity: m.Type, Title: m.Title,
-		Detail: m.Detail, At: m.At, ForMe: true, Href: m.Href, sortKey: kMessages.index(m)["sort_at"]}
+		Detail: m.Detail, At: m.At, ForMe: true, Href: m.Href, sortKey: kMessages.Index(m)["sort_at"]}
 }
 
 // feed reads one of the inbox's two ordered collections in batches.
@@ -182,7 +184,7 @@ func eachItem(t tx, person string, alarms, messages bool, before string, now tim
 	if alarms {
 		feeds = append(feeds, &feed{at: before, load: func(b string) []InboxItem {
 			var list []Alarm
-			t.page(kAlarms, nil, b, inboxBatch, &list)
+			t.List(kAlarms, docstore.Query{Before: b, Limit: inboxBatch}, &list)
 			out := make([]InboxItem, len(list))
 			for i := range list {
 				out[i] = alarmItem(&list[i], person)
@@ -193,7 +195,7 @@ func eachItem(t tx, person string, alarms, messages bool, before string, now tim
 	if messages {
 		feeds = append(feeds, &feed{at: before, load: func(b string) []InboxItem {
 			var list []Message
-			t.page(kMessages, map[string]string{"owner": person}, b, inboxBatch, &list)
+			t.List(kMessages, docstore.Query{Where: map[string]string{"owner": person}, Before: b, Limit: inboxBatch}, &list)
 			out := make([]InboxItem, len(list))
 			for i := range list {
 				out[i] = messageItem(&list[i])
@@ -244,17 +246,17 @@ func unread(t tx, person string, st *InboxState, alarms bool, now time.Time) int
 
 // person is the caller's email. Only people have an inbox.
 func (c *call) person() string {
-	if !strings.HasPrefix(c.token.Principal, "user:") {
-		fail(http.StatusForbidden, "only a person has an inbox")
+	if !strings.HasPrefix(c.Token.Principal, "user:") {
+		api.Fail(http.StatusForbidden, "only a person has an inbox")
 	}
-	return c.actor
+	return c.Actor
 }
 
 // may reports whether the caller holds a permission their inbox's contents depend on.
 func (c *call) may(permission string) bool {
-	ok, err := c.s.Authz.CheckToken(c.ctx(), c.token, permission, platformName)
+	ok, err := c.s.Authz.CheckToken(c.Ctx(), c.Token, permission, api.Platform)
 	if errors.Is(err, authz.ErrUnavailable) {
-		fail(http.StatusServiceUnavailable, "authorization unavailable")
+		api.Fail(http.StatusServiceUnavailable, "authorization unavailable")
 	}
 	if err != nil {
 		slog.Error("alarms: bad check", "permission", permission, "err", err)
@@ -265,28 +267,28 @@ func (c *call) may(permission string) bool {
 func (s *Service) inboxRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/inbox", pInbox, func(c *call) {
 		who, alarms := c.person(), c.may(pRead)
-		kind, source, q := c.query("kind"), c.query("source"), strings.ToLower(c.query("q"))
-		onlyUnread, mine := c.query("unread") == "true", c.query("mine") == "true"
+		kind, source, q := c.Query("kind"), c.Query("source"), strings.ToLower(c.Query("q"))
+		onlyUnread, mine := c.Query("unread") == "true", c.Query("mine") == "true"
 		if kind != "" && kind != "alarm" && kind != "message" {
-			bad("kind must be alarm or message")
+			api.Bad("kind must be alarm or message")
 		}
 		if len(q) > 200 {
-			bad("q must be at most 200 characters")
+			api.Bad("q must be at most 200 characters")
 		}
 		limit := 50
-		if v := c.query("limit"); v != "" {
+		if v := c.Query("limit"); v != "" {
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1 || n > 100 {
-				bad("limit must be between 1 and 100")
+				api.Bad("limit must be between 1 and 100")
 			}
 			limit = n
 		}
 		items, next, count := []InboxItem{}, "", 0
 		c.read(func(t tx) {
-			st := inboxState(t, who, c.now)
-			count = unread(t, who, st, alarms, c.now)
+			st := inboxState(t, who, c.Now)
+			count = unread(t, who, st, alarms, c.Now)
 			last, seen := "", 0
-			eachItem(t, who, alarms && kind != "message", kind != "alarm", c.query("before"), c.now, func(it InboxItem) bool {
+			eachItem(t, who, alarms && kind != "message", kind != "alarm", c.Query("before"), c.Now, func(it InboxItem) bool {
 				if len(items) == limit || seen == inboxScan {
 					next = last
 					return false
@@ -301,25 +303,25 @@ func (s *Service) inboxRoutes(mux *http.ServeMux) {
 				return true
 			})
 		})
-		c.reply(200, map[string]any{"items": items, "next": next, "unread": count, "keep_days": int(inboxKeep / (24 * time.Hour))})
+		c.Reply(200, map[string]any{"items": items, "next": next, "unread": count, "keep_days": int(inboxKeep / (24 * time.Hour))})
 	})
 	s.handle(mux, "POST /v1/inbox/read", pInbox, func(c *call) {
 		who, alarms := c.person(), c.may(pRead)
-		b := c.body(false)
-		read, all, ids := b.boolean("read", true), b.boolean("all", false), b.strings("ids", 500)
+		b := c.Object(false)
+		read, all, ids := b.Bool("read", true), b.Bool("all", false), b.IDs("ids", 500)
 		if all && !read {
-			bad("all only marks as read")
+			api.Bad("all only marks as read")
 		}
 		if !all && len(ids) == 0 {
-			bad("ids or all is required")
+			api.Bad("ids or all is required")
 		}
-		upTo := c.now
-		if v := c.time(b, "before", false); v != nil && v.Before(upTo) {
+		upTo := c.Now
+		if v := c.PastTime(b, "before", false); v != nil && v.Before(upTo) {
 			upTo = *v
 		}
 		count := 0
 		c.write(func(t tx) {
-			st := inboxState(t, who, c.now)
+			st := inboxState(t, who, c.Now)
 			if all {
 				st.markAll(upTo)
 			}
@@ -329,43 +331,43 @@ func (s *Service) inboxRoutes(mux *http.ServeMux) {
 					st.mark(item, at, read)
 				}
 			}
-			t.put(kInbox, who, st)
-			count = unread(t, who, st, alarms, c.now)
+			t.Put(kInbox, who, st)
+			count = unread(t, who, st, alarms, c.Now)
 		})
-		c.reply(200, map[string]any{"unread": count})
+		c.Reply(200, map[string]any{"unread": count})
 	})
 	s.handle(mux, "POST /v1/inbox/messages", pInbox, func(c *call) {
-		b := c.body(false)
-		m := Message{ID: *b.text("id", 66, true), Owner: c.person(), Type: *b.oneOf("type", messageTypes, true), Title: *b.text("title", 300, true),
-			Detail: deref(b.text("detail", 2000, false)), App: deref(b.text("app", 63, false)), Href: deref(b.text("href", 500, false)), At: c.now}
+		b := c.Object(false)
+		m := Message{ID: *b.Text("id", 66, true), Owner: c.person(), Type: *b.OneOf("type", messageTypes, true), Title: *b.Text("title", 300, true),
+			Detail: deref(b.Text("detail", 2000, false)), App: deref(b.Text("app", 63, false)), Href: deref(b.Text("href", 500, false)), At: c.Now}
 		if !messageID.MatchString(m.ID) {
-			bad("id must be m- and 8 to 64 lower-case letters, digits or dashes")
+			api.Bad("id must be m- and 8 to 64 lower-case letters, digits or dashes")
 		}
 		// Only a console path: "//host" and "/\host" are addresses of other sites to a browser.
 		if m.Href != "" && (!strings.HasPrefix(m.Href, "/") || strings.HasPrefix(m.Href, "//") || strings.Contains(m.Href, `\`)) {
-			bad("href must be a console path")
+			api.Bad("href must be a console path")
 		}
 		c.write(func(t tx) {
 			var cur Message
-			if t.get(kMessages, m.ID, &cur) {
+			if t.Get(kMessages, m.ID, &cur) {
 				if cur.Owner != m.Owner {
-					conflict("the id is taken")
+					api.Conflict("the id is taken")
 				}
 				m = cur // Sent twice: the first one stands.
 				return
 			}
-			t.put(kMessages, m.ID, &m)
+			t.Put(kMessages, m.ID, &m)
 			var list []Message
-			t.list(kMessages, map[string]string{"owner": m.Owner}, &list)
+			t.List(kMessages, docstore.Query{Where: map[string]string{"owner": m.Owner}}, &list)
 			var old []string
 			for i, x := range list {
-				if i >= inboxMessages || c.now.Sub(x.At) > inboxKeep {
+				if i >= inboxMessages || c.Now.Sub(x.At) > inboxKeep {
 					old = append(old, x.ID)
 				}
 			}
-			t.del(kMessages, old...)
+			t.Del(kMessages, old...)
 		})
-		c.reply(201, messageItem(&m))
+		c.Reply(201, messageItem(&m))
 	})
 }
 
@@ -381,7 +383,7 @@ func inboxFind(t tx, who string, alarms bool, id string) (time.Time, string, boo
 			if !alarms {
 				return time.Time{}, "", false
 			}
-			t.page(kAlarms, map[string]string{"dedup_key": dedup + ref}, "", 1, &list)
+			t.List(kAlarms, docstore.Query{Where: map[string]string{"dedup_key": dedup + ref}, Limit: 1}, &list)
 			if len(list) == 0 {
 				return time.Time{}, "", false
 			}
@@ -393,11 +395,11 @@ func inboxFind(t tx, who string, alarms bool, id string) (time.Time, string, boo
 		id = ref
 	}
 	var m Message
-	if t.get(kMessages, id, &m) {
+	if t.Get(kMessages, id, &m) {
 		return m.At, m.ID, m.Owner == who
 	}
 	var a Alarm
-	if alarms && t.get(kAlarms, id, &a) {
+	if alarms && t.Get(kAlarms, id, &a) {
 		return a.RaisedAt, a.ID, true
 	}
 	return time.Time{}, "", false

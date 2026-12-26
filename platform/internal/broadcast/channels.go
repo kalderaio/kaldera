@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 func (s *Service) channelRoutes(mux *http.ServeMux) {
@@ -15,9 +17,9 @@ func (s *Service) channelRoutes(mux *http.ServeMux) {
 		c.read(func(t tx) {
 			out := []channelOut{}
 			for _, k := range channelKinds {
-				out = append(out, s.channelView(mustChannel(t, k), c.now))
+				out = append(out, s.channelView(mustChannel(t, k), c.Now))
 			}
-			c.reply(200, map[string]any{"channels": out})
+			c.Reply(200, map[string]any{"channels": out})
 		})
 	})
 	s.handle(mux, "PUT /v1/channels/{id}", update, func(c *call) {
@@ -25,7 +27,7 @@ func (s *Service) channelRoutes(mux *http.ServeMux) {
 		var out channelOut
 		var changed []string
 		c.write(func(t tx) {
-			ch := mustChannel(t, c.path("id"))
+			ch := mustChannel(t, c.Path("id"))
 			config := map[string]string{}
 			secrets := map[string]storedSecret{}
 			for k, v := range ch.X.Secrets {
@@ -43,7 +45,7 @@ func (s *Service) channelRoutes(mux *http.ServeMux) {
 				}
 				v := text(cfgIn[f.key], "config."+f.key, 500)
 				if p := fieldProblem(f.kind, v); p != "" {
-					bad("config.%s is not a valid %s", f.key, p)
+					api.Invalid("config.%s is not a valid %s", f.key, p)
 				}
 				if v != "" {
 					if f.kind == "phone" {
@@ -56,7 +58,7 @@ func (s *Service) channelRoutes(mux *http.ServeMux) {
 			rate := intIn(b["rate_per_minute"], "rate_per_minute", 1, 6000, "rate_per_minute must be from 1 to 6000")
 			optIn, _ := b["requires_opt_in"].(bool)
 			if ch.ID == "whatsapp" && b["requires_opt_in"] == false {
-				bad("WhatsApp always requires an opt-in")
+				api.Invalid("WhatsApp always requires an opt-in")
 			}
 			ch.Config, ch.X.Secrets, ch.DailyQuota, ch.RatePerMinute = config, secrets, quota, rate
 			ch.RequiresOptIn = ch.ID == "whatsapp" || optIn
@@ -65,41 +67,41 @@ func (s *Service) channelRoutes(mux *http.ServeMux) {
 			if len(missing) > 0 {
 				ch.Status, ch.StatusDetail = "not_configured", "missing: "+strings.Join(missing, ", ")
 			}
-			ch.UpdatedAt = c.now
-			t.put(kChannels, ch.ID, ch)
-			out = s.channelView(ch, c.now)
+			ch.UpdatedAt = c.Now
+			t.Put(kChannels, ch.ID, ch)
+			out = s.channelView(ch, c.Now)
 		})
 		// Secret values are never logged: only which were replaced.
-		c.audit("update channel", out.Name, "secrets_replaced", changed, "status", out.Status)
-		c.reply(200, out)
+		c.Audit("update channel", out.Name, "secrets_replaced", changed, "status", out.Status)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "POST /v1/channels/{id}/test", update, func(c *call) {
 		to := text(c.decode(false)["to"], "to", 320)
 		var ch *Channel
-		c.read(func(t tx) { ch = mustChannel(t, c.path("id")) })
+		c.read(func(t tx) { ch = mustChannel(t, c.Path("id")) })
 		if !validAddress(ch.ID, to) {
-			bad("to is not a valid %s address", ch.ID)
+			api.Invalid("to is not a valid %s address", ch.ID)
 		}
 		if ch.Status != "connected" {
-			conflict("the %s channel is not connected", ch.ID)
+			api.Conflict("the %s channel is not connected", ch.ID)
 		}
-		res := s.testSend(c.ctx(), ch, to, Message{Subject: "Test message", Body: "Test message from " + senderOf(ch.ID, ch.Config) + "."}, c.now)
+		res := s.testSend(c.Ctx(), ch, to, Message{Subject: "Test message", Body: "Test message from " + senderOf(ch.ID, ch.Config) + "."}, c.Now)
 		c.write(func(t tx) {
 			x := mustChannel(t, ch.ID)
 			x.LastTest = &LastTest{At: res.At, To: normaliseAddress(ch.ID, to), OK: res.OK, Detail: res.Detail}
-			t.put(kChannels, x.ID, x)
+			t.Put(kChannels, x.ID, x)
 		})
-		c.audit("test channel", nameOf("broadcast_channel", ch.ID), "ok", res.OK)
-		c.reply(200, res)
+		c.Audit("test channel", nameOf("broadcast_channel", ch.ID), "ok", res.OK)
+		c.Reply(200, res)
 	})
 	s.handle(mux, "GET /v1/settings", list, func(c *call) {
-		c.read(func(t tx) { c.reply(200, getSettings(t)) })
+		c.read(func(t tx) { c.Reply(200, getSettings(t)) })
 	})
 	s.handle(mux, "PUT /v1/settings", update, func(c *call) {
 		in := settingsInput(c.decode(false))
-		c.write(func(t tx) { t.put(kSettings, "policy", in) })
-		c.audit("update sending policy", nameOf("broadcast_channel", "policy"), "approval_priorities", in.ApprovalPriorities, "quiet_hours", in.QuietHours.Enabled)
-		c.reply(200, in)
+		c.write(func(t tx) { t.Put(kSettings, "policy", in) })
+		c.Audit("update sending policy", nameOf("broadcast_channel", "policy"), "approval_priorities", in.ApprovalPriorities, "quiet_hours", in.QuietHours.Enabled)
+		c.Reply(200, in)
 	})
 }
 
@@ -133,7 +135,7 @@ func settingsInput(b map[string]any) *Settings {
 	clock := func(v any, f string) string {
 		s, _ := v.(string)
 		if !hhmmRe.MatchString(s) {
-			bad("%s must be HH:MM", f)
+			api.Invalid("%s must be HH:MM", f)
 		}
 		return s
 	}
@@ -149,7 +151,7 @@ func settingsInput(b map[string]any) *Settings {
 	}
 	stop := words(b["stop_keywords"], "stop_keywords")
 	if len(stop) == 0 {
-		bad("stop_keywords needs at least one word: people must always be able to opt out")
+		api.Invalid("stop_keywords needs at least one word: people must always be able to opt out")
 	}
 	enabled, _ := q["enabled"].(bool)
 	out := &Settings{

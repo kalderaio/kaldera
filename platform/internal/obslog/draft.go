@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // Snapshot is a report's data over its period, read from the owning services when the draft is made or refreshed and
@@ -466,7 +467,7 @@ func level(ctx context.Context, src Sources, volcano string, p period) LevelSect
 func observations(t tx, volcano string, p period, bins []time.Time) ObservationsSection {
 	out := ObservationsSection{Section: Section{Status: "ok"}, Posts: []string{}, PlumeHeightM: make([]*float64, len(bins)), Events: make([]int, len(bins)),
 		Incandescence: make([]int, len(bins)), ByDirection: []DirectionTotal{}, PlumeColours: []string{}, PlumeIntensities: []string{}, Items: []EntryBrief{}}
-	entries := entriesWhere(t, map[string]string{"volcano": volcano}, stamp(p.end), 0)
+	entries := entriesWhere(t, map[string]string{"volcano": volcano}, docstore.Stamp(p.end), 0)
 	byDir := map[string]*DirectionTotal{}
 	posts := map[string]bool{}
 	var within []*Entry

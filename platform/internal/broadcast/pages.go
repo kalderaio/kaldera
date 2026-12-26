@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 var pageChannels = []string{"email", "sms", "telegram"}
@@ -23,7 +25,7 @@ func (s *Service) pageRoutes(mux *http.ServeMux) {
 		}
 		emails = uniq(emails)
 		if len(emails) == 0 || len(emails) > 20 {
-			bad("emails must name 1 to 20 people")
+			api.Invalid("emails must name 1 to 20 people")
 		}
 		channels := []string{"email", "sms"}
 		if body["channels"] != nil {
@@ -34,7 +36,7 @@ func (s *Service) pageRoutes(mux *http.ServeMux) {
 			channels = uniq(channels)
 		}
 		if len(channels) == 0 {
-			bad("channels must name at least one of %s", strings.Join(pageChannels, ", "))
+			api.Invalid("channels must name at least one of %s", strings.Join(pageChannels, ", "))
 		}
 		var b *Broadcast
 		c.write(func(t tx) {
@@ -55,18 +57,18 @@ func (s *Service) pageRoutes(mux *http.ServeMux) {
 				}
 			}
 			if len(ids) == 0 {
-				bad("no contact has any of these emails")
+				api.Invalid("no contact has any of these emails")
 			}
 			v := Variant{Language: "en", EmailSubject: title, EmailBody: msg, SMSBody: title + ": " + msg, TelegramBody: title + "\n" + msg}
-			b = &Broadcast{ID: newID("pg"), Title: title, Priority: "routine", Channels: channels, LanguageMode: "en", Content: []Variant{v},
+			b = &Broadcast{ID: api.NewID("pg"), Title: title, Priority: "routine", Channels: channels, LanguageMode: "en", Content: []Variant{v},
 				Audience: Audience{Groups: []string{}, Organisations: []string{}, Contacts: ids, Exclude: []string{}}, Variables: map[string]string{},
-				Timezone: getSettings(t).DefaultTimezone, Phase: "draft", CreatedAt: c.now, CreatedBy: c.actor, UpdatedAt: c.now,
+				Timezone: getSettings(t).DefaultTimezone, Phase: "draft", CreatedAt: c.Now, CreatedBy: c.Actor, UpdatedAt: c.Now,
 				Page: &Page{Ref: ref, Unmatched: unmatched}}
-			s.requireSendable(t, b, c.now)
-			s.launch(t, b, c.now, c.now, c.actor)
+			s.requireSendable(t, b, c.Now)
+			s.launch(t, b, c.Now, c.Now, c.Actor)
 		})
-		c.audit("send page", nameOf("broadcast", b.ID), "ref", ref, "recipients", b.X.Unsettled)
-		c.after = append(c.after, s.wake)
-		c.reply(201, broadcastView(b, c.now))
+		c.Audit("send page", nameOf("broadcast", b.ID), "ref", ref, "recipients", b.X.Unsettled)
+		c.After(s.wake)
+		c.Reply(201, broadcastView(b, c.Now))
 	})
 }

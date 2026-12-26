@@ -7,6 +7,9 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 func (s *Service) contactRoutes(mux *http.ServeMux) {
@@ -18,43 +21,43 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 			for i, x := range w.contacts {
 				out[i] = w.contactOut(x)
 			}
-			c.reply(200, map[string]any{"contacts": out})
+			c.Reply(200, map[string]any{"contacts": out})
 		})
 	})
 	s.handle(mux, "POST /v1/contacts", update, createContact)
 	s.handle(mux, "GET /v1/contacts/duplicates", list, func(c *call) {
 		c.read(func(t tx) {
 			dismissed := map[string]bool{}
-			for _, d := range all[map[string]string](t, kDismissed, query{}) {
+			for _, d := range all[map[string]string](t, kDismissed, docstore.Query{}) {
 				dismissed[(*d)["id"]] = true
 			}
 			contacts := allContacts(t)
 			slices.Reverse(contacts) // oldest first: the original record leads its cluster
-			c.reply(200, map[string]any{"duplicates": findDuplicates(contacts, dismissed)})
+			c.Reply(200, map[string]any{"duplicates": findDuplicates(contacts, dismissed)})
 		})
 	})
 	s.handle(mux, "POST /v1/contacts/duplicates/dismiss", update, func(c *call) {
 		ids := uniq(strList(c.decode(false)["contacts"], "contacts"))
 		if len(ids) < 2 {
-			bad("contacts must name at least two contacts")
+			api.Invalid("contacts must name at least two contacts")
 		}
 		c.write(func(t tx) {
 			for i := range ids {
 				for j := i + 1; j < len(ids); j++ {
 					k := pairKey(ids[i], ids[j])
-					t.put(kDismissed, k, map[string]string{"id": k})
+					t.Put(kDismissed, k, map[string]string{"id": k})
 				}
 			}
 		})
-		c.audit("dismiss duplicates", nameOf("contact", ids[0]), "contacts", ids)
-		c.reply(204, nil)
+		c.Audit("dismiss duplicates", nameOf("contact", ids[0]), "contacts", ids)
+		c.Reply(204, nil)
 	})
 	s.handle(mux, "POST /v1/contacts/import", update, func(c *call) {
 		body := c.decode(false)
 		var res *importResult
 		c.write(func(t tx) { res = c.importContacts(t, body) })
-		c.audit("import contacts", nameOf("contact", "import"), "created", res.Created, "updated", res.Updated, "skipped", res.Skipped, "errors", len(res.Errors))
-		c.reply(200, res)
+		c.Audit("import contacts", nameOf("contact", "import"), "created", res.Created, "updated", res.Updated, "skipped", res.Skipped, "errors", len(res.Errors))
+		c.Reply(200, res)
 	})
 	s.handle(mux, "POST /v1/contacts/batch-update", update, func(c *call) {
 		b := c.decode(false)
@@ -64,7 +67,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 		c.write(func(t tx) {
 			for _, g := range append(slices.Clone(add), remove...) {
 				if x, ok := get[Group](t, kGroups, g); !ok || x.Kind != "static" {
-					bad("group %s is not a group contacts can be added to", g)
+					api.Invalid("group %s is not a group contacts can be added to", g)
 				}
 			}
 			for _, id := range ids {
@@ -77,15 +80,15 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 				}
 				next = uniq(append(next, add...))
 				if strings.Join(next, ",") != strings.Join(x.Groups, ",") {
-					x.Groups, x.UpdatedAt, x.UpdatedBy = next, c.now, c.actor
+					x.Groups, x.UpdatedAt, x.UpdatedBy = next, c.Now, c.Actor
 					putContact(t, x)
 					c.history(t, x.ID, "updated", History{Fields: []string{"groups"}})
 					updated++
 				}
 			}
 		})
-		c.audit("update contacts", nameOf("contact", "batch"), "updated", updated, "add_groups", add, "remove_groups", remove)
-		c.reply(200, map[string]int{"updated": updated})
+		c.Audit("update contacts", nameOf("contact", "batch"), "updated", updated, "add_groups", add, "remove_groups", remove)
+		c.Reply(200, map[string]int{"updated": updated})
 	})
 	s.handle(mux, "POST /v1/contacts/batch-delete", del, func(c *call) {
 		ids := uniq(strList(c.decode(false)["ids"], "ids"))
@@ -95,30 +98,30 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 			}
 			removeContacts(t, ids)
 		})
-		c.audit("delete contacts", nameOf("contact", "batch"), "ids", ids)
-		c.reply(200, map[string]int{"deleted": len(ids)})
+		c.Audit("delete contacts", nameOf("contact", "batch"), "ids", ids)
+		c.Reply(200, map[string]int{"deleted": len(ids)})
 	})
 	s.handle(mux, "POST /v1/contacts/merge", update, func(c *call) {
 		b := c.decode(false)
 		var out contactOut
 		c.write(func(t tx) { out = c.merge(t, b) })
-		c.audit("merge contacts", out.Name)
-		c.reply(200, out)
+		c.Audit("merge contacts", out.Name)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "GET /v1/contacts/{id}", list, func(c *call) {
 		c.read(func(t tx) {
-			x := mustContact(t, c.path("id"))
-			c.reply(200, loadWorld(t).contactOut(x))
+			x := mustContact(t, c.Path("id"))
+			c.Reply(200, loadWorld(t).contactOut(x))
 		})
 	})
 	s.handle(mux, "GET /v1/contacts/{id}/activity", list, func(c *call) {
-		c.read(func(t tx) { c.reply(200, map[string]any{"activity": activity(t, c.path("id"), c.now)}) })
+		c.read(func(t tx) { c.Reply(200, map[string]any{"activity": activity(t, c.Path("id"), c.Now)}) })
 	})
 	s.handle(mux, "PUT /v1/contacts/{id}", update, func(c *call) {
 		b := c.decode(false)
 		var out contactOut
 		c.write(func(t tx) {
-			x := mustContact(t, c.path("id"))
+			x := mustContact(t, c.Path("id"))
 			f := contactFields(t, b)
 			var changed []string
 			same := func(k string, a, b any) {
@@ -139,42 +142,42 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 			same("telegram", f.Telegram, x.Telegram)
 			same("notes", f.Notes, x.Notes)
 			same("groups", f.Groups, x.Groups)
-			f.ID, f.Consent, f.CreatedAt, f.UpdatedAt, f.UpdatedBy = x.ID, x.Consent, x.CreatedAt, c.now, c.actor
+			f.ID, f.Consent, f.CreatedAt, f.UpdatedAt, f.UpdatedBy = x.ID, x.Consent, x.CreatedAt, c.Now, c.Actor
 			putContact(t, f)
 			if len(changed) > 0 {
 				c.history(t, x.ID, "updated", History{Fields: changed})
 			}
 			out = loadWorld(t).contactOut(f)
 		})
-		c.audit("update contact", out.Name)
-		c.reply(200, out)
+		c.Audit("update contact", out.Name)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "PUT /v1/contacts/{id}/consent/{channel}", update, func(c *call) {
 		b := c.decode(false)
 		var out contactOut
 		c.write(func(t tx) {
-			x := mustContact(t, c.path("id"))
-			ch := oneOf(c.path("channel"), channelKinds, "channel", "")
+			x := mustContact(t, c.Path("id"))
+			ch := oneOf(c.Path("channel"), channelKinds, "channel", "")
 			status := oneOf(b["status"], []string{"opted_in", "opted_out"}, "status", "")
 			source := oneOf(b["source"], consentSources, "source", "manual")
 			note := text(b["note"], "note", 500)
-			x.Consent[ch] = Consent{Status: status, At: c.now, Source: source}
-			x.UpdatedAt = c.now
+			x.Consent[ch] = Consent{Status: status, At: c.Now, Source: source}
+			x.UpdatedAt = c.Now
 			putContact(t, x)
 			c.history(t, x.ID, "consent", History{Channel: &ch, Status: status, Source: source, Text: note})
 			out = loadWorld(t).contactOut(x)
 		})
-		c.audit("set consent", out.Name, "channel", c.path("channel"))
-		c.reply(200, out)
+		c.Audit("set consent", out.Name, "channel", c.Path("channel"))
+		c.Reply(200, out)
 	})
 	s.handle(mux, "DELETE /v1/contacts/{id}", del, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			mustContact(t, id)
 			removeContacts(t, []string{id})
 		})
-		c.audit("delete contact", nameOf("contact", id))
-		c.reply(204, nil)
+		c.Audit("delete contact", nameOf("contact", id))
+		c.Reply(204, nil)
 	})
 
 	s.handle(mux, "GET /v1/organisations", list, func(c *call) {
@@ -184,7 +187,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 			for _, o := range allOrgs(t) {
 				out = append(out, w.orgOut(o))
 			}
-			c.reply(200, map[string]any{"organisations": out})
+			c.Reply(200, map[string]any{"organisations": out})
 		})
 	})
 	s.handle(mux, "POST /v1/organisations", update, func(c *call) {
@@ -192,53 +195,53 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 		var out orgOut
 		c.write(func(t tx) {
 			uniqueOrg(t, in.DisplayName, "")
-			in.ID, in.CreatedAt, in.UpdatedAt = newID("org"), c.now, c.now
-			t.put(kOrgs, in.ID, in)
+			in.ID, in.CreatedAt, in.UpdatedAt = api.NewID("org"), c.Now, c.Now
+			t.Put(kOrgs, in.ID, in)
 			out = loadWorld(t).orgOut(in)
 		})
-		c.audit("create organisation", out.Name)
-		c.reply(201, out)
+		c.Audit("create organisation", out.Name)
+		c.Reply(201, out)
 	})
 	s.handle(mux, "GET /v1/organisations/{id}", list, func(c *call) {
 		c.read(func(t tx) {
-			o, ok := get[Organisation](t, kOrgs, c.path("id"))
+			o, ok := get[Organisation](t, kOrgs, c.Path("id"))
 			if !ok {
-				notFound("organisation " + c.path("id"))
+				api.NotFound("organisation", c.Path("id"))
 			}
-			c.reply(200, loadWorld(t).orgOut(o))
+			c.Reply(200, loadWorld(t).orgOut(o))
 		})
 	})
 	s.handle(mux, "PUT /v1/organisations/{id}", update, func(c *call) {
 		b := c.decode(false)
 		var out orgOut
 		c.write(func(t tx) {
-			o, ok := get[Organisation](t, kOrgs, c.path("id"))
+			o, ok := get[Organisation](t, kOrgs, c.Path("id"))
 			if !ok {
-				notFound("organisation " + c.path("id"))
+				api.NotFound("organisation", c.Path("id"))
 			}
 			in := orgInput(b)
 			uniqueOrg(t, in.DisplayName, o.ID)
-			in.ID, in.CreatedAt, in.UpdatedAt = o.ID, o.CreatedAt, c.now
-			t.put(kOrgs, in.ID, in)
+			in.ID, in.CreatedAt, in.UpdatedAt = o.ID, o.CreatedAt, c.Now
+			t.Put(kOrgs, in.ID, in)
 			out = loadWorld(t).orgOut(in)
 		})
-		c.audit("update organisation", out.Name)
-		c.reply(200, out)
+		c.Audit("update organisation", out.Name)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "DELETE /v1/organisations/{id}", del, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			if _, ok := get[Organisation](t, kOrgs, id); !ok {
-				notFound("organisation " + id)
+				api.NotFound("organisation", id)
 			}
-			t.del(kOrgs, id)
-			for _, x := range all[Contact](t, kContacts, query{where: map[string]string{"org_id": id}}) {
+			t.Del(kOrgs, id)
+			for _, x := range all[Contact](t, kContacts, docstore.Query{Where: map[string]string{"org_id": id}}) {
 				x.OrganisationID = ""
 				putContact(t, x)
 			}
 		})
-		c.audit("delete organisation", nameOf("contact_organisation", id))
-		c.reply(204, nil)
+		c.Audit("delete organisation", nameOf("contact_organisation", id))
+		c.Reply(204, nil)
 	})
 
 	s.handle(mux, "GET /v1/groups", list, func(c *call) {
@@ -248,7 +251,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 			for _, g := range allGroups(t) {
 				out = append(out, w.groupOut(g))
 			}
-			c.reply(200, map[string]any{"groups": out})
+			c.Reply(200, map[string]any{"groups": out})
 		})
 	})
 	s.handle(mux, "POST /v1/groups", update, func(c *call) {
@@ -256,53 +259,53 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 		var out groupOut
 		c.write(func(t tx) {
 			g := groupInput(t, b, "")
-			g.ID, g.CreatedAt, g.UpdatedAt = newID("g"), c.now, c.now
-			t.put(kGroups, g.ID, g)
+			g.ID, g.CreatedAt, g.UpdatedAt = api.NewID("g"), c.Now, c.Now
+			t.Put(kGroups, g.ID, g)
 			out = loadWorld(t).groupOut(g)
 		})
-		c.audit("create group", out.Name)
-		c.reply(201, out)
+		c.Audit("create group", out.Name)
+		c.Reply(201, out)
 	})
 	s.handle(mux, "GET /v1/groups/{id}", list, func(c *call) {
 		c.read(func(t tx) {
-			g, ok := get[Group](t, kGroups, c.path("id"))
+			g, ok := get[Group](t, kGroups, c.Path("id"))
 			if !ok {
-				notFound("group " + c.path("id"))
+				api.NotFound("group", c.Path("id"))
 			}
-			c.reply(200, loadWorld(t).groupOut(g))
+			c.Reply(200, loadWorld(t).groupOut(g))
 		})
 	})
 	s.handle(mux, "PUT /v1/groups/{id}", update, func(c *call) {
 		b := c.decode(false)
 		var out groupOut
 		c.write(func(t tx) {
-			old, ok := get[Group](t, kGroups, c.path("id"))
+			old, ok := get[Group](t, kGroups, c.Path("id"))
 			if !ok {
-				notFound("group " + c.path("id"))
+				api.NotFound("group", c.Path("id"))
 			}
 			g := groupInput(t, b, old.ID)
 			if g.Kind != old.Kind {
-				bad("a group cannot change between a list and a segment")
+				api.Invalid("a group cannot change between a list and a segment")
 			}
-			g.ID, g.CreatedAt, g.UpdatedAt = old.ID, old.CreatedAt, c.now
-			t.put(kGroups, g.ID, g)
+			g.ID, g.CreatedAt, g.UpdatedAt = old.ID, old.CreatedAt, c.Now
+			t.Put(kGroups, g.ID, g)
 			out = loadWorld(t).groupOut(g)
 		})
-		c.audit("update group", out.Name)
-		c.reply(200, out)
+		c.Audit("update group", out.Name)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "DELETE /v1/groups/{id}", del, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			if _, ok := get[Group](t, kGroups, id); !ok {
-				notFound("group " + id)
+				api.NotFound("group", id)
 			}
 			for _, g := range allGroups(t) {
 				if g.Rules != nil && slices.Contains(g.Rules.Groups, id) {
-					conflict("a segment's rules use this group: change the segment first")
+					api.Conflict("a segment's rules use this group: change the segment first")
 				}
 			}
-			t.del(kGroups, id)
+			t.Del(kGroups, id)
 			for _, x := range allContacts(t) {
 				if i := slices.Index(x.Groups, id); i >= 0 {
 					x.Groups = slices.Delete(x.Groups, i, i+1)
@@ -310,8 +313,8 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 				}
 			}
 		})
-		c.audit("delete group", nameOf("contact_group", id))
-		c.reply(204, nil)
+		c.Audit("delete group", nameOf("contact_group", id))
+		c.Reply(204, nil)
 	})
 
 	s.handle(mux, "GET /v1/suppressions", list, func(c *call) {
@@ -320,7 +323,7 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 			for _, x := range allSuppressions(t) {
 				out = append(out, suppressionView(x))
 			}
-			c.reply(200, map[string]any{"suppressions": out})
+			c.Reply(200, map[string]any{"suppressions": out})
 		})
 	})
 	s.handle(mux, "POST /v1/suppressions", update, func(c *call) {
@@ -328,24 +331,24 @@ func (s *Service) contactRoutes(mux *http.ServeMux) {
 		channel := oneOf(b["channel"], channelKinds, "channel", "")
 		address := text(b["address"], "address", 320)
 		if !validAddress(channel, address) {
-			bad("address is not a valid %s address", channel)
+			api.Invalid("address is not a valid %s address", channel)
 		}
-		x := &Suppression{ID: newID("sup"), Channel: channel, Address: normaliseAddress(channel, address), Reason: oneOf(b["reason"], suppressionWhy, "reason", "manual"),
-			Note: text(b["note"], "note", 500), CreatedAt: c.now, CreatedBy: c.actor}
+		x := &Suppression{ID: api.NewID("sup"), Channel: channel, Address: normaliseAddress(channel, address), Reason: oneOf(b["reason"], suppressionWhy, "reason", "manual"),
+			Note: text(b["note"], "note", 500), CreatedAt: c.Now, CreatedBy: c.Actor}
 		c.write(func(t tx) { c.suppress(t, x, true) })
-		c.audit("suppress", nameOf("suppression", x.ID), "channel", channel)
-		c.reply(201, suppressionView(x))
+		c.Audit("suppress", nameOf("suppression", x.ID), "channel", channel)
+		c.Reply(201, suppressionView(x))
 	})
 	s.handle(mux, "DELETE /v1/suppressions/{id}", update, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			if _, ok := get[Suppression](t, kSuppressions, id); !ok {
-				notFound("suppression " + id)
+				api.NotFound("suppression", id)
 			}
-			t.del(kSuppressions, id)
+			t.Del(kSuppressions, id)
 		})
-		c.audit("unsuppress", nameOf("suppression", id))
-		c.reply(204, nil)
+		c.Audit("unsuppress", nameOf("suppression", id))
+		c.Reply(204, nil)
 	})
 }
 
@@ -354,12 +357,12 @@ func (c *call) suppress(t tx, x *Suppression, strict bool) bool {
 	for _, s := range allSuppressions(t) {
 		if s.Channel == x.Channel && s.Address == x.Address {
 			if strict {
-				conflict("this address is already suppressed")
+				api.Conflict("this address is already suppressed")
 			}
 			return false
 		}
 	}
-	t.put(kSuppressions, x.ID, x)
+	t.Put(kSuppressions, x.ID, x)
 	return true
 }
 
@@ -368,8 +371,8 @@ func createContact(c *call) {
 	var out contactOut
 	c.write(func(t tx) {
 		x := contactFields(t, b)
-		x.ID, x.CreatedAt, x.UpdatedAt, x.UpdatedBy = newID("c"), c.now, c.now, c.actor
-		x.Consent = consentInput(b["consent"], c.now)
+		x.ID, x.CreatedAt, x.UpdatedAt, x.UpdatedBy = api.NewID("c"), c.Now, c.Now, c.Actor
+		x.Consent = consentInput(b["consent"], c.Now)
 		putContact(t, x)
 		c.history(t, x.ID, "created", History{})
 		for _, ch := range channelKinds {
@@ -379,24 +382,24 @@ func createContact(c *call) {
 		}
 		out = loadWorld(t).contactOut(x)
 	})
-	c.audit("create contact", out.Name)
-	c.reply(201, out)
+	c.Audit("create contact", out.Name)
+	c.Reply(201, out)
 }
 
 func (c *call) history(t tx, contactID, kind string, h History) {
-	h.ID, h.ContactID, h.At, h.Kind = newID("h"), contactID, c.now, kind
+	h.ID, h.ContactID, h.At, h.Kind = api.NewID("h"), contactID, c.Now, kind
 	if h.Actor == "" {
-		h.Actor = c.actor
+		h.Actor = c.Actor
 	}
 	h.Fields = nonNil(h.Fields)
-	t.put(kHistory, h.ID, &h)
+	t.Put(kHistory, h.ID, &h)
 }
 
 func contactFields(t tx, b map[string]any) *Contact {
 	x := &Contact{DisplayName: required(b["display_name"], "display_name", 200)}
 	if v := text(b["organisation_id"], "organisation_id", 200); v != "" {
 		if _, ok := get[Organisation](t, kOrgs, v); !ok {
-			bad("organisation %s does not exist", v)
+			api.Invalid("organisation %s does not exist", v)
 		}
 		x.OrganisationID = v
 	}
@@ -404,7 +407,7 @@ func contactFields(t tx, b map[string]any) *Contact {
 	for i, p := range objList(b["phones"], "phones") {
 		n := NormalisePhone(text(p["number"], fmt.Sprintf("phones[%d].number", i), 40))
 		if n == "" {
-			bad("phones[%d].number is not a phone number", i)
+			api.Invalid("phones[%d].number is not a phone number", i)
 		}
 		x.Phones = append(x.Phones, Phone{Label: oneOf(p["label"], phoneLabels, fmt.Sprintf("phones[%d].label", i), "mobile"), Number: n})
 	}
@@ -412,27 +415,27 @@ func contactFields(t tx, b map[string]any) *Contact {
 	for i, e := range objList(b["emails"], "emails") {
 		a := strings.ToLower(text(e["address"], fmt.Sprintf("emails[%d].address", i), 320))
 		if !isEmail(a) {
-			bad("emails[%d].address is not an email address", i)
+			api.Invalid("emails[%d].address is not an email address", i)
 		}
 		x.Emails = append(x.Emails, Email{Label: oneOf(e["label"], emailLabels, fmt.Sprintf("emails[%d].label", i), "work"), Address: a})
 	}
 	if wa := text(b["whatsapp"], "whatsapp", 40); wa != "" {
 		if x.WhatsApp = NormalisePhone(wa); x.WhatsApp == "" {
-			bad("whatsapp is not a phone number")
+			api.Invalid("whatsapp is not a phone number")
 		}
 	}
 	x.Telegram = text(b["telegram"], "telegram", 40)
 	if x.Telegram != "" && !isTelegram(x.Telegram) {
-		bad("telegram must be an @username or a numeric chat id")
+		api.Invalid("telegram must be an @username or a numeric chat id")
 	}
 	groups := uniq(strList(b["groups"], "groups"))
 	for _, g := range groups {
 		grp, ok := get[Group](t, kGroups, g)
 		if !ok {
-			bad("group %s does not exist", g)
+			api.Invalid("group %s does not exist", g)
 		}
 		if grp.Kind != "static" {
-			bad("group %s is a segment: its members follow its rules", g)
+			api.Invalid("group %s is a segment: its members follow its rules", g)
 		}
 	}
 	x.Groups = groups
@@ -459,19 +462,19 @@ func consentInput(v any, now time.Time) map[string]Consent {
 }
 
 func removeContacts(t tx, ids []string) {
-	t.del(kContacts, ids...)
+	t.Del(kContacts, ids...)
 	for _, id := range ids {
 		var hs []*History
-		t.list(kHistory, query{where: map[string]string{"contact_id": id}}, &hs)
+		t.List(kHistory, docstore.Query{Where: map[string]string{"contact_id": id}}, &hs)
 		for _, h := range hs {
-			t.del(kHistory, h.ID)
+			t.Del(kHistory, h.ID)
 		}
 	}
-	for _, d := range all[map[string]string](t, kDismissed, query{}) {
+	for _, d := range all[map[string]string](t, kDismissed, docstore.Query{}) {
 		k := (*d)["id"]
 		a, b, _ := strings.Cut(k, "|")
 		if slices.Contains(ids, a) || slices.Contains(ids, b) {
-			t.del(kDismissed, k)
+			t.Del(kDismissed, k)
 		}
 	}
 }
@@ -491,10 +494,10 @@ type importError struct {
 func (c *call) importContacts(t tx, b map[string]any) *importResult {
 	raw, ok := b["contacts"].([]any)
 	if !ok {
-		bad("contacts must be a list")
+		api.Invalid("contacts must be a list")
 	}
 	if len(raw) > 5000 {
-		bad("import at most 5000 contacts at a time")
+		api.Invalid("import at most 5000 contacts at a time")
 	}
 	mode := oneOf(b["on_duplicate"], []string{"skip", "update", "create"}, "on_duplicate", "skip")
 	consent, _ := b["consent"].(map[string]any)
@@ -515,7 +518,7 @@ func (c *call) importContacts(t tx, b map[string]any) *importResult {
 		err := func() (err error) {
 			defer func() {
 				if v := recover(); v != nil {
-					e, ok := v.(*apiError)
+					e, ok := v.(*api.Error)
 					if !ok {
 						panic(v)
 					}
@@ -523,7 +526,7 @@ func (c *call) importContacts(t tx, b map[string]any) *importResult {
 				}
 			}()
 			if !isObj {
-				bad("the row must be an object")
+				api.Invalid("the row must be an object")
 			}
 			orgID := ""
 			if name := text(r["organisation_name"], "organisation_name", 200); name != "" {
@@ -533,8 +536,8 @@ func (c *call) importContacts(t tx, b map[string]any) *importResult {
 					}
 				}
 				if orgID == "" {
-					o := &Organisation{ID: newID("org"), DisplayName: name, Type: "other", Region: text(r["region"], "region", 200), CreatedAt: c.now, UpdatedAt: c.now}
-					t.put(kOrgs, o.ID, o)
+					o := &Organisation{ID: api.NewID("org"), DisplayName: name, Type: "other", Region: text(r["region"], "region", 200), CreatedAt: c.Now, UpdatedAt: c.Now}
+					t.Put(kOrgs, o.ID, o)
 					orgs = append(orgs, o)
 					orgID = o.ID
 				}
@@ -552,11 +555,11 @@ func (c *call) importContacts(t tx, b map[string]any) *importResult {
 					}
 				}
 				if found != nil && found.Kind != "static" {
-					bad("group %s is a segment", name)
+					api.Invalid("group %s is a segment", name)
 				}
 				if found == nil {
-					found = &Group{ID: newID("g"), DisplayName: name, Colour: groupColours[len(groups)%len(groupColours)], Kind: "static", CreatedAt: c.now, UpdatedAt: c.now}
-					t.put(kGroups, found.ID, found)
+					found = &Group{ID: api.NewID("g"), DisplayName: name, Colour: groupColours[len(groups)%len(groupColours)], Kind: "static", CreatedAt: c.Now, UpdatedAt: c.Now}
+					t.Put(kGroups, found.ID, found)
 					groups = append(groups, found)
 				}
 				groupIDs = append(groupIDs, found.ID)
@@ -578,7 +581,7 @@ func (c *call) importContacts(t tx, b map[string]any) *importResult {
 			}
 			given := map[string]Consent{}
 			for _, ch := range consentChannels {
-				given[ch] = Consent{Status: "opted_in", At: c.now, Source: consentSource}
+				given[ch] = Consent{Status: "opted_in", At: c.Now, Source: consentSource}
 			}
 			switch {
 			case existing != nil && mode == "skip":
@@ -626,12 +629,12 @@ func (c *call) importContacts(t tx, b map[string]any) *importResult {
 				mark("whatsapp", existing.WhatsApp, old.WhatsApp)
 				mark("telegram", existing.Telegram, old.Telegram)
 				mark("groups", existing.Groups, old.Groups)
-				existing.UpdatedAt, existing.UpdatedBy = c.now, c.actor
+				existing.UpdatedAt, existing.UpdatedBy = c.Now, c.Actor
 				putContact(t, existing)
 				c.history(t, existing.ID, "updated", History{Fields: changed, Source: "import"})
 				res.Updated++
 			default:
-				x.ID, x.Consent, x.CreatedAt, x.UpdatedAt, x.UpdatedBy = newID("c"), given, c.now, c.now, c.actor
+				x.ID, x.Consent, x.CreatedAt, x.UpdatedAt, x.UpdatedBy = api.NewID("c"), given, c.Now, c.Now, c.Actor
 				putContact(t, x)
 				contacts = append(contacts, x)
 				c.history(t, x.ID, "created", History{Source: "import"})
@@ -662,7 +665,7 @@ func (c *call) merge(t tx, b map[string]any) contactOut {
 		}
 	}
 	if len(others) == 0 {
-		bad("others must name at least one other contact")
+		api.Invalid("others must name at least one other contact")
 	}
 	var names []string
 	for _, o := range others {
@@ -693,29 +696,29 @@ func (c *call) merge(t tx, b map[string]any) contactOut {
 			}
 		}
 		var hs []*History
-		t.list(kHistory, query{where: map[string]string{"contact_id": o.ID}}, &hs)
+		t.List(kHistory, docstore.Query{Where: map[string]string{"contact_id": o.ID}}, &hs)
 		for _, h := range hs {
 			h.ContactID = primary.ID
-			t.put(kHistory, h.ID, h)
+			t.Put(kHistory, h.ID, h)
 		}
-		for _, r := range all[Recipient](t, kRecipients, query{where: map[string]string{"contact_id": o.ID}}) {
+		for _, r := range all[Recipient](t, kRecipients, docstore.Query{Where: map[string]string{"contact_id": o.ID}}) {
 			r.ContactID = primary.ID
-			t.put(kRecipients, r.ID, r)
+			t.Put(kRecipients, r.ID, r)
 		}
-		for _, r := range all[Reply](t, kReplies, query{where: map[string]string{"contact_id": o.ID}}) {
+		for _, r := range all[Reply](t, kReplies, docstore.Query{Where: map[string]string{"contact_id": o.ID}}) {
 			r.ContactID = primary.ID
-			t.put(kReplies, r.ID, r)
+			t.Put(kReplies, r.ID, r)
 		}
 		names = append(names, o.DisplayName)
 	}
-	primary.UpdatedAt, primary.UpdatedBy = c.now, c.actor
+	primary.UpdatedAt, primary.UpdatedBy = c.Now, c.Actor
 	putContact(t, primary)
 	c.history(t, primary.ID, "merged", History{Text: strings.Join(names, ", ")})
 	ids := make([]string, len(others))
 	for i, o := range others {
 		ids[i] = o.ID
 	}
-	t.del(kContacts, ids...)
+	t.Del(kContacts, ids...)
 	return loadWorld(t).contactOut(primary)
 }
 
@@ -723,7 +726,7 @@ func (c *call) merge(t tx, b map[string]any) contactOut {
 func activity(t tx, id string, now time.Time) []History {
 	mustContact(t, id)
 	var out []History
-	for _, h := range all[History](t, kHistory, query{where: map[string]string{"contact_id": id}}) {
+	for _, h := range all[History](t, kHistory, docstore.Query{Where: map[string]string{"contact_id": id}}) {
 		out = append(out, *h)
 	}
 	titles := map[string]string{}
@@ -736,7 +739,7 @@ func activity(t tx, id string, now time.Time) []History {
 		}
 		return titles[bid]
 	}
-	for _, r := range all[Recipient](t, kRecipients, query{where: map[string]string{"contact_id": id}}) {
+	for _, r := range all[Recipient](t, kRecipients, docstore.Query{Where: map[string]string{"contact_id": id}}) {
 		if len(r.Events) == 0 || r.Events[0].At.After(now) {
 			continue
 		}
@@ -749,7 +752,7 @@ func activity(t tx, id string, now time.Time) []History {
 		out = append(out, History{ID: "msg-" + r.ID, At: r.Events[0].At, Kind: "message", Actor: actor, Fields: []string{}, Channel: &ch, Status: r.Status, Source: r.Reason,
 			BroadcastID: r.BroadcastID, BroadcastTitle: title(r.BroadcastID)})
 	}
-	for _, r := range all[Reply](t, kReplies, query{where: map[string]string{"contact_id": id}}) {
+	for _, r := range all[Reply](t, kReplies, docstore.Query{Where: map[string]string{"contact_id": id}}) {
 		ch := r.Channel
 		out = append(out, History{ID: "reply-" + r.ID, At: r.ReceivedAt, Kind: "reply", Fields: []string{}, Channel: &ch, Status: r.Kind, BroadcastID: r.BroadcastID,
 			BroadcastTitle: title(r.BroadcastID), Text: r.Text})
@@ -765,11 +768,11 @@ func orgInput(b map[string]any) *Organisation {
 	o := &Organisation{DisplayName: required(b["display_name"], "display_name", 200)}
 	o.Email = text(b["email"], "email", 320)
 	if o.Email != "" && !isEmail(o.Email) {
-		bad("email is not an email address")
+		api.Invalid("email is not an email address")
 	}
 	if p := text(b["phone"], "phone", 40); p != "" {
 		if o.Phone = NormalisePhone(p); o.Phone == "" {
-			bad("phone is not a phone number")
+			api.Invalid("phone is not a phone number")
 		}
 	}
 	o.Type = oneOf(b["type"], orgTypes, "type", "other")
@@ -782,7 +785,7 @@ func orgInput(b map[string]any) *Organisation {
 func uniqueOrg(t tx, name, self string) {
 	for _, o := range allOrgs(t) {
 		if o.ID != self && strings.EqualFold(o.DisplayName, name) {
-			conflict("an organisation named %s already exists", name)
+			api.Conflict("an organisation named %s already exists", name)
 		}
 	}
 }
@@ -792,7 +795,7 @@ func groupInput(t tx, b map[string]any, self string) *Group {
 	groups := allGroups(t)
 	for _, x := range groups {
 		if x.ID != self && strings.EqualFold(x.DisplayName, g.DisplayName) {
-			conflict("a group named %s already exists", g.DisplayName)
+			api.Conflict("a group named %s already exists", g.DisplayName)
 		}
 	}
 	g.Kind = oneOf(b["kind"], []string{"static", "dynamic"}, "kind", "static")
@@ -810,11 +813,11 @@ func groupInput(t tx, b map[string]any, self string) *Group {
 			rules.HasChannel = append(rules.HasChannel, oneOf(x, channelKinds, "rules.has_channel", ""))
 		}
 		if rules.empty() {
-			bad("a segment needs at least one rule")
+			api.Invalid("a segment needs at least one rule")
 		}
 		for _, id := range rules.Groups {
 			if !slices.ContainsFunc(groups, func(x *Group) bool { return x.ID == id && x.Kind == "static" }) {
-				bad("rules.groups: %s is not a group", id)
+				api.Invalid("rules.groups: %s is not a group", id)
 			}
 		}
 		rules.Regions, rules.OrgTypes, rules.Organisations, rules.Languages, rules.Groups, rules.HasChannel =

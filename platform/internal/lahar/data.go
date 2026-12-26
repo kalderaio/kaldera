@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 const (
@@ -15,49 +17,49 @@ const (
 
 // window is the [from, to) asked for, at most maxDays long, by default the last defHours; to is never after now.
 func (c *call) window(defHours, maxDays int) (time.Time, time.Time) {
-	to := c.now
-	if v := c.query("to"); v != "" {
+	to := c.Now
+	if v := c.Query("to"); v != "" {
 		t, err := time.Parse(time.RFC3339Nano, v)
 		if err != nil {
-			bad("from and to must be RFC 3339 times, from before to")
+			api.Bad("from and to must be RFC 3339 times, from before to")
 		}
 		to = t.UTC()
 	}
 	from := to.Add(-time.Duration(defHours) * time.Hour)
-	if v := c.query("from"); v != "" {
+	if v := c.Query("from"); v != "" {
 		t, err := time.Parse(time.RFC3339Nano, v)
 		if err != nil {
-			bad("from and to must be RFC 3339 times, from before to")
+			api.Bad("from and to must be RFC 3339 times, from before to")
 		}
 		from = t.UTC()
 	}
 	if !from.Before(to) {
-		bad("from and to must be RFC 3339 times, from before to")
+		api.Bad("from and to must be RFC 3339 times, from before to")
 	}
 	if to.Sub(from) > time.Duration(maxDays)*24*time.Hour {
-		bad("the window may be at most %d days", maxDays)
+		api.Bad("the window may be at most %d days", maxDays)
 	}
-	if to.After(c.now) {
-		to = c.now
+	if to.After(c.Now) {
+		to = c.Now
 	}
 	return from, to
 }
 
 // rainOf is the rain of the gauge or river asked for over [from, to) at the rain step.
 func (c *call) rainOf(t tx, from, to time.Time) series {
-	gauge, river := c.query("gauge"), c.query("river")
+	gauge, river := c.Query("gauge"), c.Query("river")
 	if (gauge == "") == (river == "") {
-		bad("give either gauge or river")
+		api.Bad("give either gauge or river")
 	}
 	if gauge != "" {
 		var g Gauge
-		if !t.get(kGauges, gauge, &g) {
-			notFound("gauge", gauge)
+		if !t.Get(kGauges, gauge, &g) {
+			api.NotFound("gauge", gauge)
 		}
 		return rainSeries(t, "gauge:"+g.ID, from, to, rainStep)
 	}
 	r := getRiver(t, river)
-	s := newSnapshot(t, c.now)
+	s := newSnapshot(t, c.Now)
 	var list []series
 	for _, g := range s.riverGauges(r) {
 		list = append(list, rainSeries(t, "gauge:"+g.ID, from, to, rainStep))
@@ -74,28 +76,28 @@ func (c *call) rainOf(t tx, from, to time.Time) series {
 func (s *Service) dataRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/overview", pRead, func(c *call) {
 		var o Overview
-		c.read(func(t tx) { o = newSnapshot(t, c.now).overview(c.query("volcano")) })
-		c.reply(200, o)
+		c.read(func(t tx) { o = newSnapshot(t, c.Now).overview(c.Query("volcano")) })
+		c.Reply(200, o)
 	})
 	s.handle(mux, "GET /v1/rain/series", pRead, func(c *call) {
 		from, to := c.window(24, 31)
 		step := 600
-		if v := c.query("step"); v != "" {
+		if v := c.Query("step"); v != "" {
 			step, _ = strconv.Atoi(v)
 		}
 		if step != 600 && step != 3600 {
-			bad("step must be 600 or 3600")
+			api.Bad("step must be 600 or 3600")
 		}
 		from, to = gridStart(from, rainStep), gridStart(to, rainStep)
 		var raw series
 		c.read(func(t tx) { raw = c.rainOf(t, from, to) })
 		values := resample(raw, step/600, false)
-		c.reply(200, map[string]any{"from": from, "to": from.Add(time.Duration(len(values)*step) * time.Second), "step_s": step,
+		c.Reply(200, map[string]any{"from": from, "to": from.Add(time.Duration(len(values)*step) * time.Second), "step_s": step,
 			"values": nullable(values, round1), "gaps": gapsOf(raw, from, rainStep), "completeness": completeness(raw)})
 	})
 	s.handle(mux, "GET /v1/rain/history", pRead, func(c *call) {
 		days := 30
-		if v := c.query("days"); v != "" {
+		if v := c.Query("days"); v != "" {
 			n, err := strconv.Atoi(v)
 			if err != nil {
 				n = -1
@@ -103,9 +105,9 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 			days = n
 		}
 		if days < 1 || days > 90 {
-			bad("days must be a whole number from 1 to 90")
+			api.Bad("days must be a whole number from 1 to 90")
 		}
-		end := gridStart(c.now, rainStep)
+		end := gridStart(c.Now, rainStep)
 		start := end.Add(-time.Duration(days) * 24 * time.Hour).Truncate(24 * time.Hour)
 		var raw series
 		c.read(func(t tx) { raw = c.rainOf(t, start, end) })
@@ -119,12 +121,12 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 			}
 			out[i] = map[string]any{"day": start.Add(time.Duration(i) * 24 * time.Hour).Format("2006-01-02"), "mm": mm, "effective_mm": eff[i]}
 		}
-		c.reply(200, map[string]any{"days": out, "events": rainEvents(raw, start, rainStep, 10)})
+		c.Reply(200, map[string]any{"days": out, "events": rainEvents(raw, start, rainStep, 10)})
 	})
 	s.handle(mux, "GET /v1/flow/series", pRead, func(c *call) {
-		id := c.query("detector")
+		id := c.Query("detector")
 		if id == "" {
-			bad("detector is required")
+			api.Bad("detector is required")
 		}
 		from, to := c.window(6, 7)
 		var step time.Duration
@@ -140,8 +142,8 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 		var d Detector
 		var values series
 		c.read(func(t tx) {
-			if !t.get(kDetectors, id, &d) {
-				notFound("detector", id)
+			if !t.Get(kDetectors, id, &d) {
+				api.NotFound("detector", id)
 			}
 			end := gridStart(to, step)
 			if end.Before(to) {
@@ -149,101 +151,101 @@ func (s *Service) dataRoutes(mux *http.ServeMux) {
 			}
 			values = ampSeries(t, "detector:"+d.ID, from, end, step)
 		})
-		c.reply(200, map[string]any{"detector_id": d.ID, "from": from, "to": from.Add(time.Duration(len(values)) * step), "step_s": int(step.Seconds()),
+		c.Reply(200, map[string]any{"detector_id": d.ID, "from": from, "to": from.Add(time.Duration(len(values)) * step), "step_s": int(step.Seconds()),
 			"unit": d.unit(), "values": nullable(values, math.Round), "gaps": gapsOf(values, from, step)})
 	})
 	s.handle(mux, "GET /v1/flow-events", pRead, func(c *call) {
-		st := c.query("status")
+		st := c.Query("status")
 		if st != "" && st != "pending" && st != "confirmed" && st != "rejected" {
-			bad("status must be pending, confirmed or rejected")
+			api.Bad("status must be pending, confirmed or rejected")
 		}
 		out := []FlowEvent{}
 		c.read(func(t tx) {
-			s := newSnapshot(t, c.now)
-			for _, e := range allFlowEvents(t, c.query("river")) {
+			s := newSnapshot(t, c.Now)
+			for _, e := range allFlowEvents(t, c.Query("river")) {
 				if st == "" || e.Status == st {
 					out = append(out, s.flowEvent(e))
 				}
 			}
 		})
-		c.reply(200, map[string]any{"events": out})
+		c.Reply(200, map[string]any{"events": out})
 	})
 	s.handle(mux, "GET /v1/flow-events/{id}", pRead, func(c *call) {
 		var out FlowEvent
-		c.read(func(t tx) { out = newSnapshot(t, c.now).flowEvent(getFlowEvent(t, c.path("id"))) })
-		c.reply(200, out)
+		c.read(func(t tx) { out = newSnapshot(t, c.Now).flowEvent(getFlowEvent(t, c.Path("id"))) })
+		c.Reply(200, out)
 	})
 	review := func(status string) func(c *call) {
 		return func(c *call) {
-			b := c.body(true)
-			note := deref(b.text("note", 500, status == "rejected"))
+			b := c.Object(true)
+			note := deref(b.Text("note", 500, status == "rejected"))
 			var out FlowEvent
 			c.write(func(t tx) {
-				e := getFlowEvent(t, c.path("id"))
+				e := getFlowEvent(t, c.Path("id"))
 				if e.Status != "pending" {
-					conflict("the detection was already %s", e.Status)
+					api.Conflict("the detection was already %s", e.Status)
 				}
 				e.Status = status
-				e.Review = &Review{By: c.actor, At: c.now, Note: note}
-				t.put(kFlowEvents, e.ID, &e)
-				out = newSnapshot(t, c.now).flowEvent(e)
+				e.Review = &Review{By: c.Actor, At: c.Now, Note: note}
+				t.Put(kFlowEvents, e.ID, &e)
+				out = newSnapshot(t, c.Now).flowEvent(e)
 			})
-			c.audit("detection "+status, out.Name, "note", note)
-			c.reply(200, out)
+			c.Audit("detection "+status, out.Name, "note", note)
+			c.Reply(200, out)
 		}
 	}
 	s.handle(mux, "POST /v1/flow-events/{id}/confirm", pReview, review("confirmed"))
 	s.handle(mux, "POST /v1/flow-events/{id}/reject", pReview, review("rejected"))
 
 	s.handle(mux, "POST /v1/readings", pReadings, func(c *call) {
-		b := c.body(false)
+		b := c.Object(false)
 		arr, ok := b["readings"].([]any)
 		if !ok || len(arr) == 0 || len(arr) > 10000 {
-			bad("readings must be a list of 1 to 10000 readings")
+			api.Bad("readings must be a list of 1 to 10000 readings")
 		}
 		bySource := map[string][]reading{}
 		for i, x := range arr {
-			o := asObj(x, "readings["+strconv.Itoa(i)+"]")
-			g, d := o.text("gauge_id", 80, false), o.text("detector_id", 80, false)
+			o := api.AsObject(x, "readings["+strconv.Itoa(i)+"]")
+			g, d := o.Text("gauge_id", 80, false), o.Text("detector_id", 80, false)
 			if (g == nil) == (d == nil) {
-				bad("readings[%d]: give either gauge_id or detector_id", i)
+				api.Bad("readings[%d]: give either gauge_id or detector_id", i)
 			}
-			at := c.time(o, "at", true)
-			if at.Before(c.now.Add(-400 * 24 * time.Hour)) {
-				bad("readings[%d]: at is more than 400 days ago", i)
+			at := c.PastTime(o, "at", true)
+			if at.Before(c.Now.Add(-400 * 24 * time.Hour)) {
+				api.Bad("readings[%d]: at is more than 400 days ago", i)
 			}
 			if g != nil {
-				bySource["gauge:"+*g] = append(bySource["gauge:"+*g], reading{*at, *o.number("value", 0, 500, true)})
+				bySource["gauge:"+*g] = append(bySource["gauge:"+*g], reading{*at, *o.Number("value", 0, 500, true)})
 			} else {
-				bySource["detector:"+*d] = append(bySource["detector:"+*d], reading{*at, *o.number("value", -1e9, 1e9, true)})
+				bySource["detector:"+*d] = append(bySource["detector:"+*d], reading{*at, *o.Number("value", -1e9, 1e9, true)})
 			}
 		}
 		c.write(func(t tx) {
 			for src, rs := range bySource {
 				if !sourceExists(t, src) {
-					bad("unknown %s", src)
+					api.Bad("unknown %s", src)
 				}
 				t.addReadings(src, rs)
 			}
 		})
-		c.reply(202, map[string]any{"accepted": len(arr)})
+		c.Reply(202, map[string]any{"accepted": len(arr)})
 	})
 }
 
 func sourceExists(t tx, src string) bool {
 	if id, ok := strings.CutPrefix(src, "gauge:"); ok {
 		var g Gauge
-		return t.get(kGauges, id, &g)
+		return t.Get(kGauges, id, &g)
 	}
 	id, _ := strings.CutPrefix(src, "detector:")
 	var d Detector
-	return t.get(kDetectors, id, &d)
+	return t.Get(kDetectors, id, &d)
 }
 
 func getFlowEvent(t tx, id string) FlowEvent {
 	var e FlowEvent
-	if !t.get(kFlowEvents, id, &e) {
-		notFound("flow event", id)
+	if !t.Get(kFlowEvents, id, &e) {
+		api.NotFound("flow event", id)
 	}
 	return e
 }

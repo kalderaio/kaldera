@@ -4,6 +4,9 @@ import (
 	"net/http"
 	"slices"
 	"sort"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 const (
@@ -20,7 +23,7 @@ const (
 
 func allRules(t tx) []Rule {
 	var list []Rule
-	t.list(kRules, nil, &list)
+	t.List(kRules, docstore.Query{}, &list)
 	sort.SliceStable(list, func(i, j int) bool {
 		if list[i].Order != list[j].Order {
 			return list[i].Order < list[j].Order
@@ -48,77 +51,77 @@ func (s *Service) ruleRoutes(mux *http.ServeMux) {
 				out = append(out, ruleView(r))
 			}
 		})
-		c.reply(200, map[string]any{"rules": out})
+		c.Reply(200, map[string]any{"rules": out})
 	})
 	s.handle(mux, "POST /v1/rules", pSettings, func(c *call) {
-		b := c.body(false)
+		b := c.Object(false)
 		var r Rule
 		c.write(func(t tx) {
 			r = ruleInput(t, b, nil)
-			r.ID, r.UpdatedAt, r.UpdatedBy = newID("ru"), c.now, c.actor
-			t.put(kRules, r.ID, &r)
+			r.ID, r.UpdatedAt, r.UpdatedBy = api.NewID("ru"), c.Now, c.Actor
+			t.Put(kRules, r.ID, &r)
 		})
 		out := ruleView(r)
-		c.audit("rule created", out.Name)
-		c.reply(201, out)
+		c.Audit("rule created", out.Name)
+		c.Reply(201, out)
 	})
 	s.handle(mux, "PUT /v1/rules/{id}", pSettings, func(c *call) {
-		b := c.body(false)
+		b := c.Object(false)
 		var r Rule
 		c.write(func(t tx) {
 			var cur Rule
-			if !t.get(kRules, c.path("id"), &cur) {
-				notFound("rule", c.path("id"))
+			if !t.Get(kRules, c.Path("id"), &cur) {
+				api.NotFound("rule", c.Path("id"))
 			}
 			r = ruleInput(t, b, &cur)
-			r.UpdatedAt, r.UpdatedBy = c.now, c.actor
-			t.put(kRules, r.ID, &r)
+			r.UpdatedAt, r.UpdatedBy = c.Now, c.Actor
+			t.Put(kRules, r.ID, &r)
 		})
 		out := ruleView(r)
-		c.audit("rule updated", out.Name)
-		c.reply(200, out)
+		c.Audit("rule updated", out.Name)
+		c.Reply(200, out)
 	})
 	s.handle(mux, "DELETE /v1/rules/{id}", pSettings, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			var cur Rule
-			if !t.get(kRules, id, &cur) {
-				notFound("rule", id)
+			if !t.Get(kRules, id, &cur) {
+				api.NotFound("rule", id)
 			}
-			t.del(kRules, id)
+			t.Del(kRules, id)
 		})
-		c.audit("rule deleted", nameOf("alarm_rule", id))
-		c.reply(204, nil)
+		c.Audit("rule deleted", nameOf("alarm_rule", id))
+		c.Reply(204, nil)
 	})
 }
 
-func ruleInput(t tx, b obj, cur *Rule) Rule {
+func ruleInput(t tx, b api.Object, cur *Rule) Rule {
 	r := Rule{Enabled: true, Notify: true}
 	if cur != nil {
 		r = *cur
 	}
-	r.DisplayName = *b.text("display_name", 120, true)
-	r.Order = int(*b.number("order", 0, 10000, true))
-	r.Sources = b.strings("sources", len(sourceKinds))
+	r.DisplayName = *b.Text("display_name", 120, true)
+	r.Order = int(*b.Number("order", 0, 10000, true))
+	r.Sources = b.IDs("sources", len(sourceKinds))
 	for _, x := range r.Sources {
 		if !slices.Contains(sourceKinds, x) {
-			bad("sources: unknown source %s", x)
+			api.Bad("sources: unknown source %s", x)
 		}
 	}
-	r.SubjectKinds = b.strings("subject_kinds", len(subjectKinds))
+	r.SubjectKinds = b.IDs("subject_kinds", len(subjectKinds))
 	for _, x := range r.SubjectKinds {
 		if !slices.Contains(subjectKinds, x) {
-			bad("subject_kinds: unknown kind %s", x)
+			api.Bad("subject_kinds: unknown kind %s", x)
 		}
 	}
-	r.SubjectIDs = b.strings("subject_ids", 100)
-	r.MinSeverity = *b.oneOf("min_severity", severities, true)
-	r.TeamID = *b.text("team_id", 80, true)
+	r.SubjectIDs = b.IDs("subject_ids", 100)
+	r.MinSeverity = *b.OneOf("min_severity", severities, true)
+	r.TeamID = *b.Text("team_id", 80, true)
 	var tm Team
-	if !t.get(kTeams, r.TeamID, &tm) {
-		bad("team %s does not exist", r.TeamID)
+	if !t.Get(kTeams, r.TeamID, &tm) {
+		api.Bad("team %s does not exist", r.TeamID)
 	}
-	r.Notify = b.boolean("notify", r.Notify)
-	r.Enabled = b.boolean("enabled", r.Enabled)
+	r.Notify = b.Bool("notify", r.Notify)
+	r.Enabled = b.Bool("enabled", r.Enabled)
 	return r
 }

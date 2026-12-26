@@ -6,6 +6,9 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 var planFields = []string{"title", "kind", "objectives", "start", "end", "team", "stations", "equipment", "logistics", "risks", "template_id"}
@@ -31,12 +34,12 @@ func isPlanEditable(status string) bool { return status != "done" && status != "
 func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 	for k := range b {
 		if !slices.Contains(planFields, k) || (!isNew && k == "template_id") {
-			bad("unknown field %s", k)
+			api.Bad("unknown field %s", k)
 		}
 	}
 	if title, ok := text(b, "title", isNew, 200); ok {
 		if title == "" {
-			bad("title is required")
+			api.Bad("title is required")
 		}
 		p.Title = title
 	}
@@ -51,24 +54,24 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 	}
 	if v, ok := day(b, "start"); ok {
 		if v == nil {
-			bad("start is required")
+			api.Bad("start is required")
 		}
 		p.Start = *v
 	}
 	if v, ok := day(b, "end"); ok {
 		if v == nil {
-			bad("end is required")
+			api.Bad("end is required")
 		}
 		p.End = *v
 	}
 	if p.Start == "" || p.End == "" {
-		bad("start and end are required")
+		api.Bad("start and end are required")
 	}
 	if p.Start > p.End {
-		bad("end is before start")
+		api.Bad("end is before start")
 	}
 	if daysBetween(p.Start, p.End) > 366 {
-		bad("a plan spans at most a year")
+		api.Bad("a plan spans at most a year")
 	}
 	if v, ok := stringList(b, "stations"); ok {
 		p.Stations = v
@@ -76,7 +79,7 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 	if v, ok := b["team"]; ok {
 		arr, isArr := v.([]any)
 		if !isArr {
-			bad("team must be a list")
+			api.Bad("team must be a list")
 		}
 		team := make([]TeamMember, len(arr))
 		emails := make([]string, len(arr))
@@ -85,14 +88,14 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 			email, _ := text(x, "email", true, 0)
 			role, okR := oneOf(x, "role", teamRoles)
 			if !okR {
-				bad("team role is required")
+				api.Bad("team role is required")
 			}
 			team[i] = TeamMember{Email: email, Role: role}
 			emails[i] = email
 		}
 		c.checkPeople(t, emails, "team")
 		if len(union(nil, emails)) != len(emails) {
-			bad("a person is in the team twice")
+			api.Bad("a person is in the team twice")
 		}
 		p.Team = team
 	}
@@ -118,11 +121,11 @@ func (c *call) applyPlan(t tx, p *Plan, b map[string]any, isNew bool) {
 			title, _ := text(x, "title", true, 300)
 			l, okL := number(x, "likelihood", 1, 5)
 			if !okL {
-				bad("likelihood is required")
+				api.Bad("likelihood is required")
 			}
 			im, okI := number(x, "impact", 1, 5)
 			if !okI {
-				bad("impact is required")
+				api.Bad("impact is required")
 			}
 			mitigation, _ := text(x, "mitigation", false, 2000)
 			status, okS := oneOf(x, "status", riskStatuses)
@@ -156,11 +159,11 @@ func (c *call) planOut(t tx, p *Plan) *Plan {
 }
 
 func (s *Service) listTemplates(c *call) {
-	c.reply(http.StatusOK, map[string]any{"templates": planTemplates})
+	c.Reply(http.StatusOK, map[string]any{"templates": planTemplates})
 }
 
 func (s *Service) listPlans(c *call) {
-	statuses := c.r.URL.Query()["status"]
+	statuses := c.R.URL.Query()["status"]
 	out := []*Plan{}
 	c.read(func(t tx) {
 		for _, p := range allPlans(t) {
@@ -169,17 +172,17 @@ func (s *Service) listPlans(c *call) {
 			}
 		}
 	})
-	c.reply(http.StatusOK, map[string]any{"plans": out})
+	c.Reply(http.StatusOK, map[string]any{"plans": out})
 }
 
 func (s *Service) getPlan(c *call) {
 	var p *Plan
-	c.read(func(t tx) { p = c.planOut(t, mustPlan(t, c.path("id"))) })
-	c.reply(http.StatusOK, p)
+	c.read(func(t tx) { p = c.planOut(t, mustPlan(t, c.Path("id"))) })
+	c.Reply(http.StatusOK, p)
 }
 
 func (s *Service) createPlan(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	c.checkRefs(map[string]any{"stations": b["stations"]})
 	var p *Plan
 	c.write(func(t tx) {
@@ -191,25 +194,25 @@ func (s *Service) createPlan(c *call) {
 				}
 			}
 			if tpl == nil {
-				notFound("template")
+				api.NotFound("template")
 			}
 		}
 		start := c.today
 		if v, ok := b["start"].(string); ok {
 			start = v
 		}
-		p = &Plan{ID: newID("plan"), Kind: "other", Status: "draft", Start: start, End: start, Team: []TeamMember{{Email: c.actor, Role: "lead"}},
-			Stations: []string{}, Equipment: []Equipment{}, Risks: []Risk{}, Reviews: []Review{}, CreatedAt: c.now, CreatedBy: c.actor, UpdatedAt: c.now}
+		p = &Plan{ID: api.NewID("plan"), Kind: "other", Status: "draft", Start: start, End: start, Team: []TeamMember{{Email: c.Actor, Role: "lead"}},
+			Stations: []string{}, Equipment: []Equipment{}, Risks: []Risk{}, Reviews: []Review{}, CreatedAt: c.Now, CreatedBy: c.Actor, UpdatedAt: c.Now}
 		if tpl != nil {
 			p.Kind, p.Objectives, p.TemplateID = tpl.Kind, tpl.Description, tpl.ID
 			if isDay(start) {
 				p.End = addDays(start, tpl.DurationDays)
 			}
 			for _, item := range tpl.Equipment {
-				p.Equipment = append(p.Equipment, Equipment{ID: newID("eq"), Item: item, Quantity: 1})
+				p.Equipment = append(p.Equipment, Equipment{ID: api.NewID("eq"), Item: item, Quantity: 1})
 			}
 			for _, r := range tpl.Risks {
-				p.Risks = append(p.Risks, Risk{ID: newID("r"), Title: r, Likelihood: 3, Impact: 3, Status: "open"})
+				p.Risks = append(p.Risks, Risk{ID: api.NewID("r"), Title: r, Likelihood: 3, Impact: 3, Status: "open"})
 			}
 		}
 		c.applyPlan(t, p, b, true)
@@ -245,39 +248,39 @@ func (s *Service) createPlan(c *call) {
 		}
 		p = c.planOut(t, p)
 	})
-	c.audit("plan created", nameOf("survey_plan", p.ID), "title", p.Title, "template", p.TemplateID)
-	c.reply(http.StatusCreated, p)
+	c.Audit("plan created", nameOf("survey_plan", p.ID), "title", p.Title, "template", p.TemplateID)
+	c.Reply(http.StatusCreated, p)
 }
 
 func (s *Service) patchPlan(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	if _, ok := b["stations"]; ok {
 		c.checkRefs(map[string]any{"stations": b["stations"]})
 	}
 	var p *Plan
 	c.write(func(t tx) {
-		p = mustPlan(t, c.path("id"))
+		p = mustPlan(t, c.Path("id"))
 		if !isPlanEditable(p.Status) {
-			conflict("a closed plan cannot be changed: reopen it first")
+			api.Conflict("a closed plan cannot be changed: reopen it first")
 		}
 		c.applyPlan(t, p, b, false)
-		p.UpdatedAt = c.now
+		p.UpdatedAt = c.Now
 		putPlan(t, p)
 		c.feed(t, FeedEntry{Kind: "updated", ObjectType: "plan", ObjectID: p.ID, PlanID: p.ID, Title: p.Title, To: keys(b)})
 		p = c.planOut(t, p)
 	})
-	c.audit("plan updated", nameOf("survey_plan", p.ID), "fields", keys(b))
-	c.reply(http.StatusOK, p)
+	c.Audit("plan updated", nameOf("survey_plan", p.ID), "fields", keys(b))
+	c.Reply(http.StatusOK, p)
 }
 
 func (s *Service) deletePlan(c *call) {
-	id := c.path("id")
+	id := c.Path("id")
 	c.write(func(t tx) {
 		p := mustPlan(t, id)
 		if p.Status != "draft" && p.Status != "cancelled" {
-			conflict("only a draft or cancelled plan can be deleted")
+			api.Conflict("only a draft or cancelled plan can be deleted")
 		}
-		t.del(kPlans, p.ID)
+		t.Del(kPlans, p.ID)
 		var gone []string
 		for _, x := range allTasks(t, map[string]string{"plan_id": p.ID}) {
 			gone = append(gone, x.ID)
@@ -289,26 +292,26 @@ func (s *Service) deletePlan(c *call) {
 			c.forgetTasks(t, gone)
 		}
 		var docs []*Doc
-		t.list(kDocs, query{where: map[string]string{"plan_id": p.ID}}, &docs)
+		t.List(kDocs, docstore.Query{Where: map[string]string{"plan_id": p.ID}}, &docs)
 		for _, d := range docs {
-			t.del(kDocs, d.ID)
+			t.Del(kDocs, d.ID)
 		}
 		c.feed(t, FeedEntry{Kind: "deleted", ObjectType: "plan", ObjectID: p.ID, Title: p.Title})
 	})
-	c.audit("plan deleted", nameOf("survey_plan", id))
-	c.reply(http.StatusNoContent, nil)
+	c.Audit("plan deleted", nameOf("survey_plan", id))
+	c.Reply(http.StatusNoContent, nil)
 }
 
 func (s *Service) planAction(c *call, action string) {
-	b := c.decode(true)
+	b := c.Object(true)
 	var p *Plan
 	var reviewers []string
 	if action == "submit" {
 		// Asked before the transaction: who may approve comes from IAM and the authorization model.
-		reviewers = c.s.reviewers(c.ctx())
+		reviewers = c.s.reviewers(c.Ctx())
 	}
 	c.write(func(t tx) {
-		p = mustPlan(t, c.path("id"))
+		p = mustPlan(t, c.Path("id"))
 		if !slices.Contains(planFlow[p.Status], action) {
 			verb := action + "ed"
 			switch action {
@@ -319,30 +322,30 @@ func (s *Service) planAction(c *call, action string) {
 			case "cancel":
 				verb = "cancelled"
 			}
-			conflict("a %s plan cannot be %s", strings.ReplaceAll(p.Status, "_", " "), verb)
+			api.Conflict("a %s plan cannot be %s", strings.ReplaceAll(p.Status, "_", " "), verb)
 		}
 		comment, _ := text(b, "comment", false, 4000)
 		if (action == "reject" || action == "cancel") && comment == "" {
-			bad("a reason is required")
+			api.Bad("a reason is required")
 		}
 		switch action {
 		case "submit":
 			if strings.TrimSpace(p.Objectives) == "" {
-				conflict("add objectives before submitting")
+				api.Conflict("add objectives before submitting")
 			}
 			if !slices.ContainsFunc(p.Team, func(m TeamMember) bool { return m.Role == "lead" }) {
-				conflict("name a lead before submitting")
+				api.Conflict("name a lead before submitting")
 			}
 		case "approve":
 			for i := len(p.Reviews) - 1; i >= 0; i-- {
 				if p.Reviews[i].Action == "submit" {
-					if p.Reviews[i].By == c.actor {
-						fail(http.StatusForbidden, "you submitted this plan: another reviewer must approve it")
+					if p.Reviews[i].By == c.Actor {
+						api.Fail(http.StatusForbidden, "you submitted this plan: another reviewer must approve it")
 					}
 					break
 				}
 			}
-			p.ApprovedBy, p.ApprovedAt = c.actor, ptr(c.today)
+			p.ApprovedBy, p.ApprovedAt = c.Actor, ptr(c.today)
 			p.BaselineStart, p.BaselineEnd = ptr(p.Start), ptr(p.End)
 		case "complete":
 			open := 0
@@ -352,15 +355,15 @@ func (s *Service) planAction(c *call, action string) {
 				}
 			}
 			if force, _ := b["force"].(bool); open > 0 && !force {
-				conflict("%d task(s) are still open: finish them or complete the plan anyway", open)
+				api.Conflict("%d task(s) are still open: finish them or complete the plan anyway", open)
 			}
 		case "reopen":
 			p.ApprovedBy, p.ApprovedAt = "", nil
 		}
 		to := planTarget[action]
-		p.Reviews = append(p.Reviews, Review{ID: newID("rv"), At: c.now, By: c.actor, Action: action, From: p.Status, To: to, Comment: comment})
+		p.Reviews = append(p.Reviews, Review{ID: api.NewID("rv"), At: c.Now, By: c.Actor, Action: action, From: p.Status, To: to, Comment: comment})
 		p.Status = to
-		p.UpdatedAt = c.now
+		p.UpdatedAt = c.Now
 		putPlan(t, p)
 		var lead []string
 		for _, m := range p.Team {
@@ -376,9 +379,9 @@ func (s *Service) planAction(c *call, action string) {
 		c.feed(t, FeedEntry{Kind: "plan_" + action, ObjectType: "plan", ObjectID: p.ID, PlanID: p.ID, Title: p.Title, To: to})
 		p = c.planOut(t, p)
 	})
-	c.audit("plan "+action, nameOf("survey_plan", p.ID), "status", p.Status)
+	c.Audit("plan "+action, nameOf("survey_plan", p.ID), "status", p.Status)
 	if action == "submit" && len(reviewers) == 0 {
 		slog.Warn("planner: a plan was submitted but nobody else may approve it", "plan", p.ID)
 	}
-	c.reply(http.StatusOK, p)
+	c.Reply(http.StatusOK, p)
 }

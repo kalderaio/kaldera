@@ -13,6 +13,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 // Broadcast is what publishing needs from the Broadcast service: one broadcast per signed report, to the groups the
@@ -151,44 +153,44 @@ func (s *Service) publishReport(c *call) {
 	var groups []string
 	var priority string
 	c.write(func(t tx) {
-		r = mustReport(t, c.path("id"))
+		r = mustReport(t, c.Path("id"))
 		if r.Status != "signed" {
-			conflict("only a signed report can be published")
+			api.Conflict("only a signed report can be published")
 		}
 		if p, ok := getPublication(t, r.ID); ok {
-			conflict("the report was published by %s: retry its delivery instead", p.PublishedBy)
+			api.Conflict("the report was published by %s: retry its delivery instead", p.PublishedBy)
 		}
 		set := getSettings(t)
 		if len(set.BroadcastGroups) == 0 {
-			conflict("no Broadcast groups to publish to: choose them in the settings")
+			api.Conflict("no Broadcast groups to publish to: choose them in the settings")
 		}
 		groups, priority = set.BroadcastGroups, set.BroadcastPriority
-		p := &Publication{ReportID: r.ID, Status: "pending", Groups: groups, PublishedBy: c.actor, PublishedAt: c.now, UpdatedAt: c.now, Events: []DeliveryEvent{}}
-		t.put(kPublications, r.ID, p)
+		p := &Publication{ReportID: r.ID, Status: "pending", Groups: groups, PublishedBy: c.Actor, PublishedAt: c.Now, UpdatedAt: c.Now, Events: []DeliveryEvent{}}
+		t.Put(kPublications, r.ID, p)
 		c.history(t, r.ID, "published", strings.Join(groups, ", "))
 	})
-	c.audit("publish report", nameOf("periodic_report", r.ID), "groups", groups)
+	c.Audit("publish report", nameOf("periodic_report", r.ID), "groups", groups)
 	c.deliver(r, priority)
-	c.read(func(t tx) { c.reply(200, reportView(t, r, true)) })
+	c.read(func(t tx) { c.Reply(200, reportView(t, r, true)) })
 }
 
 func (s *Service) retryPublication(c *call) {
 	var r *Report
 	var priority string
 	c.read(func(t tx) {
-		r = mustReport(t, c.path("id"))
+		r = mustReport(t, c.Path("id"))
 		p, ok := getPublication(t, r.ID)
 		if !ok {
-			conflict("the report has not been published")
+			api.Conflict("the report has not been published")
 		}
 		if !p.Retryable {
-			conflict("the publication is %s: nothing to retry", p.Status)
+			api.Conflict("the publication is %s: nothing to retry", p.Status)
 		}
 		priority = getSettings(t).BroadcastPriority
 	})
-	c.audit("retry publication", nameOf("periodic_report", r.ID))
+	c.Audit("retry publication", nameOf("periodic_report", r.ID))
 	c.deliver(r, priority)
-	c.read(func(t tx) { c.reply(200, reportView(t, r, true)) })
+	c.read(func(t tx) { c.Reply(200, reportView(t, r, true)) })
 }
 
 // deliver hands the report to Broadcast outside any transaction and records what happened.
@@ -205,9 +207,9 @@ func (c *call) deliver(r *Report, priority string) {
 		if !ok {
 			return
 		}
-		cur.BroadcastID, cur.Status, cur.Reason, cur.Retryable, cur.UpdatedAt = p.BroadcastID, status, reason, retryable, c.now
-		cur.Events = append(cur.Events, DeliveryEvent{At: c.now, Status: status, Detail: reason})
-		t.put(kPublications, r.ID, cur)
+		cur.BroadcastID, cur.Status, cur.Reason, cur.Retryable, cur.UpdatedAt = p.BroadcastID, status, reason, retryable, c.Now
+		cur.Events = append(cur.Events, DeliveryEvent{At: c.Now, Status: status, Detail: reason})
+		t.Put(kPublications, r.ID, cur)
 	})
 }
 
@@ -216,7 +218,7 @@ func (c *call) sendBroadcast(r *Report, p *Publication, priority string) (string
 	if bc == nil {
 		return "failed", "broadcast_unavailable"
 	}
-	ctx := c.ctx()
+	ctx := c.Ctx()
 	bid := str(p.BroadcastID)
 	status := ""
 	if bid != "" {
@@ -241,7 +243,7 @@ func (c *call) sendBroadcast(r *Report, p *Publication, priority string) (string
 		}
 	}
 	if status == "pending_approval" {
-		if err := bc.Approve(ctx, c.token.Token, bid); err != nil {
+		if err := bc.Approve(ctx, c.Token.Token, bid); err != nil {
 			return "awaiting_approval", "broadcast_approval"
 		}
 	}
@@ -260,14 +262,14 @@ func (c *call) sendBroadcast(r *Report, p *Publication, priority string) (string
 func (s *Service) deliveries(c *call) {
 	var p *Publication
 	c.read(func(t tx) {
-		mustReport(t, c.path("id"))
-		p, _ = getPublication(t, c.path("id"))
+		mustReport(t, c.Path("id"))
+		p, _ = getPublication(t, c.Path("id"))
 	})
 	recipients := []BroadcastRecipient{}
 	broadcastStatus := ""
 	if p != nil && p.BroadcastID != nil && s.Broadcast != nil {
-		broadcastStatus, _ = s.Broadcast.Status(c.ctx(), *p.BroadcastID)
-		if rs, err := s.Broadcast.Recipients(c.ctx(), *p.BroadcastID); err == nil {
+		broadcastStatus, _ = s.Broadcast.Status(c.Ctx(), *p.BroadcastID)
+		if rs, err := s.Broadcast.Recipients(c.Ctx(), *p.BroadcastID); err == nil {
 			recipients = append(recipients, rs...)
 			totals := DeliveryTotals{Total: len(rs)}
 			for _, x := range rs {
@@ -284,14 +286,14 @@ func (s *Service) deliveries(c *call) {
 				c.write(func(t tx) {
 					if cur, ok := getPublication(t, p.ReportID); ok {
 						cur.Totals = totals
-						t.put(kPublications, cur.ReportID, cur)
+						t.Put(kPublications, cur.ReportID, cur)
 						p = cur
 					}
 				})
 			}
 		}
 	}
-	c.reply(200, map[string]any{"publication": p, "recipients": recipients, "broadcast_status": broadcastStatus})
+	c.Reply(200, map[string]any{"publication": p, "recipients": recipients, "broadcast_status": broadcastStatus})
 }
 
 var kindTitle = map[string][2]string{

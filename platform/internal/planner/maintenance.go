@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 var scheduleFields = []string{"station", "site_id", "asset_id", "title", "description", "every", "unit", "checklist", "default_assignee",
@@ -59,7 +61,7 @@ func (c *call) resolvePlace(b map[string]any, cur place, isNew bool) place {
 	}
 	if p.station == "" && p.siteID == "" {
 		if isNew || hasStation || hasSite {
-			bad("station is required")
+			api.Bad("station is required")
 		}
 	}
 	idx := c.index()
@@ -69,28 +71,28 @@ func (c *call) resolvePlace(b map[string]any, cur place, isNew bool) place {
 	if p.siteID != "" {
 		s, ok := idx.Sites[p.siteID]
 		if !ok {
-			bad("site_id: %s is not a place in the registry", p.siteID)
+			api.Bad("site_id: %s is not a place in the registry", p.siteID)
 		}
 		if s.Kind == "station" && s.Code != "" {
 			if p.station != "" && p.station != s.Code {
-				bad("station %s is not the station at %s", p.station, p.siteID)
+				api.Bad("station %s is not the station at %s", p.station, p.siteID)
 			}
 			p.station = s.Code
 		}
 	} else if p.station != "" {
 		id, ok := idx.Stations[p.station]
 		if !ok {
-			bad("station: %s is not a station in the registry", p.station)
+			api.Bad("station: %s is not a station in the registry", p.station)
 		}
 		p.siteID = id
 	}
 	if p.assetID != "" {
 		a, ok := idx.Assets[p.assetID]
 		if !ok {
-			bad("asset_id: %s is not an asset or instrument in the registry", p.assetID)
+			api.Bad("asset_id: %s is not an asset or instrument in the registry", p.assetID)
 		}
 		if a.SiteID != p.siteID {
-			bad("asset_id: %s is not at this place", p.assetID)
+			api.Bad("asset_id: %s is not at this place", p.assetID)
 		}
 	}
 	return p
@@ -100,7 +102,7 @@ func (c *call) applySchedule(t tx, x *Schedule, b map[string]any, isNew bool) {
 	onlyFields(b, scheduleFields...)
 	if title, ok := text(b, "title", isNew, 200); ok {
 		if title == "" {
-			bad("title is required")
+			api.Bad("title is required")
 		}
 		x.Title = title
 	}
@@ -110,7 +112,7 @@ func (c *call) applySchedule(t tx, x *Schedule, b map[string]any, isNew bool) {
 	if every, ok := number(b, "every", 1, 365); ok {
 		x.Every = int(math.Round(every))
 	} else if isNew {
-		bad("every is required")
+		api.Bad("every is required")
 	}
 	if v, ok := oneOf(b, "unit", intervalUnits); ok {
 		x.Unit = v
@@ -139,13 +141,13 @@ func (c *call) applySchedule(t tx, x *Schedule, b map[string]any, isNew bool) {
 	}
 	if last, ok := day(b, "last_done"); ok {
 		if last != nil && *last > c.today {
-			bad("last_done cannot be in the future")
+			api.Bad("last_done cannot be in the future")
 		}
 		x.LastDone = last
 	}
 	for _, o := range allSchedules(t) {
 		if o.ID != x.ID && samePlace(o, x) && strings.EqualFold(o.Title, x.Title) {
-			conflict("this station already has a schedule with that title")
+			api.Conflict("this station already has a schedule with that title")
 		}
 	}
 }
@@ -158,7 +160,7 @@ func samePlace(a, b *Schedule) bool {
 }
 
 func (s *Service) listSchedules(c *call) {
-	q := c.r.URL.Query()
+	q := c.R.URL.Query()
 	out := []*Schedule{}
 	c.read(func(t tx) {
 		for _, x := range allSchedules(t) {
@@ -169,65 +171,65 @@ func (s *Service) listSchedules(c *call) {
 			}
 		}
 	})
-	c.reply(http.StatusOK, map[string]any{"schedules": out})
+	c.Reply(http.StatusOK, map[string]any{"schedules": out})
 }
 
 func (s *Service) getSchedule(c *call) {
 	var x *Schedule
-	c.read(func(t tx) { x = c.scheduleOut(mustSchedule(t, c.path("id"))) })
-	c.reply(http.StatusOK, x)
+	c.read(func(t tx) { x = c.scheduleOut(mustSchedule(t, c.Path("id"))) })
+	c.Reply(http.StatusOK, x)
 }
 
 func (s *Service) createSchedule(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	onlyFields(b, scheduleFields...)
 	p := c.resolvePlace(b, place{}, true)
-	x := &Schedule{ID: newID("ms"), Station: p.station, SiteID: p.siteID, AssetID: p.assetID, Every: 1, Unit: "month", Checklist: []string{},
-		WorkType: "inspection", Log: []MaintenanceLog{}, CreatedAt: c.now, UpdatedAt: c.now}
+	x := &Schedule{ID: api.NewID("ms"), Station: p.station, SiteID: p.siteID, AssetID: p.assetID, Every: 1, Unit: "month", Checklist: []string{},
+		WorkType: "inspection", Log: []MaintenanceLog{}, CreatedAt: c.Now, UpdatedAt: c.Now}
 	c.write(func(t tx) {
 		c.applySchedule(t, x, b, true)
 		putSchedule(t, x)
 		c.feed(t, FeedEntry{Kind: "created", ObjectType: "schedule", ObjectID: x.ID, Title: x.Title})
 	})
-	c.audit("schedule created", nameOf("maintenance_schedule", x.ID), "station", x.Station, "site", x.SiteID, "asset", x.AssetID)
-	c.reply(http.StatusCreated, c.scheduleOut(x))
+	c.Audit("schedule created", nameOf("maintenance_schedule", x.ID), "station", x.Station, "site", x.SiteID, "asset", x.AssetID)
+	c.Reply(http.StatusCreated, c.scheduleOut(x))
 }
 
 func (s *Service) patchSchedule(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	onlyFields(b, scheduleFields...)
 	var cur *Schedule
-	c.read(func(t tx) { cur = mustSchedule(t, c.path("id")) })
+	c.read(func(t tx) { cur = mustSchedule(t, c.Path("id")) })
 	p := c.resolvePlace(b, place{cur.Station, cur.SiteID, cur.AssetID}, false)
 	var x *Schedule
 	c.write(func(t tx) {
-		x = mustSchedule(t, c.path("id"))
+		x = mustSchedule(t, c.Path("id"))
 		if x.SiteID != cur.SiteID || x.Station != cur.Station || x.AssetID != cur.AssetID {
-			conflict("the schedule changed while it was being saved: try again")
+			api.Conflict("the schedule changed while it was being saved: try again")
 		}
 		x.Station, x.SiteID, x.AssetID = p.station, p.siteID, p.assetID
 		c.applySchedule(t, x, b, false)
-		x.UpdatedAt = c.now
+		x.UpdatedAt = c.Now
 		putSchedule(t, x)
 		c.feed(t, FeedEntry{Kind: "updated", ObjectType: "schedule", ObjectID: x.ID, Title: x.Title, To: keys(b)})
 	})
-	c.audit("schedule updated", nameOf("maintenance_schedule", x.ID), "fields", keys(b))
-	c.reply(http.StatusOK, c.scheduleOut(x))
+	c.Audit("schedule updated", nameOf("maintenance_schedule", x.ID), "fields", keys(b))
+	c.Reply(http.StatusOK, c.scheduleOut(x))
 }
 
 func (s *Service) deleteSchedule(c *call) {
-	id := c.path("id")
+	id := c.Path("id")
 	c.write(func(t tx) {
 		x := mustSchedule(t, id)
-		t.del(kSchedules, id)
+		t.Del(kSchedules, id)
 		for _, task := range allTasks(t, map[string]string{"schedule_id": id}) {
 			task.ScheduleID = ""
 			putTask(t, task)
 		}
 		c.feed(t, FeedEntry{Kind: "deleted", ObjectType: "schedule", ObjectID: id, Title: x.Title})
 	})
-	c.audit("schedule deleted", nameOf("maintenance_schedule", id))
-	c.reply(http.StatusNoContent, nil)
+	c.Audit("schedule deleted", nameOf("maintenance_schedule", id))
+	c.Reply(http.StatusNoContent, nil)
 }
 
 // recordVisit adds a visit to the schedule's log, newest first, and makes it the last one done.
@@ -239,7 +241,7 @@ func (c *call) recordVisit(t tx, x *Schedule, day, notes string, results []Visit
 	if results == nil {
 		results = []VisitResult{}
 	}
-	entry := MaintenanceLog{ID: newID("ml"), Day: day, By: c.actor, At: c.now, Notes: notes, Due: due, OnTime: due == nil || day <= *due,
+	entry := MaintenanceLog{ID: api.NewID("ml"), Day: day, By: c.Actor, At: c.Now, Notes: notes, Due: due, OnTime: due == nil || day <= *due,
 		Results: results, TaskID: taskID, Registry: "skipped"}
 	if toRegistry && (x.SiteID != "" || x.AssetID != "") {
 		entry.Registry = "pending"
@@ -247,21 +249,21 @@ func (c *call) recordVisit(t tx, x *Schedule, day, notes string, results []Visit
 	}
 	x.Log = append([]MaintenanceLog{entry}, x.Log...)
 	x.LastDone = ptr(day)
-	x.UpdatedAt = c.now
+	x.UpdatedAt = c.Now
 	c.feed(t, FeedEntry{Kind: "visit", ObjectType: "schedule", ObjectID: x.ID, Title: x.Title, To: day})
 }
 
 type pendingVisit struct{ schedule, log string }
 
 func (s *Service) markDone(c *call) {
-	b := c.decode(true)
+	b := c.Object(true)
 	d, _ := day(b, "day")
 	dayV := c.today
 	if d != nil {
 		dayV = *d
 	}
 	if dayV > c.today {
-		bad("a visit cannot be recorded in the future")
+		api.Bad("a visit cannot be recorded in the future")
 	}
 	notes, _ := text(b, "notes", false, 4000)
 	var results []VisitResult
@@ -278,15 +280,15 @@ func (s *Service) markDone(c *call) {
 	}
 	var x *Schedule
 	c.write(func(t tx) {
-		x = mustSchedule(t, c.path("id"))
+		x = mustSchedule(t, c.Path("id"))
 		if x.LastDone != nil && dayV < *x.LastDone {
-			bad("a later visit is already recorded")
+			api.Bad("a later visit is already recorded")
 		}
 		taskID := ""
 		if x.OpenTaskID != "" {
 			if task, ok := getTask(t, x.OpenTaskID); ok && task.Status != "done" {
 				c.log(task, "status", task.Status, "done")
-				task.Status, task.CompletedAt, task.BlockedReason, task.UpdatedAt = "done", ptr(dayV), "", c.now
+				task.Status, task.CompletedAt, task.BlockedReason, task.UpdatedAt = "done", ptr(dayV), "", c.Now
 				putTask(t, task)
 			}
 			taskID = x.OpenTaskID
@@ -295,10 +297,10 @@ func (s *Service) markDone(c *call) {
 		c.recordVisit(t, x, dayV, notes, results, taskID, toRegistry)
 		putSchedule(t, x)
 	})
-	c.audit("visit recorded", nameOf("maintenance_schedule", x.ID), "day", dayV)
+	c.Audit("visit recorded", nameOf("maintenance_schedule", x.ID), "day", dayV)
 	c.recordInRegistry()
 	c.read(func(t tx) { x = c.scheduleOut(mustSchedule(t, x.ID)) })
-	c.reply(http.StatusOK, x)
+	c.Reply(http.StatusOK, x)
 }
 
 // recordInRegistry adds the visits recorded in this request to the registry's maintenance record of their place
@@ -312,7 +314,7 @@ func (c *call) recordInRegistry() {
 	c.pending = nil
 	var idx *RegistryIndex
 	if c.s.Registry != nil {
-		idx, _ = c.s.Registry.Index(c.ctx())
+		idx, _ = c.s.Registry.Index(c.Ctx())
 	}
 	type result struct{ status, event string }
 	results := map[string]result{}
@@ -338,13 +340,13 @@ func (c *call) recordInRegistry() {
 		case c.s.Registry == nil || typ == "":
 			results[p.log] = result{"skipped", ""}
 			continue
-		case c.token.Token == "":
+		case c.Token.Token == "":
 			results[p.log] = result{"forbidden", ""}
 			continue
 		}
-		ctx, cancel := context.WithTimeout(c.ctx(), 15*time.Second)
-		event, err := c.s.Registry.RecordWork(ctx, c.token.Token, typ, id, WorkEntry{
-			Summary: x.Title, Detail: visitDetail(entry), PerformedAt: c.performedAt(entry.Day), PerformedBy: displayOf(people, c.actor),
+		ctx, cancel := context.WithTimeout(c.Ctx(), 15*time.Second)
+		event, err := c.s.Registry.RecordWork(ctx, c.Token.Token, typ, id, WorkEntry{
+			Summary: x.Title, Detail: visitDetail(entry), PerformedAt: c.performedAt(entry.Day), PerformedBy: displayOf(people, c.Actor),
 			WorkType: x.WorkType, Concerns: concerns,
 		})
 		cancel()
@@ -388,7 +390,7 @@ func displayOf(people []*Person, email string) string {
 // performedAt is when a visit on day was done, as the registry wants it: now for today, else noon of that day.
 func (c *call) performedAt(d string) string {
 	if d == c.today {
-		return c.now.Format(time.RFC3339)
+		return c.Now.Format(time.RFC3339)
 	}
 	loc := c.s.Location
 	if loc == nil {
@@ -423,16 +425,16 @@ func visitDetail(e *MaintenanceLog) string {
 func (s *Service) scheduleTask(c *call) {
 	var task *Task
 	c.write(func(t tx) {
-		x := mustSchedule(t, c.path("id"))
+		x := mustSchedule(t, c.Path("id"))
 		if x.OpenTaskID != "" {
 			if open, ok := getTask(t, x.OpenTaskID); ok && open.Status != "done" {
-				conflict("this schedule already has an open task")
+				api.Conflict("this schedule already has an open task")
 			}
 		}
 		task = c.openScheduleTask(t, x)
 	})
-	c.audit("schedule task created", nameOf("planner_task", task.ID), "schedule", c.path("id"))
-	c.reply(http.StatusCreated, task)
+	c.Audit("schedule task created", nameOf("planner_task", task.ID), "schedule", c.Path("id"))
+	c.Reply(http.StatusCreated, task)
 }
 
 // openScheduleTask creates the task for a schedule's next visit: its checklist and default assignee, high
@@ -479,7 +481,7 @@ func (c *call) openScheduleTask(t tx, x *Schedule) *Task {
 // OpenDueTasks opens the task of every schedule whose next visit is within its auto_open_days and that has no open
 // task. It runs as the planner itself.
 func (s *Service) OpenDueTasks(ctx context.Context) (opened int, err error) {
-	c := &call{s: s, r: (&http.Request{}).WithContext(ctx), actor: "service:planner", now: s.now(), today: s.today()}
+	c := &call{Call: s.server().Job(ctx, "service:planner"), s: s, today: s.today()}
 	defer func() {
 		if v := recover(); v != nil {
 			err = fmt.Errorf("planner: open due tasks: %v", v)
@@ -512,7 +514,7 @@ func (s *Service) RunJobs(ctx context.Context, every time.Duration) {
 		if n, err := s.OpenDueTasks(ctx); err != nil {
 			slog.Warn("planner: opening due maintenance tasks failed", "err", err)
 		} else if n > 0 {
-			slog.Info("planner: opened due maintenance tasks", "count", n, "audit", true, "name", platformName, "by", "service:planner")
+			slog.Info("planner: opened due maintenance tasks", "count", n, "audit", true, "name", api.Platform, "by", "service:planner")
 		}
 		select {
 		case <-ctx.Done():

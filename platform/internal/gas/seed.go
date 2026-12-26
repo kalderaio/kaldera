@@ -131,11 +131,11 @@ func (s *Service) Seed(ctx context.Context) (int, error) {
 			return nil
 		}
 		anchor := sampleAnchor{At: now}
-		t.put(kThresholds, sampleAnchorID, &anchor)
+		t.Put(kThresholds, sampleAnchorID, &anchor)
 		th := defaultThresholds(SampleVolcano.ID)
 		th.FluxWatchTD, th.FluxWarningTD, th.CO2SO2Warning = 1000, 3000, ptr(15.0)
 		th.UpdatedBy, th.UpdatedAt, th.DefaultsInUse = "sample", ptr(now), false
-		t.put(kThresholds, th.VolcanoID, &th)
+		t.Put(kThresholds, th.VolcanoID, &th)
 		for _, si := range sampleInstruments {
 			lon, lat := destination(SampleVolcano.Lon, SampleVolcano.Lat, si.bearing, si.km*1000)
 			in := Instrument{ID: si.id, VolcanoID: SampleVolcano.ID, DisplayName: si.name, Kind: si.kind, Lon: lon, Lat: lat, Active: true, Origin: "sample",
@@ -144,7 +144,7 @@ func (s *Service) Seed(ctx context.Context) (int, error) {
 				in.Scan = &ScanGeometry{PlaneBearingDeg: si.planeB, ConeDeg: 90, MinAngleDeg: -80, MaxAngleDeg: 80, StepDeg: 3.2}
 			}
 			in.Name = nameOf("gas_instrument", in.ID)
-			t.put(kInstruments, in.ID, &in)
+			t.Put(kInstruments, in.ID, &in)
 			n++
 		}
 		n += seedHistory(t, now.Add(-30*24*time.Hour), now, now)
@@ -197,7 +197,7 @@ func seedHistory(t tx, from, to, anchor time.Time) int {
 				}
 				rng := sampleRNG(at, in.ID)
 				x := sampleTraverse(in, scenarioAt(anchor, at, rng), at, rng)
-				t.put(kTraverses, x.ID, &x)
+				t.Put(kTraverses, x.ID, &x)
 				n++
 			}
 		}
@@ -248,7 +248,7 @@ func seedCampaigns(t tx, now time.Time) int {
 		lon, lat := destination(SampleVolcano.Lon, SampleVolcano.Lat, f.bearing, f.metres)
 		x := Fumarole{ID: f.id, VolcanoID: SampleVolcano.ID, DisplayName: f.name, Field: f.field, Lon: lon, Lat: lat, Origin: "sample", UpdatedAt: now, Notes: "Sample fumarole."}
 		x.Name = nameOf("fumarole", x.ID)
-		t.put(kFumaroles, x.ID, &x)
+		t.Put(kFumaroles, x.ID, &x)
 		n++
 	}
 	team := []string{"Field geochemist A (sample)", "Field geochemist B (sample)"}
@@ -266,7 +266,7 @@ func seedCampaigns(t tx, now time.Time) int {
 		c := Campaign{ID: cp.id, VolcanoID: SampleVolcano.ID, Title: cp.title, StartedOn: day.Format("2006-01-02"), EndedOn: ptr(day.Add(24 * time.Hour).Format("2006-01-02")),
 			Team: team, Notes: "Sample campaign for development.", Origin: "sample", CreatedBy: "sample", CreatedAt: day, UpdatedAt: day}
 		c.Name = nameOf("gas_campaign", c.ID)
-		t.put(kCampaigns, c.ID, &c)
+		t.Put(kCampaigns, c.ID, &c)
 		n++
 		for i, f := range sampleFumaroles {
 			at := day.Add(time.Duration(1+i) * time.Hour)
@@ -307,7 +307,7 @@ func seedCampaigns(t tx, now time.Time) int {
 			}
 			sm.UpdatedAt = sm.Custody[len(sm.Custody)-1].At
 			sm.Name = nameOf("gas_sample", sm.ID)
-			t.put(kSamples, sm.ID, &sm)
+			t.Put(kSamples, sm.ID, &sm)
 			n++
 		}
 	}
@@ -328,7 +328,7 @@ func (s *Service) Simulate(ctx context.Context, every time.Duration) {
 		now := s.now()
 		err := s.Store.Write(ctx, func(t tx) error {
 			var a sampleAnchor
-			if !t.get(kThresholds, sampleAnchorID, &a) {
+			if !t.Get(kThresholds, sampleAnchorID, &a) {
 				return nil
 			}
 			seedHistory(t, last, now, a.At)

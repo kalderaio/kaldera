@@ -6,6 +6,9 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 var taskFields = []string{"title", "description", "kind", "status", "priority", "assignees", "watchers", "start", "due", "stations", "sites",
@@ -34,7 +37,7 @@ func (s *Service) taskRoutes(mux *http.ServeMux) {
 func mustTask(t tx, id string) *Task {
 	x, ok := getTask(t, id)
 	if !ok {
-		notFound("task")
+		api.NotFound("task")
 	}
 	return x
 }
@@ -42,7 +45,7 @@ func mustTask(t tx, id string) *Task {
 func mustPlan(t tx, id string) *Plan {
 	x, ok := getPlan(t, id)
 	if !ok {
-		notFound("plan")
+		api.NotFound("plan")
 	}
 	return x
 }
@@ -50,13 +53,13 @@ func mustPlan(t tx, id string) *Plan {
 func mustSchedule(t tx, id string) *Schedule {
 	x, ok := getSchedule(t, id)
 	if !ok {
-		notFound("schedule")
+		api.NotFound("schedule")
 	}
 	return x
 }
 
 func (c *call) log(x *Task, kind, from, to string) {
-	x.Activity = append(x.Activity, Activity{ID: newID("a"), At: c.now, By: c.actor, Kind: kind, From: from, To: to})
+	x.Activity = append(x.Activity, Activity{ID: api.NewID("a"), At: c.Now, By: c.Actor, Kind: kind, From: from, To: to})
 }
 
 // reaches reports whether following depends_on from `from` arrives at target.
@@ -81,10 +84,10 @@ func reaches(t tx, from, target string, seen map[string]bool) bool {
 }
 
 func newTask(c *call) *Task {
-	return &Task{ID: newID("t"), Kind: "task", Status: "todo", Priority: "normal", Assignees: []string{}, Watchers: []string{},
+	return &Task{ID: api.NewID("t"), Kind: "task", Status: "todo", Priority: "normal", Assignees: []string{}, Watchers: []string{},
 		Stations: []string{}, Sites: []string{}, Assets: []string{}, DependsOn: []string{}, TimeEntries: []TimeEntry{},
-		Checklist: []ChecklistItem{}, Links: []Link{}, Comments: []Comment{}, Activity: []Activity{}, CreatedAt: c.now,
-		CreatedBy: c.actor, UpdatedAt: c.now}
+		Checklist: []ChecklistItem{}, Links: []Link{}, Comments: []Comment{}, Activity: []Activity{}, CreatedAt: c.Now,
+		CreatedBy: c.Actor, UpdatedAt: c.Now}
 }
 
 // applyTask validates the fields of a create or patch body and applies them to x.
@@ -92,7 +95,7 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 	onlyFields(b, taskFields...)
 	if title, ok := text(b, "title", isNew, 200); ok {
 		if title == "" {
-			bad("title is required")
+			api.Bad("title is required")
 		}
 		if !isNew && title != x.Title {
 			c.log(x, "title", x.Title, title)
@@ -140,7 +143,7 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		x.Due = v
 	}
 	if x.Start != nil && x.Due != nil && *x.Start > *x.Due {
-		bad("start is after due")
+		api.Bad("start is after due")
 	}
 	if v, ok := stringList(b, "stations"); ok {
 		x.Stations = v
@@ -156,7 +159,7 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		if pid != "" {
 			p := mustPlan(t, pid)
 			if p.Status == "done" || p.Status == "cancelled" {
-				conflict("the plan is closed: reopen it to add tasks")
+				api.Conflict("the plan is closed: reopen it to add tasks")
 			}
 		}
 		x.PlanID = pid
@@ -172,14 +175,14 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		parent, _ := text(b, "parent_id", false, 0)
 		if parent != "" {
 			if parent == x.ID {
-				bad("a task cannot be its own parent")
+				api.Bad("a task cannot be its own parent")
 			}
 			p := mustTask(t, parent)
 			if p.ParentID != "" {
-				bad("subtasks cannot have subtasks")
+				api.Bad("subtasks cannot have subtasks")
 			}
 			if !isNew && len(allTasks(t, map[string]string{"parent_id": x.ID})) > 0 {
-				bad("a task with subtasks cannot become a subtask")
+				api.Bad("a task with subtasks cannot become a subtask")
 			}
 		}
 		x.ParentID = parent
@@ -188,10 +191,10 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		for _, d := range deps {
 			mustTask(t, d)
 			if d == x.ID {
-				bad("a task cannot depend on itself")
+				api.Bad("a task cannot depend on itself")
 			}
 			if reaches(t, d, x.ID, map[string]bool{}) {
-				conflict("this dependency would make a cycle")
+				api.Conflict("this dependency would make a cycle")
 			}
 		}
 		x.DependsOn = deps
@@ -215,7 +218,7 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 		for i, it := range items {
 			u, _ := text(it, "url", true, 2000)
 			if !urlRe.MatchString(u) {
-				bad("a link must be an http or https URL")
+				api.Bad("a link must be an http or https URL")
 			}
 			title, _ := text(it, "title", false, 200)
 			if title == "" {
@@ -231,17 +234,17 @@ func (c *call) applyTask(t tx, x *Task, b map[string]any, isNew bool) {
 			r := asBody(v)
 			every, okE := number(r, "every", 1, 365)
 			if !okE {
-				bad("recurrence.every is required")
+				api.Bad("recurrence.every is required")
 			}
 			unit, okU := oneOf(r, "unit", intervalUnits)
 			if !okU {
-				bad("recurrence.unit is required")
+				api.Bad("recurrence.unit is required")
 			}
 			x.Recurrence = &Recurrence{Every: int(every), Unit: unit}
 		}
 	}
 	if x.Recurrence != nil && x.Due == nil {
-		bad("a recurring task needs a due date")
+		api.Bad("a recurring task needs a due date")
 	}
 	if v, ok := text(b, "blocked_reason", false, 1000); ok {
 		x.BlockedReason = v
@@ -260,7 +263,7 @@ func (c *call) setStatus(t tx, x *Task, status string, isNew bool) {
 			}
 		}
 		if len(open) > 0 {
-			conflict("blocked by unfinished tasks: %s", strings.Join(open, "; "))
+			api.Conflict("blocked by unfinished tasks: %s", strings.Join(open, "; "))
 		}
 		subs := 0
 		for _, st := range allTasks(t, map[string]string{"parent_id": x.ID}) {
@@ -269,7 +272,7 @@ func (c *call) setStatus(t tx, x *Task, status string, isNew bool) {
 			}
 		}
 		if subs > 0 {
-			conflict("%d subtask(s) are not done yet", subs)
+			api.Conflict("%d subtask(s) are not done yet", subs)
 		}
 	}
 	if !isNew {
@@ -310,14 +313,14 @@ func (c *call) onDone(t tx, x *Task) {
 			start = ptr(addDays(due, -daysBetween(*x.Start, *x.Due)))
 		}
 		next := *x
-		next.ID, next.Status, next.Start, next.Due = newID("t"), "todo", start, &due
+		next.ID, next.Status, next.Start, next.Due = api.NewID("t"), "todo", start, &due
 		next.Checklist = make([]ChecklistItem, len(x.Checklist))
 		for i, ci := range x.Checklist {
-			next.Checklist[i] = ChecklistItem{ID: newID("ci"), Text: ci.Text}
+			next.Checklist[i] = ChecklistItem{ID: api.NewID("ci"), Text: ci.Text}
 		}
 		next.Comments, next.TimeEntries, next.Activity = []Comment{}, []TimeEntry{}, []Activity{}
 		next.LoggedHours, next.CompletedAt, next.BlockedReason = 0, nil, ""
-		next.CreatedAt, next.CreatedBy, next.UpdatedAt = c.now, c.actor, c.now
+		next.CreatedAt, next.CreatedBy, next.UpdatedAt = c.Now, c.Actor, c.Now
 		next.Assignees = slices.Clone(x.Assignees)
 		next.Watchers = slices.Clone(x.Watchers)
 		next.DependsOn = []string{}
@@ -330,11 +333,11 @@ func (c *call) onDone(t tx, x *Task) {
 // insertTask creates a task from a body, in a transaction the caller runs.
 func (c *call) insertTask(t tx, b map[string]any) *Task {
 	x := newTask(c)
-	if c.actor != "" {
-		x.Watchers = []string{c.actor}
+	if c.Actor != "" {
+		x.Watchers = []string{c.Actor}
 	}
 	c.applyTask(t, x, b, true)
-	x.Activity = []Activity{{ID: newID("a"), At: x.CreatedAt, By: c.actor, Kind: "created"}}
+	x.Activity = []Activity{{ID: api.NewID("a"), At: x.CreatedAt, By: c.Actor, Kind: "created"}}
 	putTask(t, x)
 	c.feed(t, FeedEntry{Kind: "created", ObjectType: "task", ObjectID: x.ID, PlanID: x.PlanID, Title: x.Title})
 	return x
@@ -344,7 +347,7 @@ func (c *call) updateTask(t tx, id string, b map[string]any) *Task {
 	x := mustTask(t, id)
 	before := len(x.Activity)
 	c.applyTask(t, x, b, false)
-	x.UpdatedAt = c.now
+	x.UpdatedAt = c.Now
 	putTask(t, x)
 	for _, a := range x.Activity[before:] {
 		c.feed(t, FeedEntry{Kind: a.Kind, ObjectType: "task", ObjectID: x.ID, PlanID: x.PlanID, Title: x.Title, From: a.From, To: a.To})
@@ -370,7 +373,7 @@ func union(a, b []string) []string {
 }
 
 func (s *Service) listTasks(c *call) {
-	q := c.r.URL.Query()
+	q := c.R.URL.Query()
 	where := map[string]string{}
 	for param, col := range map[string]string{"plan": "plan_id", "schedule": "schedule_id", "parent": "parent_id"} {
 		if q.Has(param) {
@@ -385,7 +388,7 @@ func (s *Service) listTasks(c *call) {
 			matched = append(matched, x)
 		}
 	}
-	c.reply(http.StatusOK, map[string]any{"tasks": matched})
+	c.Reply(http.StatusOK, map[string]any{"tasks": matched})
 }
 
 func taskMatches(x *Task, q map[string][]string) bool {
@@ -438,12 +441,12 @@ func taskMatches(x *Task, q map[string][]string) bool {
 
 func (s *Service) getTask(c *call) {
 	var x *Task
-	c.read(func(t tx) { x = mustTask(t, c.path("id")) })
-	c.reply(http.StatusOK, x)
+	c.read(func(t tx) { x = mustTask(t, c.Path("id")) })
+	c.Reply(http.StatusOK, x)
 }
 
 func (s *Service) createTask(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	tplID, _ := b["template_id"].(string)
 	delete(b, "template_id")
 	c.checkRefs(b)
@@ -454,18 +457,18 @@ func (s *Service) createTask(c *call) {
 		}
 		x = c.insertTask(t, b)
 	})
-	c.audit("task created", nameOf("planner_task", x.ID), "title", x.Title)
-	c.reply(http.StatusCreated, x)
+	c.Audit("task created", nameOf("planner_task", x.ID), "title", x.Title)
+	c.Reply(http.StatusCreated, x)
 }
 
 func (s *Service) patchTask(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	c.checkRefs(b)
 	var x *Task
-	c.write(func(t tx) { x = c.updateTask(t, c.path("id"), b) })
-	c.audit("task updated", nameOf("planner_task", x.ID), "fields", keys(b))
+	c.write(func(t tx) { x = c.updateTask(t, c.Path("id"), b) })
+	c.Audit("task updated", nameOf("planner_task", x.ID), "fields", keys(b))
 	c.recordInRegistry()
-	c.reply(http.StatusOK, x)
+	c.Reply(http.StatusOK, x)
 }
 
 func keys(b map[string]any) string {
@@ -478,18 +481,18 @@ func keys(b map[string]any) string {
 }
 
 func (s *Service) bulkTasks(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	ids, ok := stringList(b, "ids")
 	if !ok {
-		bad("ids is required")
+		api.Bad("ids is required")
 	}
 	if len(ids) == 0 || len(ids) > 200 {
-		bad("ids must name 1 to 200 tasks")
+		api.Bad("ids must name 1 to 200 tasks")
 	}
 	patch := asBody(b["patch"])
 	for k := range patch {
 		if !slices.Contains(bulkFields, k) {
-			bad("bulk edit cannot change %s", k)
+			api.Bad("bulk edit cannot change %s", k)
 		}
 	}
 	// All or nothing: a refusal for one task rolls back the transaction, so none changes.
@@ -499,13 +502,13 @@ func (s *Service) bulkTasks(c *call) {
 			out = append(out, c.updateTask(t, id, patch))
 		}
 	})
-	c.audit("tasks updated", platformName, "tasks", strings.Join(ids, ","), "fields", keys(patch))
+	c.Audit("tasks updated", api.Platform, "tasks", strings.Join(ids, ","), "fields", keys(patch))
 	c.recordInRegistry()
-	c.reply(http.StatusOK, map[string]any{"tasks": out})
+	c.Reply(http.StatusOK, map[string]any{"tasks": out})
 }
 
 func (s *Service) deleteTask(c *call) {
-	id := c.path("id")
+	id := c.Path("id")
 	c.write(func(t tx) {
 		x := mustTask(t, id)
 		gone := []string{x.ID}
@@ -515,13 +518,13 @@ func (s *Service) deleteTask(c *call) {
 		c.forgetTasks(t, gone)
 		c.feed(t, FeedEntry{Kind: "deleted", ObjectType: "task", ObjectID: x.ID, PlanID: x.PlanID, Title: x.Title})
 	})
-	c.audit("task deleted", nameOf("planner_task", id))
-	c.reply(http.StatusNoContent, nil)
+	c.Audit("task deleted", nameOf("planner_task", id))
+	c.Reply(http.StatusNoContent, nil)
 }
 
 // forgetTasks deletes tasks: other tasks stop depending on them, and a schedule whose open task one was has none.
 func (c *call) forgetTasks(t tx, gone []string) {
-	t.del(kTasks, gone...)
+	t.Del(kTasks, gone...)
 	for _, x := range allTasks(t, nil) {
 		kept := slices.DeleteFunc(slices.Clone(x.DependsOn), func(d string) bool { return slices.Contains(gone, d) })
 		if len(kept) != len(x.DependsOn) {
@@ -565,15 +568,15 @@ func mentionsIn(text string, people []*Person, also ...string) []string {
 }
 
 func (s *Service) commentTask(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	body, _ := text(b, "body", true, 4000)
 	var x *Task
 	c.write(func(t tx) {
-		x = mustTask(t, c.path("id"))
+		x = mustTask(t, c.Path("id"))
 		mentions := mentionsIn(body, allPeople(t))
-		x.Comments = append(x.Comments, Comment{ID: newID("c"), By: c.actor, At: c.now, Body: body, Mentions: mentions})
+		x.Comments = append(x.Comments, Comment{ID: api.NewID("c"), By: c.Actor, At: c.Now, Body: body, Mentions: mentions})
 		c.log(x, "comment", "", "")
-		x.Watchers = union(x.Watchers, []string{c.actor})
+		x.Watchers = union(x.Watchers, []string{c.Actor})
 		c.notify(t, mentions, Notification{Kind: "mention", TaskID: x.ID, Title: x.Title})
 		var others []string
 		for _, w := range union(x.Watchers, x.Assignees) {
@@ -582,12 +585,12 @@ func (s *Service) commentTask(c *call) {
 			}
 		}
 		c.notify(t, others, Notification{Kind: "comment", TaskID: x.ID, Title: x.Title})
-		x.UpdatedAt = c.now
+		x.UpdatedAt = c.Now
 		putTask(t, x)
 		c.feed(t, FeedEntry{Kind: "comment", ObjectType: "task", ObjectID: x.ID, PlanID: x.PlanID, Title: x.Title, To: truncate(body, 140)})
 	})
-	c.audit("task commented", nameOf("planner_task", x.ID))
-	c.reply(http.StatusCreated, x)
+	c.Audit("task commented", nameOf("planner_task", x.ID))
+	c.Reply(http.StatusCreated, x)
 }
 
 func truncate(s string, n int) string {
@@ -599,10 +602,10 @@ func truncate(s string, n int) string {
 }
 
 func (s *Service) logTime(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	hours, ok := number(b, "hours", 0.25, 24)
 	if !ok {
-		bad("hours is required")
+		api.Bad("hours is required")
 	}
 	d, _ := day(b, "day")
 	dayV := c.today
@@ -610,40 +613,40 @@ func (s *Service) logTime(c *call) {
 		dayV = *d
 	}
 	if dayV > c.today {
-		bad("time cannot be logged for a future day")
+		api.Bad("time cannot be logged for a future day")
 	}
 	note, _ := text(b, "note", false, 500)
 	var x *Task
 	c.write(func(t tx) {
-		x = mustTask(t, c.path("id"))
-		x.TimeEntries = append(x.TimeEntries, TimeEntry{ID: newID("te"), By: c.actor, At: c.now, Day: dayV, Hours: hours, Note: note})
+		x = mustTask(t, c.Path("id"))
+		x.TimeEntries = append(x.TimeEntries, TimeEntry{ID: api.NewID("te"), By: c.Actor, At: c.Now, Day: dayV, Hours: hours, Note: note})
 		x.LoggedHours = 0
 		for _, e := range x.TimeEntries {
 			x.LoggedHours += e.Hours
 		}
 		c.log(x, "time", "", strconv.FormatFloat(hours, 'f', -1, 64))
-		x.UpdatedAt = c.now
+		x.UpdatedAt = c.Now
 		putTask(t, x)
 	})
-	c.audit("time logged", nameOf("planner_task", x.ID), "hours", hours)
-	c.reply(http.StatusCreated, x)
+	c.Audit("time logged", nameOf("planner_task", x.ID), "hours", hours)
+	c.Reply(http.StatusCreated, x)
 }
 
 func (s *Service) listTaskTemplates(c *call) {
 	var out []*TaskTemplate
-	c.read(func(t tx) { t.list(kTaskTemplates, query{}, &out) })
+	c.read(func(t tx) { t.List(kTaskTemplates, docstore.Query{}, &out) })
 	slices.SortFunc(out, func(a, b *TaskTemplate) int { return compareText(strings.ToLower(a.Title), strings.ToLower(b.Title)) })
 	if out == nil {
 		out = []*TaskTemplate{}
 	}
-	c.reply(http.StatusOK, map[string]any{"task_templates": out})
+	c.Reply(http.StatusOK, map[string]any{"task_templates": out})
 }
 
 func (s *Service) createTaskTemplate(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	onlyFields(b, "title", "kind", "priority", "description", "checklist", "estimate_hours", "recurrence")
 	title, _ := text(b, "title", true, 200)
-	x := &TaskTemplate{ID: newID("tt"), Title: title, Kind: "task", Priority: "normal", Checklist: []string{}, CreatedAt: c.now, CreatedBy: c.actor}
+	x := &TaskTemplate{ID: api.NewID("tt"), Title: title, Kind: "task", Priority: "normal", Checklist: []string{}, CreatedAt: c.Now, CreatedBy: c.Actor}
 	if v, ok := oneOf(b, "kind", taskKinds); ok {
 		x.Kind = v
 	}
@@ -653,7 +656,7 @@ func (s *Service) createTaskTemplate(c *call) {
 	x.Description, _ = text(b, "description", false, 10_000)
 	if v, ok := stringList(b, "checklist"); ok {
 		if len(v) > 100 {
-			bad("checklist must be a list of at most 100 items")
+			api.Bad("checklist must be a list of at most 100 items")
 		}
 		x.Checklist = v
 	}
@@ -663,45 +666,45 @@ func (s *Service) createTaskTemplate(c *call) {
 		every, okE := number(r, "every", 1, 365)
 		unit, okU := oneOf(r, "unit", intervalUnits)
 		if !okE || !okU {
-			bad("recurrence needs every and unit")
+			api.Bad("recurrence needs every and unit")
 		}
 		x.Recurrence = &Recurrence{Every: int(every), Unit: unit}
 	}
 	c.write(func(t tx) {
 		var all []*TaskTemplate
-		t.list(kTaskTemplates, query{}, &all)
+		t.List(kTaskTemplates, docstore.Query{}, &all)
 		for _, o := range all {
 			if strings.EqualFold(o.Title, x.Title) {
-				conflict("a task template with that name already exists")
+				api.Conflict("a task template with that name already exists")
 			}
 		}
 		if len(all) >= 200 {
-			bad("at most 200 task templates")
+			api.Bad("at most 200 task templates")
 		}
-		t.put(kTaskTemplates, x.ID, x)
+		t.Put(kTaskTemplates, x.ID, x)
 	})
-	c.audit("task template created", nameOf("task_template", x.ID), "title", x.Title)
-	c.reply(http.StatusCreated, x)
+	c.Audit("task template created", nameOf("task_template", x.ID), "title", x.Title)
+	c.Reply(http.StatusCreated, x)
 }
 
 func (s *Service) deleteTaskTemplate(c *call) {
-	id := c.path("id")
+	id := c.Path("id")
 	c.write(func(t tx) {
 		var x TaskTemplate
-		if !t.get(kTaskTemplates, id, &x) {
-			notFound("task template")
+		if !t.Get(kTaskTemplates, id, &x) {
+			api.NotFound("task template")
 		}
-		t.del(kTaskTemplates, id)
+		t.Del(kTaskTemplates, id)
 	})
-	c.audit("task template deleted", nameOf("task_template", id))
-	c.reply(http.StatusNoContent, nil)
+	c.Audit("task template deleted", nameOf("task_template", id))
+	c.Reply(http.StatusNoContent, nil)
 }
 
 // withTemplate fills the fields of a new task that the body leaves out from a task template.
 func withTemplate(t tx, id string, b map[string]any) map[string]any {
 	var tpl TaskTemplate
-	if !t.get(kTaskTemplates, id, &tpl) {
-		notFound("task template")
+	if !t.Get(kTaskTemplates, id, &tpl) {
+		api.NotFound("task template")
 	}
 	out := map[string]any{"title": tpl.Title, "kind": tpl.Kind, "priority": tpl.Priority, "description": tpl.Description,
 		"estimate_hours": tpl.EstimateHours}
@@ -723,17 +726,17 @@ func withTemplate(t tx, id string, b map[string]any) map[string]any {
 }
 
 func (s *Service) listActivity(c *call) {
-	q := c.r.URL.Query()
+	q := c.R.URL.Query()
 	limit := 50
 	if v, err := strconv.Atoi(q.Get("limit")); err == nil && v > 0 {
 		limit = min(v, 200)
 	}
-	qq := query{limit: limit, before: q.Get("before")}
+	qq := docstore.Query{Limit: limit, Before: q.Get("before")}
 	if p := q.Get("plan"); p != "" {
-		qq.where = map[string]string{"plan_id": p}
+		qq.Where = map[string]string{"plan_id": p}
 	}
 	var out []*FeedEntry
-	c.read(func(t tx) { t.list(kFeed, qq, &out) })
+	c.read(func(t tx) { t.List(kFeed, qq, &out) })
 	if out == nil {
 		out = []*FeedEntry{}
 	}
@@ -741,5 +744,5 @@ func (s *Service) listActivity(c *call) {
 	if len(out) == limit {
 		next = feedKey(out[len(out)-1])
 	}
-	c.reply(http.StatusOK, map[string]any{"activity": out, "next": next})
+	c.Reply(http.StatusOK, map[string]any{"activity": out, "next": next})
 }

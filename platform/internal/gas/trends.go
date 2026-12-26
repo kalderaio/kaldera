@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 var errNoSource = errors.New("not configured")
@@ -383,12 +385,12 @@ func dailyMedian(start time.Time, days int, each func(add func(time.Time, float6
 
 func (s *Service) trendRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/trends", pRead, func(c *call) {
-		v := c.query("volcano")
+		v := c.Query("volcano")
 		if v == "" {
-			bad("volcano is required")
+			api.Bad("volcano is required")
 		}
 		days := c.intQuery("days", 30, 7, 366)
-		start := dayStart(c.now).Add(-time.Duration(days-1) * 24 * time.Hour)
+		start := dayStart(c.Now).Add(-time.Duration(days-1) * 24 * time.Hour)
 		end := start.Add(time.Duration(days) * 24 * time.Hour)
 		tr := Trends{VolcanoID: v, Markers: []Marker{}}
 		for i := 0; i < days; i++ {
@@ -397,23 +399,23 @@ func (s *Service) trendRoutes(mux *http.ServeMux) {
 		c.read(func(t tx) {
 			tr.Flux = dailyFlux(t, v, start, days)
 			var rs []Reading
-			t.list(kReadings, eq("volcano_id", v).between(start, end), &rs)
+			t.List(kReadings, docstore.Match("volcano_id", v).Between(start, end), &rs)
 			tr.Ratios = dailyRatios(rs, start, days)
 			var recs []AlarmRecord
-			t.list(kAlarms, eq("volcano_id", v).between(start, end), &recs)
+			t.List(kAlarms, docstore.Match("volcano_id", v).Between(start, end), &recs)
 			for _, r := range recs {
 				tr.Markers = append(tr.Markers, Marker{At: r.Since, Kind: "gas_alarm", Label: r.Kind, Level: r.Level})
 			}
 			var camps []Campaign
-			t.list(kCampaigns, eq("volcano_id", v), &camps)
+			t.List(kCampaigns, docstore.Match("volcano_id", v), &camps)
 			for _, cp := range camps {
 				if at, err := time.Parse("2006-01-02", cp.StartedOn); err == nil && !at.Before(start) && at.Before(end) {
 					tr.Markers = append(tr.Markers, Marker{At: at, Kind: "campaign", Label: cp.Title})
 				}
 			}
 		})
-		s.external(c.ctx(), &tr, start, end)
+		s.external(c.Ctx(), &tr, start, end)
 		slices.SortFunc(tr.Markers, func(a, b Marker) int { return a.At.Compare(b.At) })
-		c.reply(200, tr)
+		c.Reply(200, tr)
 	})
 }

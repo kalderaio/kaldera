@@ -20,6 +20,7 @@ import (
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 	"github.com/openkaldera/kaldera/platform/internal/authz/authztest"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 const (
@@ -130,8 +131,8 @@ func testStore(t *testing.T) Store {
 		t.Fatal(err)
 	}
 	defer pool.Close()
-	for _, k := range []kind{kContacts, kOrgs, kGroups, kSuppressions, kDismissed, kHistory, kTemplates, kChannels, kSettings, kBroadcasts, kRecipients, kReplies, kDaily} {
-		_, _ = pool.Exec(ctx, "DELETE FROM "+k.table)
+	for _, k := range []docstore.Kind{kContacts, kOrgs, kGroups, kSuppressions, kDismissed, kHistory, kTemplates, kChannels, kSettings, kBroadcasts, kRecipients, kReplies, kDaily} {
+		_, _ = pool.Exec(ctx, "DELETE FROM "+k.Table)
 	}
 	pg, err := OpenPG(ctx, u, "auto")
 	if err != nil {

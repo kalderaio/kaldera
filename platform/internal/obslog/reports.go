@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/api"
 	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 )
 
@@ -22,24 +23,24 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 	s.handle(mux, "GET /v1/reports", read, listReports)
 	s.handle(mux, "POST /v1/reports", write, s.createReport)
 	s.handle(mux, "GET /v1/reports/{id}", read, func(c *call) {
-		c.read(func(t tx) { c.reply(200, reportView(t, mustReport(t, c.path("id")), true)) })
+		c.read(func(t tx) { c.Reply(200, reportView(t, mustReport(t, c.Path("id")), true)) })
 	})
 	s.handle(mux, "PUT /v1/reports/{id}", write, func(c *call) {
-		b := c.decode(false)
+		b := c.Object(false)
 		var r *Report
 		c.write(func(t tx) {
-			r = mustReport(t, c.path("id"))
+			r = mustReport(t, c.Path("id"))
 			if r.Status != "draft" {
-				conflict("only a draft can be edited: this report is %s", r.Status)
+				api.Conflict("only a draft can be edited: this report is %s", r.Status)
 			}
 			if v, ok := b["revision"].(float64); ok && int(v) != r.Revision {
-				conflict("the report changed since you opened it (revision %d)", r.Revision)
+				api.Conflict("the report changed since you opened it (revision %d)", r.Revision)
 			}
 			optString(b, "narrative", &r.Narrative, nil)
 			optString(b, "recommendations", &r.Recommendations, nil)
 			if v, ok := b["document"]; ok {
 				if r.Document == nil {
-					invalid("this report has no template: write its narrative instead")
+					api.Invalid("this report has no template: write its narrative instead")
 				}
 				editDocument(t, r.Document, v)
 			}
@@ -50,62 +51,62 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 				optString(b, "correction_note", &r.CorrectionNote, nil)
 			}
 			if utf8Len(r.Narrative) > 20000 || utf8Len(r.Recommendations) > 20000 {
-				invalid("narrative and recommendations are limited to 20000 characters")
+				api.Invalid("narrative and recommendations are limited to 20000 characters")
 			}
-			r.UpdatedAt = c.now
+			r.UpdatedAt = c.Now
 			r.Revision++
-			t.put(kReports, r.ID, r)
+			t.Put(kReports, r.ID, r)
 		})
-		if s.edits.first(r.ID+" "+c.actor, c.now) {
-			c.audit("update report", nameOf("periodic_report", r.ID))
+		if s.edits.first(r.ID+" "+c.Actor, c.Now) {
+			c.Audit("update report", nameOf("periodic_report", r.ID))
 		} else {
-			audittrail.Unchanged(c.ctx())
+			audittrail.Unchanged(c.Ctx())
 		}
-		c.read(func(t tx) { c.reply(200, reportView(t, r, true)) })
+		c.read(func(t tx) { c.Reply(200, reportView(t, r, true)) })
 	})
 	s.handle(mux, "DELETE /v1/reports/{id}", write, func(c *call) {
-		id := c.path("id")
+		id := c.Path("id")
 		c.write(func(t tx) {
 			if mustReport(t, id).Status != "draft" {
-				conflict("only a draft can be deleted: submitted and signed reports are kept")
+				api.Conflict("only a draft can be deleted: submitted and signed reports are kept")
 			}
-			t.del(kReports, id)
+			t.Del(kReports, id)
 			c.history(t, id, "deleted", "")
 		})
-		c.audit("delete report", nameOf("periodic_report", id))
-		c.reply(204, nil)
+		c.Audit("delete report", nameOf("periodic_report", id))
+		c.Reply(204, nil)
 	})
 	s.handle(mux, "POST /v1/reports/{id}/refresh", write, s.refreshReport)
 	s.handle(mux, "POST /v1/reports/{id}/submit", write, func(c *call) {
 		c.step(func(t tx, r *Report, _ string) {
 			if r.Status != "draft" {
-				conflict("only a draft can be submitted")
+				api.Conflict("only a draft can be submitted")
 			}
 			if r.Document != nil {
 				if loc, err := time.LoadLocation(r.Timezone); err == nil {
-					r.Document.Values["report_date"] = dateText(c.now.In(loc), r.Document.Language)
+					r.Document.Values["report_date"] = dateText(c.Now.In(loc), r.Document.Language)
 				}
 				if why := r.Document.unready(); why != "" {
-					invalid("%s", why)
+					api.Invalid("%s", why)
 				}
 			} else if strings.TrimSpace(r.Narrative) == "" {
-				invalid("write the narrative before submitting")
+				api.Invalid("write the narrative before submitting")
 			}
 			if r.Corrects != nil && strings.TrimSpace(r.CorrectionNote) == "" {
-				invalid("say what the correction changes before submitting")
+				api.Invalid("say what the correction changes before submitting")
 			}
-			at := c.now
-			r.Status, r.SubmittedBy, r.SubmittedAt, r.ReturnComment = "submitted", c.actor, &at, ""
+			at := c.Now
+			r.Status, r.SubmittedBy, r.SubmittedAt, r.ReturnComment = "submitted", c.Actor, &at, ""
 			c.history(t, r.ID, "submitted", "")
 		})
 	})
 	s.handle(mux, "POST /v1/reports/{id}/return", sign, func(c *call) {
 		c.step(func(t tx, r *Report, comment string) {
 			if r.Status != "submitted" {
-				conflict("only a submitted report can be returned")
+				api.Conflict("only a submitted report can be returned")
 			}
 			if comment == "" {
-				invalid("say why the report is returned")
+				api.Invalid("say why the report is returned")
 			}
 			r.Status, r.SubmittedBy, r.SubmittedAt, r.ReturnComment = "draft", "", nil, comment
 			c.history(t, r.ID, "returned", comment)
@@ -114,16 +115,16 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 	s.handle(mux, "POST /v1/reports/{id}/sign", sign, func(c *call) {
 		c.step(func(t tx, r *Report, comment string) {
 			if r.Status != "submitted" {
-				conflict("only a submitted report can be signed")
+				api.Conflict("only a submitted report can be signed")
 			}
-			if r.CreatedBy == c.actor || r.SubmittedBy == c.actor {
-				forbidden("two-person rule: the report's author cannot sign it")
+			if r.CreatedBy == c.Actor || r.SubmittedBy == c.Actor {
+				api.Forbidden("two-person rule: the report's author cannot sign it")
 			}
-			if c.now.Before(r.PeriodEnd) {
-				conflict("the period has not ended")
+			if c.Now.Before(r.PeriodEnd) {
+				api.Conflict("the period has not ended")
 			}
-			at := c.now
-			r.Status, r.SignedBy, r.SignedAt = "signed", c.actor, &at
+			at := c.Now
+			r.Status, r.SignedBy, r.SignedAt = "signed", c.Actor, &at
 			c.history(t, r.ID, "signed", comment)
 		})
 	})
@@ -136,7 +137,7 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 func mustReport(t tx, id string) *Report {
 	r, ok := getReport(t, id)
 	if !ok {
-		notFound("report %s", id)
+		api.NotFound("report", id)
 	}
 	return r
 }
@@ -169,27 +170,27 @@ func reportView(t tx, r *Report, full bool) reportOut {
 
 // step runs a transition on a report and answers with the report.
 func (c *call) step(fn func(t tx, r *Report, comment string)) {
-	b := c.decode(true)
+	b := c.Object(true)
 	comment, _ := b["comment"].(string)
 	comment = strings.TrimSpace(comment)
 	if utf8Len(comment) > 2000 {
-		invalid("comment is limited to 2000 characters")
+		api.Invalid("comment is limited to 2000 characters")
 	}
 	var r *Report
 	c.write(func(t tx) {
-		r = mustReport(t, c.path("id"))
+		r = mustReport(t, c.Path("id"))
 		before := r.Status
 		fn(t, r, comment)
-		r.UpdatedAt = c.now
+		r.UpdatedAt = c.Now
 		r.Revision++
-		t.put(kReports, r.ID, r)
-		c.audit("report "+before+" to "+r.Status, nameOf("periodic_report", r.ID))
+		t.Put(kReports, r.ID, r)
+		c.Audit("report "+before+" to "+r.Status, nameOf("periodic_report", r.ID))
 	})
-	c.read(func(t tx) { c.reply(200, reportView(t, r, true)) })
+	c.read(func(t tx) { c.Reply(200, reportView(t, r, true)) })
 }
 
 func listReports(c *call) {
-	q := c.r.URL.Query()
+	q := c.R.URL.Query()
 	from, to := queryTime(q.Get("from"), "from"), queryTime(q.Get("to"), "to")
 	limit := queryInt(q.Get("limit"), "limit", 50, 1, 200)
 	offset := queryInt(q.Get("offset"), "offset", 0, 0, 1_000_000)
@@ -199,7 +200,7 @@ func listReports(c *call) {
 	}
 	if v := q.Get("kind"); v != "" {
 		if !slices.Contains(reportKinds, v) {
-			invalid("kind must be one of %s", strings.Join(reportKinds, ", "))
+			api.Invalid("kind must be one of %s", strings.Join(reportKinds, ", "))
 		}
 		where["kind"] = v
 	}
@@ -207,7 +208,7 @@ func listReports(c *call) {
 	if v := q.Get("status"); v != "" {
 		for _, s := range strings.Split(v, ",") {
 			if !slices.Contains(reportStatuses, s) {
-				invalid("status must be among %s", strings.Join(reportStatuses, ", "))
+				api.Invalid("status must be among %s", strings.Join(reportStatuses, ", "))
 			}
 			statuses = append(statuses, s)
 		}
@@ -225,11 +226,11 @@ func listReports(c *call) {
 			}
 		}
 	})
-	c.reply(200, map[string]any{"reports": out, "total": total})
+	c.Reply(200, map[string]any{"reports": out, "total": total})
 }
 
 func (s *Service) createReport(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	volcano, _ := b["volcano"].(string)
 	kind, _ := b["kind"].(string)
 	date, _ := b["period_start"].(string)
@@ -237,57 +238,54 @@ func (s *Service) createReport(c *call) {
 	if v, ok := b["slot"]; ok {
 		f, isNum := v.(float64)
 		if !isNum {
-			invalid("slot must be 0, 1, 2 or 3")
+			api.Invalid("slot must be 0, 1, 2 or 3")
 		}
 		slot = int(f)
 	}
 	if volcano == "" {
-		invalid("volcano is required")
+		api.Invalid("volcano is required")
 	}
 	if !slices.Contains(reportKinds, kind) {
-		invalid("kind must be one of %s", strings.Join(reportKinds, ", "))
+		api.Invalid("kind must be one of %s", strings.Join(reportKinds, ", "))
 	}
-	loc, name := s.volcanoZone(c.ctx(), volcano)
+	loc, name := s.volcanoZone(c.Ctx(), volcano)
 	p, err := reportPeriod(kind, date, slot, loc)
 	if err != nil {
-		invalid("%s", err.Error())
+		api.Invalid("%s", err.Error())
 	}
-	if p.start.After(c.now) {
-		invalid("the period has not started")
+	if p.start.After(c.Now) {
+		api.Invalid("the period has not started")
 	}
-	r := &Report{ID: newID("rpt"), Volcano: volcano, VolcanoName: name, Kind: kind, PeriodStart: p.start.UTC(), PeriodEnd: p.end.UTC(), Timezone: loc.String(),
-		Version: 1, Status: "draft", CreatedBy: c.actor, CreatedAt: c.now, UpdatedAt: c.now}
+	r := &Report{ID: api.NewID("rpt"), Volcano: volcano, VolcanoName: name, Kind: kind, PeriodStart: p.start.UTC(), PeriodEnd: p.end.UTC(), Timezone: loc.String(),
+		Version: 1, Status: "draft", CreatedBy: c.Actor, CreatedAt: c.Now, UpdatedAt: c.Now}
 	c.read(func(t tx) {
 		c.refuseDuplicate(t, r)
 		layOut(t, r)
 	})
-	r.Data = s.compute(c.ctx(), volcano, p, loc, c.read)
-	s.fillDocument(c.ctx(), r, p, loc)
+	r.Data = s.compute(c.Ctx(), volcano, p, loc, c.read)
+	s.fillDocument(c.Ctx(), r, p, loc)
 	c.write(func(t tx) {
 		c.refuseDuplicate(t, r)
-		t.put(kReports, r.ID, r)
+		t.Put(kReports, r.ID, r)
 		c.history(t, r.ID, "created", "")
 	})
-	c.audit("create report", nameOf("periodic_report", r.ID), "kind", kind, "period_start", r.PeriodStart)
-	c.read(func(t tx) { c.reply(201, reportView(t, r, true)) })
+	c.Audit("create report", nameOf("periodic_report", r.ID), "kind", kind, "period_start", r.PeriodStart)
+	c.read(func(t tx) { c.Reply(201, reportView(t, r, true)) })
 }
 
 func (c *call) refuseDuplicate(t tx, r *Report) {
 	for _, x := range reportsWhere(t, map[string]string{"period_key": periodKey(r)}) {
-		c.reply(http.StatusConflict, map[string]string{"error": "a report for this period exists", "existing_id": x.ID})
-		panic(handled{})
+		c.Reply(http.StatusConflict, map[string]string{"error": "a report for this period exists", "existing_id": x.ID})
+		api.Answered()
 	}
 }
-
-// handled stops a handler that has already answered.
-type handled struct{}
 
 func (s *Service) refreshReport(c *call) {
 	var r *Report
 	c.read(func(t tx) {
-		r = mustReport(t, c.path("id"))
+		r = mustReport(t, c.Path("id"))
 		if r.Status != "draft" {
-			conflict("only a draft's data can be refreshed")
+			api.Conflict("only a draft's data can be refreshed")
 		}
 	})
 	loc, err := time.LoadLocation(r.Timezone)
@@ -299,43 +297,43 @@ func (s *Service) refreshReport(c *call) {
 		bin = "day"
 	}
 	p := period{r.PeriodStart, r.PeriodEnd, bin}
-	data := s.compute(c.ctx(), r.Volcano, p, loc, c.read)
+	data := s.compute(c.Ctx(), r.Volcano, p, loc, c.read)
 	fresh := *r
 	fresh.Data, fresh.Document = data, clone(r.Document)
-	s.fillDocument(c.ctx(), &fresh, p, loc)
+	s.fillDocument(c.Ctx(), &fresh, p, loc)
 	c.write(func(t tx) {
 		r = mustReport(t, r.ID)
 		if r.Status != "draft" {
-			conflict("only a draft's data can be refreshed")
+			api.Conflict("only a draft's data can be refreshed")
 		}
-		r.Data, r.UpdatedAt = data, c.now
+		r.Data, r.UpdatedAt = data, c.Now
 		r.Revision++
 		if d, f := r.Document, fresh.Document; d != nil && f != nil {
 			d.Trend, d.Lines, d.Previous, d.TypeNames = f.Trend, f.Lines, f.Previous, f.TypeNames
 			d.refill(f.Values)
 		}
-		t.put(kReports, r.ID, r)
+		t.Put(kReports, r.ID, r)
 		c.history(t, r.ID, "refreshed", "")
 	})
-	c.read(func(t tx) { c.reply(200, reportView(t, r, true)) })
+	c.read(func(t tx) { c.Reply(200, reportView(t, r, true)) })
 }
 
 func (s *Service) correctReport(c *call) {
-	b := c.decode(false)
+	b := c.Object(false)
 	note, _ := b["note"].(string)
 	note = strings.TrimSpace(note)
 	if note == "" || utf8Len(note) > 2000 {
-		invalid("say what the correction changes (note, at most 2000 characters)")
+		api.Invalid("say what the correction changes (note, at most 2000 characters)")
 	}
 	var old *Report
 	c.read(func(t tx) {
-		old = mustReport(t, c.path("id"))
+		old = mustReport(t, c.Path("id"))
 		if old.Status != "signed" {
-			conflict("only a signed report is corrected: edit the draft instead")
+			api.Conflict("only a signed report is corrected: edit the draft instead")
 		}
 		if id := correctedBy(t, old.ID); id != nil {
-			c.reply(http.StatusConflict, map[string]string{"error": "the report already has a correction", "existing_id": *id})
-			panic(handled{})
+			c.Reply(http.StatusConflict, map[string]string{"error": "the report already has a correction", "existing_id": *id})
+			api.Answered()
 		}
 	})
 	loc, err := time.LoadLocation(old.Timezone)
@@ -347,22 +345,22 @@ func (s *Service) correctReport(c *call) {
 		bin = "day"
 	}
 	id := old.ID
-	r := &Report{ID: newID("rpt"), Volcano: old.Volcano, VolcanoName: old.VolcanoName, Kind: old.Kind, PeriodStart: old.PeriodStart, PeriodEnd: old.PeriodEnd,
+	r := &Report{ID: api.NewID("rpt"), Volcano: old.Volcano, VolcanoName: old.VolcanoName, Kind: old.Kind, PeriodStart: old.PeriodStart, PeriodEnd: old.PeriodEnd,
 		Timezone: old.Timezone, Version: old.Version + 1, Corrects: &id, CorrectionNote: note, Status: "draft", Narrative: old.Narrative,
-		Recommendations: old.Recommendations, Document: clone(old.Document), CreatedBy: c.actor, CreatedAt: c.now, UpdatedAt: c.now}
+		Recommendations: old.Recommendations, Document: clone(old.Document), CreatedBy: c.Actor, CreatedAt: c.Now, UpdatedAt: c.Now}
 	p := period{r.PeriodStart, r.PeriodEnd, bin}
-	r.Data = s.compute(c.ctx(), r.Volcano, p, loc, c.read)
-	s.fillDocument(c.ctx(), r, p, loc)
+	r.Data = s.compute(c.Ctx(), r.Volcano, p, loc, c.read)
+	s.fillDocument(c.Ctx(), r, p, loc)
 	c.write(func(t tx) {
 		if x := correctedBy(t, id); x != nil {
-			conflict("the report already has a correction")
+			api.Conflict("the report already has a correction")
 		}
-		t.put(kReports, r.ID, r)
+		t.Put(kReports, r.ID, r)
 		c.history(t, r.ID, "created", "corrects "+id+": "+note)
 		c.history(t, id, "correction_started", r.ID)
 	})
-	c.audit("correct report", nameOf("periodic_report", r.ID), "corrects", id)
-	c.read(func(t tx) { c.reply(201, reportView(t, r, true)) })
+	c.Audit("correct report", nameOf("periodic_report", r.ID), "corrects", id)
+	c.read(func(t tx) { c.Reply(201, reportView(t, r, true)) })
 }
 
 // editLog keeps an editor's automatic saves from filling the audit trail: one entry per person and report in ten minutes.

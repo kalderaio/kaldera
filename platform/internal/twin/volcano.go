@@ -14,6 +14,7 @@ import (
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
 	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/api"
 	"github.com/openkaldera/kaldera/platform/internal/auth"
 	"github.com/openkaldera/kaldera/platform/internal/authz"
 )
@@ -103,13 +104,12 @@ type volcanoCall struct {
 // handleVolcano registers a route on one volcano: the permission is checked on the volcano (or on the platform for a
 // permission of the platform), then the volcano must be in the registry.
 func (s *Service) handleVolcano(mux *http.ServeMux, pattern, permission string, fn func(c *volcanoCall) (int, any, error)) {
-	method, path, _ := strings.Cut(pattern, " ")
-	s.routes = append(s.routes, Route{method, path, permission})
+	s.routes = append(s.routes, api.NewRoute(pattern, permission))
 	mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 		t, ok := s.Auth.Authenticate(r)
 		if !ok {
 			w.Header().Set("WWW-Authenticate", `Bearer realm="kaldera"`)
-			writeError(w, http.StatusUnauthorized, "unauthorized")
+			api.WriteError(w, http.StatusUnauthorized, "unauthorized")
 			return
 		}
 		id := r.PathValue("id")
@@ -117,7 +117,7 @@ func (s *Service) handleVolcano(mux *http.ServeMux, pattern, permission string, 
 		if authz.Permissions[permission].Type == "volcano" {
 			name, err := resname.Build("volcano", id)
 			if err != nil {
-				writeError(w, http.StatusNotFound, "no such volcano")
+				api.WriteError(w, http.StatusNotFound, "no such volcano")
 				return
 			}
 			resource = name
@@ -130,20 +130,20 @@ func (s *Service) handleVolcano(mux *http.ServeMux, pattern, permission string, 
 		}
 		allowed, err := s.Authz.CheckToken(r.Context(), t, check, resource)
 		if errors.Is(err, authz.ErrUnavailable) {
-			writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
+			api.WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
 			return
 		}
 		if !allowed || err != nil {
-			writeError(w, http.StatusForbidden, "forbidden")
+			api.WriteError(w, http.StatusForbidden, "forbidden")
 			return
 		}
 		if !found {
-			writeError(w, http.StatusNotFound, "no such volcano")
+			api.WriteError(w, http.StatusNotFound, "no such volcano")
 			return
 		}
 		acc, err := s.volcanoAccess(r.Context(), t)
 		if err != nil {
-			writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
+			api.WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
 			return
 		}
 		c := &volcanoCall{call: &call{s: s, w: w, r: r, token: t, view: acc.view}, volcano: v, access: acc}
@@ -151,12 +151,12 @@ func (s *Service) handleVolcano(mux *http.ServeMux, pattern, permission string, 
 		var ae *apiError
 		switch {
 		case errors.As(err, &ae):
-			writeError(w, ae.code, ae.msg)
+			api.WriteError(w, ae.code, ae.msg)
 		case err != nil:
 			slog.Error("twin: storage", "err", err, "method", r.Method, "path", r.URL.Path)
-			writeError(w, http.StatusServiceUnavailable, "the twin's storage is unavailable")
+			api.WriteError(w, http.StatusServiceUnavailable, "the twin's storage is unavailable")
 		default:
-			writeJSON(w, status, body)
+			api.WriteJSON(w, status, body)
 		}
 	})
 }
@@ -214,12 +214,12 @@ func volcanoStations(d *wire.NetworkDocument, volcano string) []wire.Site {
 // handleList answers the volcanoes the caller may read, with the activity level where they may read it.
 func (s *Service) handleList(mux *http.ServeMux) {
 	const permission = "twin.volcanoes.read"
-	s.routes = append(s.routes, Route{"GET", "/v1/volcanoes", permission})
+	s.routes = append(s.routes, api.NewRoute("GET /v1/volcanoes", permission))
 	mux.HandleFunc("GET /v1/volcanoes", func(w http.ResponseWriter, r *http.Request) {
 		t, ok := s.Auth.Authenticate(r)
 		if !ok {
 			w.Header().Set("WWW-Authenticate", `Bearer realm="kaldera"`)
-			writeError(w, http.StatusUnauthorized, "unauthorized")
+			api.WriteError(w, http.StatusUnauthorized, "unauthorized")
 			return
 		}
 		d := s.doc()
@@ -233,12 +233,12 @@ func (s *Service) handleList(mux *http.ServeMux) {
 		}
 		allowed, err := s.Authz.BatchCheckToken(r.Context(), t, reqs)
 		if err != nil {
-			writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
+			api.WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
 			return
 		}
 		acc, err := s.volcanoAccess(r.Context(), t)
 		if err != nil {
-			writeError(w, http.StatusServiceUnavailable, "authorization unavailable")
+			api.WriteError(w, http.StatusServiceUnavailable, "authorization unavailable")
 			return
 		}
 		out := []VolcanoInfo{}
@@ -249,10 +249,10 @@ func (s *Service) handleList(mux *http.ServeMux) {
 			out = append(out, s.volcanoInfo(r.Context(), d, v, acc))
 		}
 		if len(out) == 0 {
-			writeError(w, http.StatusForbidden, "forbidden")
+			api.WriteError(w, http.StatusForbidden, "forbidden")
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"volcanoes": out})
+		api.WriteJSON(w, http.StatusOK, map[string]any{"volcanoes": out})
 	})
 }
 

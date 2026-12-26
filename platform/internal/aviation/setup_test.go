@@ -94,7 +94,7 @@ func testStore(t *testing.T) Store {
 	}
 	defer pool.Close()
 	for _, table := range []string{"aviation_notices", "aviation_notice_history", "aviation_deliveries", "aviation_observations",
-		"aviation_recipients", "aviation_settings", migrationTable} {
+		"aviation_recipients", "aviation_settings", schema.MigrationTable()} {
 		if _, err := pool.Exec(ctx, "DROP TABLE IF EXISTS "+table); err != nil {
 			t.Fatal(err)
 		}

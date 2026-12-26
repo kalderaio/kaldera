@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 const coverageRadiusKm = 10
@@ -300,7 +301,7 @@ func (s *Service) createScenario(c *call) (int, any, error) {
 		return 0, nil, err
 	}
 	now := s.now()
-	id := newID("sc")
+	id := api.NewID("sc")
 	sc := Scenario{ID: id, Name: resname.MustBuild("twin_scenario", id), Title: *in.Title, Failed: failed, Summary: imp.Summary, CreatedAt: now, CreatedBy: c.actor(), UpdatedAt: now}
 	if in.Description != nil {
 		sc.Description = *in.Description

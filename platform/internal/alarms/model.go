@@ -5,10 +5,11 @@ import (
 	"time"
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 var (
-	kAlarms = kind{table: "alarms_alarms", cols: []string{"dedup_key", "open", "drill", "sort_at"}, order: "sort_at", index: func(v any) map[string]string {
+	kAlarms = docstore.Kind{Table: "alarms_alarms", Cols: []string{"dedup_key", "open", "drill", "sort_at"}, Order: "sort_at", Index: func(v any) map[string]string {
 		a := v.(*Alarm)
 		open := "0"
 		if a.Open() {
@@ -18,22 +19,22 @@ var (
 		if a.Drill != nil {
 			drill = "1"
 		}
-		return map[string]string{"dedup_key": a.Key, "open": open, "drill": drill, "sort_at": stamp(a.RaisedAt) + " " + a.ID}
+		return map[string]string{"dedup_key": a.Key, "open": open, "drill": drill, "sort_at": docstore.Stamp(a.RaisedAt) + " " + a.ID}
 	}}
-	kTeams     = kind{table: "alarms_teams", index: noIndex}
-	kRules     = kind{table: "alarms_rules", index: noIndex}
-	kOverrides = kind{table: "alarms_overrides", cols: []string{"team_id"}, index: func(v any) map[string]string {
+	kTeams     = docstore.Kind{Table: "alarms_teams"}
+	kRules     = docstore.Kind{Table: "alarms_rules"}
+	kOverrides = docstore.Kind{Table: "alarms_overrides", Cols: []string{"team_id"}, Index: func(v any) map[string]string {
 		return map[string]string{"team_id": v.(*Override).TeamID}
 	}}
-	kHandovers = kind{table: "alarms_handovers", cols: []string{"team_id"}, index: func(v any) map[string]string {
+	kHandovers = docstore.Kind{Table: "alarms_handovers", Cols: []string{"team_id"}, Index: func(v any) map[string]string {
 		return map[string]string{"team_id": v.(*Handover).TeamID}
 	}}
-	kState    = kind{table: "alarms_state", index: noIndex}
-	kMessages = kind{table: "alarms_inbox_messages", cols: []string{"owner", "sort_at"}, order: "sort_at", index: func(v any) map[string]string {
+	kState    = docstore.Kind{Table: "alarms_state"}
+	kMessages = docstore.Kind{Table: "alarms_inbox_messages", Cols: []string{"owner", "sort_at"}, Order: "sort_at", Index: func(v any) map[string]string {
 		m := v.(*Message)
-		return map[string]string{"owner": m.Owner, "sort_at": stamp(m.At) + " " + m.ID}
+		return map[string]string{"owner": m.Owner, "sort_at": docstore.Stamp(m.At) + " " + m.ID}
 	}}
-	kInbox = kind{table: "alarms_inbox_state", index: noIndex}
+	kInbox = docstore.Kind{Table: "alarms_inbox_state"}
 )
 
 // Priorities, highest first, after ISA-18.2: each asks for a faster response than the next.

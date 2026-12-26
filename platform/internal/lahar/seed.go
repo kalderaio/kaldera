@@ -239,21 +239,21 @@ func (s *Service) Seed(ctx context.Context) (int, error) {
 			}
 			r.Name = nameOf("lahar_river", r.ID)
 			lines[r.ID] = r.Channel
-			t.put(kRivers, r.ID, &r)
+			t.Put(kRivers, r.ID, &r)
 			n++
 		}
 		for _, d := range samplePoints {
 			p := along(lines[d.river], d.km)
 			pt := Point{ID: d.id, RiverID: d.river, DisplayName: d.name, Kind: d.kind, DistanceKm: d.km, Lon: p[0], Lat: p[1], Population: optNum(d.population)}
 			pt.Name = nameOf("lahar_point", pt.ID)
-			t.put(kPoints, pt.ID, &pt)
+			t.Put(kPoints, pt.ID, &pt)
 			n++
 		}
 		for _, d := range sampleGauges(summit) {
 			g := Gauge{ID: d.id, DisplayName: d.name, SiteID: optStr(d.site), InstrumentID: optStr(d.instrument), Lon: round6(d.at[0]), Lat: round6(d.at[1]),
 				ElevationM: ptr(d.elev), RiverIDs: d.rivers, Active: true}
 			g.Name = nameOf("rain_gauge", g.ID)
-			t.put(kGauges, g.ID, &g)
+			t.Put(kGauges, g.ID, &g)
 			n++
 		}
 		for _, d := range sampleDetectors {
@@ -261,21 +261,21 @@ func (s *Service) Seed(ctx context.Context) (int, error) {
 			x := Detector{ID: d.id, DisplayName: d.name, RiverID: d.river, Kind: d.kind, SiteID: optStr(d.site), Station: optStr(d.station), Channel: optStr(d.channel),
 				DistanceKm: d.km, Lon: p[0], Lat: p[1], CCTVURL: optStr(d.cctv), Active: true}
 			x.Name = nameOf("flow_detector", x.ID)
-			t.put(kDetectors, x.ID, &x)
+			t.Put(kDetectors, x.ID, &x)
 			n++
 		}
 		for _, e := range sampleFlowEvents(a) {
 			e.Name = nameOf("flow_event", e.ID)
 			e.Arrivals = []Arrival{}
-			t.put(kFlowEvents, e.ID, &e)
+			t.Put(kFlowEvents, e.ID, &e)
 			n++
 		}
 		for _, l := range sampleLahars(a) {
 			l.Name = nameOf("lahar_event", l.ID)
-			t.put(kLahars, l.ID, &l)
+			t.Put(kLahars, l.ID, &l)
 			n++
 		}
-		t.put(kSettings, "settings", &Settings{SampleSeededAt: &a})
+		t.Put(kSettings, "settings", &Settings{SampleSeededAt: &a})
 		return nil
 	})
 	if err != nil {

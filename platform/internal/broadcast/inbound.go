@@ -17,6 +17,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // WebhookSecrets verify the providers' callbacks (delivery receipts and replies). An empty secret turns its
@@ -72,12 +75,12 @@ func classify(text string, st *Settings) string {
 func (s *Service) receive(p *pass, in inbound, rec *Recipient) bool {
 	t := p.t
 	if rec == nil && in.ref != "" {
-		if rs := all[Recipient](t, kRecipients, query{where: map[string]string{"ref": in.ref}, limit: 1}); len(rs) > 0 {
+		if rs := all[Recipient](t, kRecipients, docstore.Query{Where: map[string]string{"ref": in.ref}, Limit: 1}); len(rs) > 0 {
 			rec = rs[0]
 		}
 	}
 	if rec == nil {
-		if rs := all[Recipient](t, kRecipients, query{where: map[string]string{"addr": addrKey(in.channel, in.from)}, limit: 1}); len(rs) > 0 {
+		if rs := all[Recipient](t, kRecipients, docstore.Query{Where: map[string]string{"addr": addrKey(in.channel, in.from)}, Limit: 1}); len(rs) > 0 {
 			rec = rs[0]
 		}
 	}
@@ -99,7 +102,7 @@ func (s *Service) receive(p *pass, in inbound, rec *Recipient) bool {
 		return false
 	}
 	kind := classify(in.text, p.settings)
-	reply := &Reply{ID: newID("rp"), ContactID: contact.ID, Channel: in.channel, Text: in.text, Kind: kind, ReceivedAt: in.at}
+	reply := &Reply{ID: api.NewID("rp"), ContactID: contact.ID, Channel: in.channel, Text: in.text, Kind: kind, ReceivedAt: in.at}
 	if kind == "start" {
 		reply.Kind = "other"
 	}
@@ -120,27 +123,27 @@ func (s *Service) receive(p *pass, in inbound, rec *Recipient) bool {
 		}
 		contact.Consent[in.channel] = Consent{Status: status, At: in.at, Source: source}
 		putContact(t, contact)
-		h := History{ID: newID("h"), ContactID: contact.ID, At: in.at, Kind: "consent", Fields: []string{}, Channel: &ch, Status: status, Source: source}
-		t.put(kHistory, h.ID, &h)
+		h := History{ID: api.NewID("h"), ContactID: contact.ID, At: in.at, Kind: "consent", Fields: []string{}, Channel: &ch, Status: status, Source: source}
+		t.Put(kHistory, h.ID, &h)
 		slog.Info("broadcast: consent by keyword", "audit", true, "name", nameOf("contact", contact.ID), "channel", in.channel, "status", status)
 	case "ack":
 		if rec != nil && b != nil && b.RequestAck && rec.AcknowledgedAt == nil {
 			rec.AcknowledgedAt = timePtr(in.at)
 			rec.Events = append(rec.Events, Event{At: in.at, Status: "acknowledged"})
 			b.X.Acked++
-			t.put(kRecipients, rec.ID, rec)
+			t.Put(kRecipients, rec.ID, rec)
 		}
 	}
 	if b != nil {
 		b.X.Replies++
 	}
-	t.put(kReplies, reply.ID, reply)
+	t.Put(kReplies, reply.ID, reply)
 	return true
 }
 
 // receipt applies a provider's delivery receipt to the message it names.
 func (s *Service) receipt(p *pass, ref, status, reason string, at time.Time) bool {
-	rs := all[Recipient](p.t, kRecipients, query{where: map[string]string{"ref": ref}, limit: 1})
+	rs := all[Recipient](p.t, kRecipients, docstore.Query{Where: map[string]string{"ref": ref}, Limit: 1})
 	if len(rs) == 0 {
 		return false
 	}
@@ -155,14 +158,14 @@ func (s *Service) receipt(p *pass, ref, status, reason string, at time.Time) boo
 	if len(r.X.Sim) == 0 && r.Status != "sent" {
 		r.X.State = stDone
 	}
-	p.t.put(kRecipients, r.ID, r)
+	p.t.Put(kRecipients, r.ID, r)
 	return true
 }
 
 // inboundPass runs fn in a write transaction with the bookkeeping of a dispatcher pass.
 func (c *call) inboundPass(fn func(p *pass)) {
 	c.write(func(t tx) {
-		p := newPass(t, c.now)
+		p := newPass(t, c.Now)
 		fn(p)
 		p.save()
 	})
@@ -170,59 +173,59 @@ func (c *call) inboundPass(fn func(p *pass)) {
 
 func (s *Service) webhookRoutes(mux *http.ServeMux) {
 	s.public(mux, "POST /v1/webhooks/simulated", func(c *call) {
-		body := c.rawBody()
+		body := c.Body()
 		secret := s.Webhooks.Simulated
 		if secret == "" {
-			fail(http.StatusNotFound, "simulated callbacks are not enabled")
+			api.Fail(http.StatusNotFound, "simulated callbacks are not enabled")
 		}
-		if !validHMAC(sha256Hex(secret, body), strings.TrimPrefix(c.r.Header.Get("X-Signature-256"), "sha256=")) {
-			fail(http.StatusUnauthorized, "bad signature")
+		if !validHMAC(sha256Hex(secret, body), strings.TrimPrefix(c.R.Header.Get("X-Signature-256"), "sha256=")) {
+			api.Fail(http.StatusUnauthorized, "bad signature")
 		}
 		var in struct {
 			Type, Channel, From, Text, Ref, Status, Reason string
 		}
 		if err := json.Unmarshal(body, &in); err != nil {
-			bad("a JSON object is required")
+			api.Invalid("a JSON object is required")
 		}
 		ok := false
 		switch in.Type {
 		case "reply":
 			oneOf(in.Channel, channelKinds, "channel", "")
 			if strings.TrimSpace(in.Text) == "" || in.From == "" {
-				bad("a reply needs from and text")
+				api.Invalid("a reply needs from and text")
 			}
 			c.inboundPass(func(p *pass) {
-				ok = s.receive(p, inbound{channel: in.Channel, from: in.From, text: in.Text, ref: in.Ref, at: c.now}, nil)
+				ok = s.receive(p, inbound{channel: in.Channel, from: in.From, text: in.Text, ref: in.Ref, at: c.Now}, nil)
 			})
 		case "status":
 			oneOf(in.Status, []string{"sent", "delivered", "read", "failed"}, "status", "")
-			c.inboundPass(func(p *pass) { ok = s.receipt(p, in.Ref, in.Status, in.Reason, c.now) })
+			c.inboundPass(func(p *pass) { ok = s.receipt(p, in.Ref, in.Status, in.Reason, c.Now) })
 		default:
-			bad("type must be reply or status")
+			api.Invalid("type must be reply or status")
 		}
-		c.reply(200, map[string]bool{"matched": ok})
+		c.Reply(200, map[string]bool{"matched": ok})
 	})
 
 	s.public(mux, "GET /v1/webhooks/whatsapp", func(c *call) {
-		q := c.r.URL.Query()
+		q := c.R.URL.Query()
 		want := s.Webhooks.WhatsAppVerifyToken
 		if want == "" || q.Get("hub.mode") != "subscribe" || subtle.ConstantTimeCompare([]byte(q.Get("hub.verify_token")), []byte(want)) != 1 {
-			fail(http.StatusForbidden, "verification failed")
+			api.Fail(http.StatusForbidden, "verification failed")
 		}
-		c.w.Header().Set("Content-Type", "text/plain")
-		_, _ = c.w.Write([]byte(q.Get("hub.challenge")))
+		c.W.Header().Set("Content-Type", "text/plain")
+		_, _ = c.W.Write([]byte(q.Get("hub.challenge")))
 	})
 	s.public(mux, "POST /v1/webhooks/whatsapp", func(c *call) {
-		body := c.rawBody()
+		body := c.Body()
 		if s.Webhooks.WhatsAppAppSecret == "" {
-			fail(http.StatusNotFound, "WhatsApp callbacks are not enabled")
+			api.Fail(http.StatusNotFound, "WhatsApp callbacks are not enabled")
 		}
-		if !validHMAC(sha256Hex(s.Webhooks.WhatsAppAppSecret, body), strings.TrimPrefix(c.r.Header.Get("X-Hub-Signature-256"), "sha256=")) {
-			fail(http.StatusUnauthorized, "bad signature")
+		if !validHMAC(sha256Hex(s.Webhooks.WhatsAppAppSecret, body), strings.TrimPrefix(c.R.Header.Get("X-Hub-Signature-256"), "sha256=")) {
+			api.Fail(http.StatusUnauthorized, "bad signature")
 		}
 		var hook waWebhook
 		if err := json.Unmarshal(body, &hook); err != nil {
-			bad("a JSON object is required")
+			api.Invalid("a JSON object is required")
 		}
 		c.inboundPass(func(p *pass) {
 			for _, e := range hook.Entry {
@@ -236,7 +239,7 @@ func (s *Service) webhookRoutes(mux *http.ServeMux) {
 							}
 						}
 						if slices.Contains([]string{"sent", "delivered", "read", "failed"}, st.Status) {
-							s.receipt(p, st.ID, st.Status, reason, unixOr(st.Timestamp, c.now))
+							s.receipt(p, st.ID, st.Status, reason, unixOr(st.Timestamp, c.Now))
 						}
 					}
 					for _, m := range ch.Value.Messages {
@@ -245,55 +248,55 @@ func (s *Service) webhookRoutes(mux *http.ServeMux) {
 							text = m.Button.Text
 						}
 						if text != "" {
-							s.receive(p, inbound{channel: "whatsapp", from: "+" + strings.TrimPrefix(m.From, "+"), text: text, ref: m.Context.ID, at: unixOr(m.Timestamp, c.now)}, nil)
+							s.receive(p, inbound{channel: "whatsapp", from: "+" + strings.TrimPrefix(m.From, "+"), text: text, ref: m.Context.ID, at: unixOr(m.Timestamp, c.Now)}, nil)
 						}
 					}
 				}
 			}
 		})
-		c.reply(200, map[string]bool{"ok": true})
+		c.Reply(200, map[string]bool{"ok": true})
 	})
 
 	s.public(mux, "POST /v1/webhooks/sms", func(c *call) {
-		body := c.rawBody()
+		body := c.Body()
 		form, err := url.ParseQuery(string(body))
 		if err != nil {
-			bad("a form is required")
+			api.Invalid("a form is required")
 		}
 		var ch *Channel
 		c.read(func(t tx) { ch = mustChannel(t, "sms") })
 		token, err := s.creds(ch).Secret("api_key")
 		if err != nil || s.Webhooks.PublicURL == "" {
-			fail(http.StatusNotFound, "SMS callbacks are not enabled")
+			api.Fail(http.StatusNotFound, "SMS callbacks are not enabled")
 		}
-		if !validTwilio(token, strings.TrimRight(s.Webhooks.PublicURL, "/")+"/v1/webhooks/sms", form, c.r.Header.Get("X-Twilio-Signature")) {
-			fail(http.StatusUnauthorized, "bad signature")
+		if !validTwilio(token, strings.TrimRight(s.Webhooks.PublicURL, "/")+"/v1/webhooks/sms", form, c.R.Header.Get("X-Twilio-Signature")) {
+			api.Fail(http.StatusUnauthorized, "bad signature")
 		}
 		c.inboundPass(func(p *pass) {
 			if st := form.Get("MessageStatus"); st != "" {
 				status := map[string]string{"sent": "sent", "delivered": "delivered", "read": "read", "undelivered": "failed", "failed": "failed"}[st]
 				if status != "" {
-					s.receipt(p, form.Get("MessageSid"), status, smsReason(form.Get("ErrorCode")), c.now)
+					s.receipt(p, form.Get("MessageSid"), status, smsReason(form.Get("ErrorCode")), c.Now)
 				}
 				return
 			}
 			if text := form.Get("Body"); text != "" {
-				s.receive(p, inbound{channel: "sms", from: form.Get("From"), text: text, at: c.now}, nil)
+				s.receive(p, inbound{channel: "sms", from: form.Get("From"), text: text, at: c.Now}, nil)
 			}
 		})
-		c.w.Header().Set("Content-Type", "text/xml")
-		c.w.WriteHeader(200)
-		_, _ = c.w.Write([]byte("<Response></Response>"))
+		c.W.Header().Set("Content-Type", "text/xml")
+		c.W.WriteHeader(200)
+		_, _ = c.W.Write([]byte("<Response></Response>"))
 	})
 
 	s.public(mux, "POST /v1/webhooks/telegram", func(c *call) {
-		body := c.rawBody()
+		body := c.Body()
 		want := s.Webhooks.Telegram
 		if want == "" {
-			fail(http.StatusNotFound, "Telegram callbacks are not enabled")
+			api.Fail(http.StatusNotFound, "Telegram callbacks are not enabled")
 		}
-		if subtle.ConstantTimeCompare([]byte(c.r.Header.Get("X-Telegram-Bot-Api-Secret-Token")), []byte(want)) != 1 {
-			fail(http.StatusUnauthorized, "bad secret")
+		if subtle.ConstantTimeCompare([]byte(c.R.Header.Get("X-Telegram-Bot-Api-Secret-Token")), []byte(want)) != 1 {
+			api.Fail(http.StatusUnauthorized, "bad secret")
 		}
 		var u struct {
 			Message struct {
@@ -308,17 +311,17 @@ func (s *Service) webhookRoutes(mux *http.ServeMux) {
 			} `json:"message"`
 		}
 		if err := json.Unmarshal(body, &u); err != nil {
-			bad("a JSON object is required")
+			api.Invalid("a JSON object is required")
 		}
 		if u.Message.Text != "" {
 			c.inboundPass(func(p *pass) {
-				at := unixOr(strconv.FormatInt(u.Message.Date, 10), c.now)
+				at := unixOr(strconv.FormatInt(u.Message.Date, 10), c.Now)
 				if !s.receive(p, inbound{channel: "telegram", from: strconv.FormatInt(u.Message.Chat.ID, 10), text: u.Message.Text, at: at}, nil) && u.Message.From.Username != "" {
 					s.receive(p, inbound{channel: "telegram", from: "@" + u.Message.From.Username, text: u.Message.Text, at: at}, nil)
 				}
 			})
 		}
-		c.reply(200, map[string]bool{"ok": true})
+		c.Reply(200, map[string]bool{"ok": true})
 	})
 }
 

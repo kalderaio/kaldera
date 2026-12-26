@@ -8,6 +8,7 @@ import (
 
 	"github.com/openkaldera/kaldera/contracts/go/resname"
 	"github.com/openkaldera/kaldera/contracts/go/wire"
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 // SourceInput is a deformation source to model: a Mogi point source, or a rectangular dislocation (Okada). Positions
@@ -411,7 +412,7 @@ func (s *Service) createRun(c *volcanoCall) (int, any, error) {
 		return 0, nil, err
 	}
 	now := s.now()
-	id := newID("fr")
+	id := api.NewID("fr")
 	r := ForwardRun{ID: id, Name: resname.MustBuild("twin_forward_run", id), Volcano: c.volcano.ID, Title: strings.TrimSpace(*in.Title), Result: res, CreatedAt: now, CreatedBy: c.actor(), UpdatedAt: now}
 	if in.Notes != nil {
 		r.Notes = *in.Notes

@@ -6,6 +6,8 @@ import (
 	"math"
 	"math/rand/v2"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 // SeedVolcano is the volcano the sample posts are placed around: the registry's first placed volcano.
@@ -51,7 +53,7 @@ func (s *Service) Seed(ctx context.Context, v SeedVolcano) (int, error) {
 	rng := rand.New(rand.NewPCG(7, 11))
 	err = s.Store.Write(ctx, func(t tx) error {
 		for _, p := range posts {
-			t.put(kPosts, p.ID, p)
+			t.Put(kPosts, p.ID, p)
 			n++
 		}
 		shifts := map[string]*Shift{}
@@ -75,7 +77,7 @@ func (s *Service) Seed(ctx context.Context, v SeedVolcano) (int, error) {
 				sh.EntryCount++
 				e.ShiftID = sh.ID
 				e.Signed = !sh.End.After(now)
-				t.put(kEntries, e.ID, e)
+				t.Put(kEntries, e.ID, e)
 				n++
 			}
 		}
@@ -84,7 +86,7 @@ func (s *Service) Seed(ctx context.Context, v SeedVolcano) (int, error) {
 				at := sh.End.Add(5 * time.Minute)
 				sh.Status, sh.SignedBy, sh.SignedAt, sh.SignComment = "signed", sampleObserver, &at, "Sample shift handover."
 			}
-			t.put(kShifts, sh.ID, sh)
+			t.Put(kShifts, sh.ID, sh)
 		}
 		return nil
 	})
@@ -94,7 +96,7 @@ func (s *Service) Seed(ctx context.Context, v SeedVolcano) (int, error) {
 	today := now.In(loc)
 	for i, day := range []time.Time{today.AddDate(0, 0, -1), today} {
 		p, _ := reportPeriod("daily", day.Format("2006-01-02"), 0, loc)
-		r := &Report{ID: newID("rpt"), Volcano: v.ID, VolcanoName: name, Kind: "daily", PeriodStart: p.start.UTC(), PeriodEnd: p.end.UTC(), Timezone: loc.String(),
+		r := &Report{ID: api.NewID("rpt"), Volcano: v.ID, VolcanoName: name, Kind: "daily", PeriodStart: p.start.UTC(), PeriodEnd: p.end.UTC(), Timezone: loc.String(),
 			Version: 1, Status: "draft", CreatedBy: sampleAnalyst, CreatedAt: now, UpdatedAt: now}
 		r.Data = s.compute(ctx, v.ID, p, loc, func(fn func(t tx)) {
 			_ = s.Store.Read(ctx, func(t tx) error { fn(t); return nil })
@@ -110,7 +112,7 @@ func (s *Service) Seed(ctx context.Context, v SeedVolcano) (int, error) {
 			if len(reportsWhere(t, map[string]string{"period_key": periodKey(r)})) > 0 {
 				return nil
 			}
-			t.put(kReports, r.ID, r)
+			t.Put(kReports, r.ID, r)
 			for _, h := range []struct {
 				by, action string
 				at         time.Time
@@ -118,8 +120,8 @@ func (s *Service) Seed(ctx context.Context, v SeedVolcano) (int, error) {
 				if r.Status != "signed" && h.action != "created" {
 					continue
 				}
-				id := newID("h")
-				t.put(kHistory, id, &historyDoc{ID: id, ReportID: r.ID, At: h.at, By: h.by, Action: h.action, Seq: time.Now().UnixNano()})
+				id := api.NewID("h")
+				t.Put(kHistory, id, &historyDoc{ID: id, ReportID: r.ID, At: h.at, By: h.by, Action: h.action, Seq: time.Now().UnixNano()})
 			}
 			n++
 			return nil
@@ -139,7 +141,7 @@ func samplePost(v SeedVolcano, name string, side, distanceKm float64, now time.T
 	elev := math.Round(v.ElevationM * 0.4)
 	lat, lon = math.Round(lat*1e4)/1e4, math.Round(lon*1e4)/1e4
 	d := distanceKm
-	return &Post{ID: newID("post"), Volcano: v.ID, DisplayName: name, Lat: &lat, Lon: &lon, ElevationM: &elev, ViewAzimuthDeg: math.Mod(side+180, 360),
+	return &Post{ID: api.NewID("post"), Volcano: v.ID, DisplayName: name, Lat: &lat, Lon: &lon, ElevationM: &elev, ViewAzimuthDeg: math.Mod(side+180, 360),
 		DistanceKm: &d, Active: true, Notes: "Sample post for the demo: not a real observation post.", CreatedAt: now, UpdatedAt: now, UpdatedBy: sampleObserver, Sample: true}
 }
 
@@ -156,7 +158,7 @@ func sampleEntry(rng *rand.Rand, p *Post, at time.Time, loc *time.Location) *Ent
 	case "partly_cloudy":
 		summit = []string{"clear", "partly_covered"}[rng.IntN(2)]
 	}
-	e := &Entry{ID: newID("obs"), PostID: p.ID, Volcano: p.Volcano, ObservedAt: at.UTC(), Weather: weather, Summit: summit, Incandescence: "none",
+	e := &Entry{ID: api.NewID("obs"), PostID: p.ID, Volcano: p.Volcano, ObservedAt: at.UTC(), Weather: weather, Summit: summit, Incandescence: "none",
 		Visibility: map[string]string{"clear": "good", "partly_cloudy": "good", "overcast": "moderate", "fog": "nil", "rain": "poor"}[weather],
 		Activity:   []Activity{}, Sounds: []string{}, Frames: []Frame{}, CreatedBy: sampleObserver, CreatedAt: at.UTC(), UpdatedBy: sampleObserver, UpdatedAt: at.UTC()}
 	if summit != "covered" {

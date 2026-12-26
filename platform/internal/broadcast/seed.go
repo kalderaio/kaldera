@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // The demo's contacts and messages: fictional agencies and people around a fictional volcano (every email address
@@ -197,12 +199,12 @@ type seeder struct {
 }
 
 // put writes an object the first time the seed runs; later runs leave it as people changed it.
-func (sd *seeder) put(k kind, id string, v any) bool {
+func (sd *seeder) put(k docstore.Kind, id string, v any) bool {
 	var existing map[string]any
-	if sd.t.get(k, id, &existing) {
+	if sd.t.Get(k, id, &existing) {
 		return false
 	}
-	sd.t.put(k, id, v)
+	sd.t.Put(k, id, v)
 	sd.added++
 	return true
 }
@@ -292,7 +294,7 @@ func (sd *seeder) run() {
 		}
 		if sd.put(kContacts, c.ID, c) {
 			h := History{ID: "h-created-" + c.ID, ContactID: c.ID, At: c.CreatedAt, Kind: "created", Actor: seedOfficer, Fields: []string{}}
-			sd.t.put(kHistory, h.ID, &h)
+			sd.t.Put(kHistory, h.ID, &h)
 		}
 	}
 
@@ -412,10 +414,10 @@ func (sd *seeder) launchAt(b *Broadcast, requested, at time.Time, play bool) {
 	st := getSettings(sd.t)
 	quiet := st.QuietHours.Enabled
 	st.QuietHours.Enabled = false
-	sd.t.put(kSettings, "policy", st)
+	sd.t.Put(kSettings, "policy", st)
 	sd.s.launch(sd.t, b, requested, at, seedOfficer)
 	st.QuietHours.Enabled = quiet
-	sd.t.put(kSettings, "policy", st)
+	sd.t.Put(kSettings, "policy", st)
 	if !play {
 		return
 	}
@@ -441,19 +443,19 @@ func (sd *seeder) launchAt(b *Broadcast, requested, at time.Time, play bool) {
 func (sd *seeder) playOne(p *pass, b *Broadcast, r *Recipient, sendAt time.Time) {
 	if sendAt.After(sd.now) {
 		r.X.Due = sendAt
-		sd.t.put(kRecipients, r.ID, r)
+		sd.t.Put(kRecipients, r.ID, r)
 		return
 	}
 	setStatus(sd.t, b, r, "sent", "", sendAt, "")
 	r.X.Ref = "sim-seed-" + r.ID
 	r.X.Sim = simOutcome(simKey(r), r.Channel, r.Language, sendAt, r.X.AckExpected, b.RequestAck, r.Attempt)
 	sd.s.playSim(p, b, r)
-	sd.t.put(kRecipients, r.ID, r)
+	sd.t.Put(kRecipients, r.ID, r)
 }
 
 func (sd *seeder) broadcasts() {
 	var exists map[string]any
-	if sd.t.get(kBroadcasts, "bc-level3", &exists) {
+	if sd.t.Get(kBroadcasts, "bc-level3", &exists) {
 		return
 	}
 	now := sd.now
@@ -496,7 +498,7 @@ func (sd *seeder) broadcasts() {
 	for i, r := range recipientsOf(sd.t, tg.ID) {
 		setStatus(sd.t, tg, r, "failed", "provider_auth", sd.ago(12*day).Add(1500*time.Millisecond+time.Duration(i)*200*time.Millisecond), "")
 		r.X.State = stDone
-		sd.t.put(kRecipients, r.ID, r)
+		sd.t.Put(kRecipients, r.ID, r)
 	}
 	save(tg)
 
@@ -531,7 +533,7 @@ func (sd *seeder) broadcasts() {
 	for _, r := range recipientsOf(sd.t, moved.ID) {
 		setStatus(sd.t, moved, r, "cancelled", "", cancelAt, "")
 		r.X.State = stDone
-		sd.t.put(kRecipients, r.ID, r)
+		sd.t.Put(kRecipients, r.ID, r)
 	}
 	save(moved)
 

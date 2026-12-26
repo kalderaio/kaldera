@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 func TestWhoMayDoWhat(t *testing.T) {
@@ -137,44 +139,29 @@ func TestSentNoticeIsFrozenInStorage(t *testing.T) {
 	id := fx.draft(reviewerTok, nil)
 	fx.must(200, "POST", "/v1/notices/"+id+"/send", reviewerTok, nil)
 	ctx := context.Background()
-	err := fx.svc.Store.Write(ctx, func(t tx) (err error) {
-		defer func() {
-			if v := recover(); v != nil {
-				err = v.(storeError)
-			}
-		}()
+	err := fx.svc.Store.Write(ctx, func(t tx) error {
 		n, _ := getNotice(t, id)
 		n.Remarks = "rewritten"
 		putNotice(t, n)
 		return nil
 	})
-	if !errors.Is(err, errFrozen) {
+	if !errors.Is(err, docstore.ErrFrozen) {
 		t.Fatalf("updating a sent notice: %v, want it refused", err)
 	}
-	err = fx.svc.Store.Write(ctx, func(t tx) (err error) {
-		defer func() {
-			if v := recover(); v != nil {
-				err = v.(storeError)
-			}
-		}()
-		t.del(kNotices, id)
+	err = fx.svc.Store.Write(ctx, func(t tx) error {
+		t.Del(kNotices, id)
 		return nil
 	})
-	if !errors.Is(err, errFrozen) {
+	if !errors.Is(err, docstore.ErrFrozen) {
 		t.Fatalf("deleting a sent notice: %v, want it refused", err)
 	}
-	err = fx.svc.Store.Write(ctx, func(t tx) (err error) {
-		defer func() {
-			if v := recover(); v != nil {
-				err = v.(storeError)
-			}
-		}()
+	err = fx.svc.Store.Write(ctx, func(t tx) error {
 		var hs []historyDoc
-		t.list(kHistory, query{where: map[string]string{"notice_id": id}}, &hs)
-		t.del(kHistory, hs[0].ID)
+		t.List(kHistory, docstore.Query{Where: map[string]string{"notice_id": id}}, &hs)
+		t.Del(kHistory, hs[0].ID)
 		return nil
 	})
-	if !errors.Is(err, errFrozen) {
+	if !errors.Is(err, docstore.ErrFrozen) {
 		t.Fatalf("deleting history: %v, want it refused", err)
 	}
 	n := fx.must(200, "GET", "/v1/notices/"+id, viewerTok, nil)

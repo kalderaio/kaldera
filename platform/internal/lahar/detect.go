@@ -7,6 +7,8 @@ import (
 	"slices"
 	"sort"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/api"
 )
 
 // detectWindow is how far back each pass looks for a run above the detection threshold.
@@ -104,12 +106,12 @@ func (s *Service) record(t tx, snap *snapshot, r *River, d *Detector, found *flo
 			}
 			sort.SliceStable(e.Stations, func(a, b int) bool { return km[e.Stations[a].DetectorID] < km[e.Stations[b].DetectorID] })
 		}
-		t.put(kFlowEvents, e.ID, e)
+		t.Put(kFlowEvents, e.ID, e)
 		return false
 	}
-	e := FlowEvent{ID: newID("fe"), RiverID: r.ID, DetectedAt: now, Status: "pending", Stations: []Sighting{sight}, Arrivals: []Arrival{}}
+	e := FlowEvent{ID: api.NewID("fe"), RiverID: r.ID, DetectedAt: now, Status: "pending", Stations: []Sighting{sight}, Arrivals: []Arrival{}}
 	e.Name = nameOf("flow_event", e.ID)
-	t.put(kFlowEvents, e.ID, &e)
+	t.Put(kFlowEvents, e.ID, &e)
 	snap.events = append([]FlowEvent{e}, snap.events...)
 	slog.Warn("lahar: flow detected", "audit", true, "name", e.Name, "river", r.ID, "detector", d.ID, "peak", found.peak, "by", "system")
 	return true

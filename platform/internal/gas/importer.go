@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/openkaldera/kaldera/platform/internal/api"
 	"github.com/openkaldera/kaldera/platform/internal/audittrail"
 )
 
@@ -114,19 +115,19 @@ func num(s string) (*float64, error) {
 
 func (s *Service) importRoutes(mux *http.ServeMux) {
 	s.handle(mux, "POST /v1/import", pImport, func(c *call) {
-		b := c.body(false)
-		kind := *b.oneOf("kind", importKinds, true)
-		text := *b.text("csv", 3<<20, true)
-		dry := b.boolean("dry_run", false)
+		b := c.Object(false)
+		kind := *b.OneOf("kind", importKinds, true)
+		text := *b.Text("csv", 3<<20, true)
+		dry := b.Bool("dry_run", false)
 		if dry {
-			audittrail.Unchanged(c.r.Context())
+			audittrail.Unchanged(c.R.Context())
 		}
 		head, rows, nums, err := readCSV(text)
 		if err != nil {
-			bad("%s", err.Error())
+			api.Bad("%s", err.Error())
 		}
 		if len(rows) > 20000 {
-			bad("an import may have at most 20000 rows")
+			api.Bad("an import may have at most 20000 rows")
 		}
 		res := ImportResult{Kind: kind, DryRun: dry, Rows: len(rows), Columns: head, Errors: []RowError{}, Preview: []any{}, Unknown: []string{}}
 		c.write(func(t tx) {
@@ -134,39 +135,39 @@ func (s *Service) importRoutes(mux *http.ServeMux) {
 			var write func(v any)
 			switch kind {
 			case "flux":
-				in := getInstrument(t, *b.text("instrument_id", 63, true))
+				in := getInstrument(t, *b.Text("instrument_id", 63, true))
 				if in.Kind != "scanning_doas" {
-					bad("flux is imported for a scanning DOAS")
+					api.Bad("flux is imported for a scanning DOAS")
 				}
 				for _, h := range head {
 					if _, ok := fluxColumns[h]; !ok {
 						res.Unknown = append(res.Unknown, h)
 					}
 				}
-				parse = func(cell func(string) string) (any, error) { return fluxRow(in, cell, c.now) }
+				parse = func(cell func(string) string) (any, error) { return fluxRow(in, cell, c.Now) }
 				write = func(v any) { putScan(t, v.(Scan), nil) }
 			case "multigas":
-				in := getInstrument(t, *b.text("instrument_id", 63, true))
+				in := getInstrument(t, *b.Text("instrument_id", 63, true))
 				if in.Kind != "multigas" {
-					bad("readings are imported for a MultiGAS station")
+					api.Bad("readings are imported for a MultiGAS station")
 				}
 				for _, h := range head {
 					if !slices.Contains(readingColumns, h) {
 						res.Unknown = append(res.Unknown, h)
 					}
 				}
-				parse = func(cell func(string) string) (any, error) { return readingRow(in, cell, c.now) }
+				parse = func(cell func(string) string) (any, error) { return readingRow(in, cell, c.Now) }
 				write = func(v any) { putReading(t, v.(Reading)) }
 			case "results":
-				camp := getCampaign(t, *b.text("campaign_id", 63, true))
+				camp := getCampaign(t, *b.Text("campaign_id", 63, true))
 				samples := samplesOf(t, camp.ID, "")
 				for _, h := range head {
 					if !slices.Contains([]string{"code", "sample", "lab", "analysed_on", "analyst", "notes"}, h) && speciesOf(h) == "" {
 						res.Unknown = append(res.Unknown, h)
 					}
 				}
-				parse = func(cell func(string) string) (any, error) { return resultRow(samples, cell, c.actor, c.now) }
-				write = func(v any) { x := v.(Sample); t.put(kSamples, x.ID, &x) }
+				parse = func(cell func(string) string) (any, error) { return resultRow(samples, cell, c.Actor, c.Now) }
+				write = func(v any) { x := v.(Sample); t.Put(kSamples, x.ID, &x) }
 			}
 			var ok []any
 			for i, row := range rows {
@@ -195,7 +196,7 @@ func (s *Service) importRoutes(mux *http.ServeMux) {
 				return
 			}
 			if len(res.Errors) > 0 {
-				conflict("%d row(s) have errors; fix them and import again (the first: line %d, %s)", res.Rows-res.Valid, res.Errors[0].Line, res.Errors[0].Message)
+				api.Conflict("%d row(s) have errors; fix them and import again (the first: line %d, %s)", res.Rows-res.Valid, res.Errors[0].Line, res.Errors[0].Message)
 			}
 			for _, v := range ok {
 				write(v)
@@ -203,9 +204,9 @@ func (s *Service) importRoutes(mux *http.ServeMux) {
 			res.Written = len(ok)
 		})
 		if !dry {
-			c.audit("import", kind, "rows", res.Written)
+			c.Audit("import", kind, "rows", res.Written)
 		}
-		c.reply(200, res)
+		c.Reply(200, res)
 	})
 }
 

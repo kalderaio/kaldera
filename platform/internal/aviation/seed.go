@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"time"
+
+	"github.com/openkaldera/kaldera/platform/internal/docstore"
 )
 
 // Seed writes sample data for development: a fictional season of notices for one volcano, fictional recipients
@@ -40,12 +42,12 @@ const (
 	seedContacts = "DUTY VOLCANOLOGIST PTEL +62 812-0000-1234 EMAIL DUTY[AT]OBSERVATORY.EXAMPLE.ORG"
 )
 
-func (s *seeder) put(k kind, id string, v any) {
+func (s *seeder) put(k docstore.Kind, id string, v any) {
 	var probe map[string]any
-	if s.t.get(k, id, &probe) {
+	if s.t.Get(k, id, &probe) {
 		return
 	}
-	s.t.put(k, id, v)
+	s.t.Put(k, id, v)
 	s.added++
 }
 
@@ -179,7 +181,7 @@ func (s *seeder) run() {
 	}
 	s.issue(n, at, fmt.Sprintf("%d/%d", at.Year(), seq[fmt.Sprintf(":%d", at.Year())]+1), prev)
 	var others []*Notice
-	s.t.list(kNotices, query{where: map[string]string{"volcano": s.v.ID, "status": "pending_approval"}}, &others)
+	s.t.List(kNotices, docstore.Query{Where: map[string]string{"volcano": s.v.ID, "status": "pending_approval"}}, &others)
 	if len(others) == 0 {
 		s.put(kNotices, n.ID, n)
 		s.history(n.ID, at.Add(-20*time.Minute), seedDrafter, "created")
