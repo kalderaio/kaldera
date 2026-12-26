@@ -399,7 +399,11 @@ func reportText(r *Report, lang int) string {
 			fmt.Fprintf(&b, "%s: %d\n", l("Aviation notices sent", "VONA terkirim"), n)
 		}
 	}
-	fmt.Fprintf(&b, "\n%s\n%s\n", l("NARRATIVE", "NARASI"), strings.TrimSpace(r.Narrative))
+	if r.Document != nil {
+		fmt.Fprintf(&b, "\n%s\n", r.Document.text())
+	} else {
+		fmt.Fprintf(&b, "\n%s\n%s\n", l("NARRATIVE", "NARASI"), strings.TrimSpace(r.Narrative))
+	}
 	if strings.TrimSpace(r.Recommendations) != "" {
 		fmt.Fprintf(&b, "\n%s\n%s\n", l("RECOMMENDATIONS", "REKOMENDASI"), strings.TrimSpace(r.Recommendations))
 	}

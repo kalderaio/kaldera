@@ -94,28 +94,30 @@ type Entry struct {
 // Report is a periodic report from draft to signed. A signed report is never written again: a correction is a new
 // version that names it, and its history and publication live in their own records.
 type Report struct {
-	ID              string     `json:"id"`
-	Volcano         string     `json:"volcano"`
-	VolcanoName     string     `json:"volcano_name"`
-	Kind            string     `json:"kind"`
-	PeriodStart     time.Time  `json:"period_start"`
-	PeriodEnd       time.Time  `json:"period_end"`
-	Timezone        string     `json:"timezone"`
-	Version         int        `json:"version"`
-	Corrects        *string    `json:"corrects"`
-	CorrectionNote  string     `json:"correction_note"`
-	Status          string     `json:"status"`
-	Narrative       string     `json:"narrative"`
-	Recommendations string     `json:"recommendations"`
-	Data            *Snapshot  `json:"data,omitempty"`
-	CreatedBy       string     `json:"created_by"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
-	SubmittedBy     string     `json:"submitted_by"`
-	SubmittedAt     *time.Time `json:"submitted_at"`
-	SignedBy        string     `json:"signed_by"`
-	SignedAt        *time.Time `json:"signed_at"`
-	ReturnComment   string     `json:"return_comment"`
+	ID              string    `json:"id"`
+	Volcano         string    `json:"volcano"`
+	VolcanoName     string    `json:"volcano_name"`
+	Kind            string    `json:"kind"`
+	PeriodStart     time.Time `json:"period_start"`
+	PeriodEnd       time.Time `json:"period_end"`
+	Timezone        string    `json:"timezone"`
+	Version         int       `json:"version"`
+	Corrects        *string   `json:"corrects"`
+	CorrectionNote  string    `json:"correction_note"`
+	Status          string    `json:"status"`
+	Narrative       string    `json:"narrative"`
+	Recommendations string    `json:"recommendations"`
+	Data            *Snapshot `json:"data,omitempty"`
+	// Document is set on a report whose volcano has a template for its kind; its words are the report's.
+	Document      *Document  `json:"document,omitempty"`
+	CreatedBy     string     `json:"created_by"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+	SubmittedBy   string     `json:"submitted_by"`
+	SubmittedAt   *time.Time `json:"submitted_at"`
+	SignedBy      string     `json:"signed_by"`
+	SignedAt      *time.Time `json:"signed_at"`
+	ReturnComment string     `json:"return_comment"`
 }
 
 type HistoryEntry struct {

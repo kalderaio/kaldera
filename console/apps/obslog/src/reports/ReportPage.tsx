@@ -11,6 +11,9 @@ import { AssistantDraftNotice, useAssistantDraft } from "@openkaldera/sdk";
 import { Alert, Badge, Button, buttonClass, Card, CardHeader, ConfirmDialog, ErrorState, FormField, Loading, PageHeader, Textarea, useNow } from "@openkaldera/ui";
 import { useCorrectReport, useDeleteReport, useDeliveries, usePosts, useReport, useReportStep, useUpdateReport, type ReportStep } from "../api/hooks";
 import type { Report } from "../api/schemas";
+import { DocumentEditor } from "../document/DocumentEditor";
+import { applyEdits, todos, withEdit, type Edits } from "../document/fill";
+import { Paper, Sheet } from "../document/Paper";
 import { op } from "../shared/paths";
 import { usePerms } from "../shared/perms";
 import { fmt, useOT } from "../text";
@@ -45,7 +48,7 @@ export function ReportPage() {
   );
 }
 
-function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: string; recommendations?: string }; notice: ReactNode }) {
+function ReportView({ r, prefill, notice }: { r: Report; prefill: ReturnType<typeof textFromDraft>; notice: ReactNode }) {
   const t = useOT();
   const notify = useNotify();
   const navigate = useNavigate();
@@ -59,6 +62,7 @@ function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: 
   const del = useDeleteReport();
   const [narrative, setNarrative] = useState(prefill.narrative ?? r.narrative);
   const [recs, setRecs] = useState(prefill.recommendations ?? r.recommendations);
+  const [edits, setEdits] = useState<Edits>(() => draftEdits(r, prefill.texts));
   const [note, setNote] = useState(r.correction_note);
   const [ask, setAsk] = useState<Ask>(null);
   const [text, setText] = useState("");
@@ -67,15 +71,26 @@ function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: 
   const draft = r.status === "draft";
   const canWrite = perms.can("obslog.reports.write");
   const editing = draft && canWrite;
-  const dirty = narrative !== r.narrative || recs !== r.recommendations || note !== r.correction_note;
+  const dirty = narrative !== r.narrative || recs !== r.recommendations || Object.keys(edits).length > 0 || note !== r.correction_note;
   const ownWork = !!actor && (actor === r.created_by || actor === r.submitted_by);
   const ended = Date.parse(r.period_end) <= now;
   const s = r.data;
+  const doc = r.document && { ...r.document, blocks: applyEdits(r.document.blocks, edits) };
+  const todo = doc ? todos(doc.blocks, doc.values) : [];
 
   const saveText = (then?: () => void) =>
     update.mutate(
-      { id: r.id, input: { narrative, recommendations: recs, ...(r.corrects ? { correction_note: note } : {}) } },
-      { onSuccess: () => (then ? then() : notify({ type: "success", header: t("reportSaved") })) },
+      { id: r.id, input: { ...(doc ? { document: { blocks: Object.entries(edits).map(([id, e]) => ({ id, ...e })) } } : { narrative, recommendations: recs }), ...(r.corrects ? { correction_note: note } : {}) } },
+      {
+        onSuccess: () => {
+          setEdits({});
+          if (then) then();
+          else notify({ type: "success", header: t("reportSaved") });
+        },
+        onError: (e) => {
+          if (doc && !ask) notify({ type: "error", header: t("actionFailed"), content: e.message });
+        },
+      },
     );
   const run = (st: ReportStep, comment?: string, done?: string) =>
     step.mutate(
@@ -99,6 +114,11 @@ function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: 
     const done: Partial<Record<ReportStep, string>> = { return: t("returnedToast"), sign: t("signedToast"), publish: t("publishedToast") };
     run(ask.step, ask.needs ? text : undefined, done[ask.step]);
   };
+  const noteField = (
+    <FormField label={t("fCorrectionNote")} description={t("correctionNoteHint")}>
+      <Textarea rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+    </FormField>
+  );
   const busy = step.isPending || correct.isPending || del.isPending || update.isPending;
   const askError = ask?.step === "delete" ? del.error : ask?.step === "correct" ? correct.error : step.error ?? update.error;
   const open = (a: NonNullable<Ask>) => {
@@ -123,7 +143,7 @@ function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: 
         actions={
           <Link to={op(`reports/${encodeURIComponent(r.id)}/print`)} className={buttonClass("secondary")}>
             <Printer aria-hidden className="size-4" />
-            {t("printView")}
+            {t(doc ? "openPdf" : "printView")}
           </Link>
         }
       />
@@ -167,15 +187,25 @@ function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: 
         ended={ended}
         dirty={dirty}
         busy={busy}
-        narrativeEmpty={!narrative.trim()}
+        textMissing={doc ? (todo.length ? t("todoCount", { count: todo.length }) : undefined) : narrative.trim() ? undefined : t("needNarrative")}
+        templated={!!doc}
         noteEmpty={!!r.corrects && !note.trim()}
         onSave={() => saveText()}
-        onRefresh={() => run("refresh", undefined, t("refreshedToast"))}
+        onRefresh={() => (dirty ? saveText(() => run("refresh", undefined, t("refreshedToast"))) : run("refresh", undefined, t("refreshedToast")))}
         onAsk={open}
         onRetry={() => run("deliveries/retry", undefined, t("retriedToast"))}
       />
 
       <div className="mt-4 flex flex-col gap-4">
+        {doc && prefill.narrative && (
+          <Alert type="info" header={t("draftNotPlaced")}>
+            <p className="whitespace-pre-wrap">{[prefill.narrative, prefill.recommendations].filter(Boolean).join("\n\n")}</p>
+          </Alert>
+        )}
+        {doc && (editing
+          ? <DocumentEditor key={r.id} report={r} doc={doc} todo={todo} onEdit={(id, c) => setEdits((e) => withEdit(r.document!.blocks.find((b) => b.id === id)!, e, c))} extra={r.corrects ? noteField : undefined} />
+          : <Sheet><Paper doc={doc} report={r} /></Sheet>)}
+        {doc && <h2 className="type-subheading mt-2 text-fg">{t("periodDataTitle")}</h2>}
         {!s ? (
           <Card className="p-4">
             <p className="text-sm text-fg-muted">{t("noSnapshot")}</p>
@@ -199,16 +229,12 @@ function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: 
           </>
         )}
 
-        <Card>
+        {!doc && <Card>
           <CardHeader title={t("narrativeTitle")} description={editing ? t("narrativeHint") : undefined} />
           <div className="flex flex-col gap-3 p-4">
             {editing ? (
               <>
-                {r.corrects && (
-                  <FormField label={t("fCorrectionNote")} description={t("correctionNoteHint")}>
-                    <Textarea rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
-                  </FormField>
-                )}
+                {r.corrects && noteField}
                 <FormField label={t("fNarrative")}>
                   <Textarea rows={8} maxLength={20000} value={narrative} onChange={(e) => setNarrative(e.target.value)} />
                 </FormField>
@@ -226,7 +252,7 @@ function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: 
               </>
             )}
           </div>
-        </Card>
+        </Card>}
 
         {r.publication && <PublicationCard r={r} />}
 
@@ -268,6 +294,11 @@ function ReportView({ r, prefill, notice }: { r: Report; prefill: { narrative?: 
   );
 }
 
+/** An assistant's draft may fill only the paragraphs written anew each time. */
+function draftEdits(r: Report, texts: Record<string, string> = {}): Edits {
+  return (r.document?.blocks ?? []).reduce<Edits>((e, b) => (b.fill === "write" && texts[b.id] ? withEdit(b, e, { text: texts[b.id] }) : e), {});
+}
+
 function Workflow(p: {
   r: Report;
   perms: ReturnType<typeof usePerms>;
@@ -276,7 +307,8 @@ function Workflow(p: {
   ended: boolean;
   dirty: boolean;
   busy: boolean;
-  narrativeEmpty: boolean;
+  textMissing?: string;
+  templated: boolean;
   noteEmpty: boolean;
   onSave: () => void;
   onRefresh: () => void;
@@ -289,13 +321,13 @@ function Workflow(p: {
   if (r.status === "draft" && p.canWrite) {
     buttons.push(
       <Button key="save" onClick={p.onSave} disabled={!p.dirty || p.busy} disabledReason={!p.dirty ? t("nothingChanged") : undefined}>
-        {t("saveText")}
+        {t(p.templated ? "saveReport" : "saveText")}
       </Button>,
       <Button key="refresh" onClick={p.onRefresh} loading={p.busy}>
         <RefreshCw aria-hidden className="size-4" />
         {t("refreshData")}
       </Button>,
-      <Button key="submit" variant="primary" onClick={() => p.onAsk({ step: "submit" })} disabled={p.narrativeEmpty || p.noteEmpty} disabledReason={p.narrativeEmpty ? t("needNarrative") : p.noteEmpty ? t("needNote") : undefined}>
+      <Button key="submit" variant="primary" onClick={() => p.onAsk({ step: "submit" })} disabled={!!p.textMissing || p.noteEmpty} disabledReason={p.textMissing ? p.textMissing : p.noteEmpty ? t("needNote") : undefined}>
         <Send aria-hidden className="size-4" />
         {t("submitReport")}
       </Button>,
@@ -340,7 +372,7 @@ function Workflow(p: {
         </Button>,
       );
   }
-  const hint = r.status === "draft" ? t("hintDraft") : r.status === "submitted" ? t("hintSubmitted") : r.corrected_by ? t("hintSuperseded") : t("hintSigned");
+  const hint = r.status === "draft" ? t(p.templated ? "hintDraftTemplate" : "hintDraft") : r.status === "submitted" ? t("hintSubmitted") : r.corrected_by ? t("hintSuperseded") : t("hintSigned");
   return (
     <Card className="flex flex-wrap items-center gap-3 p-3">
       <p className="min-w-0 flex-1 basis-64 text-sm text-fg-muted">{hint}</p>

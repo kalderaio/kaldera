@@ -3,6 +3,7 @@
  * tests and the console's accessibility check.
  */
 import recorded from "./recorded.json";
+import { templatedApi } from "./templated";
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
@@ -31,6 +32,8 @@ export function obslogApi(path: string, data = obslogData()): Response | null {
   if (!p.startsWith("/api/obslog/v1/")) return null;
   const q = new URLSearchParams(search);
   const r = p.slice("/api/obslog/v1".length);
+  const templated = templatedApi(r);
+  if (templated) return json(templated);
   if (r === "/volcanoes") return json({ volcanoes: data.volcanoes });
   if (r === "/posts") return json({ posts: data.posts });
   if (r === "/settings") return json(data.settings);

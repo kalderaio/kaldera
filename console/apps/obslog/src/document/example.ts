@@ -1,0 +1,91 @@
+/** A plain report to start a template from. Every word in it is meant to be changed. */
+import type { Block, Layout, ReportKind } from "../api/schemas";
+
+type Draft = Pick<Layout, "title" | "language" | "letterhead" | "footer" | "blocks"> & { kinds: ReportKind[] };
+
+const TEXT = {
+  en: {
+    title: "Weekly activity report",
+    lines: ["Name of your observatory", "Address, telephone and email"],
+    name: "Volcanic activity report: {volcano}\n{period}",
+    visual: "1. Visual observations",
+    visualText: "Plume colour: {plume.colour}. Density: {plume.density}. Height: {plume.min} to {plume.max} m above the summit.\n\nRockfalls: {rockfall.list}.\n\nPyroclastic flows: {pyroclastic_flow.list}.",
+    flows: "Flows and rockfalls by direction",
+    quakes: "2. Earthquakes",
+    quakesText: "{quakes.total} earthquakes were recorded, {quakes.compare} the period before ({quakes.previous}).",
+    quakesTable: "Earthquakes by type",
+    deformation: "3. Deformation",
+    deformationHint: "Say what tilt, GNSS and distance measurements show.",
+    rain: "4. Rain and lahars",
+    rainText: "The most rain in one hour was {rain.max} mm. Lahars recorded: {lahar.count}.",
+    rainChart: "Rain by river",
+    conclusion: "5. Conclusion",
+    conclusionHint: "Say what the observations mean together, and which activity level is in force.",
+    advice: "6. Recommendations",
+    adviceText: "1. Keep out of the closed area around the summit.\n2. Stay away from rivers that start on the volcano while it rains.",
+    signature: "Head of the observatory\n\n\nName",
+    appendix: "Appendix",
+    photo: "The volcano during {period}",
+    trend: "Earthquakes per day over the last 90 days",
+  },
+  id: {
+    title: "Laporan aktivitas mingguan",
+    lines: ["Nama observatorium Anda", "Alamat, telepon, dan email"],
+    name: "Laporan aktivitas gunung api: {volcano}\n{period}",
+    visual: "1. Pengamatan visual",
+    visualText: "Warna kepulan: {plume.colour}. Intensitas: {plume.density}. Tinggi: {plume.min} sampai {plume.max} m di atas puncak.\n\nRuntuhan batu: {rockfall.list}.\n\nAwan panas: {pyroclastic_flow.list}.",
+    flows: "Guguran dan awan panas menurut arah",
+    quakes: "2. Kegempaan",
+    quakesText: "Tercatat {quakes.total} gempa, {quakes.compare} periode sebelumnya ({quakes.previous}).",
+    quakesTable: "Gempa menurut jenis",
+    deformation: "3. Deformasi",
+    deformationHint: "Jelaskan hasil pengukuran tilt, GNSS, dan jarak.",
+    rain: "4. Hujan dan lahar",
+    rainText: "Hujan terbanyak dalam satu jam adalah {rain.max} mm. Lahar yang tercatat: {lahar.count}.",
+    rainChart: "Hujan menurut sungai",
+    conclusion: "5. Kesimpulan",
+    conclusionHint: "Jelaskan arti semua pengamatan itu secara bersama, dan tingkat aktivitas yang berlaku.",
+    advice: "6. Rekomendasi",
+    adviceText: "1. Jangan memasuki daerah tertutup di sekitar puncak.\n2. Jauhi sungai yang berhulu di gunung api ketika hujan turun.",
+    signature: "Kepala observatorium\n\n\nNama",
+    appendix: "Lampiran",
+    photo: "Gunung api selama {period}",
+    trend: "Gempa per hari selama 90 hari terakhir",
+  },
+};
+
+export function exampleTemplate(language: "en" | "id"): Draft {
+  const x = TEXT[language];
+  const heading = (id: string, text: string): Block => ({ id, type: "heading", text });
+  return {
+    title: x.title,
+    kinds: ["weekly"],
+    language,
+    letterhead: { logo: "", lines: x.lines },
+    footer: x.lines[0]!,
+    blocks: [
+      { id: "letterhead", type: "letterhead", text: "" },
+      { id: "name", type: "heading", show: "title", text: x.name },
+      heading("visual", x.visual),
+      { id: "visual-text", type: "text", fill: "standard", text: x.visualText },
+      { id: "flows", type: "table", show: "flows", text: x.flows },
+      heading("quakes", x.quakes),
+      { id: "quakes-text", type: "text", fill: "standard", text: x.quakesText },
+      { id: "quakes-table", type: "table", show: "quakes", text: x.quakesTable },
+      heading("deformation", x.deformation),
+      { id: "deformation-text", type: "text", fill: "write", hint: x.deformationHint, text: "" },
+      heading("rain", x.rain),
+      { id: "rain-text", type: "text", fill: "standard", text: x.rainText },
+      { id: "rain-chart", type: "chart", show: "rain", text: x.rainChart },
+      heading("conclusion", x.conclusion),
+      { id: "conclusion-text", type: "text", fill: "write", hint: x.conclusionHint, text: "" },
+      heading("advice", x.advice),
+      { id: "advice-text", type: "text", fill: "confirm", text: x.adviceText },
+      { id: "signature", type: "signature", text: x.signature },
+      { id: "break", type: "page_break", text: "" },
+      heading("appendix", x.appendix),
+      { id: "photo", type: "picture", text: x.photo },
+      { id: "trend", type: "chart", show: "quakes", days: 90, text: x.trend },
+    ],
+  };
+}

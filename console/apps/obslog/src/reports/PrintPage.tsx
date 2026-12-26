@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router";
 import { ArrowLeft, Printer } from "lucide-react";
 import { Button, ErrorState, Loading, PageHeader } from "@openkaldera/ui";
 import { usePosts, useReport } from "../api/hooks";
+import { Paper, Sheet } from "../document/Paper";
+import { PrintSheet } from "../document/PrintSheet";
 import { op } from "../shared/paths";
 import { fmt, useOT } from "../text";
 import { PeriodStrip } from "../visual/PeriodStrip";
@@ -19,6 +21,7 @@ export function PrintPage() {
   const r = q.data;
   const tz = r.timezone;
   const s = r.data;
+  const name = t("pdfName", { volcano: r.volcano_name || r.volcano, kind: t(`rkind_${r.kind}`), period: periodText(t, r) });
   return (
     <div className="mx-auto max-w-4xl">
       <div className="print:hidden">
@@ -33,11 +36,18 @@ export function PrintPage() {
           actions={
             <Button variant="primary" onClick={() => window.print()}>
               <Printer aria-hidden className="size-4" />
-              {t("print")}
+              {t(r.document ? "saveAsPdf" : "print")}
             </Button>
           }
         />
       </div>
+      {r.document ? (
+        <>
+          <p className="mb-3 text-sm text-fg-muted print:hidden">{t("pdfHint")}</p>
+          <Sheet><Paper doc={r.document} report={r} /></Sheet>
+          <PrintSheet doc={r.document} report={r} name={name} />
+        </>
+      ) : (
       <article className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6 text-fg print:gap-3 print:border-0 print:p-0 [&_section]:break-inside-avoid">
         <header className="border-b border-line pb-3">
           <p className="text-xs uppercase tracking-wider text-fg-muted">{r.volcano_name || r.volcano}</p>
@@ -89,6 +99,7 @@ export function PrintPage() {
           )}
         </dl>
       </article>
+      )}
     </div>
   );
 }

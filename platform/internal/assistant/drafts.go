@@ -29,8 +29,9 @@ const (
 
 // draftWithheld are request fields a draft never carries: the person chooses them in the owning app.
 var draftWithheld = map[string][]string{
-	"broadcast":    {"audience"},
-	"obslog_entry": {"frames"},
+	"broadcast":     {"audience"},
+	"obslog_entry":  {"frames"},
+	"obslog_report": {"document"},
 }
 
 func (c *Catalogue) draftKind(kind string) (*DraftKind, bool) {

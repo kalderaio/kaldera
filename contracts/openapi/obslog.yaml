@@ -50,6 +50,16 @@ info:
     it in corrected_by. Each report's history (created, refreshed, submitted, returned, signed, published,
     correction_started, deleted) is append-only and outlives a deleted draft.
 
+    Templates. A volcano may have one report template, for the kinds it names: a title, a language (en, id), a letterhead,
+    a footer and up to 80 blocks in order (letterhead, heading, text, table, chart, picture, signature, page_break). A
+    text's fill says how it starts in each report: standard (the template's words), confirm (the last signed report's
+    words, which someone must confirm) or write (empty). A new report of that kind gets its own copy, document, and later
+    changes of the template do not reach it. {codes} in a text stand for document.values, written in the template's
+    language, such as {period}, {level}, {quakes.total}, {quakes.list}, {plume.max}, {avalanche.count}, {rain.max} or
+    {line.<id>.min}; what was not measured has no value. submit is refused (422) while a block that is not left out
+    (skipped) has a code without a value, an empty text, a confirm text not confirmed, or no picture. refresh asks again
+    for confirmed texts that now read differently. A change of a template must name the version it was made from (409).
+
     Publishing. publish (on a signed report, once; 409 otherwise) hands it to the Broadcast service as one email
     broadcast to the groups in settings.broadcast_groups (409 when none), at settings.broadcast_priority, in
     Indonesian and English (the narrative as written). The service drafts, submits and sends as its own principal;
@@ -198,6 +208,84 @@ components:
         broadcast_priority: { type: string, enum: [routine, advisory], description: "A warning needs a CAP alert, which a periodic report is not." }
         updated_at: { $ref: "#/components/schemas/NullableTime" }
         updated_by: { type: string }
+    Block:
+      type: object
+      required: [id, type]
+      properties:
+        id: { type: string, maxLength: 40 }
+        type: { type: string, enum: [letterhead, heading, text, table, chart, picture, signature, page_break] }
+        text: { type: string, maxLength: 8000 }
+        fill: { type: string, enum: [standard, confirm, write], description: Of a text. }
+        hint: { type: string, maxLength: 500, description: What to write. }
+        show: { type: string, enum: [title, quakes, flows, rain, lines, plume], description: "title on the heading that names the report. What a table (quakes, flows, rain, lines) or chart (quakes, lines, rain, plume) shows." }
+        days: { type: integer, minimum: 0, maximum: 180, description: "A quakes or lines chart's span before the period's end; 0 is the period." }
+        lines: { type: array, maxItems: 12, items: { type: string }, description: EDM lines and GNSS baselines to show. }
+        picture: { type: string, description: In a report. }
+        confirmed: { type: boolean, description: In a report. }
+        skipped: { type: boolean, description: "In a report: left out." }
+    Layout:
+      type: object
+      required: [title, language, blocks]
+      properties:
+        title: { type: string, maxLength: 200 }
+        language: { type: string, enum: [en, id] }
+        letterhead:
+          type: object
+          properties:
+            logo: { type: string, description: A picture id. }
+            lines: { type: array, maxItems: 8, items: { type: string, maxLength: 200 } }
+        footer: { type: string, maxLength: 300 }
+        blocks: { type: array, minItems: 1, maxItems: 80, items: { $ref: "#/components/schemas/Block" } }
+    ReportTemplate:
+      allOf:
+        - { $ref: "#/components/schemas/Layout" }
+        - type: object
+          required: [kinds, version]
+          properties:
+            volcano: { type: string }
+            kinds: { type: array, minItems: 1, items: { type: string, enum: [six_hourly, daily, weekly, monthly] } }
+            version: { type: integer, description: "On a change, the version it was made from; 0 for a first one." }
+            updated_at: { type: string, format: date-time }
+            updated_by: { type: string }
+    Document:
+      allOf:
+        - { $ref: "#/components/schemas/Layout" }
+        - type: object
+          properties:
+            template_version: { type: integer }
+            values: { type: object, additionalProperties: { type: string } }
+            trend:
+              type: [object, "null"]
+              properties:
+                days: { type: array, items: { type: string, format: date-time } }
+                counts: { type: object, additionalProperties: { type: array, items: { type: number } } }
+            lines:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  title: { type: string }
+                  kind: { type: string, enum: [edm, gnss] }
+                  t: { type: array, items: { type: string, format: date-time } }
+                  m: { type: array, items: { type: number }, description: "Lengths in metres; empty when no block uses the line." }
+            type_names: { type: object, additionalProperties: { type: string }, description: "Event type names in the document's language, by code." }
+            previous: { type: [object, "null"], additionalProperties: { type: integer }, description: Events per type in the period before. }
+    DocumentEdit:
+      type: object
+      description: A person's edits, by block id. Fields left out keep their value; blocks cannot be added or moved.
+      properties:
+        blocks:
+          type: array
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string }
+              text: { type: string, maxLength: 8000 }
+              picture: { type: string }
+              confirmed: { type: boolean }
+              skipped: { type: boolean }
     Section:
       type: object
       properties:
@@ -339,6 +427,7 @@ components:
         narrative: { type: string }
         recommendations: { type: string }
         data: { $ref: "#/components/schemas/Snapshot", description: Only on a single report. }
+        document: { $ref: "#/components/schemas/Document", description: Only on a single report whose volcano has a template for its kind. }
         created_by: { type: string }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
@@ -506,6 +595,64 @@ paths:
         "204": { $ref: "#/components/responses/NoContent" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+  /v1/report-templates/{volcano}:
+    parameters: [{ name: volcano, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: getReportTemplate
+      x-permission: obslog.reports.read
+      summary: How a volcano's reports are laid out
+      responses:
+        "200": { description: The template., content: { application/json: { schema: { $ref: "#/components/schemas/ReportTemplate" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      operationId: putReportTemplate
+      x-permission: obslog.posts.update
+      summary: Set a volcano's report template
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReportTemplate" } } } }
+      responses:
+        "200": { description: The template., content: { application/json: { schema: { $ref: "#/components/schemas/ReportTemplate" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      operationId: deleteReportTemplate
+      x-permission: obslog.posts.update
+      summary: Go back to the plain report form; reports already made keep their layout
+      responses:
+        "204": { $ref: "#/components/responses/NoContent" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /v1/report-templates/{volcano}/preview:
+    parameters: [{ name: volcano, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: previewReportTemplate
+      x-permission: obslog.posts.update
+      summary: Fill a template with the last complete period's data, without saving anything
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ReportTemplate" } } } }
+      responses:
+        "200": { $ref: "#/components/responses/Report" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/report-pictures:
+    post:
+      operationId: addReportPicture
+      x-permission: obslog.reports.write
+      summary: Keep a picture for reports and letterheads, named by its content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [data], properties: { data: { type: string, contentEncoding: base64, description: "A JPEG or PNG, at most 2 MB." } } }
+      responses:
+        "201": { description: The picture's id., content: { application/json: { schema: { type: object, properties: { id: { type: string } } } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /v1/report-pictures/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      operationId: getReportPicture
+      x-permission: obslog.reports.read
+      responses:
+        "200":
+          description: The picture.
+          content: { application/json: { schema: { type: object, properties: { id: { type: string }, type: { type: string }, data: { type: string, contentEncoding: base64 } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /v1/reports:
     get:
       operationId: listReports
@@ -565,6 +712,8 @@ paths:
                 narrative: { type: string, maxLength: 20000 }
                 recommendations: { type: string, maxLength: 20000 }
                 correction_note: { type: string, maxLength: 2000 }
+                texts: { type: object, additionalProperties: { type: string, maxLength: 8000 }, description: "Only for a report whose volcano has a template for its kind: the text of each block whose fill is write, by block id (see getReportTemplate). It may name values as {codes}. Such a report has no narrative or recommendations." }
+                document: { $ref: "#/components/schemas/DocumentEdit" }
       responses:
         "200": { $ref: "#/components/responses/Report" }
         "404": { $ref: "#/components/responses/NotFound" }

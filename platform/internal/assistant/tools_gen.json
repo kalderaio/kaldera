@@ -2181,6 +2181,37 @@
       ]
     },
     {
+      "name": "obslog_get_report_template",
+      "op": "obslog.getReportTemplate",
+      "contract": "obslog",
+      "method": "GET",
+      "path": "/v1/report-templates/{volcano}",
+      "permission": "obslog.reports.read",
+      "description": "How a volcano's reports are laid out, and which paragraphs are written each time",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "volcano": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "volcano"
+        ],
+        "type": "object"
+      },
+      "path_params": [
+        "volcano"
+      ],
+      "profile": "record",
+      "media": "application/json",
+      "cite": "/obslog/settings",
+      "untrusted": [
+        "/blocks/*/text",
+        "/blocks/*/hint"
+      ]
+    },
+    {
       "name": "obslog_list_shifts",
       "op": "obslog.listShifts",
       "contract": "obslog",
@@ -4252,6 +4283,39 @@
               "maxLength": 2000,
               "type": "string"
             },
+            "document": {
+              "description": "A person's edits, by block id. Fields left out keep their value; blocks cannot be added or moved.",
+              "properties": {
+                "blocks": {
+                  "items": {
+                    "properties": {
+                      "confirmed": {
+                        "type": "boolean"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "picture": {
+                        "type": "string"
+                      },
+                      "skipped": {
+                        "type": "boolean"
+                      },
+                      "text": {
+                        "maxLength": 8000,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
             "narrative": {
               "maxLength": 20000,
               "type": "string"
@@ -4259,6 +4323,14 @@
             "recommendations": {
               "maxLength": 20000,
               "type": "string"
+            },
+            "texts": {
+              "additionalProperties": {
+                "maxLength": 8000,
+                "type": "string"
+              },
+              "description": "Only for a report whose volcano has a template for its kind: the text of each block whose fill is write, by block id (see getReportTemplate). It may name values as {codes}. Such a report has no narrative or recommendations.",
+              "type": "object"
             }
           },
           "type": "object"

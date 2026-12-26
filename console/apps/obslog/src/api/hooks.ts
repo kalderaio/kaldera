@@ -1,20 +1,23 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { apiFetch } from "@openkaldera/sdk";
+import { apiFetch, ApiError } from "@openkaldera/sdk";
 import {
   BASE,
   deliveriesSchema,
   entrySchema,
+  pictureSchema,
   postSchema,
   reportSchema,
   settingsSchema,
   shiftSchema,
   shiftWithEntriesSchema,
+  templateSchema,
   volcanoSchema,
   type EntryInput,
   type Post,
   type ReportKind,
   type Settings,
+  type Template,
 } from "./schemas";
 
 export const ok = {
@@ -29,6 +32,8 @@ export const ok = {
   report: (id: string) => ["obslog", "report", id] as const,
   deliveries: (id: string) => ["obslog", "deliveries", id] as const,
   settings: ["obslog", "settings"] as const,
+  template: (volcano: string) => ["obslog", "template", volcano] as const,
+  picture: (id: string) => ["obslog-picture", id] as const,
 };
 
 export type EntryQuery = { volcano?: string; post?: string; shift?: string; from?: string; to?: string; limit?: number };
@@ -164,10 +169,62 @@ export function useCreateReport() {
 export function useUpdateReport() {
   const inv = useInvalidate();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: { narrative?: string; recommendations?: string; correction_note?: string } }) =>
+    mutationFn: ({ id, input }: { id: string; input: { narrative?: string; recommendations?: string; correction_note?: string; document?: { blocks: BlockEdit[] } } }) =>
       apiFetch(`${BASE}/reports/${encodeURIComponent(id)}`, reportSchema, json("PUT", input)),
     onSuccess: inv,
   });
+}
+
+export type BlockEdit = { id: string; text?: string; picture?: string; confirmed?: boolean; skipped?: boolean };
+
+/** The volcano's report template, or null when it has none. */
+export function useTemplate(volcano: string) {
+  return useQuery({
+    queryKey: ok.template(volcano),
+    queryFn: async () => {
+      try {
+        return await apiFetch(`${BASE}/report-templates/${encodeURIComponent(volcano)}`, templateSchema);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return null;
+        throw e;
+      }
+    },
+    enabled: !!volcano,
+  });
+}
+
+export type TemplateInput = Omit<Template, "updated_at" | "updated_by">;
+const templatePath = (volcano: string) => `${BASE}/report-templates/${encodeURIComponent(volcano)}`;
+
+export function useSaveTemplate() {
+  const inv = useInvalidate();
+  return useMutation({ mutationFn: (x: TemplateInput) => apiFetch(templatePath(x.volcano), templateSchema, json("PUT", x)), onSuccess: inv });
+}
+
+export function useDeleteTemplate() {
+  const inv = useInvalidate();
+  return useMutation({ mutationFn: (volcano: string) => apiFetch(templatePath(volcano), z.unknown(), { method: "DELETE" }), onSuccess: inv });
+}
+
+/** The template filled with the last complete period's data. Nothing is saved. */
+export function usePreview() {
+  return useMutation({ mutationFn: (x: TemplateInput) => apiFetch(`${templatePath(x.volcano)}/preview`, reportSchema, json("POST", x)) });
+}
+
+export function usePicture(id: string) {
+  return useQuery({
+    queryKey: ok.picture(id),
+    queryFn: async () => {
+      const p = await apiFetch(`${BASE}/report-pictures/${encodeURIComponent(id)}`, pictureSchema);
+      return `data:${p.type};base64,${p.data}`;
+    },
+    enabled: !!id,
+    staleTime: Infinity,
+  });
+}
+
+export function useAddPicture() {
+  return useMutation({ mutationFn: async (data: string) => (await apiFetch(`${BASE}/report-pictures`, z.object({ id: z.string() }), json("POST", { data }))).id });
 }
 
 export function useDeleteReport() {

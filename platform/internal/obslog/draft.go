@@ -115,17 +115,21 @@ type EntryBrief struct {
 
 type ObservationsSection struct {
 	Section
-	Entries       int              `json:"entries"`
-	Posts         []string         `json:"posts"`
-	PlumeHeightM  []*float64       `json:"plume_height_m"`
-	Events        []int            `json:"events"`
-	Incandescence []int            `json:"incandescence"`
-	MaxRunoutM    *float64         `json:"max_runout_m"`
-	ByDirection   []DirectionTotal `json:"by_direction"`
-	SummitSeen    int              `json:"summit_seen"`
-	Shifts        int              `json:"shifts"`
-	ShiftsSigned  int              `json:"shifts_signed"`
-	Items         []EntryBrief     `json:"items"`
+	Entries          int              `json:"entries"`
+	Posts            []string         `json:"posts"`
+	PlumeHeightM     []*float64       `json:"plume_height_m"`
+	Events           []int            `json:"events"`
+	Incandescence    []int            `json:"incandescence"`
+	MaxRunoutM       *float64         `json:"max_runout_m"`
+	ByDirection      []DirectionTotal `json:"by_direction"`
+	ByPlace          []PlaceTotal     `json:"by_place"`
+	PlumeMinM        *float64         `json:"plume_min_m"`
+	PlumeColours     []string         `json:"plume_colours"`
+	PlumeIntensities []string         `json:"plume_intensities"`
+	SummitSeen       int              `json:"summit_seen"`
+	Shifts           int              `json:"shifts"`
+	ShiftsSigned     int              `json:"shifts_signed"`
+	Items            []EntryBrief     `json:"items"`
 }
 
 type LevelChange struct {
@@ -461,10 +465,11 @@ func level(ctx context.Context, src Sources, volcano string, p period) LevelSect
 
 func observations(t tx, volcano string, p period, bins []time.Time) ObservationsSection {
 	out := ObservationsSection{Section: Section{Status: "ok"}, Posts: []string{}, PlumeHeightM: make([]*float64, len(bins)), Events: make([]int, len(bins)),
-		Incandescence: make([]int, len(bins)), ByDirection: []DirectionTotal{}, Items: []EntryBrief{}}
+		Incandescence: make([]int, len(bins)), ByDirection: []DirectionTotal{}, PlumeColours: []string{}, PlumeIntensities: []string{}, Items: []EntryBrief{}}
 	entries := entriesWhere(t, map[string]string{"volcano": volcano}, stamp(p.end), 0)
 	byDir := map[string]*DirectionTotal{}
 	posts := map[string]bool{}
+	var within []*Entry
 	for i := len(entries) - 1; i >= 0; i-- {
 		e := entries[i]
 		if e.ObservedAt.Before(p.start) {
@@ -475,6 +480,7 @@ func observations(t tx, volcano string, p period, bins []time.Time) Observations
 			continue
 		}
 		out.Entries++
+		within = append(within, e)
 		posts[e.PostID] = true
 		if e.Summit != "covered" {
 			out.SummitSeen++
@@ -482,6 +488,18 @@ func observations(t tx, volcano string, p period, bins []time.Time) Observations
 		if e.Plume.Observed && e.Plume.HeightM != nil && (out.PlumeHeightM[k] == nil || *e.Plume.HeightM > *out.PlumeHeightM[k]) {
 			h := *e.Plume.HeightM
 			out.PlumeHeightM[k] = &h
+		}
+		if e.Plume.Observed {
+			if h := e.Plume.HeightM; h != nil && (out.PlumeMinM == nil || *h < *out.PlumeMinM) {
+				low := *h
+				out.PlumeMinM = &low
+			}
+			if c := e.Plume.Colour; c != "" && !slices.Contains(out.PlumeColours, c) {
+				out.PlumeColours = append(out.PlumeColours, c)
+			}
+			if n := e.Plume.Intensity; n != "" && !slices.Contains(out.PlumeIntensities, n) {
+				out.PlumeIntensities = append(out.PlumeIntensities, n)
+			}
 		}
 		if r := incandescenceRank[e.Incandescence]; r > out.Incandescence[k] {
 			out.Incandescence[k] = r
@@ -515,6 +533,7 @@ func observations(t tx, volcano string, p period, bins []time.Time) Observations
 			out.ByDirection = append(out.ByDirection, *v)
 		}
 	}
+	out.ByPlace = placeTotals(within)
 	for id := range posts {
 		out.Posts = append(out.Posts, id)
 	}
@@ -561,5 +580,20 @@ func (noSources) RainSeries(context.Context, string, time.Time, time.Time) (*Rai
 func (noSources) FlowEvents(context.Context) ([]FlowEvent, error) { return nil, ErrNoSource }
 func (noSources) Lahars(context.Context) ([]Lahar, error)         { return nil, ErrNoSource }
 func (noSources) Notices(context.Context, string, time.Time, time.Time) ([]Notice, error) {
+	return nil, ErrNoSource
+}
+
+func (noSources) EventTypes(context.Context) ([]EventType, error) { return nil, ErrNoSource }
+func (noSources) EDMLines(context.Context, string, time.Time, time.Time) ([]EDMLine, error) {
+	return nil, ErrNoSource
+}
+func (noSources) EDMSeries(context.Context, string, string, time.Time, time.Time) (*LineSeries, error) {
+	return nil, ErrNoSource
+}
+func (noSources) BaselineSeries(context.Context, string, string, time.Time, time.Time) (*LineSeries, error) {
+	return nil, ErrNoSource
+}
+func (noSources) Gauges(context.Context) ([]Gauge, error) { return nil, ErrNoSource }
+func (noSources) GaugeRain(context.Context, string, time.Time, time.Time) (*RainSeries, error) {
 	return nil, ErrNoSource
 }

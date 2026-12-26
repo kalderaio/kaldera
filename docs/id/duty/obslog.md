@@ -1,4 +1,4 @@
-<!-- Translated from ../../duty/obslog.md version 09aa9b1287de -->
+<!-- Translated from ../../duty/obslog.md version e5d33ec3a1f0 -->
 
 # Log pengamatan dan laporan berkala
 
@@ -16,6 +16,7 @@ adalah `platform/cmd/obslog` dengan kode di `platform/internal/obslog`, dan kont
 | Giliran jaga | Penjagaan satu pos selama beberapa jam (`settings.shift_hours`: 4, 6, 8, 12, atau 24, mulai dari `shift_start_hour`, dalam zona waktu gunung api). Dibuka oleh entri pertamanya; terbuka atau ditandatangani. |
 | Entri | Satu pengamatan: waktu, cuaca, jarak pandang, keterlihatan puncak, kepulan (warna, intensitas, tinggi di atas puncak, arah hanyut), rentetan guguran, runtuhan batu, atau awan panas (arah, jarak luncur, jumlah, tempat), sinar api, suara, catatan, dan paling banyak 6 bingkai kamera. |
 | Laporan | Laporan berkala untuk sebuah gunung api, jenis, dan periode: datanya, narasi dan rekomendasi, versi, dan laporan yang dikoreksinya. Laporan bergerak draf → diajukan → ditandatangani. |
+| Templat laporan | Tata letak laporan satu gunung api untuk jenis yang dipilih: bahasa, kop surat, catatan kaki, dan daftar blok yang berurutan. Opsional. |
 | Publikasi | Penyerahan laporan yang sudah ditandatangani ke Broadcast, dengan status dan jumlah pengirimannya. |
 | Pengaturan | Panjang dan awal giliran jaga, grup Broadcast tujuan penerbitan laporan, dan prioritas Broadcast. |
 | Riwayat | Setiap langkah setiap laporan, yang terbaru paling akhir, tidak pernah diubah. |
@@ -55,6 +56,40 @@ Tingkat aktivitas dan penilaian aktivitas tetap milik layanan peristiwa (aplikas
 mengutip tingkat itu dan menautkan penilaian pada periodenya; laporan tidak pernah menetapkan tingkatnya. Editor
 penilaian menampilkan pengamatan visual periode itu, yang dibaca dari layanan ini.
 
+## Templat laporan
+
+Tanpa templat, laporan berisi narasi dan rekomendasi. Peninjau dapat memberi sebuah gunung api templatnya sendiri di
+**Log pengamatan → Pengaturan → Templat laporan**, mulai dari contoh atau dari berkas JSON yang diimpor. Templat itu
+milik gunung api tersebut dan menyebut jenis laporan yang memakainya, sehingga laporan mingguan dapat memilikinya
+sementara laporan harian tidak. Tidak ada tata letak observatorium mana pun yang tertanam di dalam platform.
+
+Templat adalah daftar blok: kop surat, judul, teks, tabel, grafik, foto, tanda tangan, dan halaman baru. Setiap teks
+menyatakan bagaimana ia dimulai dalam laporan baru:
+
+| Di setiap laporan | Yang terjadi |
+|---|---|
+| Teks standar | Kata-kata templat, dengan angka periode itu diisikan. |
+| Diulang, tetapi harus dikonfirmasi | Kata-kata laporan sejenis terakhir yang ditandatangani. Seseorang harus mengonfirmasi bahwa isinya masih berlaku; konfirmasi itu gugur ketika kata-kata atau angkanya berubah. |
+| Ditulis setiap kali | Dimulai kosong, dengan petunjuk. |
+
+Teks, judul, dan keterangan menyebut nilai dengan kode dalam kurung kurawal, yang dipilih dari daftar di editor:
+`{period}`, `{quakes.total}`, `{quakes.compare}`, `{plume.max}`, `{rockfall.list}`, `{rain.max}`, `{lahar.count}`,
+`{line.<id>.change}`, dan lainnya. Nilai yang tidak diukur siapa pun tidak memiliki angka: kodenya tetap ditandai di
+dalam teks, dan laporan tidak dapat diajukan sampai seseorang menulis bagian itu sendiri atau menghilangkan bloknya.
+Tabel menampilkan gempa, guguran dan awan panas, hujan, atau jarak terukur. Grafik menampilkan gempa dan jarak hingga
+180 hari, atau hujan dan tinggi kepulan selama periode itu. Foto berformat JPEG atau PNG, paling besar 2 MB; konsol
+mengecilkan yang lebih besar.
+
+Halaman laporan menampilkan dokumen sesuai hasil cetaknya, diubah langsung di tempat, dengan daftar hal yang masih perlu
+diselesaikan sebelum diajukan. Laporan yang sudah dibuat drafnya mempertahankan tata letaknya ketika templat berubah.
+**PDF** membuka halaman cetaknya; pilih "Simpan sebagai PDF" di jendela cetak peramban. Chrome dan Edge menambahkan
+catatan kaki dan nomor halaman. Laporan yang belum ditandatangani menyatakannya di setiap halaman.
+
+Asisten dapat menyusun draf paragraf yang ditulis setiap kali. Asisten tidak dapat mengubah teks standar atau teks yang
+diulang, mengonfirmasi apa pun, atau menambahkan foto, dan tidak ada yang disimpan sampai seseorang menyimpannya.
+
+Hasil ekspor tidak menyertakan logo, karena logo disimpan terpisah dari templat.
+
 ## Aturan dua orang dan sifat tidak dapat diubah
 
 Seorang analis menyusun draf laporan, menulis narasi dan rekomendasi, lalu mengajukannya. Seorang peninjau yang tidak
@@ -76,7 +111,8 @@ dan mengirimkannya. Jika kebijakan Broadcast menghendaki persetujuan, token oran
 sehingga aturan dan audit Broadcast sendiri tetap berlaku. Publikasi yang gagal atau tidak disetujui dapat dicoba
 ulang. Jumlah pengiriman dibaca kembali dari Broadcast. Prioritasnya rutin atau imbauan: peringatan memerlukan
 peringatan CAP, sedangkan laporan berkala bukan peringatan CAP, dan Broadcast menahan pesan rutin selama jam tenangnya
-(halaman laporan kemudian menyatakannya). Konsol juga memiliki tampilan cetak untuk setiap laporan.
+(halaman laporan kemudian menyatakannya). Konsol juga memiliki tampilan cetak untuk setiap laporan. Laporan
+yang memakai templat dikirim sebagai teks biasa, tanpa tabel, grafik, dan gambar.
 
 ## Siapa boleh melakukan apa
 
@@ -84,7 +120,8 @@ Izin berada pada platform (bagian `obslog.*` di `contracts/authz/permissions.yam
 - pembaca membaca log dan laporan;
 - kontributor menulis entri dan menandatangani giliran jaganya;
 - analis menyusun draf, mengubah, menyegarkan, mengajukan, dan mengoreksi laporan;
-- peninjau menandatangani dan mengembalikan laporan, menerbitkannya, serta mengelola pos dan pengaturan.
+- peninjau menandatangani dan mengembalikan laporan, menerbitkannya, serta mengelola pos,
+  pengaturan, dan templat laporan.
 
 ## Konfigurasi
 

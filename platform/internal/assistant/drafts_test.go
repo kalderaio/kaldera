@@ -202,6 +202,8 @@ func TestDraftSchemaValidation(t *testing.T) {
 		{"obslog_report", `{"volcano":"v1","kind":"daily","period_start":"2026-12-20","narrative":"Quiet night."}`, true},
 		{"obslog_report", `{"volcano":"v1","kind":"six_hourly","period_start":"2026-12-20","slot":4}`, false},
 		{"obslog_report", `{"volcano":"v1","kind":"daily","period_start":"2026-12-20","correction_note":"x"}`, false},
+		{"obslog_report", `{"volcano":"v1","kind":"weekly","period_start":"2026-12-14","texts":{"conclusion":"No change."}}`, true},
+		{"obslog_report", `{"volcano":"v1","kind":"weekly","period_start":"2026-12-14","document":{"blocks":[]}}`, false},
 		{"obslog_entry", `{"weather":"rain","plume":{"observed":true,"colour":"grey"},"sounds":["rumble"]}`, true},
 		{"obslog_entry", `{"frames":[{"sid":"x","sha256":"y","start":"z"}]}`, false},
 		{"obslog_entry", `{"notes":"` + strings.Repeat("n", 2001) + `"}`, false},

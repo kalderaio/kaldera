@@ -13,6 +13,8 @@
  * action and selection, teal for success and the active-place indicator, a dark indigo slate for the top bar.
  * Status colours stay semantic and always appear with a shape and a text label.
  */
+/* .light-paper keeps a printed page's preview light in the dark theme. */
+.light-paper,
 :root {
   /* Controls (buttons, text fields, selects) share one corner radius, so they line up side by side. */
   --r-control: 0.5rem;

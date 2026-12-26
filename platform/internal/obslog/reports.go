@@ -31,6 +31,15 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 			}
 			optString(b, "narrative", &r.Narrative, nil)
 			optString(b, "recommendations", &r.Recommendations, nil)
+			if v, ok := b["document"]; ok {
+				if r.Document == nil {
+					invalid("this report has no template: write its narrative instead")
+				}
+				editDocument(t, r.Document, v)
+			}
+			if v, ok := b["texts"]; ok {
+				writeTexts(r.Document, v)
+			}
 			if r.Corrects != nil {
 				optString(b, "correction_note", &r.CorrectionNote, nil)
 			}
@@ -61,7 +70,14 @@ func (s *Service) reportRoutes(mux *http.ServeMux) {
 			if r.Status != "draft" {
 				conflict("only a draft can be submitted")
 			}
-			if strings.TrimSpace(r.Narrative) == "" {
+			if r.Document != nil {
+				if loc, err := time.LoadLocation(r.Timezone); err == nil {
+					r.Document.Values["report_date"] = dateText(c.now.In(loc), r.Document.Language)
+				}
+				if why := r.Document.unready(); why != "" {
+					invalid("%s", why)
+				}
+			} else if strings.TrimSpace(r.Narrative) == "" {
 				invalid("write the narrative before submitting")
 			}
 			if r.Corrects != nil && strings.TrimSpace(r.CorrectionNote) == "" {
@@ -134,7 +150,7 @@ func reportView(t tx, r *Report, full bool) reportOut {
 		}
 	} else {
 		cp := *r
-		cp.Data = nil
+		cp.Data, cp.Document = nil, nil
 		out.Report = &cp
 	}
 	return out
@@ -229,8 +245,12 @@ func (s *Service) createReport(c *call) {
 	}
 	r := &Report{ID: newID("rpt"), Volcano: volcano, VolcanoName: name, Kind: kind, PeriodStart: p.start.UTC(), PeriodEnd: p.end.UTC(), Timezone: loc.String(),
 		Version: 1, Status: "draft", CreatedBy: c.actor, CreatedAt: c.now, UpdatedAt: c.now}
-	c.read(func(t tx) { c.refuseDuplicate(t, r) })
+	c.read(func(t tx) {
+		c.refuseDuplicate(t, r)
+		layOut(t, r)
+	})
 	r.Data = s.compute(c.ctx(), volcano, p, loc, c.read)
+	s.fillDocument(c.ctx(), r, p, loc)
 	c.write(func(t tx) {
 		c.refuseDuplicate(t, r)
 		t.put(kReports, r.ID, r)
@@ -266,13 +286,21 @@ func (s *Service) refreshReport(c *call) {
 	if r.Kind == "weekly" || r.Kind == "monthly" {
 		bin = "day"
 	}
-	data := s.compute(c.ctx(), r.Volcano, period{r.PeriodStart, r.PeriodEnd, bin}, loc, c.read)
+	p := period{r.PeriodStart, r.PeriodEnd, bin}
+	data := s.compute(c.ctx(), r.Volcano, p, loc, c.read)
+	fresh := *r
+	fresh.Data, fresh.Document = data, clone(r.Document)
+	s.fillDocument(c.ctx(), &fresh, p, loc)
 	c.write(func(t tx) {
 		r = mustReport(t, r.ID)
 		if r.Status != "draft" {
 			conflict("only a draft's data can be refreshed")
 		}
 		r.Data, r.UpdatedAt = data, c.now
+		if d, f := r.Document, fresh.Document; d != nil && f != nil {
+			d.Trend, d.Lines, d.Previous, d.TypeNames = f.Trend, f.Lines, f.Previous, f.TypeNames
+			d.refill(f.Values)
+		}
 		t.put(kReports, r.ID, r)
 		c.history(t, r.ID, "refreshed", "")
 	})
@@ -308,8 +336,10 @@ func (s *Service) correctReport(c *call) {
 	id := old.ID
 	r := &Report{ID: newID("rpt"), Volcano: old.Volcano, VolcanoName: old.VolcanoName, Kind: old.Kind, PeriodStart: old.PeriodStart, PeriodEnd: old.PeriodEnd,
 		Timezone: old.Timezone, Version: old.Version + 1, Corrects: &id, CorrectionNote: note, Status: "draft", Narrative: old.Narrative,
-		Recommendations: old.Recommendations, CreatedBy: c.actor, CreatedAt: c.now, UpdatedAt: c.now}
-	r.Data = s.compute(c.ctx(), r.Volcano, period{r.PeriodStart, r.PeriodEnd, bin}, loc, c.read)
+		Recommendations: old.Recommendations, Document: clone(old.Document), CreatedBy: c.actor, CreatedAt: c.now, UpdatedAt: c.now}
+	p := period{r.PeriodStart, r.PeriodEnd, bin}
+	r.Data = s.compute(c.ctx(), r.Volcano, p, loc, c.read)
+	s.fillDocument(c.ctx(), r, p, loc)
 	c.write(func(t tx) {
 		if x := correctedBy(t, id); x != nil {
 			conflict("the report already has a correction")

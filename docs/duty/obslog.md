@@ -14,6 +14,7 @@ service is `platform/cmd/obslog` with its code in `platform/internal/obslog`, an
 | Shift | One post's watch of a few hours (`settings.shift_hours`: 4, 6, 8, 12 or 24, from `shift_start_hour`, in the volcano's time zone). Opened by its first entry; open or signed. |
 | Entry | One observation: time, weather, visibility, summit visibility, the plume (colour, intensity, height above the summit, drift), runs of avalanches, rockfalls or pyroclastic flows (direction, run-out, count, place), incandescence, sounds, notes and up to 6 camera frames. |
 | Report | A periodic report for a volcano, kind and period: its data, the narrative and recommendations, the version and the report it corrects. It moves draft → submitted → signed. |
+| Report template | How one volcano's reports of the chosen kinds are laid out: language, letterhead, footer and an ordered list of blocks. Optional. |
 | Publication | A signed report's hand-over to Broadcast, with its state and delivery totals. |
 | Settings | The shift length and start, the Broadcast groups reports are published to, and the Broadcast priority. |
 | History | Every step of every report, newest last, never changed. |
@@ -49,6 +50,39 @@ The alert level and the activity assessments stay the events service's (the Acti
 and links the assessments of its period; it never sets the level. The assessment editor shows the period's visual
 observations, read from this service.
 
+## Report templates
+
+Without a template, a report has a narrative and recommendations. A reviewer can give a volcano its own template in
+**Observation log → Settings → Report template**, starting from the example or from an imported JSON file. The template
+belongs to the volcano and names the kinds of report it is used for, so weekly reports can have one while daily reports
+do not. Nothing about any observatory's layout is built in.
+
+A template is a list of blocks: letterhead, heading, text, table, chart, photo, signature and new page. Each text says
+how it starts in a new report:
+
+| In each report | What happens |
+|---|---|
+| Standard text | The template's words, with the period's numbers put in. |
+| Repeated, but must be confirmed | The words of the last signed report of the same kind. Someone must confirm they still hold; the confirmation is dropped when the words or their numbers change. |
+| Written each time | Starts empty, with a hint. |
+
+Text, headings and captions name values by a code in braces, chosen from a list in the editor: `{period}`,
+`{quakes.total}`, `{quakes.compare}`, `{plume.max}`, `{rockfall.list}`, `{rain.max}`, `{lahar.count}`,
+`{line.<id>.change}` and others. A value nobody measured has no number: the code stays marked in the text, and the
+report cannot be submitted until someone writes that part by hand or leaves the block out. Tables show earthquakes, flows
+and rockfalls, rain, or measured distances. Charts show earthquakes and distances for up to 180 days, or rain and plume
+height for the period. Photos are JPEG or PNG, at most 2 MB; the console shrinks larger ones.
+
+The report page shows the document as it prints, edited in place, with a list of what is left before it can be
+submitted. A drafted report keeps the layout it was made with when the template changes. **PDF** opens the printed page;
+choose "Save as PDF" in the browser's print window. Chrome and Edge add the footer and page numbers. A report that is
+not signed says so on every page.
+
+The assistant can draft the paragraphs that are written each time. It cannot change standard or repeated text, confirm
+anything or add photos, and nothing is saved until a person saves it.
+
+An export leaves the logo out, because it is kept apart from the template.
+
 ## The two-person rule and immutability
 
 An analyst drafts the report, writes the narrative and recommendations and submits it. A reviewer who neither wrote nor
@@ -67,7 +101,7 @@ written, then submits and sends it. When Broadcast's policy wants an approval, t
 Broadcast's own rule and audit hold. A failed or unapproved publication can be retried. Delivery totals are read back
 from Broadcast. The priority is routine or advisory: a warning needs a CAP alert, which a periodic report is not, and
 Broadcast holds a routine message through its quiet hours (the report page then says so). The console also has a
-print view of each report.
+print view of each report. A report with a template goes out as its plain text, without tables, charts and pictures.
 
 ## Who may do what
 
@@ -75,7 +109,7 @@ Permissions are on the platform (the `obslog.*` section of `contracts/authz/perm
 - viewers read the log and the reports;
 - contributors write entries and sign their shift;
 - analysts draft, edit, refresh, submit and correct reports;
-- reviewers sign and return reports, publish them, and keep the posts and the settings.
+- reviewers sign and return reports, publish them, and keep the posts, the settings and the report templates.
 
 ## Configuration
 

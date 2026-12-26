@@ -14,6 +14,7 @@ const ShiftPage = named(() => import("./log/ShiftPage"), "ShiftPage");
 const ReportsPage = named(() => import("./reports/ReportsPage"), "ReportsPage");
 const ReportPage = named(() => import("./reports/ReportPage"), "ReportPage");
 const PrintPage = named(() => import("./reports/PrintPage"), "PrintPage");
+const TemplatePage = named(() => import("./settings/TemplatePage"), "TemplatePage");
 const SettingsPage = named(() => import("./settings/SettingsPage"), "SettingsPage");
 
 const page = (need: ObslogPermission, el: ReactNode) => <Frame need={need}>{el}</Frame>;
@@ -37,6 +38,7 @@ export const app = defineApp({
     topics: [
       { title: "helpLogTitle", body: "helpLogBody" },
       { title: "helpReportTitle", body: "helpReportBody" },
+      { title: "helpTemplateTitle", body: "helpTemplateBody" },
       { title: "helpSignTitle", body: "helpSignBody" },
       { title: "helpLevelTitle", body: "helpLevelBody" },
     ],
@@ -51,6 +53,7 @@ export const app = defineApp({
     { path: "reports", element: page("obslog.reports.read", <ReportsPage />) },
     { path: "reports/:id", element: page("obslog.reports.read", <ReportPage />) },
     { path: "reports/:id/print", element: page("obslog.reports.read", <PrintPage />), volcano: false },
+    { path: "settings/template", element: page("obslog.posts.update", <TemplatePage />) },
     { path: "settings", element: page("obslog.reports.read", <SettingsPage />) },
   ],
   navigation: [

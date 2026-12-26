@@ -148,6 +148,7 @@ export const snapshotSchema = z.object({
     incandescence: list(z.number()),
     max_runout_m: num,
     by_direction: list(z.object({ direction: z.enum(DIRECTIONS), count: z.number(), max_runout_m: num })),
+    by_place: list(z.object({ kind: z.enum(ACTIVITY_KINDS), place: str, direction: z.enum(DIRECTIONS), count: z.number(), max_runout_m: num })),
     summit_seen: z.number().catch(0),
     shifts: z.number().catch(0),
     shifts_signed: z.number().catch(0),
@@ -177,6 +178,57 @@ export const publicationSchema = z.object({
 });
 export type Publication = z.infer<typeof publicationSchema>;
 
+export const BLOCK_TYPES = ["letterhead", "heading", "text", "table", "chart", "picture", "signature", "page_break"] as const;
+export type BlockType = (typeof BLOCK_TYPES)[number];
+export const FILLS = ["standard", "confirm", "write"] as const;
+export type Fill = (typeof FILLS)[number];
+export const TABLE_SHOWS = ["quakes", "flows", "rain", "lines"] as const;
+export const CHART_SHOWS = ["quakes", "lines", "rain", "plume"] as const;
+
+export const blockSchema = z.object({
+  id: z.string(),
+  type: z.enum(BLOCK_TYPES),
+  text: str,
+  fill: z.enum(FILLS).optional(),
+  hint: z.string().optional(),
+  show: z.string().optional(),
+  days: z.number().optional(),
+  lines: z.array(z.string()).optional(),
+  picture: z.string().optional(),
+  confirmed: z.boolean().optional(),
+  skipped: z.boolean().optional(),
+});
+export type Block = z.infer<typeof blockSchema>;
+
+export const layoutSchema = z.object({
+  title: z.string(),
+  language: z.enum(["en", "id"]),
+  letterhead: z.object({ logo: str, lines: list(z.string()) }),
+  footer: str,
+  blocks: z.array(blockSchema),
+});
+export type Layout = z.infer<typeof layoutSchema>;
+
+export const templateSchema = layoutSchema.extend({
+  volcano: z.string(),
+  kinds: z.array(z.enum(REPORT_KINDS)),
+  version: z.number(),
+  updated_at: strOrNull,
+  updated_by: str,
+});
+export type Template = z.infer<typeof templateSchema>;
+
+export const documentSchema = layoutSchema.extend({
+  values: z.record(z.string(), z.string()).nullish().transform((v) => v ?? {}),
+  trend: z.object({ days: list(z.string()), counts: z.record(z.string(), z.array(z.number())).catch({}) }).nullish().transform((v) => v ?? null),
+  lines: list(z.object({ id: z.string(), title: str, kind: str, t: list(z.string()), m: list(z.number()) })),
+  type_names: z.record(z.string(), z.string()).nullish().transform((v) => v ?? {}),
+  previous: z.record(z.string(), z.number()).nullish().transform((v) => v ?? null),
+});
+export type ReportDocument = z.infer<typeof documentSchema>;
+
+export const pictureSchema = z.object({ id: z.string(), type: z.enum(["image/jpeg", "image/png"]), data: z.string() });
+
 export const reportSchema = z.object({
   id: z.string(),
   volcano: z.string(),
@@ -192,6 +244,7 @@ export const reportSchema = z.object({
   status: z.enum(REPORT_STATUSES),
   narrative: str,
   recommendations: str,
+  document: documentSchema.nullish().transform((v) => v ?? null),
   data: snapshotSchema.nullish().transform((v) => v ?? null),
   created_by: str,
   created_at: z.string(),

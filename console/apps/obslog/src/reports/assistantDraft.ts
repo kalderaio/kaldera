@@ -17,8 +17,10 @@ export function startFromDraft(fields: Record<string, unknown>, tz: string): Rep
   return out;
 }
 
-export function textFromDraft(fields: Record<string, unknown>): { narrative?: string; recommendations?: string } {
+export function textFromDraft(fields: Record<string, unknown>): { narrative?: string; recommendations?: string; texts?: Record<string, string> } {
+  const texts = fields.texts && typeof fields.texts === "object" ? Object.entries(fields.texts).filter((e): e is [string, string] => typeof e[1] === "string") : [];
   return {
+    ...(texts.length ? { texts: Object.fromEntries(texts) } : {}),
     ...(typeof fields.narrative === "string" ? { narrative: fields.narrative } : {}),
     ...(typeof fields.recommendations === "string" ? { recommendations: fields.recommendations } : {}),
   };

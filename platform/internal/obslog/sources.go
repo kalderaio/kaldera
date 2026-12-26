@@ -34,6 +34,12 @@ type Sources interface {
 	FlowEvents(ctx context.Context) ([]FlowEvent, error)
 	Lahars(ctx context.Context) ([]Lahar, error)
 	Notices(ctx context.Context, volcano string, from, to time.Time) ([]Notice, error)
+	EventTypes(ctx context.Context) ([]EventType, error)
+	EDMLines(ctx context.Context, volcano string, from, to time.Time) ([]EDMLine, error)
+	EDMSeries(ctx context.Context, volcano, line string, from, to time.Time) (*LineSeries, error)
+	BaselineSeries(ctx context.Context, volcano, baseline string, from, to time.Time) (*LineSeries, error)
+	Gauges(ctx context.Context) ([]Gauge, error)
+	GaugeRain(ctx context.Context, gauge string, from, to time.Time) (*RainSeries, error)
 }
 
 type Volcano struct {
@@ -315,4 +321,69 @@ func (h *HTTPSources) Notices(ctx context.Context, volcano string, from, to time
 	q := url.Values{"volcano": {volcano}, "status": {"sent"}, "from": {rfc(from)}, "to": {rfc(to)}}
 	err := h.get(ctx, h.Aviation, "/v1/notices", q, &r)
 	return r.Notices, err
+}
+
+func (h *HTTPSources) EventTypes(ctx context.Context) ([]EventType, error) {
+	var r struct{ Types []EventType }
+	err := h.get(ctx, h.Events, "/v1/event-types", nil, &r)
+	return r.Types, err
+}
+
+func (h *HTTPSources) EDMLines(ctx context.Context, volcano string, from, to time.Time) ([]EDMLine, error) {
+	var r struct{ Lines []EDMLine }
+	err := h.get(ctx, h.Deformation, "/v1/edm/lines", url.Values{"volcano": {volcano}, "from": {rfc(from)}, "to": {rfc(to)}}, &r)
+	return r.Lines, err
+}
+
+func (h *HTTPSources) EDMSeries(ctx context.Context, volcano, line string, from, to time.Time) (*LineSeries, error) {
+	var r struct {
+		Measurements []struct {
+			MeasuredAt time.Time `json:"measured_at"`
+			DistanceM  float64   `json:"distance_m"`
+		}
+	}
+	q := url.Values{"volcano": {volcano}, "from": {rfc(from)}, "to": {rfc(to)}}
+	if err := h.get(ctx, h.Deformation, "/v1/edm/lines/"+url.PathEscape(line)+"/measurements", q, &r); err != nil {
+		return nil, err
+	}
+	out := &LineSeries{ID: line, Kind: "edm", T: []time.Time{}, Metres: []float64{}}
+	for _, m := range r.Measurements {
+		out.T, out.Metres = append(out.T, m.MeasuredAt.UTC()), append(out.Metres, round(m.DistanceM, 4))
+	}
+	return out, nil
+}
+
+// BaselineSeries turns the service's change in mm from the first epoch into lengths.
+func (h *HTTPSources) BaselineSeries(ctx context.Context, volcano, baseline string, from, to time.Time) (*LineSeries, error) {
+	var r struct {
+		LengthM float64     `json:"length_m"`
+		T       []time.Time `json:"t"`
+		DL      []*float64  `json:"dl"`
+	}
+	q := url.Values{"volcano": {volcano}, "from": {rfc(from)}, "to": {rfc(to)}}
+	if err := h.get(ctx, h.Deformation, "/v1/baselines/"+url.PathEscape(baseline)+"/series", q, &r); err != nil {
+		return nil, err
+	}
+	out := &LineSeries{ID: baseline, Kind: "gnss", T: []time.Time{}, Metres: []float64{}}
+	for i, t := range r.T {
+		if i < len(r.DL) && r.DL[i] != nil {
+			out.T, out.Metres = append(out.T, t.UTC()), append(out.Metres, round(r.LengthM+*r.DL[i]/1000, 4))
+		}
+	}
+	return out, nil
+}
+
+func (h *HTTPSources) Gauges(ctx context.Context) ([]Gauge, error) {
+	var r struct{ Gauges []Gauge }
+	err := h.get(ctx, h.Lahar, "/v1/gauges", nil, &r)
+	return r.Gauges, err
+}
+
+func (h *HTTPSources) GaugeRain(ctx context.Context, gauge string, from, to time.Time) (*RainSeries, error) {
+	var r RainSeries
+	q := url.Values{"gauge": {gauge}, "from": {rfc(from)}, "to": {rfc(to)}, "step": {fmt.Sprint(int(rainStep.Seconds()))}}
+	if err := h.get(ctx, h.Lahar, "/v1/rain/series", q, &r); err != nil {
+		return nil, err
+	}
+	return &r, nil
 }

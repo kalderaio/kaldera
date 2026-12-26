@@ -4,13 +4,15 @@
  */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Pencil, Plus } from "lucide-react";
+import { FileText, Pencil, Plus } from "lucide-react";
+import { Link } from "react-router";
 import { z } from "zod";
 import { useNotify } from "@openkaldera/app-sdk";
 import { apiFetch } from "@openkaldera/sdk";
-import { Badge, Button, Card, CardHeader, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorState, FormField, IconButton, Input, Loading, PageHeader, Select, Textarea } from "@openkaldera/ui";
-import { useDeletePost, usePosts, useSavePost, useSaveSettings, useSettings, type PostInput } from "../api/hooks";
+import { Badge, Button, buttonClass, Card, CardHeader, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorState, FormField, IconButton, Input, Loading, PageHeader, Select, Textarea } from "@openkaldera/ui";
+import { useDeletePost, usePosts, useSavePost, useSaveSettings, useSettings, useTemplate, type PostInput } from "../api/hooks";
 import type { Post, Settings } from "../api/schemas";
+import { op } from "../shared/paths";
 import { usePerms } from "../shared/perms";
 import { useVolcano } from "../shared/volcano";
 import { fmt, useOT } from "../text";
@@ -83,11 +85,48 @@ export function SettingsPage() {
             )}
           </div>
         </Card>
+        {volcano && <TemplateCard volcano={volcano.id} canEdit={canEdit} />}
         <ShiftCard settings={settings.data} canEdit={canEdit} />
         <PublishCard settings={settings.data} canEdit={canEdit} />
       </div>
       {editing && volcano && <PostDialog post={editing === "new" ? null : editing} volcano={volcano.id} onClose={() => setEditing(null)} />}
     </>
+  );
+}
+
+function TemplateCard({ volcano, canEdit }: { volcano: string; canEdit: boolean }) {
+  const t = useOT();
+  const q = useTemplate(volcano);
+  const x = q.data;
+  return (
+    <Card>
+      <CardHeader
+        title={t("templateTitle")}
+        description={t("templateHint")}
+        actions={
+          canEdit && q.isSuccess && (
+            <Link to={op("settings/template")} className={buttonClass("secondary")}>
+              <FileText aria-hidden className="size-4" />
+              {t(x ? "editTemplate" : "makeTemplate")}
+            </Link>
+          )
+        }
+      />
+      <div className="p-4 text-sm">
+        {q.isError ? (
+          <ErrorState error={q.error} onRetry={() => q.refetch()} />
+        ) : q.isPending ? (
+          <Loading label={t("loading")} />
+        ) : x ? (
+          <>
+            <p className="font-medium text-fg">{x.title}</p>
+            <p className="text-fg-muted">{t("templateUsedFor", { kinds: x.kinds.map((k) => t(`rkind_${k}`)).join(", "), who: x.updated_by, time: x.updated_at ? fmt.dateTime(x.updated_at) : "" })}</p>
+          </>
+        ) : (
+          <p className="text-fg-muted">{t("templateNone")}</p>
+        )}
+      </div>
+    </Card>
   );
 }
 

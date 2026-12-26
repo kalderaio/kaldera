@@ -96,7 +96,7 @@ func testStore(t *testing.T) Store {
 	}
 	defer pool.Close()
 	for _, table := range []string{"obslog_posts", "obslog_shifts", "obslog_entries", "obslog_reports", "obslog_report_history", "obslog_publications",
-		"obslog_settings", migrationTable} {
+		"obslog_settings", "obslog_report_templates", "obslog_report_pictures", migrationTable} {
 		if _, err := pool.Exec(ctx, "DROP TABLE IF EXISTS "+table); err != nil {
 			t.Fatal(err)
 		}
@@ -271,6 +271,38 @@ func (f *fakeSources) Lahars(context.Context) ([]Lahar, error) { return nil, nil
 
 func (f *fakeSources) Notices(context.Context, string, time.Time, time.Time) ([]Notice, error) {
 	return nil, &SourceError{403, "forbidden"}
+}
+
+func (f *fakeSources) EventTypes(context.Context) ([]EventType, error) {
+	return []EventType{{"MP", "multiphase", "fase banyak"}, {"VTA", "deep volcanic", "vulkanik dalam"}, {"TT", "tectonic", "tektonik"}}, nil
+}
+
+func (f *fakeSources) EDMLines(context.Context, string, time.Time, time.Time) ([]EDMLine, error) {
+	return []EDMLine{{"L1", "Base – Reflector 1"}, {"L2", "Base – Reflector 2"}}, f.note("edm")
+}
+
+func (f *fakeSources) EDMSeries(_ context.Context, _, line string, from, to time.Time) (*LineSeries, error) {
+	return &LineSeries{ID: line, T: []time.Time{to.Add(-100 * time.Hour), to.Add(-50 * time.Hour)}, Metres: []float64{3839.567, 3839.54}}, f.note("edm " + line)
+}
+
+func (f *fakeSources) BaselineSeries(_ context.Context, _, id string, _, _ time.Time) (*LineSeries, error) {
+	return nil, f.note("gnss " + id)
+}
+
+func (f *fakeSources) Gauges(context.Context) ([]Gauge, error) {
+	return []Gauge{{ID: "g1", DisplayName: "Gauge One", RiverIDs: []string{"r1"}, Active: true}, {ID: "g2", RiverIDs: []string{"r2"}, Active: true}}, nil
+}
+
+func (f *fakeSources) GaugeRain(_ context.Context, _ string, from, _ time.Time) (*RainSeries, error) {
+	v := make([]*float64, 60)
+	for i := range v {
+		mm := 0.0
+		if i >= 12 && i < 24 {
+			mm = 3.5
+		}
+		v[i] = &mm
+	}
+	return &RainSeries{From: from, StepS: 600, Values: v}, nil
 }
 
 type fakeBroadcast struct {

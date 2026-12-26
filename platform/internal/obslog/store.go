@@ -60,6 +60,8 @@ var (
 	}, frozen: func(map[string]string) bool { return true }}
 	kPublications = kind{table: "obslog_publications", index: func(any) map[string]string { return nil }}
 	kSettings     = kind{table: "obslog_settings", index: func(any) map[string]string { return nil }}
+	kTemplates    = kind{table: "obslog_report_templates", index: func(any) map[string]string { return nil }}
+	kPictures     = kind{table: "obslog_report_pictures", index: func(any) map[string]string { return nil }, frozen: func(map[string]string) bool { return true }}
 )
 
 func boolText(b bool) string {

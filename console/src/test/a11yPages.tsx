@@ -1291,7 +1291,11 @@ const PAGES = [
   "/obslog/reports/rpt-amxgdb6nnd",
   "/obslog/reports/rpt-ketbku5hsb",
   "/obslog/reports/rpt-amxgdb6nnd/print",
+  "/obslog/reports/rpt-templated-draft",
+  "/obslog/reports/rpt-templated-signed",
+  "/obslog/reports/rpt-templated-signed/print",
   "/obslog/settings",
+  "/obslog/settings/template",
   // end obslog
   // alarms
   "/alarms",

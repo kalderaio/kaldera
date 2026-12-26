@@ -261,9 +261,9 @@ permissions:
   # Observation log and reports
   obslog.log.read: { type: platform, relation: viewer, routes: ["GET /v1/posts", "GET /v1/posts/{id}", "GET /v1/shifts", "GET /v1/shifts/{id}", "GET /v1/entries", "GET /v1/entries/{id}"] }
   obslog.log.write: { type: platform, relation: contributor, routes: ["POST /v1/entries", "PUT /v1/entries/{id}", "DELETE /v1/entries/{id}", "POST /v1/shifts/{id}/sign"] }
-  obslog.posts.update: { type: platform, relation: reviewer, routes: ["POST /v1/posts", "PUT /v1/posts/{id}", "DELETE /v1/posts/{id}", "PUT /v1/settings"] }
-  obslog.reports.read: { type: platform, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/settings", "GET /v1/reports", "GET /v1/reports/{id}", "GET /v1/reports/{id}/deliveries"] }
-  obslog.reports.write: { type: platform, relation: analyst, routes: ["POST /v1/reports", "PUT /v1/reports/{id}", "DELETE /v1/reports/{id}", "POST /v1/reports/{id}/refresh", "POST /v1/reports/{id}/submit", "POST /v1/reports/{id}/correct"] }
+  obslog.posts.update: { type: platform, relation: reviewer, routes: ["POST /v1/posts", "PUT /v1/posts/{id}", "DELETE /v1/posts/{id}", "PUT /v1/settings", "PUT /v1/report-templates/{volcano}", "DELETE /v1/report-templates/{volcano}", "POST /v1/report-templates/{volcano}/preview"] }
+  obslog.reports.read: { type: platform, relation: viewer, routes: ["GET /v1/volcanoes", "GET /v1/settings", "GET /v1/reports", "GET /v1/reports/{id}", "GET /v1/reports/{id}/deliveries", "GET /v1/report-templates/{volcano}", "GET /v1/report-pictures/{id}"] }
+  obslog.reports.write: { type: platform, relation: analyst, routes: ["POST /v1/reports", "PUT /v1/reports/{id}", "DELETE /v1/reports/{id}", "POST /v1/reports/{id}/refresh", "POST /v1/reports/{id}/submit", "POST /v1/reports/{id}/correct", "POST /v1/report-pictures"] }
   obslog.reports.sign: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/reports/{id}/sign", "POST /v1/reports/{id}/return"] }
   obslog.reports.publish: { type: platform, relation: reviewer, delegable: false, routes: ["POST /v1/reports/{id}/publish", "POST /v1/reports/{id}/deliveries/retry"] }
 

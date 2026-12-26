@@ -110,6 +110,7 @@ read:
   - { op: obslog.listEntries, profile: list, items: /entries, cite: "/obslog/log", item_cite: "/obslog/log/entries/{@id}", untrusted: [/entries/*/notes, /entries/*/activity/*/place] }
   - { op: obslog.listReports, profile: list, items: /reports, cite: "/obslog/reports", item_cite: "/obslog/reports/{@id}" }
   - { op: obslog.getReport, description: "One activity report: narrative, recommendations, data and status", profile: text, cite: "/obslog/reports/{id}", untrusted: [/narrative, /recommendations, /return_comment, /correction_note] }
+  - { op: obslog.getReportTemplate, description: "How a volcano's reports are laid out, and which paragraphs are written each time", profile: record, cite: "/obslog/settings", untrusted: [/blocks/*/text, /blocks/*/hint] }
   - { op: obslog.listShifts, profile: list, items: /shifts, cite: "/obslog/log", item_cite: "/obslog/shifts/{@id}" }
   - { op: aviation.listNotices, profile: list, items: /notices, cite: "/aviation/notices", item_cite: "/aviation/notices/{@id}", untrusted: [/notices/*/remarks] }
   - { op: aviation.getNotice, profile: text, cite: "/aviation/notices/{id}", untrusted: [/remarks, /activity] }

@@ -214,5 +214,6 @@ func (s *Service) Routes(mux *http.ServeMux) []Route {
 	s.postRoutes(mux)
 	s.logRoutes(mux)
 	s.reportRoutes(mux)
+	s.templateRoutes(mux)
 	return s.routes
 }
