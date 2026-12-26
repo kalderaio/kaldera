@@ -19,7 +19,9 @@ const VIEWER = ["lahar.status.read"];
 const ANALYST = [...VIEWER, "lahar.alarms.acknowledge", "lahar.warnings.record", "lahar.detections.review", "lahar.lahars.update"];
 const ADMIN = [...ANALYST, "lahar.settings.update", "broadcast.messages.create", "broadcast.templates.list", "broadcast.contacts.list", "broadcast.messages.list"];
 
-function stub(allowed: string[]) {
+const HAZARDS = "/api/events/v1/hazard-zones/volcano1";
+
+function stub(allowed: string[], zones: () => Response = () => json({ error: "not found" }, 404)) {
   const writes: { method: string; path: string; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",
@@ -32,6 +34,7 @@ function stub(allowed: string[]) {
         return json({ error: "not in this test" }, 409);
       }
       if (u.pathname === "/api/registry/v1/network") return json((demo as Record<string, unknown>)["/api/registry/v1/network"]);
+      if (u.pathname === HAZARDS) return zones();
       if (u.pathname === "/api/broadcast/v1/templates") return json({ templates: [] });
       if (u.pathname === "/api/broadcast/v1/groups") return json({ groups: [] });
       return laharApi(u.pathname + u.search) ?? json({ error: "not found" }, 404);
@@ -85,6 +88,28 @@ describe("lahar pages", () => {
     expect(screen.getByRole("group", { name: /catchments shaded by storm rain/i })).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: "24 h" }));
     await screen.findByRole("group", { name: /catchments shaded by 24 h rain/i });
+  });
+
+  it("draws the hazard zones on both maps, and says so when they cannot be read", async () => {
+    const box = [[100, -8], [101, -8], [101, -7], [100, -7], [100, -8]];
+    const zones = () => json({ scope: "volcano1", version: 1, updated_by: "r@x", updated_at: "2026-01-15T00:00:00Z", doc: { title: "Map", source: "Survey", issued: "2026-01-15", zones: [{ name: "Zone III", meaning: "", color: "#c62828", areas: [[box]] }] } });
+    const drawn = () => document.querySelectorAll("[data-hazard-zone]").length;
+    stub(VIEWER, zones);
+    mount("/lahar", <OverviewPage />);
+    const toggle = await screen.findByRole("button", { name: "Hazard zones" }, { timeout: 8000 });
+    expect(drawn()).toBe(1);
+    expect(screen.getAllByRole("img", { name: /, Zone III$/ }).length).toBeGreaterThan(0);
+    fireEvent.click(toggle);
+    expect(drawn()).toBe(0);
+    expect(screen.queryByRole("img", { name: /Zone III/ })).toBeNull();
+    cleanup();
+    mount("/lahar/rain", <RainPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Hazard zones" }, { timeout: 8000 }));
+    expect(drawn()).toBe(1);
+    cleanup();
+    stub(VIEWER, () => json({ error: "down" }, 500));
+    mount("/lahar", <OverviewPage />);
+    expect(await screen.findByText("The hazard zones could not be loaded.", undefined, { timeout: 8000 })).toBeTruthy();
   });
 
   it("asks for a note before acknowledging and sends it", async () => {

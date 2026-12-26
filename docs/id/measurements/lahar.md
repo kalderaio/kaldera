@@ -1,4 +1,4 @@
-<!-- Translated from ../../measurements/lahar.md version 43ab38954d15 -->
+<!-- Translated from ../../measurements/lahar.md version 964c456f8249 -->
 
 # Lahar & hujan
 
@@ -53,6 +53,13 @@ tempat-tempat di bawahnya dan waktunya. Status aliran atau siaga menambahkan CAP
 sendiri yang menyetujui dan mengirimnya. Aplikasi mencatat broadcast itu pada alarm
 (`POST /v1/alarms/{river}/warnings`). Lahar yang dicatat dari deteksi itu menyimpan peringatan tersebut, sehingga
 tenggang waktu peringatannya diketahui.
+
+## Kawasan rawan bencana
+
+Jika gunung api memiliki [peta kawasan rawan bencana](../architecture/settings.md#kawasan-rawan-bencana), halaman
+ringkasan menggambarnya di bawah sungai-sungai dan menyebutkan kawasan setiap tempat, penakar, dan detektor. Peta hujan
+dapat menampilkan garis batas kawasan; di sana garis ini awalnya mati agar warna hujan tetap mudah dibaca. Kawasan tidak
+mengubah alarm apa pun.
 
 ## Pembacaan
 

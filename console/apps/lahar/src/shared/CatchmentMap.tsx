@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { hazardUnderlay, zoneAt, type HazardMap } from "@openkaldera/registry";
 import { fitProjection } from "@openkaldera/ui";
 import { sideLabels } from "./labels";
 import type { Alarm, Detector, DetectorStatus, DownstreamPoint, FlowEvent, Gauge, GaugeStatus, River } from "../api/schemas";
@@ -28,9 +29,10 @@ type Hover = { kind: "river" | "gauge" | "detector" | "point"; id: string } | nu
 
 /**
  * The volcano's river catchments: sector polygons outlined by their alarm state, drainage lines, rain gauges filled
- * by current intensity, flow detectors by state, the places downstream, and an active flow's front on its river.
+ * by current intensity, flow detectors by state, the places downstream, and an active flow's front on its river, over the
+ * hazard zones.
  */
-export function CatchmentMap({ data, selected, onSelect, now }: { data: MapData; selected: string | null; onSelect: (river: string) => void; now: number }) {
+export function CatchmentMap({ data, hazards, selected, onSelect, now }: { data: MapData; hazards: HazardMap[]; selected: string | null; onSelect: (river: string) => void; now: number }) {
   const t = useLT();
   const ref = useRef<SVGSVGElement>(null);
   const [px, setPx] = useState(W);
@@ -62,6 +64,9 @@ export function CatchmentMap({ data, selected, onSelect, now }: { data: MapData;
   }, [data, H, margin]);
   const P = (c: Coord | { lon: number; lat: number }) => proj.project(Array.isArray(c) ? { lon: c[0], lat: c[1] } : c);
   const path = (cs: Coord[], close = false) => cs.map((c, i) => `${i ? "L" : "M"}${P(c).x.toFixed(1)},${P(c).y.toFixed(1)}`).join("") + (close ? "Z" : "");
+  const underlay = hazardUnderlay(hazards);
+  const inZone = (p: { lon: number; lat: number }) => hazards.map((m) => zoneAt(m, p)?.name).find(Boolean);
+  const withZone = (text: string, p: { lon: number; lat: number }) => [text, inZone(p)].filter(Boolean).join(" · ");
   const alarmOf = (id: string) => data.alarms.find((a) => a.river_id === id);
   const gStatus = new Map(data.gaugeStatus.map((g) => [g.gauge_id, g]));
   const dStatus = new Map(data.detectorStatus.map((d) => [d.detector_id, d]));
@@ -91,15 +96,15 @@ export function CatchmentMap({ data, selected, onSelect, now }: { data: MapData;
     if (hover.kind === "gauge") {
       const g = data.gauges.find((x) => x.id === hover.id);
       const s = gStatus.get(hover.id);
-      return g ? `${g.display_name} · ${s ? t("mapGaugeInfo", { now: mm(s.intensity_mm_h), h1: mm(s.r1h), state: t(`gauge_${s.state}`) }) : ""}` : null;
+      return g ? withZone(`${g.display_name} · ${s ? t("mapGaugeInfo", { now: mm(s.intensity_mm_h), h1: mm(s.r1h), state: t(`gauge_${s.state}`) }) : ""}`, g) : null;
     }
     if (hover.kind === "detector") {
       const d = data.detectors.find((x) => x.id === hover.id);
       const s = dStatus.get(hover.id);
-      return d ? `${d.display_name} · ${s ? t(`detector_${s.state}`) : ""}` : null;
+      return d ? withZone(`${d.display_name} · ${s ? t(`detector_${s.state}`) : ""}`, d) : null;
     }
     const p = data.points.find((x) => x.id === hover.id);
-    return p ? `${p.display_name} · ${pointKindLabel(t, p.kind)} · ${t("kmFromSummit", { km: p.distance_km })}` : null;
+    return p ? withZone(`${p.display_name} · ${pointKindLabel(t, p.kind)} · ${t("kmFromSummit", { km: p.distance_km })}`, p) : null;
   })();
 
   const fronts = data.events
@@ -127,6 +132,7 @@ export function CatchmentMap({ data, selected, onSelect, now }: { data: MapData;
   return (
     <figure className="relative min-w-0">
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full select-none rounded-lg bg-surface-2/40" role="group" aria-label={t("mapLabel", { volcano: data.volcano.name })}>
+        {underlay?.({ project: proj.project, unit: u })}
         {data.rivers.map((r) => {
           const a = alarmOf(r.id);
           const st = alarmStyle(a?.state ?? "normal");
@@ -147,7 +153,7 @@ export function CatchmentMap({ data, selected, onSelect, now }: { data: MapData;
               onBlur={() => setHover(null)}
               className="cursor-pointer outline-none [&:focus-visible>path:first-child]:stroke-[var(--c-accent)]"
             >
-              <path d={path(r.catchment, true)} fill={a && a.state !== "normal" ? st.fill : "var(--lh-catchment)"} fillOpacity={a && a.state !== "normal" ? 0.14 : 1} stroke={a && a.state !== "normal" ? st.fill : "var(--c-control)"} strokeWidth={(on ? 3 : 1.5) * u} strokeDasharray={a?.state === "watch" ? `${6 * u} ${4 * u}` : undefined} />
+              <path d={path(r.catchment, true)} fill={a && a.state !== "normal" ? st.fill : "var(--lh-catchment)"} fillOpacity={a && a.state !== "normal" ? 0.14 : underlay ? 0 : 1} stroke={a && a.state !== "normal" ? st.fill : "var(--c-control)"} strokeWidth={(on ? 3 : 1.5) * u} strokeDasharray={a?.state === "watch" ? `${6 * u} ${4 * u}` : undefined} />
               <line x1={label.ax} y1={label.ay} x2={label.anchor === "end" ? label.x + 4 * u : label.x - 4 * u} y2={label.y - 4 * u} stroke="var(--c-fg-muted)" strokeWidth={u} />
               <circle cx={label.ax} cy={label.ay} r={2.5 * u} fill="var(--c-fg)" />
               <text x={label.x} y={label.y} textAnchor={label.anchor} fontSize={13 * u} fontWeight={on ? 700 : 600} fill="var(--c-fg)" stroke="var(--c-surface)" strokeWidth={3 * u} paintOrder="stroke">
@@ -175,7 +181,7 @@ export function CatchmentMap({ data, selected, onSelect, now }: { data: MapData;
           const at = P(p);
           const s = 5 * u;
           return (
-            <g key={p.id} role="img" aria-label={`${p.display_name}, ${pointKindLabel(t, p.kind)}`} onPointerEnter={() => setHover({ kind: "point", id: p.id })} onPointerLeave={() => setHover(null)}>
+            <g key={p.id} role="img" aria-label={[p.display_name, pointKindLabel(t, p.kind), inZone(p)].filter(Boolean).join(", ")} onPointerEnter={() => setHover({ kind: "point", id: p.id })} onPointerLeave={() => setHover(null)}>
               {p.kind === "village" ? (
                 <rect x={at.x - s} y={at.y - s} width={2 * s} height={2 * s} rx={1.5 * u} fill="var(--c-fg-muted)" stroke="var(--c-surface)" strokeWidth={1.5 * u} />
               ) : (
@@ -246,34 +252,34 @@ export function MapLegend() {
   const t = useLT();
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-fg-muted" aria-label={t("legend")} role="group">
-      <span className="inline-flex items-center gap-1.5">
+      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
         <span className="font-medium text-fg">{t("legendRain")}</span>
         {([1, 2, 3, 4, 5] as const).map((c) => (
-          <span key={c} className="inline-flex items-center gap-1">
-            <svg width="12" height="12" aria-hidden><circle cx="6" cy="6" r="5" fill={rainFill(c)} stroke="var(--c-fg)" strokeWidth="1" /></svg>
+          <span key={c} className="inline-flex items-center gap-1 whitespace-nowrap">
+            <svg className="shrink-0" width="12" height="12" aria-hidden><circle cx="6" cy="6" r="5" fill={rainFill(c)} stroke="var(--c-fg)" strokeWidth="1" /></svg>
             {t(`rainClass${c}`)}
           </span>
         ))}
       </span>
-      <span className="inline-flex items-center gap-1.5">
+      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
         <span className="font-medium text-fg">{t("legendDetector")}</span>
         {(["quiet", "elevated", "flow", "offline"] as const).map((s) => (
-          <span key={s} className="inline-flex items-center gap-1">
-            <svg width="12" height="12" aria-hidden><path d="M6,1L11,10L1,10Z" fill={DET_FILL[s]} stroke="var(--c-fg-muted)" strokeWidth="1" strokeDasharray={s === "offline" ? "2 1.5" : undefined} /></svg>
+          <span key={s} className="inline-flex items-center gap-1 whitespace-nowrap">
+            <svg className="shrink-0" width="12" height="12" aria-hidden><path d="M6,1L11,10L1,10Z" fill={DET_FILL[s]} stroke="var(--c-fg-muted)" strokeWidth="1" strokeDasharray={s === "offline" ? "2 1.5" : undefined} /></svg>
             {t(`detector_${s}`)}
           </span>
         ))}
       </span>
-      <span className="inline-flex items-center gap-1">
-        <svg width="12" height="12" aria-hidden><rect x="1" y="1" width="10" height="10" rx="2" fill="var(--c-fg-muted)" /></svg>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+        <svg className="shrink-0" width="12" height="12" aria-hidden><rect x="1" y="1" width="10" height="10" rx="2" fill="var(--c-fg-muted)" /></svg>
         {t("point_village")}
       </span>
-      <span className="inline-flex items-center gap-1">
-        <svg width="12" height="12" aria-hidden><path d="M6,1L11,6L6,11L1,6Z" fill="var(--c-surface)" stroke="var(--c-fg-muted)" strokeWidth="1.5" /></svg>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+        <svg className="shrink-0" width="12" height="12" aria-hidden><path d="M6,1L11,6L6,11L1,6Z" fill="var(--c-surface)" stroke="var(--c-fg-muted)" strokeWidth="1.5" /></svg>
         {t("legendCrossing")}
       </span>
-      <span className="inline-flex items-center gap-1">
-        <svg width="18" height="12" aria-hidden><path d="M1,6L17,6" stroke="var(--c-bad)" strokeWidth="4" strokeLinecap="round" /></svg>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+        <svg className="shrink-0" width="18" height="12" aria-hidden><path d="M1,6L17,6" stroke="var(--c-bad)" strokeWidth="4" strokeLinecap="round" /></svg>
         {t("legendFront")}
       </span>
     </div>

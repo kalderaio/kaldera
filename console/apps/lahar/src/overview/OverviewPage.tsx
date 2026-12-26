@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { clsx } from "clsx";
 import { CloudRain, Radio, Waves, Gauge as GaugeIcon } from "lucide-react";
 import { formatRelative } from "@openkaldera/app-sdk";
+import { HazardFailed, HazardLegend, HazardToggle, useHazardMaps } from "@openkaldera/registry";
 import { EmptyState, ErrorState, Flashbar, Loading, StatTile, useNow } from "@openkaldera/ui";
 import { SEVERITY } from "../api/schemas";
 import { AlarmActions } from "../alarms/AlarmActions";
@@ -19,6 +20,9 @@ export function OverviewPage() {
   const q = useLaharData();
   const now = useNow(30_000);
   const [selected, setSelected] = useState<string | null>(null);
+  const hazards = useHazardMaps(q.volcano ? [q.volcano.id] : []);
+  const [zones, setZones] = useState(true);
+  const shown = zones ? hazards.maps : [];
   const body = (() => {
     if (q.noVolcano) return <EmptyState title={t("noVolcano")} description={t("noVolcanoBody")} headingLevel={2} />;
     if (q.error) return <ErrorState error={q.error} onRetry={q.refetch} />;
@@ -33,13 +37,21 @@ export function OverviewPage() {
         <section aria-label={t("mapSection")} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 sm:max-xl:[&>*:last-child:nth-child(even)]:col-span-2">
           <div className="min-w-0 rounded-xl border border-line bg-surface p-4 shadow-card sm:col-span-2 xl:row-span-2">
             <CatchmentMap
+              hazards={shown}
               now={now}
               selected={selected}
               onSelect={(id) => setSelected(selected === id ? null : id)}
               data={{ volcano: d.volcano, rivers: d.rivers, alarms: d.overview.alarms, points: d.points, gauges: d.gauges, gaugeStatus: d.overview.gauges, detectors: d.detectors, detectorStatus: d.overview.detectors, events: d.events }}
             />
-            <div className="mt-3">
+            <div className="mt-3 flex flex-col gap-3">
               <MapLegend />
+              {hazards.failed && <HazardFailed />}
+              {hazards.maps.length > 0 && (
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0"><HazardLegend maps={shown} compact /></div>
+                  <div className="ms-auto shrink-0"><HazardToggle on={zones} onChange={setZones} /></div>
+                </div>
+              )}
             </div>
           </div>
             {[...d.rivers]

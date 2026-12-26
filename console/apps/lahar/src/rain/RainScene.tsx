@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { clsx } from "clsx";
+import { hazardUnderlay, HazardFailed, HazardLegend, HazardToggle, useHazardMaps } from "@openkaldera/registry";
 import { fitProjection } from "@openkaldera/ui";
 import type { AlarmState, GaugeStatus, RainTotals, Thresholds } from "../api/schemas";
 import type { Coord } from "../model/geo";
@@ -54,6 +55,9 @@ export function RainScene({ d, total, onTotal, selected, onRiver, onGauge }: { d
 function CatchmentRain({ d, total, selected, onRiver }: { d: LaharData; total: Total; selected: string; onRiver: (id: string) => void }) {
   const t = useLT();
   const [ref, width] = useWidth<HTMLDivElement>();
+  const hazards = useHazardMaps([d.volcano.id]);
+  const [zones, setZones] = useState(false);
+  const shown = zones ? hazards.maps : [];
   // Text is sized in screen pixels, whatever the drawing is scaled to.
   const k = width > 0 ? W / width : 1;
   // Catchment labels sit in margins either side of the map, joined to their catchments by leader lines.
@@ -109,6 +113,7 @@ function CatchmentRain({ d, total, selected, onRiver }: { d: LaharData; total: T
             </g>
           );
         })}
+        <g pointerEvents="none">{hazardUnderlay(shown, true)?.({ project: proj.project, unit: k })}</g>
         <path d={`M${summit.x},${summit.y - 11}L${summit.x + 10},${summit.y + 7}L${summit.x - 10},${summit.y + 7}Z`} fill="var(--c-fg)" stroke="var(--c-surface)" strokeWidth={2} />
         {d.gauges.map((g) => {
           const p = proj.project({ lon: g.lon, lat: g.lat });
@@ -123,7 +128,12 @@ function CatchmentRain({ d, total, selected, onRiver }: { d: LaharData; total: T
             {i === 0 ? t("rainBelow", { v: BINS[total][0] }) : t("rainAtLeast", { v: lim })}
           </span>
         ))}
+        {hazards.maps.length > 0 && <span className="ms-auto"><HazardToggle on={zones} onChange={setZones} /></span>}
       </figcaption>
+      <div className="mt-2 empty:hidden">
+        {hazards.failed && <HazardFailed />}
+        <HazardLegend maps={shown} compact />
+      </div>
     </figure>
   );
 }

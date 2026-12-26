@@ -393,6 +393,7 @@
         "broadcast.messages.list",
         "broadcast.templates.list",
         "dataapi.observations.read",
+        "events.settings.read",
         "lahar.alarms.acknowledge",
         "lahar.detections.review",
         "lahar.lahars.update",

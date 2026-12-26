@@ -24,7 +24,7 @@ export const app = defineApp({
   permissions: [
     "lahar.status.read", "lahar.alarms.acknowledge", "lahar.warnings.record", "lahar.detections.review", "lahar.lahars.update", "lahar.settings.update",
     "registry.network.read", "dataapi.observations.read", "live.feeds.watch", "live.feeds.watchRestricted", "broadcast.templates.list", "broadcast.contacts.list",
-    "broadcast.messages.create", "broadcast.messages.list",
+    "broadcast.messages.create", "broadcast.messages.list", "events.settings.read",
   ],
   icon: Waves,
   keywords: ["lahar", "rain", "rain gauge", "flow", "afm", "acoustic flow monitor", "debris flow", "mudflow", "river", "catchment", "banjir lahar", "hujan", "curah hujan", "sungai", "aliran"],

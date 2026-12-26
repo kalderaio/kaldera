@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/settings.md version 82355c96bdc9 -->
+<!-- Translated from ../../architecture/settings.md version 42bee51cda1f -->
 
 # Pengaturan di basis data
 
@@ -111,8 +111,8 @@ berbahaya lebih dahulu, masing-masing dengan nama, arti, warna, dan areanya seba
 api → Kawasan rawan bencana membaca berkas GeoJSON, menanyakan atribut mana yang menamai kawasan, dan menerbitkannya
 saat disimpan. Ekspor dahulu shapefile sebagai GeoJSON dalam WGS 84. Berkas dengan lebih dari 10.000 titik
 disederhanakan, dan halaman menyebutkan pergeseran terbesarnya (mulai dari 5 m); layanan menolak lebih dari 50.000
-titik. Kawasan tampil di halaman erupsi dan di Jaringan & lokasi, yang juga mencantumkan lokasi dan tautan di setiap
-kawasan.
+titik. Kawasan tampil di halaman erupsi, di peta Lahar & hujan, dan di Jaringan & lokasi, yang juga mencantumkan lokasi
+dan tautan di setiap kawasan.
 
 ## Pengaturan platform di IAM
 

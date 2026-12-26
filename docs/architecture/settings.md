@@ -105,8 +105,8 @@ It holds a `title`, the `source` that issued it, the `issued` date and up to 12 
 with a name, a meaning, a colour and its areas as WGS 84 polygons. Settings → Volcanoes → Hazard zones reads a GeoJSON
 file, asks which attribute names the zones, and publishes on save. Export a shapefile as GeoJSON in WGS 84 first. A
 file of more than 10,000 points is simplified, and the page says by how much at most (5 m to begin with); the service
-refuses more than 50,000. The zones appear on the eruption page and in Network & sites, which also lists the places and
-links in each zone.
+refuses more than 50,000. The zones appear on the eruption page, on the maps of Lahar & rain and in Network & sites,
+which also lists the places and links in each zone.
 
 ## Platform settings in IAM
 

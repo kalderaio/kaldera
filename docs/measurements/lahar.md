@@ -49,6 +49,12 @@ below and the times. A flow or warning state adds CAP and asks for acknowledgeme
 send it. The app records the broadcast on the alarm (`POST /v1/alarms/{river}/warnings`). A lahar recorded from the
 detection keeps those warnings, so the lead time is known.
 
+## Hazard zones
+
+When the volcano has a [hazard zone map](../architecture/settings.md#hazard-zones), the overview draws it under the
+rivers and names the zone of each place, gauge and detector. The rain map can show the zones' outlines; they are off
+at first there, so that the rain colours stay easy to read. The zones do not change any alarm.
+
 ## Readings
 
 Readings come in three ways:

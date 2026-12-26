@@ -7,7 +7,7 @@ import type { HazardMap } from "./model";
 
 type Project = (p: LonLat) => { x: number; y: number };
 
-function Shapes({ maps, project, unit }: { maps: HazardMap[]; project: Project; unit: number }) {
+function Shapes({ maps, project, unit, outline }: { maps: HazardMap[]; project: Project; unit: number; outline: boolean }) {
   const shapes = useMemo(
     () =>
       maps.flatMap((m, i) =>
@@ -22,15 +22,15 @@ function Shapes({ maps, project, unit }: { maps: HazardMap[]; project: Project; 
     [maps, project],
   );
   return shapes.map(({ key, zone, d }) => (
-    <path key={key} data-hazard-zone={zone.name} d={d} fill={zone.color} fillOpacity={0.22} fillRule="evenodd" stroke={zone.color} strokeWidth={1.5 * unit} strokeLinejoin="round">
+    <path key={key} data-hazard-zone={zone.name} d={d} fill={outline ? "none" : zone.color} fillOpacity={0.22} fillRule="evenodd" stroke={zone.color} strokeWidth={(outline ? 2.5 : 1.5) * unit} strokeLinejoin="round">
       <title>{zone.name}</title>
     </path>
   ));
 }
 
-/** Draws hazard zones under a GeoMap's points, the most dangerous on top. */
-export function hazardUnderlay(maps: HazardMap[]): MapOverlay | undefined {
-  return maps.length ? ({ project, unit }) => <Shapes maps={maps} project={project} unit={unit} /> : undefined;
+/** Draws hazard zones under a GeoMap's points, the most dangerous on top. `outline` leaves a map's own shading readable. */
+export function hazardUnderlay(maps: HazardMap[], outline = false): MapOverlay | undefined {
+  return maps.length ? ({ project, unit }) => <Shapes maps={maps} project={project} unit={unit} outline={outline} /> : undefined;
 }
 
 const issued = (m: HazardMap) => formatDateTime(`${m.issued}T00:00:00Z`, { dateStyle: "long", timeZone: "UTC" });
