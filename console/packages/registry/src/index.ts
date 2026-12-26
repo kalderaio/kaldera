@@ -12,6 +12,7 @@ export { LinkDialog } from "./LinkDialog";
 export { AcquisitionDialog } from "./AcquisitionDialog";
 export * from "./acquisition";
 export * from "./linkProbes";
+export * from "./linkFlow";
 export { WorkLog } from "./worklog/WorkLog";
 export { ChangeHistory } from "./worklog/ChangeHistory";
 export * from "./worklog/model";

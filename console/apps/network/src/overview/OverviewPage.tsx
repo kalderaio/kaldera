@@ -1,15 +1,17 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, EyeOff, Plus, Radio, Tent, Waypoints } from "lucide-react";
-import { useT } from "@openkaldera/app-sdk";
+import { format, useT } from "@openkaldera/app-sdk";
 import { formatNumber, usePlatformPermissions } from "@openkaldera/sdk";
 import { Button, buttonClass, Container, Donut, GeoMap, PageHeader, StatTile, type MapLink, type MapPoint, type Tone } from "@openkaldera/ui";
-import { dependents, hasGeo, SiteDialog, siteLabel, type NetworkDocument } from "@openkaldera/registry";
+import { dependents, hasGeo, SiteDialog, siteLabel, type LinkFlowState, type NetworkDocument } from "@openkaldera/registry";
 import { networkMessages } from "../messages";
 import { probeText } from "../probeText";
 import { WithNetwork, type NetworkData } from "../shared/data";
 import { activePlaces, placeStatus, type ProbeMap } from "../shared/model";
 import { PlaceActions } from "../shared/PlaceActions";
+import { FlowToggle } from "../shared/FlowToggle";
+import { FlowPanel } from "./FlowPanel";
 import { describe, selectionFor, type Selection } from "./describe";
 import { Legend } from "./Legend";
 
@@ -18,11 +20,13 @@ export function OverviewPage() {
   return <WithNetwork>{(d) => <Overview {...d} />}</WithNetwork>;
 }
 
-function Overview({ doc, stationStatus, probes, now }: NetworkData) {
+function Overview(data: NetworkData) {
+  const { doc, stationStatus, probes, flows, now } = data;
   const t = useT(networkMessages);
   const create = usePlatformPermissions(["registry.sites.create"]);
   const [selection, setSelection] = useState<Selection>(null);
   const [registering, setRegistering] = useState(false);
+  const [still, setStill] = useState(false);
   const places = activePlaces(doc);
   const stations = places.filter((s) => s.kind === "station");
   const posts = places.filter((s) => s.kind === "post");
@@ -39,10 +43,8 @@ function Overview({ doc, stationStatus, probes, now }: NetworkData) {
     }
     return out;
   }, [doc, places, stationStatus]);
-  const links = useMemo(() => mapLinks(doc, places.filter((s) => s.planned_only).map((s) => s.id), probes, now), [doc, places, probes, now]);
-  const probed = doc.links.map((l) => probes.get(l.id)).filter((p) => p !== undefined);
-  const linksUp = probed.filter((p) => p.status === "ok").length;
-  const linksDown = probed.filter((p) => p.status === "stopped").length;
+  const links = useMemo(() => mapLinks(doc, places.filter((s) => s.planned_only).map((s) => s.id), probes, flows, now), [doc, places, probes, flows, now]);
+  const moving = links.some((l) => l.flow === "flowing" || l.flow === "weak");
 
   const hidden = [...places.map((s) => s.placement), ...doc.volcanoes.map((v) => v.placement)].filter((p) => p.kind === "redacted").length;
   const installed = stations.filter((s) => !s.planned_only);
@@ -86,19 +88,19 @@ function Overview({ doc, stationStatus, probes, now }: NetworkData) {
         <div className="xl:col-span-2">
           <Container
             title={t("geography")}
-            description={[t("geographyDescription"), probed.length === 0 ? null : linksDown > 0 ? t("probeSummaryDown", { down: linksDown, up: linksUp }) : t("probeSummary", { up: linksUp, probed: probed.length })]
-              .filter(Boolean)
-              .join(" ")}
+            description={t("geographyDescription")}
+            actions={moving ? <FlowToggle still={still} onChange={setStill} /> : undefined}
             flush
           >
             <div className="p-[min(1rem,var(--d-pad))]">
-              <GeoMap label={t("mapLabel")} points={points} links={links} hiddenCount={hidden} selectedId={selection?.id ?? null} onSelect={(id) => setSelection(selectionFor(doc, id))} />
+              <GeoMap label={t("mapLabel")} points={points} links={links} hiddenCount={hidden} selectedId={selection?.id ?? null} onSelect={(id) => setSelection(selectionFor(doc, id))} still={still} />
             </div>
-            <Legend probed={probed.length > 0} />
+            <Legend />
           </Container>
         </div>
 
         <div className="flex flex-col gap-[var(--d-gap-l)]">
+          <FlowPanel {...data} />
           <Container
             title={selected ? selected.rows[0]?.[1] ?? t("selectedObject") : t("selectedObject")}
             description={selected ? selected.kind : t("nothingSelected")}
@@ -149,10 +151,13 @@ function Overview({ doc, stationStatus, probes, now }: NetworkData) {
   );
 }
 
-function mapLinks(doc: NetworkDocument, plannedIds: string[], probes: ProbeMap, now: number): MapLink[] {
+const FLOW_TEXT = { flowing: "flowFlowing", weak: "flowWeak", silent: "flowSilent", down: "flowDown" } as const;
+
+function mapLinks(doc: NetworkDocument, plannedIds: string[], probes: ProbeMap, flows: Map<string, LinkFlowState>, now: number): MapLink[] {
   const planned = new Set(plannedIds);
   return doc.links.map((l) => {
     const p = probes.get(l.id);
+    const f = flows.get(l.id);
     return {
       id: l.id,
       fromId: l.from_site_id,
@@ -160,7 +165,8 @@ function mapLinks(doc: NetworkDocument, plannedIds: string[], probes: ProbeMap, 
       kind: l.kind,
       planned: planned.has(l.from_site_id) || planned.has(l.to_site_id),
       status: p?.status,
-      detail: probeText(p, now),
+      flow: f?.flow ?? undefined,
+      detail: [f?.flow && format(networkMessages, FLOW_TEXT[f.flow]), probeText(p, now)].filter(Boolean).join(" · ") || undefined,
     };
   });
 }

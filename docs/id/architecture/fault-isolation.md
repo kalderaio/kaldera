@@ -1,4 +1,4 @@
-<!-- Translated from ../../architecture/fault-isolation.md version 0fbf54ea1931 -->
+<!-- Translated from ../../architecture/fault-isolation.md version 68c5970e0c6d -->
 
 # Lapisan, kontrak, dan isolasi gangguan
 
@@ -175,6 +175,13 @@ itu terdampak (akar masalahnya `link/<id>`), dan ini didahulukan daripada inside
 stasiun di belakang tautan itu tetap mengirim data menjadi insiden tersendiri tanpa dampak: jalur cadangan membawa
 datanya, atau target probe-nya salah. Probe hanya memakai TCP; radio tanpa layanan TCP memerlukan perangkat kecil di
 belakangnya sebagai target.
+
+**Peta jaringan menunjukkan apakah data mengalir.** Di Jaringan & lokasi, sebuah tautan bergerak hanya selama data dari
+stasiun di baliknya tiba: stasiun melapor, atau salah satu alirannya mencapai gateway dalam 30 detik terakhir. Probe
+yang menjawab saja tidak cukup. Hijau bergerak berarti normal; kuning tua yang bergerak berarti kehilangan 5% atau
+lebih, atau probe gagal tetapi data tetap tiba; kuning tua bertitik dengan tanda jeda berarti tidak ada data yang tiba;
+merah dengan tanda silang berarti probe gagal. Tautan tanpa informasi terkini tetap abu-abu. Daftar **Aliran data** di
+samping peta menyebut stasiun yang terdampak dan apa yang perlu diperiksa, dan mencantumkan penyebab bersama satu kali.
 
 ### 4. Aliran canary memisahkan gangguan lapangan dari gangguan platform
 

@@ -170,6 +170,13 @@ cause is `link/<id>`), and these come before post incidents. A failing probe whi
 still delivers is its own incident without impacts: a backup path carries the data, or the probe target is wrong.
 Probes are TCP only; a radio with no TCP service needs a small device behind it as the target.
 
+**The network map shows whether data moves.** In Network & sites, a link moves only while data from a station behind it
+arrives: the station reports, or one of its streams reached a gateway in the last 30 seconds. An answering probe alone
+is not enough. Green moves normally; amber that moves is a link with 5% loss or more, or a failing probe while data
+still arrives; dotted amber with a pause sign means no data arrives; red with a cross means the probe fails. A link
+nothing current is known about stays grey. The **Data flow** list beside the map names the stations affected and what
+to check, and lists a shared cause once.
+
 ### 4. A canary stream separates field faults from platform faults
 
 Each gateway produces a synthetic **canary stream** (for example `FDSN:XX_GWA01__L_O_G`) at a low rate. It enters at

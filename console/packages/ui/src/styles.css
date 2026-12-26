@@ -456,3 +456,9 @@ select:not([multiple]):not([size]):hover {
     opacity: 1;
   }
 }
+
+@keyframes link-flow {
+  to {
+    stroke-dashoffset: var(--link-flow);
+  }
+}

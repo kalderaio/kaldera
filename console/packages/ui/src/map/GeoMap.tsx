@@ -3,6 +3,7 @@ import { clsx } from "clsx";
 import { Maximize2, Minus, Plus } from "lucide-react";
 import { format, formatNumber } from "@openkaldera/i18n";
 import { uiMessages } from "../messages";
+import { FlowLine, type LinkFlow } from "./FlowLine";
 import { fitProjection, metresPerPixel, type LonLat } from "./projection";
 import { freshnessLabel, type Freshness } from "../freshness";
 import { buttonClass } from "../primitives";
@@ -48,6 +49,8 @@ export type MapLink = {
   kind: string;
   /** Probe result: ok when the far end answers, stopped when not, unknown when no gateway can tell. Unset: not probed. */
   status?: Freshness;
+  /** Whether data moves over the link, towards `toId`. When set, it decides how the link is drawn instead of `status`. */
+  flow?: LinkFlow;
   /** Extra words for the link's tooltip ("Up · 12 ms · 0% loss"). */
   detail?: string;
 };
@@ -103,7 +106,7 @@ const RANK: Record<MapKind, number> = { volcano: 0, post: 1, office: 2, station:
  * Offline geographic plot of WGS 84 positions, without a basemap (an approved offline vector basemap would plug in
  * behind the graticule). The view fits the monitoring network; a far place, such as the city office, is drawn at
  * the edge in its direction with its distance. Labels that do not fit are hidden, but every point keeps its
- * accessible name. Zoom and pan are immediate, never animated.
+ * accessible name. Zoom and pan are immediate; only links that carry data move.
  */
 export function GeoMap({
   label,
@@ -118,6 +121,7 @@ export function GeoMap({
   reach = 0,
   onPick,
   height,
+  still = false,
 }: {
   label: string;
   points: MapPoint[];
@@ -137,6 +141,8 @@ export function GeoMap({
   onPick?: (at: LonLat) => void;
   /** Height in CSS pixels, to fill a box; the map keeps its own proportions when left out. */
   height?: number;
+  /** Stops the data flow animation. */
+  still?: boolean;
 }) {
   const helpId = useId();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -354,6 +360,7 @@ export function GeoMap({
     setZoom((v) => ({ ...v, tx: v.tx + W / 2 - x, ty: v.ty + H / 2 - y }));
   };
 
+  const linkTitle = (l: MapLink) => [format(uiMessages, "mapLink", { kind: l.kind, planned: String(Boolean(l.planned)) }), l.detail ?? null].filter(Boolean).join(" · ");
   const controlBtn = clsx(buttonClass("ghost", "sm", true), "text-fg hover:bg-surface-2");
 
   return (
@@ -396,6 +403,13 @@ export function GeoMap({
             const a = view.pts.get(l.fromId);
             const b = view.pts.get(l.toId);
             if (!a || !b) return null;
+            if (l.flow && !l.planned)
+              return (
+                <g key={l.id}>
+                  <FlowLine d={`M${a.x},${a.y} L${b.x},${b.y}`} mid={{ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }} flow={l.flow} unit={u} still={still} />
+                  <title>{linkTitle(l)}</title>
+                </g>
+              );
             const probed = !l.planned && l.status ? LINK_STYLE[l.status] : null;
             const offEdge = a.edge !== null || b.edge !== null;
             const dash = l.planned
@@ -405,12 +419,6 @@ export function GeoMap({
                 : offEdge
                   ? `${2 * u} ${4 * u}`
                   : undefined;
-            const title = [
-              format(uiMessages, "mapLink", { kind: l.kind, planned: String(Boolean(l.planned)) }),
-              l.detail ?? null,
-            ]
-              .filter(Boolean)
-              .join(" · ");
             return (
               <line
                 key={l.id}
@@ -425,7 +433,7 @@ export function GeoMap({
                 strokeDasharray={dash}
                 strokeLinecap="round"
               >
-                <title>{title}</title>
+                <title>{linkTitle(l)}</title>
               </line>
             );
           })}
